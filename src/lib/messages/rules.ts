@@ -40,7 +40,7 @@ const DEFAULT_STATE: MemberState = { folder: "inbox", lastReadAt: 0, archived: f
 // ─────────────────────────── keys and members ───────────────────────────
 
 export function subjectKeyOf(s: Subject): string {
-  return s.kind === "project" ? `p:${s.projectId}` : `f:${s.slug}`;
+  return s.kind === "project" ? `p:${s.projectId}` : s.kind === "job" ? `j:${s.jobId}` : `f:${s.slug}`;
 }
 
 export function subjectNameOf(s: Subject): string {

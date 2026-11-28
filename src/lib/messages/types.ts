@@ -19,15 +19,19 @@ export const FILE_BYTES_MAX = 10 * 1024 * 1024;
 export const FILE_TYPES: readonly string[] = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
 export const EDIT_WINDOW_MS = 15 * 60 * 1000;
 
+/** What a direct conversation is about: your project, an Innovations post, or a freelance job you
+ *  posted (Freelance hiring: talking to a freelancer about a proposal or an order). */
 export type Subject =
   | { kind: "project"; projectId: string; name: string }
-  | { kind: "post"; slug: string; title: string };
+  | { kind: "post"; slug: string; title: string }
+  | { kind: "job"; jobId: string; title: string };
 
 export type ContextRef =
   | { kind: "listing" }
   | { kind: "purchase"; saleId: string }
   | { kind: "team" }
-  | { kind: "post" };
+  | { kind: "post" }
+  | { kind: "job" };
 
 export type Participant = { id: PersonId; name: string };
 

@@ -10,24 +10,25 @@ import { earnHref } from "./earn-route";
 import { can, type Viewer } from "./permissions";
 
 /** The page tabs, in strip order (COR-19; Phase 2 §2.2; Build and Earn P0). The page is
- *  engineering only: Customers moved to Earn, and Contributors became Team — name and role,
- *  the ownership % moved to Earn › Splits. The strip is the same in every project state; only
- *  the viewer changes which appear (`projectTabsFor`). */
-export const PROJECT_TABS = ["products", "media", "network", "team"] as const;
+ *  engineering only: Customers moved to Earn. The people tab is Contributors again (D11,
+ *  freelance plan): the owner gives access there — roles, modules, end dates, invites,
+ *  requests — and the ownership % stays in Earn › Splits, over the same people. The strip is
+ *  the same in every project state; only the viewer changes which appear (`projectTabsFor`). */
+export const PROJECT_TABS = ["products", "media", "network", "contributors"] as const;
 export type ProjectTabId = (typeof PROJECT_TABS)[number];
 
 export const PROJECT_TAB_LABEL: Record<ProjectTabId, string> = {
   products: "Products",
   media: "Media",
   network: "Network",
-  team: "Team",
+  contributors: "Contributors",
 };
 
-/** Old `?tab=` values that still open a tab: the Contributors tab is Team now (P0). */
-const TAB_ALIAS: Readonly<Record<string, ProjectTabId>> = { contributors: "team" };
+/** Old `?tab=` values that still open a tab: Team was this tab's name from P0 until D11. */
+const TAB_ALIAS: Readonly<Record<string, ProjectTabId>> = { team: "contributors" };
 
 /** `?tab=` → the tab it asks for. Products is the default, so it is never
- *  written (COR-20); `?tab=contributors` opens Team, and an unknown value reads
+ *  written (COR-20); `?tab=team` opens Contributors, and an unknown value reads
  *  as Products. `?tab=customers` never gets here: the route sends it to Earn
  *  (`projectRedirectOf`). */
 export function parseProjectTab(raw: string | null): ProjectTabId {
@@ -70,8 +71,8 @@ export function projectRedirectOf(
  * - Network: the owner and a contributor preview always (Create Network is its own empty
  *   state); a buyer preview or a demo buyer only once there is a network to read (COR-49) —
  *   `networkReadable` is "the store is read and this project has one".
- * - Team: the owner and a contributor preview always (an empty Team teaches where people are
- *   added); a buyer preview or a demo buyer only with ≥ 1 contributor (C18).
+ * - Contributors: the owner and a contributor preview always (its empty state teaches how
+ *   people are invited); a buyer preview or a demo buyer only with ≥ 1 contributor (C18).
  */
 export function projectTabsFor(viewer: Viewer, facts: { networkReadable: boolean; contributors: number }): ProjectTabId[] {
   const visitorLike = viewer.kind === "owner-preview" || viewer.kind === "demo-buyer";
@@ -82,7 +83,7 @@ export function projectTabsFor(viewer: Viewer, facts: { networkReadable: boolean
         return true;
       case "network":
         return !visitorLike || facts.networkReadable;
-      case "team":
+      case "contributors":
         return can(viewer, "people.seeRoster") || (can(viewer, "people.seeTeam") && facts.contributors > 0);
     }
   });

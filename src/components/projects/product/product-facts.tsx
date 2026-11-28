@@ -28,6 +28,7 @@ import { previewQuery } from "../details/buyer-preview";
 import { RailBlock, RailFact, RailFacts } from "../details/rail-block";
 import { RAIL_LINK } from "../details/rail-versions";
 import type { ProductSlotProps } from "./product-slots";
+import { teamOf } from "@/lib/manual/contributors";
 
 const TOGGLE =
   "min-h-[24px] self-start rounded-sm text-md font-semibold text-text-primary underline decoration-border-strong underline-offset-4 outline-none transition-colors duration-normal ease-decelerate hover:decoration-current focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
@@ -38,7 +39,7 @@ export function useNetworkFact(slot: ProductSlotProps, enabled: boolean): { name
   const { project, viewer } = slot;
   const { network } = useProjectNetwork(enabled ? project.id : null);
   if (!network) return null;
-  const tabs = projectTabsFor(viewer, { networkReadable: true, contributors: project.contributors?.length ?? 0 });
+  const tabs = projectTabsFor(viewer, { networkReadable: true, contributors: teamOf(project.contributors ?? []).length });
   if (!tabs.includes("network")) return null;
   const base = viewer.kind === "demo-buyer" ? `/marketplace/${project.id}` : `/projects/${project.id}`;
   return {

@@ -15,6 +15,8 @@ export const HIDDEN_WORDS_HREF = "/settings/privacy#hidden-words";
 export type StartParams =
   | { kind: "direct"; to: PersonId; projectId: string; about: ContextRef }
   | { kind: "post"; to: PersonId; slug: string }
+  /** A freelancer, about a job you posted (Freelance hiring). */
+  | { kind: "job"; to: PersonId; jobId: string }
   | { kind: "team"; projectId: string };
 
 function withAs(path: string, q: URLSearchParams, as?: PersonId): string {
@@ -29,7 +31,7 @@ export function aboutParamOf(c: ContextRef): string {
 
 export function aboutIn(raw: string | null | undefined): ContextRef | null {
   if (!raw) return null;
-  if (raw === "listing" || raw === "team" || raw === "post") return { kind: raw };
+  if (raw === "listing" || raw === "team" || raw === "post" || raw === "job") return { kind: raw };
   const m = /^purchase:(.+)$/.exec(raw);
   return m ? { kind: "purchase", saleId: m[1] } : null;
 }
@@ -52,7 +54,8 @@ export function startHref(p: StartParams, as?: PersonId): string {
     if (p.kind === "direct") {
       q.set("project", p.projectId);
       q.set("about", aboutParamOf(p.about));
-    } else q.set("post", p.slug);
+    } else if (p.kind === "job") q.set("job", p.jobId);
+    else q.set("post", p.slug);
   }
   return withAs(`${MESSAGES_HREF}/new`, q, as);
 }
@@ -66,8 +69,10 @@ export function parseStart(sp: Params): StartParams | null {
   if (!to) return null;
   const post = sp.get("post");
   if (post) return { kind: "post", to, slug: post };
+  const job = sp.get("job");
+  if (job) return { kind: "job", to, jobId: job };
   const projectId = sp.get("project");
   const about = aboutIn(sp.get("about"));
-  if (!projectId || !about || about.kind === "post") return null;
+  if (!projectId || !about || about.kind === "post" || about.kind === "job") return null;
   return { kind: "direct", to, projectId, about };
 }

@@ -81,9 +81,9 @@ export function Splits() {
   const listed = !empty && rows.length > 0;
 
   return (
-    <MoneySection id="splits" title="Splits" lead="Who owns what share of the project. Co-owners get their share of every sale.">
+    <MoneySection id="splits" title="Splits" lead="Who owns what share of the project. Owners get their share of every sale.">
       {view.ownership.overAllocated && (
-        <Banner tone="error">{`Shares add up to ${view.ownership.total}% — more than 100%. Lower a co-owner's share to fix it.`}</Banner>
+        <Banner tone="error">{`Shares add up to ${view.ownership.total}% — more than 100%. Lower an Owner's share to fix it.`}</Banner>
       )}
       {(own || listed || canInvite) && (
         <ListCard label={`People on ${project.name} and their shares`}>

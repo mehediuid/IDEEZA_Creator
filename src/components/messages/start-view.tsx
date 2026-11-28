@@ -10,6 +10,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PROJECTS } from "@/lib/feed";
+import { useFreelance } from "@/lib/freelance/store";
 import { useManualProjects } from "@/lib/manual/projects";
 import { keyOfNew, setMember, type NewConversation } from "@/lib/messages/actions";
 import { conversationHref, parseStart } from "@/lib/messages/links";
@@ -26,6 +27,7 @@ type Resolved =
 export function StartView() {
   const { ready, data, me, people } = useMessagesView();
   const { projects } = useManualProjects();
+  const freelance = useFreelance();
   const params = useSearchParams();
   const router = useRouter();
   const start = React.useMemo(() => parseStart(params), [params]);
@@ -33,6 +35,14 @@ export function StartView() {
   const resolved = React.useMemo<Resolved | null>(() => {
     if (!ready) return null;
     if (!start) return { ok: false, title: "Nothing to start", body: "This link doesn't say who to message or what about." };
+    if (start.kind === "job") {
+      if (!freelance.hydrated) return null;
+      const job = freelance.data.jobs.find((j) => j.id === start.jobId);
+      if (!job) return { ok: false, title: "Job not found", body: "This freelance job no longer exists." };
+      const subject: Subject = { kind: "job", jobId: job.id, title: job.title.trim() || "Untitled job" };
+      const to = { id: start.to, name: people.nameOf(start.to) };
+      return { ok: true, create: { kind: "direct", subject, to }, subject, other: to, context: { kind: "job" } };
+    }
     if (start.kind === "post") {
       const post = PROJECTS.find((p) => p.slug === start.slug);
       if (!post) return { ok: false, title: "Post not found", body: "This Innovations post no longer exists." };
@@ -62,7 +72,7 @@ export function StartView() {
     }
     const to = { id: start.to, name: people.nameOf(start.to) };
     return { ok: true, create: { kind: "direct", subject, to }, subject, other: to, context: start.about };
-  }, [ready, start, projects, people, me]);
+  }, [ready, start, projects, people, me, freelance.hydrated, freelance.data.jobs]);
 
   const existing = resolved?.ok ? conversationByKey(data, keyOfNew(resolved.create, me)) : null;
   const existingId = existing?.id ?? null;

@@ -36,7 +36,7 @@ const POST_CREATOR = new Map(PROJECTS.map((p) => [p.slug, feedPersonId(p.creator
 
 /** Every project in this browser is yours; a post is its creator's. */
 export function ownerOfSubject(subject: Subject): PersonId | null {
-  return subject.kind === "project" ? ME : (POST_CREATOR.get(subject.slug) ?? null);
+  return subject.kind === "post" ? (POST_CREATOR.get(subject.slug) ?? null) : ME;
 }
 
 export type MessagePeople = {

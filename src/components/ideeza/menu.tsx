@@ -29,6 +29,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
+import { ToggleMark } from "./toggle";
 
 export type MenuItem = {
   id: string;
@@ -38,6 +39,9 @@ export type MenuItem = {
   disabled?: boolean;
   /** Set on every row of a single-choice menu: `true` on the chosen one. */
   selected?: boolean;
+  /** An on/off row (Manual Time in an order's menu): `menuitemcheckbox` with the A10 switch at
+   *  its end. Choosing it flips the setting; `onSelect` does the flip. */
+  checked?: boolean;
   /** A second line under the label — on a disabled row, the reason. */
   hint?: string;
   onSelect: () => void;
@@ -73,7 +77,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, hi
 /** The rows the arrows stop on, in order. */
 const enabledRows = (panel: HTMLElement | null) =>
   Array.from(
-    panel?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled]), [role="menuitemradio"]:not([aria-disabled])') ?? [],
+    panel?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled]), [role="menuitemradio"]:not([aria-disabled]), [role="menuitemcheckbox"]:not([aria-disabled])') ?? [],
   );
 
 export function Menu({ items, label, trigger, align = "start", className }: MenuProps) {
@@ -235,13 +239,14 @@ function MenuRow({
   onChoose: () => void;
 }) {
   const hintId = React.useId();
-  const { disabled, danger, selected } = item;
+  const { disabled, danger, selected, checked } = item;
   const radio = selected !== undefined;
+  const check = checked !== undefined;
   return (
     <button
       type="button"
-      role={radio ? "menuitemradio" : "menuitem"}
-      aria-checked={radio ? selected : undefined}
+      role={radio ? "menuitemradio" : check ? "menuitemcheckbox" : "menuitem"}
+      aria-checked={radio ? selected : check ? checked : undefined}
       aria-disabled={disabled || undefined}
       aria-describedby={item.hint ? hintId : undefined}
       tabIndex={-1}
@@ -295,6 +300,7 @@ function MenuRow({
           </span>
         ) : null}
       </span>
+      {check ? <ToggleMark checked={checked} disabled={disabled} /> : null}
     </button>
   );
 }

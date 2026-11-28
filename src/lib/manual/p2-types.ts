@@ -11,7 +11,9 @@ import type { ProductVideoStatus } from "../video/types";
 import type { DemoBuyerId } from "../wallet/types";
 import type { ProjectStep } from "./projects";
 
-export type ContributorRole = "viewer" | "editor" | "coOwner";
+/** D11: the stored ids stay, so older records read; the words are the Figma's four
+ *  (Viewer · Developer · Owner · Freelancer, contributors.ts ROLE_WORD). */
+export type ContributorRole = "viewer" | "editor" | "coOwner" | "freelancer";
 export type Contributor = {
   id: string;
   name: string;
@@ -19,6 +21,91 @@ export type Contributor = {
   share: number;
   addedAt: number;
   updatedAt?: number;
+} & ContributorAccess;
+
+/** D10's 21 modules, in the picker's order (contributor-access.ts MODULES). */
+export type ModuleId =
+  | "schematic"
+  | "pcb"
+  | "code"
+  | "3d"
+  | "assembly"
+  | "wiring"
+  | "bom"
+  | "network"
+  | "preview"
+  | "video"
+  | "products"
+  | "settings"
+  | "versions"
+  | "comments"
+  | "premiumParts"
+  | "aiGenerate"
+  | "aiCredits"
+  | "brief"
+  | "marketplace"
+  | "mint"
+  | "legal";
+export type AccessLevel = "view" | "edit";
+/** F31's statuses; Ended is read off `expiresAt` (contributor-access.ts statusOf). */
+export type AccessStatus = "invited" | "requested" | "active" | "declined" | "revoked";
+/** How they came: an invite from the Contributors tab, the invite link, or a job post (D12). */
+export type AccessSource = "invite" | "link" | "job";
+export type AccessEventKind =
+  | "requested"
+  | "invited"
+  | "accepted"
+  | "granted"
+  | "upgraded"
+  | "downgraded"
+  | "modules"
+  | "expires"
+  | "declined"
+  | "revoked"
+  | "opened";
+/** One line of Manage access's Access activity (G14). `by: "you"` = the project's owner did it. */
+export type AccessEvent = {
+  kind: AccessEventKind;
+  at: number;
+  by?: "you";
+  access?: AccessLevel;
+  module?: ModuleId;
+  source?: AccessSource;
+  /** "expires": the new end, or null when it no longer ends. */
+  until?: number | null;
+};
+
+/** The Contributors tab's access record (G01–G19), every field optional so a row
+ *  written before it (Splits' name · role · share) still reads: no status = Active,
+ *  no access = the role's default (contributor-access.ts accessOf). An Owner has full
+ *  access and no end date, so `access`, `modules` and `expiresAt` never sit on one. */
+export type ContributorAccess = {
+  email?: string;
+  /** The avatar's colour, a `var(--color-…)` token. */
+  tone?: string;
+  /** A sample freelancer (lib/freelance/people.ts), Prototype only. */
+  freelancerId?: string;
+  access?: AccessLevel;
+  /** Edit access: the modules they can change (view opens every module read-only). */
+  modules?: ModuleId[];
+  expiresAt?: number;
+  status?: AccessStatus;
+  source?: AccessSource;
+  jobId?: string;
+  jobTitle?: string;
+  invitedAt?: number;
+  /** Prototype only (D1): when a sample freelancer accepts the invite on their own. */
+  acceptsAt?: number;
+  grantedAt?: number;
+  lastOpenedAt?: number;
+  lastOpenedModule?: ModuleId;
+  /** Oldest first. */
+  activity?: AccessEvent[];
+  /** A pending request (status "requested"): when, what level, which modules, their note. */
+  requestedAt?: number;
+  wantedAccess?: AccessLevel;
+  wanted?: ModuleId[];
+  requestNote?: string;
 };
 
 export type Holder =

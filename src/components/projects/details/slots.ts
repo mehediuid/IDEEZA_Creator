@@ -85,7 +85,7 @@ export type ProjectSlots = {
     products: PanelSlot;
     media?: PanelSlot;
     network?: PanelSlot;
-    team?: PanelSlot;
+    contributors?: PanelSlot;
   };
   /** Rendered in RAIL_ORDER inside the rail surface. Each block wraps itself in
    *  <RailBlock>; a block with nothing real in it returns null, which leaves no

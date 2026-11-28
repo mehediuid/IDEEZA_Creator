@@ -287,14 +287,20 @@ const ACTIVITY_VERB: Record<RequestPurpose, string> = {
   unstakeIdz: "Withdrew staked IDZ",
   claimStakeReward: "Claimed a staking reward",
   claimReferral: "Claimed referral rewards",
+  fundEscrow: "Funded escrow",
 };
 
 /** The purposes whose line names what it releases in `claims`: a presale purchase, a stake, a campaign. */
 const CLAIMING: readonly RequestPurpose[] = ["claimIdz", "unstakeIdz", "claimStakeReward", "claimReferral"];
 
 /** "Minted on chain · Car": the verb for the purpose, then the request's "Project" row (else its
- *  title). A presale purchase or claim has no project: "Bought IDZ in the presale · 34 IDZ". */
+ *  title). A presale purchase or claim has no project: "Bought IDZ in the presale · 34 IDZ". A
+ *  freelance escrow names its job: "Funded escrow · Motor Driver Board". */
 export function activityTitleOf(req: WalletRequest): string {
+  if (req.purpose === "fundEscrow") {
+    const job = req.summary.find((r) => r.label === "Job")?.value;
+    return job ? `${ACTIVITY_VERB.fundEscrow} · ${job}` : req.title;
+  }
   if (req.purpose === "buyIdz" && req.presale) return `${ACTIVITY_VERB.buyIdz} · ${formatAmount(req.presale.idz, "IDZ")}`;
   if (req.purpose === "claimIdz") return ACTIVITY_VERB.claimIdz;
   if (req.purpose === "stakeIdz" && req.stake) return `${ACTIVITY_VERB.stakeIdz} · ${formatAmount(req.stake.amount, "IDZ")}`;

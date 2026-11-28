@@ -33,7 +33,7 @@ import { contributorPreviewTitle } from "@/components/projects/details/contribut
 import { useProjectPageData } from "@/components/projects/details/use-project-page-data";
 import { StatusChip } from "@/components/projects/status-chip";
 import { AS_PARAM, VIEW_PARAM } from "@/lib/manual/buyer-preview";
-import { ROLE_WORD } from "@/lib/manual/contributors";
+import { ROLE_WORD, teamOf } from "@/lib/manual/contributors";
 import { can } from "@/lib/manual/permissions";
 import { phoneEarnHref, phoneMarketHref } from "@/lib/manual/phone-earn";
 import { PHONE_TABS, phoneProjectHref, VIEWER_TABS, type PhoneTab } from "@/lib/manual/phone-project";
@@ -289,7 +289,7 @@ function ContributorAbout({ data }: { data: Ready }) {
   const { network } = useProjectNetwork(project.id);
   const built = view.products.filter((p) => p.built && !p.dropped);
   const protocol = network ? (PROTOCOLS.find((x) => x.key === network.protocol) ?? null) : null;
-  const team = (project.contributors ?? []).length + 1;
+  const team = teamOf(project.contributors ?? []).length + 1;
   const rows = aboutRowsOf({
     createdAt: project.createdAt,
     parts: built.length ? built.reduce((n, p) => n + (p.built?.product.parts.length ?? 0), 0) : null,
