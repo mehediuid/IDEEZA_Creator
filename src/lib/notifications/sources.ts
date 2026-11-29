@@ -483,3 +483,25 @@ export function commentNotices(posts: readonly SharedPostInput[], meId: string, 
   }
   return out;
 }
+
+// ─────────────────────────── manufacturing ───────────────────────────
+
+/** A Send to Manufacture notice as lib/manufacturing/rules.ts (noticesOf) derives it. */
+export type ManufacturingNoticeInput = { id: string; title: string; body: string; href: string; at: number };
+
+/** Send to Manufacture (plan I06, F40): Parts Review Required, Quote Declined, Quote Request
+ *  Expired, Order Confirmed, Production Started and Delivered, in Quote and Order words, each
+ *  opening its place. What happened before the sample work was planted (`plantedAt`, Prototype
+ *  only) is history the account arrived with, not news: it lists as read. */
+export function manufacturingNotices(list: readonly ManufacturingNoticeInput[], plantedAt: number): Notice[] {
+  return list.map((n) => ({
+    id: `mfg:${n.id}`,
+    kind: "product",
+    tag: "Manufacturing",
+    title: n.title,
+    body: n.body,
+    href: n.href,
+    at: n.at,
+    ...(plantedAt > 0 && n.at <= plantedAt ? { read: true } : null),
+  }));
+}

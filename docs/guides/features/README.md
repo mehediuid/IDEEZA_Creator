@@ -12,6 +12,7 @@ Moved verbatim from `CLAUDE.md` §5 on 2026-09-29 and split by area; each sectio
 | Settings: `/settings` and its pages, the side-nav, Find a setting, the preferences store | [settings.md](settings.md) | Shell · pages |
 | Messages: `/messages`, the conversations between the demo people, Requests, entry points, the sidebar badge | [messages.md](messages.md) | Messages |
 | Freelance hiring: `/freelance` (Job Posts, Orders, Payments), a job and its proposals, direct offers, escrow, the project Contributors tab | [freelance.md](freelance.md) | Freelance hiring · Contributors |
+| Send to Manufacture: `/manufacturing` (Draft, Quotes, Active Order, Order History), PCB and 3D specifications, choosing manufacturers, quotes, checkout, orders, cancel/refund/dispute, `/notifications` | [manufacturing.md](manufacturing.md) | Send to Manufacture |
 | Blog: `/blog`, the editor, Send for review, the demo review, the article page, review results in the bell | [blog.md](blog.md) | Blog |
 | Tutorials: `/tutorials`, the topic pages, video rewards paid into the demo wallet | [tutorials.md](tutorials.md) | Tutorials |
 | Tour Guide: the Welcome, the step-by-step chapters, the Tour Guide panel | [tour-guide.md](tour-guide.md) | Tour Guide |

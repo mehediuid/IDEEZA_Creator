@@ -288,6 +288,7 @@ const ACTIVITY_VERB: Record<RequestPurpose, string> = {
   claimStakeReward: "Claimed a staking reward",
   claimReferral: "Claimed referral rewards",
   fundEscrow: "Funded escrow",
+  payManufacturing: "Paid for manufacturing",
 };
 
 /** The purposes whose line names what it releases in `claims`: a presale purchase, a stake, a campaign. */

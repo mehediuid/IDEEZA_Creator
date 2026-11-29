@@ -48,6 +48,7 @@ const NOUN_OF: Record<RequestPurpose, string> = {
   claimStakeReward: "claim",
   claimReferral: "claim",
   fundEscrow: "payment",
+  payManufacturing: "payment",
 };
 
 function resolveIdentity(req: WalletRequest, wallet: DemoWallet | undefined): IdentityId {
@@ -96,7 +97,7 @@ function confirmedTitleOf(req: WalletRequest): string {
   if (req.purpose === "claimIdz" || req.purpose === "claimStakeReward" || req.purpose === "claimReferral") return "Claimed.";
   if (req.purpose === "stakeIdz") return "Staked.";
   if (req.purpose === "unstakeIdz") return "Withdrawn.";
-  if (req.purpose === "buyCredits" || req.purpose === "subscribe" || req.purpose === "fundEscrow") return "Payment successful";
+  if (req.purpose === "buyCredits" || req.purpose === "subscribe" || req.purpose === "fundEscrow" || req.purpose === "payManufacturing") return "Payment successful";
   if (req.purpose === "instantMint" || req.purpose === "upgradeMint") return "Minted on chain.";
   return "Confirmed.";
 }

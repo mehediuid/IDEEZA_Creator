@@ -214,6 +214,27 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
       }
       break;
     }
+    case "manufacturing": {
+      // Send to Manufacture (plan PtdgLH9oLasNaaMdcNmaQP): the Manufacturing page and what sits under it.
+      if (!b) return { page: "Manufacturing", route: "/manufacturing" };
+      if (b === "drafts" && c) {
+        if (d === "pcb" && e) return { page: "Manufacturing › PCB Details", route: "/manufacturing/drafts/[id]/pcb/[partId]" };
+        if (d === "3d" && e) return { page: "Manufacturing › 3D Details", route: "/manufacturing/drafts/[id]/3d/[partId]" };
+        if (d === "manufacturers") return { page: "Manufacturing › Select Manufacturer", route: "/manufacturing/drafts/[id]/manufacturers" };
+        if (d === "compare") return { page: "Manufacturing › Compare manufacturers", route: "/manufacturing/drafts/[id]/compare" };
+        if (d === "request") return { page: "Manufacturing › Request Quote", route: "/manufacturing/drafts/[id]/request" };
+        return { page: "Manufacturing › Manufacturing Details", route: "/manufacturing/drafts/[id]" };
+      }
+      if (b === "quotes" && c) return { page: "Manufacturing › Quotes", route: "/manufacturing/quotes/[draftId]" };
+      if (b === "checkout" && c) return { page: "Manufacturing › Secure Checkout", route: "/manufacturing/checkout/[quoteId]" };
+      if (b === "orders" && c)
+        return d === "dispute"
+          ? { page: "Manufacturing › Dispute Center", route: "/manufacturing/orders/[id]/dispute" }
+          : { page: "Manufacturing › Order", route: "/manufacturing/orders/[id]" };
+      break;
+    }
+    case "notifications":
+      return { page: "Notifications", route: "/notifications" };
     case "balance":
       return b === "buy" ? { page: "Balance › Buy IDZ", route: "/balance/buy" } : { page: "Balance", route: "/balance" };
     case "sign-in":

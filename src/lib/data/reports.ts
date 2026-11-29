@@ -84,7 +84,7 @@ type ProfileReportLike = { id: string; by: string; who: string; reason: string; 
 type CommentLike = { id: string; authorId: string; body: string; createdAt: number };
 type ConversationLike = {
   id: string;
-  subject: { kind: "project"; name: string } | { kind: "post"; title: string } | { kind: "job"; title: string };
+  subject: { kind: "project"; name: string } | { kind: "post"; title: string } | { kind: "job"; title: string } | { kind: "rfq"; title: string };
   participants: { id: string; name: string }[];
 };
 type EntryLike = { id: string; conversationId: string; kind: string; from: string; text?: string };

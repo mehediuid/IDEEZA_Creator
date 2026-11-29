@@ -7,6 +7,10 @@
 //   (edit-product-details.tsx), absent on a locked project;
 // - Open chat “…” — the chat this version was built in, while it is in this
 //   browser: the build is changed there;
+// - Send to manufacturing (D3, A12) — a manufacturing draft of this product's
+//   built board and 3D part, opening its Manufacturing Details (a draft of the
+//   project still waiting opens instead); with nothing built it stays,
+//   aria-disabled, saying so;
 // - Delete product… — set apart at the end, in the error colour
 //   (delete-product-dialog.tsx). While a rule blocks it (the project's only
 //   product, its copies listed or sold, the Main NFT listed, in an auction
@@ -15,9 +19,11 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { BubbleChatIcon, Delete02Icon, MoreHorizontalIcon, PencilEdit01Icon } from "@hugeicons/core-free-icons";
+import { BubbleChatIcon, Delete02Icon, FactoryIcon, MoreHorizontalIcon, PencilEdit01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { IconButton } from "@/components/ideeza";
+import { sendBlockOf, useSendToManufacturing } from "@/components/manufacturing/details/send-to-manufacturing";
+import type { ProjectProductLike } from "@/lib/manufacturing/from-project";
 import { productDeleteBlockOf, productDeleteFactsOf } from "@/lib/manual/delete-plan";
 import { can } from "@/lib/manual/permissions";
 import { productRowsOf } from "@/lib/manual/project-read";
@@ -63,12 +69,31 @@ export function ProductMenu({
     ),
   );
 
+  // Send to manufacturing (D3): this product, with the build behind it.
+  const send = useSendToManufacturing();
+  const [sendRefused, setSendRefused] = React.useState<string | null>(null);
+  const manufacture = React.useMemo(() => {
+    const mfgProject = { id: project.id, name: project.name, image: null };
+    const products: ProjectProductLike[] = [{ id: product.id, name: product.name, job: product.built?.ref.job ?? null, bp: product.built?.product ?? null }];
+    // In a project of several products this is the product's own draft, apart from the project's (U42).
+    const only = productRowsOf(project).length > 1 ? { productId: product.id, productName: product.name } : null;
+    return { project: mfgProject, products, only, block: sendBlockOf(mfgProject, products, null, only) };
+  }, [project, product.id, product.name, product.built]);
+
   const items: Item[][] = [
     [
       ...(onEdit ? [{ id: "edit", label: "Edit name and description", icon: PencilEdit01Icon, run: onEdit }] : []),
       ...(chat
         ? [{ id: "chat", label: `Open chat “${chat.title}”`, sub: "Where it was built — change it there", icon: BubbleChatIcon, run: () => router.push(chat.href) }]
         : []),
+      {
+        id: "manufacture",
+        label: "Send to manufacturing",
+        sub: "Pick manufacturers and get quotes",
+        icon: FactoryIcon,
+        unavailable: manufacture.block ?? sendRefused ?? undefined,
+        run: () => setSendRefused(send(manufacture.project, manufacture.products, null, manufacture.only)),
+      },
     ],
     can(viewer, "product.edit")
       ? [

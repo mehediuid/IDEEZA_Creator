@@ -239,6 +239,8 @@ function StartRoute() {
     }
     // Freelance hiring is on the web only for now (plan D7).
     if (start.kind === "job") return { ok: false, tone: "missing", icon: AlertCircleIcon, title: "Open it on the web", body: "Freelance jobs are on the IDEEZA website for now." };
+    // So is Send to Manufacture (D14).
+    if (start.kind === "rfq") return { ok: false, tone: "missing", icon: AlertCircleIcon, title: "Open it on the web", body: "Manufacturing is on the IDEEZA website for now." };
     const project = projects.find((p) => p.id === start.projectId);
     if (!project) return { ok: false, tone: "missing", icon: AlertCircleIcon, title: "Project not found", body: START_GONE_BODY };
     const name = project.name.trim() || "Untitled project";

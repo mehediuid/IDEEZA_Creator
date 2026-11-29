@@ -9,6 +9,7 @@ import type { Tie } from "../settings/audience";
 import { DEMO_BUYERS } from "../wallet/identities";
 import { formatDate } from "../manual/project-summary";
 import { FREELANCERS, FREELANCER_PREFIX, freelancerPersonId } from "../freelance/people";
+import { MANUFACTURER_PREFIX, manufacturerIdOfPerson, manufacturerOf } from "../manufacturing/manufacturers";
 import { subjectNameOf } from "./rules";
 import { ME, type ContextRef, type MessagesData, type Participant, type PersonId, type Subject } from "./types";
 
@@ -16,7 +17,7 @@ import { ME, type ContextRef, type MessagesData, type Participant, type PersonId
 export const MAKER_NAME = "You";
 
 /** Where an id comes from, for finding its name. Never shown: every person is a creator. */
-export type PersonSource = "you" | "demo" | "team" | "feed" | "freelance";
+export type PersonSource = "you" | "demo" | "team" | "feed" | "freelance" | "manufacturer";
 
 export type Person = { id: PersonId; name: string; initials: string; source: PersonSource };
 
@@ -45,6 +46,7 @@ export function sourceOf(id: PersonId): PersonSource {
   if (id.startsWith("buyer-")) return "demo";
   if (id.startsWith(FEED_PREFIX)) return "feed";
   if (id.startsWith(FREELANCER_PREFIX)) return "freelance";
+  if (id.startsWith(MANUFACTURER_PREFIX)) return "manufacturer";
   return "team";
 }
 
@@ -56,6 +58,7 @@ export function personOf(id: PersonId, src: PeopleSources, snapshots: readonly P
   else if (source === "demo") name = DEMO_BUYERS.find((b) => b.id === id)?.name;
   else if (source === "feed") name = src.creators.find((c) => feedPersonId(c.id) === id)?.name;
   else if (source === "freelance") name = FREELANCERS.find((f) => freelancerPersonId(f.id) === id)?.name;
+  else if (source === "manufacturer") name = manufacturerOf(manufacturerIdOfPerson(id) ?? "")?.name;
   else for (const t of src.teams) name ??= t.members.find((m) => m.id === id)?.name;
   name ??= snapshots.find((p) => p.id === id)?.name ?? "Someone";
   return { id, name, initials: initialsOfName(name), source };
@@ -97,6 +100,8 @@ export function relationOf(
       : { short: "their project", long: `Made ${name}` };
   }
   if (subject.kind === "job" && sourceOf(other) === "freelance") return { short: "freelancer", long: `Freelancer · ${name}` };
+  // A manufacturer's conversation names its request (I01's header line "RFQ-1042 · project").
+  if (subject.kind === "rfq") return { short: null, long: name };
   if (subject.kind !== "project") return { short: null, long: null };
   const role = ctx.teams.find((t) => t.projectId === subject.projectId)?.members.find((m) => m.id === other)?.role;
   if (role) return { short: role, long: `${role} on ${name}` };
@@ -167,6 +172,7 @@ export function contextLineOf(c: ContextRef | null, info: { sale?: SaleLike | nu
   if (c.kind === "listing") return "Asked about the listing";
   if (c.kind === "post") return "Innovations post";
   if (c.kind === "job") return "Freelance job";
+  if (c.kind === "rfq") return "Manufacturing quote";
   if (c.kind === "team") return info.teamRole ? `Team · ${info.teamRole}` : "Team conversation";
   const s = info.sale;
   if (!s) return "Purchase";
@@ -181,6 +187,7 @@ export function contextSentenceOf(c: ContextRef, info: { sale?: SaleLike | null;
   if (c.kind === "listing") return "About the listing";
   if (c.kind === "post") return "About the Innovations post";
   if (c.kind === "job") return "About the freelance job";
+  if (c.kind === "rfq") return "About the manufacturing quote";
   if (c.kind === "team") return info.teamRole ? `About the team · ${info.teamRole}` : "About the team";
   return `About: ${contextLineOf(c, info)}`;
 }

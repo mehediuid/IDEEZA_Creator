@@ -22,3 +22,16 @@ test("the base still draws a transparent stroke that a hierarchy's stroke replac
   assert.match(src, /border-\[var\(--color-button-secondary-border\)\]/);
   assert.match(src, /border-\[var\(--color-border-brand\)\]/);
 });
+
+test("every hierarchy keeps its ink on hover, so a Link drawn as a button never turns link blue", () => {
+  // A Link drawn with buttonVariants is an <a>; the reset's `a:hover` (link blue) outranks one class,
+  // so without a hover ink its label turned blue on hover in light mode (found 2026-11-29).
+  const block = src.slice(src.indexOf("hierarchy: {"), src.indexOf("size: {"));
+  const rows = [...block.matchAll(/^\s+"?([a-z-]+)"?:\s*\n?\s*"([^"]+)"/gm)];
+  assert.ok(rows.length >= 8, "found the hierarchies");
+  for (const [, name, classes] of rows) {
+    const rest = /(?:^| )text-\[color:([^\]]+)\]/.exec(classes)?.[1];
+    assert.ok(rest, `${name} names its ink`);
+    assert.ok(classes.includes(`hover:text-[color:${rest}]`), `${name} keeps ${rest} on hover`);
+  }
+});

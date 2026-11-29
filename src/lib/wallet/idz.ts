@@ -93,6 +93,8 @@ const PURPOSE_TYPE: Partial<Record<RequestPurpose, TransferType>> = {
   subscribe: "credits",
   // A freelance escrow is a payment from the wallet, as a plan's is: the ledger has no type of its own for it.
   fundEscrow: "credits",
+  // So is a manufacturing order's: IDEEZA holds it until delivery is confirmed (plan D5).
+  payManufacturing: "credits",
   stakeIdz: "stake",
 };
 

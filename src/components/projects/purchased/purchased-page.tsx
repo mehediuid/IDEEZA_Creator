@@ -10,8 +10,9 @@
 //     the pieces this kind unlocks in the project's own panels (Physical: 3D model, PCB, firmware, wiring,
 //     assembly, parts; Virtual: the 3D model and parts — the tabs say what the kind gives); then the copies, one
 //     row each with its use, number, price and date, a Physical copy's units (allowance, made, left; units.ts),
-//     Send to manufacturing and Sell this copy (their flows come next: the buttons wait, and say what a sale would
-//     hand over); then, folded, what each use allows, and NFT details;
+//     Send to manufacturing (D2, A13: a manufacturing draft of the products the copy covers, up to its units left;
+//     waits, saying why, while the copy is for sale or has no units left) and Sell this copy; then, folded, what
+//     each use allows, and NFT details;
 //   · No Main tab: a whole project bought is the buyer's own project and opens as one, its purchase shown on its
 //     page (owner, 2026-11-19: "no purchase view, then Open project"); an old link here goes straight there;
 // - Receipts;
@@ -22,10 +23,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ArrowRight01Icon, Cancel01Icon, Coins01Icon, Download04Icon, ImageNotFound01Icon, ShoppingBag01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { copyZipName, useCopyDownload, type CopyProduct } from "./nft-download";
 import { appendUnits } from "./units-store";
+import { useSendToManufacturing } from "@/components/manufacturing/details/send-to-manufacturing";
 import { InfoTip } from "@/components/projects/editions/create-dialog";
 import { Icon } from "@/components/dashboard/icon";
 import { Badge, Button, ConfirmDialog, StateCard, TestnetDemoBadge, buttonVariants } from "@/components/ideeza";
@@ -79,6 +81,7 @@ import { useUnitsLog } from "./units-store";
 import { purchasedEarnHref } from "./earn/href";
 import { perTokenText } from "@/lib/market/resale-desk";
 import { usePurchased } from "./use-purchased";
+import { useCancelledUnitsReturn } from "@/components/manufacturing/units-return";
 
 const H2 = "text-xl font-bold leading-xl text-text-primary";
 const H3 = "text-lg font-semibold leading-lg text-text-primary";
@@ -114,6 +117,8 @@ const PIECES_OF: Record<PurchaseKind, { id: BuildItemKind; label: string }[]> = 
 
 export function PurchasedPage({ id, initialTab = null }: { id: string; initialTab?: OfferTab | null }) {
   const { ready, buyer, purchases } = usePurchased();
+  // A manufacturing order cancelled while you were away gives its units back before they show.
+  useCancelledUnitsReturn();
   if (!ready) return <ProjectSkeleton />;
   const p = purchases.find((x) => x.id === id);
   if (!p) return <NothingBought buyerName={buyer.name} />;
@@ -510,6 +515,7 @@ function YourCopies({
               units={l.unitsPerCopy !== null ? copyUnitsOf(c.key, l.unitsPerCopy, buyer.id, log) : null}
               noteId={noteId}
               sellHref={purchasedEarnHref(projectId, "sell", c.key)}
+              project={{ id: projectId, name: projectName }}
               products={productsOf(l)}
               zipName={copyZipName(projectName, c.serial, kind)}
               buyerId={buyer.id}
@@ -519,7 +525,8 @@ function YourCopies({
       </ul>
       {kind === "physical" && (
         <p id={noteId} className="m-0 text-sm leading-sm text-text-tertiary">
-          Sending a copy to manufacturing comes in the next step of the prototype. No units are made with a copy while it&apos;s for sale.
+          Send to manufacturing makes a draft of what a copy covers, up to its units left; the units are used once the order is paid. No units
+          are made with a copy while it&apos;s for sale.
         </p>
       )}
     </section>
@@ -529,6 +536,9 @@ function YourCopies({
 /** Why a Physical copy's files can't be downloaded now (each download takes one of its units). */
 const NO_UNITS_LEFT = "No units left on this copy, so its files can't be downloaded again.";
 const ON_SALE = "Take the copy off sale first: no units are used while it's for sale.";
+/** Why a Physical copy can't go to manufacturing now (D2). */
+const SEND_NO_UNITS = "No units left on this copy to manufacture.";
+const SEND_ON_SALE = "Take the copy off sale first: a copy for sale can't be manufactured.";
 
 function CopyRow({
   copy: c,
@@ -538,6 +548,7 @@ function CopyRow({
   units,
   noteId,
   sellHref,
+  project,
   products,
   zipName,
   buyerId,
@@ -550,7 +561,9 @@ function CopyRow({
   units: CopyUnits | null;
   noteId: string;
   sellHref: string;
-  /** What the copy covers: its files come in one .zip. */
+  /** The project the copy is of, for its manufacturing draft. */
+  project: { id: string; name: string };
+  /** What the copy covers: its files come in one .zip, and its manufacturing draft holds them. */
   products: CopyProduct[];
   zipName: string;
   buyerId: DemoBuyerId;
@@ -572,6 +585,23 @@ function CopyRow({
         : undefined,
     );
   const left = units ? units.left - 1 : 0;
+  // Send to manufacturing (D2, A13): a draft of what the copy covers, its quantity capped by the units left.
+  const send = useSendToManufacturing();
+  const pathname = usePathname();
+  const sendId = React.useId();
+  const [sendRefused, setSendRefused] = React.useState<string | null>(null);
+  const sendBlocked = units ? (c.listing ? SEND_ON_SALE : units.left === 0 ? SEND_NO_UNITS : null) : null;
+  const sendLine = sendBlocked ?? sendRefused;
+  const sendCopy = () => {
+    if (!units || sendBlocked) return;
+    setSendRefused(
+      send(
+        { id: project.id, name: project.name, image: products.find((x) => x.image)?.image ?? null },
+        products.map((x) => ({ name: x.name, job: x.build?.job ?? null, bp: x.build?.bp ?? null })),
+        { copyKey: c.key, label: [title, helpUse].filter(Boolean).join(" · "), allowance: units.left, href: pathname },
+      ),
+    );
+  };
   const downloadLine = blocked ?? (download.note || `${download.what}, in one .zip${units ? " · each download uses 1 unit" : ""}`);
   return (
     // The row is its own container: under 560 px (a phone, or a narrow page beside the sidebar) Download is the small
@@ -617,7 +647,15 @@ function CopyRow({
       )}
       <div className="flex flex-wrap items-start gap-4 [@container(max-width:559px)]:items-center">
         {units && (
-          <Button type="button" hierarchy="secondary" size="md" disabled aria-describedby={noteId} className="max-md:min-h-[var(--touch-min)]">
+          <Button
+            type="button"
+            hierarchy="secondary"
+            size="md"
+            aria-disabled={sendBlocked ? true : undefined}
+            aria-describedby={sendLine ? `${sendId} ${noteId}` : noteId}
+            onClick={sendCopy}
+            className={cn("max-md:min-h-[var(--touch-min)]", sendBlocked && "cursor-not-allowed opacity-60")}
+          >
             Send to manufacturing
           </Button>
         )}
@@ -655,6 +693,11 @@ function CopyRow({
             </Button>
           ))}
       </div>
+      {sendLine && (
+        <p id={sendId} aria-live="polite" className="m-0 text-sm leading-sm text-text-secondary">
+          {sendLine}
+        </p>
+      )}
       {download.what && (
         // Under the row, so it never widens the buttons' line: right, under Download; in a narrow row, from the left.
         <p
@@ -683,7 +726,7 @@ function CopyRow({
         >
           {`${title} has ${units.left} ${units.left === 1 ? "unit" : "units"} left. Downloading its files uses 1, so ${
             left === 0 ? "none will be left" : `${left} will be left`
-          }. A unit used doesn't come back.`}
+          }. A unit used doesn't come back.${units.left === 1 ? " You won't be able to send this copy to manufacturing." : ""}`}
         </ConfirmDialog>
       )}
     </li>

@@ -189,7 +189,7 @@ function cardIn(v: unknown): CardRef | null {
 
 function contextIn(v: unknown): ContextRef | null {
   if (!isRec(v)) return null;
-  if (v.kind === "listing" || v.kind === "team" || v.kind === "post" || v.kind === "job") return { kind: v.kind };
+  if (v.kind === "listing" || v.kind === "team" || v.kind === "post" || v.kind === "job" || v.kind === "rfq") return { kind: v.kind };
   return v.kind === "purchase" && isId(v.saleId) ? { kind: "purchase", saleId: v.saleId } : null;
 }
 

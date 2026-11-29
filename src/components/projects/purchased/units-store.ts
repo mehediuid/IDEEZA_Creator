@@ -47,6 +47,20 @@ export function appendUnits(entry: UnitsEntry): boolean {
   return true;
 }
 
+/** Takes one entry out of the log by its id (a cancelled manufacturing order gives its units back);
+ *  false when there was none or this browser couldn't save. */
+export function removeUnits(id: string): boolean {
+  const log = read();
+  if (!log.some((e) => e.id === id)) return false;
+  try {
+    window.localStorage.setItem(UNITS_KEY, JSON.stringify(log.filter((e) => e.id !== id)));
+  } catch {
+    return false;
+  }
+  for (const l of listeners) l();
+  return true;
+}
+
 function subscribe(onChange: () => void): () => void {
   const onStorage = (e: StorageEvent) => {
     if (e.key === null || e.key === UNITS_KEY) onChange();

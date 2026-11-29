@@ -5,7 +5,9 @@
 // the context card, the timeline and the composer — or, when sending isn't
 // possible, the line that says why. An open conversation is marked read when
 // it opens and whenever someone else's message arrives while the page is
-// visible, and that message is announced politely.
+// visible, and that message is announced politely. A manufacturer's conversation
+// (rfq-conversation.tsx) adds its manufacturing cards, View Quote and the
+// quote's dialogs through `extra`.
 
 import * as React from "react";
 import { Banner, Button } from "@/components/ideeza";
@@ -29,7 +31,10 @@ import type { MenuItem } from "./menu";
 import { useMessagesView } from "./messages-context";
 import { ReportDialog } from "./report-dialog";
 import { RequestBar } from "./request-bar";
-import { Timeline } from "./timeline";
+import { Timeline, type TimelineCard } from "./timeline";
+
+/** What a kind of conversation adds: cards in the timeline, header buttons, its own dialogs. */
+export type ConversationExtra = { cards?: readonly TimelineCard[]; actions?: React.ReactNode; layers?: React.ReactNode };
 
 const EMPTY: never[] = [];
 
@@ -50,6 +55,7 @@ export function ConversationView({
   create,
   pending,
   onSent,
+  extra,
 }: {
   /** Null for a draft: nothing is stored until the first Send. */
   conversation: Conversation | null;
@@ -61,6 +67,7 @@ export function ConversationView({
   /** The entry point's context (`?about=`), sent before the next message when it differs. */
   pending: ContextRef | null;
   onSent: (conversationId: string) => void;
+  extra?: ConversationExtra;
 }) {
   const { data, me, people } = useMessagesView();
   const { projects } = useManualProjects();
@@ -200,6 +207,7 @@ export function ConversationView({
         team={team}
         items={items}
         personId={team ? null : (other?.id ?? null)}
+        actions={extra?.actions}
       />
       {failure && (
         <div className="shrink-0 px-4 pt-4 md:px-8">
@@ -227,12 +235,14 @@ export function ConversationView({
         label={`Conversation with ${title}`}
         readOnly={!conversation}
         onReport={(entryId) => setReporting({ entryId })}
+        cards={extra?.cards}
       />
       {composer}
       <p aria-live="polite" className="sr-only">
         {announced.text}
         {announced.n % 2 ? " " : ""}
       </p>
+      {extra?.layers}
       {reporting && conversation && (
         <ReportDialog
           by={me}

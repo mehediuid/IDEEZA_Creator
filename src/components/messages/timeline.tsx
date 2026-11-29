@@ -4,7 +4,9 @@
 // first, a divider per day, context entries as a centred line, and messages in
 // groups (one sender, minutes apart) with the sender's name above in a team
 // conversation and the time under the group. It opens at the newest entry and
-// follows new ones while the reader is at the bottom (or wrote it).
+// follows new ones while the reader is at the bottom (or wrote it). A manufacturer's conversation
+// also shows its manufacturing cards (`cards`, drawn from the manufacturing record, never stored as
+// messages), placed among the messages by their time.
 
 import * as React from "react";
 import { Shield01Icon } from "@hugeicons/core-free-icons";
@@ -20,22 +22,37 @@ import type { DateLocale } from "@/lib/settings/prefs";
 import { useDates } from "@/lib/settings/use-dates";
 
 const GROUP_MS = 5 * 60 * 1000;
+const NO_CARDS: readonly TimelineCard[] = [];
 const NEAR_BOTTOM_PX = 96;
+
+/** A card that is not a message (a manufacturing card): its own node, on your side or theirs. */
+export type TimelineCard = { key: string; at: number; mine: boolean; node: React.ReactNode };
 
 type Row =
   | { kind: "day"; key: string; label: string }
   | { kind: "context"; entry: ContextEntry }
+  | { kind: "card"; card: TimelineCard }
   | { kind: "group"; key: string; from: string; items: MessageEntry[] };
 
-function rowsOf(entries: readonly Entry[], now: number, locale: DateLocale): Row[] {
+function rowsOf(entries: readonly Entry[], cards: readonly TimelineCard[], now: number, locale: DateLocale): Row[] {
   const rows: Row[] = [];
   let day = "";
-  for (const e of entries) {
-    const d = new Date(e.at).toDateString();
+  // Messages and cards by time; a card before a message sent the same millisecond.
+  const all: ({ at: number; entry: Entry } | { at: number; card: TimelineCard })[] = [
+    ...cards.map((card) => ({ at: card.at, card })),
+    ...entries.map((entry) => ({ at: entry.at, entry })),
+  ].sort((a, b) => a.at - b.at);
+  for (const item of all) {
+    const d = new Date(item.at).toDateString();
     if (d !== day) {
       day = d;
-      rows.push({ kind: "day", key: `day-${e.id}`, label: dayLabelOf(e.at, now, locale) });
+      rows.push({ kind: "day", key: `day-${"card" in item ? item.card.key : item.entry.id}`, label: dayLabelOf(item.at, now, locale) });
     }
+    if ("card" in item) {
+      rows.push({ kind: "card", card: item.card });
+      continue;
+    }
+    const e = item.entry;
     if (e.kind === "context") {
       rows.push({ kind: "context", entry: e });
       continue;
@@ -58,6 +75,7 @@ export function Timeline({
   label,
   readOnly,
   onReport,
+  cards = NO_CARDS,
 }: {
   conversationId: string | null;
   entries: readonly Entry[];
@@ -69,6 +87,7 @@ export function Timeline({
   label: string;
   readOnly: boolean;
   onReport: (entryId: string) => void;
+  cards?: readonly TimelineCard[];
 }) {
   const { me, now, people } = useMessagesView();
   const infoOf = useContextInfo(teamMemberId, subject);
@@ -77,8 +96,9 @@ export function Timeline({
   const atBottom = React.useRef(true);
   // Settings › Language › Date & Time Formatting.
   const { locale } = useDates();
-  const rows = React.useMemo(() => rowsOf(entries, now, locale), [entries, now, locale]);
+  const rows = React.useMemo(() => rowsOf(entries, cards, now, locale), [entries, cards, now, locale]);
   const last = entries[entries.length - 1];
+  const lastCard = cards[cards.length - 1];
 
   const toBottom = () => {
     const el = scrollRef.current;
@@ -93,6 +113,11 @@ export function Timeline({
   React.useLayoutEffect(() => {
     if (atBottom.current || last?.from === me) toBottom();
   }, [last?.id, last?.from, me]);
+
+  // A new card follows the reader the same way a message from someone else does.
+  React.useLayoutEffect(() => {
+    if (atBottom.current) toBottom();
+  }, [lastCard?.key]);
 
   // Photos load after the first paint and push the newest message down.
   React.useEffect(() => {
@@ -130,6 +155,13 @@ export function Timeline({
                 <span aria-hidden className="h-px flex-1 bg-border" />
                 <p className="text-md font-medium leading-md text-text-tertiary">{row.label}</p>
                 <span aria-hidden className="h-px flex-1 bg-border" />
+              </div>
+            );
+          }
+          if (row.kind === "card") {
+            return (
+              <div key={row.card.key} className={cn("flex flex-col", row.card.mine ? "items-end" : "items-start")}>
+                {row.card.node}
               </div>
             );
           }

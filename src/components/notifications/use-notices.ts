@@ -22,7 +22,10 @@ import { useWelcomeOffer } from "@/components/credits/welcome-offer";
 import { COMMENTS_KEY, decodeComments } from "@/lib/innovations/comments-store";
 import { personOf, ME as POST_ME } from "@/lib/innovations/people";
 import { mineSlugOf, postIdOfProject } from "@/lib/innovations/slug";
-import { readStoredKey, subscribeStores } from "@/lib/key-store";
+import { readStoredKey, subscribeStores, useStoredKey } from "@/lib/key-store";
+import { noticesOf } from "@/lib/manufacturing/rules";
+import { settle } from "@/lib/manufacturing/sim";
+import { MANUFACTURING_KEY, decodeManufacturing } from "@/lib/manufacturing/store";
 import { useManualProjects, type ManualProject } from "@/lib/manual/projects";
 import { usePayout } from "@/lib/account/use-payout";
 import { useMarket } from "@/lib/market/market-store";
@@ -36,11 +39,13 @@ import {
   buildNotices,
   coinNotices,
   commentNotices,
+  manufacturingNotices,
   marketNotices,
   messageNotices,
   payoutNotices,
   videoNotices,
   heldLiveNotices,
+  type ManufacturingNoticeInput,
   type SharedPostInput,
 } from "@/lib/notifications/sources";
 import type { Notice } from "@/lib/notifications/types";
@@ -91,6 +96,18 @@ function useSharedComments(projects: readonly ManualProject[]): SharedPostInput[
       comments: decodeComments(raws[i] || null, postIdOfProject(p.id))?.comments ?? [],
     }));
   }, [shared, snapshot]);
+}
+
+/** Send to Manufacture's news (plan I06): the stored record with the sample manufacturers' due
+ *  moves landed in memory. Read only — the bell never plants the sample work or writes the record;
+ *  an account that never opened Manufacturing has none. */
+function useManufacturingNews(now: number): { hydrated: boolean; list: ManufacturingNoticeInput[]; plantedAt: number } {
+  const { hydrated, raw } = useStoredKey(MANUFACTURING_KEY);
+  return React.useMemo(() => {
+    const data = hydrated && now ? decodeManufacturing(raw) : null;
+    if (!data) return { hydrated, list: [], plantedAt: 0 };
+    return { hydrated, list: noticesOf(settle(data, now).data, now), plantedAt: data.seeded };
+  }, [hydrated, raw, now]);
 }
 
 /** Marks notices read: in the bell's own keys, and a Blog result also where the Blog keeps it,
@@ -153,6 +170,7 @@ export function useNotices(): NoticeFeed {
   const reads = useNoticeReads();
   const payout = usePayout();
   const offer = useWelcomeOffer();
+  const manufacturing = useManufacturingNews(now);
 
   const { hydrated: historyReady, getChat } = history;
   const all = React.useMemo<Notice[]>(() => {
@@ -196,6 +214,7 @@ export function useNotices(): NoticeFeed {
       ...(held.hydrated ? heldLiveNotices(held.store.live) : []),
       ...commentNotices(shared, POST_ME.id, (id) => personOf(id).name),
       ...(payout ? payoutNotices(payout.methodLog) : []),
+      ...manufacturingNotices(manufacturing.list, manufacturing.plantedAt),
     ];
   }, [
     now,
@@ -230,6 +249,7 @@ export function useNotices(): NoticeFeed {
     held.store.live,
     shared,
     payout,
+    manufacturing,
   ]);
 
   const names = React.useMemo(() => new Map(projects.map((p) => [p.id, p.name.trim() || "Untitled project"])), [projects]);
@@ -250,6 +270,7 @@ export function useNotices(): NoticeFeed {
         credits.hydrated &&
         plan.hydrated &&
         video.hydrated &&
+        manufacturing.hydrated &&
         reads.hydrated,
       settings,
       all,
@@ -276,6 +297,7 @@ export function useNotices(): NoticeFeed {
     credits.hydrated,
     plan.hydrated,
     video.hydrated,
+    manufacturing.hydrated,
     names,
   ]);
 }

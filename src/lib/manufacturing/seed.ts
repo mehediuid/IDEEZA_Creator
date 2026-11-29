@@ -1,0 +1,654 @@
+// The sample work (A15, X21, Prototype only), planted once per account so every screen and every
+// state can be walked from the first visit:
+// - Draft: "Complete Drone System" (3 boards, 3 printed parts, as drawn) and "Air Quality Room
+//   Sensor" made from a bought copy (Copy #7 of 50 · Business use, 40 units left).
+// - Quotes: "Smart Plant Watering Hub", RFQ-1042 to four manufacturers — Quote Received (revised
+//   once, with 2 substitute parts to review), Pending, Declined (with its reason), Expired.
+// - "65W GaN Charger Board": an Accepted quote and its order (ORD-102393, Accepted); the other
+//   quote Not chosen.
+// - Orders in every status: Accepted, In Progress, Shipped, Delivered, Refund Requested, Disputed
+//   (with a thread), Cancel Requested; history: Completed (with a review), Refunded, Cancelled.
+// - Two saved addresses, the Figma's the default.
+// Every later step of a sample order is planned days ahead, so nothing races on the first visit.
+// Pure, relative imports only.
+
+import { SHIPPING_METHODS, couponOf, defaultAssembly, defaultPcbSpec, defaultPrintSpec, defaultStencil, type BuildTimeId } from "./catalog";
+import { fitOf } from "./fit";
+import { manufacturerOf } from "./manufacturers";
+import { DAY_MS, HOUR_MS, MINUTE_MS, usd } from "./money";
+import { quotePriceFor, quoteTotalCents, servicesOf, summaryOf, wholeUnits } from "./price";
+import { sampleSubstitutes } from "./rules";
+import { trackingNumberOf } from "./sim";
+import type { Address, BomLine, Draft, DraftPart, FileRef, ManufacturingData, Order, PlacementLine, PrintSpec, Quote, QuoteEvent, QuoteRequest, ServiceId } from "./types";
+
+const img = (name: string) => `/innovations/${name}`;
+
+const placementOf = (bom: readonly BomLine[]): PlacementLine[] =>
+  bom.map((l) => ({ designators: l.ref, partName: l.name, ...(l.mpn ? { comment: l.mpn } : null), ...(l.pkg ? { footprint: l.pkg } : null) }));
+
+function board(
+  id: string,
+  productName: string,
+  name: string,
+  image: string,
+  layers: number,
+  w: number,
+  h: number,
+  finish: string,
+  opts: { assembly?: boolean; stencil?: boolean; bom?: BomLine[] } = {},
+): DraftPart {
+  const detected = { layers, widthMm: w, heightMm: h };
+  const bom = opts.bom ?? [];
+  return {
+    id,
+    kind: "pcb",
+    productId: null,
+    productName,
+    name,
+    image,
+    detected,
+    bom,
+    placement: placementOf(bom),
+    pcb: { ...defaultPcbSpec(detected), surfaceFinish: finish, assembly: opts.assembly ? defaultAssembly() : null, stencil: opts.stencil ? defaultStencil() : null },
+  };
+}
+
+function shell(id: string, productName: string, name: string, image: string, size: { l: number; w: number; h: number }, print: Partial<PrintSpec> = {}): DraftPart {
+  return { id, kind: "3d", productId: null, productName, name, image, sizeMm: size, modelUrl: null, print: { ...defaultPrintSpec(), ...print } };
+}
+
+const files = (slug: string, boards: number, firmware: boolean): FileRef[] => [
+  ...Array.from({ length: boards }, (_, i): FileRef => ({ name: `${slug}${boards > 1 ? `-board-${i + 1}` : ""}-board-files.zip`, size: 162_000 + i * 21_400, kind: "board" })),
+  { name: `${slug}-parts-list.csv`, size: 620, kind: "bom" },
+  { name: `${slug}-placement.csv`, size: 540, kind: "placement" },
+  ...(firmware ? [{ name: `${slug.replace(/-/g, "_")}.ino`, size: 4_200, kind: "firmware" as const }] : []),
+];
+
+// The Figma's parts list (SPEC-05), numbered from U1 and with "Package" spelled out.
+const DRONE_BOM: BomLine[] = [
+  { ref: "U1", name: "AMS54-45.33", mpn: "AMs1117.33", pkg: "SOT-223", qty: 4, maker: "Yego" },
+  { ref: "U2", name: "BMT76-32.12", mpn: "BMs1188.45", pkg: "SOT-223", qty: 3, maker: "Zima" },
+  { ref: "U3", name: "QRS12-56.78", mpn: "QRs1005.67", pkg: "SOT-223", qty: 5, maker: "Tango" },
+  { ref: "U4", name: "PLX45-12.34", mpn: "PLs987.21", pkg: "SOT-223", qty: 2, maker: "Echo" },
+  { ref: "U5", name: "XCV90-77.88", mpn: "XCs1456.89", pkg: "SOT-223", qty: 6, maker: "Oscar" },
+  { ref: "U6", name: "YZA34-23.45", mpn: "YAs765.43", pkg: "SOT-223", qty: 1, maker: "Nova" },
+  { ref: "U7", name: "BCD89-11.22", mpn: "BCs910.12", pkg: "SOT-223", qty: 4, maker: "Luna" },
+  { ref: "U8", name: "EFG67-99.99", mpn: "EFs654.32", pkg: "SOT-223", qty: 7, maker: "Sierra" },
+  { ref: "U9", name: "HIJ45-30.10", mpn: "HJs1234.56", pkg: "SOT-223", qty: 5, maker: "Maverick" },
+  { ref: "U10", name: "KLM12-88.88", mpn: "KLs987.65", pkg: "SOT-223", qty: 3, maker: "Zephyr" },
+];
+
+const HUB_BOM: BomLine[] = [
+  { ref: "U1", name: "ESP32-C3 module", qty: 1 },
+  { ref: "U2", name: "Soil moisture sensor IC", qty: 1 },
+  { ref: "Q1", name: "Pump driver MOSFET", qty: 1 },
+  { ref: "J1", name: "USB-C connector", qty: 1 },
+  { ref: "J2", name: "Pump terminal block", qty: 1 },
+  { ref: "R1", name: "10 kΩ resistor", qty: 6 },
+  { ref: "C1", name: "100 nF capacitor", qty: 8 },
+  { ref: "D1", name: "Status LED", qty: 1 },
+];
+
+const smallBom = (mcu: string, extra: string): BomLine[] => [
+  { ref: "U1", name: mcu, qty: 1 },
+  { ref: "U2", name: extra, qty: 1 },
+  { ref: "J1", name: "USB-C connector", qty: 1 },
+  { ref: "R1", name: "10 kΩ resistor", qty: 4 },
+  { ref: "C1", name: "100 nF capacitor", qty: 6 },
+];
+
+const ALL_OFF: Record<ServiceId, boolean> = { fabrication: false, sourcing: false, assembly: false, printing: false, stencil: false, testing: false };
+
+/** A quote as the sample manufacturer would have sent it at `at`. */
+function receivedQuote(id: string, r: QuoteRequest, mfrId: string, at: number, subs = sampleSubstitutesFor(r, id, false)): Quote {
+  const m = manufacturerOf(mfrId)!;
+  const prices = r.volumes.map((v) => quotePriceFor(m, r, v, subs));
+  return {
+    id,
+    requestId: r.id,
+    manufacturerId: mfrId,
+    status: "received",
+    receivedAt: at,
+    validUntil: at + 7 * DAY_MS,
+    prices,
+    leadDays: m.leadDays,
+    included: (Object.keys(r.services) as ServiceId[]).filter((s) => r.services[s] && m.services.includes(s)),
+    substitutes: subs,
+    partsReviewed: subs.length === 0,
+    revision: 0,
+    events: [
+      { at: r.sentAt, kind: "sent" },
+      { at, kind: "received", note: `${usd(quoteTotalCents(prices[0]))} for ${prices[0].volume.toLocaleString("en-US")} pcs` },
+    ],
+  };
+}
+function sampleSubstitutesFor(r: QuoteRequest, quoteId: string, give: boolean) {
+  return give ? sampleSubstitutes(r.parts.filter((p) => r.include[p.kind]), quoteId) : [];
+}
+
+type PlantedOrder = {
+  n: number;
+  rfq: number;
+  name: string;
+  image: string;
+  mfrId: string;
+  parts: DraftPart[];
+  volume: number;
+  paidAgoDays: number;
+  /** Days from now for each of the 7 steps (negative = done). */
+  steps: number[];
+  methodId: string;
+  buildTime?: BuildTimeId;
+  coupon?: string;
+  services?: Partial<Record<ServiceId, boolean>>;
+  targetCents?: number;
+  extra?: (o: Order, now: number) => Partial<Order>;
+};
+
+function plantOrder(p: PlantedOrder, shipTo: Address, now: number): { draft: Draft; request: QuoteRequest; quote: Quote; order: Order } {
+  const draftId = `s-mfd-order-${p.n}`;
+  const include = { pcb: p.parts.some((x) => x.kind === "pcb"), "3d": p.parts.some((x) => x.kind === "3d") };
+  const services = { ...ALL_OFF, ...servicesOf(p.parts, include), ...p.services };
+  const paidAt = now - p.paidAgoDays * DAY_MS;
+  const sentAt = paidAt - 3 * DAY_MS;
+  const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const fileList = files(slug, p.parts.filter((x) => x.kind === "pcb").length, true);
+  const request: QuoteRequest = {
+    id: `RFQ-${p.rfq}`,
+    draftId,
+    sentAt,
+    services,
+    assemblyProcess: services.assembly ? "SMT" : null,
+    sides: services.assembly ? "Single-side" : null,
+    volumes: [p.volume],
+    targetCents: p.targetCents ?? null,
+    timeline: { from: sentAt + DAY_MS, to: sentAt + 30 * DAY_MS },
+    requirement: "",
+    manufacturerIds: [p.mfrId],
+    parts: p.parts,
+    include,
+    files: fileList,
+  };
+  const quoteId = `QT-${p.rfq}-1`;
+  const received = receivedQuote(quoteId, request, p.mfrId, sentAt + 4 * HOUR_MS);
+  const orderId = `ORD-${p.n}`;
+  const quote: Quote = { ...received, status: "accepted", orderId, events: [...received.events, { at: paidAt - 5 * MINUTE_MS, kind: "accepted", note: orderId }] };
+  const method = SHIPPING_METHODS.find((m) => m.id === p.methodId) ?? SHIPPING_METHODS[0];
+  const buildTime = p.buildTime ?? "standard";
+  const coupon = p.coupon ? couponOf(p.coupon) : null;
+  const summary = summaryOf({ price: quote.prices[0], services, buildTime, shipping: { name: method.name, cents: method.cents }, coupon });
+  const couponLine = summary.lines.find((l) => l.label === "Coupon Applied");
+  const stepAt = p.steps.map((d, i) => (i === 0 ? paidAt : now + d * DAY_MS));
+  const base: Order = {
+    id: orderId,
+    quoteId,
+    requestId: request.id,
+    draftId,
+    projectName: p.name,
+    image: p.image,
+    manufacturerId: p.mfrId,
+    volume: p.volume,
+    parts: p.parts,
+    include,
+    services,
+    assemblyProcess: request.assemblyProcess,
+    sides: request.sides,
+    leadDays: quote.leadDays,
+    buildTime,
+    shipping: { methodId: method.id, name: method.name, days: method.days, cents: method.cents },
+    shipTo,
+    billTo: null,
+    coupon: coupon && couponLine ? { code: coupon.code, cents: -couponLine.cents } : null,
+    summary: summary.lines,
+    totalCents: summary.totalCents,
+    targetCents: request.targetCents,
+    paid: { method: "crypto", at: paidAt, coin: "USDT", txHash: `0x${(p.n * 7919).toString(16).padStart(8, "0")}a41c9e2f0b7d3c58e1f6a2b9c04d7e3f5a8b1c6d2e9f40` },
+    stepAt,
+    copy: null,
+    sample: true,
+  };
+  const carrier = method.carrier;
+  const order: Order = {
+    ...base,
+    ...(stepAt[5] <= now ? { tracking: { carrier, number: trackingNumberOf(orderId, carrier) } } : null),
+    ...p.extra?.(base, now),
+  };
+  const draft: Draft = {
+    id: draftId,
+    projectId: null,
+    projectName: p.name,
+    image: p.image,
+    createdAt: sentAt - DAY_MS,
+    updatedAt: sentAt,
+    quantity: p.volume,
+    include,
+    parts: p.parts,
+    files: fileList,
+    copy: null,
+    sample: true,
+  };
+  return { draft, request, quote, order };
+}
+
+/** The sample record, planted at `now`. */
+export function seedData(now: number): ManufacturingData {
+  const addresses: Address[] = [
+    { id: "s-adr-home", country: "United States", city: "Manchester", line: "4517 Washington Ave, Manchester, KY 39495", isDefault: true },
+    { id: "s-adr-lab", country: "Bangladesh", city: "Dhaka", line: "House 12, Road 7, Dhanmondi, Dhaka 1205", isDefault: false },
+  ];
+  const shipTo = addresses[0];
+
+  // ── Draft tab ──
+  const droneName = "Complete Drone System";
+  const droneImg = img("swarm-beacon-drone.png");
+  const drone: Draft = {
+    id: "s-mfd-drone",
+    projectId: null,
+    projectName: droneName,
+    image: droneImg,
+    createdAt: now - 2 * DAY_MS,
+    updatedAt: now - 2 * DAY_MS,
+    quantity: 5,
+    include: { pcb: true, "3d": true },
+    parts: [
+      board("s-drone-sensor", droneName, "Sensor board PCB", img("air-quality-room-sensor.png"), 4, 92, 64, "ENIG", { assembly: true, bom: DRONE_BOM }),
+      board("s-drone-power", droneName, "Power supply PCB", img("bench-power-supply-0-30v.png"), 4, 92, 64, "ENIG"),
+      board("s-drone-control", droneName, "Control board PCB", img("65w-gan-charger-board.png"), 4, 92, 64, "ENIG"),
+      shell("s-drone-shell", droneName, "Enclosure shell", droneImg, { l: 110, w: 80, h: 24 }, { technology: "FDM (Plastic)", material: "PETG" }),
+      shell("s-drone-heatsink", droneName, "Heat sink", droneImg, { l: 60, w: 40, h: 18 }, { technology: "FDM (Plastic)", material: "PETG", productDesc: { category: "Irregular shape", item: "Plastic Knob", hs: "392690" } }),
+      shell("s-drone-carrier", droneName, "Carrier shell", droneImg, { l: 110, w: 80, h: 24 }, { technology: "FDM (Plastic)", material: "PETG" }),
+    ],
+    files: [
+      { name: "sensor-board-files.zip", size: 182_000, kind: "board" },
+      { name: "power-supply-board-files.zip", size: 164_000, kind: "board" },
+      { name: "control-board-files.zip", size: 171_000, kind: "board" },
+      { name: "drone-parts-list.csv", size: 560, kind: "bom" },
+      { name: "drone-placement.csv", size: 470, kind: "placement" },
+      { name: "drone_flight_controller.ino", size: 6_800, kind: "firmware" },
+    ],
+    copy: null,
+    sample: true,
+  };
+
+  const airName = "Air Quality Room Sensor";
+  const airImg = img("air-quality-room-sensor.png");
+  const air: Draft = {
+    id: "s-mfd-air",
+    projectId: null,
+    projectName: airName,
+    image: airImg,
+    createdAt: now - 6 * HOUR_MS,
+    updatedAt: now - 6 * HOUR_MS,
+    quantity: 5,
+    include: { pcb: true, "3d": true },
+    parts: [
+      board("s-air-pcb", airName, `${airName} PCB`, airImg, 2, 60, 45, "HASL(with lead)", { assembly: true, bom: smallBom("ESP32-C3 module", "CO₂ and particle sensor") }),
+      shell("s-air-shell", airName, `${airName} enclosure`, airImg, { l: 70, w: 50, h: 28 }),
+    ],
+    files: files("air-quality-room-sensor", 1, true),
+    copy: { copyKey: "p7:copy-7", label: "Copy #7 of 50 · Business use", allowance: 40, href: "/projects/purchased/p7" },
+    sample: true,
+  };
+
+  // ── Quotes tab: RFQ-1042 in every quote state ──
+  const hubName = "Smart Plant Watering Hub";
+  const hubImg = img("smart-plant-watering-hub.png");
+  const hubParts = [
+    board("s-hub-pcb", hubName, `${hubName} PCB`, hubImg, 4, 80, 60, "ENIG", { assembly: true, bom: HUB_BOM }),
+    shell("s-hub-shell", hubName, `${hubName} enclosure`, hubImg, { l: 120, w: 90, h: 45 }),
+  ];
+  const hubSent = now - 9 * DAY_MS;
+  const hub: Draft = {
+    id: "s-mfd-hub",
+    projectId: null,
+    projectName: hubName,
+    image: hubImg,
+    createdAt: hubSent - DAY_MS,
+    updatedAt: hubSent,
+    quantity: 100,
+    include: { pcb: true, "3d": true },
+    parts: hubParts,
+    files: files("smart-plant-watering-hub", 1, true),
+    copy: null,
+    sample: true,
+  };
+  const rfq1042: QuoteRequest = {
+    id: "RFQ-1042",
+    draftId: hub.id,
+    sentAt: hubSent,
+    services: { fabrication: true, sourcing: true, assembly: true, printing: true, stencil: false, testing: true },
+    assemblyProcess: "SMT",
+    sides: "Single-side",
+    volumes: [100, 250],
+    targetCents: 120000,
+    timeline: { from: now + 3 * DAY_MS, to: now + 21 * DAY_MS },
+    requirement: "Please keep the enclosure lid's snap-fit to ±0.1 mm and pack each unit in its own antistatic bag.",
+    manufacturerIds: ["precision-circuit", "pearl-river", "mekong", "lone-star"],
+    parts: hubParts,
+    include: { ...hub.include },
+    files: hub.files,
+  };
+  // 1. PrecisionCircuit: quoted, revised once (5 % lower), 2 substitute parts to review.
+  const pcFirst = receivedQuote("QT-1042-1", rfq1042, "precision-circuit", hubSent + 2 * HOUR_MS, sampleSubstitutesFor(rfq1042, "QT-1042-1", true));
+  const revisedAt = now - DAY_MS;
+  const pcPrices = pcFirst.prices.map((p) => ({ ...p, counterCents: -wholeUnits(quoteTotalCents(p) * 0.05, p.volume) }));
+  const pcEvents: QuoteEvent[] = [
+    ...pcFirst.events,
+    { at: revisedAt - 8 * HOUR_MS, kind: "revise_asked", note: "Could you bring the 100 pcs price closer to our $1,200 target?" },
+    { at: revisedAt, kind: "revised", note: usd(quoteTotalCents(pcPrices[0])) },
+  ];
+  const qPc: Quote = { ...pcFirst, prices: pcPrices, revision: 1, receivedAt: revisedAt, validUntil: revisedAt + 7 * DAY_MS, events: pcEvents };
+  // 2. Pearl River: still working on it.
+  const pearl = manufacturerOf("pearl-river")!;
+  const qPearl: Quote = {
+    id: "QT-1042-2",
+    requestId: rfq1042.id,
+    manufacturerId: pearl.id,
+    status: "pending",
+    plan: { at: now + DAY_MS, answer: "quote" },
+    prices: [],
+    leadDays: pearl.leadDays,
+    included: ["fabrication", "sourcing", "assembly", "printing", "testing"],
+    substitutes: [],
+    partsReviewed: true,
+    revision: 0,
+    events: [{ at: hubSent, kind: "sent" }],
+  };
+  // 3. Mekong: declined, it makes up to 2 layers.
+  const mekong = manufacturerOf("mekong")!;
+  const mekongFails = fitOf(mekong, hubParts, rfq1042.include, rfq1042.services).fails;
+  const qMekong: Quote = {
+    id: "QT-1042-3",
+    requestId: rfq1042.id,
+    manufacturerId: mekong.id,
+    status: "declined",
+    prices: [],
+    leadDays: mekong.leadDays,
+    included: ["fabrication", "sourcing", "assembly", "printing"],
+    substitutes: [],
+    partsReviewed: true,
+    declineReason: { title: "Manufacturing capability mismatch", text: `We can't take this request as sent. ${mekongFails.join(". ")}.` },
+    revision: 0,
+    events: [
+      { at: hubSent, kind: "sent" },
+      { at: hubSent + 20 * MINUTE_MS, kind: "declined", note: "Manufacturing capability mismatch" },
+    ],
+  };
+  // 4. Lone Star: quoted, nobody answered within 7 days.
+  const lsReceived = receivedQuote("QT-1042-4", rfq1042, "lone-star", hubSent + 4 * HOUR_MS);
+  const qLone: Quote = { ...lsReceived, status: "expired", events: [...lsReceived.events, { at: lsReceived.validUntil!, kind: "expired" }] };
+
+  // ── An accepted quote and its order (Accepted) ──
+  const ganName = "65W GaN Charger Board";
+  const ganImg = img("65w-gan-charger-board.png");
+  const ganParts = [
+    board("s-gan-pcb", ganName, `${ganName} PCB`, ganImg, 2, 70, 50, "LeadFree HASL", { assembly: true, bom: smallBom("GaN half-bridge driver", "USB-PD controller") }),
+    shell("s-gan-shell", ganName, `${ganName} enclosure`, ganImg, { l: 75, w: 55, h: 30 }, { technology: "MJF (Nylon)", material: "PA12 Nylon (Grey)", color: "Black" }),
+  ];
+  const gan = plantOrder(
+    {
+      n: 102393,
+      rfq: 1041,
+      name: ganName,
+      image: ganImg,
+      mfrId: "precision-circuit",
+      parts: ganParts,
+      volume: 100,
+      paidAgoDays: 2 / 24,
+      steps: [0, 1, 2, 3, 4, 5, 8],
+      methodId: "dhl-standard",
+      targetCents: 90000,
+    },
+    shipTo,
+    now,
+  );
+  const deccan = manufacturerOf("deccan")!;
+  const ganOther = receivedQuote("QT-1041-2", gan.request, deccan.id, gan.request.sentAt + 6 * HOUR_MS);
+  const qGanOther: Quote = { ...ganOther, status: "not_chosen", events: [...ganOther.events, { at: gan.order.paid.at, kind: "not_chosen" }] };
+  gan.request.manufacturerIds = ["precision-circuit", deccan.id];
+
+  // ── Orders in every other status ──
+  const glove = img("gesture-control-glove.png");
+  const planted = [
+    plantOrder(
+      {
+        n: 102392,
+        rfq: 1040,
+        name: "Bench Power Supply 0–30V",
+        image: img("bench-power-supply-0-30v.png"),
+        mfrId: "pearl-river",
+        parts: [board("s-bps-pcb", "Bench Power Supply 0–30V", "Bench Power Supply PCB", img("bench-power-supply-0-30v.png"), 4, 100, 80, "ENIG", { assembly: true, bom: smallBom("Buck-boost controller", "Current-sense amplifier") })],
+        volume: 50,
+        paidAgoDays: 4,
+        steps: [0, -3, -1, 1, 2, 3, 6],
+        methodId: "fedex-express",
+        buildTime: "rush",
+      },
+      shipTo,
+      now,
+    ),
+    plantOrder(
+      {
+        n: 102391,
+        rfq: 1039,
+        name: "Gesture Control Glove",
+        image: glove,
+        mfrId: "lone-star",
+        parts: [
+          board("s-glove-pcb", "Gesture Control Glove", "Gesture Control Glove PCB", glove, 2, 45, 35, "ENIG", { assembly: true, bom: smallBom("nRF52840 module", "6-axis IMU") }),
+          shell("s-glove-shell", "Gesture Control Glove", "Gesture Control Glove enclosure", glove, { l: 50, w: 40, h: 14 }, { color: "Black", material: "Black Resin" }),
+        ],
+        volume: 20,
+        paidAgoDays: 8,
+        steps: [0, -7, -6, -5, -4, -1, 3],
+        methodId: "fedex-express",
+      },
+      shipTo,
+      now,
+    ),
+    plantOrder(
+      {
+        n: 102390,
+        rfq: 1038,
+        name: "Heart Rate Fitness Band",
+        image: img("heart-rate-fitness-band.png"),
+        mfrId: "precision-circuit",
+        parts: [
+          board("s-band-pcb", "Heart Rate Fitness Band", "Heart Rate Fitness Band PCB", img("heart-rate-fitness-band.png"), 4, 38, 22, "ENIG", { assembly: true, stencil: true, bom: smallBom("BLE SoC", "Optical heart-rate sensor") }),
+          shell("s-band-shell", "Heart Rate Fitness Band", "Heart Rate Fitness Band enclosure", img("heart-rate-fitness-band.png"), { l: 42, w: 26, h: 12 }, { technology: "SLS (Nylon)", material: "PA12 Nylon (Black)", color: "Black" }),
+        ],
+        volume: 100,
+        paidAgoDays: 12,
+        steps: [0, -11, -10, -8, -6, -4, -2],
+        methodId: "dhl-standard",
+        coupon: "IDEEZA30",
+        targetCents: 150000,
+      },
+      shipTo,
+      now,
+    ),
+    plantOrder(
+      {
+        n: 102389,
+        rfq: 1037,
+        name: "USB-C Power Meter",
+        image: img("usb-c-power-meter.png"),
+        mfrId: "deccan",
+        parts: [board("s-meter-pcb", "USB-C Power Meter", "USB-C Power Meter PCB", img("usb-c-power-meter.png"), 2, 40, 25, "LeadFree HASL", { assembly: true, bom: smallBom("Power-monitor IC", "OLED driver") })],
+        volume: 200,
+        paidAgoDays: 15,
+        steps: [0, -14, -12, -10, -9, -7, -4],
+        methodId: "economy",
+        extra: (o, now) => ({
+          refund: { reason: "Defective units", cents: Math.round(o.totalCents * 0.3), text: "About a third of the meters show no reading on the display.", at: now - DAY_MS, answerAt: now + 2 * DAY_MS },
+        }),
+      },
+      shipTo,
+      now,
+    ),
+    plantOrder(
+      {
+        n: 102388,
+        rfq: 1036,
+        name: "Solar MPPT Controller",
+        image: img("solar-mppt-controller.png"),
+        mfrId: "penang",
+        parts: [board("s-mppt-pcb", "Solar MPPT Controller", "Solar MPPT Controller PCB", img("solar-mppt-controller.png"), 4, 90, 70, "ENIG", { assembly: true, bom: smallBom("MPPT charge controller", "Gate driver") })],
+        volume: 60,
+        paidAgoDays: 20,
+        steps: [0, -19, -17, -15, -13, -11, -9],
+        methodId: "dhl-standard",
+        services: { testing: false },
+        extra: (o, now) => {
+          const at = now - 7 * DAY_MS;
+          const cents = Math.round(o.totalCents * 0.8);
+          return {
+            refund: { reason: "Doesn't match the specification", cents, text: "The boards came with HASL, not the ENIG finish we accepted.", at: at - 10_000, answerAt: at, outcome: "refused" },
+            dispute: {
+              caseId: "CASE-567648",
+              openedAt: at,
+              reason: "Doesn't match the specification",
+              cents,
+              messages: [
+                {
+                  id: "s-dm-1",
+                  at,
+                  author: "manufacturer",
+                  text: "We made 60 pcs to the accepted specification and checked every unit before shipping. We can't refund this without evidence of the problem. Please share photos of the boards. — Aisha Rahman, Penang Precision Assembly",
+                  files: [],
+                },
+                { id: "s-dm-2", at: at + 1000, author: "ideeza", text: "IDEEZA opened this case because the refund wasn't agreed. The money stays with IDEEZA until it is decided. IDEEZA answers within 7 business days.", files: [] },
+                {
+                  id: "s-dm-3",
+                  at: at + 5 * HOUR_MS,
+                  author: "you",
+                  text: "Photos attached: the pads are tin-coloured and uneven, which is HASL. The quote and the order say ENIG.",
+                  files: [
+                    { name: "board-pads-closeup.jpg", size: 412_000, type: "image/jpeg", url: img("solar-mppt-controller.png") },
+                    { name: "accepted-spec.png", size: 238_000, type: "image/png", url: img("65w-gan-charger-board.png") },
+                  ],
+                },
+                {
+                  id: "s-dm-4",
+                  at: at + 2 * DAY_MS,
+                  author: "manufacturer",
+                  text: "Thank you for the photos. We are checking the batch records for this order and will reply here.",
+                  files: [],
+                },
+              ],
+            },
+          };
+        },
+      },
+      shipTo,
+      now,
+    ),
+    plantOrder(
+      {
+        n: 102384,
+        rfq: 1035,
+        name: "Pocket Synth Sequencer",
+        image: img("pocket-synth-sequencer.png"),
+        mfrId: "formosa",
+        parts: [board("s-synth-pcb", "Pocket Synth Sequencer", "Pocket Synth Sequencer PCB", img("pocket-synth-sequencer.png"), 4, 110, 70, "ENIG", { assembly: true, bom: smallBom("Audio DSP", "Codec") })],
+        volume: 30,
+        paidAgoDays: 3 / 24,
+        steps: [0, 1, 2, 3, 4, 5, 8],
+        methodId: "fedex-express",
+        extra: (_o, now) => ({ cancel: { reason: "Wrong file", text: "I sent the old revision of the board. I'll send the new one in a fresh request.", at: now - HOUR_MS, answerAt: now + DAY_MS } }),
+      },
+      shipTo,
+      now,
+    ),
+    // History.
+    plantOrder(
+      {
+        n: 102387,
+        rfq: 1034,
+        name: "LoRa Weather Station",
+        image: img("lora-weather-station.png"),
+        mfrId: "isar",
+        parts: [
+          board("s-lora-pcb", "LoRa Weather Station", "LoRa Weather Station PCB", img("lora-weather-station.png"), 2, 65, 50, "ENIG"),
+          shell("s-lora-shell", "LoRa Weather Station", "LoRa Weather Station enclosure", img("lora-weather-station.png"), { l: 90, w: 70, h: 40 }, { technology: "MJF (Nylon)", material: "PA12 Nylon (Grey)" }),
+        ],
+        volume: 25,
+        paidAgoDays: 40,
+        steps: [0, -38, -36, -34, -32, -29, -25],
+        methodId: "dhl-standard",
+        extra: (_o, now) => ({
+          confirmedAt: now - 24 * DAY_MS,
+          review: { stars: 5, text: "Clean boards, careful packing, and they flagged a silkscreen overlap before making anything.", anonymous: false, at: now - 24 * DAY_MS },
+        }),
+      },
+      shipTo,
+      now,
+    ),
+    plantOrder(
+      {
+        n: 102386,
+        rfq: 1033,
+        name: "Door Window Contact Sensor",
+        image: img("door-window-contact-sensor.png"),
+        mfrId: "pearl-river",
+        parts: [board("s-door-pcb", "Door Window Contact Sensor", "Door Window Contact Sensor PCB", img("door-window-contact-sensor.png"), 2, 30, 20, "HASL(with lead)", { assembly: true, bom: smallBom("Zigbee SoC", "Reed switch") })],
+        volume: 300,
+        paidAgoDays: 35,
+        steps: [0, -33, -31, -29, -27, -25, -22],
+        methodId: "economy",
+        extra: (o, now) => ({
+          refund: { reason: "Damaged in shipping", cents: Math.round(o.totalCents * 0.25), text: "One carton arrived crushed; 70 boards are cracked.", at: now - 21 * DAY_MS, answerAt: now - 21 * DAY_MS + 10_000, outcome: "refunded" },
+        }),
+      },
+      shipTo,
+      now,
+    ),
+    plantOrder(
+      {
+        n: 102385,
+        rfq: 1032,
+        name: "E-ink Smartwatch",
+        image: img("e-ink-smartwatch.png"),
+        mfrId: "precision-circuit",
+        parts: [board("s-watch-pcb", "E-ink Smartwatch", "E-ink Smartwatch PCB", img("e-ink-smartwatch.png"), 4, 36, 36, "ENIG", { assembly: true, bom: smallBom("BLE SoC", "E-ink display driver") })],
+        volume: 40,
+        paidAgoDays: 30,
+        steps: [0, -29, -28, -27, -26, -25, -22],
+        methodId: "fedex-express",
+        extra: (_o, now) => ({ cancel: { reason: "Wrong Requirement", text: "We need the 1.2 mm board, not 1.6 mm.", at: now - 30 * DAY_MS + HOUR_MS, answerAt: now - 30 * DAY_MS + HOUR_MS + 6_000, agreed: true } }),
+      },
+      shipTo,
+      now,
+    ),
+  ];
+
+  const all = [gan, ...planted];
+  return {
+    version: 1,
+    seeded: now,
+    drafts: [drone, air, hub, ...all.map((x) => x.draft)],
+    requests: [rfq1042, ...all.map((x) => x.request)],
+    quotes: [qPc, qPearl, qMekong, qLone, ...all.map((x) => x.quote), qGanOther],
+    orders: all.map((x) => x.order),
+    addresses,
+  };
+}
+
+/** Sample ids to walk the screens with (docs and tests). */
+export const SAMPLE_IDS = {
+  drafts: { drone: "s-mfd-drone", copy: "s-mfd-air" },
+  quotesDraft: "s-mfd-hub",
+  quotes: { received: "QT-1042-1", pending: "QT-1042-2", declined: "QT-1042-3", expired: "QT-1042-4", accepted: "QT-1041-1", notChosen: "QT-1041-2" },
+  orders: {
+    accepted: "ORD-102393",
+    inProgress: "ORD-102392",
+    shipped: "ORD-102391",
+    delivered: "ORD-102390",
+    refundRequested: "ORD-102389",
+    disputed: "ORD-102388",
+    cancelRequested: "ORD-102384",
+    completed: "ORD-102387",
+    refunded: "ORD-102386",
+    cancelled: "ORD-102385",
+  },
+} as const;

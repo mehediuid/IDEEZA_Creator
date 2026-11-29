@@ -146,6 +146,7 @@ const CONNECT_FOR: Record<RequestPurpose, string> = {
   claimStakeReward: "The rewards you claim go to your wallet.",
   claimReferral: "The rewards you claim go to your wallet.",
   fundEscrow: "Your wallet pays the escrow.",
+  payManufacturing: "Your wallet pays for the manufacturing order.",
 };
 
 const DEMO_LINE = "This is the testnet demo wallet — test funds only, nothing is written to a real blockchain.";

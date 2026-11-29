@@ -24,6 +24,9 @@ import { ME, type ContextRef, type Subject } from "@/lib/messages/types";
 import { cn } from "@/lib/utils";
 import { useMessagesView } from "./messages-context";
 import { jobHref } from "@/lib/freelance/routes";
+import { useStoredKey } from "@/lib/key-store";
+import { quotesHref } from "@/lib/manufacturing/routes";
+import { MANUFACTURING_KEY, decodeManufacturing } from "@/lib/manufacturing/store";
 
 type Access = { name: string; cover: string | null; gradient: string | null; href: string | null; note: string | null };
 
@@ -35,7 +38,17 @@ function useSubjectAccess(subject: Subject): Access {
   const projectId = subject.kind === "project" ? subject.projectId : null;
   const ids = React.useMemo(() => (projectId ? [projectId] : []), [projectId]);
   const { record: tracks } = useProjectsEditions(ids);
+  // A manufacturer's conversation names the draft as Manufacturing holds it (read, never planted here).
+  const mfgRaw = useStoredKey(subject.kind === "rfq" ? MANUFACTURING_KEY : null).raw;
+  const draft = React.useMemo(
+    () => (subject.kind === "rfq" ? (decodeManufacturing(mfgRaw)?.drafts.find((d) => d.id === subject.draftId) ?? null) : null),
+    [subject, mfgRaw],
+  );
   return React.useMemo<Access>(() => {
+    if (subject.kind === "rfq") {
+      if (!draft) return { name: subject.title, cover: null, gradient: null, href: null, note: "No longer in Manufacturing" };
+      return { name: draft.projectName, cover: draft.image, gradient: null, href: me === ME ? quotesHref(draft.id) : null, note: null };
+    }
     if (subject.kind === "job") {
       return { name: subject.title, cover: null, gradient: null, href: me === ME ? jobHref(subject.jobId) : null, note: null };
     }
@@ -61,7 +74,7 @@ function useSubjectAccess(subject: Subject): Access {
     return live
       ? { name, cover, gradient: null, href: `/marketplace/${project.id}`, note: null }
       : { name, cover, gradient: null, href: null, note: "Only the creator can open this project." };
-  }, [subject, projects, builds, me, market.listings, market.sales, tracks]);
+  }, [subject, draft, projects, builds, me, market.listings, market.sales, tracks]);
 }
 
 function Cover({ access }: { access: Access }) {
@@ -140,7 +153,9 @@ export function ContextCard({
   teamMemberId: string | null;
 }) {
   const infoOf = useContextInfo(teamMemberId, subject);
-  const line = context ? contextLineOf(context, infoOf(context)) : null;
+  // A manufacturer's conversation always says what it is about, and that the manufacturer is a sample.
+  const rfq = subject.kind === "rfq" && subject.title.startsWith("RFQ-") ? `${subject.title.split(" · ")[0]} · ` : "";
+  const line = subject.kind === "rfq" ? `${rfq}Sample manufacturer` : context ? contextLineOf(context, infoOf(context)) : null;
   return (
     <section aria-label="About this conversation" className="shrink-0 border-b border-solid border-border bg-bg-surface px-8 py-4">
       <SubjectTile subject={subject} line={line} />
