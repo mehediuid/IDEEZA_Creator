@@ -6,6 +6,13 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-060](#cl-060-dialogs-and-drawers-the-title-sits-beside--when-there-is-no-icon) | Dialogs and drawers: the title sits beside ✕ when there is no icon | 29 Nov 2026 | Not created yet | Not started |
+| [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules) | Project Contributors: who has access, with which role and modules | 29 Nov 2026 | Not created yet | Not started |
+| [CL-058](#cl-058-hourly-contracts-the-work-diary-and-reviewing-hours-by-session) | Hourly contracts: the work diary and reviewing hours by session | 29 Nov 2026 | Not created yet | Not started |
+| [CL-057](#cl-057-freelance-orders-milestones-delivery-requests-and-payments) | Freelance orders: milestones, delivery, requests and Payments | 29 Nov 2026 | Not created yet | Not started |
+| [CL-056](#cl-056-pay-for-a-hire-escrow-with-ideezas-10-fee-on-top) | Pay for a hire: escrow, with IDEEZA's 10% fee on top | 29 Nov 2026 | Not created yet | Not started |
+| [CL-055](#cl-055-freelancer-profile-and-a-short-profile-in-a-drawer) | Freelancer profile, and a short profile in a drawer | 29 Nov 2026 | Not created yet | Not started |
+| [CL-054](#cl-054-freelance-post-a-job-and-hire-from-the-proposals) | Freelance: post a job and hire from the proposals | 29 Nov 2026 | Not created yet | Not started |
 | [CL-053](#cl-053-download-a-bought-copys-files-one-unit-at-a-time) | Download a bought copy's files, one unit at a time | 25 Nov 2026 | Not created yet | Not started |
 | [CL-052](#cl-052-a-physical-copys-units-said-where-you-pick-the-use) | A Physical copy's units, said where you pick the use | 25 Nov 2026 | Not created yet | Not started |
 | [CL-051](#cl-051-report-a-project-or-product-on-the-marketplace) | Report a project or product on the marketplace | 25 Nov 2026 | Not created yet | Not started |
@@ -83,6 +90,695 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-060 Dialogs and drawers: the title sits beside ✕ when there is no icon
+
+**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** Every dialog and drawer drawn with the design system's modal (M07, and its bottom-sheet form on phones) or drawer (M08), across the website. Web.
+
+A small design-system rule that applies everywhere. A dialog or drawer header has a 44 px top row only when that row holds something: the dialog's intent icon, or a drawer's ‹ back button. Otherwise the title starts at the top, on the same line as ✕, with no empty gap over it.
+
+### What to build
+
+**Dialogs (M07 Modal)**
+
+- [ ] A dialog with an intent icon (the 44 px round badge) keeps its icon row, with the title and description under it. This covers every M11 Confirm Dialog, which always has its icon, and dialogs such as **Deactivate account** and **Delete account**.
+- [ ] A dialog with no intent icon has no empty row over its title. The title, with its description under it, starts at the top of the dialog, on ✕'s line. The title block is at least 44 px tall (✕'s size), so a one-line title is centred on ✕, and it keeps clear of ✕ on the right, so a long title wraps before it.
+- [ ] A dialog whose heading is inside its body (the header shows only ✕) keeps the 44 px row, because ✕ needs it.
+- [ ] The same rule on a phone, where a dialog can open as a bottom sheet.
+- [ ] Dialogs this changes, for example: **Dispute Hours**, **Change Limit**, **Request a Refund**, **Request Cancellation**, **Open a Dispute** and **Request a revision** on a freelance order; **Add New Contributor** on a project's Contributors tab; **Edit name and description** on the project page; **Block someone** and **Download statement** in Settings.
+
+**Drawers (M08 Drawer)**
+
+- [ ] A drawer with a ‹ back button keeps the 44 px row for it (Activity History's **Add New Activity** and **Edit Activity** form).
+- [ ] A drawer with no ‹ has no empty row. Its title, with the description under it, starts at the top, on ✕'s line, and follows the same height and right-side spacing as a dialog title.
+- [ ] Drawers this changes, for example: **Manage access** and **Access Request** on a project's Contributors tab, **Activity History** (its list), the item drawer on Earn › Sell below 1024 px, Blog's **Quick view**, and the **Freelancer** short profile on Browse Freelancers.
+- [ ] Under the `sm` breakpoint a drawer fills the screen, and the same rule applies.
+
+**Nothing else moves**
+
+- [ ] Titles, descriptions, ✕, body, footer, sizes and theming follow the existing M07 and M08 specs. This rule covers only the header's top row, and the title's height and spacing beside ✕.
+
+### Design
+
+- M07 Modal and M08 Drawer, from Figma's _Modal header: the 44 px row is drawn only for an intent badge (M07), for ‹ (M08), or to hold ✕ when the body names the dialog. Otherwise the H4 title block takes the row's place: at least 44 px tall (`--touch-min`), centred vertically, with right padding that keeps it clear of the 44 px ✕. ✕ stays where it is: icon/default, 24 px glyph, round 44 px target.
+
+### Screenshots
+
+Shown on a dialog that is new in this release, so there is no before.
+
+| After |
+| --- |
+| ![Request a Refund: a dialog with no icon, its title on the same row as ✕](docs/changelog/2026-11-29-refund-dialog-after.png) |
+
+---
+
+## CL-059 Project Contributors: who has access, with which role and modules
+
+**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** A project page's **Contributors** tab (`/projects/<project>?tab=contributors`; `?tab=team` opens it too). The owner manages people here. Everyone else sees a read-only list. Web.
+
+One list of people per project. The owner invites people, picks each person's role, gives them view access or edit access to chosen modules, sets an end date if needed, and answers access requests (for example from freelancers hired on a job). Earn › Money › Splits keeps the ownership shares of the same people.
+
+### What to build
+
+**The tab, for the project's owner**
+
+- [ ] The project page's tabs are **Products · Media · Network · Contributors**. `?tab=team` opens Contributors.
+- [ ] Sub-tabs **All · Requests · Active · Ended**, each with its count in a badge, e.g. *All 10 · Requests 2 · Active 5 · Ended 3*. **Requests** holds pending requests. **Active** holds Active and Invited people. **Ended** holds Declined, Revoked and Ended people. Each person is in exactly one of the last three. The arrow keys move between tabs. The sub-tabs show only once the list has someone, and on a phone they scroll sideways.
+- [ ] While requests wait: an attention banner with a badge *2 pending*, the line *Freelancers awaiting access approval*, and **Review requests**, which opens the Access Request drawer.
+- [ ] Search (placeholder *Search...*) matches a name, an email or the role's word. **Add Contributor** (primary, with a plus icon) sits beside it.
+- [ ] One table, newest first, ten a page with pagination: **Name** (photo and name), **Role**, **Access**, **Ownership**, **Status**, ⋮.
+  - Role: **Viewer · Developer · Owner · Freelancer**.
+  - Access: *Full* (an Owner), *View*, *Edit · 4* (edit access to 4 modules), or *—* (no access, or not yet). An invite shows what it will give.
+  - Ownership: an Owner's share while it counts, e.g. *10%* (the same number Splits shows); otherwise *N/A*.
+  - Status: *Active*, *Invited*, *Requested*, *Declined*, *Revoked*, or *Ended* once the end date has passed. An Active or Invited person whose end date has passed reads *Ended*.
+- [ ] When the list is narrower than 560 px (a phone), each person is a card: photo, name, status chip and ⋮ on top, then Role, Access and Ownership as label / value lines.
+- [ ] No one on the project yet: the table's header row over *No contributors yet* / *Invite a freelancer or share a link to give access to this project.* and **Add Contributor**. A search with no match: *No one matches “kurt”.* An empty sub-tab: *Nobody here yet.*
+- [ ] Under the table, once someone has access: **Team conversation** (the project's group conversation in Messages) and the plan's contributors note, shown once the plan's contributors are in use.
+- [ ] A project sold in full can't change who has access. **Add Contributor** is greyed, with *This project is sold in full, so who has access can't change.* under it. The same line is the reason on every greyed row action.
+
+**Each row's ⋮**
+
+- [ ] **Manage access** opens the Manage access drawer.
+- [ ] **Message** (only for someone with access now) opens a direct conversation about the team.
+- [ ] **Downgrade to view only**. Greyed with *An Owner has full access.*, *They have no access to change.* or *They already view only.* It asks first (primary): *Downgrade Tanvir to view only?* / *They keep read access to every module but can no longer change schematic or PCB Design files. Any unsaved work in their session is discarded.* (more than three modules: *…can no longer change their editable modules.*), buttons **Cancel** and **Downgrade access**.
+- [ ] **Revoke access** (danger). Greyed with *They have no access to revoke.* It asks first: *Revoke access for Sarah Lindqvist?* / *They lose edit and view access to Heart Rate Band immediately. Their comments and history stay on the project. You can invite them again later.* For an Owner it adds *Their 10% comes back to you.* Buttons **Cancel** and **Revoke access**. The row stays, as Revoked, with its history.
+- [ ] **Remove contributor** (danger). It asks first: *Remove Sarah Lindqvist from this project?* / *They are removed from the contributor list and lose all access. Anything they authored stays credited to them. This cannot be undone.* (plus the share line for an Owner). Buttons **Cancel** and **Remove contributor**.
+- [ ] Each change is announced, e.g. *Tanvir Ahmed now views only.*, *Sarah Lindqvist's access is revoked.*, *Kael Morrison removed — their 10% came back to you.*
+
+**Add New Contributor**
+
+- [ ] **Select Role** comes first (placeholder *Select A Role*): Viewer · Developer · Owner · Freelancer. Owner is greyed with *You have no share left to give.* when the owner has none.
+- [ ] Before a role is picked, only **Member** shows: a search (placeholder *Search member*) over the people IDEEZA knows. Each match shows photo, name and *PCB Engineer · kurt.bates@example.com*. Picking one fills Email. **Send Invitation** is greyed with *Select a role first.* under it.
+- [ ] With a role:
+  - **Email** (placeholder *e.g. name@example.com*, up to 60 characters).
+  - Owner only: **Share (%)**, with Splits' hint and checks.
+  - **Starting Access**: a Developer or Freelancer picks **View Only** or **Edit** (a Developer starts on Edit, a Freelancer on View Only). For an Owner the field is locked on *Full* with *An Owner has full access to every module.* For a Viewer it is locked on *View Only* with *A Viewer only views.*
+  - **Modules they can work in**: on Edit, the module picker (below), with *View access opens every module. Edit access only unlocks the modules you tick here.* Otherwise the field is locked on *All modules · read-only* (an Owner: *All modules · full access*), with its reason, e.g. *View access opens every module — switch Starting Access to Edit to pick a scope.*
+  - **Access expires** (not for an Owner): a date, *Leave it empty for no end date.* The chosen day is included in full.
+  - **Invite Link**: a read-only link with **Copy** (it reads **Copied** for 2 seconds, and *Invite link copied.* is announced).
+- [ ] **Send Invitation** (full width) stays greyed until the form is complete. The reason sits at its field, or under the button: *Enter their email.*, *Use an email of up to 60 characters.*, *Enter an email like name@example.com.*, *Sarah Lindqvist is already on this project.*, *Samir Patel has asked for access — answer them in Review requests.*, *A project can have up to 50 contributors.*, *Enter a share from 1% to 40%.*, *Use a whole number, like 10.*, *You have 40% available — enter 40% or less.*, *Pick today or a later day.* On Edit with no module ticked, the field turns red: *Pick at least one module — Edit access can't be granted without a scope.*
+- [ ] Sending adds the person as *Invited*, with the access, modules and end date they will get (announced *David Elson invited as Freelancer.*). Inviting someone who was Declined, Revoked or Ended reuses their row, so their history stays.
+
+**The module picker (21 modules in 3 groups)**
+
+- [ ] The field shows the first two ticked modules as removable chips, then *+2 more*, or the placeholder *Select modules*. Its arrow opens a panel with **Search modules**, **Select all modules** (mixed when some are ticked), the three groups, a count (*4 of 21 selected*) and **Done**. A search that finds nothing: *No module matches “gerber”.* ↑/↓ move, Enter ticks, Escape, Tab or Done close.
+- [ ] Every module shows its hint on the right:
+  - **Build pieces**: Schematic (*circuit, parts, wiring*), PCB Design (*layout, routing, layers*), Code (*Blockly / code editor*), 3D Module (*enclosure, sketch, parts*), Assembly (*assembly steps*), Wiring (*wires between parts*), BOM & Sourcing (*parts list, suppliers*), Network (*how products connect*), Product Preview (*animation, presentation*), Video (*product and project videos*).
+  - **Project level**: Products (*add / rename products in project*), Project Settings (*name, description*), Version History (*revisions, restore*), Comments & Review (*comment only*).
+  - **Restricted · spends money or affects IP** (group name and hints in the warning colour): Premium Parts (*paid parts — billed to you*), AI Generate (*video, audio, AR*), AI Credits (*spends your AI credits*), Add Brief / Publish (*the Brief, publishing*), Marketplace & Pricing (*listings, prices*), Blockchain Mint & Wallet (*mint, wallet*), Legal & Ownership (*rights, shares*).
+- [ ] The same 21 modules, in the same order and groups, appear everywhere: the picker, Manage access, the Access Request drawer.
+
+**Manage access (drawer)**
+
+- [ ] Title *Manage access*, line *Sarah Lindqvist · Developer · Heart Rate Band*. Then the photo, the name and a chip (*Edit access*, *View access*, *Full access*, or the status chip when they have no access).
+- [ ] Facts: **Access level** (*Edit · 4 modules*, *View · every module, read-only*, *Full · every module*), **Granted** (*8 Nov 2026 by you*), **Expires** (*in 9 days*, *today*, *No end date*, *Ended 26 Nov 2026*), **Last opened** (*Schematic · 2 hours ago*). Granted and Last opened show only when known.
+- [ ] For someone Active, Invited or Ended (and someone asking for more while they already have access), these can be changed:
+  - **Editable modules**: the 21 modules as tickable chips in their three groups, with *4 modules editable* under them (none ticked: the red *Pick at least one module…*). On View the chips are replaced by *View access opens every module — switch Starting Access to Edit to pick a scope.* (a Viewer: *A Viewer only views: every module, read-only.*).
+  - **Starting Access** and **Access expires**, side by side (stacked on a phone).
+- [ ] An Owner reads *An Owner has full access to every module, with no end date. Their share is in Earn › Money › Splits.* (the last part links to Splits), and has nothing to change.
+- [ ] A pending request reads *They asked for access. Answer them in Review requests.* with **Review requests**.
+- [ ] Declined and Revoked people show only their facts and activity. They are invited again from **Add Contributor**.
+- [ ] **Access activity**, newest first, each line with when it happened (*2 hours ago* within a day, otherwise the date) and *· by you* for what the owner did: *Invited with edit access*, *Accepted the invite*, *Requested access via job post*, *Requested access via your invite link*, *Granted view access*, *Upgraded to edit access*, *Downgraded to view only*, *Changed the editable modules*, *Access now ends 3 Dec 2026*, *Access no longer ends*, *Request declined*, *Access revoked*, *Opened schematic*, *Opened the project*.
+- [ ] **Remove contributor from this project** (red text button) asks as the ⋮ row does.
+- [ ] Footer: **Revoke access** (secondary, while they have access) and **Save changes**. Save changes stays greyed until something changed and while there is a problem (no module on Edit, a past end date). It reads *Saving…* while saving, then announces *Changes to Sarah Lindqvist saved.*
+
+**Access Request (drawer)**
+
+- [ ] Title *Access Request*, line *2 pending requests · Heart Rate Band*. One card per request, newest first: photo, name, a *Requested* chip, then what they asked for, e.g. *Requested edit access · 1 day ago · already has view access · from your job post “Smart Home Hub PCB”* (or *· opened your invite link*).
+- [ ] **Wants to work on**: the modules they asked for. On an edit request these chips can be ticked, all ticked to start, and only the ticked ones are granted. Untick them all and the card shows the red *Pick at least one module…*. An edit request also has the attention banner *Edit access lets them change your source files. Only the modules you tick stay editable.* Their note follows in quotes.
+- [ ] Each card has **Decline** and **Grant view access** or **Grant edit access**. Decline leaves someone who already has access with what they had. Anyone else becomes Declined.
+- [ ] Footer: **Decline all** and **Grant all** (greyed while an edit request has no module ticked). Announced as *2 requests granted.* / *2 requests declined.* With nothing left: *Every request is answered.*
+
+**Everyone else, and the counts**
+
+- [ ] Anyone but the owner (Preview as buyer, a buyer on Explore marketplace, a contributor preview) sees the tab as a heading *Contributors* over a list of *Name · Role* for the people with access now, with no table, menus or statuses. With nobody, a buyer doesn't see the tab at all.
+- [ ] Wherever the project or product page counts the team (the rail's team count, and whether a visitor sees the Contributors tab), only people with access now count. That leaves out requests, invites not yet accepted, and anyone Declined, Revoked or Ended.
+- [ ] Earn › Money › Splits reads the same people. It lists those on the project (Active or Invited), and its role choice uses the same four words in the same order. An Owner's share counts while they are Active or Invited, so a revoked Owner's share comes back to the owner. Splits' lead reads *Who owns what share of the project. Owners get their share of every sale.*
+
+**Prototype only (nothing to build):** nobody else signs in, so access is recorded and shown but not enforced. Nothing is emailed. The invite link only opens the project's Contributors tab. **Member** finds the sample freelancers. A sample freelancer accepts an invite 6 seconds after it is sent. Each account gets sample contributors, planted once on the demo project Heart Rate Band, one in every state: Kael Morrison (Owner, 10%), Sarah Lindqvist (Developer, edit, 4 modules), Tanvir Ahmed (Freelancer, edit, ends in 9 days), Kurt Bates (Freelancer, edit), Samir Patel and Cameron Hale (requests from the job "Smart Home Hub PCB"), David Elson (Invited), Aiko Mori (Declined), Klaus Brenner (Revoked), Nick Rough (Ended).
+
+### Design
+
+- Sub-tabs: a tablist of quiet buttons. The selected one is the neutral `bg-subtle` tab, never violet. Each count is an A17 Badge neutral.
+- Status chips: A17 Badge. Active success, Invited brand-outline, Requested warning, Declined and Revoked error, Ended neutral.
+- Requests banner: M01 Banner attention with an A17 Badge warning. A07 Search. A01 Button primary with a plus icon for **Add Contributor**.
+- Table: header row `bg-subtle`, A16 Avatar xs, ⋮ through the Menu (Revoke and Remove as danger rows, greyed rows with their reason as the second line), stacked cards under a 560 px container. Pagination.
+- Confirms: M11 Confirm Dialog (Revoke and Remove danger, Downgrade primary).
+- Add New Contributor: M07 Modal sm. SelectMenu for Select Role and Starting Access. A locked field is a disabled SelectMenu with its hint. A12 Number Input for the share. Text Input for email, date and invite link. A01 secondary lg **Copy**. A01 primary lg full-width **Send Invitation**.
+- Module picker: a field of A18 Tags (removable) with a chevron. Its panel holds A07 Search, A08 Checkbox sm rows, caps group headers (Restricted in `text-warning`), and a ghost **Done**.
+- Manage access and Access Request: M08 Drawer (550 px from `sm`, full screen below). A18 Tag sm, selectable with a tick, for modules. The activity timeline is small dots on a hairline, the newest in brand.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Contributors: All 10 · Requests 2 · Active 5 · Ended 3, the 2 pending banner, Add Contributor, and the table of names, roles, access and status](docs/changelog/2026-11-29-contributors-after.png) |
+| ![Add New Contributor: role Freelancer, Edit access, and the module picker (Build pieces: Schematic and PCB Design ticked, 2 of 21 selected)](docs/changelog/2026-11-29-contributors-access-after.png) |
+
+---
+
+## CL-058 Hourly contracts: the work diary and reviewing hours by session
+
+**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** Freelance › Orders › an hourly order (`/freelance/orders/<order>`), its Order Details (`/freelance/orders/<order>/details`), and its weekly rows in Freelance › Payments (`/freelance/payments`). Web.
+
+An hourly contract charges nothing upfront (the payment page, CL-056). The freelancer tracks time, and the creator sees each hour in a work diary with screenshots and activity. The creator approves each hour session or disputes it. Each week's hours are charged with the 10% platform fee on top, once that week's review window ends. Approving a session pays nothing: it is the weekly charge that pays.
+
+### What to build
+
+**The hourly order's header**
+
+- [ ] Breadcrumb *Orders › Firmware for a BLE Soil Sensor › Overview*. Then the freelancer's photo with the online dot, the name, *Hired: $55/hr • 40:00 hrs/week* and **Change Limit** (a link, hidden once the contract has ended). A status chip shows only when the order isn't In Progress (*Paused*, *Completed*), followed by any request chips. Under the name: *Firmware Developer • Pune, IN*.
+- [ ] **Message** opens the job's conversation with the freelancer in Messages.
+- [ ] ⋮ holds these rows. A row that can't be used stays greyed with its reason:
+  - **Order Details**.
+  - **Request Cancellation**: *You've already sent a cancellation request on this order.* / *This contract has ended.*
+  - **Dispute hours**: *No hours are waiting for your review.*
+  - **Request a refund**: *You've already sent a refund request on this order.* / *Nothing has been paid on this order yet.*
+  - **Pause Order** or **Resume Order**: *This contract has ended.*
+  - **Manual Time**, an on/off row with a switch.
+- [ ] Request Cancellation and Request a refund open the same forms as a fixed order (CL-057). On an hourly order the refund reasons add *Incorrect hours billed*.
+- [ ] **Pause Order** asks first: *Pause this order?* / *Samir can't log time while the order is paused, so nothing is charged for it. Resume Order in the same menu lets them track time again.*, buttons **Cancel** and **Pause Order**. Toast *Order paused*. While paused: the *Paused* chip, *Paused* in Orders, no new time logged, and the menu offers **Resume Order** (no question, toast *Order resumed*).
+- [ ] **Manual Time** off asks first: *Disallow manual time logging?* / *Are you sure you want to disallow manual time logging for this order? Freelancers will only be able to log time using the tracker.*, buttons **Cancel** and **Yes, Disallow Manual Time**. Turning it on doesn't ask. Toasts *Manual time disallowed* / *Manual time allowed*. It is the same setting as Order Details' *Disallow logging of manual time*.
+- [ ] Any request's line sits under the header, as on a fixed order.
+
+**Change Limit**
+
+- [ ] The dialog *Change Limit*. **Weekly Limit** has radio cards **20 hrs · 40 hrs · 60 hrs** and a fourth card with your own whole number (placeholder *00*). Its most per week is shown beside it, e.g. *$2,200/week max* (rate × hours). **Monthly Limit (optional)** with **+ Set limit**, which opens a $ field with × to remove it.
+- [ ] **Save** stays greyed, with the reason above it: *Enter whole hours a week, from 1 to 168.* / *Enter a monthly limit, or remove it.* Saving updates the header and Order Details. Toast *Limit saved*.
+- [ ] It opens from the header and from Order Details › Spending.
+
+**Hours pending review**
+
+- [ ] While sessions wait for review, an info banner: title *11:00 hrs pending review · 12 sessions*, body *Check Samir's sessions in the work diary below: approve them, or dispute any you don't accept. Sessions you leave are approved on their own on Thu, 3 Dec.*, button **Approve all hours**.
+- [ ] Orders shows the same total under the order's title: *11:00 hrs pending review*.
+- [ ] Approving asks first: *Approve 3 sessions · 2:40 hrs?* / *They're charged with the week's hours, as every week is. An approved session can't be disputed later.*, buttons **Cancel** and **Approve**. Toast *Approved 3 sessions · 2:40 hrs*. Approving moves no money.
+- [ ] A session you don't answer is approved on its own once the Wednesday after its week ends.
+
+**The work diary**
+
+- [ ] **Time Zone**: your own zone first (*(GMT+6)* with *Asia/Dhaka · your time zone*, or *· this device*), then common zones (UTC, London, Berlin, Dubai, Kolkata, Dhaka, Singapore, Tokyo, New York, Los Angeles). It changes how every time on the diary is written.
+- [ ] A day stepper: ‹ *Mon, Nov 23, 2026* ›. It goes back to the contract's first day and never past today (each arrow is greyed at its end). It opens on the newest day with logged time.
+- [ ] The day's boxes **Total time Logged · Auto-tracked** (violet) **· Manual Time** (amber), e.g. *2h 40m*, *2h*, *40m*, or *0h*. Under 560 px they fold into one card of rows.
+- [ ] The day's heading and a **Grid / List** switch (icons).
+- [ ] **Grid**: one block per hour session.
+  - The block's start time, with its review chip at the right.
+  - A memo bar: violet for tracked time, amber for manual time.
+  - Its 10-minute cells. A tracked cell shows the screenshot, the time and an activity bar with its % (e.g. *72%*). A manual cell reads *Manual Time* instead of a screenshot.
+  - Cells sit 6 per row, 3 below 840 px, 2 below 480 px.
+- [ ] **List**: a table of the day's sessions: **Time** (*start – end*), **Description** (the memo), **Hours**, **Status** (*Tracked* / *Manual*), **Review** (the chip), **Action** **Evidence**. Evidence opens a large dialog *Evidence* with **Date**, **Logged hours** and that hour's cells. Below 720 px each session is a card.
+- [ ] Empty day: *No time logged on this day* / *Samir logged no time on Mon, Nov 23, 2026. Step back a day to see earlier work.* (the first day: without the second sentence). Paused, today: *The order is paused* / *Tanvir can't log time while it's paused. Resume the order from ⋮ to let them track time again.* The first minute of a new contract: *Kurt is starting to track* / *The first screenshot shows here in a few seconds, then one every 10 minutes with its activity and memo.*
+
+**Review by session**
+
+- [ ] Every hour session shows where it stands, as a chip: *Tracking now* (still being tracked, so it can't be reviewed yet), *Pending review*, *Approved*, *Disputed*, *Approved automatically*.
+- [ ] A session waiting for review has a checkbox, in grid and list.
+- [ ] Over the day's sessions, a bar with a select-all checkbox (mixed when some are picked). It reads *4 sessions waiting for your review*, or *2 of 4 selected · 1h 50m*, and has **Dispute** and **Approve** for the ones picked (greyed until one is picked). Approve asks as above. Dispute opens Dispute Hours with those sessions ticked. Changing the day clears the picks.
+
+**Dispute Hours**
+
+- [ ] It opens from ⋮ **Dispute hours** (nothing ticked), the diary bar's **Dispute** (the picked sessions ticked) and Order Details' Last Week **Dispute** (last week's waiting sessions ticked).
+- [ ] **Hours in review**: the total waiting, e.g. *11h*.
+- [ ] **Which sessions do you dispute?** Every session still waiting, grouped by day under its date. Each is a check card with the time span, its length and the memo (manual time starts with *Manual time ·*). With none: *No hours are waiting for your review.*
+- [ ] **How much logged time do you wish to dispute?** Hours and Minutes, read-only, filled from the ticked sessions (*1 h*, *0 min*), with *Filled from the sessions you tick.*
+- [ ] **Why are you disputing these hours?** Four check cards, at least one: *Manual time not authorized — Time was added manually without approval*, *Excessive idle time — Low keyboard and mouse activity in work diary*, *Unrelated work — Freelancer was working on non-project tasks*, *Missing work memos — Time segments have empty descriptions*.
+- [ ] **Provide a detailed explanation for the IDEEZA review team** (placeholder *Explain your case and reference specific Work Diary screenshots if applicable…*).
+- [ ] The certify box: *I certify that I have reviewed the Work Diary and believe these hours do not comply with IDEEZA Terms of Service.*
+- [ ] **Submit Dispute** stays greyed, with the reason above it: *Pick the sessions to dispute.*, *Tick at least one reason.*, *Explain it for the IDEEZA review team.*, *Tick the box to certify it.* (and *Some of these sessions can't be disputed any more.* if they changed meanwhile). **Cancel** beside it.
+- [ ] Sending: toast *Hours disputed · 1h held until IDEEZA decides*. The sessions read *Disputed* and leave the pending count. The order gets the *Hours disputed* chip and one line for all its hours disputes: *Hours disputed · 1h 0m held · IDEEZA answers within 7 business days*.
+- [ ] Several hours disputes can be open, each on its own sessions.
+
+**Order Details (hourly)**
+
+- [ ] Breadcrumb *Orders › title › Order Details*.
+- [ ] Three boxes **This Week · Last Week · Since Start**, each with the hours (*4:30 hrs*) and their cost (*$247.50*). Last Week has **Dispute** while its sessions still wait, or the chip *Hours disputed* once one of them was disputed.
+- [ ] **Order Overview**: **Hourly Rate** (*$55/hr*), **Weekly Hour Cap** (*40 hrs/week*), **Est. Duration** (*3 months*), **Revisions** (*3 revisions included*), and how long ago it started. Then **Cover Letter** (cut to 3 lines with **See More**) and **Attachments** when there are any.
+- [ ] Rail: the Freelancer card (as on a fixed order, with **View profile**).
+- [ ] **Spending** card: *Weekly hrs 4:30 / 40 hrs* and *Weekly spend $247.50 / $2,200*, each with a progress bar, and **Change Limit** (hidden once ended). Then the checkbox *Disallow logging of manual time*.
+
+**Weekly rows in Payments**
+
+- [ ] Every hourly contract has one row per week with logged time: *Week of 23 Nov — Firmware for a BLE Soil Sensor*, type *Hourly*. Its note reads *6h 0m at $55/hr = $330.00 · $33.00 platform fee (10%)*, and its amount is the hours plus the fee, shown as money out: *−$363*.
+- [ ] Status: *In Progress* for the running week (dated by its last screenshot), *Scheduled* once the week is over, *Done* once its review ends at the end of the Wednesday after the week. Scheduled and Done rows are dated by that day.
+- [ ] Disputed sessions are held out of the amount until IDEEZA decides. The note says so: *… · 1h 0m held in a dispute*.
+- [ ] Only *Done* weeks count in Spent and Total Spent, and in what a refund can ask for.
+
+**Prototype only (nothing to build):** there is no tracker app, so the diary's content is drawn. Hours, memos and activity are generated, and each "screenshot" is a small abstract window, never a real capture. A sample order's days are drawn back to its start. On a contract you start, the sample freelancer starts tracking at the hire. The first screenshot lands 12 seconds after it, then one every 10 minutes for a first session of 1½ to 3 hours, then weekdays between 9 and 5. It never logs before the hire, after the contract ends, past the weekly limit, or manual time while it is off. The *Prototype only* chip beside the diary's heading belongs to the prototype; don't build it. Weekly rows are records only: the demo wallet isn't charged each week. IDEEZA's decision on disputed hours isn't simulated, so disputed sessions stay held.
+
+### Design
+
+- Session chips: A17 Badge. Tracking now brand, Pending review warning, Approved success, Disputed error, Approved automatically neutral. In the list: Tracked success, Manual warning.
+- Pending banner: M01 Banner info with a title and an A01 primary md action. Review bar: `bg-subtle` strip, A08 Checkbox sm (with mixed state), A01 sm Dispute (secondary) and Approve (primary).
+- Diary: SelectMenu for Time Zone, A02 Icon Buttons for the stepper, the counted boxes, Segmented control (icons) for Grid / List, memo bar `bg-brand-subtle` / `bg-warning-subtle`, A22 Progress Bar for activity, M48 Empty State for empty days, M07 Modal xl for Evidence.
+- ⋮: the Menu, with Manual Time as an on/off row showing the A10 Toggle (sm) at its end.
+- Change Limit and Dispute Hours: M07 Modal sm. Radio cards (A08 Radio sm) and check cards (A08 Checkbox sm) with a brand border when on. Read-only Text Inputs. Cancel and the main action as two equal A01 lg buttons, with the reason above them.
+- Approve, Pause (pause icon) and Disallow manual time: M11 Confirm Dialog, primary.
+- Order Details: Page header, Panels, A22 Progress Bar for Spending, A01 tonal **Change Limit** and **Dispute**.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![An hourly order: Samir Patel, $55/hr, 40:00 hrs/week, Change Limit, the 18:40 hrs pending review banner with Approve all hours, the day stepper and the day's totals](docs/changelog/2026-11-29-hourly-order-after.png) |
+| ![The work diary: one session ticked (1 of 5 selected · 1h) with Dispute and Approve, each session Pending review with its 10-minute screenshots and activity](docs/changelog/2026-11-29-hourly-diary-after.png) |
+| ![Dispute Hours: Hours in review 18h 40m, and every waiting session by day to tick](docs/changelog/2026-11-29-dispute-hours-after.png) |
+
+---
+
+## CL-057 Freelance orders: milestones, delivery, requests and Payments
+
+**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** Freelance › **Orders** (`/freelance/orders`), an order (`/freelance/orders/<order>`), its **Order Details** (`/freelance/orders/<order>/details`), and Freelance › **Payments** (`/freelance/payments`). Web.
+
+A hire becomes an order. On a fixed or milestone order, the agreed amount sits in escrow while the freelancer works. When the creator approves a delivery, the freelancer gets that amount in full, because IDEEZA's 10% fee was already paid on top when the escrow was funded (the payment page, CL-056). Hourly orders are in CL-058.
+
+### What to build
+
+**Orders**
+
+- [ ] Four boxes:
+  - **Active Orders**: orders not completed.
+  - **In Review**: orders with a delivery waiting for you.
+  - **In Escrow**: the money held on orders now, e.g. *$1,100*.
+  - **Total Spent**: what left your wallet, i.e. escrow funded with its fee, plus hourly weeks charged.
+  - Four in a row on a wide page, two by two narrower. Under 560 px they fold into one card of rows (label left, figure right).
+- [ ] The funding banner (attention) while a milestone's work waits for funding: *Milestone awaiting funding on Smart Home Hub PCB — work cannot start until escrow is funded.* (the order's name links to it). With several orders: *Milestones awaiting funding on 2 orders — work cannot start until escrow is funded.* A milestone waits once the one before it has been delivered, and not while the order is paused.
+- [ ] Search (placeholder *Search orders…*, by title or freelancer) and a **Status** filter (All · In Progress · In Review · Completed · Paused).
+- [ ] The table, newest first, ten a page:
+  - **Order**: the title, with the one thing it waits on under it: *Milestone 3 awaiting funding* (amber), an hourly order's *4:30 hrs pending review* (violet), the newest request's line, e.g. *Refund requested · $120.00*.
+  - **Freelancer** (photo and name), **Type** (Fixed · Hourly · Milestone), **Status** chip, **Due** (*13 Dec 2026*), **Amount** (the total, *$700*, or the rate, *$55/hr*).
+  - A row opens its order. Below 720 px each row is a card.
+- [ ] No orders: *No orders yet* / *When you hire a freelancer, the order shows here.* No match: *No orders match your search.*
+
+**A fixed or milestone order**
+
+- [ ] Breadcrumb *Orders › Smart Home Hub PCB*, the title, then the chips: status (*In Progress*, *In Review*, *Completed*), pay type (*Milestone* / *Fixed*), any request (*Refund requested*, *Cancellation requested*, *Dispute open*), and *Kurt Bates · Due 13 Dec 2026*.
+- [ ] **Message** opens the job's conversation with the freelancer in Messages.
+- [ ] ⋮ holds these rows. A row that can't be used stays greyed with why under it:
+  - **Order Details**.
+  - **Request Cancellation**: *You've already sent a cancellation request on this order.* / *This order is already complete.*
+  - **Request a refund**: *You've already sent a refund request on this order.* / *Nothing has been paid on this order yet.*
+  - **Dispute**: *You've already sent a dispute on this order.*
+- [ ] Each request's line sits under the header, newest first (see Requests).
+- [ ] A banner for what waits for you, nothing when nothing waits:
+  - A milestone delivery: ***Delivery submitted for review.** You have **14 days** to approve or request a revision — funds auto-release after that.*
+  - A fixed order with its money in escrow: *The full amount is in escrow and goes to the freelancer in full (you paid IDEEZA's 10% fee on top when you funded it). It releases on its own 14 days after delivery if you don't answer.*
+- [ ] The steps table.
+  - A milestone order's columns: **Number**, **Deliverable**, **Escrow**, **Status**, **Action**. A fixed order has one row and no Number column.
+  - Status chips: *Awaiting Funding*, *In Escrow*, *In Review — 14d* (days left), *Revision requested*, *Released*.
+  - Under a released row: *Freelancer received the full $180.00*.
+  - Action: *Paid* (green) once released; *Waiting for delivery* while in escrow or in revision; **Approve** and **Revision** while in review; **Fund Escrow** on the next milestone to fund. A later one is greyed with *Fund milestone 3 first*.
+  - Below 720 px each step is a card (*1. Component placement and stack-up*, Escrow, Status, its action).
+- [ ] **Approve** asks first: *Release $300.00 to Kurt?* / *Kurt gets the full $300.00. The 10% platform fee was paid when you funded it. This can't be undone.*, buttons **Cancel** and **Release $300.00**. Then the step reads Released, a Release row lands in Payments, and the toast says *Released $300.00 to Kurt*. When every step is released, the order is Completed.
+- [ ] **Revision** opens *Request a revision* with the step as its line (*Milestone 2 · Routing and DRC clean*) and **What should change?** (up to 2,000 characters). Buttons **Cancel** and **Request Revision**. Empty: *Say what should change.* The note is also sent to the job's conversation in Messages. The step reads *Revision requested*, and the toast says *Revision requested*.
+- [ ] **Fund Escrow** on a later milestone asks first: *Fund Milestone 3?* / *$220.00 goes into escrow for Kurt, plus the 10% platform fee ($22.00): $242.00 from Demo wallet 0x12…ab. Kurt can start this milestone once it's funded.*, buttons **Cancel** and **Fund Escrow — $242.00**. With no wallet connected, the wallet's own dialog connects it first.
+  - The wallet review lists Job, Freelancer, Milestone (*3. Gerbers, BOM and assembly drawings*), Into escrow, Platform fee (10%) and You pay.
+  - It pays in Settings' default token when that covers it, otherwise in the other token (USDT or IDZ) when that covers it. If neither does, it uses the default, and the wallet says what is short.
+  - Then: toast *Milestone 3 funded*, the step reads *In Escrow*, an escrow row lands in Payments. Cancelled in the wallet: *Payment cancelled in the wallet. Nothing was charged.*
+  - Milestones are funded in order, and not while the order is paused.
+- [ ] **Delivery Files**: one panel per delivery that came (*Delivery Files — Milestone 2*; a fixed order: *Delivery Files*), the one in review first. Files show as thumbnails: a picture opens large, any other file shows its name and size. **Approve** and **Revision** sit under the one in review.
+
+**Requests**
+
+- [ ] **Request a Refund**: **Refund Amount ($)** (placeholder *Enter amount to refund*). Under it: *Up to $528.00, what you've paid on this order.* That limit is what you paid, escrow and fee together. **Reason for Refund** (Work not completed · Poor quality of work · Other). **Message to Freelancer** (placeholder *Explain to the freelancer why you are requesting this refund...*). Buttons **Cancel** and **Send Request**. Errors: *Enter the amount to refund.*, *You can ask for up to $528.00, what you've paid.*, *Write a message to the freelancer.* Toast *Refund requested*. Line *Refund requested · $120.00*.
+- [ ] **Request Cancellation**:
+  - The attention banner *Escrow funds are held until mutually resolved. If you cancel, the freelancer isn't penalised.*, then **Order** and **In Escrow** (*$300*).
+  - **Reason**: I no longer need this work · Freelancer is unresponsive · Work does not meet agreed scope · Duplicate order · Mutually agreed.
+  - **Details (optional)** (placeholder *Provide any additional context...*), with *Freelancer has 3 days to respond. If disputed, IDEEZA reviews the order record.*
+  - Buttons **Cancel** and **Submit Request**. Toast *Cancellation requested*. Line *Cancellation requested · Kurt has 3 days to answer*.
+- [ ] **Open a Dispute**:
+  - The error banner *IDEEZA reviews both parties' evidence. Resolution within **7 business days**. Possible outcomes: payout released, revision, partial refund, full refund.*, then **Order** and **In Escrow** (in red).
+  - **Reason**: Work not as described · Deliverable incomplete · Quality below agreed standard · Missed deadline · Other.
+  - **Statement** (placeholder *Describe what was agreed vs delivered. Reference accepted proposal terms.*).
+  - **Evidence (recommended)**: *Upload files, screenshots, or documents*. Up to 10 files: PNG, JPG, PDF, DOC, GIF, video or DOCX, each up to 25 MB, each removable. Errors such as *board.zip isn't a PNG, JPG, PDF, DOC, GIF, video or DOCX.* / *Up to 10 files.*
+  - Buttons **Cancel** and **Submit Dispute**. Errors *Pick a reason.* / *Write your statement.* Toast *Dispute opened*. Line *Dispute open · IDEEZA answers within 7 business days*.
+- [ ] Each form opens with its reason set to the first one. Its send button looks greyed until the form is complete. Pressing it early shows the reason above the buttons, and the reason updates as the form is fixed.
+- [ ] Each kind of request can be sent once per order. After that, its ⋮ row is greyed with *You've already sent a … on this order.* A sent request adds its chip beside the status and its line under the header.
+
+**Auto-release**
+
+- [ ] A delivery nobody answers is released 14 days after it was delivered, the same as Approve: Released, *Freelancer received the full $300.00*, a Release row (*Milestone 2 released — Smart Home Hub PCB*; a fixed order: *Released — …*). A delivery you approve writes *Milestone 2 approved — …* / *Delivery approved — …*.
+
+**Order Details**
+
+- [ ] Breadcrumb *Orders › Smart Home Hub PCB › Order Details*.
+- [ ] **Order Overview**: *Milestone* or *Fixed Price* with the total (*$700*, in brand), **Delivery** (*6 weeks*), **Revisions** (*3 revisions included*), and how long ago you hired (*9d ago*; after 30 days, the date). Three across, stacked on a phone.
+- [ ] **Cover Letter**, cut to 3 lines with **See More** / **See less**, and **Attachments** when there are any. A part with nothing in it is left out.
+- [ ] Rail: the **Freelancer** card. Photo with the online dot, name, role, rating (*★ 5.0 (58 reviews)*), **Total hours**, **Total earnings** (*$44,200+*), **Job success**, **Location**, **Member since** (*Sep 2020*), **Skills**, and **View profile**, which opens their profile (`/freelance/jobs/<job>/freelancers/<freelancer>`).
+- [ ] An order that isn't there: *This order isn't here* / *It may have been removed, or it was made in another browser.* with **Go to Orders**.
+
+**Payments**
+
+- [ ] Three boxes:
+  - **In Escrow**: how many escrow rows are still held.
+  - **Spent (Nov)**: this month.
+  - **Total Spent**.
+  - Spent and Total Spent count escrow rows (escrow and fee) and Done hourly weeks only. A release moves escrow you already paid, so it is never counted twice.
+- [ ] The same funding banner as Orders. Search (placeholder *Search payments…*) and **Status** (All · Scheduled · In Progress · In Escrow · Done).
+- [ ] The table, newest first, ten a page:
+  - **Description** with its note under it, **Freelancer**, **Type** (Escrow · Release · Hourly), **Date**, **Status** (*Scheduled*, *In Progress*, *In Escrow*, *Done*), **Amount**.
+  - An escrow row reads as money out: *Milestone 2 funded — Smart Home Hub PCB*, note *$300.00 held in escrow until you approve · $30.00 platform fee (10%)*, amount *−$330*. It reads *In Escrow* until released, then *Done*.
+  - A release row reads *Milestone 1 approved — Smart Home Hub PCB*, note *Freelancer receives the full $180.00*, amount *$180* with *From escrow* under it (no minus).
+  - A row opens its order. Below 720 px each row is a card.
+- [ ] No payments: *No payments yet* / *Escrow you fund, releases and hourly charges show here.* No match: *No payments match your search.*
+
+**Prototype only (nothing to build):** nobody signs in as a freelancer, so the sample freelancer delivers on their own 12 seconds after a step is funded, and again 12 seconds after a revision. The delivery is two sample pictures and a .zip. The freelancer's answer to a request and IDEEZA's decision on a dispute aren't simulated, so a request stays open. Escrow is paid from the testnet demo wallet.
+
+### Design
+
+- Page header with the breadcrumb. Counted boxes: label `text-md` secondary over the figure (semibold, 2xl from 560 px).
+- Chips: A17 Badge. Orders: In Progress brand, In Review warning, Completed success, Paused neutral. Steps: Awaiting Funding neutral, In Escrow info, In Review and Revision requested warning, Released success. Payments: Scheduled neutral, In Progress brand, In Escrow info, Done success. Requests: refund info, cancellation warning, dispute error. Pay type neutral.
+- M01 Banner attention for funding, review and escrow. Error tone inside Open a Dispute.
+- Header actions: A01 tonal md **Message**, then ⋮ (A02 Icon Button ghost) opening the Menu, with greyed rows' reason as the row's second line.
+- Steps: A01 primary md **Approve** / **Fund Escrow** (loading while the wallet is open), A01 secondary md **Revision**. *Paid* in `text-success`. Under a 720 px container the table becomes cards.
+- Approve and Fund Escrow: M11 Confirm Dialog, primary. Revision and the three request forms: M07 Modal sm, SelectMenu for reasons, Text Input / Textarea, the reason line in `text-error`, Cancel and the send action as two equal A01 lg buttons.
+- Lists: A07 Search with a SelectMenu Status filter on one row, the table (header `bg-subtle`, the row opens its order, trailing ›), Pagination, M48 Empty State.
+- Order Details: Panels, and the Freelancer card in the rail (A16 Avatar, A18 Tags for skills).
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Orders: Active Orders, In Review, In Escrow, Total Spent, the funding banner and the orders table](docs/changelog/2026-11-29-freelance-orders-after.png) |
+| ![A milestone order: milestone 1 Paid (Freelancer received the full $180.00), milestone 2 In Review with Approve and Revision, milestone 3 Fund Escrow, and the Delivery Files](docs/changelog/2026-11-29-freelance-order-after.png) |
+| ![Release $300.00 to Kurt? Kurt gets the full $300.00. The 10% platform fee was paid when you funded it.](docs/changelog/2026-11-29-order-approve-after.png) |
+| ![Payments: In Escrow, Spent (Nov), Total Spent and the rows, each weekly hourly row with its hours and the 10% platform fee](docs/changelog/2026-11-29-freelance-payments-after.png) |
+
+---
+
+## CL-056 Pay for a hire: escrow, with IDEEZA's 10% fee on top
+
+**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** Freelance › a job › **Hire Now** on a proposal (`/freelance/jobs/<job>/hire/<proposal>`), or **Fund Escrow** on an accepted direct offer (`/freelance/jobs/<job>/offer`). Web.
+
+Hiring a freelancer ends on one payment page, the same for a proposal and for an accepted offer. A fixed price goes into escrow in full, a milestone job funds milestone 1, and an hourly contract charges nothing at the hire. IDEEZA's 10% platform fee is added on top of what the creator pays. It is never taken from the freelancer: a $14 offer costs the creator $15.40, $14 goes into escrow, and the freelancer receives the whole $14.
+
+### What to build
+
+**The page**
+
+- [ ] Breadcrumb *My Jobs › Job Details › Payment method*, title **Payment method**. On the left, how you pay; on the right, the summary card. Below a 1024 px page the summary sits under the form.
+- [ ] From a proposal the page pays on the proposal's terms; from an accepted offer, on the offer's terms (the job post's).
+- [ ] When the hire can't go, the page is a state card with one way back instead of the form:
+  - already hired: *You've already hired for this job* · *Its order is in Orders.* · **Go to Order**;
+  - a proposal that isn't there: *This proposal isn't here* · *It may have been withdrawn, or the link is wrong.* · **Back to the job**;
+  - a proposal that can't be hired (declined, or an offer is out): *You can't hire from this proposal now* with the reason, e.g. *You declined this proposal. Undo it first.* · **Back to the job**;
+  - no accepted offer: *There's no offer to pay* with *Your offer is still waiting for an answer. You pay once it's accepted.* (declined: *Your offer was declined, so there is nothing to pay.*; expired: *Your offer expired without an answer, so there is nothing to pay.*; none: *There's no accepted offer on this job.*) · **Back to the job**;
+  - a job that isn't there: *This job isn't here* · *It may have been deleted, or the link is wrong.* · **Back to Job Posts**.
+
+**How you pay**
+
+- [ ] The saved ways to pay as radio rows:
+  - **Demo wallet**: not connected, *Crypto · Not connected* and a **Connect wallet** button (opens the wallet's own connect dialog); connected, *Demo wallet 0x12…ab*, *Crypto · USDT or IDZ* with the wallet's account and network, a **Default** badge and a **Change** link. The connected wallet is the chosen row.
+  - **Card** and **PayPal**, greyed, *Not available yet*, never chosen.
+- [ ] **Add payment method** (plus icon) opens **Add a payment method** in the same place: three cards **Card** (*Not available yet*), **PayPal** (*Not available yet*), **Crypto** (*Demo wallet*, chosen); then *Wallet connected* with the address and **Change**, or **Connect wallet**; then the Billing Address and **Save**, which keeps the address and goes back to the list (the keyboard lands on **Add payment method** again).
+- [ ] **Select token** (only once the wallet is connected and something is charged today): **USDT** and **IDZ** as radio cards, each with today's charge in that token (*USDT 15.4* · *IDZ 614.4* for $15.40). It opens on the default token from Settings. IDZ picked adds *Demo rate: 1 IDZ = $0.025065*.
+- [ ] **Billing Address**: **Email Address**, **Country** (*Choose a country*), **Postal Code**, and **Save** → *Saved to your billing details in Settings.* It is the billing address kept in Settings; when Settings has none, the account's email and country fill it. A wrong postal code: *Enter a postal code like 7343 or SW1A 1AA.*
+
+**The summary card**
+
+- [ ] The amount and its time on top, by pay type and source:
+  - Fixed: *$14* · *Fixed* with *2 weeks* · *Delivery* (from an offer: *Fixed-price* with the job's duration as *Deadline*).
+  - Milestone: *$180.00* · *First Milestone* with the proposal's *Timeline* (from an offer: the total *$700* · *Milestone* with *3 milestones* · *Schedule*).
+  - Hourly: *$45/hr* · *Rate* with *40 hrs/week* · *Weekly cap* (from an offer: *Hourly* with *40 hrs est.* · *Estimate*).
+- [ ] The freelancer: photo, name and role.
+- [ ] Milestone: **Milestone schedule**, one line each (*1. Component placement and stack-up* · *$180*).
+- [ ] What is charged today, with the fee on top: Fixed *Charged today* *$15.40* for a $14 price; Milestone *You will be charged* (from an offer: *Charged today*) *$198.00* for a $180 milestone 1.
+- [ ] One primary (A01 XL, full width) that names the total:
+  - Fixed: **Confirm & Fund Escrow — $15.40**;
+  - Milestone: **Fund Milestone 1 — $198**;
+  - Hourly: **Start Hourly Contract**.
+- [ ] Until it can go, the primary is greyed with the reason under it:
+  - *Connect your wallet to pay.* (hourly: *Connect your wallet to start the contract.*);
+  - not enough in the token picked: *Not enough IDZ — you have 2,000 IDZ, this needs 65,828.85 IDZ. Pick USDT under Select token to pay with it.* (the second sentence only when the other token covers it);
+  - hourly, a custom weekly limit that isn't whole hours: *Enter whole hours a week, from 1 to 168.*; a monthly cap opened but empty: *Enter a monthly limit, or remove it.*
+- [ ] The note under it (info icon): Fixed *Full amount funded into escrow. Released after you approve or auto-releases after 14 days.*; Milestone *You'll fund the first milestone now. Each next milestone funds before work begins.*; Hourly *No upfront payment. Charged weekly for verified hours you approve Mon–Wed, with the 10% platform fee on top.*
+- [ ] The fee box: *Total offer amount* *$14.00* · *Platform fee (10%)* *+$1.40* · **You pay** *$15.40* (a total row) · *Freelancer receives* *$14.00*. Milestone: *You pay in total* for the whole job (*$770.00* for $700). Hourly, per hour: *Hourly rate* *$45/hr* · *+$4.50/hr* · *$49.50/hr* · *$45/hr*.
+- [ ] Last line: *By continuing, you agree to the IDEEZA Terms & Conditions and IDEEZA AI Product Specific terms.*
+
+**Hourly: nothing is charged at the hire**
+
+- [ ] In the summary, **Weekly Limit** as radio cards **20 hrs** · **40 hrs** (picked first) · **60 hrs** · **Custom** (a field *Hours a week*, *hrs/week*, whole hours 1 to 168).
+- [ ] *Monthly cap (optional)* with **+ Set limit**, which opens a $ field with × (*Remove the monthly limit*). The summary's *Monthly cap* is the limit set, else rate × weekly hours × 4 (*$7,200* for $45/hr at 40 hrs). From an offer the summary also shows *Est. total (40 hrs)* *$1,800*.
+- [ ] A checkbox, on by default: *Allow freelancer to log time manually if needed*, with **Learn More**, a popover titled *Manual time*: *If the tracker can't record some work, like a call or bench testing, the freelancer can add that time by hand with a memo. It shows in the work diary as manual time, without screenshots, and you approve it with the week's other hours. You can turn it off later on the order.*
+- [ ] **Start Hourly Contract** opens no payment: the contract starts at once with the limits and the manual-time choice.
+
+**Paying**
+
+- [ ] The primary opens the wallet as one transaction: title *Fund escrow for David Elson* (milestone: *Fund milestone 1 for Sarah Lindqvist*), rows *Job*, *Freelancer*, *Milestone* (*1. Component placement and stack-up*, milestone only), *Into escrow* *$14.00*, *Platform fee (10%)* *$1.40*, *You pay* *$15.40*. After paying: *Payment successful* and *$14.00 is held in escrow for David Elson.* The wallet's activity line: *Funded escrow · Smart Home Hub PCB*.
+- [ ] The hire is made only together with the payment: if the payment fails, there is no order. Cancelled in the wallet: *Payment cancelled in the wallet. Nothing was charged.* under the primary (it stays pressable).
+- [ ] Over the amount in Settings' *Ask before a purchase over*, the primary first asks: *Confirm this purchase* · *The escrow for David Elson costs $15.40, more than the $10.00 you asked to confirm.* (milestone: *Milestone 1 for Sarah Lindqvist costs …*) · *You can change that amount in Credit alerts and limits on the Credits tab.* · **Cancel** · **Pay $15.40**.
+- [ ] Then **Escrow funded — order started**, a large tick and *$14 is held in escrow for David Elson. Work can begin now; funds release when you approve the delivery.* with **Go to Order** (opens the new order). Hourly: **Contract started** · *Nick Rough can start logging time now. Nothing is charged upfront — you pay weekly for the hours you approve.* · **Go to Order**.
+- [ ] Worked example, a $14 fixed offer: the creator pays $15.40 ($14 into escrow + $1.40 fee); approving the delivery later releases the whole $14 to the freelancer. The fee is never taken from the freelancer, at any step.
+
+**Prototype only (nothing to build):** the demo wallet is a testnet demo (the **Testnet demo** badge on the wallet row, *Paid from your demo wallet. No real money moved.* in the success dialog, *Testnet demo, no real money moves.* in the wallet). The maker's demo wallet starts with 10,000 test USDT on Base Sepolia beside its 2,000 IDZ, so a hire can be paid. Card and PayPal are listed as not available because the prototype takes no real payments.
+
+### Design
+
+- Radio rows (A08 radio, 64 px rows, brand stroke on the chosen one), A17 Badge (*Default*, success), A01 Button secondary (**Connect wallet**, **Add payment method**, **Save**), A01 Link (**Change**, **+ Set limit**, **Learn More**).
+- Radio cards for Select token and Weekly Limit (two columns; Weekly Limit four from 480 px); A06 text fields and the A06 Select for Country (two columns from 560 px); A08 checkbox; M10 Popover for *Manual time*.
+- The summary card: the amount block on a subtle fill, hairline groups (freelancer, schedule, limits), the primary A01 XL full width with its loading state, the note with an info icon, the fee box on a subtle fill with a hairline over the **You pay** row.
+- M48 / M49 state cards when the hire can't go; M11 Confirm Dialog for the over-limit question; M07 Modal for the success, with the large success tick.
+- Touch targets 44 px on a touch screen.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Payment method: Demo wallet (Connect wallet), Card and PayPal Not available yet, Add payment method, Billing Address](docs/changelog/2026-11-29-hire-payment-after.png) |
+| ![The summary card for a $1,600 offer: Charged today $1,760.00, Confirm & Fund Escrow — $1,760, and the fee box (Platform fee +$160.00, You pay $1,760.00, Freelancer receives $1,600.00)](docs/changelog/2026-11-29-hire-summary-after.png) |
+
+---
+
+## CL-055 Freelancer profile, and a short profile in a drawer
+
+**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** Freelance › a job › Browse Freelancers › a freelancer (`/freelance/jobs/<job>/freelancers/<freelancer>`); the short profile on Browse Freelancers and on the job page (`?freelancer=<freelancer>` on either). Web.
+
+A creator choosing whom to hire sees the freelancer's public profile: what the Freelancer Panel's own profile shows clients in its "View as public" mode, and nothing private. A name or photo on Browse, or on a proposal, first opens a short profile in a drawer; **View full profile** opens the page.
+
+### What to build
+
+**The full profile page**
+
+- [ ] It lives under the job, so **Message** and **Hire** are about that job. Breadcrumb *My Jobs › Job Details › Browse Freelancers › Nick Rough*.
+- [ ] Header: the creator profile's cover band; the photo over its lower edge with a green dot when online; the name; **Top Rated** and **Available now** badges when the profile has them; the **Sample freelancer** chip; the headline (*Hardware & Firmware Engineer · PCB / ESP32 / Embedded*); *Dhaka, Bangladesh · 9:41 PM local*; *★ 4.9 (132 reviews)*, which jumps to the reviews; *$45/hr*; *Member since Dec 2024*.
+- [ ] Actions: **Copy profile link** (icon button; toast *Profile link copied*, or *Copy this link: …* when the browser can't copy), **Message**, **Hire**.
+- [ ] **Hire**:
+  - they sent a proposal on this job that can still be hired from (new or shortlisted): opens that proposal's payment page;
+  - no proposal: **Send Offer** for this job (as CL-054), then *Offer sent to Nick Rough*;
+  - greyed while hiring is shut on the job, with the reason under the buttons (*An offer is waiting for an answer. You can send another once they respond or it expires.*, *You've hired for this job. Its order is in Orders.*, *This job is closed.*, *Post the job first.*, *Your offer was accepted. Fund it or cancel it before hiring someone else.*);
+  - after you declined their proposal: greyed, *You declined Nick's proposal. Undo the decline on the job page to hire them.*
+- [ ] The stats strip: **Total earned** *$64k+* · **Jobs completed** *87* · **Job success** *98%* · **On-time delivery** *96%* · **Repeat clients** *41%*.
+- [ ] Main column:
+  - **About**: the text and three highlight lines with ticks.
+  - **Portfolio**: a tile per project (cover, or a colour tile without one; title; a line such as *PCB Design · 4-layer*). A tile opens a dialog with the title, the cover and the description. No portfolio, no section.
+  - **Work history & reviews**: a *132 reviews* badge by the heading; the summary (the average large, five stars, *132 reviews*, a bar per star 5★ to 1★ with its share, *89%* · *9%* · *2%* · *1%* · *0%*); then each review: the client's initials, *Liam Smith · United Kingdom*, the stars, *5.0 · Apr 2026*, the quote, and the project with what it paid (*Battery Management System Schematic* · *$1,000*; plain text, not a link). Four first, then **Show all 132 reviews**, which lists every review, ten a page.
+  - **Experience**: *Senior Hardware Engineer · Circuitwave Ltd*, *2019 – 2024 · Dhaka, BD*, and its description.
+  - **Education & certifications**: *CID — Certified Interconnect Designer*, *IPC · Issued 2021*, with a **Verified** badge where it is verified.
+- [ ] Side column:
+  - **Availability**: Status *Open to new projects* (or *Not taking new work*), Capacity *30+ hrs / week*, Response time *~1 hour*, Local time *9:41 PM (GMT+6)*.
+  - **Verifications**: Identity (KYC), Email, Phone, Payout method, each *Verified* with a tick or *Not verified* with a warning icon (status only).
+  - **Skills** as tags; **Languages** (*English* · *Fluent*, *Bengali* · *Native or bilingual*).
+- [ ] Never shown to a creator: profile completion, performance health, the panel's edit tools (View as public, Edit Profile, Edit cover, Change photo), edit forms, contact details and payout details.
+- [ ] Unknown freelancer: *We couldn't find this freelancer* · *The link may be wrong.* · **Back to Browse Freelancers**. Unknown job: *We couldn't find this job* · *It may have been deleted, or the link is wrong.* · **Back to Job Posts**.
+- [ ] Phone: the actions go under the name and facts; the stats strip is two columns with the fifth across the row (five in a row from 560 px); the side column goes under the main one (side by side from 1024 px); Portfolio is two tiles a row (three from 720 px).
+
+**The short profile in a drawer**
+
+- [ ] Opens from a Browse Freelancers card's name or photo, and on the job page from a proposal card's name or photo (the rest of the proposal card still opens the proposal).
+- [ ] Title *Freelancer*. Inside: the photo with the online dot, the name, **Top Rated** and **Available now** when they apply, the headline, *Dhaka, Bangladesh · 9:41 PM local*, *★ 4.9 (132 reviews)* and *$45/hr*, the **Sample freelancer** chip, the stats strip, **About** (three lines, then **See More** / **See less**) and **Skills**.
+- [ ] The foot: **View full profile** (opens the page), **Message**, **Hire**. Hire follows the same rule as the page: their proposal's payment page; on Browse with no proposal, the drawer gives way to **Send Offer**; greyed with the reason shown above the buttons.
+- [ ] The open drawer is in the address (`?freelancer=nick`), so Back or Esc closes it, and a shared link opens it. On Browse the search stays in the address too (`?q=`), so Back from the full profile finds the same list.
+- [ ] Under 768 px it is a bottom sheet: **View full profile** across the row, **Message** and **Hire** side by side under it.
+
+**Where View profile opens it**
+
+- [ ] **View full profile** in the drawer.
+- [ ] **View profile ›** on the Freelancer card of a proposal's page, of an order's **Order Details**, and of an hourly order's **Order Details**.
+
+**What the content follows**
+
+- [ ] The reviews behind **Show all** are exactly the review count (132 reviews, 132 in the list), and their stars are the star counts shown in the bars.
+- [ ] The star shares average to the rating shown (89 / 9 / 2 / 1 / 0% gives 4.9).
+- [ ] **Top Rated** only where the profile has it; **Available now** only while the person takes work.
+- [ ] Name, rate, rating and skills are the same on the drawer, the page, Browse, the proposal and the order.
+
+**Prototype only (nothing to build):** the 10 people are sample freelancers, marked **Sample freelancer** everywhere they appear. Their profiles, portfolios, reviews, work history and verifications are sample content (Nick Rough is the Freelancer Panel's own sample Nick; older reviews are written from sample lines so the list matches the count). In production all of it comes from the freelancer's own profile in the Freelancer Panel.
+
+### Design
+
+- M08 Drawer, 520 px wide, from 768 px; M09 bottom sheet below. Its foot: A01 Button secondary, tonal, primary.
+- The creator profile's cover band; A16 Avatar (XL on the page, LG in the drawer) with the online dot; A17 Badge (*Top Rated* brand, *Available now* success with a dot, *Sample freelancer* neutral, *Verified* success, the review count neutral).
+- The stats strip: one bordered strip with 1 px dividers. Section panels; A18 Tag for skills; A02 Icon Button for **Copy profile link**; the app's pagination for the reviews; M07 Modal (a bottom sheet on a phone) for a portfolio project.
+- Review bars in the warning (star) colour on a subtle track.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![A freelancer's profile: cover, Top Rated, Available now, rating, rate, Message, Hire, Copy profile link, then the stats strip and About](docs/changelog/2026-11-29-freelancer-profile-after.png) |
+| ![The short profile drawer from an applicant's name: top of the profile, stats, About, Skills, with View full profile, Message and Hire](docs/changelog/2026-11-29-freelancer-drawer-after.png) |
+
+---
+
+## CL-054 Freelance: post a job and hire from the proposals
+
+**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** Sidebar › **Manage Works** › **Freelance** (`/freelance`): Job Posts; Post a Job (`/freelance/jobs/new`); a job (`/freelance/jobs/<job>`), its edit (`/freelance/jobs/<job>/edit`), a proposal (`/freelance/jobs/<job>/proposals/<proposal>`) and Browse Freelancers (`/freelance/jobs/<job>/freelancers`). Web.
+
+A creator can hire a freelancer for work on a project: post a job, read the proposals that come in, shortlist, decline or hire, or send one freelancer a direct offer on the job's terms. Paying for the hire is CL-056; the freelancer's profile is CL-055.
+
+### What to build
+
+**Where it lives**
+
+- [ ] The sidebar gets a **Manage Works** group (a row with a chevron that opens and closes it), holding **Manufacturing** (greyed, *Soon*, not a link) and **Freelance** (opens `/freelance`). The group is open while you are on a Freelance page. On the collapsed rail, its two rows show as icons under a hairline.
+- [ ] ⌘K lists *Freelance: Job Posts*, *Freelance: Orders* and *Freelance: Payments* under Pages.
+- [ ] Every Freelance page has the tabs **Job Posts · Orders · Payments** at the top, drawn like Earn's tabs. Each tab is a link with its own address; a page deeper than a tab (a job, a proposal, Post a Job, a profile, a payment page) keeps **Job Posts** current. On a narrow screen the tabs scroll sideways.
+
+**My Jobs**
+
+- [ ] No job yet: only the empty state, *No jobs posted yet* · *Post your first job to start receiving proposals from skilled freelancers. It's free to post — you only pay when you're ready to hire.* · **Post Your First Job**.
+- [ ] Otherwise the title **My Jobs** with **+ Post a Job**, then three boxes: **Active Jobs** (open, offer pending or awaiting payment), **Offers pending**, **Total jobs**.
+- [ ] **Search jobs…** (matches the title, the category and the direct offer's freelancer) and a **Status** menu: All · Draft · Open · Offer pending · Awaiting payment · Order created · Closed.
+- [ ] One table, newest first, ten a page:
+  - **Job**: the title, the category under it;
+  - **Budget**: *$1,500 – $2,500*, *$30 – $60/hr*, or a milestone job's total;
+  - **Type**: Fixed · Hourly · Milestone;
+  - **Proposals**: the count with an arrow, opening the job's proposals (a draft: —);
+  - **Direct offer**: the freelancer's name, with *Offer declined* or *Offer expired* under it when it ended (none: —);
+  - **Status**: the chip, with *Expires 2 Dec 2026* under *Offer pending*;
+  - **Posted**: *29 Nov 2026* (a draft: —).
+- [ ] A row opens the job; a **Draft** row opens Post a Job on **Review & Post**.
+- [ ] Nothing matches: *No jobs match “hub”.* (with a status: *No jobs match “hub” with the status Open.*; status only: *No jobs with the status Draft.*) and **Show all jobs**.
+- [ ] Phone: the three boxes fold into one card of rows (label left, figure right); the table reads as a card per job; search and Status stay on one row.
+
+**Post a Job**
+
+- [ ] Title **Post a Job**, *Fill in the details to attract the right freelancers for your project.*, then a stepper: **Job Details · Budget & Scope · Skills & Preferences · Review & Post**. A filled step shows a tick and can be clicked to go back; the current one is a ring; a step not reached yet is grey. Below 640 px the labels give way to *Step 2 of 4 · Budget & Scope*.
+- [ ] **Job Details**: **Job Title** (*Write a short job title*, up to 120 characters); **Category** (*Select a category…*: Circuit Board Design · Three-Dimensional Modeling · User Interface and Experience Design · Firmware and Code · Other); **Description** (*Describe your Project*, help *Describe the project, deliverables, tech stack, and any constraints.*, up to 5,000 characters); **Attachments (optional)**: a drop zone, click or drag, *Click or drag a file to upload* · *PNG, JPG, PDF, DOC, GIF, Video or DOCX*, up to 10 files of 25 MB each, shown as thumbnails with remove (a picture opens large).
+  - Errors under the zone: *spec.xls isn't a PNG, JPG, PDF, DOC, GIF, video or DOCX.*, *board.mp4 is over 25 MB.*, *photo.png wasn't added: a job takes up to 10 files.*; at 10 the zone is greyed: *You've added 10 files, the most a job takes*.
+- [ ] **Budget & Scope**: *How do you want to pay?* as radio cards **Fixed Price** (*Pay a set price for the project*) · **Hourly Rate** (*Pay by the hour*) · **Milestone** (*Pay per deliverable*).
+  - Fixed: **Min Budget ($)** (*e.g. 1500*) and **Max Budget ($)** (*e.g. 2500*). Hourly: **Min Rate ($/hr)** (*e.g. 30*) and **Max Rate ($/hr)** (*e.g. 60*). A max below the min turns red. Each pay type keeps its own figures, so switching never turns a $1,500 budget into a $1,500/hr rate.
+  - Milestone: **Define Milestones**, a numbered row each (deliverable, *Milestone 1*; amount in $; target date, today or later; × to remove), **Add Milestone** (up to 10), and under them *3 milestones* · *Total $700*. No rows: *Add the first milestone to split the work into paid steps.*
+  - **Project Duration** (*Select a duration…*: Less than 1 week · 1 to 4 weeks · 1-3 months · 3-6 months · More than 6 months).
+- [ ] **Skills & Preferences**: **Required Skills**, typed and added with Enter (*Search a skill and press Enter...*), with up to six suggestions as you type (arrow keys pick one); chips with ×, Backspace removes the last, no duplicates, up to 15 (*You've added 15 skills, the most a job takes*). **Experience Level** as radio cards **Entry** (*Looking for low cost*) · **Intermediate** (*Balanced cost & quality*, picked first) · **Expert** (*Top-tier talent*). **Job Visibility**: Public (first) or Private.
+- [ ] Each step ends with **Back** (from step 2) and the next step's name, **Next: Budget & Scope**, **Next: Skills & Preferences**, **Next: Review & Post**. It stays greyed until the step is filled, with the reason under it:
+  - *Write a job title first.* · *Pick a category first.* · *Describe the project first.*
+  - *Enter a min and max budget.* (hourly: *rate*) · *Max budget can't be below the min.* · *Add at least one milestone.* · *Name every milestone's deliverable.* · *Give every milestone an amount.* · *Give every milestone a target date.* · *Pick a project duration.*
+  - *Add at least one skill.*
+- [ ] **Review & Post**: three boxes, **Job Details** (Title, Category, Description, Attachments), **Budget & Scope** (Payment type, Budget, Milestones with amounts and dates, Duration) and **Skills & Preferences** (the skills, Experience, Visibility), each with a pencil that opens its step. A value not filled yet reads —.
+- [ ] Review's buttons: **Back**, **Save as Draft** and **Post Job Now**. **Save as Draft** is on Review only and needs a title; it goes back to My Jobs with the toast *Draft saved*. **Post Job Now** is greyed with the first missing step's reason.
+- [ ] **Post Job Now** opens **Job Successfully Posted** (success tick): *Suggested freelancers are ready for review. Select the best fit for your job.* and **Continue to Hire** (the job page); × goes to My Jobs.
+- [ ] Nothing saved: the error banner *Nothing was posted* (or *Nothing was saved*) with the reason.
+- [ ] Phone: the radio cards and the min/max fields stack; a milestone row keeps number, deliverable and × on one line with amount and date under them; Review's buttons stack with **Post Job Now** on top.
+
+**Edit a job**
+
+- [ ] ⋮ **Edit Job** opens the same form filled in, titled **Edit Job**, with the breadcrumb *My Jobs › Smart Home Hub PCB › Edit Job*; its last button is **Save changes** (no Save as Draft) and it returns to the job. On a draft, **Edit Job** opens Post a Job on **Review & Post** instead.
+- [ ] A job with an order keeps its pay type: the other pay cards are greyed with *This job has an order, so its pay type stays.*
+- [ ] A closed job can't be edited: *A closed job can't be edited* · *“Smart Home Hub PCB” takes no new proposals or offers. Its proposals stay readable on the job page.* · **Open the job**.
+
+**The job page**
+
+- [ ] Breadcrumb *My Jobs › Job Details*, the job's title, **Browse Freelancer**, and ⋮ **Edit Job** · **Withdraw Offer** (while an offer waits) · **Close Job**.
+  - **Close Job** asks first: *Close this job?* · *No new proposals or offers can come in. The proposals you have stay here to read.* (with a waiting or accepted offer: *Your offer to Sarah Lindqvist is withdrawn with it.*) · **Close Job** → toast *Job closed*.
+  - On a closed job, **Edit Job** is greyed (*A closed job can't be edited.*) and so is **Close Job** (*This job is already closed.*; a draft: *A draft isn't posted, so there's nothing to close.*).
+- [ ] **Job Description**, cut to three lines with **See More** / **See less**.
+- [ ] A banner when hiring is shut and no offer box says why: a draft, *This job is a draft, so it isn't posted yet. Finish it to start receiving proposals.* · **Finish posting**; after a hire, *Kael Morrison is hired for this job. Its order is in Orders.* · **Go to Order**; closed, *This job is closed. Its proposals stay here to read; no new proposals or offers come in.*
+- [ ] **Proposals (3)** with a **Status** menu: All (leaves out declined ones) · New · Shortlisted · Declined · Hired. The count is the same everywhere: proposals that arrived and aren't declined.
+- [ ] Each proposal card: photo, name, *★ 4.9 (42 reviews)*, its chip (New · Shortlisted · Declined · Hired), the price (*$2,000*, or *$45/hr* for hourly), the letter cut to two lines with **See More**, *2h ago*, and its buttons. The card opens the proposal's own page; the name and photo open the short profile (CL-055).
+  - New: **Decline** · **Shortlist** · **Hire**.
+  - Shortlisted (subtle fill): **Decline** · **✓ Shortlisted** · **Hire**. **✓ Shortlisted** is pressable: it takes the proposal off the shortlist, back to New, with the toast *Kael Morrison is off the shortlist* and **Undo**.
+  - **Decline** hides the card under All, with the toast *Kael Morrison's proposal declined* and **Undo**, which brings it back as it was (shortlisted stays shortlisted). Under Declined, a card has **Undo decline** (toast *Kael Morrison's proposal is back*).
+  - **Hire** opens the payment page for that proposal (CL-056).
+- [ ] No proposals: *Proposals show here as freelancers send them.* (draft: *Proposals come in once the job is posted.*; closed: *This job closed before any proposals came in.*). All declined: *Every proposal is declined. Pick Declined to see them.* An empty filter: *No shortlisted proposals.*
+- [ ] The rail, **Job Overview**: Status chip, Budget, Payment type, Duration, Posted (*2h ago*), Proposals (*3*); **Required Skills** as tags; **Attachments**. A draft with no budget yet leaves the Budget row out. Below 1024 px the rail goes under the proposals.
+- [ ] Hiring is open only while the job is **Open**. Otherwise **Browse Freelancer** and every proposal button are greyed with the reason:
+  - an offer waiting: *An offer is waiting for an answer. You can send another once they respond or it expires.*
+  - an offer accepted: *Your offer was accepted. Fund it or cancel it before hiring someone else.*
+  - hired: *You've hired for this job. Its order is in Orders.*
+  - closed: *This job is closed.* · draft: *Post the job first.*
+
+**A proposal's own page**
+
+- [ ] Breadcrumb *My Jobs › Job Details › Kael*, title *Proposal from Kael* with its chip, **Message** and **Hire Now**.
+- [ ] **Proposal Overview** in the job's pay type: **Fixed Price** (or **Milestone**, or **Hourly Rate**) with the price, **Delivery** (hourly: **Est. Duration**), **Revisions** (*3 revisions included*) and *2h ago*. A milestone proposal adds **Proposed Milestones** (Number, Deliverable, Amount, Target Date; a list per milestone on a phone). Then the whole **Cover Letter**, **Attachments**, and the **Freelancer** card (facts, skills, **View profile ›**).
+- [ ] **Hire Now** greyed with a banner when it can't go: declined, *You declined Kael's proposal. Undo the decline on the job page to hire them.* · **Back to Job Details**; hired, the order reason · **Go to Order**.
+- [ ] Not there: *We couldn't find this proposal* · *It isn't one of this job's proposals, or the link is wrong.* · **Back to Job Details**.
+
+**Browse Freelancers and a direct offer**
+
+- [ ] Breadcrumb *My Jobs › Job Details › Browse Freelancers*. **Search by name or skill…** (name, role or skill). Each card: photo with the online dot, name, rating, the **Sample freelancer** chip, *PCB Engineer • Austin, US*, skills as tags, *$55/hr* and *$38k+ earned*, then **Message** and **Hire**.
+- [ ] No match: *No freelancer matches “xyz”. Try a name or a skill such as PCB Design.*
+- [ ] While hiring is shut, a banner gives the reason with **Back to Job Details**, and **Hire** is greyed.
+- [ ] **Hire** opens **Send Offer** (a bottom sheet on a phone), on the job post's terms only: Fixed = the job's max budget, Hourly = the freelancer's own rate, Milestone = the job's milestones.
+  - The note: *These are the terms from your job post — Sarah Lindqvist can only accept or decline them. Nothing is charged until they accept, and the offer expires in 3 days.* (hourly: *… No upfront payment; you are charged weekly for approved hours. The offer expires in 3 days.*; milestone: *… You fund milestone 1 after acceptance. The offer expires in 3 days.*)
+  - Rows: Freelancer, Job, Payment type, Budget (hourly: Rate), Duration (milestone: Milestones).
+  - The fee box as CL-056 (*Total offer amount* *$2,500.00* · *Platform fee (10%)* *+$250.00* · **You pay** *$2,750.00* · *Freelancer receives* *$2,500.00*); a milestone offer adds *Paid now (milestone 1 + fee)* *$198.00*.
+  - **Cancel** · **Send Offer**.
+- [ ] Sent: *Offer sent to Sarah Lindqvist* · *Sarah Lindqvist has 3 days to accept or decline. Nothing is charged until they accept.*, rows Job, Offer (*$2,500 · Fixed Price*), Expires (*2 Dec 2026*), and **Back to Job Details**.
+- [ ] One offer at a time: while it waits or is accepted, no other offer or hire on the job.
+- [ ] The job page shows a **Direct Offer** box with a chip, the rows Freelancer (*Sarah Lindqvist · Hardware Designer*, rating), Offer (*$2,500 · Fixed Price · 1-3 months*) and the date row, a banner over it, and buttons by state:
+  - Awaiting response: *Offer sent to Sarah Lindqvist — awaiting their response. You cannot send another offer for this job until they respond or the offer expires on 2 Dec 2026.* Date row *Sent · 29 Nov 2026 · expires 2 Dec 2026*. **Message** · **Withdraw Offer**.
+  - Accepted: *Sarah Lindqvist accepted your offer. Fund escrow by 1 Dec 2026 to start the order — nothing has been charged yet.* (milestone: *Fund milestone 1 by …*; hourly: *Start the contract by …*). The day to fund by is 2 days after the answer. Date row *Accepted · 29 Nov 2026 · fund by 1 Dec*. **Cancel** · **Message** · **Fund Escrow — $2,750** (milestone: **Fund Milestone 1 — $198**; hourly: **Start Hourly Contract**): the amount the payment page will charge, the 10% fee included. It opens the payment page (CL-056).
+  - Declined: *Sarah Lindqvist declined your offer on 29 Nov 2026. You can send an offer to another freelancer, or review the 3 proposals below.* **Message** · **Send Offer to Someone Else** (Browse).
+  - Expired (no answer in 3 days): *Your offer to Sarah Lindqvist expired on 2 Dec 2026 without a response. You can resend it or send an offer to someone else.* **Message** · **Resend Offer** (a fresh 3 days; toast *Offer sent to Sarah Lindqvist*).
+- [ ] **Withdraw Offer** asks: *Withdraw this offer?* · *Sarah Lindqvist will be notified that the offer is no longer available. Nothing has been charged, so there is nothing to refund. You can send a new offer to anyone straight after.* · **Keep Offer** · **Yes, Withdraw Offer** → toast *Offer withdrawn*. **Cancel** on an accepted offer: *Cancel this offer?* · *Sarah Lindqvist accepted, but nothing has been charged, so there is nothing to refund. The job opens again, so you can hire someone else.* · **Keep Offer** · **Yes, Cancel Offer** → toast *Offer cancelled*.
+
+**After a hire**
+
+- [ ] The job reads **Order created** (its chip on My Jobs and in Job Overview), the hired proposal reads **Hired**, the banner links the order, and no other proposal can be hired.
+
+**Conversations about a job**
+
+- [ ] Every **Message** here (Direct Offer box, proposal page, Browse card, the short profile, the full profile, an order) opens the conversation with that freelancer about this job: `/messages/new?to=fl:kael&job=<job>`, the same conversation each time.
+- [ ] In Messages the list row reads *Kael Morrison* with *Smart Home Hub PCB · freelancer* under it; the conversation header says *Freelancer · Smart Home Hub PCB*; the context card shows the job's title, *Freelance job* and **Open** (the job page, for the creator only), and the thread marks what it is about with *About the freelance job*. A job that no longer exists: *Job not found* · *This freelance job no longer exists.*
+- [ ] Mobile app: such a conversation shows the job's name with no **Open**.
+
+**Prototype only (nothing to build):** no freelancer signs in yet, so 10 sample freelancers answer on their own. When a job is posted, the three whose skills best match it send proposals 4, 9 and 15 seconds later; an offer is accepted 6 seconds after it is sent. Their proposal letters are written from the job and the freelancer (*Hi, I read your post for "Smart Home Hub PCB". I've worked 1,840 hours here as a PCB Engineer, mostly with KiCad. …*). Sample work is planted once per account: 14 jobs in every state (open, draft, closed, an offer waiting, accepted, declined, expired) and 5 orders with their payments.
+
+### Design
+
+- Sidebar: the group row and its rows as the sidebar's own 32 px rows, the chevron turning when open, the rows indented on a hairline. The tabs: Earn's tab strip (subtle fill and an underline in text colour, never violet).
+- O02 Page Header with the breadcrumb; the counted boxes (one card of rows on a phone); the list table (a table from a 720 px container, a card per row below); A07 Search and the A06 Select status menu; the app's pagination; M48 Empty State; M48 / M49 state cards for a missing or closed job.
+- Post a Job: the stepper (28 px nodes, brand ring and ticks), radio cards (A08 radio, brand stroke when picked; three in a row from 560 px), A06 text fields, Select menus and textarea, the dashed drop zone, A18 Tag chips with × for skills, M01 Alert for errors, M07 Modal for *Job Successfully Posted*.
+- A17 Badge chips: job Open (success), Draft and Closed (neutral), Offer pending (warning), Awaiting payment (info), Order created (brand); proposal New (info), Shortlisted (brand), Declined (neutral), Hired (success); offer Awaiting response and Expired (warning), Accepted (success), Declined (error).
+- The ⋮ Menu on an A02 Icon Button; M11 Confirm Dialog for **Close Job**; **Withdraw Offer** and **Cancel** as M11 with an info badge and the keep button first; **✓ Shortlisted** as A01 outline-brand with a tick; M07 Modal for Send Offer, a bottom sheet (M09) under 768 px; the app's toast with **Undo**.
+- Touch targets 44 px on a touch screen.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![My Jobs: Active Jobs, Offers pending and Total jobs, then one table of every job with its budget, type, proposals, direct offer and status](docs/changelog/2026-11-29-freelance-jobs-after.png) |
+| ![Post a Job, step 1 Job Details: title, category and description filled in](docs/changelog/2026-11-29-post-a-job-after.png) |
+| ![A job: its description and Proposals (3), each with Decline, Shortlist and Hire](docs/changelog/2026-11-29-freelance-job-after.png) |
+| ![Proposals: Tanvir and Kurt are New, Kael Morrison is Shortlisted](docs/changelog/2026-11-29-freelance-proposals-after.png) |
 
 ---
 
@@ -821,6 +1517,8 @@ People trying the board could not tell which tile was the Main NFT, the Physical
 
 **In the prototype:** 19 November 2026 · **Jira:** Not created yet · **Production:** Not started
 
+**Changed by [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules)** (29 November 2026): the project's **Team** tab is the **Contributors** tab (`?tab=team` still opens it). It was never built: build CL-059.
+
 **Screens:** the project page of a project bought whole (`/projects/<id>`), and every link that leads to it. Web app only. Together with [CL-035](#cl-035-purchased-page-the-project-you-bought-shown-by-kind-of-nft): a whole project bought has no tab on the purchased page.
 
 A creator who buys a project's Main NFT (the whole project, 100%) owns that project. It opens as one of their projects, on its normal project page, and what they paid for it sits in one block on that page. There is no purchase page in between and no **Open the project** step.
@@ -1266,6 +1964,8 @@ The packs gave more credits for the money than the plans did: Pro was 550 credit
 ## CL-032 Upgrade nudges: the next plan, shown where a maker runs short
 
 **In the prototype:** 18 November 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules)** (29 November 2026): the project's **Team** tab is the **Contributors** tab (`?tab=team` still opens it), and the plan's contributors note sits under its table. It was never built: build CL-059.
 
 **Changed by [CL-042](#cl-042-the-free-plans-ai-credits-come-once)** (24 November 2026): Free's credits come once, so Free shows no refill day: the sidebar line is *You have 18 credits* and out of credits is *You're out of credits.*; only a paid plan that stays paid says *refills 8 Dec* and *They refill on 8 Dec.* Build those lines from CL-042.
 
@@ -2042,6 +2742,8 @@ Demo stand-ins (prototype only): the Testnet demo strip above the grid and on ev
 ## CL-018 Marketplace details: a shop page with one buy box
 
 **In the prototype:** 17 November 2026 · **Jira:** [PR-9661](https://ideeza.atlassian.net/browse/PR-9661) · **Production:** Not started
+
+**Changed by [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules)** (29 November 2026): the **Team** tab is named **Contributors** and lists the name and role of the people with access now (requests, invites and ended access aren't shown or counted). It was never built: build CL-059.
 
 **Screen:** Explore marketplace › a listed project, `/marketplace/<project>` (a card's tag can open a tab: `?nft=main`, `?nft=physical`, `?nft=virtual`), and a product's marketplace page, `/marketplace/<project>/products/<product>`. The page is now a shop page that answers a buyer's questions in order; the project's story stays on its Innovations post. The creator's Preview as buyer (`/projects/<project>?view=buyer`) shows the same box.
 
