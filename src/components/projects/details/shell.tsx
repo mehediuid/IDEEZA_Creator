@@ -37,6 +37,7 @@ import { Breadcrumb, type Crumb } from "./breadcrumb";
 import { ProjectFrame, RailRest } from "./frame";
 import { RAIL_ORDER, type ProjectSlots, type SlotProps } from "./slots";
 import { TabStrip } from "./tab-strip";
+import { teamOf } from "@/lib/manual/contributors";
 
 /** Every rail block but the Marketplace block, which leads the rail (C21). */
 const REST_OF_RAIL = RAIL_ORDER.filter((id) => id !== "marketplace");
@@ -87,7 +88,7 @@ export function ProjectShell({
   // state; COR-19: only tabs with a real home, in strip order.
   const shown = projectTabsFor(viewer, {
     networkReadable,
-    contributors: project.contributors?.length ?? 0,
+    contributors: teamOf(project.contributors ?? []).length,
   }).filter((id) => slots.tabs[id] !== undefined);
   const active = resolveTab(asked, shown);
   const Panel = slots.tabs[active] ?? slots.tabs.products;

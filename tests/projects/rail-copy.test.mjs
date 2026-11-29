@@ -347,7 +347,7 @@ test("P2-CONTRIB-9 · Details starts with Ownership while someone else holds a s
   assert.deepEqual(rows[0].link, { label: "See contributors", tab: "contributors" });
   const member = { kind: "contributor-preview", contributorId: "ctb_ana", name: "Ana Silva", role: "coOwner", share: 30 };
   const own = detailsRows({ ...base, ownerFacts: false, ownership: split, viewer: member })[0];
-  assert.deepEqual([own.label, plainText(own.value)], ["Your role", "Co-owner · 30%"]);
+  assert.deepEqual([own.label, plainText(own.value)], ["Your role", "Owner · 30%"]);
   const buyer = detailsRows({ ...base, ownerFacts: false, ownership: split, viewer: { kind: "owner-preview" } });
   assert.ok(!buyer.some((r) => r.key === "ownership"));
   // Without the ownership input the rows are v1's.

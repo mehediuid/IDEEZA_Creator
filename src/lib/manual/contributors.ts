@@ -1,20 +1,35 @@
 // The contributors record, its dialog validation, the roster and the team
 // credit (Phase 2 spec §3.5.6, T05). `ContributorRole` and `Contributor`
 // live in `./p2-types` (T01) — this file owns their logic and copy only.
+// D11 (freelance plan, 2026-11-26): one list of people per project. The
+// Contributors tab gives them access (contributor-access.ts); Splits keeps the
+// shares of the same rows and lists those on the project (`rosterOf`); the
+// team credit is who has access now (`teamOf`). The roles are the Figma's
+// four words over the stored ids, so older records read.
 //
 // Pure, relative imports only, so node:test loads the compiled module.
 
 import { formatDate } from "./project-summary";
 import { can, type Viewer } from "./permissions";
+import { accessIn, hasAccessNow, holdsShare, onProject, sameAccess, shareProblem } from "./contributor-access";
 import type { Contributor, ContributorRole, Holder, Holding, OwnershipSplit } from "./p2-types";
 
-export const ROLE_WORD: Record<ContributorRole, string> = { viewer: "Viewer", editor: "Editor", coOwner: "Co-owner" };
+/** Every role, in the order a role is chosen (Add New Contributor, Splits' dialog). */
+export const CONTRIBUTOR_ROLES: readonly ContributorRole[] = ["viewer", "editor", "coOwner", "freelancer"];
+
+export const ROLE_WORD: Record<ContributorRole, string> = {
+  viewer: "Viewer",
+  editor: "Developer",
+  coOwner: "Owner",
+  freelancer: "Freelancer",
+};
 export const ROLE_INFO: Record<ContributorRole, string> = {
   viewer: "Sees the project, its products and its team. Can't edit.",
   editor: "Edits the project and its products. Holds no share.",
   coOwner: "Holds a share of this project's ownership.",
+  freelancer: "Works on the modules you open to them. Holds no share.",
 };
-const ROLE_ARTICLE: Record<ContributorRole, string> = { viewer: "a", editor: "an", coOwner: "a" };
+const ROLE_ARTICLE: Record<ContributorRole, string> = { viewer: "a", editor: "a", coOwner: "an", freelancer: "a" };
 
 export const CONTRIBUTOR_NAME_MAX = 60;
 export const CONTRIBUTORS_MAX = 50;
@@ -37,7 +52,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 function isFiniteNumber(v: unknown): v is number {
   return typeof v === "number" && Number.isFinite(v);
 }
-const ROLES: ReadonlySet<string> = new Set<ContributorRole>(["viewer", "editor", "coOwner"]);
+const ROLES: ReadonlySet<string> = new Set<ContributorRole>(CONTRIBUTOR_ROLES);
 
 function sameRow(raw: Record<string, unknown>, row: Contributor): boolean {
   return (
@@ -46,15 +61,17 @@ function sameRow(raw: Record<string, unknown>, row: Contributor): boolean {
     raw.role === row.role &&
     raw.share === row.share &&
     raw.addedAt === row.addedAt &&
-    (raw.updatedAt ?? undefined) === row.updatedAt
+    (raw.updatedAt ?? undefined) === row.updatedAt &&
+    sameAccess(raw, row)
   );
 }
 
 /**
  * Normalize a stored `contributors` array: drops rows that don't parse,
  * dedupes ids (first wins), forces `share` to 0 off Co-owner, and drops a
- * Co-owner row whose share isn't a whole 1–100. Returns the same reference
- * when nothing changed, and `undefined` when no row is left (COR-87).
+ * Co-owner row whose share isn't a whole 1–100. The access fields are kept
+ * where they parse (`accessIn`). Returns the same reference when nothing
+ * changed, and `undefined` when no row is left (COR-87).
  */
 export function contributorsIn(raw: unknown): Contributor[] | undefined {
   if (!Array.isArray(raw)) return undefined;
@@ -95,6 +112,7 @@ export function contributorsIn(raw: unknown): Contributor[] | undefined {
       share,
       addedAt: x.addedAt as number,
       ...(isFiniteNumber(x.updatedAt) ? { updatedAt: x.updatedAt } : null),
+      ...accessIn(x, role),
     };
     if (!sameRow(x, row)) same = false;
     out.push(row);
@@ -130,16 +148,9 @@ export function checkContributor(
 
   let share = 0;
   if (input.role === "coOwner") {
-    const n = Number(input.share);
-    if (input.share.trim() === "" || !Number.isFinite(n) || n <= 0) {
-      errors.share = `Enter a share from 1% to ${ctx.maxShare}%.`;
-    } else if (!Number.isInteger(n)) {
-      errors.share = "Use a whole number, like 10.";
-    } else if (n > ctx.maxShare) {
-      errors.share = `You have ${ctx.maxShare}% available — enter ${ctx.maxShare}% or less.`;
-    } else {
-      share = n;
-    }
+    const s = shareProblem(input.share, ctx.maxShare);
+    if ("error" in s) errors.share = s.error;
+    else share = s.share;
   }
 
   const first = FIELD_ORDER.find((f) => errors[f]);
@@ -193,17 +204,21 @@ function isBuyerHolding(h: Holding): h is Holding & { holder: Extract<Holder, { 
 }
 
 /** P2-CONTRIB-2's rows (owner) and P2-CONTRIB-13's read-only roster
- *  (contributor preview): the maker first, then each contributor oldest
- *  first, then each buyer holding in sale order. `ownership` supplies the
- *  buyer rows and the maker's live share — no slot derives it on its own
- *  (COR-74). */
+ *  (contributor preview): the maker first, then each contributor on the
+ *  project oldest first (D11: a request, a declined, revoked or ended row
+ *  belongs to the Contributors tab, not Splits), then each buyer holding in
+ *  sale order. `ownership` supplies the buyer rows and the maker's live share
+ *  — no slot derives it on its own (COR-74). `now` reads end dates. */
 export function rosterOf(input: {
   createdAt: number;
   contributors: readonly Contributor[];
   ownership: OwnershipSplit;
   viewer: Viewer;
+  now?: number;
 }): RosterRow[] {
-  const { createdAt, contributors, ownership, viewer } = input;
+  const { createdAt, ownership, viewer } = input;
+  const now = input.now ?? Date.now();
+  const contributors = input.contributors.filter((c) => onProject(c, now));
   const isContributorPreview = viewer.kind === "contributor-preview";
   const makerHolding = ownership.holdings.find((h) => h.holder.kind === "maker");
   const makerShare = makerHolding?.percent ?? ownership.maker;
@@ -248,9 +263,11 @@ export function rosterOf(input: {
   return rows;
 }
 
-/** The buyer preview's team credit (P2-CONTRIB-8): contributors only, oldest first. */
-export function teamOf(contributors: readonly Contributor[]): { id: string; name: string; role: string }[] {
-  return [...contributors]
+/** The buyer preview's team credit (P2-CONTRIB-8): the contributors who have
+ *  access now (D11), oldest first. `now` reads end dates. */
+export function teamOf(contributors: readonly Contributor[], now: number = Date.now()): { id: string; name: string; role: string }[] {
+  return contributors
+    .filter((c) => hasAccessNow(c, now))
     .sort((a, b) => a.addedAt - b.addedAt)
     .map((c) => ({ id: c.id, name: c.name, role: ROLE_WORD[c.role] }));
 }
@@ -259,7 +276,7 @@ export function teamOf(contributors: readonly Contributor[]): { id: string; name
  *  the tab; a buyer preview or demo buyer sees it only once ≥ 1 contributor
  *  exists (`people.invite` is owner-only; `people.seeTeam` is everyone's). */
 export function contributorsTabVisible(viewer: Viewer, contributors: readonly Contributor[]): boolean {
-  return can(viewer, "people.invite") || (can(viewer, "people.seeTeam") && contributors.length > 0);
+  return can(viewer, "people.invite") || (can(viewer, "people.seeTeam") && teamOf(contributors).length > 0);
 }
 
 /** P2-CONTRIB-13's status-row chip for a contributor preview, or null for
@@ -299,11 +316,11 @@ export function savedMessage(c: Contributor): string {
 }
 
 export function removedMessage(c: Contributor): string {
-  return c.role === "coOwner" ? `${c.name} removed — their ${c.share}% came back to you.` : `${c.name} removed.`;
+  return holdsShare(c) ? `${c.name} removed — their ${c.share}% came back to you.` : `${c.name} removed.`;
 }
 
 export function removeCopy(c: Contributor): { title: string; body: string } {
-  return c.role === "coOwner"
+  return holdsShare(c)
     ? {
         title: `Remove ${c.name}?`,
         body: `They hold ${c.share}% of this project. Their share comes back to you, and they leave the contributors list.`,

@@ -10,7 +10,7 @@
 // - tabs as a buyer sees them (`projectTabsFor`): Products, whose cards open
 //   `/marketplace/<id>/products/<productId>` and say what of the product's
 //   own is on sale (its copies are its page's), Media, Network when there is
-//   one, and Team (name and role) when there are contributors;
+//   one, and Contributors (name and role) when there are any;
 // - the header: the project's media stage first (the Innovations post's own),
 //   then the read-only header naming the creator (market-header.tsx);
 // - the rail: its lead is the buyer rail (the buy box) and the Creator block
@@ -83,7 +83,7 @@ export const MARKET_SLOTS: ProjectSlots = {
     products: MarketProductsSlot,
     media: SLOTS.tabs.media,
     network: SLOTS.tabs.network,
-    team: SLOTS.tabs.team,
+    contributors: SLOTS.tabs.contributors,
   },
   rail: {
     marketplace: MarketLead,

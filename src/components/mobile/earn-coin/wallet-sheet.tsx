@@ -145,6 +145,7 @@ const CONNECT_FOR: Record<RequestPurpose, string> = {
   unstakeIdz: "The IDZ you withdraw goes back to your wallet.",
   claimStakeReward: "The rewards you claim go to your wallet.",
   claimReferral: "The rewards you claim go to your wallet.",
+  fundEscrow: "Your wallet pays the escrow.",
 };
 
 const DEMO_LINE = "This is the testnet demo wallet — test funds only, nothing is written to a real blockchain.";

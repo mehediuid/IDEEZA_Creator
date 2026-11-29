@@ -44,6 +44,7 @@ import { Sheet } from "../kit/sheet";
 import { T } from "../type";
 import { useProject } from "./context";
 import { InfoRow, LINK_MD, ListCard, SectionHeading } from "./parts";
+import { teamOf } from "@/lib/manual/contributors";
 
 const text = (parts: { kind: string; text?: string; time?: { text: string } }[]) =>
   parts.map((m) => (m.kind === "time" ? (m.time?.text ?? "") : (m.text ?? ""))).join("");
@@ -60,7 +61,7 @@ function useAboutRows() {
       createdAt: project.createdAt,
       parts: built.length ? built.reduce((n, p) => n + (p.built?.product.parts.length ?? 0), 0) : null,
       network: network ? { protocol: protocol?.radioLabel ?? protocol?.name ?? "Custom", links: network.links.length } : null,
-      team: (project.contributors ?? []).length,
+      team: teamOf(project.contributors ?? []).length,
     });
     return Object.fromEntries(rows.map((r) => [r.key, { label: r.label, value: text(r.value) }])) as Record<string, { label: string; value: string } | undefined>;
   }, [project, view.products, network]);

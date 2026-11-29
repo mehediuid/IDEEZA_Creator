@@ -31,12 +31,13 @@ function subjectIn(v: unknown): Subject | null {
   if (!isRec(v)) return null;
   if (v.kind === "project" && isId(v.projectId) && isStr(v.name)) return { kind: "project", projectId: v.projectId, name: v.name };
   if (v.kind === "post" && isId(v.slug) && isStr(v.title)) return { kind: "post", slug: v.slug, title: v.title };
+  if (v.kind === "job" && isId(v.jobId) && isStr(v.title)) return { kind: "job", jobId: v.jobId, title: v.title };
   return null;
 }
 
 export function contextIn(v: unknown): ContextRef | null {
   if (!isRec(v)) return null;
-  if (v.kind === "listing" || v.kind === "team" || v.kind === "post") return { kind: v.kind };
+  if (v.kind === "listing" || v.kind === "team" || v.kind === "post" || v.kind === "job") return { kind: v.kind };
   if (v.kind === "purchase" && isId(v.saleId)) return { kind: "purchase", saleId: v.saleId };
   return null;
 }

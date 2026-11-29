@@ -23,6 +23,7 @@ import { subjectNameOf } from "@/lib/messages/rules";
 import { ME, type ContextRef, type Subject } from "@/lib/messages/types";
 import { cn } from "@/lib/utils";
 import { useMessagesView } from "./messages-context";
+import { jobHref } from "@/lib/freelance/routes";
 
 type Access = { name: string; cover: string | null; gradient: string | null; href: string | null; note: string | null };
 
@@ -35,6 +36,9 @@ function useSubjectAccess(subject: Subject): Access {
   const ids = React.useMemo(() => (projectId ? [projectId] : []), [projectId]);
   const { record: tracks } = useProjectsEditions(ids);
   return React.useMemo<Access>(() => {
+    if (subject.kind === "job") {
+      return { name: subject.title, cover: null, gradient: null, href: me === ME ? jobHref(subject.jobId) : null, note: null };
+    }
     if (subject.kind === "post") {
       const post = PROJECTS.find((p) => p.slug === subject.slug);
       return {

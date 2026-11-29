@@ -43,6 +43,10 @@ import {
   SidebarLeft01Icon,
   SidebarRight01Icon,
   Wallet01Icon,
+  WorkIcon,
+  FactoryIcon,
+  LaptopIcon,
+  ArrowDown01Icon,
 } from "@hugeicons/core-free-icons";
 import { checkoutHref } from "@/lib/create/checkout-route";
 import { OFFER_OFF, countdown } from "@/lib/account/welcome-offer";
@@ -67,6 +71,7 @@ import { Avatar } from "@/components/ideeza";
 import { useDialogFocus } from "@/components/create/use-dialog-focus";
 import { useStoredActingAs } from "@/lib/messages/identity";
 import { MESSAGES_HREF } from "@/lib/messages/links";
+import { FREELANCE_HREF } from "@/lib/freelance/routes";
 import { countsFor } from "@/lib/messages/rules";
 import { useMessages } from "@/lib/messages/store";
 import { useDemoMessagesSeed } from "@/lib/messages/use-demo-seed";
@@ -100,6 +105,21 @@ const NAV: NavItem[] = [
   { label: "Innovations", href: "/innovations", icon: News01Icon, tour: "nav-innovations" },
   { label: "Blog", href: "/blog", icon: BookOpen01Icon, tour: "nav-blog" },
   { label: "Messages", href: MESSAGES_HREF, icon: Mail01Icon, tour: "nav-messages" },
+];
+
+/** A group that opens and closes (Freelance plan D3: Manage Works ▸ Manufacturing · Freelance). */
+type NavGroupDef = { label: string; icon: IconValue; tour: string; children: NavItem[] };
+
+const NAV_GROUPS: NavGroupDef[] = [
+  {
+    label: "Manage Works",
+    icon: WorkIcon,
+    tour: "nav-manage-works",
+    children: [
+      { label: "Manufacturing", href: null, icon: FactoryIcon, tour: "nav-manufacturing" },
+      { label: "Freelance", href: FREELANCE_HREF, icon: LaptopIcon, tour: "nav-freelance" },
+    ],
+  },
 ];
 
 /** Unread Inbox conversations of the tab's acting person; 0 until both stores are read. The
@@ -239,6 +259,9 @@ function SidebarBody({
               item={item.href === MESSAGES_HREF ? { ...item, unread } : item}
               collapsed={collapsed}
             />
+          ))}
+          {NAV_GROUPS.map((group) => (
+            <NavGroup key={group.label} group={group} collapsed={collapsed} />
           ))}
         </ul>
       </nav>
@@ -436,6 +459,54 @@ function SearchRow({
         ⌘K
       </kbd>
     </button>
+  );
+}
+
+/** A group header that opens and closes its rows, open while you are on one of them. On the
+ *  collapsed rail the rows show as icons under a hairline, since there is no room for a header. */
+function NavGroup({ group, collapsed }: { group: NavGroupDef; collapsed: boolean }) {
+  const pathname = usePathname();
+  const inside = group.children.some((c) => c.href && pathname.startsWith(c.href));
+  const [open, setOpen] = React.useState<boolean | null>(null);
+  const shown = open ?? inside;
+  const listId = React.useId();
+  if (collapsed) {
+    return (
+      <li className="mt-[4px] border-t border-border pt-[4px]">
+        <ul role="list" aria-label={group.label} className="flex flex-col gap-[2px]">
+          {group.children.map((c) => (
+            <NavRow key={c.label} item={c} collapsed />
+          ))}
+        </ul>
+      </li>
+    );
+  }
+  return (
+    <li>
+      <button
+        type="button"
+        data-tour={group.tour}
+        aria-expanded={shown}
+        aria-controls={listId}
+        onClick={() => setOpen(!shown)}
+        className="flex h-[32px] w-full items-center gap-[12px] rounded-md px-[10px] text-left text-md font-regular text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+      >
+        <span aria-hidden className="shrink-0">
+          <Icon icon={group.icon} />
+        </span>
+        <span className="flex-1 truncate">{group.label}</span>
+        <span aria-hidden className={cn("shrink-0 text-text-secondary transition-transform duration-fast", shown && "rotate-180")}>
+          <Icon icon={ArrowDown01Icon} size={16} />
+        </span>
+      </button>
+      {shown && (
+        <ul id={listId} role="list" className="ml-[19px] mt-[2px] flex flex-col gap-[2px] border-l border-border pl-[8px]">
+          {group.children.map((c) => (
+            <NavRow key={c.label} item={c} collapsed={false} />
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }
 

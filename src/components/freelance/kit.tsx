@@ -1,0 +1,559 @@
+"use client";
+
+// The freelance screens' shared parts, all from the design system, so Job Posts, a job, a
+// proposal, the payment page, Orders, an order and Payments read as one feature:
+// - StatCards: the counted boxes over a list (A23, C01, D02).
+// - Chips: one tone table for every status (job, proposal, offer, order, step, payment).
+// - FreelancerAvatar / PersonCell / Rating / FreelancerCard (B13): one person, one set of facts.
+// - AttachmentGrid: files as thumbnails; a picture opens large, any file shows its name and size.
+// - FeeBox (E03): the amount, IDEEZA's 10% on top, what you pay, what the freelancer receives.
+// - Panel: a titled section box (never a card inside a card).
+// - DataTable: the list tables, which turn into stacked rows below a 720 px container (X11).
+// - ListToolbar + usePaged/Pager: search, the Status filter, 10 rows a page.
+// - SeeMore: a long text cut to n lines with See More / See less.
+
+import * as React from "react";
+import Link from "next/link";
+import { ArrowRight01Icon, File02Icon, StarIcon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/dashboard/icon";
+import { Avatar, Badge, ModalFrame, SearchInput, SelectMenu, Tag, type BadgeTone, type SelectOption } from "@/components/ideeza";
+import { Pagination } from "@/components/projects/pagination";
+import { PAGE_SIZE } from "@/lib/freelance/catalog";
+import { sizeText } from "@/lib/freelance/files";
+import { dateText, feeBoxOf, perHour, usd2 } from "@/lib/freelance/money";
+import type { JobState, OrderState } from "@/lib/freelance/rules";
+import type { Attachment, Freelancer, OfferStatus, OfferTerms, PaymentStatus, PaymentType, ProposalStatus, StepStatus } from "@/lib/freelance/types";
+import { cn } from "@/lib/utils";
+
+// ─────────────────────────── stat cards ───────────────────────────
+
+// On a phone (under 560 px) the boxes fold into one card of rows — label left, figure right — so
+// three counts take one short block instead of three full-width cards; wider, they are the boxes.
+// (Class names are written out whole: Tailwind only builds what it finds in the source.)
+
+export function StatCards({ items }: { items: readonly { label: string; value: React.ReactNode }[] }) {
+  return (
+    <dl
+      className={cn(
+        "m-0 grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl border border-solid border-border bg-bg-surface",
+        "[@container(min-width:560px)]:grid-cols-2 [@container(min-width:560px)]:divide-y-0 [@container(min-width:560px)]:gap-[16px] [@container(min-width:560px)]:overflow-visible [@container(min-width:560px)]:rounded-none [@container(min-width:560px)]:border-0 [@container(min-width:560px)]:bg-transparent",
+        items.length >= 4 ? "[@container(min-width:960px)]:grid-cols-4" : "[@container(min-width:560px)]:grid-cols-3",
+      )}
+    >
+      {items.map((it) => (
+        <div
+          key={it.label}
+          className={cn(
+            "flex min-w-0 items-center justify-between gap-[12px] border-solid border-border px-[16px] py-[12px]",
+            "[@container(min-width:560px)]:flex-col-reverse [@container(min-width:560px)]:items-start [@container(min-width:560px)]:justify-start [@container(min-width:560px)]:gap-[4px] [@container(min-width:560px)]:rounded-xl [@container(min-width:560px)]:border [@container(min-width:560px)]:bg-bg-surface [@container(min-width:560px)]:py-[16px]",
+          )}
+        >
+          <dt className="text-md leading-md text-text-secondary">{it.label}</dt>
+          <dd className="m-0 text-lg font-semibold leading-lg tabular-nums text-text-primary [@container(min-width:560px)]:text-2xl [@container(min-width:560px)]:leading-2xl">{it.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+// ─────────────────────────── chips ───────────────────────────
+
+function Chip({ tone, children }: { tone: BadgeTone; children: React.ReactNode }) {
+  return <Badge tone={tone}>{children}</Badge>;
+}
+
+const JOB_TONE: Record<JobState, BadgeTone> = {
+  draft: "neutral",
+  open: "success",
+  offerPending: "warning",
+  awaitingPayment: "info",
+  orderCreated: "brand",
+  closed: "neutral",
+};
+export const JobStateChip = ({ state, label }: { state: JobState; label: string }) => <Chip tone={JOB_TONE[state]}>{label}</Chip>;
+
+const PROPOSAL: Record<ProposalStatus, [BadgeTone, string]> = {
+  new: ["info", "New"],
+  shortlisted: ["brand", "Shortlisted"],
+  declined: ["neutral", "Declined"],
+  hired: ["success", "Hired"],
+};
+export const ProposalChip = ({ status }: { status: ProposalStatus }) => <Chip tone={PROPOSAL[status][0]}>{PROPOSAL[status][1]}</Chip>;
+
+const OFFER: Record<OfferStatus, [BadgeTone, string]> = {
+  pending: ["warning", "Awaiting response"],
+  accepted: ["success", "Accepted"],
+  declined: ["error", "Declined"],
+  expired: ["warning", "Expired"],
+  withdrawn: ["neutral", "Withdrawn"],
+  cancelled: ["neutral", "Cancelled"],
+  funded: ["brand", "Order created"],
+};
+export const OfferChip = ({ status }: { status: OfferStatus }) => <Chip tone={OFFER[status][0]}>{OFFER[status][1]}</Chip>;
+
+const ORDER_TONE: Record<OrderState, BadgeTone> = { progress: "brand", review: "warning", completed: "success", paused: "neutral" };
+export const OrderStateChip = ({ state, label }: { state: OrderState; label: string }) => <Chip tone={ORDER_TONE[state]}>{label}</Chip>;
+
+const STEP: Record<StepStatus, [BadgeTone, string]> = {
+  awaiting: ["neutral", "Awaiting Funding"],
+  escrow: ["info", "In Escrow"],
+  review: ["warning", "In Review"],
+  revision: ["warning", "Revision requested"],
+  released: ["success", "Released"],
+};
+/** A step's status; In Review carries its days left ("In Review — 14d"). */
+export const StepChip = ({ status, daysLeft }: { status: StepStatus; daysLeft?: number }) => (
+  <Chip tone={STEP[status][0]}>{status === "review" && daysLeft !== undefined ? `In Review — ${daysLeft}d` : STEP[status][1]}</Chip>
+);
+
+const PAYMENT: Record<PaymentStatus, [BadgeTone, string]> = {
+  scheduled: ["neutral", "Scheduled"],
+  inProgress: ["brand", "In Progress"],
+  escrow: ["info", "In Escrow"],
+  done: ["success", "Done"],
+};
+export const PaymentChip = ({ status }: { status: PaymentStatus }) => <Chip tone={PAYMENT[status][0]}>{PAYMENT[status][1]}</Chip>;
+export const PAYMENT_TYPE_WORD: Record<PaymentType, string> = { escrow: "Escrow", release: "Release", hourly: "Hourly" };
+
+// ─────────────────────────── people ───────────────────────────
+
+export function FreelancerAvatar({ f, size = "sm", online }: { f: Freelancer; size?: "xs" | "sm" | "md" | "lg"; online?: boolean }) {
+  return (
+    <span className="relative inline-flex shrink-0">
+      <Avatar initials={f.initials} color={f.tone} size={size} />
+      {online && (
+        <span
+          aria-hidden
+          className="absolute bottom-0 right-0 size-[10px] rounded-full border-2 border-solid border-bg-surface bg-[var(--color-icon-success)]"
+        />
+      )}
+    </span>
+  );
+}
+
+/** Avatar and name, for a table cell. */
+export function PersonCell({ f }: { f: Freelancer }) {
+  return (
+    <span className="flex min-w-0 items-center gap-[8px]">
+      <FreelancerAvatar f={f} size="xs" />
+      <span className="truncate text-md leading-md text-text-primary">{f.name}</span>
+    </span>
+  );
+}
+
+/** "★ 4.9 (42 reviews)". */
+export function Rating({ f, compact = false }: { f: Freelancer; compact?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-[4px] text-sm leading-sm text-text-secondary">
+      <span aria-hidden className="text-[color:var(--color-icon-warning)]">
+        <Icon icon={StarIcon} size={14} />
+      </span>
+      <span className="font-semibold text-text-primary">{f.rating.toFixed(1)}</span>
+      {!compact && <span>({f.reviews} reviews)</span>}
+      <span className="sr-only">out of 5</span>
+    </span>
+  );
+}
+
+/** B13: who they are, with the same facts everywhere (the proposal page, order details and Browse
+ *  Freelancers' details). `rate` adds their own hourly rate (Browse: what an offer would cost). */
+export function FreelancerFacts({ f, rate = false }: { f: Freelancer; rate?: boolean }) {
+  const facts: [string, string][] = [
+    ...(rate ? [["Hourly rate", perHour(f.rate)] as [string, string]] : []),
+    ["Total hours", f.totalHours.toLocaleString("en-US")],
+    ["Total earnings", `${usd2(f.earned).replace(/\.00$/, "")}+`],
+    ["Job success", `${f.jobSuccess}%`],
+    ["Location", f.location],
+    ["Member since", new Date(f.memberSince).toLocaleDateString("en-GB", { month: "short", year: "numeric" })],
+  ];
+  return (
+    <>
+      <div className="flex items-center gap-[12px]">
+        <FreelancerAvatar f={f} size="md" online={f.online} />
+        <div className="flex min-w-0 flex-col gap-[2px]">
+          <span className="truncate text-lg font-semibold leading-lg text-text-primary">{f.name}</span>
+          <span className="text-sm leading-sm text-text-secondary">{f.role}</span>
+          <Rating f={f} />
+        </div>
+      </div>
+      <dl className="m-0 grid grid-cols-1 gap-[8px]">
+        {facts.map(([k, v]) => (
+          <div key={k} className="flex items-baseline justify-between gap-[12px]">
+            <dt className="text-md leading-md text-text-secondary">{k}</dt>
+            <dd className="m-0 text-right text-md leading-md text-text-primary">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex flex-col gap-[8px]">
+        <span className="text-sm font-semibold leading-sm text-text-secondary">Skills</span>
+        <ul role="list" className="m-0 flex flex-wrap gap-[8px] p-0">
+          {f.skills.map((s) => (
+            <li key={s}>
+              <Tag>{s}</Tag>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+/** The Freelancer card (S13, S33): the facts in a panel, with an optional action under them.
+ *  `profileHref` adds "View profile" (their full profile, plan SvLA8d9dXxoBGBi3gGNPuS, D4). */
+export function FreelancerCard({ f, action, profileHref }: { f: Freelancer; action?: React.ReactNode; profileHref?: string }) {
+  return (
+    <Panel title="Freelancer">
+      <FreelancerFacts f={f} />
+      {profileHref && (
+        <Link
+          href={profileHref}
+          className="inline-flex items-center gap-[4px] self-start rounded-sm text-md font-medium leading-md text-text-brand underline-offset-4 outline-none hover:text-text-brand hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+        >
+          View profile
+          <Icon icon={ArrowRight01Icon} size={16} />
+        </Link>
+      )}
+      {action}
+    </Panel>
+  );
+}
+
+/** The sample people are prototype fillers (owner rule: mark them): one quiet chip. */
+export function SampleFreelancerMark() {
+  return <Badge tone="neutral">Sample freelancer</Badge>;
+}
+
+// ─────────────────────────── sections ───────────────────────────
+
+/** A titled box. Never nest one inside another. */
+export function Panel({
+  title,
+  actions,
+  children,
+  className,
+  headingLevel = 2,
+}: {
+  title?: React.ReactNode;
+  actions?: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+  headingLevel?: 2 | 3;
+}) {
+  const H = headingLevel === 2 ? "h2" : "h3";
+  return (
+    <section className={cn("flex min-w-0 flex-col gap-[16px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[16px] [@container(min-width:720px)]:px-[24px] [@container(min-width:720px)]:py-[20px]", className)}>
+      {(title || actions) && (
+        <div className="flex flex-wrap items-center justify-between gap-[12px]">
+          {title && <H className="m-0 text-xl font-semibold leading-xl text-text-primary">{title}</H>}
+          {actions && <div className="flex flex-wrap items-center gap-[8px]">{actions}</div>}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+/** Label / value rows (an overview, a summary). */
+export function Facts({ rows, className }: { rows: readonly [React.ReactNode, React.ReactNode][]; className?: string }) {
+  return (
+    <dl className={cn("m-0 flex flex-col gap-[10px]", className)}>
+      {rows.map(([k, v], i) => (
+        <div key={i} className="flex items-baseline justify-between gap-[16px]">
+          <dt className="text-md leading-md text-text-secondary">{k}</dt>
+          <dd className="m-0 text-right text-md font-medium leading-md text-text-primary">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** A long text cut to `lines` lines, with See More / See less when it is longer. */
+export function SeeMore({ text, lines = 3, className }: { text: string; lines?: 2 | 3; className?: string }) {
+  const [open, setOpen] = React.useState(false);
+  const [clipped, setClipped] = React.useState(false);
+  const ref = React.useRef<HTMLParagraphElement | null>(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || open) return;
+    const measure = () => setClipped(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [text, open]);
+  return (
+    <div className={cn("flex flex-col items-start gap-[4px]", className)}>
+      <p
+        ref={ref}
+        className={cn(
+          "m-0 max-w-[72ch] whitespace-pre-line text-md leading-md text-text-secondary",
+          !open && (lines === 2 ? "line-clamp-2" : "line-clamp-3"),
+        )}
+      >
+        {text}
+      </p>
+      {(clipped || open) && (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="rounded-sm text-md font-semibold leading-md text-text-link outline-none hover:text-text-link-hover focus-visible:ring-2 focus-visible:ring-border-focus"
+        >
+          {open ? "See less" : "See More"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ─────────────────────────── files ───────────────────────────
+
+/** Files as thumbnails. A picture opens large; `onRemove` adds a remove button to each. */
+export function AttachmentGrid({ files, onRemove, label = "Attachments" }: { files: readonly Attachment[]; onRemove?: (id: string) => void; label?: string }) {
+  const [open, setOpen] = React.useState<Attachment | null>(null);
+  if (!files.length) return null;
+  return (
+    <>
+      <ul role="list" aria-label={label} className="m-0 flex flex-wrap gap-[12px] p-0">
+        {files.map((f) => (
+          <li key={f.id} className="relative">
+            {f.url ? (
+              <button
+                type="button"
+                onClick={() => setOpen(f)}
+                aria-label={`Open ${f.name}`}
+                className="block size-[96px] overflow-hidden rounded-lg border border-solid border-border bg-bg-subtle outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={f.url} alt="" className="size-full object-cover" />
+              </button>
+            ) : (
+              <span className="flex size-[96px] flex-col items-center justify-center gap-[4px] rounded-lg border border-solid border-border bg-bg-subtle px-[8px] text-center">
+                <span aria-hidden className="text-text-secondary">
+                  <Icon icon={File02Icon} size={20} />
+                </span>
+                <span className="line-clamp-2 break-all text-xs leading-xs text-text-primary">{f.name}</span>
+                <span className="text-xs leading-xs text-text-tertiary">{sizeText(f.size)}</span>
+              </span>
+            )}
+            {onRemove && (
+              <button
+                type="button"
+                onClick={() => onRemove(f.id)}
+                aria-label={`Remove ${f.name}`}
+                className="absolute -right-[6px] -top-[6px] inline-flex size-[24px] items-center justify-center rounded-full border border-solid border-border bg-bg-surface text-md leading-md text-text-secondary shadow-1 outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+              >
+                ×
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {open?.url && (
+        <ModalFrame open title={open.name} onClose={() => setOpen(null)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={open.url} alt={open.name} className="max-h-[70vh] w-full rounded-lg object-contain" />
+        </ModalFrame>
+      )}
+    </>
+  );
+}
+
+// ─────────────────────────── money ───────────────────────────
+
+/** E03: the amount, IDEEZA's 10% added on top, what you pay (the total) and what the freelancer
+ *  receives (the whole amount; owner 2026-11-26: the fee is added to the budget, not taken from
+ *  it); on Send Offer a milestone offer adds what is paid now (the payment page says it once, as
+ *  its charge line: `fundedNow={false}`). */
+export function FeeBox({ terms, fundedNow = true }: { terms: OfferTerms; fundedNow?: boolean }) {
+  const b = feeBoxOf(terms);
+  const hourly = b.payType === "hourly";
+  const money = (c: number) => (hourly ? perHour(c) : usd2(c));
+  const rows: [string, string, boolean][] = [
+    [hourly ? "Hourly rate" : "Total offer amount", money(b.amount), false],
+    ["Platform fee (10%)", `+${money(b.fee)}`, false],
+    [b.payType === "milestone" ? "You pay in total" : "You pay", money(b.total), true],
+    ["Freelancer receives", money(b.gets), false],
+  ];
+  if (fundedNow && b.fundedNow !== null) rows.push(["Paid now (milestone 1 + fee)", usd2(b.fundedNow), false]);
+  return (
+    <dl className="m-0 flex flex-col gap-[8px] rounded-lg bg-bg-subtle px-[16px] py-[12px]">
+      {rows.map(([k, v, total]) => (
+        <div key={k} className={cn("flex items-baseline justify-between gap-[12px]", total && "border-t border-solid border-border pt-[8px]")}>
+          <dt className={cn("text-md leading-md", total ? "font-semibold text-text-primary" : "text-text-secondary")}>{k}</dt>
+          <dd className={cn("m-0 text-md leading-md tabular-nums text-text-primary", total && "font-semibold")}>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+// ─────────────────────────── tables ───────────────────────────
+
+export type Column<R> = {
+  key: string;
+  label: string;
+  /** The cell. The first column's cell is the row's link text when `hrefOf` is given. */
+  cell: (row: R) => React.ReactNode;
+  /** Right-align numbers. */
+  numeric?: boolean;
+  /** Left out of the stacked rows (the first column is always their title). */
+  hideStacked?: boolean;
+  className?: string;
+};
+
+/**
+ * A list table. From a 720 px container it is a table whose rows open `hrefOf(row)` (the first
+ * cell holds the link, stretched over the row; a trailing › marks it); below, each row stacks as a
+ * box with label / value lines. `rowLabel` names a row for the link's accessible name.
+ */
+export function DataTable<R>({
+  caption,
+  columns,
+  rows,
+  rowKey,
+  hrefOf,
+  rowLabel,
+}: {
+  caption: string;
+  columns: readonly Column<R>[];
+  rows: readonly R[];
+  rowKey: (row: R) => string;
+  hrefOf?: (row: R) => string;
+  rowLabel?: (row: R) => string;
+}) {
+  const [first, ...rest] = columns;
+  return (
+    <div className="[container-type:inline-size]">
+      <div className="hidden overflow-x-auto rounded-xl border border-solid border-border [@container(min-width:720px)]:block">
+        <table className="w-full border-collapse text-left text-md leading-md">
+          <caption className="sr-only">{caption}</caption>
+          <thead className="bg-bg-subtle">
+            <tr>
+              {columns.map((c) => (
+                <th key={c.key} scope="col" className={cn("px-[16px] py-[12px] text-sm font-semibold leading-sm text-text-secondary", c.numeric && "text-right", c.className)}>
+                  {c.label}
+                </th>
+              ))}
+              {hrefOf && <th scope="col" className="w-[40px]"><span className="sr-only">Open</span></th>}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={rowKey(r)} className={cn("relative border-t border-solid border-border-subtle align-middle", hrefOf && "transition-colors duration-fast hover:bg-bg-subtle")}>
+                <th scope="row" className={cn("px-[16px] py-[12px] font-normal", first.className)}>
+                  {hrefOf ? (
+                    <Link
+                      href={hrefOf(r)}
+                      aria-label={rowLabel?.(r)}
+                      className="rounded-sm text-text-primary outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-border-focus"
+                    >
+                      {first.cell(r)}
+                    </Link>
+                  ) : (
+                    first.cell(r)
+                  )}
+                </th>
+                {rest.map((c) => (
+                  <td key={c.key} className={cn("px-[16px] py-[12px] text-text-primary", c.numeric && "text-right tabular-nums", c.className)}>
+                    {c.cell(r)}
+                  </td>
+                ))}
+                {hrefOf && (
+                  <td className="px-[8px] py-[12px] text-text-tertiary" aria-hidden>
+                    <Icon icon={ArrowRight01Icon} size={16} />
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul role="list" aria-label={caption} className="m-0 flex flex-col gap-[12px] p-0 [@container(min-width:720px)]:hidden">
+        {rows.map((r) => (
+          <li key={rowKey(r)} className="relative flex flex-col gap-[8px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[12px]">
+            <div className="text-md font-medium leading-md text-text-primary">
+              {hrefOf ? (
+                <Link href={hrefOf(r)} aria-label={rowLabel?.(r)} className="rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-border-focus">
+                  {first.cell(r)}
+                </Link>
+              ) : (
+                first.cell(r)
+              )}
+            </div>
+            <dl className="m-0 flex flex-col gap-[6px]">
+              {rest
+                .filter((c) => !c.hideStacked)
+                .map((c) => (
+                  <div key={c.key} className="flex items-center justify-between gap-[12px]">
+                    <dt className="text-sm leading-sm text-text-secondary">{c.label}</dt>
+                    <dd className="m-0 text-right text-md leading-md text-text-primary">{c.cell(r)}</dd>
+                  </div>
+                ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// ─────────────────────────── lists ───────────────────────────
+
+/** Search on the left, the Status filter on the right (A24, C03, D04). */
+export function ListToolbar<V extends string>({
+  query,
+  onQuery,
+  placeholder,
+  status,
+  onStatus,
+  statuses,
+}: {
+  query: string;
+  onQuery: (q: string) => void;
+  placeholder: string;
+  status: V;
+  onStatus: (v: V) => void;
+  statuses: SelectOption<V>[];
+}) {
+  return (
+    // One row at every width: on a phone the search takes what the Status menu leaves.
+    <div className="flex items-center justify-between gap-[12px]">
+      <SearchInput
+        value={query}
+        onValueChange={onQuery}
+        onClear={() => onQuery("")}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        containerClassName="min-w-0 flex-1 [@container(min-width:560px)]:w-[320px] [@container(min-width:560px)]:flex-none"
+      />
+      <SelectMenu value={status} onChange={onStatus} options={statuses} placeholder="Status" ariaLabel="Status" className="w-[140px] shrink-0 [@container(min-width:560px)]:w-[200px]" />
+    </div>
+  );
+}
+
+/** 10 rows a page; the page resets when what is listed changes. */
+export function usePaged<R>(rows: readonly R[], resetKey: string): { page: number; setPage: (p: number) => void; pageCount: number; pageRows: R[] } {
+  const [page, setPage] = React.useState(1);
+  const [key, setKey] = React.useState(resetKey);
+  if (key !== resetKey) {
+    setKey(resetKey);
+    setPage(1);
+  }
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const p = Math.min(page, pageCount);
+  return { page: p, setPage, pageCount, pageRows: rows.slice((p - 1) * PAGE_SIZE, p * PAGE_SIZE) };
+}
+
+export function Pager({ page, pageCount, onChange }: { page: number; pageCount: number; onChange: (p: number) => void }) {
+  if (pageCount <= 1) return null;
+  return (
+    <div className="flex justify-end">
+      <Pagination page={page} pageCount={pageCount} onChange={onChange} />
+    </div>
+  );
+}
+
+/** A date cell. */
+export const DateText = ({ at }: { at: number }) => <time dateTime={new Date(at).toISOString()}>{dateText(at)}</time>;

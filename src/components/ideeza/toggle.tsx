@@ -27,6 +27,27 @@ export interface ToggleProps {
   "aria-label"?: string;
 }
 
+/** A10's look without its own button, for a row that is the control itself (a Menu row with
+ *  `checked`): the row carries the role and the click, this only shows the state. SM. */
+export function ToggleMark({ checked, disabled }: { checked: boolean; disabled?: boolean }) {
+  const s = SIZES.sm;
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "relative inline-flex shrink-0 items-center rounded-[var(--radius-full)] transition-[background-color] [transition-duration:var(--motion-duration-fast)] [transition-timing-function:var(--motion-easing-standard)]",
+        disabled ? "bg-[var(--color-input-bg-disabled)]" : checked ? "bg-[var(--color-bg-brand)]" : "bg-[var(--color-input-border)]",
+      )}
+      style={{ width: s.w, height: s.h, padding: s.pad }}
+    >
+      <span
+        className="rounded-[var(--radius-full)] bg-[var(--color-bg-surface)] shadow-toggle-thumb transition-transform [transition-duration:var(--motion-duration-fast)] [transition-timing-function:var(--motion-easing-standard)]"
+        style={{ width: s.knob, height: s.knob, transform: checked ? `translateX(${s.w - s.knob - s.pad * 2}px)` : "translateX(0)" }}
+      />
+    </span>
+  );
+}
+
 export function Toggle({ checked, onChange, size = "md", disabled, className, ...props }: ToggleProps) {
   const s = SIZES[size];
   return (

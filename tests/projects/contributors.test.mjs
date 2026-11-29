@@ -58,7 +58,8 @@ function mainSale(buyerId, sharePct, at) {
 test("constants", () => {
   assert.equal(CONTRIBUTOR_NAME_MAX, 60);
   assert.equal(CONTRIBUTORS_MAX, 50);
-  assert.deepEqual(ROLE_WORD, { viewer: "Viewer", editor: "Editor", coOwner: "Co-owner" });
+  // D11: the Figma's four words over the stored ids.
+  assert.deepEqual(ROLE_WORD, { viewer: "Viewer", editor: "Developer", coOwner: "Owner", freelancer: "Freelancer" });
 });
 
 test("newContributorId: 'ctb_' plus 8 base-36 characters", () => {
@@ -217,7 +218,7 @@ test("rosterOf: the owner's rows — maker first, contributors oldest first, the
   assert.equal(rows[0].share.text, "60%");
   assert.equal(rows[1].kind, "contributor");
   assert.equal(rows[1].name, "Ana Silva");
-  assert.equal(rows[1].role, "Co-owner");
+  assert.equal(rows[1].role, "Owner");
   assert.equal(rows[1].share.text, "30%");
   assert.equal(rows[2].kind, "buyer");
   assert.equal(rows[2].name, "Mira (demo creator)");
@@ -245,9 +246,70 @@ test("rosterOf: a contributor preview sees 'Project creator' and their own row t
 
 test("teamOf: contributors only, oldest first, no maker or buyer rows", () => {
   assert.deepEqual(teamOf([LEE, ANA]), [
-    { id: ANA.id, name: "Ana Silva", role: "Co-owner" },
+    { id: ANA.id, name: "Ana Silva", role: "Owner" },
     { id: LEE.id, name: "Lee Park", role: "Viewer" },
   ]);
+});
+
+test("D11: Splits' roster lists only people on the project; the team credit only who has access now", () => {
+  const NOW = Date.parse("2026-11-26T12:00:00");
+  const asked = { id: "ctb_ask00001", name: "Sam Ask", role: "freelancer", share: 0, addedAt: LEE.addedAt + 3, status: "requested" };
+  const upgrade = { id: "ctb_upg00001", name: "Uma Up", role: "editor", share: 0, addedAt: LEE.addedAt + 4, status: "requested", access: "view" };
+  const invited = { id: "ctb_inv00001", name: "Ivy Inv", role: "viewer", share: 0, addedAt: LEE.addedAt + 5, status: "invited" };
+  const gone = { id: "ctb_rev00001", name: "Rex Rev", role: "freelancer", share: 0, addedAt: LEE.addedAt + 6, status: "revoked" };
+  const ended = { id: "ctb_end00001", name: "Eve End", role: "freelancer", share: 0, addedAt: LEE.addedAt + 7, status: "active", expiresAt: NOW - 1 };
+  const list = [LEE, asked, upgrade, invited, gone, ended];
+  const ownership = ownershipOf({ createdAt: CREATED, contributors: list, sales: [], listedPercent: 0 });
+  const rows = rosterOf({ createdAt: CREATED, contributors: list, ownership, viewer: { kind: "local-owner" }, now: NOW });
+  assert.deepEqual(
+    rows.map((r) => r.name),
+    ["You", "Lee Park", "Uma Up", "Ivy Inv"],
+  );
+  assert.deepEqual(
+    teamOf(list, NOW).map((t) => t.name),
+    ["Lee Park", "Uma Up"],
+  );
+});
+
+test("D11: a revoked Owner's share no longer counts, and removing them says nothing came back", () => {
+  const revokedAna = { ...ANA, status: "revoked" };
+  const split = ownershipOf({ createdAt: CREATED, contributors: [revokedAna], sales: [], listedPercent: 0 });
+  assert.equal(split.maker, 100);
+  assert.equal(removedMessage(revokedAna), "Ana Silva removed.");
+});
+
+test("contributorsIn keeps the access fields that parse and drops the rest, and still hands back a clean row as it is", () => {
+  const raw = [
+    {
+      id: "ctb_a",
+      name: "Tanvir Ahmed",
+      role: "freelancer",
+      share: 0,
+      addedAt: 1,
+      email: "tanvir@example.com",
+      tone: "var(--color-orange-700)",
+      access: "edit",
+      modules: ["pcb", "schematic", "nope", "pcb"],
+      expiresAt: 99,
+      status: "active",
+      source: "job",
+      jobId: "s-job-hub",
+      jobTitle: "Smart Home Hub PCB",
+      activity: [{ kind: "opened", at: 5, module: "schematic" }, { kind: "bogus", at: 1 }],
+    },
+    { id: "ctb_b", name: "Kael", role: "coOwner", share: 10, addedAt: 2, access: "edit", modules: ["pcb"], expiresAt: 5, tone: "red" },
+  ];
+  const out = contributorsIn(raw);
+  assert.deepEqual(out[0].modules, ["schematic", "pcb"]);
+  assert.equal(out[0].jobTitle, "Smart Home Hub PCB");
+  assert.deepEqual(out[0].activity, [{ kind: "opened", at: 5, module: "schematic" }]);
+  assert.equal(out[1].access, undefined, "an Owner has full access, no level stored");
+  assert.equal(out[1].modules, undefined);
+  assert.equal(out[1].expiresAt, undefined, "an Owner has no end date");
+  assert.equal(out[1].tone, undefined, "a tone that isn't a colour token is dropped");
+  const clean = contributorsIn([{ ...raw[0], modules: ["schematic", "pcb"], activity: [{ kind: "opened", at: 5, module: "schematic" }] }]);
+  const again = contributorsIn(clean);
+  assert.equal(again, clean, "a row already clean comes back as the same reference");
 });
 
 // ─────────────────────────── contributorsTabVisible (P2-CONTRIB-1, spec §2.2) ───────────────────────────
@@ -270,9 +332,9 @@ test("roleChipOf: only for a contributor preview", () => {
   assert.equal(roleChipOf({ kind: "owner-preview" }), null);
   assert.equal(roleChipOf({ kind: "demo-buyer", buyerId: "buyer-mira" }), null);
   const coOwner = { kind: "contributor-preview", contributorId: ANA.id, name: ANA.name, role: "coOwner", share: 30 };
-  assert.equal(roleChipOf(coOwner), "You're a Co-owner · 30%");
+  assert.equal(roleChipOf(coOwner), "You're an Owner · 30%");
   const editor = { kind: "contributor-preview", contributorId: LEE.id, name: LEE.name, role: "editor", share: 0 };
-  assert.equal(roleChipOf(editor), "You're an Editor");
+  assert.equal(roleChipOf(editor), "You're a Developer");
   const viewer = { kind: "contributor-preview", contributorId: LEE.id, name: LEE.name, role: "viewer", share: 0 };
   assert.equal(roleChipOf(viewer), "You're a Viewer");
 });
@@ -298,7 +360,7 @@ test("majorityNote: null below 51%, names the person or 'they'", () => {
 });
 
 test("addedMessage", () => {
-  assert.equal(addedMessage(ANA), "Ana Silva added as Co-owner · 30%.");
+  assert.equal(addedMessage(ANA), "Ana Silva added as Owner · 30%.");
   assert.equal(addedMessage(LEE), "Lee Park added as Viewer.");
 });
 

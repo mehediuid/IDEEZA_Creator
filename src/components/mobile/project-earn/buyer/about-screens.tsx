@@ -76,10 +76,10 @@ function protocolLabelOf(network: Network): string {
 export function useBuyerAboutLinks(data: Ready, context: BuyerContext, query = ""): AboutLink[] {
   const { project, viewer } = data;
   const { network } = useProjectNetwork(project.id);
-  const contributors = (project.contributors ?? []).length;
+  const contributors = teamOf(project.contributors ?? []).length;
   const tabs = projectTabsFor(viewer, { networkReadable: network !== null, contributors });
   const links: AboutLink[] = [];
-  if (tabs.includes("team") && contributors > 0) {
+  if (tabs.includes("contributors") && contributors > 0) {
     // The creator and everyone who worked on it, as the Team screen lists them.
     links.push({ label: "Team", value: peopleOf(contributors + 1), href: buyerAboutHref(project.id, context, "team", query) });
   }

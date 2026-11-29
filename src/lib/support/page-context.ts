@@ -26,8 +26,8 @@ const STEP_PAGE: Record<string, string> = {
 const PROJECT_TAB: Record<string, string> = {
   media: "Media",
   network: "Network",
-  team: "Team",
-  contributors: "Team",
+  team: "Contributors",
+  contributors: "Contributors",
 };
 
 const EARN_SECTION: Record<string, string> = {
@@ -193,6 +193,27 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
       return b ? { page: "Hackathon", route: "/hackathons/[slug]" } : { page: "Hackathon", route: "/hackathons" };
     case "events":
       return b ? { page: "Event", route: "/events/[slug]" } : { page: "Events", route: "/events" };
+    case "freelance": {
+      // Freelance hiring: Job Posts · Orders · Payments and what sits under them.
+      if (!b) return { page: "Freelance › Job Posts", route: "/freelance" };
+      if (b === "orders") {
+        if (!c) return { page: "Freelance › Orders", route: "/freelance/orders" };
+        return d === "details"
+          ? { page: "Freelance › Order details", route: "/freelance/orders/[id]/details" }
+          : { page: "Freelance › Order", route: "/freelance/orders/[id]" };
+      }
+      if (b === "payments") return { page: "Freelance › Payments", route: "/freelance/payments" };
+      if (b === "jobs" && c === "new") return { page: "Freelance › Post a Job", route: "/freelance/jobs/new" };
+      if (b === "jobs" && c) {
+        if (d === "edit") return { page: "Freelance › Edit Job", route: "/freelance/jobs/[id]/edit" };
+        if (d === "freelancers") return { page: "Freelance › Browse Freelancers", route: "/freelance/jobs/[id]/freelancers" };
+        if (d === "proposals" && e) return { page: "Freelance › Proposal", route: "/freelance/jobs/[id]/proposals/[pid]" };
+        if (d === "hire" && e) return { page: "Freelance › Payment method", route: "/freelance/jobs/[id]/hire/[pid]" };
+        if (d === "offer") return { page: "Freelance › Payment method", route: "/freelance/jobs/[id]/offer" };
+        return { page: "Freelance › Job details", route: "/freelance/jobs/[id]" };
+      }
+      break;
+    }
     case "balance":
       return b === "buy" ? { page: "Balance › Buy IDZ", route: "/balance/buy" } : { page: "Balance", route: "/balance" };
     case "sign-in":

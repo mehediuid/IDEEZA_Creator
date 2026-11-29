@@ -4,8 +4,8 @@
 // Earn P0). For the owner it is the engineering page: the header with its
 // stage line, the one "Earn from this project" button and the ⋯ menu (Edit
 // name and description, Share to Innovations, Activity, Delete project), the
-// tabs Products · Media · Network · Team, and the rail About · Versions ·
-// Recent. Everything that makes money lives in Earn (/projects/<id>/earn).
+// tabs Products · Media · Network · Contributors, and the rail About ·
+// Versions · Recent. Everything that makes money lives in Earn (/projects/<id>/earn).
 // The buyer's side (`buyerSide`: Preview as buyer) still reads the page as
 // before — the Marketplace and Legal blocks, the Utility pill — because the
 // public listing pages are not changed in P0, and Explore marketplace's
@@ -51,6 +51,8 @@ import { useProjectPageData } from "./use-project-page-data";
 import { BuyerRail } from "@/components/marketplace/buyer-rail";
 import { UtilityPill } from "@/components/projects/listing/utility-pill";
 import { TeamTab } from "./team-tab";
+import { ContributorsPanel } from "./contributors/contributors-panel";
+import { useSampleContributors } from "./contributors/use-contributors";
 
 // ─────────────────────────── the slot adapters ───────────────────────────
 
@@ -118,10 +120,11 @@ function ContributorPreviewBannerSlot({ viewer }: SlotProps) {
   return viewer.kind === "contributor-preview" ? <ContributorPreviewBanner viewer={viewer} /> : null;
 }
 
-// P0's wiring: Team, name and role for every viewer (team-tab.tsx). The roster
-// with its ownership % is Earn › Splits.
-function TeamSlot(props: SlotProps) {
-  return <TeamTab {...props} />;
+// D11's wiring (freelance plan): the owner gives access in Contributors
+// (contributors/contributors-panel.tsx); everyone else reads who is on the
+// team, by name and role (team-tab.tsx). The ownership % stays Earn › Splits'.
+function ContributorsSlot(props: SlotProps) {
+  return props.viewer.kind === "local-owner" ? <ContributorsPanel {...props} /> : <TeamTab {...props} />;
 }
 
 // The rail Marketplace block, the buyer's side only (`buyerSide`): the read-only
@@ -170,7 +173,7 @@ export const SLOTS: ProjectSlots = {
     products: ProductsSlot,
     media: MediaSlot,
     network: NetworkSlot,
-    team: TeamSlot,
+    contributors: ContributorsSlot,
   },
   rail: {
     marketplace: MarketplaceSlot,
@@ -196,6 +199,8 @@ export function ProjectPage({ id }: { id: string }) {
 function ProjectPageInner({ id }: { id: string }) {
   const search = useSearchParams();
   const data = useProjectPageData(id, "project");
+  // G19 (Prototype only): the sample contributors, planted once per account on the demo project.
+  useSampleContributors();
 
   if (data.state === "loading") return <ProjectSkeleton />;
   if (data.state === "missing") return <ProjectNotFound id={id} />;

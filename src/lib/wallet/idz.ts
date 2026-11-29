@@ -91,6 +91,8 @@ const PURPOSE_TYPE: Partial<Record<RequestPurpose, TransferType>> = {
   upgradeMint: "projectCreate",
   buyCredits: "credits",
   subscribe: "credits",
+  // A freelance escrow is a payment from the wallet, as a plan's is: the ledger has no type of its own for it.
+  fundEscrow: "credits",
   stakeIdz: "stake",
 };
 

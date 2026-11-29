@@ -119,6 +119,9 @@ ideeza-creator-panel/
    │  ├─ profile/            the creator profile: page, header, owner line, Made grid, Edit profile
    │  ├─ messages/           Messages: shell + acting line, list, conversation (header, context card,
    │  │                      timeline, composer), start view, report dialog
+   │  ├─ freelance/          Freelance hiring: frame + tabs, shared kit, jobs/ (Job Posts, Post a Job),
+   │  │                      job/ (a job, proposals, Browse, Send Offer), pay/ (payment page), orders/,
+   │  │                      hourly/ (work diary), payments/
    │  ├─ settings/           Settings: frame, side-nav, cards and rows, choice dialog, home, the pages;
    │  │                      data-page + data-* (AI & your data);
    │  │                      get-paid/ (the one page, withdraw and method dialogs, identity
@@ -247,6 +250,8 @@ ideeza-creator-panel/
    │  │                      your handle's rules, time zones and spoken languages (Settings)
    │  ├─ messages/           Messages: the model (rules, people, links, scam hint, support migration, demo seed),
    │  │                      the local store (ideeza:messages), IndexedDB files, acting-as, actions
+   │  ├─ freelance/          Freelance hiring: types, money rules, rules (every change), sample freelancers,
+   │  │                      sample work + their planned moves, the work diary, the store (ideeza:freelance)
    │  ├─ ui/                 tab-keys.ts (the keyboard rules every tablist shares)
    │  ├─ key-store.ts · storage-status.ts   one live localStorage key; refused-write reporting
    │  ├─ feed.ts · feed-image-manifest.ts   community-feed data

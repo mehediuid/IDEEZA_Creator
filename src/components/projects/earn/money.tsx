@@ -52,7 +52,7 @@ function EarnSplits(props: SlotProps) {
   const { project, view, viewer } = props;
   const own = ownershipRow(view.ownership, viewer);
   return (
-    <EarnBlock id="splits" title="Splits" lead="Who owns what share of the project. Co-owners get their share of every sale.">
+    <EarnBlock id="splits" title="Splits" lead="Who owns what share of the project. Owners get their share of every sale.">
       {own && (
         <dl className="m-0 flex flex-col gap-1">
           <dt className="text-sm font-medium leading-sm text-text-secondary">{own.label}</dt>
