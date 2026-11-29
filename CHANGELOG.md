@@ -6,13 +6,13 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
-| [CL-060](#cl-060-dialogs-and-drawers-the-title-sits-beside--when-there-is-no-icon) | Dialogs and drawers: the title sits beside ✕ when there is no icon | 29 Nov 2026 | Not created yet | Not started |
-| [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules) | Project Contributors: who has access, with which role and modules | 29 Nov 2026 | Not created yet | Not started |
-| [CL-058](#cl-058-hourly-contracts-the-work-diary-and-reviewing-hours-by-session) | Hourly contracts: the work diary and reviewing hours by session | 29 Nov 2026 | Not created yet | Not started |
-| [CL-057](#cl-057-freelance-orders-milestones-delivery-requests-and-payments) | Freelance orders: milestones, delivery, requests and Payments | 29 Nov 2026 | Not created yet | Not started |
-| [CL-056](#cl-056-pay-for-a-hire-escrow-with-ideezas-10-fee-on-top) | Pay for a hire: escrow, with IDEEZA's 10% fee on top | 29 Nov 2026 | Not created yet | Not started |
-| [CL-055](#cl-055-freelancer-profile-and-a-short-profile-in-a-drawer) | Freelancer profile, and a short profile in a drawer | 29 Nov 2026 | Not created yet | Not started |
-| [CL-054](#cl-054-freelance-post-a-job-and-hire-from-the-proposals) | Freelance: post a job and hire from the proposals | 29 Nov 2026 | Not created yet | Not started |
+| [CL-060](#cl-060-dialogs-and-drawers-the-title-sits-beside--when-there-is-no-icon) | Dialogs and drawers: the title sits beside ✕ when there is no icon | 29 Nov 2026 | [PR-9845](https://ideeza.atlassian.net/browse/PR-9845) | Not started |
+| [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules) | Project Contributors: who has access, with which role and modules | 29 Nov 2026 | [PR-9844](https://ideeza.atlassian.net/browse/PR-9844) | Not started |
+| [CL-058](#cl-058-hourly-contracts-the-work-diary-and-reviewing-hours-by-session) | Hourly contracts: the work diary and reviewing hours by session | 29 Nov 2026 | [PR-9843](https://ideeza.atlassian.net/browse/PR-9843) | Not started |
+| [CL-057](#cl-057-freelance-orders-milestones-delivery-requests-and-payments) | Freelance orders: milestones, delivery, requests and Payments | 29 Nov 2026 | [PR-9842](https://ideeza.atlassian.net/browse/PR-9842) | Not started |
+| [CL-056](#cl-056-pay-for-a-hire-escrow-with-ideezas-10-fee-on-top) | Pay for a hire: escrow, with IDEEZA's 10% fee on top | 29 Nov 2026 | [PR-9841](https://ideeza.atlassian.net/browse/PR-9841) | Not started |
+| [CL-055](#cl-055-freelancer-profile-and-a-short-profile-in-a-drawer) | Freelancer profile, and a short profile in a drawer | 29 Nov 2026 | [PR-9840](https://ideeza.atlassian.net/browse/PR-9840) | Not started |
+| [CL-054](#cl-054-freelance-post-a-job-and-hire-from-the-proposals) | Freelance: post a job and hire from the proposals | 29 Nov 2026 | [PR-9839](https://ideeza.atlassian.net/browse/PR-9839) | Not started |
 | [CL-053](#cl-053-download-a-bought-copys-files-one-unit-at-a-time) | Download a bought copy's files, one unit at a time | 25 Nov 2026 | Not created yet | Not started |
 | [CL-052](#cl-052-a-physical-copys-units-said-where-you-pick-the-use) | A Physical copy's units, said where you pick the use | 25 Nov 2026 | Not created yet | Not started |
 | [CL-051](#cl-051-report-a-project-or-product-on-the-marketplace) | Report a project or product on the marketplace | 25 Nov 2026 | Not created yet | Not started |
@@ -95,7 +95,7 @@ docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 
 ## CL-060 Dialogs and drawers: the title sits beside ✕ when there is no icon
 
-**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9845](https://ideeza.atlassian.net/browse/PR-9845) · **Production:** Not started
 
 **Screen:** Every dialog and drawer drawn with the design system's modal (M07, and its bottom-sheet form on phones) or drawer (M08), across the website. Web.
 
@@ -138,7 +138,7 @@ Shown on a dialog that is new in this release, so there is no before.
 
 ## CL-059 Project Contributors: who has access, with which role and modules
 
-**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9844](https://ideeza.atlassian.net/browse/PR-9844) · **Production:** Not started
 
 **Screen:** A project page's **Contributors** tab (`/projects/<project>?tab=contributors`; `?tab=team` opens it too). The owner manages people here. Everyone else sees a read-only list. Web.
 
@@ -247,7 +247,7 @@ A new feature, so there is no before.
 
 ## CL-058 Hourly contracts: the work diary and reviewing hours by session
 
-**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9843](https://ideeza.atlassian.net/browse/PR-9843) · **Production:** Not started
 
 **Screen:** Freelance › Orders › an hourly order (`/freelance/orders/<order>`), its Order Details (`/freelance/orders/<order>/details`), and its weekly rows in Freelance › Payments (`/freelance/payments`). Web.
 
@@ -358,7 +358,7 @@ A new feature, so there is no before.
 
 ## CL-057 Freelance orders: milestones, delivery, requests and Payments
 
-**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9842](https://ideeza.atlassian.net/browse/PR-9842) · **Production:** Not started
 
 **Screen:** Freelance › **Orders** (`/freelance/orders`), an order (`/freelance/orders/<order>`), its **Order Details** (`/freelance/orders/<order>/details`), and Freelance › **Payments** (`/freelance/payments`). Web.
 
@@ -482,7 +482,7 @@ A new feature, so there is no before.
 
 ## CL-056 Pay for a hire: escrow, with IDEEZA's 10% fee on top
 
-**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9841](https://ideeza.atlassian.net/browse/PR-9841) · **Production:** Not started
 
 **Screen:** Freelance › a job › **Hire Now** on a proposal (`/freelance/jobs/<job>/hire/<proposal>`), or **Fund Escrow** on an accepted direct offer (`/freelance/jobs/<job>/offer`). Web.
 
@@ -569,7 +569,7 @@ A new feature, so there is no before.
 
 ## CL-055 Freelancer profile, and a short profile in a drawer
 
-**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9840](https://ideeza.atlassian.net/browse/PR-9840) · **Production:** Not started
 
 **Screen:** Freelance › a job › Browse Freelancers › a freelancer (`/freelance/jobs/<job>/freelancers/<freelancer>`); the short profile on Browse Freelancers and on the job page (`?freelancer=<freelancer>` on either). Web.
 
@@ -644,7 +644,7 @@ A new feature, so there is no before.
 
 ## CL-054 Freelance: post a job and hire from the proposals
 
-**In the prototype:** 29 November 2026 · **Jira:** not created yet · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9839](https://ideeza.atlassian.net/browse/PR-9839) · **Production:** Not started
 
 **Screen:** Sidebar › **Manage Works** › **Freelance** (`/freelance`): Job Posts; Post a Job (`/freelance/jobs/new`); a job (`/freelance/jobs/<job>`), its edit (`/freelance/jobs/<job>/edit`), a proposal (`/freelance/jobs/<job>/proposals/<proposal>`) and Browse Freelancers (`/freelance/jobs/<job>/freelancers`). Web.
 
