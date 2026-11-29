@@ -40,9 +40,9 @@ test("E08: the offer line and E06's sent line, in the job's pay type", () => {
   assert.equal(view.milestoneCount(milestone), 3);
 });
 
-test("E13: the accepted offer's primary names what happens and what it costs", () => {
-  assert.equal(view.fundLabel(fixed), "Fund Escrow — $2,500");
-  assert.equal(view.fundLabel(milestone), "Fund Milestone 1 — $500");
+test("E13: the accepted offer's primary names what happens and what it costs, the 10% fee included", () => {
+  assert.equal(view.fundLabel(fixed), "Fund Escrow — $2,750");
+  assert.equal(view.fundLabel(milestone), "Fund Milestone 1 — $550");
   assert.equal(view.fundLabel(hourly), "Start Hourly Contract");
 });
 

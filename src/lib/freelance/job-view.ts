@@ -5,7 +5,7 @@
 // Relative imports only.
 
 import { PAY_LABEL, durationLabel } from "./catalog";
-import { dateText, dayMonth, perHour, termsAmount, usd } from "./money";
+import { dateText, dayMonth, perHour, termsAmount, usd, withFee } from "./money";
 import type { DurationId, Offer, OfferTerms, PayType, Proposal, ProposalStatus } from "./types";
 
 export type ProposalFilter = "all" | ProposalStatus;
@@ -35,11 +35,12 @@ export function offerLine(t: OfferTerms, duration: DurationId | null): string {
   return [termsMoney(t), PAY_LABEL[t.payType], duration ? durationLabel(duration) : null].filter(Boolean).join(" · ");
 }
 
-/** E13: the accepted offer's primary, naming what happens and what it costs. */
+/** E13: the accepted offer's primary, naming what happens and what it costs: what the payment
+ *  page will charge, so the escrow plus the 10% platform fee (as the payment page's own primary). */
 export function fundLabel(t: OfferTerms): string {
   if (t.payType === "hourly") return "Start Hourly Contract";
-  if (t.payType === "milestone") return `Fund Milestone 1 — ${usd(t.milestones[0]?.amount ?? 0)}`;
-  return `Fund Escrow — ${usd(t.amount)}`;
+  if (t.payType === "milestone") return `Fund Milestone 1 — ${usd(withFee(t.milestones[0]?.amount ?? 0))}`;
+  return `Fund Escrow — ${usd(withFee(t.amount))}`;
 }
 
 /** E02: the Send Offer note in the job's pay-type words. */
