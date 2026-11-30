@@ -6,6 +6,7 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web) | Mobile app Messages: the name beside Back, how they stand in the subject line, a freelancer's profile on the web | 30 Nov 2026 | Not created yet | Not started |
 | [CL-068](#cl-068-manufacturing-sample-work-on-your-own-projects) | Manufacturing sample work on your own projects | 30 Nov 2026 | None: prototype only | Nothing to build |
 | [CL-067](#cl-067-design-system-link-buttons-on-hover-greyed-text-the-toggles-off-track-toasts-that-wait-and-pick-one-chips) | Design system: link buttons on hover, greyed text, the Toggle's off track, toasts that wait and pick-one chips | 30 Nov 2026 | [PR-9862](https://ideeza.atlassian.net/browse/PR-9862) | Not started |
 | [CL-066](#cl-066-manufacturing-the-dispute-center-in-turns) | Manufacturing: the Dispute Center, in turns | 30 Nov 2026 | [PR-9861](https://ideeza.atlassian.net/browse/PR-9861) | Not started |
@@ -98,6 +99,49 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-069 Mobile app Messages: the name beside Back, how they stand in the subject line, a freelancer's profile on the web
+
+**In the prototype:** 30 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** the mobile app's Messages (`/m/messages`) and a conversation (`/m/messages/<id>`). Mobile app only. This changes [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
+
+In the mobile app, an inbox row and a conversation's header keep the person's name whole and say in words, under it, how that person stands to the conversation. Freelance hiring is on the website only, so a freelancer's name in a conversation opens their profile on the website.
+
+### What to build
+
+**Inbox rows**
+
+- [ ] A row: the avatar; the name and the time on the first line, with nothing else beside the name; the subject line; the last message with the unread count.
+- [ ] The subject line says how they stand to it, in the website's words, after a dot: *Smart Home Hub PCB · freelancer*, *Desk occupancy tracker · their post*, *BLE Data Logger · asked about your listing*, *Air quality room sensor · holds 40%*, *… · owns a copy*. With nothing to add, the subject alone (*RFQ-1041 · Gesture LED Lamp*). A team conversation: *Team · 3 people*.
+- [ ] No chip or badge beside a name.
+
+**A conversation's header**
+
+- [ ] Back, then right beside it the avatar, the name and under it how they stand (*Freelancer*, *Their post*), and ⋯ at the right end. The name is not centred in the bar.
+- [ ] While the conversation loads, the name sits in the same place.
+- [ ] Tapping the name: a creator opens their profile; a team conversation shows its members; a manufacturer's name opens nothing.
+- [ ] A freelancer's name opens the phone's action sheet: their name as its title and one row, **View profile on the web** (globe icon). It opens the website's profile of that freelancer for the job the conversation is about, `/freelance/jobs/<job>/freelancers/<freelancer>`.
+
+**Freelancer conversations on the phone**
+
+- [ ] A conversation with a freelancer is started on the website (a job's, a proposal's or an order's **Message**). It shows in the phone's inbox, opens, and the phone can reply in it.
+- [ ] The phone doesn't start one: a link that would start it says *Open it on the web* · *Freelance jobs are on the IDEEZA website for now.*
+
+### Design
+
+- Mobile design system only, as CL-010: the top bar (Back and ⋯ as XL secondary icon buttons), avatar SM beside the name, the M12 action sheet with Cancel.
+- Name `screenTitle`, its line under it `meta`; the inbox subject line `meta` in `text-tertiary`. No new colours or tokens; light and dark.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After | After |
+| --- | --- | --- |
+| ![The inbox: each name whole, how they stand in the subject line, Smart Home Hub PCB · freelancer](docs/changelog/2026-11-30-m-messages-inbox-after.png) | ![A conversation with a freelancer: avatar, name and Freelancer beside Back](docs/changelog/2026-11-30-m-messages-header-after.png) | ![Tapping the freelancer's name: View profile on the web](docs/changelog/2026-11-30-m-messages-web-profile-after.png) |
 
 ---
 
@@ -4310,6 +4354,8 @@ Demo stand-ins (prototype only): the codes IDEEZA100 (100 credits), WELCOME50 (5
 ## CL-010 Mobile app: native mobile UX everywhere
 
 **In the prototype:** 15 November 2026 · **Jira:** none (the owner asked for no ticket) · **Production:** Not started
+
+**Changed by [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web)** (30 November 2026): inbox rows say how they stand in the subject line (no chip beside the name), a conversation's name sits beside Back, and a freelancer's name opens View profile on the web. Build those parts from CL-069.
 
 **Changed by [CL-040](#cl-040-mobile-app-the-same-as-the-website-a-to-z)** (24 November 2026): the buy page's box (a tab per NFT, the bar names the pick), My projects with what you bought, the profile (Timeline, Projects), the mint's Review step and the other places listed there now follow the website. Build those parts from CL-040.
 
