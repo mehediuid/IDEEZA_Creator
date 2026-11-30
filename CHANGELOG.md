@@ -117,6 +117,7 @@ In the mobile app, an inbox row and a conversation's header keep the person's na
 - [ ] A row: the avatar; the name and the time on the first line, with nothing else beside the name; the subject line; the last message with the unread count.
 - [ ] The subject line says how they stand to it, in the website's words, after a dot: *Smart Home Hub PCB · freelancer*, *Desk occupancy tracker · their post*, *BLE Data Logger · asked about your listing*, *Air quality room sensor · holds 40%*, *… · owns a copy*. With nothing to add, the subject alone (*RFQ-1041 · Gesture LED Lamp*). A team conversation: *Team · 3 people*.
 - [ ] No chip or badge beside a name.
+- [ ] The search field (A07 Search at 44 px) and the filter chips under it keep their full height while the long list scrolls: nothing above the list is squeezed. The search field never shrinks anywhere it is used.
 
 **A conversation's header**
 
@@ -133,6 +134,7 @@ In the mobile app, an inbox row and a conversation's header keep the person's na
 ### Design
 
 - Mobile design system only, as CL-010: the top bar (Back and ⋯ as XL secondary icon buttons), avatar SM beside the name, the M12 action sheet with Cancel.
+- Search: A07 Search, size xl (44 px, radius `xl`).
 - Name `screenTitle`, its line under it `meta`; the inbox subject line `meta` in `text-tertiary`. No new colours or tokens; light and dark.
 
 ### Screenshots
@@ -141,7 +143,7 @@ The mobile app was never built (no ticket in development), so there is no before
 
 | After | After | After |
 | --- | --- | --- |
-| ![The inbox: each name whole, how they stand in the subject line, Smart Home Hub PCB · freelancer](docs/changelog/2026-11-30-m-messages-inbox-after.png) | ![A conversation with a freelancer: avatar, name and Freelancer beside Back](docs/changelog/2026-11-30-m-messages-header-after.png) | ![Tapping the freelancer's name: View profile on the web](docs/changelog/2026-11-30-m-messages-web-profile-after.png) |
+| ![The inbox: the full-height search, each name whole, how they stand in the subject line, Smart Home Hub PCB · freelancer](docs/changelog/2026-11-30-m-messages-inbox-after.png) | ![A conversation with a freelancer: avatar, name and Freelancer beside Back](docs/changelog/2026-11-30-m-messages-header-after.png) | ![Tapping the freelancer's name: View profile on the web](docs/changelog/2026-11-30-m-messages-web-profile-after.png) |
 
 ---
 
