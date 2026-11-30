@@ -31,6 +31,7 @@ export function TopBar({
   onBack,
   titleAs: TitleTag = "h1",
   actions = [],
+  align = "center",
   className,
 }: {
   title?: React.ReactNode;
@@ -42,6 +43,8 @@ export function TopBar({
   /** The title's element: `p` when the page has its own h1 (a product page whose name scrolls into the bar). */
   titleAs?: "h1" | "p";
   actions?: TopBarAction[];
+  /** `start`: the title sits beside Back, as a chat app's header (a conversation: avatar, name, role). */
+  align?: "center" | "start";
   className?: string;
 }) {
   const goBack = useGoBack(typeof back === "string" ? back : "/m");
@@ -61,7 +64,7 @@ export function TopBar({
         )}
       </div>
       {title != null && (
-        <TitleTag className={cn(T.screenTitle, "min-w-0 flex-1 truncate text-center")}>{title}</TitleTag>
+        <TitleTag className={cn(T.screenTitle, "min-w-0 flex-1 truncate", align === "start" ? "text-left" : "text-center")}>{title}</TitleTag>
       )}
       <div className={cn(slot, "justify-end")}>
         {actions.map((a) => (
