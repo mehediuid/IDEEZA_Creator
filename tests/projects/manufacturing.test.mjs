@@ -537,7 +537,7 @@ test("the sample work: every status, every quote state, no races on the first vi
   for (const s of ["accepted", "needs_answer", "shipped", "delivered", "refund_requested", "disputed", "cancel_requested", "completed", "refunded", "cancelled"]) assert.ok(statuses.has(s), s);
   for (const [want, id] of Object.entries(SAMPLE_IDS.orders)) assert.ok(rules.orderOf(data, id), `${want} ${id}`);
   const quotes = rules.quotesOfDraft(data, SAMPLE_IDS.quotesDraft, NOW);
-  assert.deepEqual(quotes.map((q) => q.status), ["received", "pending", "declined", "expired"]);
+  assert.deepEqual(quotes.map((q) => q.status), ["received", "received", "declined", "expired", "pending"]);
   assert.equal(quotes[0].substitutes.length, 2);
   assert.equal(quotes[0].partsReviewed, false);
   assert.equal(rules.quoteOf(data, SAMPLE_IDS.quotes.accepted).status, "accepted");

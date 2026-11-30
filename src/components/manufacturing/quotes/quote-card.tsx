@@ -14,7 +14,9 @@
 // "Quoted at our minimum of 25 pcs" (U13) and "Your target $x per unit · IDEEZA estimate $y"
 // (U16); "Accept Quote" reads View & Accept (U39); Request Revise sits beside Reject (U40); a quote
 // with suggested parts not yet reviewed shows "Parts review needed" and its primary is Review
-// Parts (U17).
+// Parts (U17). The received quotes compare in this list (U15; owner 2026-11-30, no separate table):
+// "Lowest cost" / "Shortest lead time" beside the total among the quotes that cover everything
+// asked, and "Not included: …" on one that leaves a service out (quotes-view.ts quoteMarksOf).
 
 import * as React from "react";
 import { MoreHorizontalIcon } from "@hugeicons/core-free-icons";
@@ -36,6 +38,7 @@ import {
   targetLineOf,
   totalsOf,
   validUntilText,
+  type QuoteMarks,
 } from "@/lib/manufacturing/quotes-view";
 import { checkoutHref, orderHref } from "@/lib/manufacturing/routes";
 import { quoteStatusOf } from "@/lib/manufacturing/rules";
@@ -49,6 +52,8 @@ export function QuoteCard({
   request: r,
   draftId,
   order,
+  marks = null,
+  money: listMoney,
   now,
   flows,
 }: {
@@ -57,6 +62,10 @@ export function QuoteCard({
   request: QuoteRequest | null;
   draftId: string;
   order: Order | null;
+  /** How it compares with the other received quotes (U15); null when it isn't one. */
+  marks?: QuoteMarks | null;
+  /** The list's one money format, so every card's amounts read alike (U15, U39); else the card's own. */
+  money?: (cents: number) => string;
   now: number;
   flows: QuoteFlows;
 }) {
@@ -65,7 +74,7 @@ export function QuoteCard({
   if (!m) return null;
   const status = quoteStatusOf(q, now);
   const total = quoteTotalOf(q, now, order?.volume ?? picked ?? undefined);
-  const money = moneyFor(totalsOf(q));
+  const money = listMoney ?? moneyFor(totalsOf(q));
   const partsReview = status === "received" && needsPartsReview(q);
   const checkoutVolume = checkoutVolumeOf(q, now);
   const expired = status === "expired" ? expiredLineOf(q) : null;
@@ -150,6 +159,8 @@ export function QuoteCard({
   const minimum = "cents" in total && r ? minimumNoteOf(q, r) : null;
   const target = "cents" in total && r && status === "received" ? targetLineOf(r, total.volume) : null;
   const pickable = "cents" in total && status === "received" && q.prices.length > 1 && checkoutVolume === null;
+  // The comparison only while the quote can still be chosen.
+  const shown = status === "received" && checkoutVolume === null;
 
   return (
     <li className="flex min-w-0 flex-col rounded-xl border border-solid border-border bg-bg-surface">
@@ -186,8 +197,17 @@ export function QuoteCard({
             </div>
           )}
           <span className="text-sm leading-sm text-text-secondary">Quote Total</span>
-          <span className="text-lg font-semibold leading-lg tabular-nums text-text-brand">{"cents" in total ? money(total.cents) : (expired?.title ?? total.text)}</span>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-lg font-semibold leading-lg tabular-nums text-text-brand">{"cents" in total ? money(total.cents) : (expired?.title ?? total.text)}</span>
+            {shown && "cents" in total && marks?.lowestAt.includes(total.volume) && <Badge tone="success">Lowest cost</Badge>}
+            {shown && marks?.shortestLead && <Badge tone="info">Shortest lead time</Badge>}
+          </span>
           {caption && <span className="text-sm leading-sm tabular-nums text-text-secondary">{caption}</span>}
+          {shown && marks && marks.leftOut.length > 0 && (
+            <span className="text-sm leading-sm text-text-secondary">
+              <span className="font-medium text-text-primary">Not included:</span> {marks.leftOut.join(", ")}
+            </span>
+          )}
           {minimum && <span className="text-sm font-medium leading-sm text-text-warning">{minimum}</span>}
           {target && <span className="text-sm leading-sm tabular-nums text-text-secondary">{target}</span>}
         </div>

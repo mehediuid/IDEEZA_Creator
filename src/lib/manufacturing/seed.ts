@@ -2,8 +2,9 @@
 // state can be walked from the first visit:
 // - Draft: "Complete Drone System" (3 boards, 3 printed parts, as drawn) and "Air Quality Room
 //   Sensor" made from a bought copy (Copy #7 of 50 · Business use, 40 units left).
-// - Quotes: "Smart Plant Watering Hub", RFQ-1042 to four manufacturers — Quote Received (revised
-//   once, with 2 substitute parts to review), Pending, Declined (with its reason), Expired.
+// - Quotes: "Smart Plant Watering Hub", RFQ-1042 to five manufacturers — two Quote Received (one
+//   revised once, with 2 substitute parts to review), so Compare quotes shows from the first visit
+//   (U15), Declined (with its reason), Expired, Pending.
 // - "65W GaN Charger Board": an Accepted quote and its order (ORD-102393, Accepted); the other
 //   quote Not chosen.
 // - Orders in every status: Accepted, In Progress, Shipped, Delivered, Refund Requested, Disputed
@@ -230,6 +231,91 @@ function plantOrder(p: PlantedOrder, shipTo: Address, now: number): { draft: Dra
   return { draft, request, quote, order };
 }
 
+/** When Pearl River's sample quote came in, after RFQ-1042 was sent. */
+const PEARL_QUOTED_AFTER = 3 * HOUR_MS;
+
+/** The first sample record wrote these Targeted Prices as totals for 100 pcs; Targeted Price is
+ *  per unit since round 2 (U16), so they read "$1,200.00 per unit". Request id → [old, per unit]. */
+const OLD_TOTAL_TARGETS: Record<string, readonly [number, number]> = {
+  "RFQ-1042": [120000, 1200],
+  "RFQ-1041": [90000, 900],
+  "RFQ-1038": [150000, 1500],
+};
+
+/** Pearl River's quote on RFQ-1042, if the first sample record still has it on its way. */
+function pearlStillDue(data: ManufacturingData): { id: string; at: number } | null {
+  const r = data.requests.find((x) => x.id === "RFQ-1042");
+  const draft = r && data.drafts.find((d) => d.id === r.draftId);
+  if (!r || !draft?.sample) return null;
+  const pearl = data.quotes.find((q) => q.id === "QT-1042-2" && q.requestId === r.id && q.manufacturerId === "pearl-river");
+  if (!pearl || pearl.status !== "pending" || pearl.plan?.answer !== "quote") return null;
+  const at = r.sentAt + PEARL_QUOTED_AFTER;
+  if (pearl.plan.at <= at) return null;
+  if (data.quotes.some((q) => q.requestId === r.id && (q.orderId || q.status === "accepted"))) return null;
+  return { id: pearl.id, at };
+}
+
+/** The sample RFQ-1042 brought down to its first quantity (see topUpSamples), else null. */
+function oneQuantitySample(data: ManufacturingData): ManufacturingData | null {
+  const r = data.requests.find((x) => x.id === "RFQ-1042");
+  const draft = r && data.drafts.find((d) => d.id === r.draftId);
+  if (!r || !draft?.sample || r.volumes.length < 2) return null;
+  if (data.quotes.some((q) => q.requestId === r.id && (q.orderId || q.status === "accepted" || q.acceptedVolume !== undefined))) return null;
+  const v = r.volumes[0];
+  return {
+    ...data,
+    requests: data.requests.map((x) => (x.id === r.id ? { ...x, volumes: [v] } : x)),
+    quotes: data.quotes.map((q) => {
+      if (q.requestId !== r.id || q.prices.length < 2) return q;
+      const kept = q.prices.filter((p) => p.volume === v);
+      return { ...q, prices: kept.length ? kept : q.prices.slice(0, 1) };
+    }),
+  };
+}
+
+/**
+ * Sample work changed after an account's record was planted, put right once (the record is
+ * planted only once, so older records never got it):
+ * - in the first sample record Pearl River's quote on RFQ-1042 was still on its way (due a day
+ *   after planting), so there was one quote to compare (U15); its planned answer moves back to
+ *   when the new sample has it and sim.ts lands it on this read — only on the untouched sample
+ *   request (Pearl River still pending, nothing accepted on it);
+ * - the sample Targeted Prices written as totals become per unit (OLD_TOTAL_TARGETS), on the
+ *   sample requests and their sample orders, only while they still hold the old total;
+ * - the sample RFQ-1042 asked 100 and 250 pcs as if the maker had added a quantity (owner
+ *   2026-11-30: "where does this come from?"); it asks 100 only now, so its quotes keep only that
+ *   price — only while nothing on it is accepted.
+ * Pure; `changed` false when there is nothing to do.
+ */
+export function topUpSamples(data: ManufacturingData): { data: ManufacturingData; changed: boolean } {
+  let changed = false;
+  let next = data;
+  const pearl = pearlStillDue(data);
+  if (pearl) {
+    next = { ...next, quotes: next.quotes.map((q) => (q.id === pearl.id ? { ...q, plan: { ...q.plan!, at: pearl.at } } : q)) };
+    changed = true;
+  }
+  const one = oneQuantitySample(next);
+  if (one) {
+    next = one;
+    changed = true;
+  }
+  const sampleDraft = new Set(next.drafts.filter((d) => d.sample).map((d) => d.id));
+  const perUnit = (id: string, target: number | null): number | null => {
+    const fix = OLD_TOTAL_TARGETS[id];
+    return fix && target === fix[0] ? fix[1] : null;
+  };
+  if (next.requests.some((r) => sampleDraft.has(r.draftId) && perUnit(r.id, r.targetCents) !== null) || next.orders.some((o) => o.sample && perUnit(o.requestId, o.targetCents) !== null)) {
+    next = {
+      ...next,
+      requests: next.requests.map((r) => (sampleDraft.has(r.draftId) && perUnit(r.id, r.targetCents) !== null ? { ...r, targetCents: perUnit(r.id, r.targetCents) } : r)),
+      orders: next.orders.map((o) => (o.sample && perUnit(o.requestId, o.targetCents) !== null ? { ...o, targetCents: perUnit(o.requestId, o.targetCents) } : o)),
+    };
+    changed = true;
+  }
+  return changed ? { data: next, changed } : { data, changed: false };
+}
+
 /** The sample record, planted at `now`. */
 export function seedData(now: number): ManufacturingData {
   const addresses: Address[] = [
@@ -319,11 +405,11 @@ export function seedData(now: number): ManufacturingData {
     services: { fabrication: true, sourcing: true, assembly: true, printing: true, stencil: false, testing: true },
     assemblyProcess: "SMT",
     sides: "Single-side",
-    volumes: [100, 250],
+    volumes: [100], // one quantity: a request prices more only when the maker asks (owner 2026-11-30)
     targetCents: 1200, // $12.00 per unit (Targeted Price is per unit, U16)
     timeline: { from: now + 3 * DAY_MS, to: now + 21 * DAY_MS },
     requirement: "Please keep the enclosure lid's snap-fit to ±0.1 mm and pack each unit in its own antistatic bag.",
-    manufacturerIds: ["precision-circuit", "pearl-river", "mekong", "lone-star"],
+    manufacturerIds: ["precision-circuit", "pearl-river", "mekong", "lone-star", "isar"],
     parts: hubParts,
     include: { ...hub.include },
     files: hub.files,
@@ -338,22 +424,8 @@ export function seedData(now: number): ManufacturingData {
     { at: revisedAt, kind: "revised", note: usd(quoteTotalCents(pcPrices[0])) },
   ];
   const qPc: Quote = { ...pcFirst, prices: pcPrices, revision: 1, receivedAt: revisedAt, validUntil: revisedAt + QUOTE_VALID_DAYS * DAY_MS, events: pcEvents };
-  // 2. Pearl River: still working on it.
-  const pearl = manufacturerOf("pearl-river")!;
-  const qPearl: Quote = {
-    id: "QT-1042-2",
-    requestId: rfq1042.id,
-    manufacturerId: pearl.id,
-    status: "pending",
-    plan: { at: now + DAY_MS, answer: "quote" },
-    prices: [],
-    leadDays: pearl.leadDays,
-    included: ["fabrication", "sourcing", "assembly", "printing", "testing"],
-    substitutes: [],
-    partsReviewed: true,
-    revision: 0,
-    events: [{ at: hubSent, kind: "sent" }],
-  };
+  // 2. Pearl River: quoted too, so there are two quotes to compare (U15).
+  const qPearl = receivedQuote("QT-1042-2", rfq1042, "pearl-river", hubSent + PEARL_QUOTED_AFTER);
   // 3. Mekong: declined, it makes up to 2 layers.
   const mekong = manufacturerOf("mekong")!;
   const mekongFails = fitOf(mekong, hubParts, rfq1042.include, rfq1042.services).fails;
@@ -380,6 +452,22 @@ export function seedData(now: number): ManufacturingData {
   const lsQuote = receivedQuote("QT-1042-4", rfq1042, "lone-star", hubSent + 4 * HOUR_MS);
   const lsReceived: Quote = { ...lsQuote, validUntil: hubSent + 4 * HOUR_MS + 7 * DAY_MS };
   const qLone: Quote = { ...lsReceived, status: "expired", events: [...lsReceived.events, { at: lsReceived.validUntil!, kind: "expired" }] };
+  // 5. Isar: still working on it (it makes no assembly, so its quote will leave that out).
+  const isar = manufacturerOf("isar")!;
+  const qIsar: Quote = {
+    id: "QT-1042-5",
+    requestId: rfq1042.id,
+    manufacturerId: isar.id,
+    status: "pending",
+    plan: { at: now + DAY_MS, answer: "quote" },
+    prices: [],
+    leadDays: isar.leadDays,
+    included: (Object.keys(rfq1042.services) as ServiceId[]).filter((k) => rfq1042.services[k] && isar.services.includes(k)),
+    substitutes: [],
+    partsReviewed: true,
+    revision: 0,
+    events: [{ at: hubSent, kind: "sent" }],
+  };
 
   // ── An accepted quote and its order (Accepted) ──
   const ganName = "65W GaN Charger Board";
@@ -633,7 +721,7 @@ export function seedData(now: number): ManufacturingData {
     seeded: now,
     drafts: [drone, air, hub, ...all.map((x) => x.draft)],
     requests: [rfq1042, ...all.map((x) => x.request)],
-    quotes: [qPc, qPearl, qMekong, qLone, ...all.map((x) => x.quote), qGanOther],
+    quotes: [qPc, qPearl, qMekong, qLone, qIsar, ...all.map((x) => x.quote), qGanOther],
     orders: all.map((x) => x.order),
     addresses,
   };
@@ -643,7 +731,7 @@ export function seedData(now: number): ManufacturingData {
 export const SAMPLE_IDS = {
   drafts: { drone: "s-mfd-drone", copy: "s-mfd-air" },
   quotesDraft: "s-mfd-hub",
-  quotes: { received: "QT-1042-1", pending: "QT-1042-2", declined: "QT-1042-3", expired: "QT-1042-4", accepted: "QT-1041-1", notChosen: "QT-1041-2" },
+  quotes: { received: "QT-1042-1", receivedToo: "QT-1042-2", declined: "QT-1042-3", expired: "QT-1042-4", pending: "QT-1042-5", accepted: "QT-1041-1", notChosen: "QT-1041-2" },
   orders: {
     accepted: "ORD-102393",
     inProgress: "ORD-102392",

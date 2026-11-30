@@ -1,7 +1,8 @@
 // The manufacturing record (`ideeza:manufacturing`), live. It is the signed-in account's own work,
 // so it parks and returns with the account (account/work-vault.ts parks every `ideeza:` key). A
-// first read plants the sample work (seed.ts) once; every read lands the sample manufacturers'
-// planned moves (sim.ts) and wakes itself when the next one is due. Writes go through
+// first read plants the sample work (seed.ts) once, and an older record gets the sample work added
+// since (seed.ts topUpSamples); every read lands the sample manufacturers' planned moves (sim.ts)
+// and wakes itself when the next one is due. Writes go through
 // `changeManufacturing`, which re-reads the key first so two tabs never overwrite each other.
 //
 // The same pattern as Freelance (lib/freelance/store.ts). Relative imports only.
@@ -9,7 +10,7 @@
 import * as React from "react";
 import { parseStored, readStoredKey, storedUnreadable, useStoredKey, writeStoredKey, type WriteResult } from "../key-store";
 import { EMPTY_DATA, type Change } from "./rules";
-import { seedData } from "./seed";
+import { seedData, topUpSamples } from "./seed";
 import { nextEventAt, settle } from "./sim";
 import type { ManufacturingData } from "./types";
 
@@ -56,7 +57,8 @@ export function decodeManufacturing(raw: string | null): ManufacturingData | nul
 export function readManufacturing(now: number): ManufacturingData {
   const raw = readStoredKey(MANUFACTURING_KEY);
   if (raw === null) return seedData(now);
-  return decodeManufacturing(raw) ?? EMPTY_DATA;
+  const decoded = decodeManufacturing(raw);
+  return decoded ? topUpSamples(decoded).data : EMPTY_DATA;
 }
 
 /**
@@ -91,7 +93,16 @@ export function useManufacturing(): { hydrated: boolean; data: ManufacturingData
     return () => window.clearTimeout(t);
   }, [raw]);
 
-  const decoded = React.useMemo(() => (hydrated ? decodeManufacturing(raw) : null), [hydrated, raw]);
+  const topped = React.useMemo(() => {
+    const d = hydrated ? decodeManufacturing(raw) : null;
+    return d ? topUpSamples(d) : null;
+  }, [hydrated, raw]);
+  const decoded = topped?.data ?? null;
+
+  // An older record: save the sample work added since (read again with it, then written).
+  React.useEffect(() => {
+    if (topped?.changed) changeManufacturing((d) => ({ ok: true as const, data: d }));
+  }, [topped]);
 
   // First visit: plant the sample work once.
   React.useEffect(() => {

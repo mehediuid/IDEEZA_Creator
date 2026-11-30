@@ -202,45 +202,50 @@ export function targetLineOf(r: Pick<QuoteRequest, "parts" | "include" | "servic
 /** The quote card's primary (U17): Review Parts until the suggested parts are approved. */
 export const needsPartsReview = (q: Pick<Quote, "substitutes" | "partsReviewed">): boolean => q.substitutes.length > 0 && !q.partsReviewed;
 
-export type CompareRow = {
-  quote: Quote;
-  /** Per unit at each volume of `volumes` (null where this quote has no price for it). */
-  perUnit: (number | null)[];
-  /** The first price's total and volume. */
-  total: { cents: number; volume: number };
-  leadDays: number;
-  included: { label: string; included: boolean }[];
-  validUntil: number | null;
-  lowestCost: boolean;
+/** What a quote card says beside its total so the received quotes compare in the list itself
+ *  (U15; owner 2026-11-30: no separate table repeating the cards). */
+export type QuoteMarks = {
+  /** The quantities at which this quote has the lowest price per unit. */
+  lowestAt: number[];
   shortestLead: boolean;
+  /** The services asked that this quote leaves out ("PCB Assembly (PCBA)"). */
+  leftOut: string[];
 };
 
-/** Compare quotes (U15): every received quote, a column per volume quoted by any. Lowest cost =
- *  the lowest price per unit at the first volume asked; shortest lead time = the fewest days.
- *  Each mark only when more than one quote is compared and it stands alone or ties. */
-export function compareQuotesOf(quotes: readonly Quote[], requestOf: (id: string) => QuoteRequest | null, now: number): { volumes: number[]; rows: CompareRow[] } {
+/**
+ * Marks for every received quote with a price. Lowest cost is per quantity (the card shows it for
+ * the quantity picked on it) and Shortest lead time is one for the request; both only among the
+ * quotes that cover everything asked, and only when two or more of them price that quantity — a
+ * quote without assembly is cheaper, not a better buy. Ties mark both.
+ */
+export function quoteMarksOf(quotes: readonly Quote[], requestOf: (id: string) => QuoteRequest | null, now: number): Map<string, QuoteMarks> {
   const live = quotes.filter((q) => quoteStatusOf(q, now) === "received" && q.prices.length > 0);
-  const volumes = [...new Set(live.flatMap((q) => q.prices.map((p) => p.volume)))].sort((a, b) => a - b);
-  const firstUnit = (q: Quote) => unitCentsOf(quoteTotalCents(q.prices[0]), q.prices[0].volume);
-  const lowest = live.length > 1 ? Math.min(...live.map(firstUnit)) : null;
-  const fastest = live.length > 1 ? Math.min(...live.map((q) => q.leadDays)) : null;
-  const rows = live.map((q) => {
+  const leftOutOf = (q: Quote) => {
     const r = requestOf(q.requestId);
-    return {
-      quote: q,
-      perUnit: volumes.map((v) => {
-        const p = q.prices.find((x) => x.volume === v);
-        return p ? unitCentsOf(quoteTotalCents(p), v) : null;
-      }),
-      total: { cents: quoteTotalCents(q.prices[0]), volume: q.prices[0].volume },
-      leadDays: q.leadDays,
-      included: r ? includedRowsOf(q, r) : [],
-      validUntil: q.validUntil ?? null,
-      lowestCost: lowest !== null && firstUnit(q) === lowest,
-      shortestLead: fastest !== null && q.leadDays === fastest,
-    };
-  });
-  return { volumes, rows };
+    return r ? includedRowsOf(q, r).filter((i) => !i.included).map((i) => i.label) : [];
+  };
+  const rows = live.map((q) => ({ q, leftOut: leftOutOf(q) }));
+  const full = rows.filter((x) => x.leftOut.length === 0).map((x) => x.q);
+  const unitAt = (q: Quote, v: number): number | null => {
+    const p = q.prices.find((x) => x.volume === v);
+    return p ? unitCentsOf(quoteTotalCents(p), v) : null;
+  };
+  const lowestBy = new Map<number, number>();
+  for (const v of new Set(full.flatMap((q) => q.prices.map((p) => p.volume)))) {
+    const units = full.map((q) => unitAt(q, v)).filter((c): c is number => c !== null);
+    if (units.length > 1) lowestBy.set(v, Math.min(...units));
+  }
+  const fastest = full.length > 1 ? Math.min(...full.map((q) => q.leadDays)) : null;
+  return new Map(
+    rows.map(({ q, leftOut }) => [
+      q.id,
+      {
+        lowestAt: leftOut.length ? [] : q.prices.map((p) => p.volume).filter((v) => lowestBy.has(v) && unitAt(q, v) === lowestBy.get(v)),
+        shortestLead: fastest !== null && leftOut.length === 0 && q.leadDays === fastest,
+        leftOut,
+      },
+    ]),
+  );
 }
 
 /** "Lead time 12 days". */

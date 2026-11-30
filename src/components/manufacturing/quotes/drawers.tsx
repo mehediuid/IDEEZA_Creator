@@ -164,7 +164,8 @@ export function RequestDetailsDrawer({
                 ["Services", servicesWords(r.services)],
                 ["Assembly", sidesText(r)],
                 ["Files", `${files} ${files === 1 ? "file" : "files"}`],
-                ["Volume", r.volumes.map((v) => pcs(v)).join(" · ")],
+                ["Quantity", pcs(r.volumes[0])],
+                ...(r.volumes.length > 1 ? ([["Also priced", r.volumes.slice(1).map((v) => pcs(v)).join(" · ")]] as const) : []),
                 ["Timeline", rangeText(r.timeline.from, r.timeline.to)],
                 ["Targeted Price", r.targetCents !== null ? <span className="font-semibold text-text-brand">{usd2(r.targetCents)} per unit</span> : "—"],
               ]}
@@ -179,7 +180,9 @@ export function RequestDetailsDrawer({
 
 // ─────────────────────────── Quote Details (E12, E13, CO24, CO25) ───────────────────────────
 
-/** The volume picker (radio cards): a quote's volumes with their total and price per unit. */
+/** The volume picker (radio cards): a quote's volumes with their total and price per unit. The
+ *  volumes are the request's own (Quantity + "Also price another quantity"), so it reads "Quantities you asked for"
+ *  (owner 2026-11-30); on the quote card and in Quote Details alike. */
 export function VolumePick({ q, volume, onPick, money = usd }: { q: Quote; volume: number; onPick: (v: number) => void; money?: (cents: number) => string }) {
   const labelId = React.useId();
   const name = React.useId();
@@ -187,7 +190,7 @@ export function VolumePick({ q, volume, onPick, money = usd }: { q: Quote; volum
   return (
     <div className="flex flex-col gap-3">
       <span id={labelId} className="text-md font-medium leading-md text-text-primary">
-        Volume
+        Quantities you asked for
       </span>
       <div role="radiogroup" aria-labelledby={labelId} className="flex flex-wrap gap-4">
         {q.prices.map((p) => {

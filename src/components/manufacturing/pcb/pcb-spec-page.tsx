@@ -24,7 +24,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CircuitBoardIcon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, CircuitBoardIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Banner, Button, PageHeader, Radio, SelectMenu, StateCard, TextInput, Textarea, Toggle, WITH_RAIL, buttonVariants } from "@/components/ideeza";
 import { usePostToast } from "@/components/innovations/toast";
@@ -464,9 +464,23 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
   );
 }
 
-/** U4: a DS warning inside a row when the board leaves the build's design. */
+/** U4: when the board leaves the build's design, one quiet line under the field, as the DS input's
+ *  helper sits under it (owner 2026-11-30: the filled warning box hung under the chips "looks very
+ *  bad" — rule: no banner under a form): the warning icon and ink, no fill, no frame. Announced
+ *  politely when it appears. */
 function DesignWarning({ text }: { text: string | null }) {
-  return text ? <Banner tone="attention">{text}</Banner> : null;
+  return (
+    <p aria-live="polite" className={cn("m-0 flex items-start gap-[6px] text-sm leading-sm text-text-warning", !text && "sr-only")}>
+      {text && (
+        <>
+          <span aria-hidden className="mt-[1px] inline-flex shrink-0 text-[color:var(--color-icon-warning)]">
+            <Icon icon={Alert02Icon} size={16} />
+          </span>
+          <span className="min-w-0">{text}</span>
+        </>
+      )}
+    </p>
+  );
 }
 
 /** U4: a bought copy's Layers and Dimensions are the creator's. */

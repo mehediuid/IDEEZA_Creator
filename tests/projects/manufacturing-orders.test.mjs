@@ -105,7 +105,8 @@ test("where a request stands: cancel, refund, dispute, delivery to confirm", () 
   // U30: a Completed order says when and to whom it was paid.
   const done = order("completed");
   assert.match(view.standOf(done, "completed", "Pearl River", rules.deliveredAtOf(done, NOW)).text, /^Completed \d+ \w+ · \$[\d,.]+ paid to Pearl River$/);
-  assert.equal(view.standOf(order("shipped"), "shipped", "x", null), null);
+  // On time at NOW (pass the clock: standOf defaults to the real time, and a real date can make it late).
+  assert.equal(view.standOf(order("shipped"), "shipped", "x", null, NOW), null);
 });
 
 test("the Dispute Center: case number, every file of the thread, kinds", () => {

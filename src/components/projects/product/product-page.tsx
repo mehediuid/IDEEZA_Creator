@@ -99,6 +99,7 @@ import { ProductTabs } from "./product-tabs";
 import { VersionNoticeBlock, VersionSelect } from "./product-version";
 import { When } from "./when";
 import { ActivityNow } from "../details/activity/now-block";
+import { ManufacturingNow } from "@/components/manufacturing/details/manufacturing-now";
 import { productAddedAt } from "@/lib/manual/journey-dates";
 
 /** A product no build stands behind has no version: an empty view keeps ProductSlotProps total
@@ -387,6 +388,8 @@ function ProductPageBody({ id, productId, context }: { id: string; productId: st
                         </TextButton>
                       </div>
                     ) : null}
+                    {/* Where this product stands in Manufacturing, for its owner (2026-11-30). */}
+                    {ownerFacts && <ManufacturingNow target={{ projectId: project.id, productId: product.id }} />}
                     {!ownerFacts && (
                       <ActivityNow
                         projectId={project.id}

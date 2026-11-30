@@ -445,12 +445,13 @@ export function requestProblem(data: ManufacturingData, input: RequestInput, now
   if (missing) return missing.id === "recipients" ? "Pick at least one manufacturer." : missing.id === "files" ? "There are no files to send." : missing.label;
   if (!SERVICE_IDS.some((s) => input.services[s])) return "Tick at least one service to quote.";
   if (input.services.assembly && !input.assemblyProcess) return "Pick SMT, Through-hole or Mixed.";
-  if (!input.volumes.length) return "Enter a volume.";
+  if (!input.volumes.length) return "Enter a quantity.";
+  if (input.volumes.length > 3) return "Price up to three quantities.";
   for (const v of input.volumes) {
     const p = quantityProblem(d, v);
     if (p) return p;
   }
-  if (new Set(input.volumes).size !== input.volumes.length) return "Each volume once.";
+  if (new Set(input.volumes).size !== input.volumes.length) return "Each quantity once.";
   if (input.targetCents !== null && !(input.targetCents > 0)) return "Enter a targeted price above $0, or leave it empty.";
   if (!(input.timeline.to > input.timeline.from)) return "Pick a timeline that ends after it starts.";
   if (input.timeline.to < now) return "Pick a timeline that hasn't passed.";

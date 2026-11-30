@@ -32,7 +32,7 @@ const newId = () => `cnv_t${++n}`;
 test("tabs: All holds every card, Quotes Request the ones waiting, Accepted the accepted (F1, F22)", () => {
   const data = seedData(NOW);
   const quotes = rules.quotesOfDraft(data, HUB, NOW);
-  assert.deepEqual(view.quoteTabCounts(quotes, NOW), { all: 4, requests: 1, accepted: 0 });
+  assert.deepEqual(view.quoteTabCounts(quotes, NOW), { all: 5, requests: 1, accepted: 0 });
   assert.deepEqual(view.quotesInTab(quotes, "requests", NOW).map((q) => q.id), [Q.pending]);
   const gan = rules.quoteOf(data, Q.accepted);
   const ganDraft = rules.requestOf(data, gan.requestId).draftId;

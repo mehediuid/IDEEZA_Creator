@@ -9,11 +9,14 @@
 //   Assembly is ticked (D13);
 // - Send to: the picked manufacturers, ⊗ removes one, Add Another returns to the list with the
 //   picks kept (D14);
-// - Quantity & Timeline: Volume (the draft's one quantity, D8: changing it here moves PCB Qty and
-//   Qty too), Add Volume for more quantities to price, Targeted Price (optional), Timeline (D15);
+// - Quantity & Timeline: Quantity (the draft's one quantity, D8: changing it here moves PCB Qty and
+//   Qty too; the Figma's "Volume"), Targeted Price (optional), Timeline (D15). Under Quantity a
+//   quiet "+ Also price another quantity" (the Figma's Add Volume, owner 2026-11-30: it only asks
+//   prices, the order is one quantity picked when accepting): up to two more, each its own row
+//   with ✕, and one line saying what it does;
 // - Production Requirement (optional, D16);
 // and the sticky Your Request rail, which only ever reads the form (F20): Board, Service, Assembly,
-// Recipients, Volume, Duration; READY TO SEND, live (D18: files attached, the spec complete — a
+// Recipients, Quantity (+ Also priced), Duration; READY TO SEND, live (D18: files attached, the spec complete — a
 // link to the part when not — recipients selected); Send quote request, greyed with the reason
 // until it can go; the withdraw line (D19). Sending shows "Quote request sent to n manufacturers"
 // and opens the draft's Quotes page (D20, X9); the draft moves to the Quotes tab with it.
@@ -37,7 +40,7 @@ import { useMainScrollPadding } from "@/components/dashboard/main-scroll";
 import { Breadcrumb } from "@/components/projects/details/breadcrumb";
 import { MfrAvatar, PartThumb, SampleTag } from "@/components/manufacturing/kit";
 import { fitOf } from "@/lib/manufacturing/fit";
-import { usd2 } from "@/lib/manufacturing/money";
+import { pcs, usd2 } from "@/lib/manufacturing/money";
 import { ManufacturingFrame } from "@/components/manufacturing/manufacturing-frame";
 import { ChoiceChips } from "@/components/manufacturing/choice-chips";
 import { ASSEMBLY_PROCESSES, ASSEMBLY_SIDE_OPTIONS, SERVICES } from "@/lib/manufacturing/catalog";
@@ -123,6 +126,9 @@ type Form = {
   requirement: string;
 };
 
+/** Quantities a request may price besides the one it orders (three in all, as the Figma's "3 volumes quoted"). */
+const MORE_QUANTITIES = 2;
+
 function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Draft; now: number }) {
   const router = useRouter();
   const toast = usePostToast();
@@ -195,14 +201,15 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
     }
   };
   const extras = form.extra.map((x) => ({ ...x, n: volumeOf(x.text) }));
-  const extraError = extras.find((x) => x.n === null) ? "Enter each added volume as a whole number, or remove it." : null;
+  // An empty extra row is not asked yet (no error before typing); a typed one must be a whole number.
+  const extraError = extras.find((x) => x.text.trim() && x.n === null) ? "Enter each extra quantity as a whole number, or remove it." : null;
   const targetCents = form.target.trim() ? centsOf(form.target) : null;
   const targetError = form.target.trim() && targetCents === null ? "Enter an amount such as 100, or leave it empty." : null;
   const from = msOfDateInput(form.from);
   const to = msOfDateInput(form.to, true);
   const timelineError = from === null || to === null ? "Pick the first and the last day." : null;
 
-  const volumes = [volume ?? 0, ...extras.map((x) => x.n ?? 0)];
+  const volumes = [volume ?? 0, ...extras.flatMap((x) => (x.n === null ? [] : [x.n]))];
   const input: RequestInput = {
     draftId: draft.id,
     services: form.services,
@@ -367,25 +374,11 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
 
           {/* D15 */}
           <section aria-labelledby={fid.quantity} className="flex flex-col gap-[12px]">
-            <SectionBar
-              id={fid.quantity}
-              title="Quantity & Timeline"
-              action={
-                <Button
-                  hierarchy="outline-brand"
-                  size="sm"
-                  className={TAP}
-                  onClick={() => set({ extra: [...form.extra, { key: nextKey.current++, text: "" }] })}
-                  iconLeading={<Icon icon={Add01Icon} />}
-                >
-                  Add Volume
-                </Button>
-              }
-            />
+            <SectionBar id={fid.quantity} title="Quantity & Timeline" />
             <div className="grid grid-cols-1 items-start gap-[16px] [@container(min-width:560px)]:grid-cols-2 [@container(min-width:880px)]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)]">
               <div className="flex min-w-0 flex-col gap-[6px]">
                 <label htmlFor={fid.volume} className={LABEL}>
-                  Volume
+                  Quantity
                 </label>
                 <NumberInput
                   id={fid.volume}
@@ -394,13 +387,59 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
                   max={draft.copy ? draft.copy.allowance : QUANTITY_MAX}
                   value={form.volume}
                   onChange={setVolume}
-                  stepsWhat="volume"
+                  stepsWhat="quantity"
                   ariaDescribedBy={volumeError ? fid.volumeError : undefined}
                 />
                 {volumeError && (
                   <span id={fid.volumeError} className={ERROR}>
                     {volumeError}
                   </span>
+                )}
+                {form.extra.length > 0 && (
+                  <ul role="list" aria-label="Also price for" className="m-0 mt-[6px] flex flex-col gap-[12px] p-0">
+                    {form.extra.map((x, i) => (
+                      <li key={x.key} className="flex flex-col gap-[6px]">
+                        <label htmlFor={`${fid.volume}-${x.key}`} className={LABEL}>
+                          Also price for
+                        </label>
+                        <div className="flex items-center gap-[8px]">
+                          <NumberInput
+                            id={`${fid.volume}-${x.key}`}
+                            size="lg"
+                            min={1}
+                            max={draft.copy ? draft.copy.allowance : QUANTITY_MAX}
+                            value={x.text}
+                            placeholder="e.g. 250"
+                            onChange={(text) => set({ extra: form.extra.map((y) => (y.key === x.key ? { ...y, text } : y)) })}
+                            stepsWhat={`extra quantity ${i + 1}`}
+                            className="min-w-0 flex-1"
+                          />
+                          <IconButton
+                            hierarchy="ghost"
+                            size="lg"
+                            aria-label={`Remove extra quantity ${x.text || i + 1}`}
+                            icon={<Icon icon={Delete02Icon} />}
+                            onClick={() => set({ extra: form.extra.filter((y) => y.key !== x.key) })}
+                            className="[@media(pointer:coarse)]:size-[var(--touch-min)]"
+                          />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {extraError && <span className={ERROR}>{extraError}</span>}
+                {form.extra.length < MORE_QUANTITIES && (
+                  <button
+                    type="button"
+                    onClick={() => set({ extra: [...form.extra, { key: nextKey.current++, text: "" }] })}
+                    className={cn(linkVariants({ size: "sm" }), "mt-[2px] inline-flex items-center gap-[6px] self-start [@media(pointer:coarse)]:min-h-[var(--touch-min)]")}
+                  >
+                    <Icon icon={Add01Icon} size={16} />
+                    Also price another quantity
+                  </button>
+                )}
+                {form.extra.length > 0 && (
+                  <span className="text-sm leading-sm text-text-secondary">Manufacturers price each quantity. You order one of them when you accept.</span>
                 )}
               </div>
               <div className="flex min-w-0 flex-col gap-[6px]">
@@ -455,39 +494,6 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
                 )}
               </fieldset>
             </div>
-            {form.extra.length > 0 && (
-              <ul role="list" aria-label="Added volumes" className="m-0 flex flex-col gap-[12px] p-0">
-                {form.extra.map((x, i) => (
-                  <li key={x.key} className="flex flex-col gap-[6px]">
-                    <label htmlFor={`${fid.volume}-${x.key}`} className={LABEL}>
-                      Volume {i + 2}
-                    </label>
-                    <div className="flex items-center gap-[8px]">
-                      <NumberInput
-                        id={`${fid.volume}-${x.key}`}
-                        size="lg"
-                        min={1}
-                        max={draft.copy ? draft.copy.allowance : QUANTITY_MAX}
-                        value={x.text}
-                        placeholder="e.g. 100"
-                        onChange={(text) => set({ extra: form.extra.map((y) => (y.key === x.key ? { ...y, text } : y)) })}
-                        stepsWhat={`volume ${i + 2}`}
-                        className="w-full max-w-[240px]"
-                      />
-                      <IconButton
-                        hierarchy="ghost"
-                        size="lg"
-                        aria-label={`Remove volume ${i + 2}`}
-                        icon={<Icon icon={Delete02Icon} />}
-                        onClick={() => set({ extra: form.extra.filter((y) => y.key !== x.key) })}
-                        className="[@media(pointer:coarse)]:size-[var(--touch-min)]"
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {extraError && <span className={ERROR}>{extraError}</span>}
           </section>
 
           {/* D16 */}
@@ -513,7 +519,8 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
                 ["Service", servicesText(form.services)],
                 ["Assembly", assemblyText(form.services, form.process, form.sides)],
                 ["Recipients", recipientsText(ids.length)],
-                ["Volume", volume !== null && !extraError ? volumesText(volumes) : "—"],
+                ["Quantity", volume !== null ? pcs(volume) : "—"],
+                ...(volumes.length > 1 ? ([["Also priced", !extraError ? `${volumesText(volumes.slice(1))} pcs` : "—"]] as const) : []),
                 ["Duration", from !== null && to !== null ? rangeText(from, to) : "—"],
                 ["Targeted Price", targetCents !== null && !targetError ? `${usd2(targetCents)} per unit` : "—"],
                 ["Requirement", requirementText(form.requirement)],
