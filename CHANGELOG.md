@@ -6,7 +6,7 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
-| [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web) | Mobile app Messages: the name beside Back, how they stand in the subject line, a freelancer's profile on the web | 30 Nov 2026 | Not created yet | Not started |
+| [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web) | Mobile app Messages: the name beside Back, how they stand in the subject line, a freelancer's profile on the web | 30 Nov 2026 | [PR-9901](https://ideeza.atlassian.net/browse/PR-9901) | Not started |
 | [CL-068](#cl-068-manufacturing-sample-work-on-your-own-projects) | Manufacturing sample work on your own projects | 30 Nov 2026 | None: prototype only | Nothing to build |
 | [CL-067](#cl-067-design-system-link-buttons-on-hover-greyed-text-the-toggles-off-track-toasts-that-wait-and-pick-one-chips) | Design system: link buttons on hover, greyed text, the Toggle's off track, toasts that wait and pick-one chips | 30 Nov 2026 | [PR-9862](https://ideeza.atlassian.net/browse/PR-9862) | Not started |
 | [CL-066](#cl-066-manufacturing-the-dispute-center-in-turns) | Manufacturing: the Dispute Center, in turns | 30 Nov 2026 | [PR-9861](https://ideeza.atlassian.net/browse/PR-9861) | Not started |
@@ -104,7 +104,7 @@ docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 
 ## CL-069 Mobile app Messages: the name beside Back, how they stand in the subject line, a freelancer's profile on the web
 
-**In the prototype:** 30 November 2026 · **Jira:** not created yet · **Production:** Not started
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9901](https://ideeza.atlassian.net/browse/PR-9901) · **Production:** Not started
 
 **Screen:** the mobile app's Messages (`/m/messages`) and a conversation (`/m/messages/<id>`). Mobile app only. This changes [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
 
