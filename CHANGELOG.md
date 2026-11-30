@@ -626,10 +626,10 @@ After sending a quote request, a maker sees every manufacturer's answer for the 
 - [ ] One card per manufacturer asked: the newest request first, each request's manufacturers in the order they were asked.
 - [ ] Arriving from **Send quote request**, the keyboard focus lands on the page title.
 - [ ] While the page is open, each quote, decline or revised quote that comes in is said once in the toast, a polite live region: *Pearl River Manufacturing sent a quote*, *Isar Elektronik GmbH declined your request*, *Pearl River Manufacturing sent a revised quote*. Several at once are joined with ·.
-- [ ] Empty states (one primary each, where there is one):
-  - no request sent yet: *No quote requests yet* · *Choose manufacturers for this project and send them a quote request. Their quotes come in here.* · **Select Manufacturer**;
-  - Quote requests with none waiting: *No requests waiting* · *Every manufacturer you asked has answered. Their quotes are under All.*;
-  - Accepted Quotes with none: *No accepted quote yet* · *Accept a quote you've received and pay for it at checkout; it shows here with its order.*
+- [ ] An empty tab is drawn as the Manufacturing page's own empty tabs: one state card centred in the tab, with the tab's own icon and the one way on, and no heading over it that repeats the tab's name:
+  - no request sent yet (every tab): factory icon, *No quote requests yet* · *Choose manufacturers for this project and send them a quote request. Their quotes come in here.* · **Select Manufacturer** (primary);
+  - Quote requests with none waiting: task icon, *No requests waiting* · *Every manufacturer you asked has answered.* · **See all quotes** (secondary, opens All);
+  - Accepted Quotes with none: box icon, *No accepted quote yet* · *Accept a quote and pay for it at checkout. It shows here with its order.* · **See all quotes**.
 - [ ] When every quote of the project has ended (declined, expired, rejected, withdrawn or not chosen), All opens on a state card above the cards: *No quote is open* · *Every manufacturer you asked has declined, or the quote has ended. Ask another manufacturer to quote this project.* · **Find another manufacturer**.
 - [ ] A project that isn't there: *We couldn't find these quotes* · *This project may have been deleted from Manufacturing, or the link is wrong.* · **Back to Manufacturing**.
 
@@ -726,7 +726,7 @@ After sending a quote request, a maker sees every manufacturer's answer for the 
   - *Suggested parts declined* · *You declined Pearl River Manufacturing's suggested parts for U1, U2: I need my original parts*;
   - *Quote accepted* · *You accepted Pearl River Manufacturing's quote (Order ID ORD-102394)*;
   - *Not chosen* · *Isar Elektronik GmbH's quote was not chosen*.
-- [ ] Nothing yet: *No activity yet* · *What happens to your quote requests shows here, newest first.*
+- [ ] Nothing yet: the centred state card with a clock icon, *No activity yet* · *What happens to your quote requests shows here, newest first.*
 
 **Messages: one conversation with each manufacturer**
 
@@ -763,7 +763,7 @@ After sending a quote request, a maker sees every manufacturer's answer for the 
 - M08 Drawer for Quote Details and My Quote Details (full screen below `sm`), its foot fixed; M01 Alert (Banner) for the parts and revision messages (attention, good, info) with an A01 secondary action.
 - M07 Modal for Decline Reason, Request Revise (A06 Textarea with its error) and Review Parts (large); A01 Link with a chevron for **Details** / **Hide details**, and for the quote ids in Quotes Activity.
 - M11 Confirm Dialog: Reject (danger badge, **No** first and focused, **Yes** danger), Withdraw (danger), Decline the suggested parts (info badge, an A08 Checkbox row, **Decline** shown unavailable until ticked).
-- M48 Empty State for empty tabs, *No quote is open* and *No activity yet*; a state card for a project that isn't there.
+- M48 Empty State for empty tabs (centred, 48 px above and below, icon 28 px; A01 secondary **See all quotes**), *No quote is open* and *No activity yet*; a state card for a project that isn't there.
 - Quotes Activity: a timeline of violet dots on a brand line.
 - Messages cards: up to 360 px wide, facts on a subtle fill, A01 MD buttons in a two-column grid.
 - The app's toast (a polite live region). Touch targets 44 px on a touch screen.
@@ -889,7 +889,7 @@ A new feature, so there is no before.
 
 **In the prototype:** 30 November 2026 · **Jira:** [PR-9856](https://ideeza.atlassian.net/browse/PR-9856) · **Production:** Not started
 
-**Screen:** Sidebar › **Manage Works** › **Manufacturing** (`/manufacturing`, tabs `?tab=draft|quotes|active|history`); a project's or a product's ⋯ › **Send to manufacturing** (`/projects/<project>`, `/projects/<project>/products/<product>`); a bought Physical copy's row (`/projects/purchased/<project>?tab=physical`); Manufacturing Details (`/manufacturing/drafts/<draft>`), PCB Details (`/manufacturing/drafts/<draft>/pcb/<part>`) and 3D Details (`/manufacturing/drafts/<draft>/3d/<part>`); the Manufacturing line on the project page, the product page and My projects cards. Web.
+**Screen:** Sidebar › **Manage Works** › **Manufacturing** (`/manufacturing`, tabs `?tab=draft|quotes|active|history`); a project's or a product's ⋯ › **Send to manufacturing** (`/projects/<project>`, `/projects/<project>/products/<product>`); a bought Physical copy's row (`/projects/purchased/<project>?tab=physical`); Manufacturing Details (`/manufacturing/drafts/<draft>`), PCB Details (`/manufacturing/drafts/<draft>/pcb/<part>`) and 3D Details (`/manufacturing/drafts/<draft>/3d/<part>`); the Manufacturing block on the project page and the product page, and the Manufacturing line on My projects cards. Web.
 
 A maker can have their own project, one of its products, or a Physical copy they bought made by a manufacturer. **Send to manufacturing** turns what the build made into a draft: its boards and 3D parts with their specifications, the files a manufacturer needs, and one quantity. The maker checks or changes the specifications, sees IDEEZA's estimate, and goes on to pick manufacturers. Choosing manufacturers and asking for quotes is CL-062; the quotes are CL-063, checkout is CL-064, orders are CL-065 and the Dispute Center is CL-066.
 
@@ -1055,19 +1055,20 @@ A maker can have their own project, one of its products, or a Physical copy they
 
 **Manufacturing on the project and product pages**
 
-- [ ] For the owner only, the project page's header shows one line under the description and Project activity, and the product page under its description, when the project (or that product) has work in Manufacturing. No work: nothing is drawn.
-- [ ] The line: the factory icon and **Manufacturing**, a chip, a few words, a link, and **+2 more** when there is more (a quieter link to the Active Order, Draft or Quotes tab). It shows the one thing that needs the maker most:
-  - an open order, the most urgent first (Needs your answer, Delivered, Disputed, Refund Requested, Cancel Requested, Shipped, In Progress, Accepted): its status chip, *ORD-102394 · 20 pcs · Arrives by 10 Dec* (the order's own line, CL-065), **View order**;
-  - else a quote accepted but not paid: chip **Quote accepted**, *Not paid yet*, **Continue to checkout**;
-  - else quotes: chip **Quotes**, *2 quotes received · 1 manufacturer still quoting*, **View quotes** (the Quotes tab when several drafts are quoting);
-  - else a draft not sent: chip **Draft**, *Not sent to manufacturers yet*, **Open draft** (the Draft tab when there are several);
-  - else the last completed order: its chip, *Last made: ORD-102380 · 50 pcs*, **View order**.
+- [ ] For the owner only, the project page's header shows one Manufacturing block under the description, and the product page under its description, when the project (or that product) has work in Manufacturing. No work: nothing is drawn.
+- [ ] The block says plainly where the work stands: a factory icon in a tinted square; a head in plain words with the order's chip beside it; one line under it; a button at the right. It shows the one thing that needs the maker most:
+  - an open order, the most urgent first (Needs your answer, Delivered, Disputed, Refund Requested, Cancel Requested, Shipped, In Progress, Accepted): **In manufacturing** with its status chip, *ORD-102394 · 20 pcs · Arrives by 10 Dec* (the order's own line, CL-065), **View order**;
+  - else a quote accepted but not paid: **Manufacturing quote accepted**, *Not paid yet. Production starts once you pay.*, **Continue to checkout**;
+  - else quotes: **Getting manufacturing quotes**, *2 quotes received · 1 manufacturer still quoting*, **View quotes** (the Quotes tab when several drafts are quoting);
+  - else a draft not sent: **Manufacturing draft**, *Not sent to manufacturers yet*, **Open draft**;
+  - else the last completed order: **Manufactured before** with its chip, *ORD-102380 · 50 pcs*, **View order**.
+- [ ] Anything else open is named, never "+1 more": a third line *Also in Manufacturing:* with a link for each kind, *1 more order*, *1 quote request*, *1 draft* (or *1 more draft* beside a draft). One opens that order, that draft's Quotes page or that draft; several open the Manufacturing page's Active Order, Quotes or Draft tab.
 - [ ] A product counts the drafts made from it alone and the project's drafts that hold its parts, and only orders that include its parts.
-- [ ] It wraps on a narrow screen. The way in stays the ⋯ menu.
+- [ ] In a narrow column the button goes under the words, lined up with them. The way in stays the ⋯ menu.
 
 **Manufacturing on My projects cards**
 
-- [ ] A project card in My projects (any tab) with work in Manufacturing adds a line under its count and date: the factory icon and *Manufacturing · In Progress* (*· +1 more* when there is more). The words: the order's status, *Quote accepted, not paid*, *2 quotes in* (or *Waiting for quotes*), *Draft*, or *Made before*. It is plain text cut to one line; the card stays one link.
+- [ ] A project card in My projects (any tab) with work in Manufacturing adds a line under its count and date: the factory icon and the block's head with the few words after it: *In manufacturing · Refund Requested*, *Manufacturing quote accepted · not paid*, *Getting manufacturing quotes · 2 in*, *Manufacturing draft*, *Manufactured before*; then what else is open, *· +1 quote request*, *· +1 more order*, *· +1 draft*. It is plain text cut to one line; the card stays one link.
 - [ ] A Purchased card shows only the work sent from that purchase's copies, never the creator's project's own.
 
 **Prototype only (nothing to build):** each account gets sample work planted once on its demo projects in My projects, so every tab and state shows from the first visit: a draft on BLE Data Logger, a quote request in every state on Heart Rate Band, orders in every status on Gesture LED Lamp and Smart Plant Pot, and a bought copy's draft (*Air Quality Room Sensor*, *Copy #7 of 50 · Business use*). IDEEZA's estimate (Per Unit, Grand Total, Charge Details, the Cost of a draft) is worked out from a small sample price table, and the file sizes in Show Files are made up.
@@ -1082,7 +1083,7 @@ A maker can have their own project, one of its products, or a Physical copy they
 - Charge Details: a card with an A17 neutral **Estimate** chip, the total in the brand colour. The phone bar: surface, border, shadow 2, sticky 16 px from the bottom.
 - Assembly Details: M07 Modal size xl (M09 under 768 px) with the project page's tab strip and the Segmented control; the toolbar as A02 Icon Buttons with tooltips.
 - The leave question: M07 alert dialog on PCB Details, M11 Confirm Dialog on 3D Details.
-- The Manufacturing line: the factory icon, an A17 Badge, text sm, A03 Link sm (**+n more** in the neutral link colour).
+- The Manufacturing block: a surface card with a 1 px border, radius lg, 16 px inside; the factory icon (20 px) in a 40 px brand-subtle square; the head `text-md` semibold with the A17 order Badge; the lines `text-sm` secondary, the *Also in Manufacturing* names as A03 Links sm; the button A01 secondary md. The My projects line: the factory icon 14 px, `text-sm` secondary, one line.
 - Touch targets 44 px on a touch screen.
 
 ### Screenshots
@@ -1094,8 +1095,8 @@ A new feature, so there is no before.
 | ![The Manufacturing page on its Draft tab: the tabs Draft, Quotes, Active Order and Order History with their counts, and a draft row with Show Files, Type Included, Cost with its info icon and quantity, Select Manufacturer and the ⋯ menu](docs/changelog/2026-11-30-mfg-hub-after.png) |
 | ![Manufacturing Details: the draft's Quantity, the estimate beside Select Manufacturer, and the PCB Items and 3D Module groups with Grand Total, each row's Per Unit, Assembly switch and Edit Specification](docs/changelog/2026-11-30-mfg-details-after.png) |
 | ![PCB Details: the note that every field already has a standard setting, the board's top and bottom drawn, and Base Material and Layers as pick-one chips, the build's own layer count marked “your design”](docs/changelog/2026-11-30-mfg-pcb-after.png) |
-| ![A project page whose header shows the Manufacturing line: the Needs your answer chip, the order's number and quantity, Production waits for you, View order and +1 more](docs/changelog/2026-11-30-mfg-project-line-after.png) |
-| ![My projects: cards with a Manufacturing line under the count and date, such as Manufacturing · Refund Requested · +1 more and Manufacturing · Draft on a bought copy](docs/changelog/2026-11-30-mfg-myprojects-after.png) |
+| ![A project page whose header shows the Manufacturing block: In manufacturing with the Needs your answer chip, the order's number, quantity and Production waits for you, Also in Manufacturing: 1 more order, and View order](docs/changelog/2026-11-30-mfg-project-line-after.png) |
+| ![My projects: cards with a Manufacturing line under the count and date, such as In manufacturing · Refund Requested and In manufacturing · Cancel Requested, and Manufacturing draft on a bought copy](docs/changelog/2026-11-30-mfg-myprojects-after.png) |
 
 ---
 
