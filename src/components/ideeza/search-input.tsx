@@ -50,7 +50,9 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           inputRef.current?.focus();
         }}
         className={cn(
-          "group flex items-center gap-[var(--spacing-4)] border-[length:var(--border-width-1-5)] border-solid px-[var(--spacing-5)] transition-[border-color,box-shadow] duration-150",
+          // shrink-0: a field of fixed height never gives way in a flex column (a long scrolling list
+          // squeezed the phone's 44 px search to 27 px, owner 2026-11-30).
+          "group flex shrink-0 items-center gap-[var(--spacing-4)] border-[length:var(--border-width-1-5)] border-solid px-[var(--spacing-5)] transition-[border-color,box-shadow] duration-150",
           size === "xl" ? "h-[44px] rounded-[var(--radius-xl)] px-[var(--spacing-6)]" : "h-[36px] rounded-[var(--radius-lg)]",
           disabled
             ? "cursor-not-allowed border-[var(--color-input-border-disabled)] bg-[var(--color-input-bg-disabled)]"

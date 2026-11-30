@@ -26,3 +26,10 @@ test("a freelancer's name opens View profile on the web, the job's freelancer pr
   assert.match(thread, /label: "View profile on the web"/);
   assert.match(thread, /setMenu\(\{ kind: "web" \}\)/);
 });
+
+test("the search field never shrinks in a flex column, and the inbox blocks keep their height", () => {
+  const search = readFileSync(new URL("../../src/components/ideeza/search-input.tsx", import.meta.url), "utf8");
+  assert.match(search, /"group flex shrink-0 items-center/);
+  const inbox = read("messages/inbox.tsx");
+  assert.match(inbox, /className="flex flex-col gap-6 px-8 pb-8 \[&>\*\]:shrink-0"/);
+});
