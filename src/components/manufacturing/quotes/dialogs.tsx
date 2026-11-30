@@ -6,22 +6,21 @@
 // - DeclineReasonDialog (RQ10): the manufacturer's reason, read only, and Find another
 //   manufacturer (UX study U18) so a decline isn't a dead end.
 // - RequestReviseDialog (AFT02): Message, Cancel · Request Revise; an empty message is refused.
-// - ReviewPartsDialog (CO27, D10): your parts on the left, the suggested part for the one picked on
-//   the right with every fact, the Technical Justification, Estimated Product Cost and Approve All.
-//   UX study U17: "Your part" and "Suggested part" side by side (same facts, price per unit, the
-//   difference), per part radio cards "Use suggested part / Keep my part (ask for a new quote)",
-//   and one plain line above Approve All, which applies those choices.
+// - ReviewPartsDialog (CO27, D10, U17): one list of the suggested parts with Details folded, and at
+//   the foot Decline · Accept suggested parts (owner 2026-11-30: accept or decline, the rest is
+//   talked over in Messages and the manufacturer updates the quote).
 // Each says nothing itself: the host runs the change and says how it went.
 
 import * as React from "react";
-import { Alert02Icon, HelpCircleIcon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowUp01Icon, HelpCircleIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { Button, ConfirmDialog, IntentBadge, ModalFrame, Radio, Textarea, linkVariants } from "@/components/ideeza";
+import { Button, Checkbox, ConfirmDialog, IntentBadge, ModalFrame, Textarea, linkVariants } from "@/components/ideeza";
 import { LinkButton, TAP } from "@/components/freelance/job/parts";
 import { PartThumb } from "@/components/manufacturing/kit";
-import type { Manufacturer } from "@/lib/manufacturing/manufacturers";
+import { manufacturerOf, type Manufacturer } from "@/lib/manufacturing/manufacturers";
 import { usd, usd2 } from "@/lib/manufacturing/money";
 import { partPairOf, type PartPair } from "@/lib/manufacturing/quotes-view";
+import { DECLINE_PARTS_REASON } from "@/lib/manufacturing/rules";
 import type { DraftPart, Quote, Substitute } from "@/lib/manufacturing/types";
 import { cn } from "@/lib/utils";
 
@@ -179,16 +178,70 @@ export function RequestReviseDialog({ open, onClose, onSend }: { open: boolean; 
   );
 }
 
+/**
+ * Decline the suggested parts? (owner 2026-11-30: a confirmation so a slip can't decline, with one
+ * reason to tick — nothing to type). Decline stays unavailable until the reason is ticked; Cancel
+ * goes back to Review Parts. Not a destructive step: the parts can still be accepted later.
+ */
+export function DeclinePartsDialog({ open, m, onCancel, onConfirm }: { open: boolean; m: Manufacturer | null; onCancel: () => void; onConfirm: (reason: string) => void }) {
+  const [ticked, setTicked] = React.useState(false);
+  const [nudge, setNudge] = React.useState(false);
+  const hintId = React.useId();
+  const who = m?.name ?? "The manufacturer";
+  return (
+    <ConfirmDialog
+      open={open}
+      title="Decline the suggested parts?"
+      tone="primary"
+      icon={HelpCircleIcon}
+      confirmLabel="Decline"
+      confirmUnavailable={!ticked}
+      onCancel={onCancel}
+      onConfirm={() => {
+        if (!ticked) {
+          setNudge(true);
+          return;
+        }
+        onConfirm(DECLINE_PARTS_REASON);
+      }}
+    >
+      <span className="flex flex-col gap-6">
+        <span>{who} is told why, and you can talk it over in Messages. You can still accept the parts later.</span>
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={ticked}
+          aria-describedby={nudge && !ticked ? hintId : undefined}
+          onClick={() => {
+            setTicked(!ticked);
+            setNudge(false);
+          }}
+          className={cn(
+            "flex items-center gap-4 rounded-lg border border-solid px-5 py-4 text-left transition-colors duration-fast focus-visible:shadow-focus-brand focus-visible:outline-none [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
+            ticked ? "border-border-brand" : "border-border hover:bg-bg-subtle",
+          )}
+        >
+          <Checkbox checked={ticked} decorative size="sm" />
+          <span className="text-md font-medium leading-md text-text-primary">{DECLINE_PARTS_REASON}</span>
+        </button>
+        {nudge && !ticked && (
+          <span id={hintId} className="text-sm leading-sm text-text-error">
+            Tick the reason to decline.
+          </span>
+        )}
+      </span>
+    </ConfirmDialog>
+  );
+}
+
 // ─────────────────────────── Review Parts (E14, CO27) ───────────────────────────
 
-/** Your part and the suggested part side by side (U17): the same facts, the price per unit of
- *  each and the difference. */
+/** Your part and the suggested part side by side (U17): the same facts and the price per unit of
+ *  each. The difference is said on the part's row. */
 function PartCompare({ pair }: { pair: PartPair }) {
-  const diff = pair.diffCents;
-  const diffText = diff === null ? "—" : diff === 0 ? "Same price" : `${diff > 0 ? "+" : "−"}${usd2(Math.abs(diff))} per unit`;
   const col = (title: string, p: { name: string; mpn: string | null; pkg: string | null; maker: string | null; priceCents: number | null }) => (
     <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-xl border border-solid border-border px-8 py-6">
-      <h4 className="m-0 text-md font-semibold leading-md text-text-primary">{title}</h4>
+      <h5 className="m-0 text-md font-semibold leading-md text-text-primary">{title}</h5>
       <dl className="m-0 flex flex-col gap-3">
         <Fact label="Part">{p.name}</Fact>
         <Fact label="MFR Part #">{p.mpn ?? "—"}</Fact>
@@ -199,55 +252,9 @@ function PartCompare({ pair }: { pair: PartPair }) {
     </div>
   );
   return (
-    <section aria-label="Your part and the suggested part" className="flex flex-col gap-4 [container-type:inline-size]">
-      <div className="flex flex-col gap-4 [@container(min-width:560px)]:flex-row">
-        {col("Your part", pair.yours)}
-        {col("Suggested part", pair.suggested)}
-      </div>
-      <p className="m-0 text-md leading-md tabular-nums text-text-secondary">
-        Difference: <span className={cn("font-medium", diff !== null && diff > 0 ? "text-text-warning" : "text-text-primary")}>{diffText}</span>
-      </p>
-    </section>
-  );
-}
-
-/** Per part (U17): "Use suggested part" or "Keep my part (ask for a new quote)", radio cards. */
-function KeepChoice({ s, keep, disabled, onChange }: { s: Substitute; keep: boolean; disabled: boolean; onChange: (keep: boolean) => void }) {
-  const labelId = React.useId();
-  const name = React.useId();
-  const options: { value: boolean; label: string; line: string }[] = [
-    { value: false, label: "Use suggested part", line: "The manufacturer builds your units with it." },
-    { value: true, label: "Keep my part (ask for a new quote)", line: "Approving asks for a new quote with your own part." },
-  ];
-  return (
-    <div className="flex flex-col gap-3">
-      <span id={labelId} className="text-md font-medium leading-md text-text-primary">
-        For {s.ref} · {s.original.name}
-      </span>
-      <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {options.map((o) => {
-          const on = o.value === keep;
-          return (
-            <label
-              key={String(o.value)}
-              className={cn(
-                "flex min-h-[40px] items-start gap-4 rounded-lg border border-solid px-5 py-4 transition-colors duration-fast has-[:focus-visible]:shadow-focus-brand [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
-                on ? "border-border-brand" : "border-border",
-                disabled ? "cursor-not-allowed" : "cursor-pointer hover:bg-bg-subtle",
-              )}
-            >
-              <input type="radio" name={name} checked={on} disabled={disabled} onChange={() => onChange(o.value)} className="sr-only" />
-              <span className="mt-[2px] inline-flex">
-                <Radio checked={on} disabled={disabled} decorative size="sm" />
-              </span>
-              <span className="flex min-w-0 flex-col gap-1">
-                <span className="text-md font-medium leading-md text-text-primary">{o.label}</span>
-                <span className="text-sm leading-sm text-text-secondary">{o.line}</span>
-              </span>
-            </label>
-          );
-        })}
-      </div>
+    <div className="flex flex-col gap-4 [container-type:inline-size] [@container(min-width:560px)]:flex-row">
+      {col("Your part", pair.yours)}
+      {col("Suggested part", pair.suggested)}
     </div>
   );
 }
@@ -273,18 +280,16 @@ function MaybeLink({ href, children }: { href: string | undefined; children: Rea
   );
 }
 
-function SuggestedPart({ s }: { s: Substitute }) {
+/** The rest of the suggested part's record (CO27) — what the side-by-side doesn't already say —
+ *  and the manufacturer's reason for it. */
+function MoreAboutSuggested({ s }: { s: Substitute }) {
   const g = s.suggested;
   return (
-    <div className="flex flex-col gap-8">
-      <h3 className="m-0 text-lg font-semibold leading-lg text-text-primary">Suggested Part</h3>
-      <div className="flex flex-col gap-8 rounded-xl border border-solid border-border px-8 py-8 [@container(min-width:520px)]:flex-row">
-        <PartThumb src={g.photo} kind="pcb" size={64} className="[@container(min-width:520px)]:size-[120px]" />
-        <dl className="m-0 flex min-w-0 flex-1 flex-col gap-4">
-          <Fact label="Manufacturer">{g.manufacturer}</Fact>
-          <Fact label="MFR Part #">{g.mfrPart}</Fact>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 rounded-xl border border-solid border-border px-8 py-6 [@container(min-width:520px)]:flex-row">
+        <PartThumb src={g.photo} kind="pcb" size={64} className="[@container(min-width:520px)]:size-[96px]" />
+        <dl className="m-0 flex min-w-0 flex-1 flex-col gap-3">
           <Fact label="Part #">{g.partNo}</Fact>
-          <Fact label="Package">{g.pkg}</Fact>
           <Fact label="Description">{g.description}</Fact>
           <Fact label="PCB Footprint">
             <MaybeLink href={g.footprintUrl}>PCB Footprint or Symbol</MaybeLink>
@@ -294,23 +299,61 @@ function SuggestedPart({ s }: { s: Substitute }) {
           </Fact>
           <Fact label="Source">{g.source}</Fact>
           <Fact label="ECCN">{g.eccn}</Fact>
-          <Fact label="Price">{usd2(g.priceCents)}</Fact>
           <Fact label="Assembly Type">{g.assemblyType}</Fact>
           <Fact label="PCBA Type">{g.pcbaType}</Fact>
         </dl>
       </div>
       <div className="flex flex-col gap-2 rounded-xl border border-solid border-border px-8 py-6">
-        <h4 className="m-0 text-md font-semibold leading-md text-text-primary">Technical Justification</h4>
+        <h5 className="m-0 text-md font-semibold leading-md text-text-primary">Technical Justification</h5>
         <p className="m-0 text-md leading-md text-text-secondary">{s.justification}</p>
       </div>
     </div>
   );
 }
 
+/** One suggested part: what replaces what and the difference per unit, with Details folded (the
+ *  side-by-side, the part's record, the justification). */
+function PartRow({ s, pair }: { s: Substitute; pair: PartPair }) {
+  const [open, setOpen] = React.useState(false);
+  const detailsId = React.useId();
+  const diff = pair.diffCents;
+  const diffText = diff === null ? null : diff === 0 ? "Same price" : `${diff > 0 ? "+" : "−"}${usd2(Math.abs(diff))} per unit`;
+  return (
+    <li className="flex flex-col gap-4 rounded-xl border border-solid border-border px-8 py-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h4 className="m-0 min-w-0 text-md font-semibold leading-md text-text-primary [overflow-wrap:anywhere]">
+          {s.ref} · {s.original.name} → {s.suggested.mfrPart} <span className="font-regular text-text-secondary">({s.suggested.manufacturer})</span>
+        </h4>
+        {diffText && <span className={cn("text-md font-medium leading-md tabular-nums", diff !== null && diff > 0 ? "text-text-warning" : "text-text-secondary")}>{diffText}</span>}
+      </div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={detailsId}
+        onClick={() => setOpen(!open)}
+        className={cn(linkVariants({ size: "sm" }), "inline-flex items-center gap-[6px] self-start [@media(pointer:coarse)]:min-h-[var(--touch-min)]")}
+      >
+        {open ? "Hide details" : "Details"}
+        <Icon icon={open ? ArrowUp01Icon : ArrowDown01Icon} size={16} />
+      </button>
+      {open && (
+        <div id={detailsId} className="flex flex-col gap-6">
+          <PartCompare pair={pair} />
+          <MoreAboutSuggested s={s} />
+        </div>
+      )}
+    </li>
+  );
+}
+
 /**
- * Review Parts (E14): pick one of your parts, read the part suggested for it, Approve All. Once
- * approved the dialog reads them only (Approve All is done). `costCents` is the quote's Grand
- * Total with the substitutes for the volume shown (Estimated Product Cost, F3).
+ * Review Parts (E14, CO27; owner 2026-11-30: "accept and it goes ahead, otherwise decline — that's
+ * it"). The manufacturer can't get some of your parts and suggests others: one list of them (what
+ * replaces what, the difference per unit, Details folded) and two buttons at the foot:
+ * - Accept suggested parts → built with them, the quote can be accepted (rules approveParts);
+ * - Decline → the quote can't be accepted as it is; where the parts could come from is talked over
+ *   in Messages, and the manufacturer's update arrives as a revised quote (rules declineParts).
+ * Declined, the dialog still offers Accept (a change of mind); accepted, it only reads.
  */
 export function ReviewPartsDialog({
   open,
@@ -320,95 +363,72 @@ export function ReviewPartsDialog({
   costCents,
   onClose,
   onApprove,
+  onDecline,
 }: {
   open: boolean;
   quote: Quote | null;
   /** The request's parts, for your part's facts and price (U17). */
   parts: readonly DraftPart[];
   volume: number;
+  /** The quote's Grand Total with the suggested parts for `volume` (Estimated Product Cost, F3). */
   costCents: number | null;
   onClose: () => void;
-  /** Approve All with the per-part choices: `keep` = the substitutes kept as your own part. */
-  onApprove: (keep: string[]) => void;
+  onApprove: () => void;
+  onDecline: () => void;
 }) {
-  const subs = React.useMemo(() => quote?.substitutes ?? [], [quote]);
-  const [pick, setPick] = React.useState<string | null>(null);
-  const [kept, setKept] = React.useState<string[]>(() => quote?.keptParts ?? []);
-  const current = subs.find((s) => s.id === pick) ?? subs[0] ?? null;
-  const listId = React.useId();
-  const approved = !!quote?.partsReviewed;
-  const keepCount = kept.filter((id) => subs.some((s) => s.id === id)).length;
+  const subs = quote?.substitutes ?? [];
+  const accepted = !!quote?.partsReviewed;
+  const declined = !!quote?.partsDeclined;
+  const m = quote ? manufacturerOf(quote.manufacturerId) : undefined;
+  const who = m?.name ?? "The manufacturer";
+  const n = subs.length;
+  const word = n === 1 ? "part" : "parts";
+  const footId = React.useId();
   return (
-    <ModalFrame open={open} onClose={onClose} title="Review Parts" size="lg" bodyClassName="@container">
-      <div className="flex flex-col gap-8 [@container(min-width:720px)]:flex-row">
-        <nav aria-labelledby={listId} className="flex shrink-0 flex-col gap-3 [@container(min-width:720px)]:w-[200px]">
-          <h3 id={listId} className="m-0 text-md font-semibold leading-md text-text-primary">
-            Your Parts
-          </h3>
-          <ul className="m-0 flex list-none flex-col gap-1 p-0">
-            {subs.map((s) => {
-              const on = s.id === current?.id;
-              return (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    aria-current={on ? "true" : undefined}
-                    onClick={() => setPick(s.id)}
-                    className={cn(
-                      "flex w-full flex-col items-start rounded-lg px-5 py-3 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
-                      on ? "bg-bg-brand-subtle text-text-brand" : "text-text-secondary hover:bg-bg-subtle hover:text-text-primary",
-                    )}
-                  >
-                    <span className="text-md font-medium leading-md">{s.original.mpn ?? s.original.name}</span>
-                    <span className="text-sm leading-sm text-text-secondary">
-                      {s.ref} · {s.original.name}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-        <div className="flex min-w-0 flex-1 flex-col gap-8">
-          <div className="flex flex-wrap items-start justify-between gap-6 rounded-xl border border-solid border-border px-8 py-6">
-            <div className="flex min-w-0 flex-1 items-start gap-4">
-              <span aria-hidden className="mt-[2px] inline-flex text-[color:var(--color-icon-warning)]">
-                <Icon icon={Alert02Icon} size={20} />
-              </span>
-              <div className="flex min-w-0 flex-col gap-1">
-                <p className="m-0 text-md font-medium leading-md text-text-primary">
-                  {approved ? "You approved the suggested parts." : "The manufacturer has suggested alternative parts. Please review and approve them."}
-                </p>
-                {costCents !== null && <p className="m-0 text-md leading-md text-text-secondary">Estimated Product Cost {usd(costCents)}</p>}
-                {!approved && (
-                  <p className="m-0 text-md leading-md text-text-secondary">
-                    Approving means your units are built with these parts. Check they suit your product and any certification.
-                  </p>
-                )}
-                {!approved && keepCount > 0 && (
-                  <p className="m-0 text-md leading-md text-text-secondary">
-                    You keep {keepCount} of your own {keepCount === 1 ? "part" : "parts"}: approving asks the manufacturer for a new quote with {keepCount === 1 ? "it" : "them"}.
-                  </p>
-                )}
-              </div>
+    <ModalFrame
+      open={open}
+      onClose={onClose}
+      title="Review Parts"
+      size="lg"
+      footer={
+        accepted ? undefined : (
+          <>
+            <p id={footId} className="m-0 min-w-0 flex-1 text-md leading-md text-text-secondary">
+              {declined
+                ? `You declined. Talk to ${who} in Messages: they can update this quote.`
+                : `Accept and the quote can be accepted${costCents !== null ? ` (${usd(costCents)} for ${volume.toLocaleString("en-US")} pcs)` : ""}. Decline and talk to ${who} in Messages.`}
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              {!declined && (
+                <Button type="button" hierarchy="secondary" size="md" className={TAP} onClick={onDecline}>
+                  Decline
+                </Button>
+              )}
+              <Button type="button" hierarchy="primary" size="md" className={TAP} disabled={!n} aria-describedby={footId} onClick={onApprove}>
+                Accept suggested {word}
+              </Button>
             </div>
-            <Button type="button" hierarchy="primary" size="md" className={TAP} disabled={approved || !subs.length} onClick={() => onApprove(kept.filter((id) => subs.some((s) => s.id === id)))}>
-              {approved ? "Approved" : "Approve All"}
-            </Button>
-          </div>
-          {current && (
-            <>
-              <PartCompare pair={partPairOf(current, parts, volume)} />
-              <KeepChoice
-                s={current}
-                keep={kept.includes(current.id)}
-                disabled={approved}
-                onChange={(keep) => setKept((k) => (keep ? [...k.filter((x) => x !== current.id), current.id] : k.filter((x) => x !== current.id)))}
-              />
-              <SuggestedPart s={current} />
-            </>
+          </>
+        )
+      }
+    >
+      {/* The body's own container: the facts' two columns from 520 px, the side-by-side from 560 px. */}
+      <div className="flex flex-col gap-8 [container-type:inline-size]">
+        <div className="flex flex-col gap-2">
+          <p className="m-0 text-md font-medium leading-md text-text-primary">
+            {accepted
+              ? `You accepted the suggested ${word}.`
+              : `${who} can't get ${n === 1 ? "one of your parts" : `${n} of your parts`} and suggests ${n === 1 ? "this one" : "these"} instead.`}
+          </p>
+          {!accepted && (
+            <p className="m-0 text-md leading-md text-text-secondary">Your units are built with the parts you accept: check they suit your product and any certification.</p>
           )}
         </div>
+        <ul role="list" className="m-0 flex list-none flex-col gap-6 p-0">
+          {subs.map((s) => (
+            <PartRow key={s.id} s={s} pair={partPairOf(s, parts, volume)} />
+          ))}
+        </ul>
       </div>
     </ModalFrame>
   );

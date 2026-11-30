@@ -240,7 +240,7 @@ export type Substitute = {
   justification: string;
 };
 
-export type QuoteEventKind = "sent" | "received" | "revise_asked" | "revised" | "declined" | "expired" | "withdrawn" | "rejected" | "accepted" | "not_chosen";
+export type QuoteEventKind = "sent" | "received" | "revise_asked" | "revised" | "declined" | "expired" | "withdrawn" | "rejected" | "accepted" | "not_chosen" | "parts_declined";
 
 /** One line of Quotes Activity (E16). */
 export type QuoteEvent = { at: number; kind: QuoteEventKind; note?: string };
@@ -270,8 +270,12 @@ export type Quote = {
   /** Accept & Continue was pressed for this volume and checkout isn't paid yet (UX study U43):
    *  the card reads Accepted with Continue to checkout. Paying gives the quote its order. */
   acceptedVolume?: number;
-  /** Review Parts' "Keep my part" (UX study U17): the substitutes the maker kept as their own part.
-   *  A Request Revise goes with them; the revised quote leaves them out. */
+  /** Review Parts' Decline (owner 2026-11-30): the suggested parts aren't wanted. The quote can't be
+   *  accepted as it is; the maker and the manufacturer talk in Messages, and a revised quote (the
+   *  manufacturer's update) comes with the maker's own parts. Accepting the parts after all clears it. */
+  partsDeclined?: boolean;
+  /** Older records only: the parts kept by the first "Keep my part" (UX study U17), replaced by
+   *  Decline. A revised quote still leaves them out. */
   keptParts?: string[];
 };
 

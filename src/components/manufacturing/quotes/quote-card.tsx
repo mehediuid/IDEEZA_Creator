@@ -3,7 +3,9 @@
 // One quote card on the Quotes page (plan E03–E08, X10; RQ07, RQ08, RQ11, CO23): the manufacturer
 // (initials, name, ★ · place, Sample manufacturer), the status chip, ⋯ View Details, then "Quote
 // Total" and the buttons its status has:
-// Quote Received — Message · Reject · Accept Quote (E04, E10: one action, one word);
+// Quote Received — Message · Reject · Accept Quote (E04, E10: one action, one word); with its
+// suggested parts declined (owner 2026-11-30) — "Parts declined", Reject · Request Revise · Message
+// (primary: the way on is talking it over; the manufacturer's update is a revised quote);
 // Pending — Message · Withdraw; Declined — Message · View Reason; Expired — Re-Request;
 // Accepted — Go to Order; Rejected, Not chosen — Message; Withdrawn — Message · Re-Request.
 // UX study round 1: the total says its price per unit (U16); an expired quote keeps what it was
@@ -76,10 +78,12 @@ export function QuoteCard({
   const total = quoteTotalOf(q, now, order?.volume ?? picked ?? undefined);
   const money = listMoney ?? moneyFor(totalsOf(q));
   const partsReview = status === "received" && needsPartsReview(q);
+  // Review Parts' Decline (owner 2026-11-30): the quote waits for the manufacturer's update; the way on is Messages.
+  const partsDeclined = status === "received" && !!q.partsDeclined && !q.partsReviewed;
   const checkoutVolume = checkoutVolumeOf(q, now);
   const expired = status === "expired" ? expiredLineOf(q) : null;
   const message = (
-    <LinkButton href={manufacturerMessageHref(m.id, draftId)} hierarchy="secondary" aria-label={`Message ${m.name}`}>
+    <LinkButton href={manufacturerMessageHref(m.id, draftId)} hierarchy={partsDeclined ? "primary" : "secondary"} aria-label={`Message ${m.name}`}>
       Message
     </LinkButton>
   );
@@ -102,6 +106,17 @@ export function QuoteCard({
     }
     switch (status) {
       case "received":
+        if (partsDeclined) {
+          return (
+            <>
+              {button("Reject", () => flows.reject(q.id))}
+              <Button type="button" hierarchy="secondary" size="md" className={TAP} disabled={!!q.revise} onClick={() => flows.revise(q.id)}>
+                Request Revise
+              </Button>
+              {message}
+            </>
+          );
+        }
         return (
           <>
             {message}
@@ -169,6 +184,7 @@ export function QuoteCard({
         <div className="flex flex-wrap items-center gap-4">
           <SampleTag />
           {partsReview && <Badge tone="warning">Parts review needed</Badge>}
+          {partsDeclined && <Badge tone="warning">Parts declined</Badge>}
           {status === "received" && q.revise && <Badge tone="info">Revised quote on its way</Badge>}
           <QuoteChip status={checkoutVolume !== null ? "accepted" : status} />
           <Menu
@@ -210,6 +226,11 @@ export function QuoteCard({
           )}
           {minimum && <span className="text-sm font-medium leading-sm text-text-warning">{minimum}</span>}
           {target && <span className="text-sm leading-sm tabular-nums text-text-secondary">{target}</span>}
+          {partsDeclined && (
+            <span className="text-sm leading-sm text-text-secondary">
+              {q.revise ? `${m.name} is updating this quote.` : `You declined the suggested parts. Talk to ${m.name} in Messages: they can update this quote.`}
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap items-center justify-end gap-4">{actions}</div>
       </div>

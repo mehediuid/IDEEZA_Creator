@@ -159,6 +159,9 @@ export function rfqCardsOf(data: ManufacturingData, draftId: string, manufacture
         case "expired":
           out.push({ ...base, kind: "line", mine: false, text: `${name}'s quote expired.` });
           break;
+        case "parts_declined":
+          out.push({ ...base, kind: "line", mine: true, text: `You declined ${name}'s suggested parts${e.note ? ` for ${e.note}` : ""}.` });
+          break;
         case "not_chosen":
           out.push({ ...base, kind: "line", mine: true, text: `You chose another manufacturer's quote, so ${name} was told this one wasn't chosen.` });
           break;

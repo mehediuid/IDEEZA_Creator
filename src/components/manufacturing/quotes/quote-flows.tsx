@@ -16,13 +16,13 @@ import { manufacturerOf } from "@/lib/manufacturing/manufacturers";
 import { detailsKindOf, priceOf } from "@/lib/manufacturing/quotes-view";
 import { quoteTotalCents } from "@/lib/manufacturing/price";
 import { findAnotherHref, reRequestHref } from "@/lib/manufacturing/request-form";
-import { approveParts, askRevision, quoteOf, quoteStatusOf, rejectQuote, requestOf, withdrawQuote, type Change } from "@/lib/manufacturing/rules";
+import { approveParts, askRevision, declineParts, quoteOf, quoteStatusOf, rejectQuote, requestOf, withdrawQuote, type Change } from "@/lib/manufacturing/rules";
 import { changeManufacturing, useManufacturing } from "@/lib/manufacturing/store";
 import type { ManufacturingData } from "@/lib/manufacturing/types";
-import { DeclineReasonDialog, RejectQuoteDialog, RequestReviseDialog, ReviewPartsDialog, WithdrawRequestDialog } from "./dialogs";
+import { DeclinePartsDialog, DeclineReasonDialog, RejectQuoteDialog, RequestReviseDialog, ReviewPartsDialog, WithdrawRequestDialog } from "./dialogs";
 import { QuoteDetailsDrawer, RequestDetailsDrawer } from "./drawers";
 
-type Over = { kind: "withdraw" | "reject" | "reason" | "revise"; quoteId: string } | { kind: "parts"; quoteId: string; volume: number };
+type Over = { kind: "withdraw" | "reject" | "reason" | "revise"; quoteId: string } | { kind: "parts" | "declineParts"; quoteId: string; volume: number };
 
 export type QuoteFlows = {
   /** ⋯ View Details, View Quote, Accept: the drawer that fits the quote. */
@@ -138,12 +138,20 @@ export function useQuoteFlows(notify: (text: string) => void): QuoteFlows {
         volume={over?.kind === "parts" ? over.volume : 0}
         costCents={partsPrice ? quoteTotalCents(partsPrice) : null}
         onClose={close}
-        onApprove={(keep) => {
+        onApprove={() => {
           if (!over) return;
-          const done = keep.length
-            ? `Suggested parts approved. ${nameOf(over.quoteId)} is asked for a new quote with your own ${keep.length === 1 ? "part" : "parts"}`
-            : "Suggested parts approved";
-          if (run((d) => approveParts(d, over.quoteId, Date.now(), keep), done)) close();
+          if (run((d) => approveParts(d, over.quoteId, Date.now()), "Suggested parts accepted")) close();
+        }}
+        onDecline={() => over?.kind === "parts" && setOver({ kind: "declineParts", quoteId: over.quoteId, volume: over.volume })}
+      />
+      <DeclinePartsDialog
+        key={`d-${over?.kind === "declineParts" ? over.quoteId : ""}`}
+        open={over?.kind === "declineParts"}
+        m={m}
+        onCancel={() => over?.kind === "declineParts" && setOver({ kind: "parts", quoteId: over.quoteId, volume: over.volume })}
+        onConfirm={(reason) => {
+          if (!over) return;
+          if (run((d) => declineParts(d, over.quoteId, Date.now(), reason), `Suggested parts declined. Talk to ${nameOf(over.quoteId)} in Messages`)) close();
         }}
       />
     </>

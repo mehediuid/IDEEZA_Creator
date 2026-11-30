@@ -650,32 +650,44 @@ export function askRevision(data: ManufacturingData, quoteId: string, message: s
   });
 }
 
-/** Approve All in Review Parts (E14): Accept & Continue turns on. UX study U17: each part is
- *  either "Use suggested part" or "Keep my part (ask for a new quote)"; `keep` lists the
- *  substitutes kept as your own part. Keeping any sends a Request Revise naming them, and the
- *  revised quote drops those substitutes (sim.ts). */
-export function approveParts(data: ManufacturingData, quoteId: string, now: number, keep: readonly string[] = []): Change {
+/** Review Parts' Accept (E14; owner 2026-11-30: accept or decline, nothing in between): the quote
+ *  is built with the suggested parts and Accept & Continue turns on. Allowed after a Decline too. */
+export function approveParts(data: ManufacturingData, quoteId: string, now: number): Change {
   return withQuote(data, quoteId, (q) => {
     if (quoteStatusOf(q, now) !== "received") return refuse("Only a quote you've received can be reviewed.");
     if (!q.substitutes.length) return refuse("This quote suggests no other parts.");
-    const kept = q.substitutes.filter((s) => keep.includes(s.id));
-    if (!kept.length) return { ...q, partsReviewed: true, keptParts: undefined };
-    if (q.revise) return refuse("A revised quote is already on its way.");
-    const text = keepPartsMessage(kept);
-    return {
-      ...q,
-      partsReviewed: true,
-      keptParts: kept.map((s) => s.id),
-      revise: { askedAt: now, message: text, answerAt: now + SIM.revise * 1000 },
-      events: event(q, now, "revise_asked", text),
-    };
+    return { ...q, partsReviewed: true, partsDeclined: undefined };
   });
 }
 
-/** The Request Revise that "Keep my part" sends (U17): "Please quote with my own part: U3 (ESP32-C3)." */
-export function keepPartsMessage(kept: readonly Pick<Substitute, "ref" | "original">[]): string {
-  const list = kept.map((s) => `${s.ref} (${s.original.mpn ?? s.original.name})`).join(", ");
-  return `Please quote again with my own ${kept.length === 1 ? "part" : "parts"}: ${list}. I'm keeping ${kept.length === 1 ? "it" : "them"} in place of the suggested ${kept.length === 1 ? "part" : "parts"}.`;
+/** After a Decline, your message in Messages (owner 2026-11-30: they talk it over, then the
+ *  manufacturer edits the quote). Prototype: the sample manufacturer reads it and updates the quote
+ *  — a revised quote with your own parts lands on its timer (sim.ts); a real manufacturer edits the
+ *  quote from its own panel. Nothing to do when the parts aren't declined or an update is coming. */
+export function updateAfterTalk(data: ManufacturingData, quoteId: string, now: number): Change {
+  return withQuote(data, quoteId, (q) => {
+    if (quoteStatusOf(q, now) !== "received" || !q.partsDeclined || q.partsReviewed) return refuse("Nothing to update.");
+    if (q.revise) return refuse("An update is already on its way.");
+    return { ...q, revise: { askedAt: now, message: "", answerAt: now + SIM.revise * 1000 } };
+  });
+}
+
+/** Decline's one reason (owner 2026-11-30: a confirmation with one reason to tick, nothing to type). */
+export const DECLINE_PARTS_REASON = "I need my original parts";
+
+/** Review Parts' Decline (owner 2026-11-30): the suggested parts aren't wanted, so this quote can't be
+ *  accepted as it is. Where the parts could come from is talked over in Messages; the
+ *  manufacturer's update is a revised quote with your own parts (sim.ts). Messages shows the line. */
+export function declineParts(data: ManufacturingData, quoteId: string, now: number, reason: string): Change {
+  return withQuote(data, quoteId, (q) => {
+    if (quoteStatusOf(q, now) !== "received") return refuse("Only a quote you've received can be reviewed.");
+    if (!q.substitutes.length) return refuse("This quote suggests no other parts.");
+    if (q.partsReviewed) return refuse("You've already accepted these parts.");
+    if (q.partsDeclined) return refuse("You've already declined these parts.");
+    if (!reason.trim()) return refuse("Tick the reason first.");
+    const refs = q.substitutes.map((s) => s.ref).join(", ");
+    return { ...q, partsDeclined: true, events: event(q, now, "parts_declined", `${refs}: ${reason.trim()}`) };
+  });
 }
 
 /** A quote's Grand Total for a volume (its first when none is named), or null before it quotes. */
@@ -721,6 +733,8 @@ export function activityOf(data: ManufacturingData, draftId: string): ActivityLi
             return `You withdrew the request to ${name}`;
           case "rejected":
             return `You rejected ${name}'s quote`;
+          case "parts_declined":
+            return e.note ? `You declined ${name}'s suggested parts for ${e.note}` : `You declined ${name}'s suggested parts`;
           case "accepted":
             return `You accepted ${name}'s quote${e.note ? ` (Order ID ${e.note})` : ""}`;
           case "not_chosen":
@@ -850,7 +864,7 @@ export function payProblem(data: ManufacturingData, input: PayInput, now: number
   if (status === "expired") return "This quote has expired. Re-Request it to get a fresh one.";
   if (status !== "received") return `This quote can't be paid: it's ${QUOTE_STATUS_LABEL[status]}.`;
   if (q.revise) return "A revised quote is on its way. Wait for it before paying.";
-  if (!q.partsReviewed) return "Review the suggested parts first.";
+  if (!q.partsReviewed) return q.partsDeclined ? "You declined the suggested parts: the manufacturer has to update this quote first." : "Review the suggested parts first.";
   if (!q.prices.some((p) => p.volume === input.volume)) return "Pick one of the quoted volumes.";
   const copy = d?.copy ?? null;
   if (copy && input.volume > copy.allowance) return `This copy can make ${copy.allowance} more ${copy.allowance === 1 ? "unit" : "units"}.`;
@@ -1391,11 +1405,11 @@ export function noticesOf(data: ManufacturingData, now: number): Notice[] {
     const project = d?.projectName ?? "your project";
     const name = mfrName(q.manufacturerId);
     const status = quoteStatusOf(q, now);
-    if (q.substitutes.length && !q.partsReviewed && status === "received" && q.receivedAt !== undefined)
+    if (q.substitutes.length && !q.partsReviewed && !q.partsDeclined && status === "received" && q.receivedAt !== undefined)
       out.push({
         id: `parts:${q.id}`,
         title: "Parts Review Required",
-        body: `${name} suggested other parts for ones it can't get for ${project}. Review and approve them to continue.`,
+        body: `${name} can't get some parts for ${project} and suggests others. Accept or decline them to continue.`,
         href: quotesHref(r.draftId),
         at: q.receivedAt,
       });

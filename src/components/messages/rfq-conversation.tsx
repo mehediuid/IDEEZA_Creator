@@ -13,6 +13,7 @@
 // - View Quote in the header (F39: never Send Quote);
 // - the same steps the Quotes page opens (I03): Accept → Quote Details, Reject → the confirm,
 //   View substitute → Review Parts, Request Revise → its dialog, Ask question → the message box.
+//   With the suggested parts declined (owner 2026-11-30) the card says so and Ask question leads.
 // What a step did is said in this pane's own toast.
 
 import * as React from "react";
@@ -29,7 +30,7 @@ import { otherVolumesLine, quoteFactsOf } from "@/lib/manufacturing/quotes-view"
 import { orderHref } from "@/lib/manufacturing/routes";
 import { arrivesByText, shortDate } from "@/lib/manufacturing/checkout";
 import { orderArrivesByOf, paymentLineOf } from "@/lib/manufacturing/orders-view";
-import { answerOrderQuestion, deliveredAtOf, orderStatusOf, quoteOf, quoteStatusOf, requestOf } from "@/lib/manufacturing/rules";
+import { answerOrderQuestion, deliveredAtOf, orderStatusOf, quoteOf, quoteStatusOf, requestOf, updateAfterTalk } from "@/lib/manufacturing/rules";
 import { changeManufacturing, useManufacturing } from "@/lib/manufacturing/store";
 import type { ManufacturingData, Order } from "@/lib/manufacturing/types";
 import type { Subject } from "@/lib/messages/types";
@@ -76,7 +77,16 @@ function RfqConversation(props: Props & { subject: RfqSubject }) {
       View Quote
     </Button>
   ) : null;
-  return <ConversationView {...props} extra={{ cards, actions, layers: flows.node }} />;
+  // After a Decline your message here is the talk the owner's rule asks for: the (sample)
+  // manufacturer then updates its quote (rules.updateAfterTalk).
+  const onSent = (conversationId: string) => {
+    props.onSent(conversationId);
+    const live = data.quotes.find(
+      (q) => q.manufacturerId === manufacturerId && requestIds.has(q.requestId) && q.partsDeclined && !q.partsReviewed && !q.revise && quoteStatusOf(q, Date.now()) === "received",
+    );
+    if (live) changeManufacturing((d) => updateAfterTalk(d, live.id, Date.now()));
+  };
+  return <ConversationView {...props} onSent={onSent} extra={{ cards, actions, layers: flows.node }} />;
 }
 
 // ─────────────────────────── the cards ───────────────────────────
@@ -200,6 +210,8 @@ function RfqCardView({ card, data, now, item, flows }: { card: RfqCard; data: Ma
   const also = otherVolumesLine(q, shown);
   const open = status === "received";
   const noSubs = q.substitutes.length === 0;
+  // Review Parts' Decline (owner 2026-11-30): talking it over is the way on, so Ask question leads.
+  const declined = open && !!q.partsDeclined && !q.partsReviewed;
   return (
     <div className={CARD}>
       <div className="flex items-start justify-between gap-4">
@@ -208,10 +220,17 @@ function RfqCardView({ card, data, now, item, flows }: { card: RfqCard; data: Ma
       </div>
       <Facts rows={facts} />
       {also && <p className="m-0 text-sm leading-sm text-text-secondary">{also}</p>}
-      {open && q.revise && <p className="m-0 text-sm leading-sm text-text-secondary">You asked for a revised quote; it&apos;s on its way.</p>}
+      {open && q.revise && (
+        <p className="m-0 text-sm leading-sm text-text-secondary">
+          {declined ? `${manufacturerOf(q.manufacturerId)?.name ?? "The manufacturer"} is updating this quote.` : "You asked for a revised quote; it's on its way."}
+        </p>
+      )}
+      {declined && !q.revise && (
+        <p className="m-0 text-sm leading-sm text-text-secondary">You declined the suggested parts. Write to them here: they can update this quote with your own parts.</p>
+      )}
       {open && (
         <div className="grid grid-cols-2 gap-3">
-          <Button type="button" hierarchy="primary" size="md" className={SMALL} onClick={() => flows.details(q.id)}>
+          <Button type="button" hierarchy={declined ? "secondary" : "primary"} size="md" className={SMALL} onClick={() => flows.details(q.id)}>
             Accept
           </Button>
           <Button type="button" hierarchy="secondary" size="md" className={SMALL} onClick={() => flows.reject(q.id)}>
@@ -228,7 +247,7 @@ function RfqCardView({ card, data, now, item, flows }: { card: RfqCard; data: Ma
           >
             Request Revise
           </Button>
-          <Button type="button" hierarchy="secondary" size="md" className={SMALL} onClick={focusComposer}>
+          <Button type="button" hierarchy={declined ? "primary" : "secondary"} size="md" className={SMALL} onClick={focusComposer}>
             Ask question
           </Button>
           <Button

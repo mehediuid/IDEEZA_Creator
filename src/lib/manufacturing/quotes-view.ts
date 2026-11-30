@@ -121,6 +121,7 @@ export const ACTIVITY_KIND: Record<QuoteEventKind, string> = {
   rejected: "Quote rejected",
   accepted: "Quote accepted",
   not_chosen: "Not chosen",
+  parts_declined: "Suggested parts declined",
 };
 
 // ─────────────────────────── per unit, ended, news (UX study U8, U16, U18, U27, U43) ───────────────────────────
@@ -200,7 +201,7 @@ export function targetLineOf(r: Pick<QuoteRequest, "parts" | "include" | "servic
 }
 
 /** The quote card's primary (U17): Review Parts until the suggested parts are approved. */
-export const needsPartsReview = (q: Pick<Quote, "substitutes" | "partsReviewed">): boolean => q.substitutes.length > 0 && !q.partsReviewed;
+export const needsPartsReview = (q: Pick<Quote, "substitutes" | "partsReviewed" | "partsDeclined">): boolean => q.substitutes.length > 0 && !q.partsReviewed && !q.partsDeclined;
 
 /** What a quote card says beside its total so the received quotes compare in the list itself
  *  (U15; owner 2026-11-30: no separate table repeating the cards). */

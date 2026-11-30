@@ -15,7 +15,8 @@
 // tops up what it added (copy tracks a planted project lacks, the sales and
 // purchases it lacks while their listings can still take them; version 8 the
 // lamp's Innovations share and the clips shared to the Feed, for the profile's
-// Timeline — demo-shares.ts). Nothing is
+// Timeline — demo-shares.ts). Manufacturing's sample work comes with them (plantDemoManufacturing,
+// owner 2026-11-30: never blank). Nothing is
 // written over a store that doesn't read (an unreadable list stays as it is),
 // and a project already there is never replaced.
 
@@ -33,6 +34,12 @@ import { ACQUIRED_KEY, acquiredToPlant } from "@/lib/demo/acquired-projects";
 import { PROJECTS_KEY } from "@/lib/manual/projects";
 import { normalizeSampleSales, PHONE_SAMPLE_SALES_KEY } from "@/lib/market/phone-sample-sales";
 import { EDITIONS_KEY, LISTINGS_KEY, SALES_KEY, type EditionTrack, type Sale } from "@/lib/market/types";
+import { DEMO_MANUFACTURING_KEY, withDemoProjectWork, type DemoProjectSource } from "@/lib/demo/demo-manufacturing";
+import { seedData, topUpSamples } from "@/lib/manufacturing/seed";
+import { decodeManufacturing, MANUFACTURING_KEY } from "@/lib/manufacturing/store";
+import { buildsOf, productsOfProject } from "@/lib/manual/project-read";
+import type { ManualProject } from "@/lib/manual/projects";
+import type { BuildJob } from "@/lib/create/history";
 
 type WithId = { id: string };
 
@@ -240,6 +247,39 @@ export function plantAcquired(storage: Storage): boolean {
   return true;
 }
 
+/**
+ * Manufacturing's sample work at the account's start (owner, 2026-11-30: never blank, every kind of
+ * data there to try): the sample record (manufacturing/seed.ts) when the account has none, and the
+ * demo projects' own drafts, quotes, checkout and order (demo-manufacturing.ts), made from their
+ * builds. Once per account (DEMO_MANUFACTURING_KEY); a record that doesn't read is left alone, and
+ * a demo project the maker already sent keeps only its own work. True when it wrote.
+ */
+export function plantDemoManufacturing(storage: Storage, now: number): boolean {
+  if (storage.getItem(DEMO_MANUFACTURING_KEY) !== null) return false;
+  const raw = storage.getItem(MANUFACTURING_KEY);
+  const base = raw === null ? seedData(now) : decodeManufacturing(raw);
+  const projects = readList(storage, PROJECTS_KEY);
+  const builds = readList(storage, BUILDS_KEY);
+  if (!base || !projects || !builds) return false;
+  const sources: Record<string, DemoProjectSource> = {};
+  for (const id of DEMO_PROJECT_IDS) {
+    const p = projects.find((x) => typeof x === "object" && x !== null && (x as WithId).id === id) as ManualProject | undefined;
+    if (!p) continue;
+    const products = productsOfProject(p, buildsOf(p, builds as BuildJob[]))
+      .filter((x) => x.dropped === null)
+      .map((x) => ({ id: x.id, name: x.name, job: x.built?.ref.job ?? null, bp: x.built?.product ?? null }));
+    sources[id] = { project: { id: p.id, name: p.name, image: null }, products };
+  }
+  try {
+    const next = withDemoProjectWork(topUpSamples(base).data, sources, now);
+    storage.setItem(MANUFACTURING_KEY, JSON.stringify(next));
+    storage.setItem(DEMO_MANUFACTURING_KEY, JSON.stringify({ v: 1, at: now }));
+  } catch {
+    return false;
+  }
+  return true;
+}
+
 export function DemoProjectsSeed() {
   React.useLayoutEffect(() => {
     let storage: Storage;
@@ -248,9 +288,11 @@ export function DemoProjectsSeed() {
     } catch {
       return;
     }
-    const planted = plantDemoProjects(storage, Date.now());
+    const now = Date.now();
+    const planted = plantDemoProjects(storage, now);
     const acquired = plantAcquired(storage);
-    if (planted || acquired) notifyStores();
+    const manufacturing = plantDemoManufacturing(storage, now);
+    if (planted || acquired || manufacturing) notifyStores();
   }, []);
   return null;
 }

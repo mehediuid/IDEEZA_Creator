@@ -144,16 +144,21 @@ type PlantedOrder = {
   services?: Partial<Record<ServiceId, boolean>>;
   targetCents?: number;
   extra?: (o: Order, now: number) => Partial<Order>;
+  /** A project's own draft (its parts, files, name and picture) instead of the sample's: the demo
+   *  projects' manufacturing (lib/demo/demo-manufacturing.ts). */
+  from?: Draft;
 };
 
-function plantOrder(p: PlantedOrder, shipTo: Address, now: number): { draft: Draft; request: QuoteRequest; quote: Quote; order: Order } {
-  const draftId = `s-mfd-order-${p.n}`;
-  const include = { pcb: p.parts.some((x) => x.kind === "pcb"), "3d": p.parts.some((x) => x.kind === "3d") };
+/** A paid sample order with the draft, request and accepted quote behind it, its steps planned
+ *  days apart (`steps`, days from `now`) so nothing races on the first visit. */
+export function plantOrder(p: PlantedOrder, shipTo: Address, now: number): { draft: Draft; request: QuoteRequest; quote: Quote; order: Order } {
+  const draftId = p.from?.id ?? `s-mfd-order-${p.n}`;
+  const include = p.from ? { ...p.from.include } : { pcb: p.parts.some((x) => x.kind === "pcb"), "3d": p.parts.some((x) => x.kind === "3d") };
   const services = { ...ALL_OFF, ...servicesOf(p.parts, include), ...p.services };
   const paidAt = now - p.paidAgoDays * DAY_MS;
   const sentAt = paidAt - 3 * DAY_MS;
   const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const fileList = files(slug, p.parts.filter((x) => x.kind === "pcb").length, true);
+  const fileList = p.from?.files ?? files(slug, p.parts.filter((x) => x.kind === "pcb").length, true);
   const request: QuoteRequest = {
     id: `RFQ-${p.rfq}`,
     draftId,
@@ -214,20 +219,22 @@ function plantOrder(p: PlantedOrder, shipTo: Address, now: number): { draft: Dra
     ...(stepAt[5] <= now ? { tracking: { carrier, number: trackingNumberOf(orderId, carrier) } } : null),
     ...p.extra?.(base, now),
   };
-  const draft: Draft = {
-    id: draftId,
-    projectId: null,
-    projectName: p.name,
-    image: p.image,
-    createdAt: sentAt - DAY_MS,
-    updatedAt: sentAt,
-    quantity: p.volume,
-    include,
-    parts: p.parts,
-    files: fileList,
-    copy: null,
-    sample: true,
-  };
+  const draft: Draft = p.from
+    ? { ...p.from, createdAt: Math.min(p.from.createdAt, sentAt - DAY_MS), updatedAt: sentAt, quantity: p.volume, sample: true }
+    : {
+        id: draftId,
+        projectId: null,
+        projectName: p.name,
+        image: p.image,
+        createdAt: sentAt - DAY_MS,
+        updatedAt: sentAt,
+        quantity: p.volume,
+        include,
+        parts: p.parts,
+        files: fileList,
+        copy: null,
+        sample: true,
+      };
   return { draft, request, quote, order };
 }
 

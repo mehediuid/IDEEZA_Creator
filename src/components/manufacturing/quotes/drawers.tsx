@@ -319,7 +319,20 @@ export function QuoteDetailsDrawer({
             </p>
           </div>
 
-          {status === "received" && q.substitutes.length > 0 && !q.partsReviewed && (
+          {status === "received" && q.substitutes.length > 0 && !q.partsReviewed && q.partsDeclined && (
+            <Banner
+              tone="attention"
+              title="Suggested parts declined"
+              action={
+                <Button type="button" hierarchy="secondary" size="md" className={TAP} onClick={() => onReviewParts(q.id, volume)}>
+                  Review Parts
+                </Button>
+              }
+            >
+              Talk to the manufacturer in Messages: they can update this quote with your own parts.
+            </Banner>
+          )}
+          {status === "received" && q.substitutes.length > 0 && !q.partsReviewed && !q.partsDeclined && (
             <Banner
               tone="attention"
               title="Parts Review Required"
@@ -329,7 +342,7 @@ export function QuoteDetailsDrawer({
                 </Button>
               }
             >
-              The manufacturer suggested alternative parts for unavailable components. Please review and approve them to continue.
+              The manufacturer can&apos;t get some of your parts and suggests others. Accept them, or decline and talk it over in Messages.
             </Banner>
           )}
           {q.substitutes.length > 0 && q.partsReviewed && (
@@ -341,7 +354,7 @@ export function QuoteDetailsDrawer({
                 </Button>
               }
             >
-              You approved {q.substitutes.length} suggested {q.substitutes.length === 1 ? "part" : "parts"}.
+              You accepted {q.substitutes.length} suggested {q.substitutes.length === 1 ? "part" : "parts"}.
             </Banner>
           )}
           {status === "received" && q.revise && <Banner tone="info">You asked for a revised quote. It&apos;s on its way; this quote stays as it is until then.</Banner>}

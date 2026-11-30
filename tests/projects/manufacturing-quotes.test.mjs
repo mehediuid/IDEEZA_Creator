@@ -168,7 +168,7 @@ test("a stored rfq conversation reads back; Messages links start one (I01)", () 
   assert.equal(mrules.subjectKeyOf({ kind: "rfq", draftId: "d1", manufacturerId: "m1", title: "x" }), "r:d1:m1");
 });
 
-test("round 2: MOQ, a partial fit that quotes or declines, compare, keep my part (U13, U14, U15, U17)", async () => {
+test("round 2: MOQ, a partial fit that quotes or declines, compare (U13, U14, U15)", async () => {
   const { minimumLine, answerOf, quotedVolumeOf } = fit;
   assert.equal(minimumLine(25, [20]), "Minimum order 25: you asked for 20");
   assert.equal(answerOf({ level: "partial", fails: ["No testing"], declines: [] }), "quote");
@@ -179,5 +179,51 @@ test("round 2: MOQ, a partial fit that quotes or declines, compare, keep my part
   assert.equal(view.moneyFor([600_000])(600_000), "$6,000");
   assert.equal(view.minimumNoteOf({ prices: [{ volume: 25 }] }, { volumes: [20] }), "Quoted at our minimum of 25 pcs");
   assert.equal(view.minimumNoteOf({ prices: [{ volume: 20 }] }, { volumes: [20] }), null);
-  assert.match(rules.keepPartsMessage([{ ref: "U1", original: { name: "ESP32-C3 module" } }]), /my own part: U1 \(ESP32-C3 module\)/);
+});
+
+test("Review Parts: accept, or decline and the manufacturer's update brings your own parts (owner 2026-11-30)", () => {
+  const data = seedData(NOW);
+  const q0 = rules.quoteOf(data, Q.received);
+  assert.ok(q0.substitutes.length > 0 && !q0.partsReviewed);
+  // Decline: the quote can't be paid as it is, Messages and Activity say so, no review notice.
+  const declined = rules.declineParts(data, Q.received, NOW, rules.DECLINE_PARTS_REASON);
+  assert.equal(declined.ok, true);
+  const q1 = rules.quoteOf(declined.data, Q.received);
+  assert.equal(q1.partsDeclined, true);
+  assert.equal(view.needsPartsReview(q1), false);
+  assert.equal(rules.declineParts(declined.data, Q.received, NOW, rules.DECLINE_PARTS_REASON).ok, false);
+  const draftId = rules.requestOf(declined.data, q1.requestId).draftId;
+  const lines = chat.rfqCardsOf(declined.data, draftId, q1.manufacturerId, NOW + 1).filter((c) => c.kind === "line").map((c) => c.text);
+  assert.ok(lines.some((t) => /You declined .*suggested parts for U1, U2: I need my original parts\./.test(t)));
+  // No reason, no decline.
+  assert.equal(rules.declineParts(data, Q.received, NOW, " ").ok, false);
+  // The manufacturer's update (a revised quote after Request Revise) drops every suggested part.
+  const asked = rules.askRevision(declined.data, Q.received, "Can you get the parts I chose?", NOW + 1000);
+  assert.equal(asked.ok, true);
+  const landed = settle(asked.data, NOW + 1000 + 60_000).data;
+  const q2 = rules.quoteOf(landed, Q.received);
+  assert.equal(q2.revision, q0.revision + 1);
+  assert.deepEqual(q2.substitutes, []);
+  assert.equal(q2.partsReviewed, true);
+  assert.equal(q2.partsDeclined, undefined);
+  // Or change your mind: Accept after a Decline.
+  const accepted = rules.approveParts(declined.data, Q.received, NOW);
+  assert.equal(accepted.ok, true);
+  const q3 = rules.quoteOf(accepted.data, Q.received);
+  assert.equal(q3.partsReviewed, true);
+  assert.equal(q3.partsDeclined, undefined);
+  assert.equal(rules.declineParts(accepted.data, Q.received, NOW, rules.DECLINE_PARTS_REASON).ok, false);
+});
+
+test("after a Decline, your message lets the (sample) manufacturer update the quote, once", () => {
+  const data = seedData(NOW);
+  assert.equal(rules.updateAfterTalk(data, Q.received, NOW).ok, false, "nothing declined yet");
+  const declined = rules.declineParts(data, Q.received, NOW, rules.DECLINE_PARTS_REASON).data;
+  const talked = rules.updateAfterTalk(declined, Q.received, NOW + 1000);
+  assert.equal(talked.ok, true);
+  assert.equal(rules.updateAfterTalk(talked.data, Q.received, NOW + 2000).ok, false, "an update is already coming");
+  const q = rules.quoteOf(settle(talked.data, NOW + 60_000).data, Q.received);
+  assert.deepEqual(q.substitutes, []);
+  assert.equal(q.partsReviewed, true);
+  assert.ok(q.events.some((e) => e.kind === "revised"));
 });

@@ -79,7 +79,9 @@ function landQuote(data: ManufacturingData, q: Quote, now: number): Quote {
   // A revised quote.
   if (next.status === "received" && next.revise && next.revise.answerAt <= now) {
     const at = next.revise.answerAt;
-    const kept = next.keptParts ?? [];
+    // Parts declined (owner 2026-11-30): the manufacturer's update drops every suggested part;
+    // an older record's "Keep my part" drops the ones kept.
+    const kept = next.partsDeclined ? next.substitutes.map((x) => x.id) : (next.keptParts ?? []);
     const r = data.requests.find((x) => x.id === next.requestId);
     const m = manufacturerOf(next.manufacturerId);
     // Keep my part (U17): the same quote with those substitutes left out; else 5 % lower.
@@ -93,6 +95,7 @@ function landQuote(data: ManufacturingData, q: Quote, now: number): Quote {
       prices,
       substitutes: subs,
       keptParts: undefined,
+      partsDeclined: undefined,
       partsReviewed: kept.length ? true : next.partsReviewed,
       revision: next.revision + 1,
       revise: undefined,
