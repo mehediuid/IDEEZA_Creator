@@ -57,6 +57,7 @@ const REQUEST_PURPOSES: readonly RequestPurpose[] = [
   "claimStakeReward",
   "claimReferral",
   "fundEscrow",
+  "payManufacturing",
 ];
 const DEFAULT_NETWORK: Network = "baseSepolia";
 

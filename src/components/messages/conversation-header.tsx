@@ -2,9 +2,11 @@
 
 // The conversation's header (spec §6): ‹ Messages while the list is not
 // beside it (below a 768 px page container, messages-shell.tsx), the person
-// (or "{Project} team" and how many people), the role tag, and ⋯ with Mute ·
-// Archive · Block (direct only) · Report….
+// (or "{Project} team" and how many people), the role tag, the conversation's
+// own buttons (a manufacturer's View Quote, I01), and ⋯ with Mute · Archive ·
+// Block (direct only) · Report….
 
+import type * as React from "react";
 import Link from "next/link";
 import { ArrowLeft01Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
@@ -20,6 +22,7 @@ export function ConversationHeader({
   team,
   items,
   personId,
+  actions,
 }: {
   title: string;
   /** The role tag, or "3 people" for a team. */
@@ -30,6 +33,8 @@ export function ConversationHeader({
   items: MenuItem[];
   /** The other person of a direct conversation: their name opens their profile. */
   personId?: string | null;
+  /** Buttons before ⋯ (View Quote in a manufacturer's conversation). */
+  actions?: React.ReactNode;
 }) {
   return (
     <header className="flex min-h-[64px] shrink-0 items-center gap-4 border-b border-solid border-border bg-bg-surface px-4 py-2 md:px-8">
@@ -48,6 +53,7 @@ export function ConversationHeader({
         </h2>
         {sub && <p className="truncate text-md leading-md text-text-secondary">{sub}</p>}
       </div>
+      {actions}
       {items.length > 0 && (
         <MenuButton label="Conversation actions" items={items} trigger={<Icon icon={MoreHorizontalIcon} size={20} />} />
       )}

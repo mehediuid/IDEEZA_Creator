@@ -14,6 +14,7 @@ import { Icon } from "@/components/dashboard/icon";
 import { Badge } from "@/components/ideeza";
 import { formatDate, formatShortDate } from "@/lib/manual/project-summary";
 import { purchaseHrefOf, type PurchasedProject } from "@/lib/market/purchases";
+import { ManufacturingCardLine } from "@/components/manufacturing/details/manufacturing-now";
 
 /** The hint on the card's floor: "You own 3 NFTs · 1 for sale · 1 sold". */
 export function purchasedHintOf(p: Pick<PurchasedProject, "count" | "forSale" | "sold">): string {
@@ -64,6 +65,9 @@ export function PurchasedListCard({ p, now }: { p: PurchasedProject; now: number
               Bought {formatShortDate(p.lastAt, now)}
             </time>
           </p>
+          {/* A bought copy sent to Manufacturing says so, as an own project's card does (owner 2026-11-30):
+              only the work sent from these copies, never the project's own. */}
+          <ManufacturingCardLine target={{ copyOf: p.id }} />
         </div>
       </div>
 

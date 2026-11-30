@@ -15,7 +15,8 @@
 // tops up what it added (copy tracks a planted project lacks, the sales and
 // purchases it lacks while their listings can still take them; version 8 the
 // lamp's Innovations share and the clips shared to the Feed, for the profile's
-// Timeline — demo-shares.ts). Nothing is
+// Timeline — demo-shares.ts). Manufacturing's sample work comes with them (plantDemoManufacturing,
+// owner 2026-11-30: never blank). Nothing is
 // written over a store that doesn't read (an unreadable list stays as it is),
 // and a project already there is never replaced.
 
@@ -33,6 +34,14 @@ import { ACQUIRED_KEY, acquiredToPlant } from "@/lib/demo/acquired-projects";
 import { PROJECTS_KEY } from "@/lib/manual/projects";
 import { normalizeSampleSales, PHONE_SAMPLE_SALES_KEY } from "@/lib/market/phone-sample-sales";
 import { EDITIONS_KEY, LISTINGS_KEY, SALES_KEY, type EditionTrack, type Sale } from "@/lib/market/types";
+import { DEMO_MANUFACTURING_KEY, DEMO_MANUFACTURING_VERSION, demoSeedRecord, rehomeManufacturing, withDemoCheckout, type DemoProjectSource } from "@/lib/demo/demo-manufacturing";
+import { topUpSamples } from "@/lib/manufacturing/seed";
+import { decodeManufacturing, MANUFACTURING_KEY } from "@/lib/manufacturing/store";
+import type { ManufacturingData } from "@/lib/manufacturing/types";
+import { MESSAGES_KEY } from "@/lib/messages/types";
+import { buildsOf, productsOfProject } from "@/lib/manual/project-read";
+import type { ManualProject } from "@/lib/manual/projects";
+import type { BuildJob } from "@/lib/create/history";
 
 type WithId = { id: string };
 
@@ -240,6 +249,81 @@ export function plantAcquired(storage: Storage): boolean {
   return true;
 }
 
+/** The rfq conversations (Messages) about a draft and manufacturer the record no longer has a
+ *  request between: taken out, with their entries, after rehoming (their cards would have nothing
+ *  to draw, and their title would name a project that is gone). */
+function dropOrphanRfqThreads(storage: Storage, data: ManufacturingData): void {
+  const raw = storage.getItem(MESSAGES_KEY);
+  if (raw === null) return;
+  let m: { conversations?: unknown; entries?: unknown } | null = null;
+  try {
+    m = JSON.parse(raw) as { conversations?: unknown; entries?: unknown };
+  } catch {
+    return;
+  }
+  if (!m || !Array.isArray(m.conversations)) return;
+  const asked = new Set(data.requests.flatMap((r) => r.manufacturerIds.map((m) => `${r.draftId}|${m}`)));
+  const orphan = new Set(
+    m.conversations
+      .filter((c): c is { id: string; subject: { kind?: unknown; draftId?: unknown; manufacturerId?: unknown } } => typeof c === "object" && c !== null && typeof (c as WithId).id === "string")
+      .filter((c) => c.subject?.kind === "rfq" && !asked.has(`${String(c.subject.draftId)}|${String(c.subject.manufacturerId)}`))
+      .map((c) => c.id),
+  );
+  if (!orphan.size) return;
+  const conversations = m.conversations.filter((c) => !orphan.has((c as WithId).id));
+  const entries = Array.isArray(m.entries) ? m.entries.filter((e) => !(typeof e === "object" && e !== null && orphan.has((e as { conversationId?: string }).conversationId ?? ""))) : m.entries;
+  storage.setItem(MESSAGES_KEY, JSON.stringify({ ...m, conversations, entries }));
+}
+
+function plantedManufacturing(storage: Storage): number {
+  const raw = storage.getItem(DEMO_MANUFACTURING_KEY);
+  if (raw === null) return 0;
+  try {
+    const v = (JSON.parse(raw) as { v?: unknown }).v;
+    return typeof v === "number" ? v : 1;
+  } catch {
+    return 1;
+  }
+}
+
+/**
+ * Manufacturing's sample work at the account's start (owner, 2026-11-30: never blank, every kind of
+ * data there to try — and on the account's own projects, so My projects and Manufacturing match):
+ * the sample record with every slot on a demo project (demo-manufacturing.ts), made from their
+ * builds, plus a checkout left unpaid. A record from before (version 1 or a visit before this) gets
+ * its sample work rehomed: samples on made-up projects out, these in; the maker's own work stays,
+ * and Messages drops the conversations about drafts that went. Once per version; a record that
+ * doesn't read is left alone. True when it wrote.
+ */
+export function plantDemoManufacturing(storage: Storage, now: number): boolean {
+  if (plantedManufacturing(storage) >= DEMO_MANUFACTURING_VERSION) return false;
+  const raw = storage.getItem(MANUFACTURING_KEY);
+  const existing = raw === null ? null : decodeManufacturing(raw);
+  const projects = readList(storage, PROJECTS_KEY);
+  const builds = readList(storage, BUILDS_KEY);
+  if ((raw !== null && !existing) || !projects || !builds) return false;
+  const sources: Record<string, DemoProjectSource> = {};
+  for (const id of DEMO_PROJECT_IDS) {
+    const p = projects.find((x) => typeof x === "object" && x !== null && (x as WithId).id === id) as ManualProject | undefined;
+    if (!p) continue;
+    const products = productsOfProject(p, buildsOf(p, builds as BuildJob[]))
+      .filter((x) => x.dropped === null)
+      .map((x) => ({ id: x.id, name: x.name, job: x.built?.ref.job ?? null, bp: x.built?.product ?? null }));
+    sources[id] = { project: { id: p.id, name: p.name, image: null }, products };
+  }
+  try {
+    const fresh = demoSeedRecord(sources, now);
+    const merged = existing ? rehomeManufacturing(topUpSamples(existing).data, fresh) : fresh;
+    const next = withDemoCheckout(merged, sources, now);
+    storage.setItem(MANUFACTURING_KEY, JSON.stringify(next));
+    if (existing) dropOrphanRfqThreads(storage, next);
+    storage.setItem(DEMO_MANUFACTURING_KEY, JSON.stringify({ v: DEMO_MANUFACTURING_VERSION, at: now }));
+  } catch {
+    return false;
+  }
+  return true;
+}
+
 export function DemoProjectsSeed() {
   React.useLayoutEffect(() => {
     let storage: Storage;
@@ -248,9 +332,11 @@ export function DemoProjectsSeed() {
     } catch {
       return;
     }
-    const planted = plantDemoProjects(storage, Date.now());
+    const now = Date.now();
+    const planted = plantDemoProjects(storage, now);
     const acquired = plantAcquired(storage);
-    if (planted || acquired) notifyStores();
+    const manufacturing = plantDemoManufacturing(storage, now);
+    if (planted || acquired || manufacturing) notifyStores();
   }, []);
   return null;
 }

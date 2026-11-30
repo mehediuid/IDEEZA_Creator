@@ -14,6 +14,9 @@
 // While a video renders for the project, the hint is `renderHintOf()`'s line,
 // read live from the corner toast's own jobs and clock.
 // The source, the version and the status line live on the project page.
+// A project in Manufacturing adds one quiet line under the facts — "Manufacturing · In Progress ·
+// +2 more" — so My projects says which ones are (owner, 2026-11-30); the details are on the project
+// page's Manufacturing line and in Manufacturing.
 //
 // Grid vs. row (LST-56, LST-57) is one DOM tree that repaints itself via a
 // container query on the list's own content box ([container-type:inline-size],
@@ -42,6 +45,7 @@ import { heldOf, useHeld } from "@/lib/market/held";
 import { useProjectVideos } from "@/lib/video/store";
 import { cardText, renderHintOf, type IconName, type ProjectSummary, type ListQuery } from "@/lib/manual/project-summary";
 import { cn } from "@/lib/utils";
+import { ManufacturingCardLine } from "@/components/manufacturing/details/manufacturing-now";
 
 // ───────────────────────── the card ─────────────────────────
 
@@ -127,6 +131,7 @@ export function ProjectCard({
             </time>
             {matchedProductName && <span> · matches {matchedProductName}</span>}
           </p>
+          <ManufacturingCardLine target={{ projectId: summary.id }} />
         </div>
       </div>
 

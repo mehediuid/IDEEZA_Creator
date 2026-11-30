@@ -40,7 +40,11 @@ const DEFAULT_STATE: MemberState = { folder: "inbox", lastReadAt: 0, archived: f
 // ─────────────────────────── keys and members ───────────────────────────
 
 export function subjectKeyOf(s: Subject): string {
-  return s.kind === "project" ? `p:${s.projectId}` : s.kind === "job" ? `j:${s.jobId}` : `f:${s.slug}`;
+  if (s.kind === "project") return `p:${s.projectId}`;
+  if (s.kind === "job") return `j:${s.jobId}`;
+  // One conversation per draft and manufacturer (the manufacturer is also its other person).
+  if (s.kind === "rfq") return `r:${s.draftId}:${s.manufacturerId}`;
+  return `f:${s.slug}`;
 }
 
 export function subjectNameOf(s: Subject): string {
@@ -414,6 +418,8 @@ export function setAllowNew(data: MessagesData, person: PersonId, allowNew: Allo
 
 export function isUnread(data: MessagesData, c: Conversation, person: PersonId): boolean {
   const read = stateOf(c, person).lastReadAt;
+  // A card the other side added outside the store (a manufacturer's quote) counts for its member.
+  if ((c.outsideAt ?? 0) > read && c.kind === "direct" && c.startedBy === person) return true;
   return data.entries.some((e) => e.conversationId === c.id && e.kind === "message" && e.from !== person && e.at > read);
 }
 

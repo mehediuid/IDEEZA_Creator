@@ -63,6 +63,7 @@ import { BUYER_PREVIEW_ENTRY, isPreview, useFocusAfterPreview } from "./buyer-pr
 import { ProjectDescription } from "./description-editor";
 import { useEditDetails } from "./edit-details";
 import { ProjectMenu } from "./project-menu";
+import { ManufacturingNow } from "@/components/manufacturing/details/manufacturing-now";
 import { PublishDialog } from "./publish-dialog";
 import type { ProjectSlots, SlotProps } from "./slots";
 import { ProjectTitle } from "./title-editor";
@@ -270,6 +271,8 @@ export function ProjectHeader({
           {!engineering && (
             <ActivityNow projectId={project.id} target={{ kind: "project" }} defaultAt={project.createdAt} heading="Project activity" />
           )}
+          {/* Where it stands in Manufacturing, for its owner (2026-11-30); the entry is the ⋯ menu's. */}
+          {menu && <ManufacturingNow target={{ projectId: project.id }} />}
           {parts?.afterDescription?.map((Part, i) => <Part key={i} {...slotProps} />)}
         </div>
 

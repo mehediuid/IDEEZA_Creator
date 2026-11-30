@@ -72,6 +72,7 @@ import { useDialogFocus } from "@/components/create/use-dialog-focus";
 import { useStoredActingAs } from "@/lib/messages/identity";
 import { MESSAGES_HREF } from "@/lib/messages/links";
 import { FREELANCE_HREF } from "@/lib/freelance/routes";
+import { MANUFACTURING_HREF } from "@/lib/manufacturing/routes";
 import { countsFor } from "@/lib/messages/rules";
 import { useMessages } from "@/lib/messages/store";
 import { useDemoMessagesSeed } from "@/lib/messages/use-demo-seed";
@@ -116,7 +117,7 @@ const NAV_GROUPS: NavGroupDef[] = [
     icon: WorkIcon,
     tour: "nav-manage-works",
     children: [
-      { label: "Manufacturing", href: null, icon: FactoryIcon, tour: "nav-manufacturing" },
+      { label: "Manufacturing", href: MANUFACTURING_HREF, icon: FactoryIcon, tour: "nav-manufacturing" },
       { label: "Freelance", href: FREELANCE_HREF, icon: LaptopIcon, tour: "nav-freelance" },
     ],
   },

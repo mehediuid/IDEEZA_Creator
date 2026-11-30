@@ -45,6 +45,7 @@ import {
   User02Icon,
   Wallet01Icon,
   LaptopIcon,
+  FactoryIcon,
 } from "@hugeicons/core-free-icons";
 import { useTheme } from "@/components/theme-provider";
 import { Icon, type IconValue } from "./icon";
@@ -53,6 +54,7 @@ import { openTourGuide } from "@/lib/tour/open";
 import { useWalletRequest } from "@/components/wallet/wallet-provider";
 import { searchSettings } from "@/lib/settings/search";
 import { logActivations } from "@/lib/data/activity-log";
+import { hubHref } from "@/lib/manufacturing/routes";
 
 type Command = {
   id: string;
@@ -115,6 +117,10 @@ export function CommandPalette({
         icon: BookOpen01Icon, onActivate: go("/blog") },
       { id: "messages", label: "Messages", category: "Pages",
         icon: Mail01Icon, onActivate: go("/messages") },
+      { id: "manufacturing", label: "Manufacturing: Drafts", category: "Pages",
+        icon: FactoryIcon, onActivate: go(hubHref("draft")) },
+      { id: "manufacturing-active", label: "Manufacturing: Active orders", category: "Pages",
+        icon: FactoryIcon, onActivate: go(hubHref("active")) },
       { id: "freelance", label: "Freelance: Job Posts", category: "Pages",
         icon: LaptopIcon, onActivate: go("/freelance") },
       { id: "freelance-orders", label: "Freelance: Orders", category: "Pages",
