@@ -20,7 +20,9 @@ import { DAY_MS, HOUR_MS, MINUTE_MS, usd } from "./money";
 import { quotePriceFor, quoteTotalCents, servicesOf, summaryOf, wholeUnits } from "./price";
 import { ORDER_QUESTION, sampleSubstitutes } from "./rules";
 import { trackingNumberOf } from "./sim";
+import { sampleCopyKeyOf } from "../market/units";
 import type { Address, BomLine, Draft, DraftPart, FileRef, ManufacturingData, Order, PlacementLine, PrintSpec, Quote, QuoteEvent, QuoteRequest, ServiceId } from "./types";
+import { openingOf, respondentTurn } from "./dispute";
 
 const img = (name: string) => `/innovations/${name}`;
 
@@ -323,8 +325,21 @@ export function topUpSamples(data: ManufacturingData): { data: ManufacturingData
   return changed ? { data: next, changed } : { data, changed: false };
 }
 
-/** The sample record, planted at `now`. */
-export function seedData(now: number): ManufacturingData {
+/** Where a sample slot lives (owner 2026-11-30: Manufacturing's data must match My projects): a
+ *  draft made from one of the account's own projects for the slot — "drone" (the Draft tab),
+ *  "hub" (RFQ-1042, every quote state) or "order" n (a planted order) — or null to keep the
+ *  sample's own made-up project (tests and a browser with no projects). */
+export type SeedHome = (slot: "drone" | "hub" | "order", n?: number) => Draft | null;
+
+/** The sample record, planted at `now`; `home` puts each slot on one of the account's projects. */
+export function seedData(now: number, home?: SeedHome): ManufacturingData {
+  // A slot on a project: the project's parts, files, name and picture, the slot's own id and story.
+  const homed = (d: Draft, h: Draft | null | undefined): Draft =>
+    h ? { ...d, projectId: h.projectId, productId: h.productId ?? null, projectName: h.projectName, image: h.image, include: { ...h.include }, parts: h.parts, files: h.files, ...(h.madeFrom ? { madeFrom: h.madeFrom } : null) } : d;
+  const po = (p: PlantedOrder, to: Address, at: number) => {
+    const h = home?.("order", p.n);
+    return plantOrder(h ? { ...p, parts: h.parts, name: h.projectName, image: h.image ?? p.image, from: { ...h, id: `s-mfd-order-${p.n}` } } : p, to, at);
+  };
   const addresses: Address[] = [
     { id: "s-adr-home", country: "United States", city: "Manchester", line: "4517 Washington Ave, Manchester, KY 39495", isDefault: true },
     { id: "s-adr-lab", country: "Bangladesh", city: "Dhaka", line: "House 12, Road 7, Dhanmondi, Dhaka 1205", isDefault: false },
@@ -334,7 +349,7 @@ export function seedData(now: number): ManufacturingData {
   // ── Draft tab ──
   const droneName = "Complete Drone System";
   const droneImg = img("swarm-beacon-drone.png");
-  const drone: Draft = {
+  const droneSample: Draft = {
     id: "s-mfd-drone",
     projectId: null,
     projectName: droneName,
@@ -362,8 +377,10 @@ export function seedData(now: number): ManufacturingData {
     copy: null,
     sample: true,
   };
+  const drone = homed(droneSample, home?.("drone"));
 
-  const airName = "Air Quality Room Sensor";
+  // The name the purchase has in My projects › Purchased (the marketplace's p7), so the two match.
+  const airName = "Air quality room sensor";
   const airImg = img("air-quality-room-sensor.png");
   const air: Draft = {
     id: "s-mfd-air",
@@ -379,19 +396,22 @@ export function seedData(now: number): ManufacturingData {
       shell("s-air-shell", airName, `${airName} enclosure`, airImg, { l: 70, w: 50, h: 28 }),
     ],
     files: files("air-quality-room-sensor", 1, true),
-    copy: { copyKey: "p7:copy-7", label: "Copy #7 of 50 · Business use", allowance: 40, href: "/projects/purchased/p7" },
+    // The real copy's key (market/units.ts sampleCopyKeyOf): the default account holds Copy #7 of the
+    // air quality sensor's Business use (demo-purchases.ts), 10 of its 50 units made.
+    copy: { copyKey: sampleCopyKeyOf("p7", "physical", "Business use", 7), label: "Copy #7 of 50 · Business use", allowance: 40, href: "/projects/purchased/p7" },
     sample: true,
   };
 
   // ── Quotes tab: RFQ-1042 in every quote state ──
   const hubName = "Smart Plant Watering Hub";
   const hubImg = img("smart-plant-watering-hub.png");
-  const hubParts = [
+  const hubHome = home?.("hub") ?? null;
+  const hubParts = hubHome?.parts ?? [
     board("s-hub-pcb", hubName, `${hubName} PCB`, hubImg, 4, 80, 60, "ENIG", { assembly: true, bom: HUB_BOM }),
     shell("s-hub-shell", hubName, `${hubName} enclosure`, hubImg, { l: 120, w: 90, h: 45 }),
   ];
   const hubSent = now - 9 * DAY_MS;
-  const hub: Draft = {
+  const hubSample: Draft = {
     id: "s-mfd-hub",
     projectId: null,
     projectName: hubName,
@@ -405,6 +425,7 @@ export function seedData(now: number): ManufacturingData {
     copy: null,
     sample: true,
   };
+  const hub = homed(hubSample, hubHome);
   const rfq1042: QuoteRequest = {
     id: "RFQ-1042",
     draftId: hub.id,
@@ -446,11 +467,13 @@ export function seedData(now: number): ManufacturingData {
     included: ["fabrication", "sourcing", "assembly", "printing"],
     substitutes: [],
     partsReviewed: true,
-    declineReason: { title: "Manufacturing capability mismatch", text: `We can't take this request as sent. ${mekongFails.join(". ")}.` },
+    declineReason: mekongFails.length
+      ? { title: "Manufacturing capability mismatch", text: `We can't take this request as sent. ${mekongFails.join(". ")}.` }
+      : { title: "Production line fully booked", text: "Our SMT line is booked until January, so we can't take this request in your timeline." },
     revision: 0,
     events: [
       { at: hubSent, kind: "sent" },
-      { at: hubSent + 20 * MINUTE_MS, kind: "declined", note: "Manufacturing capability mismatch" },
+      { at: hubSent + 20 * MINUTE_MS, kind: "declined", note: mekongFails.length ? "Manufacturing capability mismatch" : "Production line fully booked" },
     ],
   };
   // 4. Lone Star: quoted, nobody answered within 7 days.
@@ -483,7 +506,7 @@ export function seedData(now: number): ManufacturingData {
     board("s-gan-pcb", ganName, `${ganName} PCB`, ganImg, 2, 70, 50, "LeadFree HASL", { assembly: true, bom: smallBom("GaN half-bridge driver", "USB-PD controller") }),
     shell("s-gan-shell", ganName, `${ganName} enclosure`, ganImg, { l: 75, w: 55, h: 30 }, { technology: "MJF (Nylon)", material: "PA12 Nylon (Grey)", color: "Black" }),
   ];
-  const gan = plantOrder(
+  const gan = po(
     {
       n: 102393,
       rfq: 1041,
@@ -508,7 +531,7 @@ export function seedData(now: number): ManufacturingData {
   // ── Orders in every other status ──
   const glove = img("gesture-control-glove.png");
   const planted = [
-    plantOrder(
+    po(
       {
         n: 102392,
         rfq: 1040,
@@ -527,7 +550,7 @@ export function seedData(now: number): ManufacturingData {
       shipTo,
       now,
     ),
-    plantOrder(
+    po(
       {
         n: 102391,
         rfq: 1039,
@@ -546,7 +569,7 @@ export function seedData(now: number): ManufacturingData {
       shipTo,
       now,
     ),
-    plantOrder(
+    po(
       {
         n: 102390,
         rfq: 1038,
@@ -567,7 +590,7 @@ export function seedData(now: number): ManufacturingData {
       shipTo,
       now,
     ),
-    plantOrder(
+    po(
       {
         n: 102389,
         rfq: 1037,
@@ -586,7 +609,7 @@ export function seedData(now: number): ManufacturingData {
       shipTo,
       now,
     ),
-    plantOrder(
+    po(
       {
         n: 102388,
         rfq: 1036,
@@ -602,48 +625,32 @@ export function seedData(now: number): ManufacturingData {
         extra: (o, now) => {
           const at = now - 7 * DAY_MS;
           const cents = Math.round(o.totalCents * 0.8);
+          const m = manufacturerOf(o.manufacturerId) ?? null;
+          const reason = "Doesn't match the specification";
+          const claim = "The boards came with HASL, not the ENIG finish we accepted.";
+          // Owner 2026-11-30 (dispute.ts): the claim and IDEEZA's note to both, the manufacturer
+          // disagreed, and IDEEZA has asked the maker — your turn, round 1.
+          const opened = {
+            caseId: "CASE-567648",
+            openedAt: at,
+            reason,
+            cents,
+            ...openingOf({ idPrefix: "s-dm", claimAt: at - 10_000, openedAt: at, reason, cents, claim, claimFiles: [], m }),
+          };
           return {
-            refund: { reason: "Doesn't match the specification", cents, text: "The boards came with HASL, not the ENIG finish we accepted.", at: at - 10_000, answerAt: at, outcome: "refused" },
-            dispute: {
-              caseId: "CASE-567648",
-              openedAt: at,
-              reason: "Doesn't match the specification",
-              cents,
-              messages: [
-                {
-                  id: "s-dm-1",
-                  at,
-                  author: "manufacturer",
-                  text: "We made 60 pcs to the accepted specification and checked every unit before shipping. We can't refund this without evidence of the problem. Please share photos of the boards. — Aisha Rahman, Penang Precision Assembly",
-                  files: [],
-                },
-                { id: "s-dm-2", at: at + 1000, author: "ideeza", text: "IDEEZA opened this case because the refund wasn't agreed. The money stays with IDEEZA until it is decided. IDEEZA answers within 7 business days.", files: [] },
-                {
-                  id: "s-dm-3",
-                  at: at + 5 * HOUR_MS,
-                  author: "you",
-                  text: "Photos attached: the pads are tin-coloured and uneven, which is HASL. The quote and the order say ENIG.",
-                  files: [
-                    { name: "board-pads-closeup.jpg", size: 412_000, type: "image/jpeg", url: img("solar-mppt-controller.png") },
-                    { name: "accepted-spec.png", size: 238_000, type: "image/png", url: img("65w-gan-charger-board.png") },
-                  ],
-                },
-                {
-                  id: "s-dm-4",
-                  at: at + 2 * DAY_MS,
-                  author: "manufacturer",
-                  text: "Thank you for the photos. We are checking the batch records for this order and will reply here.",
-                  files: [],
-                },
-              ],
-            },
+            refund: { reason, cents, text: claim, at: at - 10_000, answerAt: at, outcome: "refused" },
+            // The manufacturer's side comes with its own evidence: a photo from its inspection and the QC report.
+            dispute: respondentTurn(o, opened, m, at + 2 * HOUR_MS, [
+              { name: "final-inspection.jpg", size: 412_000, type: "image/jpeg", url: img("solar-mppt-controller.png") },
+              { name: "qc-report.csv", size: 3_400, type: "text/csv" },
+            ]),
           };
         },
       },
       shipTo,
       now,
     ),
-    plantOrder(
+    po(
       {
         n: 102384,
         rfq: 1035,
@@ -661,7 +668,7 @@ export function seedData(now: number): ManufacturingData {
       now,
     ),
     // History.
-    plantOrder(
+    po(
       {
         n: 102387,
         rfq: 1034,
@@ -684,7 +691,7 @@ export function seedData(now: number): ManufacturingData {
       shipTo,
       now,
     ),
-    plantOrder(
+    po(
       {
         n: 102386,
         rfq: 1033,
@@ -703,7 +710,7 @@ export function seedData(now: number): ManufacturingData {
       shipTo,
       now,
     ),
-    plantOrder(
+    po(
       {
         n: 102385,
         rfq: 1032,

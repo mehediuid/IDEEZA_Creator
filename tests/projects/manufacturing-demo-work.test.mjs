@@ -1,18 +1,20 @@
-// The demo projects' manufacturing (owner 2026-11-30: a new account is never blank in Manufacturing;
-// every kind of data there to try). Each demo project gets its stage from its own build, through
-// the same rules a person's clicks use, and a project the maker already sent is left alone.
+// Manufacturing's sample work on the account's own projects (owner 2026-11-30: a new account is
+// never blank, and what Manufacturing shows must match My projects). Every slot sits on a demo
+// project, made from its build; an older record is rehomed, keeping the maker's own work.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
 const { demoSeedOf } = await import("../../.tmp-test/lib/demo/demo-projects.js");
-const { withDemoProjectWork, DEMO_MANUFACTURING_STAGES } = await import("../../.tmp-test/lib/demo/demo-manufacturing.js");
+const { demoSeedRecord, withDemoCheckout, rehomeManufacturing, DEMO_HOMES } = await import("../../.tmp-test/lib/demo/demo-manufacturing.js");
 const { buildsOf, productsOfProject } = await import("../../.tmp-test/lib/manual/project-read.js");
 const { seedData } = await import("../../.tmp-test/lib/manufacturing/seed.js");
 const { manufacturingStatusOf } = await import("../../.tmp-test/lib/manufacturing/project-status.js");
+const { orderStatusOf } = await import("../../.tmp-test/lib/manufacturing/rules.js");
 const { settle } = await import("../../.tmp-test/lib/manufacturing/sim.js");
-const { nextOrderId, nextRequestId } = await import("../../.tmp-test/lib/manufacturing/ids.js");
+const { nextOrderId } = await import("../../.tmp-test/lib/manufacturing/ids.js");
 
 const NOW = new Date(2026, 10, 30, 10, 0).getTime();
+const DEMO = ["proj_demo_plant", "proj_demo_lamp", "proj_demo_band", "proj_demo_logger"];
 
 function sourcesOf(now) {
   const seed = demoSeedOf(now);
@@ -26,35 +28,62 @@ function sourcesOf(now) {
   return out;
 }
 
-test("every demo project gets its stage, made from its own build", () => {
-  const data = settle(withDemoProjectWork(seedData(NOW), sourcesOf(NOW), NOW), NOW).data;
-  const kinds = Object.fromEntries(Object.keys(DEMO_MANUFACTURING_STAGES).map((id) => [id, manufacturingStatusOf(data, { projectId: id }, NOW)?.kind ?? null]));
-  assert.deepEqual(kinds, { proj_demo_logger: "draft", proj_demo_band: "quotes", proj_demo_lamp: "checkout", proj_demo_plant: "order" });
-  // The order is in production, the drafts carry the project's own board and picture.
-  const plant = manufacturingStatusOf(data, { projectId: "proj_demo_plant" }, NOW);
-  assert.equal(plant.status, "in_progress");
-  const logger = data.drafts.find((d) => d.projectId === "proj_demo_logger");
-  assert.ok(logger.parts.some((p) => p.kind === "pcb" && p.name === "LogTag PCB"));
-  assert.match(logger.image, /ble-logger/);
-  // The band's request asked 100 and also priced 250; two quotes came, one request was withdrawn.
-  const bandDraft = data.drafts.find((d) => d.projectId === "proj_demo_band");
-  const r = data.requests.find((x) => x.draftId === bandDraft.id);
-  assert.deepEqual(r.volumes, [100, 250]);
-  const states = data.quotes.filter((q) => q.requestId === r.id).map((q) => q.status).sort();
-  assert.ok(states.includes("withdrawn"));
-  assert.equal(states.filter((s) => s === "received").length, 2);
-  // A person's next request and order still count up from the top.
+const record = () => settle(withDemoCheckout(demoSeedRecord(sourcesOf(NOW), NOW), sourcesOf(NOW), NOW), NOW).data;
+
+test("every sample sits on a project in My projects, except the bought copy", () => {
+  const data = record();
+  for (const d of data.drafts) {
+    if (d.copy) continue;
+    assert.ok(DEMO.includes(d.projectId), `${d.id} → ${d.projectId}`);
+  }
+  const names = { proj_demo_plant: "Smart Plant Pot", proj_demo_lamp: "Gesture LED Lamp", proj_demo_band: "Heart Rate Band", proj_demo_logger: "BLE Data Logger" };
+  for (const o of data.orders) {
+    const d = data.drafts.find((x) => x.id === o.draftId);
+    assert.equal(o.projectName, names[d.projectId], o.id);
+  }
+  // The Draft tab: the logger's own board, not the sample drone's.
+  const logger = data.drafts.find((d) => d.id === "s-mfd-drone");
+  assert.equal(logger.projectId, "proj_demo_logger");
+  assert.ok(logger.parts.some((p) => p.name === "LogTag PCB"));
+  // RFQ-1042 in every quote state, on the band.
+  assert.equal(data.drafts.find((d) => d.id === "s-mfd-hub").projectId, "proj_demo_band");
+  const states = new Set(data.quotes.filter((q) => q.requestId === "RFQ-1042").map((q) => q.status));
+  for (const s of ["received", "declined", "expired", "pending"]) assert.ok(states.has(s), s);
+  // Each order is where DEMO_HOMES puts it, every status still there.
+  for (const [n, projectId] of Object.entries(DEMO_HOMES.orders)) {
+    const o = data.orders.find((x) => x.id === `ORD-${n}`);
+    assert.equal(data.drafts.find((d) => d.id === o.draftId).projectId, projectId, n);
+  }
+  const statuses = new Set(data.orders.map((o) => orderStatusOf(o, NOW)));
+  for (const s of ["accepted", "shipped", "delivered", "refund_requested", "disputed", "cancel_requested", "completed", "refunded", "cancelled"]) assert.ok(statuses.has(s), s);
+  // The lamp's checkout is left unpaid; every project page has a Manufacturing line.
+  assert.ok(data.quotes.some((q) => q.acceptedVolume === 50 && !q.orderId));
+  for (const id of DEMO) assert.ok(manufacturingStatusOf(data, { projectId: id }, NOW), id);
   assert.equal(nextOrderId(data), "ORD-102394");
-  assert.ok(Number(nextRequestId(data).slice(4)) > 1042);
 });
 
-test("a demo project the maker already sent keeps only its own work; the rest is added once", () => {
-  const base = seedData(NOW);
-  const own = { ...base.drafts[0], id: "mfd_mine", projectId: "proj_demo_plant", sample: undefined };
-  const data = withDemoProjectWork({ ...base, drafts: [own, ...base.drafts] }, sourcesOf(NOW), NOW);
-  assert.equal(data.drafts.filter((d) => d.projectId === "proj_demo_plant").length, 1);
-  assert.equal(data.orders.some((o) => o.id === "ORD-102383"), false);
-  const again = withDemoProjectWork(data, sourcesOf(NOW), NOW);
-  assert.equal(again.drafts.length, data.drafts.length);
-  assert.equal(again.requests.length, data.requests.length);
+test("an older record is rehomed: samples on made-up projects out, the maker's own work kept", () => {
+  const old = seedData(NOW);
+  const own = { ...old.drafts[0], id: "mfd_mine", projectId: "proj_demo_plant", projectName: "Smart Plant Pot", sample: undefined };
+  // The maker paid an order on a sample draft once: that thread stays.
+  const paidOn = old.orders[1];
+  const mineOrder = { ...paidOn, id: "ORD-102400", sample: undefined };
+  const before = { ...old, drafts: [own, ...old.drafts], orders: [...old.orders, mineOrder] };
+  const merged = withDemoCheckout(rehomeManufacturing(before, demoSeedRecord(sourcesOf(NOW), NOW)), sourcesOf(NOW), NOW);
+  assert.ok(merged.drafts.some((d) => d.id === "mfd_mine"));
+  assert.ok(merged.orders.some((o) => o.id === "ORD-102400"));
+  assert.ok(merged.drafts.some((d) => d.id === paidOn.draftId), "the thread under the maker's order stays");
+  const madeUp = merged.drafts.filter((d) => !d.copy && !d.projectId && d.id !== paidOn.draftId);
+  assert.deepEqual(madeUp.map((d) => d.id), []);
+  assert.equal(merged.drafts.find((d) => d.id === "s-mfd-hub").projectId, "proj_demo_band");
+  // Once: running it again changes nothing.
+  const again = withDemoCheckout(rehomeManufacturing(merged, demoSeedRecord(sourcesOf(NOW), NOW)), sourcesOf(NOW), NOW);
+  assert.equal(again.drafts.length, merged.drafts.length);
+  assert.equal(again.orders.length, merged.orders.length);
+});
+
+test("without projects the sample keeps its own made-up projects (tests, an empty browser)", () => {
+  const plain = seedData(NOW);
+  assert.equal(plain.drafts.find((d) => d.id === "s-mfd-drone").projectName, "Complete Drone System");
+  assert.equal(plain.drafts.find((d) => d.id === "s-mfd-drone").projectId, null);
 });

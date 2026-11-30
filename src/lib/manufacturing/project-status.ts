@@ -17,11 +17,13 @@
 
 import { checkoutVolumeOf } from "./quotes-view";
 import { rowLineOf } from "./orders-view";
-import { deliveredAtOf, orderStatusOf, quoteStatusOf } from "./rules";
+import { ORDER_STATUS_LABEL, deliveredAtOf, orderStatusOf, quoteStatusOf } from "./rules";
 import { checkoutHref, draftHref, hubHref, orderHref, quotesHref } from "./routes";
 import type { Draft, ManufacturingData, Order, OrderStatus } from "./types";
 
-export type ManufacturingTarget = { projectId: string; productId?: string | null };
+/** A project (or one product of it), or a bought copy's project by its marketplace id (`copyOf`,
+ *  "p7": the drafts made from that purchase's copies, My projects › Purchased). */
+export type ManufacturingTarget = { projectId?: string; productId?: string | null; copyOf?: string };
 
 export type ManufacturingStatus =
   | { kind: "order"; order: Order; status: OrderStatus; line: string | null; href: string; more: number }
@@ -45,7 +47,8 @@ const FINISHED: readonly OrderStatus[] = ["completed", "cancelled", "refunded"];
 
 function draftsOf(data: ManufacturingData, t: ManufacturingTarget): Draft[] {
   return data.drafts.filter((d) => {
-    if (d.projectId === null || d.projectId !== t.projectId) return false;
+    if (t.copyOf) return !!d.copy && d.copy.copyKey.startsWith(`${t.copyOf}:`);
+    if (!t.projectId || d.projectId === null || d.projectId !== t.projectId) return false;
     if (!t.productId) return true;
     if (d.productId) return d.productId === t.productId;
     return d.parts.some((p) => p.productId === t.productId);
@@ -92,4 +95,23 @@ export function manufacturingStatusOf(data: ManufacturingData, t: ManufacturingT
   const last = orders.filter((x) => x.s === "completed").sort((a, b) => b.o.paid.at - a.o.paid.at)[0];
   if (last) return { kind: "made", order: last.o, status: last.s, href: orderHref(last.o.id), more: 0 };
   return null;
+}
+
+/** The status in a few words, for a My projects card (owner 2026-11-30: from My projects you can
+ *  tell which project is in manufacturing): "In Progress", "Quote accepted, not paid",
+ *  "2 quotes in", "Draft", "Made before", and "+n more" when there is more. */
+export function manufacturingWordsOf(s: ManufacturingStatus): string {
+  const word =
+    s.kind === "order"
+      ? ORDER_STATUS_LABEL[s.status]
+      : s.kind === "checkout"
+        ? "Quote accepted, not paid"
+        : s.kind === "quotes"
+          ? s.received
+            ? `${s.received} ${s.received === 1 ? "quote" : "quotes"} in`
+            : "Waiting for quotes"
+          : s.kind === "draft"
+            ? "Draft"
+            : "Made before";
+  return s.more > 0 ? `${word} · +${s.more} more` : word;
 }

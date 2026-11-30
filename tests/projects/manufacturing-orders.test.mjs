@@ -115,7 +115,7 @@ test("the Dispute Center: case number, every file of the thread, kinds", () => {
   const files = view.disputeFilesOf(o.dispute.messages);
   assert.deepEqual(
     files.map((f) => f.name),
-    ["board-pads-closeup.jpg", "accepted-spec.png"],
+    ["final-inspection.jpg", "qc-report.csv"],
   );
   assert.equal(view.extOf("report.docx"), "DOCX");
   assert.equal(view.extOf("noext"), "FILE");
@@ -144,7 +144,7 @@ test("an order's dates and money (U20, U21): the checkout's Arrives by, where th
   assert.match(view.paymentLineOf(o, "accepted", "Formosa", null), /^Held by IDEEZA · released when you confirm delivery or on \d+ \w+$/);
   const done = order("completed");
   assert.match(view.paymentLineOf(done, "completed", "Pearl River", rules.deliveredAtOf(done, NOW)), /^Released to Pearl River on \d+ \w+$/);
-  assert.match(view.paymentLineOf(order("disputed"), "disputed", "x", null), /until the dispute is decided/);
+  assert.match(view.paymentLineOf(order("disputed"), "disputed", "x", null), /until the dispute ends/);
   assert.match(view.cancelRuleOf(o), /^You can cancel until production starts/);
 });
 

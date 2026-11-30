@@ -15,7 +15,8 @@
 //   manufacturer's statement in the thread (IDEEZA then decides, not simulated, D12).
 // Pure, relative imports only.
 
-import { AUTO_RELEASE_DAYS, DISPUTE_ANSWER_LINE, QUOTE_VALID_DAYS, shippingMethodOf } from "./catalog";
+import { openingOf, respondentTurn } from "./dispute";
+import { AUTO_RELEASE_DAYS, QUOTE_VALID_DAYS, shippingMethodOf } from "./catalog";
 import { declineReasonsOf, fitOf, quotedVolumeOf } from "./fit";
 import { nextCaseId } from "./ids";
 import { manufacturerOf } from "./manufacturers";
@@ -135,25 +136,25 @@ function landOrder(data: ManufacturingData, o: Order, now: number): Order {
           openedAt: at,
           reason: next.refund.reason,
           cents: next.refund.cents,
-          messages: [
-            {
-              id: `${next.id}-m1`,
-              at,
-              author: "manufacturer",
-              text: `We made ${next.volume.toLocaleString("en-US")} pcs to the accepted specification and checked every unit before shipping. We can't refund ${usd(next.refund.cents)} for "${next.refund.reason}" without evidence of the problem. Please share photos or test results and we will look again.${m ? ` — ${m.contact}, ${m.name}` : ""}`,
-              files: [],
-            },
-            {
-              id: `${next.id}-m2`,
-              at: at + 1000,
-              author: "ideeza",
-              text: `IDEEZA opened this case because the refund wasn't agreed. The money stays with IDEEZA until it is decided. ${DISPUTE_ANSWER_LINE}`,
-              files: [],
-            },
-          ],
+          // Owner 2026-11-30: the claim and IDEEZA's note to both; the manufacturer's turn comes next.
+          ...openingOf({
+            idPrefix: next.id,
+            claimAt: next.refund.at,
+            openedAt: at,
+            reason: next.refund.reason,
+            cents: next.refund.cents,
+            claim: next.refund.text,
+            claimFiles: next.refund.files ?? [],
+            m: m ?? null,
+          }),
         },
       };
     }
+  }
+  // The manufacturer's turn in a dispute (owner 2026-11-30, dispute.ts): agree or disagree, or
+  // its answer to the lawyer's fee.
+  if (next.dispute?.dueAt !== undefined && next.dispute.dueAt <= now) {
+    next = { ...next, dispute: respondentTurn(next, next.dispute, manufacturerOf(next.manufacturerId) ?? null, next.dispute.dueAt) };
   }
   return next;
 }
@@ -195,6 +196,7 @@ export function nextEventAt(data: ManufacturingData, now: number): number | null
     const status = orderStatusOf(o, now);
     if (o.cancel && !o.cancel.agreed) soon(o.cancel.answerAt);
     if (o.refund && !o.refund.outcome) soon(o.refund.answerAt);
+    soon(o.dispute?.dueAt);
     soon(o.addressChange?.answerAt);
     if (status === "accepted" || status === "in_progress" || status === "shipped") for (const t of o.stepAt) soon(t);
     if (status === "delivered" && o.confirmedAt === undefined) soon(o.stepAt[6] + AUTO_RELEASE_DAYS * DAY_MS);

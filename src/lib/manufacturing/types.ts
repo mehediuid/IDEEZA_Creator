@@ -308,7 +308,21 @@ export type OrderStatus =
   | "refunded"
   | "disputed";
 
-export type DisputeMessage = { id: string; at: number; author: "you" | "manufacturer" | "ideeza"; text: string; files: { name: string; size: number; type: string; url?: string }[] };
+export type DisputeMessage = {
+  id: string;
+  at: number;
+  author: "you" | "manufacturer" | "ideeza";
+  text: string;
+  files: { name: string; size: number; type: string; url?: string }[];
+  /** The case manager's list (the rules, dispute.ts) and the line after it. */
+  points?: string[];
+  outro?: string;
+  /** Agree / Disagree, when the message is one side's answer (dispute.ts). */
+  decision?: "agree" | "disagree";
+};
+
+/** Whose turn a dispute is on, or how it ended (dispute.ts). */
+export type DisputeStage = "respondent" | "you" | "lawyer" | "resolved" | "court" | "dismissed";
 
 export type Order = {
   /** "ORD-102394". */
@@ -347,7 +361,20 @@ export type Order = {
   addressChange?: { to: Address; at: number; answerAt: number };
   /** U28: the manufacturer's one question; production waits from `at` until it's answered. */
   question?: { at: number; text: string; answer?: { text: string; at: number } };
-  dispute?: { caseId: string; openedAt: number; reason: string; cents: number; messages: DisputeMessage[] };
+  /** The Dispute Center case (dispute.ts): `round` of DISPUTE_ROUNDS, whose turn (`stage`), when the
+   *  manufacturer's turn lands (`dueAt`), how it ended (`outcome`), the lawyer's fee and answers. */
+  dispute?: {
+    caseId: string;
+    openedAt: number;
+    reason: string;
+    cents: number;
+    messages: DisputeMessage[];
+    round?: number;
+    stage?: DisputeStage;
+    dueAt?: number;
+    outcome?: { kind: "refunded" | "released" | "court" | "dismissed"; at: number };
+    lawyer?: { feeCents: number; you?: "agree" | "disagree"; them?: "agree" | "disagree" };
+  };
   /** Confirm Delivery (G12); else the money goes to the manufacturer 14 days after delivery (D5). */
   confirmedAt?: number;
   review?: { stars: number; text: string; anonymous: boolean; at: number };

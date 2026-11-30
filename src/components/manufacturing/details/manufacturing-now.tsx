@@ -16,7 +16,7 @@ import { FactoryIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Badge, linkVariants } from "@/components/ideeza";
 import { pcs } from "@/lib/manufacturing/money";
-import { manufacturingStatusOf, type ManufacturingStatus, type ManufacturingTarget } from "@/lib/manufacturing/project-status";
+import { manufacturingStatusOf, manufacturingWordsOf, type ManufacturingStatus, type ManufacturingTarget } from "@/lib/manufacturing/project-status";
 import { hubHref } from "@/lib/manufacturing/routes";
 import { useManufacturing } from "@/lib/manufacturing/store";
 import { cn } from "@/lib/utils";
@@ -39,6 +39,21 @@ function partsOf(s: ManufacturingStatus): { chip: React.ReactNode; text: string;
     case "made":
       return { chip: <OrderChip status={s.status} />, text: `Last made: ${s.order.id} · ${pcs(s.order.volume)}`, link: "View order" };
   }
+}
+
+/** "Manufacturing · In Progress · +1 more" for a My projects card, when it has work in
+ *  Manufacturing; else nothing (owner 2026-11-30: My projects says which ones are). Plain text: the
+ *  card's one link is the card itself. */
+export function ManufacturingCardLine({ target }: { target: ManufacturingTarget }) {
+  const { hydrated, data, now } = useManufacturing();
+  const s = hydrated ? manufacturingStatusOf(data, target, now) : null;
+  if (!s) return null;
+  return (
+    <p className="mt-[2px] flex min-w-0 items-center gap-[6px] text-sm leading-sm text-text-secondary">
+      <Icon icon={FactoryIcon} size={14} className="shrink-0" />
+      <span className="truncate">Manufacturing · {manufacturingWordsOf(s)}</span>
+    </p>
+  );
 }
 
 export function ManufacturingNow({ target, className }: { target: ManufacturingTarget; className?: string }) {

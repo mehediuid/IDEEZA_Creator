@@ -9,6 +9,8 @@ import { arrivesByOf, shipDateOf, shortDate } from "./checkout";
 import { DAY_MS, addDays, dateText, pcs, usd } from "./money";
 import { requestEstimateCents, weightKgOf } from "./price";
 import type { DisputeMessage, DraftPart, FileRef, Order, OrderStatus, PartKind, ServiceId } from "./types";
+import { disputeRowWordsOf, disputeStateWordsOf } from "./dispute";
+import { manufacturerOf } from "./manufacturers";
 
 /** "70 × 50 mm", "75 × 55 × 30 mm" (whole millimetres stay whole). */
 const mm = (...n: number[]): string => `${n.map((x) => String(Math.round(x * 100) / 100)).join(" × ")} mm`;
@@ -231,9 +233,9 @@ export function paymentLineOf(o: Order, status: OrderStatus, mfr: string, delive
     case "cancelled":
       return o.cancel ? `Refunded to you in full on ${shortDate(o.cancel.answerAt)}` : "Refunded to you in full";
     case "refunded":
-      return o.refund ? `${usd(o.refund.cents)} refunded to you on ${shortDate(o.refund.answerAt)}` : "Refunded to you";
+      return o.refund ? `${usd(o.refund.cents)} refunded to you on ${shortDate(o.dispute?.outcome?.at ?? o.refund.answerAt)}` : "Refunded to you";
     case "disputed":
-      return "Held by IDEEZA until the dispute is decided";
+      return o.dispute?.stage === "court" ? "Held by IDEEZA while the case is in court" : "Held by IDEEZA until the dispute ends";
     case "cancel_requested":
       return `Held by IDEEZA while ${mfr} answers your cancel request`;
     case "refund_requested":
@@ -270,10 +272,11 @@ export function standOf(o: Order, status: OrderStatus, mfr: string, deliveredAt:
     case "refund_requested":
       return o.refund ? { tone: "info", text: `You asked for a ${usd(o.refund.cents)} refund on ${dateText(o.refund.at)} (${o.refund.reason}). Waiting for ${mfr}'s answer.` } : null;
     case "refunded":
-      return o.refund ? { tone: "good", text: `${usd(o.refund.cents)} was refunded to you on ${dateText(o.refund.answerAt)}.` } : null;
+      return o.refund ? { tone: "good", text: `${usd(o.refund.cents)} was refunded to you on ${dateText(o.dispute?.outcome?.at ?? o.refund.answerAt)}.` } : null;
     case "disputed":
+      // Owner 2026-11-30 (dispute.ts): whose turn it is, the round, or the court.
       return o.dispute
-        ? { tone: "error", text: `In dispute since ${dateText(o.dispute.openedAt)}: ${usd(o.dispute.cents)} for "${o.dispute.reason}". IDEEZA holds the money. Decision expected by ${dateText(decisionByOf(o.dispute.openedAt))}.` }
+        ? { tone: "error", text: `In dispute since ${dateText(o.dispute.openedAt)}: ${usd(o.dispute.cents)} for "${o.dispute.reason}". ${disputeStateWordsOf(o.dispute, manufacturerOf(o.manufacturerId) ?? null)}. IDEEZA holds the money.` }
         : null;
     case "delivered":
       return deliveredAt !== null
@@ -344,7 +347,7 @@ export function rowLineOf(o: Order, status: OrderStatus, deliveredAt: number | n
     case "refund_requested":
       return "Waiting for the manufacturer";
     case "disputed":
-      return o.dispute ? `Decision by ${shortDate(decisionByOf(o.dispute.openedAt))}` : null;
+      return o.dispute ? disputeRowWordsOf(o.dispute) : null;
     case "refunded":
       return o.refund ? `${usd(o.refund.cents)} refunded` : null;
     case "cancelled":

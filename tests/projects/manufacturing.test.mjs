@@ -425,16 +425,18 @@ test("cancel, refund ≤ half (refunded), refund > half (disputed), dispute repl
   assert.equal(rules.orderStatusOf(rules.orderOf(r, "ORD-102394"), t2 + 10 * S), "refunded");
 
   let dsp = ok(rules.requestRefund(base, "ORD-102394", { reason: "Other", cents: o.totalCents, text: "Wrong boards" }, t2));
-  dsp = sim.settle(dsp, t2 + 10 * S).data;
+  dsp = sim.settle(dsp, t2 + 60 * S).data;
   const disputed = rules.orderOf(dsp, "ORD-102394");
-  assert.equal(rules.orderStatusOf(disputed, t2 + 10 * S), "disputed");
+  assert.equal(rules.orderStatusOf(disputed, t2 + 60 * S), "disputed");
   assert.equal(disputed.dispute.caseId, "CASE-567648");
-  assert.deepEqual(disputed.dispute.messages.map((m) => m.author), ["manufacturer", "ideeza"]);
+  // The claim, IDEEZA to both, the manufacturer disagrees, IDEEZA asks you (owner 2026-11-30).
+  assert.deepEqual(disputed.dispute.messages.map((m) => m.author), ["you", "ideeza", "manufacturer", "ideeza"]);
+  assert.equal(disputed.dispute.stage, "you");
   assert.deepEqual(rules.menuOf("disputed").map((m) => m.label), ["View Details", "Message Manufacturer", "Manage Dispute"]);
-  no(rules.replyDispute(dsp, "ORD-102394", "", [], t2 + 11 * S), /Describe/);
-  no(rules.replyDispute(dsp, "ORD-102394", "See photo", [{ name: "x.pdf", size: 1, type: "application/pdf" }], t2 + 11 * S), /only jpg/);
-  dsp = ok(rules.replyDispute(dsp, "ORD-102394", "See photo", [{ name: "x.jpg", size: 1, type: "image/jpeg" }], t2 + 11 * S));
-  assert.equal(rules.orderOf(dsp, "ORD-102394").dispute.messages.at(-1).author, "you");
+  no(rules.answerDispute(dsp, "ORD-102394", { decision: "disagree", text: "", files: [] }, t2 + 61 * S), /Describe/);
+  no(rules.answerDispute(dsp, "ORD-102394", { decision: "disagree", text: "See photo", files: [{ name: "x.pdf", size: 1, type: "application/pdf" }] }, t2 + 61 * S), /only jpg/);
+  dsp = ok(rules.answerDispute(dsp, "ORD-102394", { decision: "disagree", text: "See photo", files: [{ name: "x.jpg", size: 1, type: "image/jpeg" }] }, t2 + 61 * S));
+  assert.equal(rules.orderOf(dsp, "ORD-102394").dispute.messages.at(-2).author, "you");
   // Production stops once a refund is asked.
   assert.equal(rules.currentStepOf(rules.orderOf(dsp, "ORD-102394"), t2 + 999 * S), rules.currentStepOf(o, t2));
 });

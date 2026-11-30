@@ -5,6 +5,7 @@
 //
 // Relative imports only.
 
+import { isClosed, stageOf, yourLawyerAnswer, yourTurn } from "./dispute";
 import {
   ADVANCED_OPTIONS,
   ASSEMBLY_SIDES,
@@ -969,7 +970,13 @@ export const deliveredAtOf = (o: Order, now: number): number | null => (currentS
 /** G10, X14: the steps drive the status (1 Accepted, 2–5 In Progress, 6 Shipped, 7 Delivered);
  *  Completed once you confirm, or 14 days after delivery (D5); a cancel, refund or dispute on top. */
 export function orderStatusOf(o: Order, now: number): OrderStatus {
-  if (o.dispute) return "disputed";
+  if (o.dispute) {
+    // A case that ended: refunded (the manufacturer agreed), or paid out (you agreed, or it was dismissed).
+    const k = o.dispute.outcome?.kind;
+    if (k === "refunded") return "refunded";
+    if (k === "released" || k === "dismissed") return "completed";
+    return "disputed";
+  }
   if (o.refund) return o.refund.outcome === "refunded" ? "refunded" : "refund_requested";
   if (o.cancel) return o.cancel.agreed ? "cancelled" : "cancel_requested";
   if (o.confirmedAt !== undefined) return "completed";
@@ -1166,14 +1173,28 @@ export function disputeReplyProblem(text: string, files: readonly DisputeFile[])
   return null;
 }
 
-/** Submit in the Dispute Center (H05). IDEEZA decides; the decision isn't simulated (D12). */
-export function replyDispute(data: ManufacturingData, orderId: string, text: string, files: readonly DisputeFile[], now: number): Change {
+/** Your answer in the Dispute Center when it's your turn (owner 2026-11-30, dispute.ts): Agree
+ *  (the case closes, no refund) or Disagree with your words and evidence, which IDEEZA takes to
+ *  the manufacturer — or, after the last round, proposes the lawyer. */
+export function answerDispute(data: ManufacturingData, orderId: string, a: { decision: "agree" | "disagree"; text: string; files: readonly DisputeFile[] }, now: number): Change {
   return withOrder(data, orderId, (o) => {
     if (!o.dispute) return refuse("This order has no dispute.");
-    const problem = disputeReplyProblem(text, files);
-    if (problem) return refuse(problem);
-    const message = { id: newId("dm"), at: now, author: "you" as const, text: text.trim(), files: files.map((f) => ({ ...f })) };
-    return { ...o, dispute: { ...o.dispute, messages: [...o.dispute.messages, message] } };
+    if (isClosed(o.dispute)) return refuse("This case is closed.");
+    if (stageOf(o.dispute) !== "you") return refuse("It isn't your turn yet.");
+    if (a.decision === "disagree") {
+      const problem = disputeReplyProblem(a.text, a.files);
+      if (problem) return refuse(problem);
+    }
+    return { ...o, dispute: yourTurn(o.dispute, mfr(o.manufacturerId) ?? null, { decision: a.decision, text: a.text, files: a.files.map((f) => ({ ...f })) }, now) };
+  });
+}
+
+/** Your answer to the lawyer's fee (dispute.ts): agree to share it, or not (the case is dismissed). */
+export function answerLawyer(data: ManufacturingData, orderId: string, agree: boolean, now: number): Change {
+  return withOrder(data, orderId, (o) => {
+    if (!o.dispute || stageOf(o.dispute) !== "lawyer") return refuse("There is no lawyer's fee to answer.");
+    if (o.dispute.lawyer?.you) return refuse("You've answered this.");
+    return { ...o, dispute: yourLawyerAnswer(o.dispute, mfr(o.manufacturerId) ?? null, agree, now) };
   });
 }
 
@@ -1467,8 +1488,19 @@ export function noticesOf(data: ManufacturingData, now: number): Notice[] {
       out.push({ id: `refunded:${o.id}`, title: "Refund Approved", body: sentence(`${name} agreed. ${usd(o.refund.cents)} for ${o.id} comes back to you`), href: orderHref(o.id), at: o.refund.answerAt });
     if (o.refund?.outcome === "refused")
       out.push({ id: `refused:${o.id}`, title: "Refund Refused", body: sentence(`${name} didn't agree to refund ${usd(o.refund.cents)} for ${o.id}. IDEEZA holds the money until the dispute is decided`), href: orderHref(o.id), at: o.refund.answerAt });
-    if (o.dispute)
-      out.push({ id: `dispute:${o.id}`, title: "Dispute Opened", body: sentence(`Case ${o.dispute.caseId} for ${o.id}: ${usd(o.dispute.cents)} for "${o.dispute.reason}". IDEEZA answers within 7 business days`), href: disputeHref(o.id), at: o.dispute.openedAt });
+    if (o.dispute) {
+      const d = o.dispute;
+      out.push({ id: `dispute:${o.id}`, title: "Dispute Opened", body: sentence(`Case ${d.caseId} for ${o.id}: ${usd(d.cents)} for "${d.reason}". IDEEZA's case manager has written to you both`), href: disputeHref(o.id), at: d.openedAt });
+      // Owner 2026-11-30 (dispute.ts): each time it's your turn, and how the case ended.
+      const lastIdeeza = [...d.messages].reverse().find((x) => x.author === "ideeza");
+      const stage = stageOf(d);
+      if ((stage === "you" || (stage === "lawyer" && !d.lawyer?.you)) && lastIdeeza)
+        out.push({ id: `dispute-turn:${o.id}:${lastIdeeza.id}`, title: "Your Answer Needed", body: sentence(stage === "lawyer" ? `Case ${d.caseId}: do you agree to share the lawyer's fee?` : `Case ${d.caseId}: ${name} disagrees. Do you agree?`), href: disputeHref(o.id), at: lastIdeeza.at });
+      if (d.outcome) {
+        const words = { refunded: `${name} agreed: ${usd(d.cents)} is refunded to you`, released: "You agreed: the case is closed", court: "The case goes to an international court", dismissed: "The dispute was dismissed" }[d.outcome.kind];
+        out.push({ id: `dispute-end:${o.id}`, title: d.outcome.kind === "court" ? "Dispute Goes to Court" : "Dispute Closed", body: sentence(`Case ${d.caseId}: ${words}`), href: disputeHref(o.id), at: d.outcome.at });
+      }
+    }
     const deliveredAt = step >= 6 ? o.stepAt[6] : null;
     if (status === "completed") {
       const at = releasedAtOf(o, deliveredAt);
