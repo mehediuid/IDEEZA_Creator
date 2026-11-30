@@ -7,13 +7,13 @@ to build and how to check it is done, and links to its Jira ticket.
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
 | [CL-068](#cl-068-manufacturing-sample-work-on-your-own-projects) | Manufacturing sample work on your own projects | 30 Nov 2026 | None: prototype only | Nothing to build |
-| [CL-067](#cl-067-design-system-link-buttons-on-hover-greyed-text-the-toggles-off-track-toasts-that-wait-and-pick-one-chips) | Design system: link buttons on hover, greyed text, the Toggle's off track, toasts that wait and pick-one chips | 30 Nov 2026 | Not created yet | Not started |
-| [CL-066](#cl-066-manufacturing-the-dispute-center-in-turns) | Manufacturing: the Dispute Center, in turns | 30 Nov 2026 | Not created yet | Not started |
-| [CL-065](#cl-065-manufacturing-orders-from-paid-to-delivered) | Manufacturing: orders, from paid to delivered | 30 Nov 2026 | Not created yet | Not started |
-| [CL-064](#cl-064-manufacturing-secure-checkout-and-payment) | Manufacturing: secure checkout and payment | 30 Nov 2026 | Not created yet | Not started |
-| [CL-063](#cl-063-manufacturing-the-quotes-review-parts-and-a-conversation-with-each-manufacturer) | Manufacturing: the quotes, Review Parts and a conversation with each manufacturer | 30 Nov 2026 | Not created yet | Not started |
-| [CL-062](#cl-062-manufacturing-choose-manufacturers-and-ask-them-for-quotes) | Manufacturing: choose manufacturers and ask them for quotes | 30 Nov 2026 | Not created yet | Not started |
-| [CL-061](#cl-061-manufacturing-send-a-project-to-manufacturing-and-set-its-specifications) | Manufacturing: send a project to manufacturing and set its specifications | 30 Nov 2026 | Not created yet | Not started |
+| [CL-067](#cl-067-design-system-link-buttons-on-hover-greyed-text-the-toggles-off-track-toasts-that-wait-and-pick-one-chips) | Design system: link buttons on hover, greyed text, the Toggle's off track, toasts that wait and pick-one chips | 30 Nov 2026 | [PR-9862](https://ideeza.atlassian.net/browse/PR-9862) | Not started |
+| [CL-066](#cl-066-manufacturing-the-dispute-center-in-turns) | Manufacturing: the Dispute Center, in turns | 30 Nov 2026 | [PR-9861](https://ideeza.atlassian.net/browse/PR-9861) | Not started |
+| [CL-065](#cl-065-manufacturing-orders-from-paid-to-delivered) | Manufacturing: orders, from paid to delivered | 30 Nov 2026 | [PR-9860](https://ideeza.atlassian.net/browse/PR-9860) | Not started |
+| [CL-064](#cl-064-manufacturing-secure-checkout-and-payment) | Manufacturing: secure checkout and payment | 30 Nov 2026 | [PR-9859](https://ideeza.atlassian.net/browse/PR-9859) | Not started |
+| [CL-063](#cl-063-manufacturing-the-quotes-review-parts-and-a-conversation-with-each-manufacturer) | Manufacturing: the quotes, Review Parts and a conversation with each manufacturer | 30 Nov 2026 | [PR-9858](https://ideeza.atlassian.net/browse/PR-9858) | Not started |
+| [CL-062](#cl-062-manufacturing-choose-manufacturers-and-ask-them-for-quotes) | Manufacturing: choose manufacturers and ask them for quotes | 30 Nov 2026 | [PR-9857](https://ideeza.atlassian.net/browse/PR-9857) | Not started |
+| [CL-061](#cl-061-manufacturing-send-a-project-to-manufacturing-and-set-its-specifications) | Manufacturing: send a project to manufacturing and set its specifications | 30 Nov 2026 | [PR-9856](https://ideeza.atlassian.net/browse/PR-9856) | Not started |
 | [CL-060](#cl-060-dialogs-and-drawers-the-title-sits-beside--when-there-is-no-icon) | Dialogs and drawers: the title sits beside ✕ when there is no icon | 29 Nov 2026 | [PR-9845](https://ideeza.atlassian.net/browse/PR-9845) | Ready for development |
 | [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules) | Project Contributors: who has access, with which role and modules | 29 Nov 2026 | [PR-9844](https://ideeza.atlassian.net/browse/PR-9844) | Ready for development |
 | [CL-058](#cl-058-hourly-contracts-the-work-diary-and-reviewing-hours-by-session) | Hourly contracts: the work diary and reviewing hours by session | 29 Nov 2026 | [PR-9843](https://ideeza.atlassian.net/browse/PR-9843) | Ready for development |
@@ -133,7 +133,7 @@ No screenshots: nothing to build.
 
 ## CL-067 Design system: link buttons on hover, greyed text, the Toggle's off track, toasts that wait and pick-one chips
 
-**In the prototype:** 30 November 2026 · **Jira:** Not created yet · **Production:** Not started
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9862](https://ideeza.atlassian.net/browse/PR-9862) · **Production:** Not started
 
 **Screen:** Every link drawn as a button, every greyed (disabled) text, every Toggle (A10) and the shared toast across the website; the pick-one chips on Manufacturing's **PCB Details** (`/manufacturing/drafts/<draft>/pcb/<part>`), **3D Details** (`/manufacturing/drafts/<draft>/3d/<part>`) and **Request Quote** (`/manufacturing/drafts/<draft>/request`). Web.
 
@@ -196,7 +196,7 @@ Shown on a form that is new in this release, so there is no before.
 
 ## CL-066 Manufacturing: the Dispute Center, in turns
 
-**In the prototype:** 30 November 2026 · **Jira:** Not created yet · **Production:** Not started
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9861](https://ideeza.atlassian.net/browse/PR-9861) · **Production:** Not started
 
 **Screen:** Manufacturing › a Disputed order › **Open Dispute Center** (the order's banner) or ⋯ › **Manage Dispute** (`/manufacturing/orders/<order>/dispute`). Web.
 
@@ -298,7 +298,7 @@ A new feature, so there is no before.
 
 ## CL-065 Manufacturing: orders, from paid to delivered
 
-**In the prototype:** 30 November 2026 · **Jira:** Not created yet · **Production:** Not started
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9860](https://ideeza.atlassian.net/browse/PR-9860) · **Production:** Not started
 
 **Screen:** Sidebar › **Manage Works** › **Manufacturing** (`/manufacturing`): the **Active Order** tab (`/manufacturing?tab=active`) and the **Order History** tab (`/manufacturing?tab=history`); an order (`/manufacturing/orders/<order>`, its tabs `?tab=overview`, `?tab=products`, `?tab=progress`). Web.
 
@@ -491,7 +491,7 @@ A new feature, so there is no before.
 
 ## CL-064 Manufacturing: secure checkout and payment
 
-**In the prototype:** 30 November 2026 · **Jira:** Not created yet · **Production:** Not started
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9859](https://ideeza.atlassian.net/browse/PR-9859) · **Production:** Not started
 
 **Screen:** **Accept & Continue** in a quote's Quote Details, or **Continue to checkout** on its card (`/manufacturing/checkout/<quote>?volume=<n>`, with `&step=shipping` and `&step=payment` for the later steps). Web.
 
@@ -610,7 +610,7 @@ A new feature, so there is no before.
 
 ## CL-063 Manufacturing: the quotes, Review Parts and a conversation with each manufacturer
 
-**In the prototype:** 30 November 2026 · **Jira:** Not created yet · **Production:** Not started
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9858](https://ideeza.atlassian.net/browse/PR-9858) · **Production:** Not started
 
 **Screen:** Sidebar › **Manage Works** › **Manufacturing** › **Quotes** › **View** on a project (`/manufacturing/quotes/<draft>`, with `?tab=requests`, `?tab=accepted` and `?tab=activity`); the conversation with a manufacturer in **Messages** (`/messages/new?to=<manufacturer>&rfq=<draft>` opens it, or starts it with the first message); the bell and **Notifications** (`/notifications`). Web.
 
@@ -783,7 +783,7 @@ A new feature, so there is no before.
 
 ## CL-062 Manufacturing: choose manufacturers and ask them for quotes
 
-**In the prototype:** 30 November 2026 · **Jira:** Not created yet · **Production:** Not started
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9857](https://ideeza.atlassian.net/browse/PR-9857) · **Production:** Not started
 
 **Screen:** Manufacturing Details › **Select Manufacturer** (`/manufacturing/drafts/<draft>/manufacturers`), Compare manufacturers (`/manufacturing/drafts/<draft>/compare?ids=<a>,<b>`) and Request Quote (`/manufacturing/drafts/<draft>/request?ids=<a>,<b>`). Web.
 
@@ -887,7 +887,7 @@ A new feature, so there is no before.
 
 ## CL-061 Manufacturing: send a project to manufacturing and set its specifications
 
-**In the prototype:** 30 November 2026 · **Jira:** Not created yet · **Production:** Not started
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9856](https://ideeza.atlassian.net/browse/PR-9856) · **Production:** Not started
 
 **Screen:** Sidebar › **Manage Works** › **Manufacturing** (`/manufacturing`, tabs `?tab=draft|quotes|active|history`); a project's or a product's ⋯ › **Send to manufacturing** (`/projects/<project>`, `/projects/<project>/products/<product>`); a bought Physical copy's row (`/projects/purchased/<project>?tab=physical`); Manufacturing Details (`/manufacturing/drafts/<draft>`), PCB Details (`/manufacturing/drafts/<draft>/pcb/<part>`) and 3D Details (`/manufacturing/drafts/<draft>/3d/<part>`); the Manufacturing line on the project page, the product page and My projects cards. Web.
 
