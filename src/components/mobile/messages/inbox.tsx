@@ -224,7 +224,8 @@ function InboxScreen() {
           actions={[{ icon: Settings01Icon, label: "Message settings", onClick: () => router.push(M_MESSAGE_SETTINGS_HREF) }]}
         />
       }
-      className="flex flex-col gap-6 px-8 pb-8"
+      // Every block keeps its height: the long list scrolls, nothing above it is squeezed.
+      className="flex flex-col gap-6 px-8 pb-8 [&>*]:shrink-0"
     >
       <MobileTabs
         label="Messages"
