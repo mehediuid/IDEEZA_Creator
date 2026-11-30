@@ -347,7 +347,7 @@ test("P2-CONTRIB-9 · Details starts with Ownership while someone else holds a s
   assert.deepEqual(rows[0].link, { label: "See contributors", tab: "contributors" });
   const member = { kind: "contributor-preview", contributorId: "ctb_ana", name: "Ana Silva", role: "coOwner", share: 30 };
   const own = detailsRows({ ...base, ownerFacts: false, ownership: split, viewer: member })[0];
-  assert.deepEqual([own.label, plainText(own.value)], ["Your role", "Co-owner · 30%"]);
+  assert.deepEqual([own.label, plainText(own.value)], ["Your role", "Owner · 30%"]);
   const buyer = detailsRows({ ...base, ownerFacts: false, ownership: split, viewer: { kind: "owner-preview" } });
   assert.ok(!buyer.some((r) => r.key === "ownership"));
   // Without the ownership input the rows are v1's.
@@ -386,7 +386,7 @@ test("the share row names the project video once the product videos are in place
     ok: projectOk,
     rules: [
       { id: "videos", ok: true, fixedIn: "gate", reason: null },
-      { id: "projectVideo", ok: projectOk, fixedIn: "gate", reason: projectOk ? null : "Every product has its video. Make the project video to continue." },
+      { id: "projectVideo", ok: projectOk, fixedIn: "gate", reason: projectOk ? null : "The project video isn't made yet." },
     ],
     products: [{ productId: "p1", name: "Rover", thumb: null, video: { state: "ready" } }],
     counts: { total: 1, ready: 1, rendering: 0, missing: 0 },

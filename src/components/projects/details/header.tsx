@@ -63,9 +63,14 @@ import { BUYER_PREVIEW_ENTRY, isPreview, useFocusAfterPreview } from "./buyer-pr
 import { ProjectDescription } from "./description-editor";
 import { useEditDetails } from "./edit-details";
 import { ProjectMenu } from "./project-menu";
+import { ManufacturingNow } from "@/components/manufacturing/details/manufacturing-now";
 import { PublishDialog } from "./publish-dialog";
 import type { ProjectSlots, SlotProps } from "./slots";
 import { ProjectTitle } from "./title-editor";
+import { HeldChip } from "@/components/video-jobs/held-block";
+import { openVideosPanel } from "@/components/video-jobs/videos-panel-store";
+import { heldLabelOf, heldOf, useHeld } from "@/lib/market/held";
+import { videoCountOf } from "@/lib/manual/readiness";
 
 /** Preview as buyer's id (PPL-5). The button lives in Earn's header now; Exit preview still
  *  hands focus to it when it is on the page, else to the h1. */
@@ -170,6 +175,8 @@ export function ProjectHeader({
     else if (text.ownedBy?.created) lead.push(text.ownedBy.created);
     if (text.ownedBy) lead.push(`Owned by ${text.ownedBy.ownedBy}`);
   }
+  // A project bought whole says whose it was, in every view (owner, 2026-11-19).
+  if (summary.boughtFrom) lead.unshift(`Bought from ${summary.boughtFrom}`);
   const meta: MetaPart[] = engineering
     ? [{ kind: "text", text: stageLineOf(view.engineering, summary) }, ...engineeringMetaOf(summary, { label: labelOf(view.current) })]
     : market
@@ -183,6 +190,13 @@ export function ProjectHeader({
   // Publish (owner, 2026-10-12): how a Draft or a Private project goes out, chosen here once.
   const publishOptions = menu && view.lock === null ? publishOptionsOf(summary.status, brief?.state.mintedAt != null) : null;
   const [publishing, setPublishing] = React.useState(false);
+  // What the maker signed while videos were still being made (owner, 2026-11-18).
+  const { store: heldStore } = useHeld();
+  const waiting = owner ? heldOf(heldStore, project.id) : [];
+  const waitCount = videoCountOf(view.videos.readiness.sell);
+  const waitingLine = `${[...new Set(waiting.map(heldLabelOf))].join(", ")} · goes live when ${
+    waitCount.total === 1 ? "the video is" : `all ${waitCount.total} videos are`
+  } ready · ${waitCount.ready} of ${waitCount.total} ·`;
   const publishLine = !publishOptions
     ? null
     : publishOptions.length === 3
@@ -200,6 +214,7 @@ export function ProjectHeader({
               <ProjectTitle project={project} titleRef={titleRef} />
             </div>
             {engineering && owner && <StatusChip status={summary.status} word={text.chip.word} />}
+            {engineering && owner && waiting.length > 0 && <HeldChip />}
             {engineering && text.chip.badge && (owner ? <SharedPostChip project={project} /> : <ShowcaseChip />)}
             {parts?.titleRow?.map((Part, i) => <Part key={i} {...slotProps} />)}
             {role && (
@@ -256,6 +271,8 @@ export function ProjectHeader({
           {!engineering && (
             <ActivityNow projectId={project.id} target={{ kind: "project" }} defaultAt={project.createdAt} heading="Project activity" />
           )}
+          {/* Where it stands in Manufacturing, for its owner (2026-11-30); the entry is the ⋯ menu's. */}
+          {menu && <ManufacturingNow target={{ projectId: project.id }} />}
           {parts?.afterDescription?.map((Part, i) => <Part key={i} {...slotProps} />)}
         </div>
 
@@ -308,10 +325,24 @@ export function ProjectHeader({
                 <ProjectMenu {...slotProps} canEdit={canEdit} onEdit={() => edit.open()} triggerRef={menuRef} />
               )}
             </div>
-            {(publishLine ?? earn?.sub) && (
-              <span id={earnFactId} className="text-sm text-text-secondary">
-                {publishLine ?? earn?.sub}
+            {waiting.length > 0 ? (
+              // Signed while videos were still being made (owner, 2026-11-18): when it goes live.
+              <span id={earnFactId} className="flex flex-wrap items-center gap-x-2 text-md font-semibold text-text-warning">
+                {waitingLine}
+                <button
+                  type="button"
+                  onClick={() => openVideosPanel(project.id)}
+                  className="rounded-md font-semibold text-text-link underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+                >
+                  Review videos
+                </button>
               </span>
+            ) : (
+              (publishLine ?? earn?.sub) && (
+                <span id={earnFactId} className="text-sm text-text-secondary">
+                  {publishLine ?? earn?.sub}
+                </span>
+              )
             )}
           </div>
         )}

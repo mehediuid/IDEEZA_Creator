@@ -38,12 +38,14 @@ import { addHandProduct, renameProduct as renameProductPatch, stampEditorOpened 
 import { productDetailsPatch, productStorageKeys, withoutProduct } from "./product-edit";
 import {
   CONTRIBUTOR_NAME_MAX,
+  CONTRIBUTOR_ROLES,
   CONTRIBUTORS_MAX,
   contributorsIn,
   newContributorId,
   withContributor,
   withoutContributor,
 } from "./contributors";
+import { holdsShare } from "./contributor-access";
 import { normalizeLegal } from "./legal";
 import { dispatchProjectDeleted } from "./events";
 import { sharePostIn, type SharePost } from "./share-post";
@@ -53,7 +55,6 @@ import { normalizeMintRecord } from "../wallet/mint";
 import type { MintRecord } from "../wallet/types";
 import type {
   Contributor,
-  ContributorRole,
   DescriptionHint,
   EditorScope,
   EditorStep,
@@ -169,6 +170,9 @@ export type ManualProject = {
   descriptionHint?: DescriptionHint;
   /** The Innovations post a share carries: the maker's story (owner, 2026-10-12); its status is the project's current activity. */
   post?: SharePost;
+  /** A project bought whole (its Main NFT, from another creator's listing): who made it and what was paid
+   *  (owner, 2026-11-19: the buyer gets full control, browsed like any own project; lib/demo/acquired-projects.ts). */
+  acquired?: { from: string; feedId: string; saleId: string; at: number; price: string; token: string };
 };
 
 /** What updateProject takes. Its product rows may come without ids (the Brief's Step 1 writes
@@ -973,15 +977,13 @@ export type ContributorWrite =
  *  provider can apply one add twice and get one row. */
 export type ContributorOpts = { soldPct?: number; id?: string };
 
-const ROLES: readonly ContributorRole[] = ["viewer", "editor", "coOwner"];
-
 // The stored form of a value, or null when it can't be stored: a trimmed
 // 1–60-character name, a known role, and a whole 1–100 share for a co-owner —
 // 0 for everyone else, whatever was passed.
 function contributorValueOf(v: ContributorValue): ContributorValue | null {
   const name = typeof v?.name === "string" ? v.name.trim() : "";
   if (!name || Array.from(name).length > CONTRIBUTOR_NAME_MAX) return null;
-  if (!ROLES.includes(v.role)) return null;
+  if (!CONTRIBUTOR_ROLES.includes(v.role)) return null;
   if (v.role !== "coOwner") return { name, role: v.role, share: 0 };
   return Number.isInteger(v.share) && v.share >= 1 && v.share <= 100
     ? { name, role: "coOwner", share: v.share }
@@ -989,8 +991,9 @@ function contributorValueOf(v: ContributorValue): ContributorValue | null {
 }
 
 const sameName = (a: string, b: string) => norm(a) === norm(b);
+// D11: the shares that count — an Owner on the project (holdsShare), as the ownership split reads them.
 const coOwnedPct = (list: readonly Contributor[]) =>
-  list.reduce((sum, c) => sum + (c.role === "coOwner" ? c.share : 0), 0);
+  list.reduce((sum, c) => sum + (holdsShare(c) ? c.share : 0), 0);
 
 // The invariant (P2-CONTRIB-5): every co-owner share plus every sold share is
 // 100 or less. A write that breaks it is refused — unless the record was

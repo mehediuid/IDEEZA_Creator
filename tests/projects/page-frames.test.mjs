@@ -129,21 +129,23 @@ test("P0: the product page is engineering for the owner — its Sales tab aside 
   assert.match(page, /\{lockLine && <LockLine line=\{lockLine\} \/>\}/);
 });
 
-test("P0: SLOTS is the engineering page — Team, and the commerce blocks only on the buyer's side; Share and Delete are the ⋯ menu's", () => {
+test("P0: SLOTS is the engineering page — Contributors, and the commerce blocks only on the buyer's side; Share and Delete are the ⋯ menu's", () => {
   const src = read(DETAILS + "project-page.tsx");
   const slots = slotsOf(src);
-  for (const key of ["team: TeamSlot", "marketplace: MarketplaceSlot", "legal: LegalSlot", "UtilityPillSlot"]) {
+  for (const key of ["contributors: ContributorsSlot", "marketplace: MarketplaceSlot", "legal: LegalSlot", "UtilityPillSlot"]) {
     assert.ok(slots.includes(key), key);
   }
-  assert.doesNotMatch(slots, /\b(outcome|customers|contributors|actions|showcase|manage)\s*:/);
+  assert.doesNotMatch(slots, /\b(outcome|customers|team|actions|showcase|manage)\s*:/);
+  // D11: the owner gives access in Contributors; every other viewer reads the team (name and role).
+  assert.match(src, /function ContributorsSlot\(props: SlotProps\) \{\s*return props\.viewer\.kind === "local-owner" \? <ContributorsPanel \{\.\.\.props\} \/> : <TeamTab \{\.\.\.props\} \/>;/);
   assert.doesNotMatch(slots, /BusinessPlanChip|ListingFlow|UtilityPill,/);
   for (const slot of ["MarketplaceSlot", "LegalSlot", "UtilityPillSlot"]) {
     assert.match(src, new RegExp(`function ${slot}\\(props: SlotProps\\) \\{\\s*return buyerSide\\(props\\.viewer\\) \\?`), slot);
   }
-  assert.match(read(DETAILS + "slots.ts"), /RAIL_ORDER = \["marketplace", "story", "details", "legal", "versions", "log"\]/);
+  assert.match(read(DETAILS + "slots.ts"), /RAIL_ORDER = \["marketplace", "purchase", "story", "details", "legal", "versions", "log"\]/);
   // Explore marketplace keeps reading the same slots (P2-MARKETPLACE-8).
   const market = read("components/marketplace/market-slots.tsx");
-  for (const key of ["team: SLOTS.tabs.team", "details: SLOTS.rail.details", "legal: SLOTS.rail.legal", "marketplace: MarketLead"]) {
+  for (const key of ["contributors: SLOTS.tabs.contributors", "details: SLOTS.rail.details", "legal: SLOTS.rail.legal", "marketplace: MarketLead"]) {
     assert.ok(market.includes(key), key);
   }
 });
@@ -220,7 +222,7 @@ test("no Premium Parts tab on either page (P2-TABS-30); the project's one ⋯ me
   assert.match(read(DETAILS + "header.tsx"), /<ProjectMenu \{\.\.\.slotProps\}/);
 });
 
-test("the Contributors, Team and Media phone targets are 44 px at phone width and on a coarse pointer (pd2 final re-verify)", () => {
+test("Splits, the Contributors tab and Media phone targets are 44 px at phone width and on a coarse pointer (pd2 final re-verify)", () => {
   const PHONE = /max-md:min-h-\[var\(--touch-min\)\] \[@media\(pointer:coarse\)\]:min-h-\[var\(--touch-min\)\]/;
   const contrib = read(DETAILS + "contributors-tab.tsx");
   assert.match(contrib, new RegExp(`const PHONE_TAP = "${PHONE.source}"`), "Add contributor's phone rule");
@@ -229,10 +231,11 @@ test("the Contributors, Team and Media phone targets are 44 px at phone width an
   assert.match(contrib, /\[@media\(pointer:coarse\)\]:min-w-\[var\(--touch-min\)\]/, "and a table row action on a coarse pointer");
   assert.match(read(DETAILS + "media-tab.tsx"), /max-md:size-\[var\(--touch-min\)\] \[@media\(pointer:coarse\)\]:size-\[var\(--touch-min\)\]/, "Use as cover");
   assert.match(read(DETAILS + "project-menu.tsx"), /"flex min-h-\[44px\] w-full items-start/, "every ⋯ menu item, Delete project… among them, is 44 px tall");
-  const team = read(DETAILS + "team-tab.tsx");
-  assert.match(team, new RegExp(`const PHONE_TAP = "${PHONE.source}"`), "the Team tab's phone rule");
-  assert.match(team, /PHONE_TAP,\s*\)\}\s*>\s*Open Splits/, "the empty state's Open Splits carries it");
-  assert.match(team, /className=\{cn\(QUIET_LINK, PHONE_TAP\)\}/, "and the roster's Splits link");
+  // D11: the owner's Contributors tab (contributors/) — Add Contributor, the sub-tabs, Team conversation.
+  const panel = read(DETAILS + "contributors/contributors-panel.tsx");
+  assert.match(read(DETAILS + "contributors/parts.tsx"), new RegExp(`export const PHONE_TAP = "${PHONE.source}"`), "the Contributors tab's phone rule");
+  assert.match(panel, /className=\{PHONE_TAP\}\s*iconLeading=\{<Icon icon=\{PlusSignIcon\}/, "Add Contributor carries it");
+  assert.match(panel, /className=\{cn\(QUIET_LINK, PHONE_TAP\)\}/, "and Team conversation");
   assert.match(read("components/network/network-section.tsx"), new RegExp(`cn\\(btn\\.quiet, "mt-2 ${PHONE.source}"\\)`), "the Network tab's Create Network");
   // My projects' and Explore's search: the input is one text row inside a 44 px box; the box focuses it.
   const search = read("components/ideeza/search-input.tsx");

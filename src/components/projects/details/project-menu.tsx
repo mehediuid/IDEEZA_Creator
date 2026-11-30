@@ -13,6 +13,9 @@
 //   something is missing. Once shared it opens the post, where Edit post and
 //   Stop sharing live (plan D8, 2026-10-13). Activity is not here: it is the
 //   card at the top of the rail;
+// - Send to manufacturing (D3, A12) — makes a manufacturing draft of every built
+//   board and 3D part and opens its Manufacturing Details; with nothing built it
+//   stays, aria-disabled, saying so;
 // - Delete project… — set apart at the end, in the error colour. While a rule
 //   blocks it (§3.8.4: a sale, an auction, a listing, a co-owner) it stays in
 //   the menu, aria-disabled, with the reason under it.
@@ -26,6 +29,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
   Delete02Icon,
+  FactoryIcon,
   MoreHorizontalIcon,
   News01Icon,
   PencilEdit01Icon,
@@ -33,12 +37,17 @@ import {
 import { Icon } from "@/components/dashboard/icon";
 import { IconButton } from "@/components/ideeza";
 import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
+import { sendBlockOf, useSendToManufacturing } from "@/components/manufacturing/details/send-to-manufacturing";
+import type { ProjectProductLike } from "@/lib/manufacturing/from-project";
 import { earnMintHref } from "@/lib/manual/earn-route";
 import { can, deleteBlockOf } from "@/lib/manual/permissions";
 import { formatDate } from "@/lib/manual/project-summary";
 import { useManualProjects } from "@/lib/manual/projects";
 import { outcomeView } from "@/lib/manual/rail-copy";
 import { shareAnnouncement } from "@/lib/manual/showcase-copy";
+import { videosBlockerOf } from "@/lib/manual/readiness";
+import { hold, heldId, heldOf, useHeld } from "@/lib/market/held";
+import { openVideosPanel } from "@/components/video-jobs/videos-panel-store";
 import { mineSlugOf, postHref } from "@/lib/innovations/slug";
 import { cn } from "@/lib/utils";
 import { ShareDialog } from "../share-dialog";
@@ -89,6 +98,20 @@ export function ProjectMenu({
   // Always the share dialog: the videos, then the post's story and status (owner, 2026-10-12).
   // Once shared, the post's own controls (Edit post, Stop sharing) live on the post (plan D8).
   const share = () => setLayer("share");
+  // A post signed while its videos were still being made waits for them (owner, 2026-11-18).
+  const { store: held } = useHeld();
+  const waitingShare = heldOf(held, project.id).some((i) => i.kind === "share");
+
+  // Send to manufacturing (D3): the products in the project now, each with the build behind it.
+  const send = useSendToManufacturing();
+  const [sendRefused, setSendRefused] = React.useState<string | null>(null);
+  const manufacture = React.useMemo(() => {
+    const mfgProject = { id: project.id, name: project.name, image: null };
+    const products: ProjectProductLike[] = view.products
+      .filter((p) => p.dropped === null)
+      .map((p) => ({ id: p.id, name: p.name, job: p.built?.ref.job ?? null, bp: p.built?.product ?? null }));
+    return { project: mfgProject, products, block: sendBlockOf(mfgProject, products) };
+  }, [project.id, project.name, view.products]);
 
   const items: Item[][] = [
     [
@@ -106,12 +129,24 @@ export function ProjectMenu({
               : {
                   id: "share",
                   label: "Share to Innovations",
-                  sub: shareCopy ? "Show it on the Innovations page" : "Mint it first · Go to mint",
+                  sub: waitingShare
+                    ? "Waiting for videos · goes live when they're ready"
+                    : shareCopy
+                      ? "Show it on the Innovations page"
+                      : "Mint it first · Go to mint",
                   icon: News01Icon,
-                  run: shareCopy ? share : () => router.push(earnMintHref(project.id, "save")),
+                  run: waitingShare ? () => openVideosPanel(project.id) : shareCopy ? share : () => router.push(earnMintHref(project.id, "save")),
                 },
           ]
         : []),
+      {
+        id: "manufacture",
+        label: "Send to manufacturing",
+        sub: "Pick manufacturers and get quotes",
+        icon: FactoryIcon,
+        unavailable: manufacture.block ?? sendRefused ?? undefined,
+        run: () => setSendRefused(send(manufacture.project, manufacture.products)),
+      },
     ],
     can(viewer, "project.delete")
       ? [
@@ -224,8 +259,14 @@ export function ProjectMenu({
           view={view}
           brief={brief}
           onShared={(post) => {
-            setShowcase(project.id, true, undefined, post);
-            announce(shareAnnouncement(true, project.name));
+            if (videosBlockerOf(view.videos.readiness.showcase)) {
+              // A video still being made: the post waits off Innovations, then goes live by itself.
+              hold({ id: heldId(), projectId: project.id, kind: "share", at: Date.now(), story: post.story });
+              announce("Your post goes on Innovations when every video is ready.");
+            } else {
+              setShowcase(project.id, true, undefined, post);
+              announce(shareAnnouncement(true, project.name));
+            }
             setLayer(null);
           }}
           onClose={() => {

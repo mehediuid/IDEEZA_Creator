@@ -11,6 +11,7 @@
 import type { Sale } from "../market/types";
 import { buyerLabel } from "./customers";
 import { ROLE_WORD } from "./contributors";
+import { holdsShare } from "./contributor-access";
 import { can, type Viewer } from "./permissions";
 import type { Contributor, Holder, Holding, OtherOwner, OwnershipSplit } from "./p2-types";
 
@@ -32,8 +33,9 @@ export function ownershipOf(input: {
   sales: readonly Sale[];
   listedPercent: number;
 }): OwnershipSplit {
+  // D11: an Owner's share counts while they are on the project (a revoked or declined one holds none).
   const coOwners = input.contributors
-    .filter((c) => c.role === "coOwner" && c.share > 0)
+    .filter(holdsShare)
     .slice()
     .sort((a, b) => a.addedAt - b.addedAt);
   const mainSales = input.sales

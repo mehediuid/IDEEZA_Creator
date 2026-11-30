@@ -6,6 +6,39 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-060](#cl-060-dialogs-and-drawers-the-title-sits-beside--when-there-is-no-icon) | Dialogs and drawers: the title sits beside ✕ when there is no icon | 29 Nov 2026 | [PR-9845](https://ideeza.atlassian.net/browse/PR-9845) | Not started |
+| [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules) | Project Contributors: who has access, with which role and modules | 29 Nov 2026 | [PR-9844](https://ideeza.atlassian.net/browse/PR-9844) | Not started |
+| [CL-058](#cl-058-hourly-contracts-the-work-diary-and-reviewing-hours-by-session) | Hourly contracts: the work diary and reviewing hours by session | 29 Nov 2026 | [PR-9843](https://ideeza.atlassian.net/browse/PR-9843) | Not started |
+| [CL-057](#cl-057-freelance-orders-milestones-delivery-requests-and-payments) | Freelance orders: milestones, delivery, requests and Payments | 29 Nov 2026 | [PR-9842](https://ideeza.atlassian.net/browse/PR-9842) | Not started |
+| [CL-056](#cl-056-pay-for-a-hire-escrow-with-ideezas-10-fee-on-top) | Pay for a hire: escrow, with IDEEZA's 10% fee on top | 29 Nov 2026 | [PR-9841](https://ideeza.atlassian.net/browse/PR-9841) | Not started |
+| [CL-055](#cl-055-freelancer-profile-and-a-short-profile-in-a-drawer) | Freelancer profile, and a short profile in a drawer | 29 Nov 2026 | [PR-9840](https://ideeza.atlassian.net/browse/PR-9840) | Not started |
+| [CL-054](#cl-054-freelance-post-a-job-and-hire-from-the-proposals) | Freelance: post a job and hire from the proposals | 29 Nov 2026 | [PR-9839](https://ideeza.atlassian.net/browse/PR-9839) | Not started |
+| [CL-053](#cl-053-download-a-bought-copys-files-one-unit-at-a-time) | Download a bought copy's files, one unit at a time | 25 Nov 2026 | Not created yet | Not started |
+| [CL-052](#cl-052-a-physical-copys-units-said-where-you-pick-the-use) | A Physical copy's units, said where you pick the use | 25 Nov 2026 | Not created yet | Not started |
+| [CL-051](#cl-051-report-a-project-or-product-on-the-marketplace) | Report a project or product on the marketplace | 25 Nov 2026 | Not created yet | Not started |
+| [CL-050](#cl-050-view-on-blockchain-in-every-nft-tab) | View on blockchain in every NFT tab | 25 Nov 2026 | Not created yet | Not started |
+| [CL-049](#cl-049-explore-marketplace-details-the-same-page-and-rail-everywhere) | Explore marketplace details: the same page and rail everywhere | 25 Nov 2026 | Not created yet | Not started |
+| [CL-048](#cl-048-buttons-drawn-from-the-design-system-everywhere) | Buttons drawn from the design system everywhere | 24 Nov 2026 | Not created yet | Not started |
+| [CL-047](#cl-047-settings-home-your-account-first-then-where-you-stand) | Settings home: your account first, then where you stand | 24 Nov 2026 | Not created yet | Not started |
+| [CL-046](#cl-046-deactivate-or-delete-your-account-and-signing-in-makes-it-active-again) | Deactivate or delete your account, and signing in makes it active again | 24 Nov 2026 | [PR-9780](https://ideeza.atlassian.net/browse/PR-9780) | Not started |
+| [CL-045](#cl-045-small-web-fixes-found-while-matching-the-phone) | Small web fixes found while matching the phone | 24 Nov 2026 | Not created yet | Not started |
+| [CL-044](#cl-044-a-profiles-activity-is-only-for-its-owner) | A profile's Activity is only for its owner | 24 Nov 2026 | Web: not created yet · Mobile app: [PR-9783](https://ideeza.atlassian.net/browse/PR-9783) | Not started |
+| [CL-043](#cl-043-the-project-question-after-an-ai-idea-several-products-start-a-new-project) | The project question after an AI idea: several products start a new project | 24 Nov 2026 | Not created yet | Not started |
+| [CL-042](#cl-042-the-free-plans-ai-credits-come-once) | The Free plan's AI credits come once | 24 Nov 2026 | Not created yet | Not started |
+| [CL-041](#cl-041-share-any-project-or-product-on-the-marketplace) | Share any project or product on the Marketplace | 24 Nov 2026 | Not created yet | Not started |
+| [CL-040](#cl-040-mobile-app-the-same-as-the-website-a-to-z) | Mobile app: the same as the website, A to Z | 24 Nov 2026 | Epic [PR-9785](https://ideeza.atlassian.net/browse/PR-9785) Mobile App · Profile: [PR-9783](https://ideeza.atlassian.net/browse/PR-9783); the rest not created yet | Not started |
+| [CL-039](#cl-039-earn--sell-every-tile-says-which-nft-it-is) | Earn › Sell: every tile says which NFT it is | 19 Nov 2026 | Not created yet | Not started |
+| [CL-038](#cl-038-a-whole-project-you-bought-opens-as-your-project-with-its-purchase) | A whole project you bought opens as your project, with its Purchase | 19 Nov 2026 | Not created yet | Not started |
+| [CL-037](#cl-037-my-projects--all-what-you-bought-is-there-too) | My projects › All: what you bought is there too | 19 Nov 2026 | Not created yet | Not started |
+| [CL-036](#cl-036-sell-a-bought-copy-on-and-earn-for-what-you-bought) | Sell a bought copy on, and Earn for what you bought | 19 Nov 2026 | [PR-9716](https://ideeza.atlassian.net/browse/PR-9716) | Not started |
+| [CL-035](#cl-035-purchased-page-the-project-you-bought-shown-by-kind-of-nft) | Purchased page: the project you bought, shown by kind of NFT | 19 Nov 2026 | [PR-9715](https://ideeza.atlassian.net/browse/PR-9715) | Not started |
+| [CL-034](#cl-034-projects-per-plan-a-new-project-waits-until-theres-room) | Projects per plan: a new project waits until there's room | 18 Nov 2026 | Not created yet | Not started |
+| [CL-033](#cl-033-credit-packs-new-sizes-so-builder-and-disruptor-are-the-better-buy) | Credit packs: new sizes, so Builder and Disruptor are the better buy | 18 Nov 2026 | Not created yet | Not started |
+| [CL-032](#cl-032-upgrade-nudges-the-next-plan-shown-where-a-maker-runs-short) | Upgrade nudges: the next plan, shown where a maker runs short | 18 Nov 2026 | Not created yet | Not started |
+| [CL-031](#cl-031-earn-from-a-product-page) | Earn from a product page | 18 Nov 2026 | [PR-9675](https://ideeza.atlassian.net/browse/PR-9675) | Not started |
+| [CL-030](#cl-030-ai-videos-start-them-one-after-another-and-sell-while-they-render) | AI videos: start them one after another, and sell while they render | 18 Nov 2026 | [PR-9674](https://ideeza.atlassian.net/browse/PR-9674) | Not started |
+| [CL-029](#cl-029-innovations-post-the-story-page-with-an-on-marketplace-card) | Innovations post: the story page with an On Marketplace card | 13 Oct 2026 | [PR-9662](https://ideeza.atlassian.net/browse/PR-9662) | Not started |
+| [CL-028](#cl-028-earn--sell-one-board-for-everything-you-sell) | Earn › Sell: one board for everything you sell | 18 Nov 2026 | [PR-9660](https://ideeza.atlassian.net/browse/PR-9660) | Not started |
 | [CL-027](#cl-027-an-inspiration-image-with-the-idea-home-and-add-a-product) | An inspiration image with the idea (Home and Add a product) | 18 Nov 2026 | [PR-9658](https://ideeza.atlassian.net/browse/PR-9658) | Not started |
 | [CL-026](#cl-026-the-projects-earn-button-opens-earns-overview) | The project's Earn button opens Earn's Overview | 18 Nov 2026 | Not created yet | Not started |
 | [CL-025](#cl-025-one-product-one-video) | One product, one video | 18 Nov 2026 | Not created yet | Not started |
@@ -15,7 +48,7 @@ to build and how to check it is done, and links to its Jira ticket.
 | [CL-021](#cl-021-add-a-product--build-with-ai-uses-homes-ai-chat-box) | Add a product › Build with AI uses Home's AI chat box | 17 Nov 2026 | Not created yet | Not started |
 | [CL-020](#cl-020-my-projects-purchased) | My projects: Purchased | 17 Nov 2026 | Not created yet | Not started |
 | [CL-019](#cl-019-explore-marketplace-asset-card-grid) | Explore marketplace: Asset Card grid | 17 Nov 2026 | Not created yet | Not started |
-| [CL-018](#cl-018-marketplace-details-a-shop-page-with-one-buy-box) | Marketplace details: a shop page with one buy box | 17 Nov 2026 | Not created yet | Not started |
+| [CL-018](#cl-018-marketplace-details-a-shop-page-with-one-buy-box) | Marketplace details: a shop page with one buy box | 17 Nov 2026 | [PR-9661](https://ideeza.atlassian.net/browse/PR-9661) | Not started |
 | [CL-017](#cl-017-editors-no-fake-results-and-the-code-rail-by-keyboard) | Editors: no fake results, and the Code rail by keyboard | 17 Nov 2026 | Not created yet | Not started |
 | [CL-016](#cl-016-marketplace-safer-auctions-and-listings) | Marketplace: safer auctions and listings | 17 Nov 2026 | Not created yet | Not started |
 | [CL-015](#cl-015-product-and-project-pages-the-missing-controls) | Product and project pages: the missing controls | 17 Nov 2026 | Not created yet | Not started |
@@ -38,7 +71,9 @@ Each entry is one Story in Jira's IDEEZA-PRODUCT project (PR), under one of two
 epics: [PR-9007](https://ideeza.atlassian.net/browse/PR-9007) **Landing Page, Sign
 Up and Sign In** (everything before the Creator Panel) and
 [PR-9008](https://ideeza.atlassian.net/browse/PR-9008) **Creator Panel**
-(everything after signing in). A new entry gets its Story once its release is
+(everything after signing in). The mobile app has its own epic,
+[PR-9785](https://ideeza.atlassian.net/browse/PR-9785) **Mobile App**: its
+stories cover the mobile app only, never the website. A new entry gets its Story once its release is
 approved.
 
 Some changes exist only because the prototype keeps everything in the browser
@@ -55,6 +90,2259 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-060 Dialogs and drawers: the title sits beside ✕ when there is no icon
+
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9845](https://ideeza.atlassian.net/browse/PR-9845) · **Production:** Not started
+
+**Screen:** Every dialog and drawer drawn with the design system's modal (M07, and its bottom-sheet form on phones) or drawer (M08), across the website. Web.
+
+A small design-system rule that applies everywhere. A dialog or drawer header has a 44 px top row only when that row holds something: the dialog's intent icon, or a drawer's ‹ back button. Otherwise the title starts at the top, on the same line as ✕, with no empty gap over it.
+
+### What to build
+
+**Dialogs (M07 Modal)**
+
+- [ ] A dialog with an intent icon (the 44 px round badge) keeps its icon row, with the title and description under it. This covers every M11 Confirm Dialog, which always has its icon, and dialogs such as **Deactivate account** and **Delete account**.
+- [ ] A dialog with no intent icon has no empty row over its title. The title, with its description under it, starts at the top of the dialog, on ✕'s line. The title block is at least 44 px tall (✕'s size), so a one-line title is centred on ✕, and it keeps clear of ✕ on the right, so a long title wraps before it.
+- [ ] A dialog whose heading is inside its body (the header shows only ✕) keeps the 44 px row, because ✕ needs it.
+- [ ] The same rule on a phone, where a dialog can open as a bottom sheet.
+- [ ] Dialogs this changes, for example: **Dispute Hours**, **Change Limit**, **Request a Refund**, **Request Cancellation**, **Open a Dispute** and **Request a revision** on a freelance order; **Add New Contributor** on a project's Contributors tab; **Edit name and description** on the project page; **Block someone** and **Download statement** in Settings.
+
+**Drawers (M08 Drawer)**
+
+- [ ] A drawer with a ‹ back button keeps the 44 px row for it (Activity History's **Add New Activity** and **Edit Activity** form).
+- [ ] A drawer with no ‹ has no empty row. Its title, with the description under it, starts at the top, on ✕'s line, and follows the same height and right-side spacing as a dialog title.
+- [ ] Drawers this changes, for example: **Manage access** and **Access Request** on a project's Contributors tab, **Activity History** (its list), the item drawer on Earn › Sell below 1024 px, Blog's **Quick view**, and the **Freelancer** short profile on Browse Freelancers.
+- [ ] Under the `sm` breakpoint a drawer fills the screen, and the same rule applies.
+
+**Nothing else moves**
+
+- [ ] Titles, descriptions, ✕, body, footer, sizes and theming follow the existing M07 and M08 specs. This rule covers only the header's top row, and the title's height and spacing beside ✕.
+
+### Design
+
+- M07 Modal and M08 Drawer, from Figma's _Modal header: the 44 px row is drawn only for an intent badge (M07), for ‹ (M08), or to hold ✕ when the body names the dialog. Otherwise the H4 title block takes the row's place: at least 44 px tall (`--touch-min`), centred vertically, with right padding that keeps it clear of the 44 px ✕. ✕ stays where it is: icon/default, 24 px glyph, round 44 px target.
+
+### Screenshots
+
+Shown on a dialog that is new in this release, so there is no before.
+
+| After |
+| --- |
+| ![Request a Refund: a dialog with no icon, its title on the same row as ✕](docs/changelog/2026-11-29-refund-dialog-after.png) |
+
+---
+
+## CL-059 Project Contributors: who has access, with which role and modules
+
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9844](https://ideeza.atlassian.net/browse/PR-9844) · **Production:** Not started
+
+**Screen:** A project page's **Contributors** tab (`/projects/<project>?tab=contributors`; `?tab=team` opens it too). The owner manages people here. Everyone else sees a read-only list. Web.
+
+One list of people per project. The owner invites people, picks each person's role, gives them view access or edit access to chosen modules, sets an end date if needed, and answers access requests (for example from freelancers hired on a job). Earn › Money › Splits keeps the ownership shares of the same people.
+
+### What to build
+
+**The tab, for the project's owner**
+
+- [ ] The project page's tabs are **Products · Media · Network · Contributors**. `?tab=team` opens Contributors.
+- [ ] Sub-tabs **All · Requests · Active · Ended**, each with its count in a badge, e.g. *All 10 · Requests 2 · Active 5 · Ended 3*. **Requests** holds pending requests. **Active** holds Active and Invited people. **Ended** holds Declined, Revoked and Ended people. Each person is in exactly one of the last three. The arrow keys move between tabs. The sub-tabs show only once the list has someone, and on a phone they scroll sideways.
+- [ ] While requests wait: an attention banner with a badge *2 pending*, the line *Freelancers awaiting access approval*, and **Review requests**, which opens the Access Request drawer.
+- [ ] Search (placeholder *Search...*) matches a name, an email or the role's word. **Add Contributor** (primary, with a plus icon) sits beside it.
+- [ ] One table, newest first, ten a page with pagination: **Name** (photo and name), **Role**, **Access**, **Ownership**, **Status**, ⋮.
+  - Role: **Viewer · Developer · Owner · Freelancer**.
+  - Access: *Full* (an Owner), *View*, *Edit · 4* (edit access to 4 modules), or *—* (no access, or not yet). An invite shows what it will give.
+  - Ownership: an Owner's share while it counts, e.g. *10%* (the same number Splits shows); otherwise *N/A*.
+  - Status: *Active*, *Invited*, *Requested*, *Declined*, *Revoked*, or *Ended* once the end date has passed. An Active or Invited person whose end date has passed reads *Ended*.
+- [ ] When the list is narrower than 560 px (a phone), each person is a card: photo, name, status chip and ⋮ on top, then Role, Access and Ownership as label / value lines.
+- [ ] No one on the project yet: the table's header row over *No contributors yet* / *Invite a freelancer or share a link to give access to this project.* and **Add Contributor**. A search with no match: *No one matches “kurt”.* An empty sub-tab: *Nobody here yet.*
+- [ ] Under the table, once someone has access: **Team conversation** (the project's group conversation in Messages) and the plan's contributors note, shown once the plan's contributors are in use.
+- [ ] A project sold in full can't change who has access. **Add Contributor** is greyed, with *This project is sold in full, so who has access can't change.* under it. The same line is the reason on every greyed row action.
+
+**Each row's ⋮**
+
+- [ ] **Manage access** opens the Manage access drawer.
+- [ ] **Message** (only for someone with access now) opens a direct conversation about the team.
+- [ ] **Downgrade to view only**. Greyed with *An Owner has full access.*, *They have no access to change.* or *They already view only.* It asks first (primary): *Downgrade Tanvir to view only?* / *They keep read access to every module but can no longer change schematic or PCB Design files. Any unsaved work in their session is discarded.* (more than three modules: *…can no longer change their editable modules.*), buttons **Cancel** and **Downgrade access**.
+- [ ] **Revoke access** (danger). Greyed with *They have no access to revoke.* It asks first: *Revoke access for Sarah Lindqvist?* / *They lose edit and view access to Heart Rate Band immediately. Their comments and history stay on the project. You can invite them again later.* For an Owner it adds *Their 10% comes back to you.* Buttons **Cancel** and **Revoke access**. The row stays, as Revoked, with its history.
+- [ ] **Remove contributor** (danger). It asks first: *Remove Sarah Lindqvist from this project?* / *They are removed from the contributor list and lose all access. Anything they authored stays credited to them. This cannot be undone.* (plus the share line for an Owner). Buttons **Cancel** and **Remove contributor**.
+- [ ] Each change is announced, e.g. *Tanvir Ahmed now views only.*, *Sarah Lindqvist's access is revoked.*, *Kael Morrison removed — their 10% came back to you.*
+
+**Add New Contributor**
+
+- [ ] **Select Role** comes first (placeholder *Select A Role*): Viewer · Developer · Owner · Freelancer. Owner is greyed with *You have no share left to give.* when the owner has none.
+- [ ] Before a role is picked, only **Member** shows: a search (placeholder *Search member*) over the people IDEEZA knows. Each match shows photo, name and *PCB Engineer · kurt.bates@example.com*. Picking one fills Email. **Send Invitation** is greyed with *Select a role first.* under it.
+- [ ] With a role:
+  - **Email** (placeholder *e.g. name@example.com*, up to 60 characters).
+  - Owner only: **Share (%)**, with Splits' hint and checks.
+  - **Starting Access**: a Developer or Freelancer picks **View Only** or **Edit** (a Developer starts on Edit, a Freelancer on View Only). For an Owner the field is locked on *Full* with *An Owner has full access to every module.* For a Viewer it is locked on *View Only* with *A Viewer only views.*
+  - **Modules they can work in**: on Edit, the module picker (below), with *View access opens every module. Edit access only unlocks the modules you tick here.* Otherwise the field is locked on *All modules · read-only* (an Owner: *All modules · full access*), with its reason, e.g. *View access opens every module — switch Starting Access to Edit to pick a scope.*
+  - **Access expires** (not for an Owner): a date, *Leave it empty for no end date.* The chosen day is included in full.
+  - **Invite Link**: a read-only link with **Copy** (it reads **Copied** for 2 seconds, and *Invite link copied.* is announced).
+- [ ] **Send Invitation** (full width) stays greyed until the form is complete. The reason sits at its field, or under the button: *Enter their email.*, *Use an email of up to 60 characters.*, *Enter an email like name@example.com.*, *Sarah Lindqvist is already on this project.*, *Samir Patel has asked for access — answer them in Review requests.*, *A project can have up to 50 contributors.*, *Enter a share from 1% to 40%.*, *Use a whole number, like 10.*, *You have 40% available — enter 40% or less.*, *Pick today or a later day.* On Edit with no module ticked, the field turns red: *Pick at least one module — Edit access can't be granted without a scope.*
+- [ ] Sending adds the person as *Invited*, with the access, modules and end date they will get (announced *David Elson invited as Freelancer.*). Inviting someone who was Declined, Revoked or Ended reuses their row, so their history stays.
+
+**The module picker (21 modules in 3 groups)**
+
+- [ ] The field shows the first two ticked modules as removable chips, then *+2 more*, or the placeholder *Select modules*. Its arrow opens a panel with **Search modules**, **Select all modules** (mixed when some are ticked), the three groups, a count (*4 of 21 selected*) and **Done**. A search that finds nothing: *No module matches “gerber”.* ↑/↓ move, Enter ticks, Escape, Tab or Done close.
+- [ ] Every module shows its hint on the right:
+  - **Build pieces**: Schematic (*circuit, parts, wiring*), PCB Design (*layout, routing, layers*), Code (*Blockly / code editor*), 3D Module (*enclosure, sketch, parts*), Assembly (*assembly steps*), Wiring (*wires between parts*), BOM & Sourcing (*parts list, suppliers*), Network (*how products connect*), Product Preview (*animation, presentation*), Video (*product and project videos*).
+  - **Project level**: Products (*add / rename products in project*), Project Settings (*name, description*), Version History (*revisions, restore*), Comments & Review (*comment only*).
+  - **Restricted · spends money or affects IP** (group name and hints in the warning colour): Premium Parts (*paid parts — billed to you*), AI Generate (*video, audio, AR*), AI Credits (*spends your AI credits*), Add Brief / Publish (*the Brief, publishing*), Marketplace & Pricing (*listings, prices*), Blockchain Mint & Wallet (*mint, wallet*), Legal & Ownership (*rights, shares*).
+- [ ] The same 21 modules, in the same order and groups, appear everywhere: the picker, Manage access, the Access Request drawer.
+
+**Manage access (drawer)**
+
+- [ ] Title *Manage access*, line *Sarah Lindqvist · Developer · Heart Rate Band*. Then the photo, the name and a chip (*Edit access*, *View access*, *Full access*, or the status chip when they have no access).
+- [ ] Facts: **Access level** (*Edit · 4 modules*, *View · every module, read-only*, *Full · every module*), **Granted** (*8 Nov 2026 by you*), **Expires** (*in 9 days*, *today*, *No end date*, *Ended 26 Nov 2026*), **Last opened** (*Schematic · 2 hours ago*). Granted and Last opened show only when known.
+- [ ] For someone Active, Invited or Ended (and someone asking for more while they already have access), these can be changed:
+  - **Editable modules**: the 21 modules as tickable chips in their three groups, with *4 modules editable* under them (none ticked: the red *Pick at least one module…*). On View the chips are replaced by *View access opens every module — switch Starting Access to Edit to pick a scope.* (a Viewer: *A Viewer only views: every module, read-only.*).
+  - **Starting Access** and **Access expires**, side by side (stacked on a phone).
+- [ ] An Owner reads *An Owner has full access to every module, with no end date. Their share is in Earn › Money › Splits.* (the last part links to Splits), and has nothing to change.
+- [ ] A pending request reads *They asked for access. Answer them in Review requests.* with **Review requests**.
+- [ ] Declined and Revoked people show only their facts and activity. They are invited again from **Add Contributor**.
+- [ ] **Access activity**, newest first, each line with when it happened (*2 hours ago* within a day, otherwise the date) and *· by you* for what the owner did: *Invited with edit access*, *Accepted the invite*, *Requested access via job post*, *Requested access via your invite link*, *Granted view access*, *Upgraded to edit access*, *Downgraded to view only*, *Changed the editable modules*, *Access now ends 3 Dec 2026*, *Access no longer ends*, *Request declined*, *Access revoked*, *Opened schematic*, *Opened the project*.
+- [ ] **Remove contributor from this project** (red text button) asks as the ⋮ row does.
+- [ ] Footer: **Revoke access** (secondary, while they have access) and **Save changes**. Save changes stays greyed until something changed and while there is a problem (no module on Edit, a past end date). It reads *Saving…* while saving, then announces *Changes to Sarah Lindqvist saved.*
+
+**Access Request (drawer)**
+
+- [ ] Title *Access Request*, line *2 pending requests · Heart Rate Band*. One card per request, newest first: photo, name, a *Requested* chip, then what they asked for, e.g. *Requested edit access · 1 day ago · already has view access · from your job post “Smart Home Hub PCB”* (or *· opened your invite link*).
+- [ ] **Wants to work on**: the modules they asked for. On an edit request these chips can be ticked, all ticked to start, and only the ticked ones are granted. Untick them all and the card shows the red *Pick at least one module…*. An edit request also has the attention banner *Edit access lets them change your source files. Only the modules you tick stay editable.* Their note follows in quotes.
+- [ ] Each card has **Decline** and **Grant view access** or **Grant edit access**. Decline leaves someone who already has access with what they had. Anyone else becomes Declined.
+- [ ] Footer: **Decline all** and **Grant all** (greyed while an edit request has no module ticked). Announced as *2 requests granted.* / *2 requests declined.* With nothing left: *Every request is answered.*
+
+**Everyone else, and the counts**
+
+- [ ] Anyone but the owner (Preview as buyer, a buyer on Explore marketplace, a contributor preview) sees the tab as a heading *Contributors* over a list of *Name · Role* for the people with access now, with no table, menus or statuses. With nobody, a buyer doesn't see the tab at all.
+- [ ] Wherever the project or product page counts the team (the rail's team count, and whether a visitor sees the Contributors tab), only people with access now count. That leaves out requests, invites not yet accepted, and anyone Declined, Revoked or Ended.
+- [ ] Earn › Money › Splits reads the same people. It lists those on the project (Active or Invited), and its role choice uses the same four words in the same order. An Owner's share counts while they are Active or Invited, so a revoked Owner's share comes back to the owner. Splits' lead reads *Who owns what share of the project. Owners get their share of every sale.*
+
+**Prototype only (nothing to build):** nobody else signs in, so access is recorded and shown but not enforced. Nothing is emailed. The invite link only opens the project's Contributors tab. **Member** finds the sample freelancers. A sample freelancer accepts an invite 6 seconds after it is sent. Each account gets sample contributors, planted once on the demo project Heart Rate Band, one in every state: Kael Morrison (Owner, 10%), Sarah Lindqvist (Developer, edit, 4 modules), Tanvir Ahmed (Freelancer, edit, ends in 9 days), Kurt Bates (Freelancer, edit), Samir Patel and Cameron Hale (requests from the job "Smart Home Hub PCB"), David Elson (Invited), Aiko Mori (Declined), Klaus Brenner (Revoked), Nick Rough (Ended).
+
+### Design
+
+- Sub-tabs: a tablist of quiet buttons. The selected one is the neutral `bg-subtle` tab, never violet. Each count is an A17 Badge neutral.
+- Status chips: A17 Badge. Active success, Invited brand-outline, Requested warning, Declined and Revoked error, Ended neutral.
+- Requests banner: M01 Banner attention with an A17 Badge warning. A07 Search. A01 Button primary with a plus icon for **Add Contributor**.
+- Table: header row `bg-subtle`, A16 Avatar xs, ⋮ through the Menu (Revoke and Remove as danger rows, greyed rows with their reason as the second line), stacked cards under a 560 px container. Pagination.
+- Confirms: M11 Confirm Dialog (Revoke and Remove danger, Downgrade primary).
+- Add New Contributor: M07 Modal sm. SelectMenu for Select Role and Starting Access. A locked field is a disabled SelectMenu with its hint. A12 Number Input for the share. Text Input for email, date and invite link. A01 secondary lg **Copy**. A01 primary lg full-width **Send Invitation**.
+- Module picker: a field of A18 Tags (removable) with a chevron. Its panel holds A07 Search, A08 Checkbox sm rows, caps group headers (Restricted in `text-warning`), and a ghost **Done**.
+- Manage access and Access Request: M08 Drawer (550 px from `sm`, full screen below). A18 Tag sm, selectable with a tick, for modules. The activity timeline is small dots on a hairline, the newest in brand.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Contributors: All 10 · Requests 2 · Active 5 · Ended 3, the 2 pending banner, Add Contributor, and the table of names, roles, access and status](docs/changelog/2026-11-29-contributors-after.png) |
+| ![Add New Contributor: role Freelancer, Edit access, and the module picker (Build pieces: Schematic and PCB Design ticked, 2 of 21 selected)](docs/changelog/2026-11-29-contributors-access-after.png) |
+
+---
+
+## CL-058 Hourly contracts: the work diary and reviewing hours by session
+
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9843](https://ideeza.atlassian.net/browse/PR-9843) · **Production:** Not started
+
+**Screen:** Freelance › Orders › an hourly order (`/freelance/orders/<order>`), its Order Details (`/freelance/orders/<order>/details`), and its weekly rows in Freelance › Payments (`/freelance/payments`). Web.
+
+An hourly contract charges nothing upfront (the payment page, CL-056). The freelancer tracks time, and the creator sees each hour in a work diary with screenshots and activity. The creator approves each hour session or disputes it. Each week's hours are charged with the 10% platform fee on top, once that week's review window ends. Approving a session pays nothing: it is the weekly charge that pays.
+
+### What to build
+
+**The hourly order's header**
+
+- [ ] Breadcrumb *Orders › Firmware for a BLE Soil Sensor › Overview*. Then the freelancer's photo with the online dot, the name, *Hired: $55/hr • 40:00 hrs/week* and **Change Limit** (a link, hidden once the contract has ended). A status chip shows only when the order isn't In Progress (*Paused*, *Completed*), followed by any request chips. Under the name: *Firmware Developer • Pune, IN*.
+- [ ] **Message** opens the job's conversation with the freelancer in Messages.
+- [ ] ⋮ holds these rows. A row that can't be used stays greyed with its reason:
+  - **Order Details**.
+  - **Request Cancellation**: *You've already sent a cancellation request on this order.* / *This contract has ended.*
+  - **Dispute hours**: *No hours are waiting for your review.*
+  - **Request a refund**: *You've already sent a refund request on this order.* / *Nothing has been paid on this order yet.*
+  - **Pause Order** or **Resume Order**: *This contract has ended.*
+  - **Manual Time**, an on/off row with a switch.
+- [ ] Request Cancellation and Request a refund open the same forms as a fixed order (CL-057). On an hourly order the refund reasons add *Incorrect hours billed*.
+- [ ] **Pause Order** asks first: *Pause this order?* / *Samir can't log time while the order is paused, so nothing is charged for it. Resume Order in the same menu lets them track time again.*, buttons **Cancel** and **Pause Order**. Toast *Order paused*. While paused: the *Paused* chip, *Paused* in Orders, no new time logged, and the menu offers **Resume Order** (no question, toast *Order resumed*).
+- [ ] **Manual Time** off asks first: *Disallow manual time logging?* / *Are you sure you want to disallow manual time logging for this order? Freelancers will only be able to log time using the tracker.*, buttons **Cancel** and **Yes, Disallow Manual Time**. Turning it on doesn't ask. Toasts *Manual time disallowed* / *Manual time allowed*. It is the same setting as Order Details' *Disallow logging of manual time*.
+- [ ] Any request's line sits under the header, as on a fixed order.
+
+**Change Limit**
+
+- [ ] The dialog *Change Limit*. **Weekly Limit** has radio cards **20 hrs · 40 hrs · 60 hrs** and a fourth card with your own whole number (placeholder *00*). Its most per week is shown beside it, e.g. *$2,200/week max* (rate × hours). **Monthly Limit (optional)** with **+ Set limit**, which opens a $ field with × to remove it.
+- [ ] **Save** stays greyed, with the reason above it: *Enter whole hours a week, from 1 to 168.* / *Enter a monthly limit, or remove it.* Saving updates the header and Order Details. Toast *Limit saved*.
+- [ ] It opens from the header and from Order Details › Spending.
+
+**Hours pending review**
+
+- [ ] While sessions wait for review, an info banner: title *11:00 hrs pending review · 12 sessions*, body *Check Samir's sessions in the work diary below: approve them, or dispute any you don't accept. Sessions you leave are approved on their own on Thu, 3 Dec.*, button **Approve all hours**.
+- [ ] Orders shows the same total under the order's title: *11:00 hrs pending review*.
+- [ ] Approving asks first: *Approve 3 sessions · 2:40 hrs?* / *They're charged with the week's hours, as every week is. An approved session can't be disputed later.*, buttons **Cancel** and **Approve**. Toast *Approved 3 sessions · 2:40 hrs*. Approving moves no money.
+- [ ] A session you don't answer is approved on its own once the Wednesday after its week ends.
+
+**The work diary**
+
+- [ ] **Time Zone**: your own zone first (*(GMT+6)* with *Asia/Dhaka · your time zone*, or *· this device*), then common zones (UTC, London, Berlin, Dubai, Kolkata, Dhaka, Singapore, Tokyo, New York, Los Angeles). It changes how every time on the diary is written.
+- [ ] A day stepper: ‹ *Mon, Nov 23, 2026* ›. It goes back to the contract's first day and never past today (each arrow is greyed at its end). It opens on the newest day with logged time.
+- [ ] The day's boxes **Total time Logged · Auto-tracked** (violet) **· Manual Time** (amber), e.g. *2h 40m*, *2h*, *40m*, or *0h*. Under 560 px they fold into one card of rows.
+- [ ] The day's heading and a **Grid / List** switch (icons).
+- [ ] **Grid**: one block per hour session.
+  - The block's start time, with its review chip at the right.
+  - A memo bar: violet for tracked time, amber for manual time.
+  - Its 10-minute cells. A tracked cell shows the screenshot, the time and an activity bar with its % (e.g. *72%*). A manual cell reads *Manual Time* instead of a screenshot.
+  - Cells sit 6 per row, 3 below 840 px, 2 below 480 px.
+- [ ] **List**: a table of the day's sessions: **Time** (*start – end*), **Description** (the memo), **Hours**, **Status** (*Tracked* / *Manual*), **Review** (the chip), **Action** **Evidence**. Evidence opens a large dialog *Evidence* with **Date**, **Logged hours** and that hour's cells. Below 720 px each session is a card.
+- [ ] Empty day: *No time logged on this day* / *Samir logged no time on Mon, Nov 23, 2026. Step back a day to see earlier work.* (the first day: without the second sentence). Paused, today: *The order is paused* / *Tanvir can't log time while it's paused. Resume the order from ⋮ to let them track time again.* The first minute of a new contract: *Kurt is starting to track* / *The first screenshot shows here in a few seconds, then one every 10 minutes with its activity and memo.*
+
+**Review by session**
+
+- [ ] Every hour session shows where it stands, as a chip: *Tracking now* (still being tracked, so it can't be reviewed yet), *Pending review*, *Approved*, *Disputed*, *Approved automatically*.
+- [ ] A session waiting for review has a checkbox, in grid and list.
+- [ ] Over the day's sessions, a bar with a select-all checkbox (mixed when some are picked). It reads *4 sessions waiting for your review*, or *2 of 4 selected · 1h 50m*, and has **Dispute** and **Approve** for the ones picked (greyed until one is picked). Approve asks as above. Dispute opens Dispute Hours with those sessions ticked. Changing the day clears the picks.
+
+**Dispute Hours**
+
+- [ ] It opens from ⋮ **Dispute hours** (nothing ticked), the diary bar's **Dispute** (the picked sessions ticked) and Order Details' Last Week **Dispute** (last week's waiting sessions ticked).
+- [ ] **Hours in review**: the total waiting, e.g. *11h*.
+- [ ] **Which sessions do you dispute?** Every session still waiting, grouped by day under its date. Each is a check card with the time span, its length and the memo (manual time starts with *Manual time ·*). With none: *No hours are waiting for your review.*
+- [ ] **How much logged time do you wish to dispute?** Hours and Minutes, read-only, filled from the ticked sessions (*1 h*, *0 min*), with *Filled from the sessions you tick.*
+- [ ] **Why are you disputing these hours?** Four check cards, at least one: *Manual time not authorized — Time was added manually without approval*, *Excessive idle time — Low keyboard and mouse activity in work diary*, *Unrelated work — Freelancer was working on non-project tasks*, *Missing work memos — Time segments have empty descriptions*.
+- [ ] **Provide a detailed explanation for the IDEEZA review team** (placeholder *Explain your case and reference specific Work Diary screenshots if applicable…*).
+- [ ] The certify box: *I certify that I have reviewed the Work Diary and believe these hours do not comply with IDEEZA Terms of Service.*
+- [ ] **Submit Dispute** stays greyed, with the reason above it: *Pick the sessions to dispute.*, *Tick at least one reason.*, *Explain it for the IDEEZA review team.*, *Tick the box to certify it.* (and *Some of these sessions can't be disputed any more.* if they changed meanwhile). **Cancel** beside it.
+- [ ] Sending: toast *Hours disputed · 1h held until IDEEZA decides*. The sessions read *Disputed* and leave the pending count. The order gets the *Hours disputed* chip and one line for all its hours disputes: *Hours disputed · 1h 0m held · IDEEZA answers within 7 business days*.
+- [ ] Several hours disputes can be open, each on its own sessions.
+
+**Order Details (hourly)**
+
+- [ ] Breadcrumb *Orders › title › Order Details*.
+- [ ] Three boxes **This Week · Last Week · Since Start**, each with the hours (*4:30 hrs*) and their cost (*$247.50*). Last Week has **Dispute** while its sessions still wait, or the chip *Hours disputed* once one of them was disputed.
+- [ ] **Order Overview**: **Hourly Rate** (*$55/hr*), **Weekly Hour Cap** (*40 hrs/week*), **Est. Duration** (*3 months*), **Revisions** (*3 revisions included*), and how long ago it started. Then **Cover Letter** (cut to 3 lines with **See More**) and **Attachments** when there are any.
+- [ ] Rail: the Freelancer card (as on a fixed order, with **View profile**).
+- [ ] **Spending** card: *Weekly hrs 4:30 / 40 hrs* and *Weekly spend $247.50 / $2,200*, each with a progress bar, and **Change Limit** (hidden once ended). Then the checkbox *Disallow logging of manual time*.
+
+**Weekly rows in Payments**
+
+- [ ] Every hourly contract has one row per week with logged time: *Week of 23 Nov — Firmware for a BLE Soil Sensor*, type *Hourly*. Its note reads *6h 0m at $55/hr = $330.00 · $33.00 platform fee (10%)*, and its amount is the hours plus the fee, shown as money out: *−$363*.
+- [ ] Status: *In Progress* for the running week (dated by its last screenshot), *Scheduled* once the week is over, *Done* once its review ends at the end of the Wednesday after the week. Scheduled and Done rows are dated by that day.
+- [ ] Disputed sessions are held out of the amount until IDEEZA decides. The note says so: *… · 1h 0m held in a dispute*.
+- [ ] Only *Done* weeks count in Spent and Total Spent, and in what a refund can ask for.
+
+**Prototype only (nothing to build):** there is no tracker app, so the diary's content is drawn. Hours, memos and activity are generated, and each "screenshot" is a small abstract window, never a real capture. A sample order's days are drawn back to its start. On a contract you start, the sample freelancer starts tracking at the hire. The first screenshot lands 12 seconds after it, then one every 10 minutes for a first session of 1½ to 3 hours, then weekdays between 9 and 5. It never logs before the hire, after the contract ends, past the weekly limit, or manual time while it is off. The *Prototype only* chip beside the diary's heading belongs to the prototype; don't build it. Weekly rows are records only: the demo wallet isn't charged each week. IDEEZA's decision on disputed hours isn't simulated, so disputed sessions stay held.
+
+### Design
+
+- Session chips: A17 Badge. Tracking now brand, Pending review warning, Approved success, Disputed error, Approved automatically neutral. In the list: Tracked success, Manual warning.
+- Pending banner: M01 Banner info with a title and an A01 primary md action. Review bar: `bg-subtle` strip, A08 Checkbox sm (with mixed state), A01 sm Dispute (secondary) and Approve (primary).
+- Diary: SelectMenu for Time Zone, A02 Icon Buttons for the stepper, the counted boxes, Segmented control (icons) for Grid / List, memo bar `bg-brand-subtle` / `bg-warning-subtle`, A22 Progress Bar for activity, M48 Empty State for empty days, M07 Modal xl for Evidence.
+- ⋮: the Menu, with Manual Time as an on/off row showing the A10 Toggle (sm) at its end.
+- Change Limit and Dispute Hours: M07 Modal sm. Radio cards (A08 Radio sm) and check cards (A08 Checkbox sm) with a brand border when on. Read-only Text Inputs. Cancel and the main action as two equal A01 lg buttons, with the reason above them.
+- Approve, Pause (pause icon) and Disallow manual time: M11 Confirm Dialog, primary.
+- Order Details: Page header, Panels, A22 Progress Bar for Spending, A01 tonal **Change Limit** and **Dispute**.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![An hourly order: Samir Patel, $55/hr, 40:00 hrs/week, Change Limit, the 18:40 hrs pending review banner with Approve all hours, the day stepper and the day's totals](docs/changelog/2026-11-29-hourly-order-after.png) |
+| ![The work diary: one session ticked (1 of 5 selected · 1h) with Dispute and Approve, each session Pending review with its 10-minute screenshots and activity](docs/changelog/2026-11-29-hourly-diary-after.png) |
+| ![Dispute Hours: Hours in review 18h 40m, and every waiting session by day to tick](docs/changelog/2026-11-29-dispute-hours-after.png) |
+
+---
+
+## CL-057 Freelance orders: milestones, delivery, requests and Payments
+
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9842](https://ideeza.atlassian.net/browse/PR-9842) · **Production:** Not started
+
+**Screen:** Freelance › **Orders** (`/freelance/orders`), an order (`/freelance/orders/<order>`), its **Order Details** (`/freelance/orders/<order>/details`), and Freelance › **Payments** (`/freelance/payments`). Web.
+
+A hire becomes an order. On a fixed or milestone order, the agreed amount sits in escrow while the freelancer works. When the creator approves a delivery, the freelancer gets that amount in full, because IDEEZA's 10% fee was already paid on top when the escrow was funded (the payment page, CL-056). Hourly orders are in CL-058.
+
+### What to build
+
+**Orders**
+
+- [ ] Four boxes:
+  - **Active Orders**: orders not completed.
+  - **In Review**: orders with a delivery waiting for you.
+  - **In Escrow**: the money held on orders now, e.g. *$1,100*.
+  - **Total Spent**: what left your wallet, i.e. escrow funded with its fee, plus hourly weeks charged.
+  - Four in a row on a wide page, two by two narrower. Under 560 px they fold into one card of rows (label left, figure right).
+- [ ] The funding banner (attention) while a milestone's work waits for funding: *Milestone awaiting funding on Smart Home Hub PCB — work cannot start until escrow is funded.* (the order's name links to it). With several orders: *Milestones awaiting funding on 2 orders — work cannot start until escrow is funded.* A milestone waits once the one before it has been delivered, and not while the order is paused.
+- [ ] Search (placeholder *Search orders…*, by title or freelancer) and a **Status** filter (All · In Progress · In Review · Completed · Paused).
+- [ ] The table, newest first, ten a page:
+  - **Order**: the title, with the one thing it waits on under it: *Milestone 3 awaiting funding* (amber), an hourly order's *4:30 hrs pending review* (violet), the newest request's line, e.g. *Refund requested · $120.00*.
+  - **Freelancer** (photo and name), **Type** (Fixed · Hourly · Milestone), **Status** chip, **Due** (*13 Dec 2026*), **Amount** (the total, *$700*, or the rate, *$55/hr*).
+  - A row opens its order. Below 720 px each row is a card.
+- [ ] No orders: *No orders yet* / *When you hire a freelancer, the order shows here.* No match: *No orders match your search.*
+
+**A fixed or milestone order**
+
+- [ ] Breadcrumb *Orders › Smart Home Hub PCB*, the title, then the chips: status (*In Progress*, *In Review*, *Completed*), pay type (*Milestone* / *Fixed*), any request (*Refund requested*, *Cancellation requested*, *Dispute open*), and *Kurt Bates · Due 13 Dec 2026*.
+- [ ] **Message** opens the job's conversation with the freelancer in Messages.
+- [ ] ⋮ holds these rows. A row that can't be used stays greyed with why under it:
+  - **Order Details**.
+  - **Request Cancellation**: *You've already sent a cancellation request on this order.* / *This order is already complete.*
+  - **Request a refund**: *You've already sent a refund request on this order.* / *Nothing has been paid on this order yet.*
+  - **Dispute**: *You've already sent a dispute on this order.*
+- [ ] Each request's line sits under the header, newest first (see Requests).
+- [ ] A banner for what waits for you, nothing when nothing waits:
+  - A milestone delivery: ***Delivery submitted for review.** You have **14 days** to approve or request a revision — funds auto-release after that.*
+  - A fixed order with its money in escrow: *The full amount is in escrow and goes to the freelancer in full (you paid IDEEZA's 10% fee on top when you funded it). It releases on its own 14 days after delivery if you don't answer.*
+- [ ] The steps table.
+  - A milestone order's columns: **Number**, **Deliverable**, **Escrow**, **Status**, **Action**. A fixed order has one row and no Number column.
+  - Status chips: *Awaiting Funding*, *In Escrow*, *In Review — 14d* (days left), *Revision requested*, *Released*.
+  - Under a released row: *Freelancer received the full $180.00*.
+  - Action: *Paid* (green) once released; *Waiting for delivery* while in escrow or in revision; **Approve** and **Revision** while in review; **Fund Escrow** on the next milestone to fund. A later one is greyed with *Fund milestone 3 first*.
+  - Below 720 px each step is a card (*1. Component placement and stack-up*, Escrow, Status, its action).
+- [ ] **Approve** asks first: *Release $300.00 to Kurt?* / *Kurt gets the full $300.00. The 10% platform fee was paid when you funded it. This can't be undone.*, buttons **Cancel** and **Release $300.00**. Then the step reads Released, a Release row lands in Payments, and the toast says *Released $300.00 to Kurt*. When every step is released, the order is Completed.
+- [ ] **Revision** opens *Request a revision* with the step as its line (*Milestone 2 · Routing and DRC clean*) and **What should change?** (up to 2,000 characters). Buttons **Cancel** and **Request Revision**. Empty: *Say what should change.* The note is also sent to the job's conversation in Messages. The step reads *Revision requested*, and the toast says *Revision requested*.
+- [ ] **Fund Escrow** on a later milestone asks first: *Fund Milestone 3?* / *$220.00 goes into escrow for Kurt, plus the 10% platform fee ($22.00): $242.00 from Demo wallet 0x12…ab. Kurt can start this milestone once it's funded.*, buttons **Cancel** and **Fund Escrow — $242.00**. With no wallet connected, the wallet's own dialog connects it first.
+  - The wallet review lists Job, Freelancer, Milestone (*3. Gerbers, BOM and assembly drawings*), Into escrow, Platform fee (10%) and You pay.
+  - It pays in Settings' default token when that covers it, otherwise in the other token (USDT or IDZ) when that covers it. If neither does, it uses the default, and the wallet says what is short.
+  - Then: toast *Milestone 3 funded*, the step reads *In Escrow*, an escrow row lands in Payments. Cancelled in the wallet: *Payment cancelled in the wallet. Nothing was charged.*
+  - Milestones are funded in order, and not while the order is paused.
+- [ ] **Delivery Files**: one panel per delivery that came (*Delivery Files — Milestone 2*; a fixed order: *Delivery Files*), the one in review first. Files show as thumbnails: a picture opens large, any other file shows its name and size. **Approve** and **Revision** sit under the one in review.
+
+**Requests**
+
+- [ ] **Request a Refund**: **Refund Amount ($)** (placeholder *Enter amount to refund*). Under it: *Up to $528.00, what you've paid on this order.* That limit is what you paid, escrow and fee together. **Reason for Refund** (Work not completed · Poor quality of work · Other). **Message to Freelancer** (placeholder *Explain to the freelancer why you are requesting this refund...*). Buttons **Cancel** and **Send Request**. Errors: *Enter the amount to refund.*, *You can ask for up to $528.00, what you've paid.*, *Write a message to the freelancer.* Toast *Refund requested*. Line *Refund requested · $120.00*.
+- [ ] **Request Cancellation**:
+  - The attention banner *Escrow funds are held until mutually resolved. If you cancel, the freelancer isn't penalised.*, then **Order** and **In Escrow** (*$300*).
+  - **Reason**: I no longer need this work · Freelancer is unresponsive · Work does not meet agreed scope · Duplicate order · Mutually agreed.
+  - **Details (optional)** (placeholder *Provide any additional context...*), with *Freelancer has 3 days to respond. If disputed, IDEEZA reviews the order record.*
+  - Buttons **Cancel** and **Submit Request**. Toast *Cancellation requested*. Line *Cancellation requested · Kurt has 3 days to answer*.
+- [ ] **Open a Dispute**:
+  - The error banner *IDEEZA reviews both parties' evidence. Resolution within **7 business days**. Possible outcomes: payout released, revision, partial refund, full refund.*, then **Order** and **In Escrow** (in red).
+  - **Reason**: Work not as described · Deliverable incomplete · Quality below agreed standard · Missed deadline · Other.
+  - **Statement** (placeholder *Describe what was agreed vs delivered. Reference accepted proposal terms.*).
+  - **Evidence (recommended)**: *Upload files, screenshots, or documents*. Up to 10 files: PNG, JPG, PDF, DOC, GIF, video or DOCX, each up to 25 MB, each removable. Errors such as *board.zip isn't a PNG, JPG, PDF, DOC, GIF, video or DOCX.* / *Up to 10 files.*
+  - Buttons **Cancel** and **Submit Dispute**. Errors *Pick a reason.* / *Write your statement.* Toast *Dispute opened*. Line *Dispute open · IDEEZA answers within 7 business days*.
+- [ ] Each form opens with its reason set to the first one. Its send button looks greyed until the form is complete. Pressing it early shows the reason above the buttons, and the reason updates as the form is fixed.
+- [ ] Each kind of request can be sent once per order. After that, its ⋮ row is greyed with *You've already sent a … on this order.* A sent request adds its chip beside the status and its line under the header.
+
+**Auto-release**
+
+- [ ] A delivery nobody answers is released 14 days after it was delivered, the same as Approve: Released, *Freelancer received the full $300.00*, a Release row (*Milestone 2 released — Smart Home Hub PCB*; a fixed order: *Released — …*). A delivery you approve writes *Milestone 2 approved — …* / *Delivery approved — …*.
+
+**Order Details**
+
+- [ ] Breadcrumb *Orders › Smart Home Hub PCB › Order Details*.
+- [ ] **Order Overview**: *Milestone* or *Fixed Price* with the total (*$700*, in brand), **Delivery** (*6 weeks*), **Revisions** (*3 revisions included*), and how long ago you hired (*9d ago*; after 30 days, the date). Three across, stacked on a phone.
+- [ ] **Cover Letter**, cut to 3 lines with **See More** / **See less**, and **Attachments** when there are any. A part with nothing in it is left out.
+- [ ] Rail: the **Freelancer** card. Photo with the online dot, name, role, rating (*★ 5.0 (58 reviews)*), **Total hours**, **Total earnings** (*$44,200+*), **Job success**, **Location**, **Member since** (*Sep 2020*), **Skills**, and **View profile**, which opens their profile (`/freelance/jobs/<job>/freelancers/<freelancer>`).
+- [ ] An order that isn't there: *This order isn't here* / *It may have been removed, or it was made in another browser.* with **Go to Orders**.
+
+**Payments**
+
+- [ ] Three boxes:
+  - **In Escrow**: how many escrow rows are still held.
+  - **Spent (Nov)**: this month.
+  - **Total Spent**.
+  - Spent and Total Spent count escrow rows (escrow and fee) and Done hourly weeks only. A release moves escrow you already paid, so it is never counted twice.
+- [ ] The same funding banner as Orders. Search (placeholder *Search payments…*) and **Status** (All · Scheduled · In Progress · In Escrow · Done).
+- [ ] The table, newest first, ten a page:
+  - **Description** with its note under it, **Freelancer**, **Type** (Escrow · Release · Hourly), **Date**, **Status** (*Scheduled*, *In Progress*, *In Escrow*, *Done*), **Amount**.
+  - An escrow row reads as money out: *Milestone 2 funded — Smart Home Hub PCB*, note *$300.00 held in escrow until you approve · $30.00 platform fee (10%)*, amount *−$330*. It reads *In Escrow* until released, then *Done*.
+  - A release row reads *Milestone 1 approved — Smart Home Hub PCB*, note *Freelancer receives the full $180.00*, amount *$180* with *From escrow* under it (no minus).
+  - A row opens its order. Below 720 px each row is a card.
+- [ ] No payments: *No payments yet* / *Escrow you fund, releases and hourly charges show here.* No match: *No payments match your search.*
+
+**Prototype only (nothing to build):** nobody signs in as a freelancer, so the sample freelancer delivers on their own 12 seconds after a step is funded, and again 12 seconds after a revision. The delivery is two sample pictures and a .zip. The freelancer's answer to a request and IDEEZA's decision on a dispute aren't simulated, so a request stays open. Escrow is paid from the testnet demo wallet.
+
+### Design
+
+- Page header with the breadcrumb. Counted boxes: label `text-md` secondary over the figure (semibold, 2xl from 560 px).
+- Chips: A17 Badge. Orders: In Progress brand, In Review warning, Completed success, Paused neutral. Steps: Awaiting Funding neutral, In Escrow info, In Review and Revision requested warning, Released success. Payments: Scheduled neutral, In Progress brand, In Escrow info, Done success. Requests: refund info, cancellation warning, dispute error. Pay type neutral.
+- M01 Banner attention for funding, review and escrow. Error tone inside Open a Dispute.
+- Header actions: A01 tonal md **Message**, then ⋮ (A02 Icon Button ghost) opening the Menu, with greyed rows' reason as the row's second line.
+- Steps: A01 primary md **Approve** / **Fund Escrow** (loading while the wallet is open), A01 secondary md **Revision**. *Paid* in `text-success`. Under a 720 px container the table becomes cards.
+- Approve and Fund Escrow: M11 Confirm Dialog, primary. Revision and the three request forms: M07 Modal sm, SelectMenu for reasons, Text Input / Textarea, the reason line in `text-error`, Cancel and the send action as two equal A01 lg buttons.
+- Lists: A07 Search with a SelectMenu Status filter on one row, the table (header `bg-subtle`, the row opens its order, trailing ›), Pagination, M48 Empty State.
+- Order Details: Panels, and the Freelancer card in the rail (A16 Avatar, A18 Tags for skills).
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Orders: Active Orders, In Review, In Escrow, Total Spent, the funding banner and the orders table](docs/changelog/2026-11-29-freelance-orders-after.png) |
+| ![A milestone order: milestone 1 Paid (Freelancer received the full $180.00), milestone 2 In Review with Approve and Revision, milestone 3 Fund Escrow, and the Delivery Files](docs/changelog/2026-11-29-freelance-order-after.png) |
+| ![Release $300.00 to Kurt? Kurt gets the full $300.00. The 10% platform fee was paid when you funded it.](docs/changelog/2026-11-29-order-approve-after.png) |
+| ![Payments: In Escrow, Spent (Nov), Total Spent and the rows, each weekly hourly row with its hours and the 10% platform fee](docs/changelog/2026-11-29-freelance-payments-after.png) |
+
+---
+
+## CL-056 Pay for a hire: escrow, with IDEEZA's 10% fee on top
+
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9841](https://ideeza.atlassian.net/browse/PR-9841) · **Production:** Not started
+
+**Screen:** Freelance › a job › **Hire Now** on a proposal (`/freelance/jobs/<job>/hire/<proposal>`), or **Fund Escrow** on an accepted direct offer (`/freelance/jobs/<job>/offer`). Web.
+
+Hiring a freelancer ends on one payment page, the same for a proposal and for an accepted offer. A fixed price goes into escrow in full, a milestone job funds milestone 1, and an hourly contract charges nothing at the hire. IDEEZA's 10% platform fee is added on top of what the creator pays. It is never taken from the freelancer: a $14 offer costs the creator $15.40, $14 goes into escrow, and the freelancer receives the whole $14.
+
+### What to build
+
+**The page**
+
+- [ ] Breadcrumb *My Jobs › Job Details › Payment method*, title **Payment method**. On the left, how you pay; on the right, the summary card. Below a 1024 px page the summary sits under the form.
+- [ ] From a proposal the page pays on the proposal's terms; from an accepted offer, on the offer's terms (the job post's).
+- [ ] When the hire can't go, the page is a state card with one way back instead of the form:
+  - already hired: *You've already hired for this job* · *Its order is in Orders.* · **Go to Order**;
+  - a proposal that isn't there: *This proposal isn't here* · *It may have been withdrawn, or the link is wrong.* · **Back to the job**;
+  - a proposal that can't be hired (declined, or an offer is out): *You can't hire from this proposal now* with the reason, e.g. *You declined this proposal. Undo it first.* · **Back to the job**;
+  - no accepted offer: *There's no offer to pay* with *Your offer is still waiting for an answer. You pay once it's accepted.* (declined: *Your offer was declined, so there is nothing to pay.*; expired: *Your offer expired without an answer, so there is nothing to pay.*; none: *There's no accepted offer on this job.*) · **Back to the job**;
+  - a job that isn't there: *This job isn't here* · *It may have been deleted, or the link is wrong.* · **Back to Job Posts**.
+
+**How you pay**
+
+- [ ] The saved ways to pay as radio rows:
+  - **Demo wallet**: not connected, *Crypto · Not connected* and a **Connect wallet** button (opens the wallet's own connect dialog); connected, *Demo wallet 0x12…ab*, *Crypto · USDT or IDZ* with the wallet's account and network, a **Default** badge and a **Change** link. The connected wallet is the chosen row.
+  - **Card** and **PayPal**, greyed, *Not available yet*, never chosen.
+- [ ] **Add payment method** (plus icon) opens **Add a payment method** in the same place: three cards **Card** (*Not available yet*), **PayPal** (*Not available yet*), **Crypto** (*Demo wallet*, chosen); then *Wallet connected* with the address and **Change**, or **Connect wallet**; then the Billing Address and **Save**, which keeps the address and goes back to the list (the keyboard lands on **Add payment method** again).
+- [ ] **Select token** (only once the wallet is connected and something is charged today): **USDT** and **IDZ** as radio cards, each with today's charge in that token (*USDT 15.4* · *IDZ 614.4* for $15.40). It opens on the default token from Settings. IDZ picked adds *Demo rate: 1 IDZ = $0.025065*.
+- [ ] **Billing Address**: **Email Address**, **Country** (*Choose a country*), **Postal Code**, and **Save** → *Saved to your billing details in Settings.* It is the billing address kept in Settings; when Settings has none, the account's email and country fill it. A wrong postal code: *Enter a postal code like 7343 or SW1A 1AA.*
+
+**The summary card**
+
+- [ ] The amount and its time on top, by pay type and source:
+  - Fixed: *$14* · *Fixed* with *2 weeks* · *Delivery* (from an offer: *Fixed-price* with the job's duration as *Deadline*).
+  - Milestone: *$180.00* · *First Milestone* with the proposal's *Timeline* (from an offer: the total *$700* · *Milestone* with *3 milestones* · *Schedule*).
+  - Hourly: *$45/hr* · *Rate* with *40 hrs/week* · *Weekly cap* (from an offer: *Hourly* with *40 hrs est.* · *Estimate*).
+- [ ] The freelancer: photo, name and role.
+- [ ] Milestone: **Milestone schedule**, one line each (*1. Component placement and stack-up* · *$180*).
+- [ ] What is charged today, with the fee on top: Fixed *Charged today* *$15.40* for a $14 price; Milestone *You will be charged* (from an offer: *Charged today*) *$198.00* for a $180 milestone 1.
+- [ ] One primary (A01 XL, full width) that names the total:
+  - Fixed: **Confirm & Fund Escrow — $15.40**;
+  - Milestone: **Fund Milestone 1 — $198**;
+  - Hourly: **Start Hourly Contract**.
+- [ ] Until it can go, the primary is greyed with the reason under it:
+  - *Connect your wallet to pay.* (hourly: *Connect your wallet to start the contract.*);
+  - not enough in the token picked: *Not enough IDZ — you have 2,000 IDZ, this needs 65,828.85 IDZ. Pick USDT under Select token to pay with it.* (the second sentence only when the other token covers it);
+  - hourly, a custom weekly limit that isn't whole hours: *Enter whole hours a week, from 1 to 168.*; a monthly cap opened but empty: *Enter a monthly limit, or remove it.*
+- [ ] The note under it (info icon): Fixed *Full amount funded into escrow. Released after you approve or auto-releases after 14 days.*; Milestone *You'll fund the first milestone now. Each next milestone funds before work begins.*; Hourly *No upfront payment. Charged weekly for verified hours you approve Mon–Wed, with the 10% platform fee on top.*
+- [ ] The fee box: *Total offer amount* *$14.00* · *Platform fee (10%)* *+$1.40* · **You pay** *$15.40* (a total row) · *Freelancer receives* *$14.00*. Milestone: *You pay in total* for the whole job (*$770.00* for $700). Hourly, per hour: *Hourly rate* *$45/hr* · *+$4.50/hr* · *$49.50/hr* · *$45/hr*.
+- [ ] Last line: *By continuing, you agree to the IDEEZA Terms & Conditions and IDEEZA AI Product Specific terms.*
+
+**Hourly: nothing is charged at the hire**
+
+- [ ] In the summary, **Weekly Limit** as radio cards **20 hrs** · **40 hrs** (picked first) · **60 hrs** · **Custom** (a field *Hours a week*, *hrs/week*, whole hours 1 to 168).
+- [ ] *Monthly cap (optional)* with **+ Set limit**, which opens a $ field with × (*Remove the monthly limit*). The summary's *Monthly cap* is the limit set, else rate × weekly hours × 4 (*$7,200* for $45/hr at 40 hrs). From an offer the summary also shows *Est. total (40 hrs)* *$1,800*.
+- [ ] A checkbox, on by default: *Allow freelancer to log time manually if needed*, with **Learn More**, a popover titled *Manual time*: *If the tracker can't record some work, like a call or bench testing, the freelancer can add that time by hand with a memo. It shows in the work diary as manual time, without screenshots, and you approve it with the week's other hours. You can turn it off later on the order.*
+- [ ] **Start Hourly Contract** opens no payment: the contract starts at once with the limits and the manual-time choice.
+
+**Paying**
+
+- [ ] The primary opens the wallet as one transaction: title *Fund escrow for David Elson* (milestone: *Fund milestone 1 for Sarah Lindqvist*), rows *Job*, *Freelancer*, *Milestone* (*1. Component placement and stack-up*, milestone only), *Into escrow* *$14.00*, *Platform fee (10%)* *$1.40*, *You pay* *$15.40*. After paying: *Payment successful* and *$14.00 is held in escrow for David Elson.* The wallet's activity line: *Funded escrow · Smart Home Hub PCB*.
+- [ ] The hire is made only together with the payment: if the payment fails, there is no order. Cancelled in the wallet: *Payment cancelled in the wallet. Nothing was charged.* under the primary (it stays pressable).
+- [ ] Over the amount in Settings' *Ask before a purchase over*, the primary first asks: *Confirm this purchase* · *The escrow for David Elson costs $15.40, more than the $10.00 you asked to confirm.* (milestone: *Milestone 1 for Sarah Lindqvist costs …*) · *You can change that amount in Credit alerts and limits on the Credits tab.* · **Cancel** · **Pay $15.40**.
+- [ ] Then **Escrow funded — order started**, a large tick and *$14 is held in escrow for David Elson. Work can begin now; funds release when you approve the delivery.* with **Go to Order** (opens the new order). Hourly: **Contract started** · *Nick Rough can start logging time now. Nothing is charged upfront — you pay weekly for the hours you approve.* · **Go to Order**.
+- [ ] Worked example, a $14 fixed offer: the creator pays $15.40 ($14 into escrow + $1.40 fee); approving the delivery later releases the whole $14 to the freelancer. The fee is never taken from the freelancer, at any step.
+
+**Prototype only (nothing to build):** the demo wallet is a testnet demo (the **Testnet demo** badge on the wallet row, *Paid from your demo wallet. No real money moved.* in the success dialog, *Testnet demo, no real money moves.* in the wallet). The maker's demo wallet starts with 10,000 test USDT on Base Sepolia beside its 2,000 IDZ, so a hire can be paid. Card and PayPal are listed as not available because the prototype takes no real payments.
+
+### Design
+
+- Radio rows (A08 radio, 64 px rows, brand stroke on the chosen one), A17 Badge (*Default*, success), A01 Button secondary (**Connect wallet**, **Add payment method**, **Save**), A01 Link (**Change**, **+ Set limit**, **Learn More**).
+- Radio cards for Select token and Weekly Limit (two columns; Weekly Limit four from 480 px); A06 text fields and the A06 Select for Country (two columns from 560 px); A08 checkbox; M10 Popover for *Manual time*.
+- The summary card: the amount block on a subtle fill, hairline groups (freelancer, schedule, limits), the primary A01 XL full width with its loading state, the note with an info icon, the fee box on a subtle fill with a hairline over the **You pay** row.
+- M48 / M49 state cards when the hire can't go; M11 Confirm Dialog for the over-limit question; M07 Modal for the success, with the large success tick.
+- Touch targets 44 px on a touch screen.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Payment method: Demo wallet (Connect wallet), Card and PayPal Not available yet, Add payment method, Billing Address](docs/changelog/2026-11-29-hire-payment-after.png) |
+| ![The summary card for a $1,600 offer: Charged today $1,760.00, Confirm & Fund Escrow — $1,760, and the fee box (Platform fee +$160.00, You pay $1,760.00, Freelancer receives $1,600.00)](docs/changelog/2026-11-29-hire-summary-after.png) |
+
+---
+
+## CL-055 Freelancer profile, and a short profile in a drawer
+
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9840](https://ideeza.atlassian.net/browse/PR-9840) · **Production:** Not started
+
+**Screen:** Freelance › a job › Browse Freelancers › a freelancer (`/freelance/jobs/<job>/freelancers/<freelancer>`); the short profile on Browse Freelancers and on the job page (`?freelancer=<freelancer>` on either). Web.
+
+A creator choosing whom to hire sees the freelancer's public profile: what the Freelancer Panel's own profile shows clients in its "View as public" mode, and nothing private. A name or photo on Browse, or on a proposal, first opens a short profile in a drawer; **View full profile** opens the page.
+
+### What to build
+
+**The full profile page**
+
+- [ ] It lives under the job, so **Message** and **Hire** are about that job. Breadcrumb *My Jobs › Job Details › Browse Freelancers › Nick Rough*.
+- [ ] Header: the creator profile's cover band; the photo over its lower edge with a green dot when online; the name; **Top Rated** and **Available now** badges when the profile has them; the **Sample freelancer** chip; the headline (*Hardware & Firmware Engineer · PCB / ESP32 / Embedded*); *Dhaka, Bangladesh · 9:41 PM local*; *★ 4.9 (132 reviews)*, which jumps to the reviews; *$45/hr*; *Member since Dec 2024*.
+- [ ] Actions: **Copy profile link** (icon button; toast *Profile link copied*, or *Copy this link: …* when the browser can't copy), **Message**, **Hire**.
+- [ ] **Hire**:
+  - they sent a proposal on this job that can still be hired from (new or shortlisted): opens that proposal's payment page;
+  - no proposal: **Send Offer** for this job (as CL-054), then *Offer sent to Nick Rough*;
+  - greyed while hiring is shut on the job, with the reason under the buttons (*An offer is waiting for an answer. You can send another once they respond or it expires.*, *You've hired for this job. Its order is in Orders.*, *This job is closed.*, *Post the job first.*, *Your offer was accepted. Fund it or cancel it before hiring someone else.*);
+  - after you declined their proposal: greyed, *You declined Nick's proposal. Undo the decline on the job page to hire them.*
+- [ ] The stats strip: **Total earned** *$64k+* · **Jobs completed** *87* · **Job success** *98%* · **On-time delivery** *96%* · **Repeat clients** *41%*.
+- [ ] Main column:
+  - **About**: the text and three highlight lines with ticks.
+  - **Portfolio**: a tile per project (cover, or a colour tile without one; title; a line such as *PCB Design · 4-layer*). A tile opens a dialog with the title, the cover and the description. No portfolio, no section.
+  - **Work history & reviews**: a *132 reviews* badge by the heading; the summary (the average large, five stars, *132 reviews*, a bar per star 5★ to 1★ with its share, *89%* · *9%* · *2%* · *1%* · *0%*); then each review: the client's initials, *Liam Smith · United Kingdom*, the stars, *5.0 · Apr 2026*, the quote, and the project with what it paid (*Battery Management System Schematic* · *$1,000*; plain text, not a link). Four first, then **Show all 132 reviews**, which lists every review, ten a page.
+  - **Experience**: *Senior Hardware Engineer · Circuitwave Ltd*, *2019 – 2024 · Dhaka, BD*, and its description.
+  - **Education & certifications**: *CID — Certified Interconnect Designer*, *IPC · Issued 2021*, with a **Verified** badge where it is verified.
+- [ ] Side column:
+  - **Availability**: Status *Open to new projects* (or *Not taking new work*), Capacity *30+ hrs / week*, Response time *~1 hour*, Local time *9:41 PM (GMT+6)*.
+  - **Verifications**: Identity (KYC), Email, Phone, Payout method, each *Verified* with a tick or *Not verified* with a warning icon (status only).
+  - **Skills** as tags; **Languages** (*English* · *Fluent*, *Bengali* · *Native or bilingual*).
+- [ ] Never shown to a creator: profile completion, performance health, the panel's edit tools (View as public, Edit Profile, Edit cover, Change photo), edit forms, contact details and payout details.
+- [ ] Unknown freelancer: *We couldn't find this freelancer* · *The link may be wrong.* · **Back to Browse Freelancers**. Unknown job: *We couldn't find this job* · *It may have been deleted, or the link is wrong.* · **Back to Job Posts**.
+- [ ] Phone: the actions go under the name and facts; the stats strip is two columns with the fifth across the row (five in a row from 560 px); the side column goes under the main one (side by side from 1024 px); Portfolio is two tiles a row (three from 720 px).
+
+**The short profile in a drawer**
+
+- [ ] Opens from a Browse Freelancers card's name or photo, and on the job page from a proposal card's name or photo (the rest of the proposal card still opens the proposal).
+- [ ] Title *Freelancer*. Inside: the photo with the online dot, the name, **Top Rated** and **Available now** when they apply, the headline, *Dhaka, Bangladesh · 9:41 PM local*, *★ 4.9 (132 reviews)* and *$45/hr*, the **Sample freelancer** chip, the stats strip, **About** (three lines, then **See More** / **See less**) and **Skills**.
+- [ ] The foot: **View full profile** (opens the page), **Message**, **Hire**. Hire follows the same rule as the page: their proposal's payment page; on Browse with no proposal, the drawer gives way to **Send Offer**; greyed with the reason shown above the buttons.
+- [ ] The open drawer is in the address (`?freelancer=nick`), so Back or Esc closes it, and a shared link opens it. On Browse the search stays in the address too (`?q=`), so Back from the full profile finds the same list.
+- [ ] Under 768 px it is a bottom sheet: **View full profile** across the row, **Message** and **Hire** side by side under it.
+
+**Where View profile opens it**
+
+- [ ] **View full profile** in the drawer.
+- [ ] **View profile ›** on the Freelancer card of a proposal's page, of an order's **Order Details**, and of an hourly order's **Order Details**.
+
+**What the content follows**
+
+- [ ] The reviews behind **Show all** are exactly the review count (132 reviews, 132 in the list), and their stars are the star counts shown in the bars.
+- [ ] The star shares average to the rating shown (89 / 9 / 2 / 1 / 0% gives 4.9).
+- [ ] **Top Rated** only where the profile has it; **Available now** only while the person takes work.
+- [ ] Name, rate, rating and skills are the same on the drawer, the page, Browse, the proposal and the order.
+
+**Prototype only (nothing to build):** the 10 people are sample freelancers, marked **Sample freelancer** everywhere they appear. Their profiles, portfolios, reviews, work history and verifications are sample content (Nick Rough is the Freelancer Panel's own sample Nick; older reviews are written from sample lines so the list matches the count). In production all of it comes from the freelancer's own profile in the Freelancer Panel.
+
+### Design
+
+- M08 Drawer, 520 px wide, from 768 px; M09 bottom sheet below. Its foot: A01 Button secondary, tonal, primary.
+- The creator profile's cover band; A16 Avatar (XL on the page, LG in the drawer) with the online dot; A17 Badge (*Top Rated* brand, *Available now* success with a dot, *Sample freelancer* neutral, *Verified* success, the review count neutral).
+- The stats strip: one bordered strip with 1 px dividers. Section panels; A18 Tag for skills; A02 Icon Button for **Copy profile link**; the app's pagination for the reviews; M07 Modal (a bottom sheet on a phone) for a portfolio project.
+- Review bars in the warning (star) colour on a subtle track.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![A freelancer's profile: cover, Top Rated, Available now, rating, rate, Message, Hire, Copy profile link, then the stats strip and About](docs/changelog/2026-11-29-freelancer-profile-after.png) |
+| ![The short profile drawer from an applicant's name: top of the profile, stats, About, Skills, with View full profile, Message and Hire](docs/changelog/2026-11-29-freelancer-drawer-after.png) |
+
+---
+
+## CL-054 Freelance: post a job and hire from the proposals
+
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9839](https://ideeza.atlassian.net/browse/PR-9839) · **Production:** Not started
+
+**Screen:** Sidebar › **Manage Works** › **Freelance** (`/freelance`): Job Posts; Post a Job (`/freelance/jobs/new`); a job (`/freelance/jobs/<job>`), its edit (`/freelance/jobs/<job>/edit`), a proposal (`/freelance/jobs/<job>/proposals/<proposal>`) and Browse Freelancers (`/freelance/jobs/<job>/freelancers`). Web.
+
+A creator can hire a freelancer for work on a project: post a job, read the proposals that come in, shortlist, decline or hire, or send one freelancer a direct offer on the job's terms. Paying for the hire is CL-056; the freelancer's profile is CL-055.
+
+### What to build
+
+**Where it lives**
+
+- [ ] The sidebar gets a **Manage Works** group (a row with a chevron that opens and closes it), holding **Manufacturing** (greyed, *Soon*, not a link) and **Freelance** (opens `/freelance`). The group is open while you are on a Freelance page. On the collapsed rail, its two rows show as icons under a hairline.
+- [ ] ⌘K lists *Freelance: Job Posts*, *Freelance: Orders* and *Freelance: Payments* under Pages.
+- [ ] Every Freelance page has the tabs **Job Posts · Orders · Payments** at the top, drawn like Earn's tabs. Each tab is a link with its own address; a page deeper than a tab (a job, a proposal, Post a Job, a profile, a payment page) keeps **Job Posts** current. On a narrow screen the tabs scroll sideways.
+
+**My Jobs**
+
+- [ ] No job yet: only the empty state, *No jobs posted yet* · *Post your first job to start receiving proposals from skilled freelancers. It's free to post — you only pay when you're ready to hire.* · **Post Your First Job**.
+- [ ] Otherwise the title **My Jobs** with **+ Post a Job**, then three boxes: **Active Jobs** (open, offer pending or awaiting payment), **Offers pending**, **Total jobs**.
+- [ ] **Search jobs…** (matches the title, the category and the direct offer's freelancer) and a **Status** menu: All · Draft · Open · Offer pending · Awaiting payment · Order created · Closed.
+- [ ] One table, newest first, ten a page:
+  - **Job**: the title, the category under it;
+  - **Budget**: *$1,500 – $2,500*, *$30 – $60/hr*, or a milestone job's total;
+  - **Type**: Fixed · Hourly · Milestone;
+  - **Proposals**: the count with an arrow, opening the job's proposals (a draft: —);
+  - **Direct offer**: the freelancer's name, with *Offer declined* or *Offer expired* under it when it ended (none: —);
+  - **Status**: the chip, with *Expires 2 Dec 2026* under *Offer pending*;
+  - **Posted**: *29 Nov 2026* (a draft: —).
+- [ ] A row opens the job; a **Draft** row opens Post a Job on **Review & Post**.
+- [ ] Nothing matches: *No jobs match “hub”.* (with a status: *No jobs match “hub” with the status Open.*; status only: *No jobs with the status Draft.*) and **Show all jobs**.
+- [ ] Phone: the three boxes fold into one card of rows (label left, figure right); the table reads as a card per job; search and Status stay on one row.
+
+**Post a Job**
+
+- [ ] Title **Post a Job**, *Fill in the details to attract the right freelancers for your project.*, then a stepper: **Job Details · Budget & Scope · Skills & Preferences · Review & Post**. A filled step shows a tick and can be clicked to go back; the current one is a ring; a step not reached yet is grey. Below 640 px the labels give way to *Step 2 of 4 · Budget & Scope*.
+- [ ] **Job Details**: **Job Title** (*Write a short job title*, up to 120 characters); **Category** (*Select a category…*: Circuit Board Design · Three-Dimensional Modeling · User Interface and Experience Design · Firmware and Code · Other); **Description** (*Describe your Project*, help *Describe the project, deliverables, tech stack, and any constraints.*, up to 5,000 characters); **Attachments (optional)**: a drop zone, click or drag, *Click or drag a file to upload* · *PNG, JPG, PDF, DOC, GIF, Video or DOCX*, up to 10 files of 25 MB each, shown as thumbnails with remove (a picture opens large).
+  - Errors under the zone: *spec.xls isn't a PNG, JPG, PDF, DOC, GIF, video or DOCX.*, *board.mp4 is over 25 MB.*, *photo.png wasn't added: a job takes up to 10 files.*; at 10 the zone is greyed: *You've added 10 files, the most a job takes*.
+- [ ] **Budget & Scope**: *How do you want to pay?* as radio cards **Fixed Price** (*Pay a set price for the project*) · **Hourly Rate** (*Pay by the hour*) · **Milestone** (*Pay per deliverable*).
+  - Fixed: **Min Budget ($)** (*e.g. 1500*) and **Max Budget ($)** (*e.g. 2500*). Hourly: **Min Rate ($/hr)** (*e.g. 30*) and **Max Rate ($/hr)** (*e.g. 60*). A max below the min turns red. Each pay type keeps its own figures, so switching never turns a $1,500 budget into a $1,500/hr rate.
+  - Milestone: **Define Milestones**, a numbered row each (deliverable, *Milestone 1*; amount in $; target date, today or later; × to remove), **Add Milestone** (up to 10), and under them *3 milestones* · *Total $700*. No rows: *Add the first milestone to split the work into paid steps.*
+  - **Project Duration** (*Select a duration…*: Less than 1 week · 1 to 4 weeks · 1-3 months · 3-6 months · More than 6 months).
+- [ ] **Skills & Preferences**: **Required Skills**, typed and added with Enter (*Search a skill and press Enter...*), with up to six suggestions as you type (arrow keys pick one); chips with ×, Backspace removes the last, no duplicates, up to 15 (*You've added 15 skills, the most a job takes*). **Experience Level** as radio cards **Entry** (*Looking for low cost*) · **Intermediate** (*Balanced cost & quality*, picked first) · **Expert** (*Top-tier talent*). **Job Visibility**: Public (first) or Private.
+- [ ] Each step ends with **Back** (from step 2) and the next step's name, **Next: Budget & Scope**, **Next: Skills & Preferences**, **Next: Review & Post**. It stays greyed until the step is filled, with the reason under it:
+  - *Write a job title first.* · *Pick a category first.* · *Describe the project first.*
+  - *Enter a min and max budget.* (hourly: *rate*) · *Max budget can't be below the min.* · *Add at least one milestone.* · *Name every milestone's deliverable.* · *Give every milestone an amount.* · *Give every milestone a target date.* · *Pick a project duration.*
+  - *Add at least one skill.*
+- [ ] **Review & Post**: three boxes, **Job Details** (Title, Category, Description, Attachments), **Budget & Scope** (Payment type, Budget, Milestones with amounts and dates, Duration) and **Skills & Preferences** (the skills, Experience, Visibility), each with a pencil that opens its step. A value not filled yet reads —.
+- [ ] Review's buttons: **Back**, **Save as Draft** and **Post Job Now**. **Save as Draft** is on Review only and needs a title; it goes back to My Jobs with the toast *Draft saved*. **Post Job Now** is greyed with the first missing step's reason.
+- [ ] **Post Job Now** opens **Job Successfully Posted** (success tick): *Suggested freelancers are ready for review. Select the best fit for your job.* and **Continue to Hire** (the job page); × goes to My Jobs.
+- [ ] Nothing saved: the error banner *Nothing was posted* (or *Nothing was saved*) with the reason.
+- [ ] Phone: the radio cards and the min/max fields stack; a milestone row keeps number, deliverable and × on one line with amount and date under them; Review's buttons stack with **Post Job Now** on top.
+
+**Edit a job**
+
+- [ ] ⋮ **Edit Job** opens the same form filled in, titled **Edit Job**, with the breadcrumb *My Jobs › Smart Home Hub PCB › Edit Job*; its last button is **Save changes** (no Save as Draft) and it returns to the job. On a draft, **Edit Job** opens Post a Job on **Review & Post** instead.
+- [ ] A job with an order keeps its pay type: the other pay cards are greyed with *This job has an order, so its pay type stays.*
+- [ ] A closed job can't be edited: *A closed job can't be edited* · *“Smart Home Hub PCB” takes no new proposals or offers. Its proposals stay readable on the job page.* · **Open the job**.
+
+**The job page**
+
+- [ ] Breadcrumb *My Jobs › Job Details*, the job's title, **Browse Freelancer**, and ⋮ **Edit Job** · **Withdraw Offer** (while an offer waits) · **Close Job**.
+  - **Close Job** asks first: *Close this job?* · *No new proposals or offers can come in. The proposals you have stay here to read.* (with a waiting or accepted offer: *Your offer to Sarah Lindqvist is withdrawn with it.*) · **Close Job** → toast *Job closed*.
+  - On a closed job, **Edit Job** is greyed (*A closed job can't be edited.*) and so is **Close Job** (*This job is already closed.*; a draft: *A draft isn't posted, so there's nothing to close.*).
+- [ ] **Job Description**, cut to three lines with **See More** / **See less**.
+- [ ] A banner when hiring is shut and no offer box says why: a draft, *This job is a draft, so it isn't posted yet. Finish it to start receiving proposals.* · **Finish posting**; after a hire, *Kael Morrison is hired for this job. Its order is in Orders.* · **Go to Order**; closed, *This job is closed. Its proposals stay here to read; no new proposals or offers come in.*
+- [ ] **Proposals (3)** with a **Status** menu: All (leaves out declined ones) · New · Shortlisted · Declined · Hired. The count is the same everywhere: proposals that arrived and aren't declined.
+- [ ] Each proposal card: photo, name, *★ 4.9 (42 reviews)*, its chip (New · Shortlisted · Declined · Hired), the price (*$2,000*, or *$45/hr* for hourly), the letter cut to two lines with **See More**, *2h ago*, and its buttons. The card opens the proposal's own page; the name and photo open the short profile (CL-055).
+  - New: **Decline** · **Shortlist** · **Hire**.
+  - Shortlisted (subtle fill): **Decline** · **✓ Shortlisted** · **Hire**. **✓ Shortlisted** is pressable: it takes the proposal off the shortlist, back to New, with the toast *Kael Morrison is off the shortlist* and **Undo**.
+  - **Decline** hides the card under All, with the toast *Kael Morrison's proposal declined* and **Undo**, which brings it back as it was (shortlisted stays shortlisted). Under Declined, a card has **Undo decline** (toast *Kael Morrison's proposal is back*).
+  - **Hire** opens the payment page for that proposal (CL-056).
+- [ ] No proposals: *Proposals show here as freelancers send them.* (draft: *Proposals come in once the job is posted.*; closed: *This job closed before any proposals came in.*). All declined: *Every proposal is declined. Pick Declined to see them.* An empty filter: *No shortlisted proposals.*
+- [ ] The rail, **Job Overview**: Status chip, Budget, Payment type, Duration, Posted (*2h ago*), Proposals (*3*); **Required Skills** as tags; **Attachments**. A draft with no budget yet leaves the Budget row out. Below 1024 px the rail goes under the proposals.
+- [ ] Hiring is open only while the job is **Open**. Otherwise **Browse Freelancer** and every proposal button are greyed with the reason:
+  - an offer waiting: *An offer is waiting for an answer. You can send another once they respond or it expires.*
+  - an offer accepted: *Your offer was accepted. Fund it or cancel it before hiring someone else.*
+  - hired: *You've hired for this job. Its order is in Orders.*
+  - closed: *This job is closed.* · draft: *Post the job first.*
+
+**A proposal's own page**
+
+- [ ] Breadcrumb *My Jobs › Job Details › Kael*, title *Proposal from Kael* with its chip, **Message** and **Hire Now**.
+- [ ] **Proposal Overview** in the job's pay type: **Fixed Price** (or **Milestone**, or **Hourly Rate**) with the price, **Delivery** (hourly: **Est. Duration**), **Revisions** (*3 revisions included*) and *2h ago*. A milestone proposal adds **Proposed Milestones** (Number, Deliverable, Amount, Target Date; a list per milestone on a phone). Then the whole **Cover Letter**, **Attachments**, and the **Freelancer** card (facts, skills, **View profile ›**).
+- [ ] **Hire Now** greyed with a banner when it can't go: declined, *You declined Kael's proposal. Undo the decline on the job page to hire them.* · **Back to Job Details**; hired, the order reason · **Go to Order**.
+- [ ] Not there: *We couldn't find this proposal* · *It isn't one of this job's proposals, or the link is wrong.* · **Back to Job Details**.
+
+**Browse Freelancers and a direct offer**
+
+- [ ] Breadcrumb *My Jobs › Job Details › Browse Freelancers*. **Search by name or skill…** (name, role or skill). Each card: photo with the online dot, name, rating, the **Sample freelancer** chip, *PCB Engineer • Austin, US*, skills as tags, *$55/hr* and *$38k+ earned*, then **Message** and **Hire**.
+- [ ] No match: *No freelancer matches “xyz”. Try a name or a skill such as PCB Design.*
+- [ ] While hiring is shut, a banner gives the reason with **Back to Job Details**, and **Hire** is greyed.
+- [ ] **Hire** opens **Send Offer** (a bottom sheet on a phone), on the job post's terms only: Fixed = the job's max budget, Hourly = the freelancer's own rate, Milestone = the job's milestones.
+  - The note: *These are the terms from your job post — Sarah Lindqvist can only accept or decline them. Nothing is charged until they accept, and the offer expires in 3 days.* (hourly: *… No upfront payment; you are charged weekly for approved hours. The offer expires in 3 days.*; milestone: *… You fund milestone 1 after acceptance. The offer expires in 3 days.*)
+  - Rows: Freelancer, Job, Payment type, Budget (hourly: Rate), Duration (milestone: Milestones).
+  - The fee box as CL-056 (*Total offer amount* *$2,500.00* · *Platform fee (10%)* *+$250.00* · **You pay** *$2,750.00* · *Freelancer receives* *$2,500.00*); a milestone offer adds *Paid now (milestone 1 + fee)* *$198.00*.
+  - **Cancel** · **Send Offer**.
+- [ ] Sent: *Offer sent to Sarah Lindqvist* · *Sarah Lindqvist has 3 days to accept or decline. Nothing is charged until they accept.*, rows Job, Offer (*$2,500 · Fixed Price*), Expires (*2 Dec 2026*), and **Back to Job Details**.
+- [ ] One offer at a time: while it waits or is accepted, no other offer or hire on the job.
+- [ ] The job page shows a **Direct Offer** box with a chip, the rows Freelancer (*Sarah Lindqvist · Hardware Designer*, rating), Offer (*$2,500 · Fixed Price · 1-3 months*) and the date row, a banner over it, and buttons by state:
+  - Awaiting response: *Offer sent to Sarah Lindqvist — awaiting their response. You cannot send another offer for this job until they respond or the offer expires on 2 Dec 2026.* Date row *Sent · 29 Nov 2026 · expires 2 Dec 2026*. **Message** · **Withdraw Offer**.
+  - Accepted: *Sarah Lindqvist accepted your offer. Fund escrow by 1 Dec 2026 to start the order — nothing has been charged yet.* (milestone: *Fund milestone 1 by …*; hourly: *Start the contract by …*). The day to fund by is 2 days after the answer. Date row *Accepted · 29 Nov 2026 · fund by 1 Dec*. **Cancel** · **Message** · **Fund Escrow — $2,750** (milestone: **Fund Milestone 1 — $198**; hourly: **Start Hourly Contract**): the amount the payment page will charge, the 10% fee included. It opens the payment page (CL-056).
+  - Declined: *Sarah Lindqvist declined your offer on 29 Nov 2026. You can send an offer to another freelancer, or review the 3 proposals below.* **Message** · **Send Offer to Someone Else** (Browse).
+  - Expired (no answer in 3 days): *Your offer to Sarah Lindqvist expired on 2 Dec 2026 without a response. You can resend it or send an offer to someone else.* **Message** · **Resend Offer** (a fresh 3 days; toast *Offer sent to Sarah Lindqvist*).
+- [ ] **Withdraw Offer** asks: *Withdraw this offer?* · *Sarah Lindqvist will be notified that the offer is no longer available. Nothing has been charged, so there is nothing to refund. You can send a new offer to anyone straight after.* · **Keep Offer** · **Yes, Withdraw Offer** → toast *Offer withdrawn*. **Cancel** on an accepted offer: *Cancel this offer?* · *Sarah Lindqvist accepted, but nothing has been charged, so there is nothing to refund. The job opens again, so you can hire someone else.* · **Keep Offer** · **Yes, Cancel Offer** → toast *Offer cancelled*.
+
+**After a hire**
+
+- [ ] The job reads **Order created** (its chip on My Jobs and in Job Overview), the hired proposal reads **Hired**, the banner links the order, and no other proposal can be hired.
+
+**Conversations about a job**
+
+- [ ] Every **Message** here (Direct Offer box, proposal page, Browse card, the short profile, the full profile, an order) opens the conversation with that freelancer about this job: `/messages/new?to=fl:kael&job=<job>`, the same conversation each time.
+- [ ] In Messages the list row reads *Kael Morrison* with *Smart Home Hub PCB · freelancer* under it; the conversation header says *Freelancer · Smart Home Hub PCB*; the context card shows the job's title, *Freelance job* and **Open** (the job page, for the creator only), and the thread marks what it is about with *About the freelance job*. A job that no longer exists: *Job not found* · *This freelance job no longer exists.*
+- [ ] Mobile app: such a conversation shows the job's name with no **Open**.
+
+**Prototype only (nothing to build):** no freelancer signs in yet, so 10 sample freelancers answer on their own. When a job is posted, the three whose skills best match it send proposals 4, 9 and 15 seconds later; an offer is accepted 6 seconds after it is sent. Their proposal letters are written from the job and the freelancer (*Hi, I read your post for "Smart Home Hub PCB". I've worked 1,840 hours here as a PCB Engineer, mostly with KiCad. …*). Sample work is planted once per account: 14 jobs in every state (open, draft, closed, an offer waiting, accepted, declined, expired) and 5 orders with their payments.
+
+### Design
+
+- Sidebar: the group row and its rows as the sidebar's own 32 px rows, the chevron turning when open, the rows indented on a hairline. The tabs: Earn's tab strip (subtle fill and an underline in text colour, never violet).
+- O02 Page Header with the breadcrumb; the counted boxes (one card of rows on a phone); the list table (a table from a 720 px container, a card per row below); A07 Search and the A06 Select status menu; the app's pagination; M48 Empty State; M48 / M49 state cards for a missing or closed job.
+- Post a Job: the stepper (28 px nodes, brand ring and ticks), radio cards (A08 radio, brand stroke when picked; three in a row from 560 px), A06 text fields, Select menus and textarea, the dashed drop zone, A18 Tag chips with × for skills, M01 Alert for errors, M07 Modal for *Job Successfully Posted*.
+- A17 Badge chips: job Open (success), Draft and Closed (neutral), Offer pending (warning), Awaiting payment (info), Order created (brand); proposal New (info), Shortlisted (brand), Declined (neutral), Hired (success); offer Awaiting response and Expired (warning), Accepted (success), Declined (error).
+- The ⋮ Menu on an A02 Icon Button; M11 Confirm Dialog for **Close Job**; **Withdraw Offer** and **Cancel** as M11 with an info badge and the keep button first; **✓ Shortlisted** as A01 outline-brand with a tick; M07 Modal for Send Offer, a bottom sheet (M09) under 768 px; the app's toast with **Undo**.
+- Touch targets 44 px on a touch screen.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![My Jobs: Active Jobs, Offers pending and Total jobs, then one table of every job with its budget, type, proposals, direct offer and status](docs/changelog/2026-11-29-freelance-jobs-after.png) |
+| ![Post a Job, step 1 Job Details: title, category and description filled in](docs/changelog/2026-11-29-post-a-job-after.png) |
+| ![A job: its description and Proposals (3), each with Decline, Shortlist and Hire](docs/changelog/2026-11-29-freelance-job-after.png) |
+| ![Proposals: Tanvir and Kurt are New, Kael Morrison is Shortlisted](docs/changelog/2026-11-29-freelance-proposals-after.png) |
+
+---
+
+## CL-053 Download a bought copy's files, one unit at a time
+
+**In the prototype:** 25 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** My projects › Purchased › a project (`/projects/purchased/<project>`), its **Your copies** list (web); on the mobile app, a bought copy's own screen (Purchased › a project › a copy). Web and mobile app.
+
+After buying a Physical or a Virtual NFT, the buyer downloads its files from the copy itself. A Physical copy's files are what a maker manufactures from, so each download uses one of the copy's units.
+
+### What to build
+
+**Download files on each copy**
+
+- [ ] Every row of **Your copies** has a **Download files** button (secondary, download icon) at the row's far right, after **Send to manufacturing** and **Sell this copy**. Under the row, right-aligned: what the download holds, e.g. *Netlist, firmware and parts list, in one .zip · each download uses 1 unit* (a Virtual copy: *Parts list and render, in one .zip*).
+- [ ] Narrow row (under 560 px wide: a phone, or a narrow page beside the sidebar): **Download files** is the small button (SM) beside **Sell this copy**, and the line under the row starts from the left. Nothing wraps onto a line of its own and nothing overflows.
+- [ ] The download is one .zip, named after the project, the copy number and the kind, e.g. *air-quality-room-sensor-copy-7-physical-nft.zip*. It holds what the copy's kind opens for every product the copy covers: a product's own copy, that product; a copy of the whole project, every product, each in its own folder.
+  - Physical NFT: the firmware, the parts list (CSV), the netlist (CSV, the PCB's and the wiring's) and the 3D model (.glb) when the build has one.
+  - Virtual NFT: the parts list, the 3D model (.glb) when the build has one, and the render (the product's picture).
+  - Only pieces the build has ready go in. A file that can't be fetched is left out, and the line says so: *The 3D model couldn't be added; the other files are in the zip.* If nothing can be added: *The files couldn't be downloaded. Try again.*
+- [ ] The files come only from **Download files**: the product's Overview and its piece tabs (3D model, PCB, Firmware, Wiring, Assembly, Parts) have no download of their own on this page, and on the mobile app neither the product screen nor a piece screen has one.
+
+**A Physical download uses 1 unit**
+
+- [ ] **Download files** on a Physical copy asks first, in the confirm dialog (mobile app: the confirm sheet): title *Download the files for 1 unit?*, body *Copy #7 of 50 has 40 units left. Downloading its files uses 1, so 39 will be left. A unit used doesn't come back.* (the last unit: *…so none will be left.*), buttons **Cancel** and **Download**.
+- [ ] **Download** saves the zip, then takes 1 unit from that copy: its bar and line move on (*11 of 50 units made · 39 left*), and so does what a sale would hand over (*If you sell copy #7, the buyer gets the 39 units left; the 11 you made stay yours.*). Cancel takes nothing.
+- [ ] With no units left the button stays, greyed (aria-disabled), and the line says *No units left on this copy, so its files can't be downloaded again.*
+- [ ] While the copy is for sale the button is greyed the same way: *Take the copy off sale first: no units are used while it's for sale.*
+- [ ] A Virtual copy downloads at once, with no question; it has no units.
+- [ ] How many units a copy has is IDEEZA's rule, not the creator's (CL-052).
+
+**Copy number, explained**
+
+- [ ] A copy's number is a title in the normal font: *Copy #7 of 50* (no total known: *Copy #3*), never "#7 of 50" in a code font. *If you sell copy #7…* uses the same words.
+- [ ] Beside it, a help button (question mark). Web: on hover, focus or tap a tooltip; mobile app: a sheet. It says *Copy 7 of the 50 Business use Physical NFTs the creator listed. Its number stays with it, even when you sell it on.* (no total known: *Copy 3 of the Personal use Virtual NFTs, in the order they were bought. Its number stays with it, even when you sell it on.*)
+
+### Design
+
+- A01 Button secondary with the download icon (MD; SM in a narrow row), M11 Confirm dialog (primary, download icon) on the web, the kit confirm sheet on the mobile app; A19 Tooltip for the help on the web, the kit info sheet on the mobile app. Units bar and lines as before.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Your copies: Copy #1 of 50 and Copy #7 of 50, each with Download files at the right and the help tooltip open](docs/changelog/2026-11-25-copy-download-after.png) |
+| ![Download the files for 1 unit? Copy #7 of 50 has 40 units left](docs/changelog/2026-11-25-copy-download-confirm-after.png) |
+
+---
+
+## CL-052 A Physical copy's units, said where you pick the use
+
+**In the prototype:** 25 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** Explore marketplace › a project or product, its **Physical NFT** tab (`/marketplace/<project>`, `/marketplace/<project>/products/<product>`). Web.
+
+A Physical NFT copy lets its holder manufacture units. How many is IDEEZA's own rule, by use: Personal use 1 unit, Business use 50. The creator sets how many copies are sold, never how many units a copy makes.
+
+### What to build
+
+- [ ] Each **Use** row of a Physical NFT tab has a second line under its name: *Makes up to 1 unit* (Personal use), *Makes up to 50 units* (Business use). Virtual NFT rows have no such line.
+- [ ] **NFT details** of a Physical NFT tab lists **Units per copy** for the use picked (*1* or *50*), after **Copies**.
+- [ ] The Sell form has no units field, and nothing lets a listing change a copy's units.
+- [ ] **NFT details** shows only what the listing says. **Copies** shows the number of copies listed; when a listing names no total, there is no **Copies** line (never "No limit"). Same on the mobile app's buy box.
+
+### Design
+
+- The Use row's existing radio row (the radio row's own text styles); the second line is the row's secondary text. NFT details' existing fact grid.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Physical NFT: Personal use, Makes up to 1 unit; Business use, Makes up to 50 units](docs/changelog/2026-11-25-market-sample-rail-after.png) |
+
+---
+
+## CL-051 Report a project or product on the marketplace
+
+**In the prototype:** 25 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** Explore marketplace › a project (`/marketplace/<project>`) and a product (`/marketplace/<project>/products/<product>`). Web.
+
+Anyone looking at a marketplace project or product can report it.
+
+### What to build
+
+- [ ] Beside **Share**, at the end of the title row, a **⋯** button (*More actions for this project* / *…for this product*). Its menu has one item: **Report project** on a project, **Report product** on a product.
+- [ ] It opens the Report dialog: title *Report this project* / *Report this product*, *Tell us what's wrong. The creator won't see who reported it.*, a reason (*Spam*, *Harassment or hate*, *Stolen design*, *Misleading*, *Something else*), *Anything else (optional)*, **Cancel** and **Send report**. **Send report** without a reason says *Pick a reason first.*
+- [ ] After sending, a toast confirms it, and the menu item reads **Reported** (disabled, *You reported this project.*). A project's report is the same as reporting its Innovations post: the post shows **Reported** too.
+- [ ] Settings › Privacy & safety › **Reports you made** lists it: *The post "Air quality room sensor"*, or *The product "PlantPal"*.
+
+### Design
+
+- Icon button (⋯), M12 menu, the Innovations Report dialog (M11 frame, radio rows, textarea) unchanged.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Report this project: a reason picked, Send report](docs/changelog/2026-11-25-report-project-after.png) |
+
+---
+
+## CL-050 View on blockchain in every NFT tab
+
+**In the prototype:** 25 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** Explore marketplace › a project or product, every **Main NFT**, **Physical NFT** and **Virtual NFT** tab. Web.
+
+Every tab shows where its NFT lives on the chain.
+
+### What to build
+
+- [ ] Under **NFT details** in every tab: **View on blockchain** (blockchain icon).
+- [ ] It opens *On the blockchain*, with the tab's NFT under the title (*Main NFT · Air quality room sensor*, *Physical NFT · Personal use · Air quality room sensor*) and its record:
+  - Main NFT: **Blockchain**, **Collection**, **Token** (its number; a lazy mint not yet bought: *Minted when it's bought*), **Held by** (the creator, or who bought it), **Last transaction** (short hash · date, or *None yet*).
+  - Physical or Virtual NFT, for the use picked: **Blockchain**, **Collection**, **Copies minted** (*1 of 50*: a copy is minted when it is bought), **Your copies** (*#1*, or *None*), **Last transaction**.
+- [ ] Production: **View on blockchain** opens the token on the chain's block explorer. The prototype's tokens and transactions are a testnet demo made in the browser, so its dialog shows the record and says *Testnet demo — the token, signature and transaction were made in this browser. Nothing is on a real blockchain, so there's no explorer page for them.*
+
+### Design
+
+- A quiet text button (the tab's link style) with the blockchain icon; the M11 dialog frame (SM) with a label/value list.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![On the blockchain: Physical NFT, Personal use, copies minted 1 of 50, your copy #1, last transaction](docs/changelog/2026-11-25-view-on-blockchain-after.png) |
+
+---
+
+## CL-049 Explore marketplace details: the same page and rail everywhere
+
+**In the prototype:** 25 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** Explore marketplace › every details page: a project (`/marketplace/<project>`) and a product (`/marketplace/<project>/products/<product>`), for every project on the marketplace. Web.
+
+Every marketplace project and product shows its information the same way: one page layout, and one right rail with its blocks in one order.
+
+### What to build
+
+**One rail**
+
+- [ ] The right rail is one surface with thin dividers between blocks (never a separate card per block), in this order: **Marketplace** (the buy box) → **Creator** → **On Innovations** → the page's facts (a project: **About**, **Recent**; a product: **Specs**, **Build check**). A block with nothing to say is left out.
+- [ ] **Creator**: heading *Creator*, the avatar, the name (a link to the profile) and *4 projects on Innovations*, then the way to them: **Follow** and **Message** for another creator; **Ask the creator**, or **Get creator support** for a buyer who holds a copy, on your own listing. Buttons 44 px, the rail's full width (two side by side).
+- [ ] **On Innovations** (only while the project is shared there): *342 appreciations · 6 comments*, *The creator's story and the conversation about {project} are on its Innovations post.*, **Read the story**.
+- [ ] A product page has **Creator** and **On Innovations** too, under its Marketplace block.
+- [ ] Below 1024 px the rail follows the page: Marketplace and Creator under the header (above the tabs), the other blocks after the tabs, closed.
+
+**What you own**
+
+- [ ] At the foot of the Marketplace block, for a buyer who holds anything of the project: *You own 2 Physical NFTs and 1 Virtual NFT of this project · **See them** ›* (one thing: **See it**; the Main NFT: *the Main NFT* or *a 10% share of the Main NFT*). On a product page it names the project: *…of Smart Plant Pot*. It opens what they bought.
+- [ ] In a copy tab, the Use row they hold has a *You own 1* badge; the price's line no longer repeats it.
+
+**The same page for every project**
+
+- [ ] The top: the Testnet demo strip, then the breadcrumb *Explore marketplace › {project}*.
+- [ ] The header: the media, then the title with **Share** and **⋯** at the row's end, the status chip (**Listed**, or **Sold** once its Main NFT is bought) and its line (*Listed Jun 15, 2025 · Buy now · 0.3 ETH*), *Created by {creator} · Listed {date} · {category} · {n products} · {n parts}*, the description (5 lines, then **Show more**) and **Project activity**.
+- [ ] Under the header the tabs **Products** and **Media**. **Products**: the heading, *2 products · 27 parts*, then a card per product (picture, name, stage chip, its first specs); a card opens the product's marketplace page. **Media**: the images grid with its viewer; the group is headed *Images* (never "From your builds" for a buyer).
+- [ ] A product opens inside the marketplace (*Explore marketplace › {project} › {product}*), never on its Innovations post: the header (picture, name, **Share**, **⋯**, *Part of {project} · Created by {creator}*, summary, the product's activity), the tabs (Media, 3D model, Parts, then PCB, Firmware and Wiring, locked until bought) and the rail.
+
+### Design
+
+- The project page's frame and rail: one rail surface (360 px, rounded, thin dividers), the rail block heading style, the avatar + name group, A01 buttons. Products tab = the project page's own Products tab (heading, count line, product cards); Media = its image tiles and lightbox.
+
+### Screenshots
+
+These pages were never built, so there is no before.
+
+| After |
+| --- |
+| ![Another creator's project: buy box, View on blockchain, You own line, Creator and On Innovations in one rail](docs/changelog/2026-11-25-market-sample-rail-after.png) |
+| ![Your own listing: the same rail, with About and Recent, and the Products tab](docs/changelog/2026-11-25-market-listing-rail-after.png) |
+| ![Products tab: a card per product, the rail's On Innovations and Recent](docs/changelog/2026-11-25-market-sample-products-after.png) |
+| ![A product inside the marketplace: Creator, On Innovations and Specs in the rail](docs/changelog/2026-11-25-market-sample-product-after.png) |
+
+---
+
+## CL-048 Buttons drawn from the design system everywhere
+
+**In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** History (`/history`, both tabs and its page numbers), Innovations (`/innovations`: the search field, Saved and Following when empty, the feed when it can't load), Home › **Build manually**, and every link that is drawn as a button (Settings › Account › **Edit profile**, your profile's **Back to your view**, Get paid's **Back to your project**, the parts library's **Browse the library**, the editors' **View project**, the blog's project picker, the hackathon join dialog). Web.
+
+Every button is the design system's button (A01), with nothing drawn by hand. A link that looks like a button looks exactly like the button.
+
+### What to build
+
+**A link drawn as a button**
+
+- [ ] A **secondary** link button has the secondary button's 1.5 px stroke, and an **outline brand** one (Account › **Edit profile**) its brand stroke, exactly like a button of the same kind (Account's **Edit** buttons beside it).
+- [ ] An icon-only link button keeps its icon at the button's icon size (16 px in a 32 px button).
+
+**History**
+
+- [ ] Prompts, empty: **Open Home** is a primary button, MD.
+- [ ] Builds: each row's **View** is a primary button, MD, with the eye icon; a failed build's **Try again** is a secondary button, MD, with the refresh icon.
+- [ ] Page numbers: the current page is a primary button, the other pages ghost buttons, the arrows secondary icon-only buttons, all MD (36 px).
+
+**Innovations**
+
+- [ ] **Search** inside the search field is a primary button, MD.
+- [ ] Saved and Following, when empty: **Discover projects** and **Discover creators** are primary buttons, MD.
+- [ ] The feed when it can't load: **Retry** is a primary button, MD.
+
+**Home**
+
+- [ ] **Build manually**: **Create Project** is a primary button, XL (44 px), with the arrow after the words.
+
+### Design
+
+- A01 Button only: primary, secondary, ghost by place; MD everywhere except **Create Project** (XL). No palette colours (violet-600 and the like), no hand-set font size or weight.
+
+### Screenshots
+
+A fix to pages that were never built, so there is no before.
+
+| After |
+| --- |
+| ![History, no prompts yet: Open Home as the primary button](docs/changelog/2026-11-24-history-button-after.png) |
+
+---
+
+## CL-047 Settings home: your account first, then where you stand
+
+**In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** Settings (`/settings`). Web.
+
+Settings opens on whose settings these are, with the search right there, and then four short cards that say where the maker stands, each with the one thing to do there.
+
+### What to build
+
+**Your account**
+
+- [ ] At the top, one box: the maker's photo, their name (a link to their profile), a **Free plan** badge (the plan's name), and under the name the email they are signed in with, then *· @handle* when they have a handle.
+- [ ] **Edit profile** on the right opens their profile with the Edit profile dialog open. On a phone it drops under the name.
+- [ ] **Find a setting** is in the same box, under the name. Typing lists the matching settings under it (the setting, then its page and a line of help, with an arrow); Enter opens the first. No match: *No setting matches "…". Try one word, like "theme", "messages" or "backup".*
+- [ ] On a phone the page list (**All settings**) comes next; on a wider screen it is the side list.
+
+**Where you stand**
+
+- [ ] Four cards, two side by side when the page is 900 px or wider, one under the other below that. Cards side by side have their buttons on one line.
+- [ ] Each card's head: the icon of its Settings page, the card's title, and an arrow on the right that opens that page (*Open Plan & pricing* for assistive tech).
+- [ ] **Plan and credits** (opens Plan & pricing): *Plan* (Free), *Renewal* (*No renewal on Free*, *Renews 8 Dec 2026* or *Ends 8 Dec 2026*), *Credits left* (18, with a *Running low* badge at the maker's low mark). Button: **Buy credits**.
+- [ ] **Get paid** (opens Get paid), only once something of the maker's is listed or sold: *Available to withdraw* ($822.65), *Withdrawn so far* ($0.00), *Withdrawal methods* (the number, or *None yet* with *Asked at your first withdrawal* under the words). Button: **Withdraw**, and on the right *In dollars at demo rates.*
+- [ ] **This browser** (opens AI & your data): *Everything you make is kept in this browser only. Clearing its data, or opening IDEEZA in another browser, starts empty unless you restore a backup.* *Last backup* (a date, or *Never* in warning colour with the warning icon), *The browser keeps it* (*Until you clear it* or *Until space runs low*, when the browser says). Buttons: **Download a backup** (the primary button while there has never been a backup) and **Restore**.
+- [ ] **Privacy at a glance** (opens Privacy & safety): *Your profile* (*Open to everyone* or *Locked*), *Who can message you* (*Anyone*, *People you work with* or *No one new*), *Location and local time* (*Shown* or *Hidden*), and *Taking a break* (*Until …*) while a break is on. Button: **View as public**.
+- [ ] While a value loads it shows a skeleton bone, never a made-up value.
+
+### Design
+
+- The account box is drawn as a Settings card (radius xl, 1 px border, surface fill, 16 px padding). A16 Avatar LG, A17 Badge brand, name in H4 (20 px semibold).
+- The cards are the Settings card with a foot for its buttons. Rows: term in Body/SM secondary, value Body/SM medium, 1 px border between rows.
+- Buttons: A01 MD, **tonal** for each card's button and **Edit profile**, **primary** for **Download a backup** while never backed up, **ghost** for **Restore**, ghost icon-only SM for the arrow.
+
+### Screenshots
+
+A page that was never built, so there is no before.
+
+| After |
+| --- |
+| ![Settings: the account box with Find a setting, then Plan and credits, Get paid, This browser](docs/changelog/2026-11-24-settings-home-after.png) |
+
+---
+
+## CL-046 Deactivate or delete your account, and signing in makes it active again
+
+**In the prototype:** 24 November 2026 · **Jira:** [PR-9780](https://ideeza.atlassian.net/browse/PR-9780) · **Production:** Not started
+
+**Screen:** Settings › Account › **Sign-in and security** (`/settings/account`), its **Deactivate account** and **Delete account** dialogs, Sign in (`/sign-in`) right after leaving, the first page after signing back in. The mobile app: Settings › **Sign-in & security**, `/m/settings/deactivate`, `/m/settings/delete`, the screen after leaving (`/m/left`) and the note after Log In (`/m/restore`). Web and the mobile app.
+
+A maker can step away for a while (Deactivate, no time limit) or leave for good (Delete, after 30 days). Either way, signing in again makes the account active again, with everything where it was.
+
+### What to build
+
+**Where it is**
+
+- [ ] Settings › Account › **Sign-in and security**: *Signed in as* the email, **Download your information**, then two rows: **Deactivate account** (*Hide your account for now. Sign in any time to come back.*) and **Delete account** in red (*You have 30 days to change your mind.*). Each row opens its dialog. There is no **Sign out** here; it is in the sidebar's account menu.
+- [ ] Settings search finds both rows (deactivate, pause, close account; delete, remove, erase account).
+- [ ] Mobile app: the same two rows in Settings › **Sign-in & security**, with *Log In* in place of *Sign in*.
+
+**Deactivate account**
+
+- [ ] One step. Under the title: *Sign in any time and it's active again. There's no time limit.*
+- [ ] *What happens*: *Your profile* — *Hidden, with your projects, shares and comments*; *On sale* — *7 hidden · back when you sign in* (only when something is on sale); *Messages* — *Kept · here when you sign in*; a paid plan — *Builder won't renew · ends 8 Dec 2026*; *Your money* — *Stays · withdraw it any time you're back* (only when there is money or IDZ).
+- [ ] *Confirm it's you*: the password. A wrong one: *That's not your password.* An account made with Google or Facebook has no password: *You joined with Google or Facebook, so we'll send a code to tania@example.com.* with **Send code**, then the code, then *Verified. It's you.*
+- [ ] *Want to leave for good? Delete account* switches to the Delete dialog.
+- [ ] **Cancel** and **Deactivate account** (primary, unavailable until the maker is confirmed).
+- [ ] An auction someone has bid on stops it: *Close your auction first* — *Someone bid on it. Close it once it ends, then deactivate.*, with a link to the auction.
+
+**Delete account, in three steps**
+
+- [ ] The line under the title says the step: *Step 1 of 3: Why you're leaving*, *Step 2 of 3: What you'll lose*, *Step 3 of 3: Confirm it's you*.
+- [ ] Step 1 (optional): *Optional. It helps us make IDEEZA better.*; one of *I don't use it any more*, *I have another account*, *Privacy worries*, *It's hard to use on a phone*, *Something else*; *Tell us more (optional)*, up to 500 characters with a counter; *Need a pause? Deactivate instead*. **Cancel**, **Continue**.
+- [ ] Step 2: *After 24 Dec 2026 this can't be undone.* Then *Projects* (*6 · 2 shared*), *Minted NFTs* (*5 · stay with holders*), *On sale* (*7 · hidden now*), *Plan & credits* (*18 credits*, or *Builder won't renew · ends 8 Dec 2026 · 18 credits*), *Available balance*, *IDZ balance* (when there are any), *Messages* (*Stay with the people you sent them to*), *Comments* (*Deleted with your account*). With money left: *After 24 Dec 2026 your available balance is gone with your account.* and *Withdraw money first* (Get paid). **Back**, **Cancel**, **Continue**.
+- [ ] Step 2 stops at money that is still moving or an auction someone bid on: *Finish these first* — *Money that's still moving has to settle before you can delete.*, with a link to each; **Continue** is unavailable.
+- [ ] Step 3: *Confirm it's you* as in Deactivate, then *Deleted on 24 Dec 2026* — *Sign in before then and it's active again.* Footer: **Back**, **Download your information** right beside **Delete account** (red). After the download: **Download again**, and the file's progress shows above.
+- [ ] Offline: *You're offline. Try again when you're back online.* A failed write: *Couldn't delete your account. Nothing changed. Try again.* (*Couldn't deactivate …* for Deactivate).
+- [ ] Mobile app: the same in full screens; Delete's three steps with **Download your information** in the bottom bar beside **Delete account**.
+
+**What leaving does**
+
+- [ ] Confirming signs the maker out at once.
+- [ ] Nothing they made changes: projects, listings, copies, messages and settings are hidden with the account and come back as they were. Listings are not taken down.
+- [ ] A paid plan stops renewing; it runs to the end of the period already paid.
+- [ ] Sign in then says what happens now. Deactivated: *Your account is deactivated* — *Sign in any time and it's active again.*, with *Now: Hidden, with everything you made*, *Any time: Sign in and it's active again*, *Time limit: None*. Deleting: *Your account will be deleted on 24 Dec 2026* — *Sign in before then and it's active again. After that it's deleted for good.*, with *Now*, *Until 24 Dec 2026*, *After 24 Dec 2026: Deleted for good*. Then *Sign in to come back*.
+- [ ] Mobile app: the same on its own screen (`/m/left`), with **Done**.
+
+**Coming back**
+
+- [ ] Every way in makes the account active again: password, Google or Facebook, and a password reset. On the mobile app with 2-step sign-in, only after the right code.
+- [ ] Once, after that sign-in: *Your account is active again* — *You deactivated it on 24 Nov 2026. Everything is where you left it.* or *You asked to delete it on 24 Nov 2026. Signing in cancelled that, so it won't be deleted. Everything is where you left it.* With a stopped plan: *Builder won't renew. It ends on 8 Dec 2026 unless you keep it in Plan & pricing.* On the mobile app *Logging in* in place of *Signing in*, with *Wasn't you? Change your password* when the account has a password.
+- [ ] 30 days after Delete the account and its work are deleted for good (checked whenever IDEEZA opens). Signing in then: *This account was deleted* — *It was deleted for good 30 days after you asked. You can create a new account with this email.*
+
+### Design
+
+- Both dialogs are the M11 Confirm Dialog: the intent badge in the header's icon row (Delete account: danger, trash icon; Deactivate account: info, pause icon), the title, the line under it, then A01 MD buttons in the footer (**Delete account** danger, **Deactivate account** primary, **Download your information** secondary, **Back** ghost on the left).
+- Fact rows in a 1 px bordered box with rows between; reasons as Radio rows (44 px); Textarea; Banner info for *Deleted on …*, Banner error for what stops leaving.
+- Account rows are Settings rows with a chevron; **Delete account** in the error ink.
+- Mobile app: full screens, one primary in the bottom bar.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Settings › Account › Sign-in and security with Download your information, Deactivate account and Delete account](docs/changelog/2026-11-24-account-leave-rows-after.png) |
+| ![Deactivate account: what happens, Confirm it's you, Cancel and Deactivate account](docs/changelog/2026-11-24-deactivate-dialog-after.png) |
+| ![Delete account, step 3 of 3: password, Deleted on 24 Dec 2026, Back, Download your information beside Delete account](docs/changelog/2026-11-24-delete-dialog-after.png) |
+
+---
+
+## CL-045 Small web fixes found while matching the phone
+
+**In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** the AI chat's concept canvas (its **Network** section); Settings › **Get paid** (`/settings/get-paid`), its **Withdraw** dialog and the statement download; the words about build prices in Help (FAQ), Tutorials, **Buy credits** and the Plan & pricing FAQ; the **Tour Guide**. Web.
+
+While the phone app was checked against the website screen by screen (CL-040), a few places on the website itself turned out wrong or out of step. These are those fixes.
+
+### What to build
+
+**A project of one product has no Network in the AI flow**
+
+- [ ] With one product, the concept canvas shows no **Network** section, and saving the build writes no network for the project.
+- [ ] With two or more products the Network section shows as before. When none of the products link to each other, it shows the main product's app or cloud link.
+- [ ] A one-product project's app or cloud link is set on the project's own **Network** tab only.
+
+**One IDZ price for payouts**
+
+- [ ] IDZ is paid out at the one demo IDZ price the Balance page and credits already use: *1 IDZ ≈ $0.025* (it was *1 IDZ = $1*).
+- [ ] Get paid's rates line: *Sales in test coins count at fixed demo rates: 1 ETH or WETH = $3,750.00, 1 MATIC = $0.50; USDT and USDC = $1.00; 1 IDZ ≈ $0.025. Withdrawals are recorded here and no coins move.*
+- [ ] The IDZ choice's hint: *IDEEZA's token, at the demo rate 1 IDZ ≈ $0.025*.
+- [ ] Withdraw: **You receive** shows the coins, *≈ 398.96 IDZ* for $10.00 (USDT stays *10 USDT*); the line under it: *Paid in IDZ at the demo rate 1 IDZ ≈ $0.025. You sign it in the demo wallet.* The receipt and the statement download show the same IDZ amount.
+
+**What a build costs, in words**
+
+- [ ] Every sentence that says what a build costs says *5, 8 or 11 credits per product, by its Quality* (Low, Medium or High), *less when you pick fewer pieces*. No text says "4 credits per product" any more. Places: Help FAQ (*What does a credit pay for?*), Tutorials (*book a build*, *AI credits*), the Buy credits dialog's line and the Plan & pricing FAQ.
+- [ ] The five pieces are named as the editors name them: *the PCB, Code, 3D Module, Assembly and Wiring, with a free Parts list*.
+- [ ] Help FAQ on identity checks: *Level 1 asks your legal name and your country.*
+
+**The Tour Guide counts only your own projects**
+
+- [ ] The sample projects every new account starts with do not count for the guide. A step such as *Mint it* or *Share it* is done only when one of the maker's own projects did it.
+
+### Design
+
+- No new components. Words only, in the places' existing styles.
+
+### Screenshots
+
+A fix to pages that were never built, so there is no before.
+
+| After |
+| --- |
+| ![Get paid with the demo rates line: 1 IDZ ≈ $0.025](docs/changelog/2026-11-24-idz-rate-after.png) |
+
+---
+
+## CL-044 A profile's Activity is only for its owner
+
+**In the prototype:** 24 November 2026 · **Jira:** web not created yet · mobile app [PR-9783](https://ideeza.atlassian.net/browse/PR-9783) (the profile) · **Production:** Not started
+
+**Screen:** a creator's profile (`/creators/<handle>`, and your own at `/creators/me`) on the web, and the profile in the mobile app (`/m/creators/<handle>`, `/m/creators/me`). Settings › Privacy › **Lock your profile**.
+
+A profile's **Activity** tab (the updates the maker logs on their projects) is for the maker. Other people see the maker's projects, not their activity.
+
+### What to build
+
+- [ ] Someone else's profile shows **Projects** only, with no tab strip (web). On the phone it shows **Timeline · Projects**.
+- [ ] Your own profile as others see it (**View as public**) shows the same: no Activity.
+- [ ] A link to someone's `?tab=activity` opens their Projects.
+- [ ] Your own profile keeps the **Activity** tab, and the tab opens with the line *Only you see your Activity.* Like every profile tab, it shows only when it has something in it.
+- [ ] A locked profile's card says *Only people who work with Tomas on a project can see their projects.* (no "and activity").
+- [ ] Settings › Privacy › **Lock your profile**: *Only your project teams see your projects*.
+
+### Design
+
+- The line *Only you see your Activity.*: `text-sm`, `text-tertiary`, above the first entry.
+- Without the tab strip, the projects grid starts right under the Featured project (web).
+
+### Screenshots
+
+A new rule for a profile page that was never built, so there is no before.
+
+| After |
+| --- |
+| ![Naim Rahman's profile seen by someone else: Featured, then the projects grid, no Activity tab](docs/changelog/2026-11-24-activity-only-you-others-after.png) |
+
+---
+
+## CL-043 The project question after an AI idea: several products start a new project
+
+**In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** the AI chat's **Project** question (`/chat/<id>`, opened from Home's **Generate with AI**), and the build gate (**Build this product?** / **Build 2 products?**). The same question in the mobile app's AI tab (`/m/ai/chat/<id>`), as a sheet. This changes [CL-034](#cl-034-projects-per-plan-a-new-project-waits-until-theres-room).
+
+When the AI's answer has several products, they belong together, so they always start one new project: the maker only names it. Only a single product can go into a project the maker already has, and that choice is two clear cards.
+
+### What to build
+
+**Several products**
+
+- [ ] The question is *What should the project be called?* with *2 products belong together, so they start one new project.* and one field, **Project name**. There is no list of the maker's projects.
+- [ ] **Start drawing** stays off with *Name the project first* until there is a name.
+- [ ] The build gate never offers **Use a project I have** for several products. When every project on the plan is in use, its card offers the bigger plan and *Make room in My projects*, as CL-034.
+- [ ] A chat started from a project's **Add a product** keeps that project, as before (*Which project are these for?* with that project chosen).
+
+**One product**
+
+- [ ] With no project yet: *What should the project be called?* · *This product starts a new project.* and **Project name**.
+- [ ] With projects: *Which project is this for?* · *Start a new project with it, or add it to one you have.* and two radio cards:
+  - **New project** · *This product starts it.*, picked first, with **New project name** inside the card. When every project on the plan is in use, CL-034's card takes the field's place inside this card.
+  - **A project I have** · *Add it to one of your 7 projects.*, with the project list inside the card (*Choose a project*).
+- [ ] The arrow keys move between the two cards. No "+ Start a new project" row and no bare list.
+- [ ] **Start drawing** stays off with *Name the project first* (New project) or *Pick a project first* (A project I have).
+
+**Save**
+
+- [ ] Saving is unchanged: a build that was paid for always saves. An older chat in which several products were already pointed at a project still saves there.
+
+**Mobile app**
+
+- [ ] The same rules in a sheet. Several products: *What should the project be called?*, the line, a **Products · 2** row (the names, **Change** ›), **New project name**, and **Start drawing** with its credit cost in the foot, off with *Name the project first*.
+- [ ] One product with projects: the same two radio cards, **New project** (name inside) and **A project I have** (list inside).
+
+### Design
+
+- Radio cards: the DS Radio inside a card (radius `xl`, 1 px `border`; picked: `border-brand`; hover on the other: `bg-subtle`), title `text-md` semibold, line `text-sm` `text-tertiary`; the field or the list opens inside the picked card.
+- Everything else as CL-034.
+
+### Screenshots
+
+A change to a question that was never built (CL-034 has no ticket yet: build this one), so there is no before.
+
+| After |
+| --- |
+| ![Two products: What should the project be called? with only the name field](docs/changelog/2026-11-24-project-question-several-after.png) |
+| ![One product: Which project is this for? with New project and A project I have as two radio cards](docs/changelog/2026-11-24-project-question-one-after.png) |
+| ![Mobile app: the same question as a sheet, with the products row and Start drawing](docs/changelog/2026-11-24-m-project-question-after.png) |
+
+---
+
+## CL-042 The Free plan's AI credits come once
+
+**In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** Settings › **Plan & pricing** (`/settings/plan`: the plan cards, **Compare plans**, the FAQ), the sidebar's **Upgrade** card, the *You're out of credits* line (Home and the concept chat), the bell's notices, Help and Tutorials. In the mobile app: Profile › Plan & pricing row, **Current credit** (`/m/plans/credits`), **Compare plans**, Plans and Billing. This changes [CL-032](#cl-032-upgrade-nudges-the-next-plan-shown-where-a-maker-runs-short).
+
+Free gives its 10 AI credits once, when the account starts, and they never expire. There is no refill on Free. Paid plans add their credits every monthly period, as before.
+
+### What to build
+
+**The rule**
+
+- [ ] A Free account gets its 10 plan credits once in its life. They never expire. Moving from Free to a paid plan and back does not give them again.
+- [ ] Tinkerer, Builder and Disruptor add their credits at the start of every monthly period, as before.
+- [ ] Moving from a paid plan to Free lists what gets smaller as *Monthly AI credits: 300 → none*.
+
+**Where Free says it**
+
+- [ ] Plan cards: *AI credits: 10 once* on Free; *AI credits: 300 / month* on the paid plans.
+- [ ] **Compare plans**: the row is named *AI credits* (10, 50, 300, 1,200) and a new row under it, *AI credits given*: **Once** · **Monthly** · **Monthly** · **Monthly**.
+- [ ] FAQ: *When do I get my plan's credits?* · *Free gives its credits once, when your account starts, and they never expire. A paid plan adds its credits at the start of each monthly period, and they last until the period ends. Credits you buy last 12 months. The credits that expire first are spent first.* The general answer: *Both, kept simple. Free gives its AI credits once; a paid plan adds AI credits every month. …*
+- [ ] Help and Tutorials say *Free is $0 with 10 AI credits, once.* and *Free gives its credits once; paid plans add credits every month.*
+
+**No refill day on Free**
+
+- [ ] Sidebar Upgrade card, third line: *You have 31 credits* on Free. A paid plan that stays paid adds the day: *You have 18 credits · refills 8 Dec*.
+- [ ] Out of credits on Free: *You're out of credits.* (no *They refill on …*). On a paid plan that stays paid: *You're out of credits. They refill on 8 Dec.*
+- [ ] A plan that ends at the period's end (moving to Free) shows no refill day either.
+- [ ] The bell sends no *Your free credits are back* notice. A paid plan still gets *Your 300 credits for this month are here*. The low-credits notice names a refill day only on a paid plan.
+
+**Mobile app**
+
+- [ ] Profile › Plan & pricing row, the out-of-credits row and the *Running low* notice: no *refills* on Free.
+- [ ] Current credit: the plan's part is headed *Free credits* with **Given once · Used · Remaining** and no end date (a paid plan: *This month* with its allowance and end date).
+- [ ] Compare plans, the plan card and Billing: Free reads *10 once*.
+
+### Design
+
+- No new components: the compare row is a row like the others; *Once* and *Monthly* in the table's value style.
+
+### Screenshots
+
+A change to plan pages that were never built (CL-032 has no ticket yet: build this one), so there is no before.
+
+| After |
+| --- |
+| ![Compare plans: AI credits given, Once on Free and Monthly on the paid plans; the sidebar card has no refill day](docs/changelog/2026-11-24-free-credits-once-after.png) |
+| ![Mobile app: Current credit with Free credits, Given once](docs/changelog/2026-11-24-m-free-credits-after.png) |
+
+---
+
+## CL-041 Share any project or product on the Marketplace
+
+**In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** web: a marketplace page (`/marketplace/<id>`, a sample's shop page and your own listing), a product's marketplace page, your own product page, the Innovations post page's **Share** menu, and **Innovations › Shared by you**. Mobile app: the same pages' **Share** icon, the profile's **Timeline** (`/m/creators/me`) and the Feed.
+
+Anyone can share any project or product that is on Innovations or the Marketplace, anyone's or their own, bought or not, the way a re-share works on Facebook: the sharer's words on top, the original under them with its creator. A private project can never be shared.
+
+### What to build
+
+**Who can share what**
+
+- [ ] Any project, or one product of it, that is live on Innovations or on the Marketplace can be shared by anyone signed in, whether they bought it or not, their own included.
+- [ ] A private project (not on Innovations, nothing on sale) has no share.
+- [ ] A share is never a copy of the item and never the creator's own post: posting your own project (**⋯ › Share to Innovations** on the web, **⋯ › Share to Feed** on the phone) stays as it is.
+
+**Web: the Share button**
+
+- [ ] A quiet secondary **Share** button beside the page's title (never inside the buy box): on a sample's shop page, your own listing's page, a product's marketplace page and your own product page.
+- [ ] It opens the Share menu: **Share to Innovations** first, then **Copy link** and **Share on Facebook**, **Share on LinkedIn**, **Share on X**, **Share on WhatsApp**. The link is the page's own address.
+- [ ] The Innovations post page's Share menu gets **Share to Innovations** too.
+
+**Web: Share to Innovations**
+
+- [ ] A dialog **Share to Innovations**: the sharer (avatar and name) with the audience picker (**Public** or **Only me**), the field *Say something about this project…* (*…product…*), and under it the original as a framed card: picture, title, *by Tomas Berg*. One button, **Share now**.
+- [ ] After sharing, a toast *Shared to Innovations* (*Shared to Innovations. Only you can see it.* for Only me) with **View**.
+
+**Web: Innovations › Shared by you**
+
+- [ ] Every share shows as a card: *You shared Diego Alvarez's project* (*…product*), how long ago, *Only me* when only you see it, the words, then the original framed with its creator, picture, title and stage.
+- [ ] **⋯ › Remove from Innovations** takes the share off, with **Undo** in the toast.
+- [ ] When the item has left the Marketplace the share stays and shows it as it is now. When the item is gone: *This project is no longer available.*
+
+**Mobile app**
+
+- [ ] A **Share** icon in the top bar of a sample's project and product pages and of your own listing and product pages: **Share to your Feed** (someone else's item) and **Copy link**.
+- [ ] Share to your Feed: a sheet with the words, the audience and the framed original, and one **Share now** button (*Share again* for an item you shared before).
+- [ ] The profile opens on **Timeline**: every share and every project you shared, newest first. A share reads *Shared Diego Alvarez's project · 1 d*, the words, the original framed with its creator and a **Project** or **Product** chip, then appreciate, comments (each share has its own thread), **⋯ › Remove from your Feed** (with Undo) and save. No prices and no product list on a Timeline post.
+- [ ] A share shows on the Feed while its item is on the Marketplace, as one small chip *↻ You shared* (the audience only when it isn't Public) and the words in the description's one line with *more*.
+- [ ] Only me shares are hidden in **View as public** and from everyone else.
+
+### Design
+
+- Web Share button: A01 Button secondary md with the Share icon. The menu is the post page's Share menu (M12).
+- Dialog: the DS dialog (title, ✕, one primary in the foot); audience picker as the post composer's; the framed original: 1 px `border`, radius `lg`, picture 48 px.
+- Shared by you cards: the Innovations card frame; the head line `text-md` semibold, the time `text-sm` `text-tertiary`; the original framed inside, its creator as an avatar row.
+- Mobile: the share sheet (M09), the Timeline post as a list card; the Feed chip is the media chip style.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![A sample's shop page: Share beside the title opens Share to Innovations, Copy link and the four networks](docs/changelog/2026-11-24-share-menu-after.png) |
+| ![Share to Innovations: the words, the audience and the original framed with its creator](docs/changelog/2026-11-24-share-dialog-after.png) |
+| ![Innovations, Shared by you: each share with its words and the framed original](docs/changelog/2026-11-24-shared-by-you-after.png) |
+| ![Mobile app: the profile's Timeline with a share of Diego Alvarez's project](docs/changelog/2026-11-24-m-timeline-after.png) |
+
+---
+
+## CL-040 Mobile app: the same as the website, A to Z
+
+**In the prototype:** 24 November 2026 · **Jira:** epic [PR-9785](https://ideeza.atlassian.net/browse/PR-9785) Mobile App; the profile is [PR-9783](https://ideeza.atlassian.net/browse/PR-9783), the rest not created yet · **Production:** Not started
+
+**Screen:** the mobile app at `/m`. This changes [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
+
+Everything the website gained after CL-010 (CL-011 to CL-039) is now in the mobile app, in a phone's own form, and every place where the phone worked or spoke differently from the website was checked (145 differences) and matched. Two rules hold for all of it: the phone uses the website's words and rules exactly (Main NFT, Physical NFT, Virtual NFT, Personal use, Business use; never "Whole project"), and nothing the phone already had was removed.
+
+### What to build
+
+**Keep what the phone has**
+
+- [ ] These stay on the phone even where the website has no twin: the sample locked profile (Tomas Berg), appreciate, save and comment on your own post, the *You've reached your limit* sheet (naming Builder), Level 1 asking a mobile number and an SMS code (in Withdraw too), and **Rebuild this piece** on a piece (with **Open chat** beside it).
+
+**Product page (yours)**
+
+- [ ] The bottom bar's primary is **Earn**, with one line under it about this product's copies (*Not selling copies yet*, *Physical copies on sale · 2 sold*, *Sold out · 5 sold*). It opens Earn › Sell on this product's copies (a one-product project: the project's copies).
+- [ ] **⋯** in the top bar opens the product's actions: **Edit name and description**, **Preview as others see it**, **See it on the marketplace** (when listed) and **Delete product** (type the product name to confirm; the website's checks).
+- [ ] Rows: **Sales** (who bought, *{n} sales to {m} people.*), **Network**, and on the 3D piece, download the model (.glb) and **Replace**.
+
+**AI tab and Add a product**
+
+- [ ] The prompt box keeps the mic, the picture, **Quality** (Low, Medium, High), **Enhance** and send on one row; under 320 px **Enhance** shows only its wand.
+- [ ] A picture can go with the idea (inspiration image, as CL-027).
+- [ ] No credits line under the box. Out of credits: a row above the box with **Buy credits**.
+- [ ] **Redeem a code** as a row that opens a sheet (CL-011).
+- [ ] The plan's project limit (CL-034) and the project question as CL-043, in the question sheet and in the build sheet.
+- [ ] Add a product › **Build with AI** is the same box, with no cost line. **Build manually** opens *Build manually on a computer*: the editors are on the website, with the project's web address and **Copy link**.
+- [ ] A project of one product has no Network card in the AI flow (CL-045).
+
+**My projects and what you bought**
+
+- [ ] *2 of 3 projects used* under the title (the plan's projects), then tabs **All · Draft · Minted · Listed · Sold · Purchased** with their counts.
+- [ ] **All** holds what you bought, after your own projects: a card with the **Purchased** chip, *By Tomas Berg · 1 product · Bought Nov 21* and *You own 3 NFTs · 1 for sale · 1 sold ›*. A whole project bought shows once, as your project, with *Bought from Tomas Berg*.
+- [ ] A purchased project opens on its own screen: the media, the **Purchased** chip, *Bought as Mira (demo creator) · last bought Nov 21, 2026*, a **You own 3 NFTs** card (Physical NFT · 2 copies, Virtual NFT · 1 copy, Paid in all, For sale, Earned selling on, **Buy another Physical NFT** ›), then the products (each opens the pieces this NFT gives), the copies (each opens its copy: use, units, *Send to manufacturing*, **Sell this copy**) and **Receipts**.
+- [ ] The bottom bar: **Earn**, with a line (*1 copy for sale · 0.0525 ETH earned from 1 sold*). Earn lists the copies to sell on: set a price → sign → *For sale*; **Change price**; **Take off sale** (CL-036).
+
+**Buying: one buy box**
+
+- [ ] The buy page has one box with a tab per NFT on sale: **Main NFT · Physical NFT · Virtual NFT** (only the kinds on sale; one kind, no tabs). It opens on the kind the link names, else the one you hold, else the first on sale.
+- [ ] Main NFT: *Main NFT* (or *Main NFT · 40% of the project*), the price large, then Listing, Share, Royalties, Minting, Chain, Collection three to a row, the royalties note, the wallet line, the activity line and *Testnet demo · shopping as Mira · Change*.
+- [ ] Physical and Virtual NFTs: **Personal use** and **Business use** as radio rows with their prices (*Not on sale* or *Sold out* greyed), and copies other holders sell (**From holders**) as choices in their kind. No Buy button per row and no version sheet.
+- [ ] The bottom bar names the pick and its price (*Main NFT · 0.3 ETH · 100% of the project*), **Change** while the box is scrolled away, *Ask the creator* as a chat icon, and one primary: **Buy now**, **Buy another share**, **Place bid**, **Bid again** or **Manage**.
+- [ ] *You own 3 NFTs · Physical NFT ×2 · Virtual NFT ×1 · For sale ×1 · Sold ×1* with **See what you own** above the tabs when you hold some.
+- [ ] The wallet names the item (*Buy Virtual NFT · Personal use*). A copy someone is paying for shows *In checkout*. The seller of an auction can **Cancel auction** while nobody has bid.
+- [ ] A product row on a buy page opens the product's marketplace view, not your own product page. Holding a Physical NFT opens the product's PCB, Code and Wiring (a **You own** row, no lock).
+
+**Videos**
+
+- [ ] Every video is started before the maker moves on (CL-030): **Next video: {name}** on the render screen, a **Videos** button with a sheet in place of progress toasts, and what the maker signs (a listing, copies, a share) waits with *Waiting for videos* and goes live once every video is in use.
+- [ ] The project video is drawn from the products and can start right away.
+- [ ] *Add to marketplace*: a product's video row (**Generate AI video**, **Review**, **Try again**) opens that product's video maker, and Close comes back to the sheet.
+- [ ] The mint's **Review** step, while a video isn't started, leads with *Generate your videos* · *1 of 3 started*, one line, then **Product videos** and **Project video** as rows (the project video's row is titled with the project's name, *All its products in one video · not made yet*), each with **Generate video**.
+- [ ] What the maker already set folds into one closed row, **Listing details** (or **Mint details**), with a gist (*RC Car · Buy now 1 USDC · 100% of the project · nothing to pay now*). Opening it shows the products, every term, the videos already done and the cost, wallet and each-sale lines.
+- [ ] The step's button names the next step, **Sign and list**, and stays off with *Start every video first: RC Car hasn't started yet.* until every video has started.
+- [ ] The listing form's **Listing type** is two radio cards, **Buy now** and **Auction**, each with its line.
+
+**Profile**
+
+- [ ] Your profile opens on **Timeline** (CL-041), then **Projects**, and **Activity** only on your own (CL-044). Tabs show only when they have something.
+- [ ] Your **Projects** tab lists every project you made: the public ones first, then the private ones marked **Private** (only you see these). Under the tiles: *8 of 13 in My projects, with what you bought* and **View all projects · 13**, which opens My projects › All (13). Others and **View as public** see the public projects only, with no button.
+- [ ] Pins are public: others see your first pin as Featured with *Pinned by Naim* (you see *Pinned by you*); with no pins, the project furthest along.
+- [ ] *4 projects are public* opens My projects with exactly those (*4 projects on your profile*), *4 private in My projects* opens the rest (*4 projects kept private*); each has **Show all projects**.
+- [ ] The Profile tab's **Projects** row shows My projects › All's number (13).
+- [ ] **Edit profile** is a secondary button under the profile's facts. On someone else's profile, **Follow** and **Message** sit side by side there too. None of them is sticky.
+
+**Money, plans and settings**
+
+- [ ] Buy credits asks above the maker's *Ask before a purchase over* amount. Credit packs and plan pitches as the website (CL-032, CL-033; Free pitches **Builder**). Free credits come once (CL-042). One IDZ price, *1 IDZ ≈ $0.025* (CL-045).
+- [ ] Following works as on the website: your own choices, else the sample people you follow.
+- [ ] Sign in with a wrong email or password: *That email and password don't match.*
+- [ ] An account made with Google or Facebook finishes its details on one screen (the website's fields), once.
+- [ ] **Report a problem** in the ⋯ of a project, a product, the AI chat and Earn; the report names the screen and the project or product.
+- [ ] Guest prompts say *Log In to …*; a comment's **Copy link** is the post's web page link to that comment.
+
+Demo stand-ins (prototype only): testnet money, the demo buyers (Mira, Leo, Sam), sample projects and shares.
+
+### Design
+
+- Mobile design system only, as CL-010: list cards and rows, bottom sheets (M09), the bottom bar with one primary, radio cards, badges (*Purchased*, *Private*), the media chip.
+- No new colours or tokens; light and dark.
+
+### Screenshots
+
+The mobile app was never built (CL-008 to CL-010 have no ticket in development), so this is its current state, with no before.
+
+| After | After |
+| --- | --- |
+| ![The buy page: You own 3 NFTs, tabs for Main, Physical and Virtual NFT, and the bar naming the pick](docs/changelog/2026-11-24-m-buy-box-after.png) | ![My projects › All with a purchased project: Purchased chip, Bought Nov 21, You own 3 NFTs](docs/changelog/2026-11-24-m-my-projects-after.png) |
+| ![A purchased project: You own 3 NFTs, and Earn in the bar](docs/changelog/2026-11-24-m-purchased-after.png) | ![Your product page: the pieces and Earn with Not selling copies yet](docs/changelog/2026-11-24-m-product-earn-after.png) |
+| ![Your profile's Projects: the private one marked Private, 8 of 13 in My projects and View all projects 13](docs/changelog/2026-11-24-m-profile-projects-after.png) | ![The profile's Timeline with a share](docs/changelog/2026-11-24-m-timeline-after.png) |
+
+---
+
+## CL-039 Earn › Sell: every tile says which NFT it is
+
+**In the prototype:** 19 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Screen:** a project's **Earn › Sell** (`/projects/<id>/earn/sell`, web): the board's tiles, a product's Main slot, the item panel's head and the drawer. This changes [CL-028](#cl-028-earn--sell-one-board-for-everything-you-sell).
+
+People trying the board could not tell which tile was the Main NFT, the Physical NFT or the Virtual NFT. Only the column heads at the top named them, far above a product's row, and every tile started with its status. Now every tile says what it is.
+
+### What to build
+
+**Tiles**
+
+- [ ] Every tile starts with its type: an icon in a small tinted square, the type's name and one line on what it is.
+  - Main NFT: crown icon, **Main NFT**, *The project itself*.
+  - Physical NFT: box icon, **Physical NFT**, *A built unit you make and ship*.
+  - Virtual NFT: file-download icon, **Virtual NFT**, *The design files with a licence*.
+- [ ] The icons are the ones the phone app's Sell rows already use for each type.
+- [ ] Under the type, one line: the price (or *No price yet*, *Not on sale*, *Mint first*) on the left and the status chip on the right.
+- [ ] Then the sold bar, then one line with what sold and the use on the left (*1 of 50 sold · 2 uses*, *0% sold · Buy now*, *0 of 50 sold · Personal use*) and what it earned on the right (*0.039 ETH*), or *Set a price ›* while not selling.
+- [ ] No column heads over the board: each tile says its type. **How selling works** still opens the three rule cards, and each card's name now has its type's icon instead of a dot.
+
+**A product's Main slot**
+
+- [ ] Where a product would have a Main NFT, a dashed slot with a grey crown icon and **No Main NFT**.
+- [ ] The first product's slot says *Products sell copies only. The Main NFT is the whole project, above.* The other products' slots say *Copies only*.
+- [ ] Under 480 px (tiles stacked), only the first product shows this slot.
+
+**Item panel and drawer**
+
+- [ ] The panel's head shows the type's icon (small) beside *Main NFT*, *Physical NFT* or *Virtual NFT*, instead of a dot.
+- [ ] Below a 1024 px wide page, the drawer's line under its title starts with the same small icon: *Virtual NFT · The design files with a licence*.
+
+**Board width**
+
+- [ ] A row's name sits beside its three tiles from a 960 px wide board (it was 720 px); narrower, above them; under 480 px the tiles stack. On a 1600 px screen with the item panel open, the names sit above the tiles, so each tile keeps its type, price and chip on their own lines.
+
+### Design
+
+- Type icon: a 32 px square, radius `lg`, the icon 18 px. In the panel's head and the drawer: a 24 px square, radius `md`, the icon 14 px.
+- Colours: Main `bg-brand-subtle` with `icon-brand`, Physical `bg-warning-subtle` with `icon-warning`, Virtual `bg-info-subtle` with `icon-info`. No Main NFT: `bg-subtle` with `icon-secondary`.
+- Icons from the DS set (Hugeicons): Crown, Delivery Box 01, File Download.
+- Type name `text-md` semibold `text-primary`, its line `text-sm` `text-tertiary`. No Main NFT's name `text-secondary`; its slot 1 px dashed `border-strong`, radius `xl`, like a tile.
+- Everything else as CL-028.
+
+### Before → After
+
+| Before | After |
+| --- | --- |
+| ![Before: only the column heads at the top name the types; every tile starts with On sale; a product's Main cell is an empty dashed box](docs/changelog/2026-11-19-sell-kinds-before.png) | ![After: every tile starts with its icon, its name and what it is; the product's Main slot says No Main NFT](docs/changelog/2026-11-19-sell-kinds-after.png) |
+| ![Before: with three products, the column heads are far above the last product's tiles](docs/changelog/2026-11-19-sell-kinds-products-before.png) | ![After: with three products, every tile names its type; the first product's slot says why there is no Main NFT, the others say Copies only](docs/changelog/2026-11-19-sell-kinds-products-after.png) |
+| | ![After: on a phone the stacked tiles keep the same head](docs/changelog/2026-11-19-sell-kinds-phone-after.png) |
+
+---
+
+## CL-038 A whole project you bought opens as your project, with its Purchase
+
+**In the prototype:** 19 November 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules)** (29 November 2026): the project's **Team** tab is the **Contributors** tab (`?tab=team` still opens it). It was never built: build CL-059.
+
+**Screens:** the project page of a project bought whole (`/projects/<id>`), and every link that leads to it. Web app only. Together with [CL-035](#cl-035-purchased-page-the-project-you-bought-shown-by-kind-of-nft): a whole project bought has no tab on the purchased page.
+
+A creator who buys a project's Main NFT (the whole project, 100%) owns that project. It opens as one of their projects, on its normal project page, and what they paid for it sits in one block on that page. There is no purchase page in between and no **Open the project** step.
+
+### What to build
+
+**Every way in opens the project**
+
+- [ ] These open the project page itself: its card in My projects › Purchased, its card in My projects › All, **See what you own ›** in the project's Marketplace box (Explore marketplace), and **Open your files** on its Innovations product page.
+- [ ] An old purchased-page address of a project bought whole (`/projects/purchased/<project>`) goes straight to the project page.
+- [ ] In All it shows once, as the creator's own project ([CL-037](#cl-037-my-projects--all-what-you-bought-is-there-too)).
+
+**The project page**
+
+- [ ] The normal project page, the same as for a project the creator made: the header (its line starts *Bought from {creator}*), Publish, Earn and ⋯, the Products, Media, Network and Team tabs, editing and building.
+- [ ] The rail gets a **Purchase** block, right under Activity, with the line *You bought the whole project, so it's one of yours: open it, edit it, build it and sell it again.* and these facts:
+  - *Bought from*: the creator's name, a link to the listing it was bought on;
+  - *Price paid*: *0.35 ETH*;
+  - *Bought on*: *Nov 13, 2026*;
+  - *Your share*: *100% · Main NFT*;
+  - *Token*: *#1028 · IDEEZA Creators*;
+  - *Blockchain*: *Base Sepolia (Testnet)*;
+  - *Transaction*: shortened (*0x6ace…25d0*), the full one on hover;
+  - *Bought as*: *Mira (demo creator)* with the Testnet demo badge.
+- [ ] Only the project's owner sees it; never in a preview. A project the creator made has no Purchase block.
+
+**The purchased page, when copies are held too**
+
+- [ ] The purchased page shows only the Physical and Virtual copies held: it has no Whole project tab.
+- [ ] When the whole project is held as well, Your NFTs starts with one card, *The whole project is yours too: it opens as one of your projects.*, with **Open the project**. The rail's You own still lists *Whole project · 100%* and counts it.
+
+Demo stand-ins (prototype only): Bought as, the Testnet demo badge, the test token and network.
+
+### Design
+
+- The project page as it is. The Purchase block is a rail block like About: its title, the line in `text-secondary`, then the facts list (label `text-secondary`, value `text-primary`); the creator's name as a text link (`text-link`), the transaction in Code, the DS Testnet demo badge.
+- The card on the purchased page: the page's own card (radius 2xl, 1 px `border`, `bg-surface`) with the Primary link button.
+- No new colours or tokens; light and dark.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| |
+| --- |
+| ![A whole project bought opens as the creator's project, with the Purchase block in the rail](docs/changelog/2026-11-19-bought-project-purchase-after.png) |
+
+---
+
+## CL-037 My projects › All: what you bought is there too
+
+**In the prototype:** 19 November 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** My projects › All (`/projects`). Web app only.
+
+All holds everything a creator has: the projects they made and the projects they bought from, in one list. Purchased stays as its own tab.
+
+### What to build
+
+- [ ] All lists the creator's own projects and every project they bought copies of, in one list: one order, one search and one set of pages (12 a page).
+- [ ] The All count is both together (*All 11*: 6 made, 5 bought from), and so is *{n} projects* above the cards.
+- [ ] A whole project bought is one of the creator's own projects ([CL-038](#cl-038-a-whole-project-you-bought-opens-as-your-project-with-its-purchase)), so it shows once, as their project, never again as a purchase.
+- [ ] Draft, Minted, Listed, Sold and **Shared only** keep only the creator's own projects. Purchased keeps only what was bought, with its own cards ([CL-035](#cl-035-purchased-page-the-project-you-bought-shown-by-kind-of-nft)).
+- [ ] A purchase in All is drawn as the list's own card, with the same frame, cover and places as the creator's projects (a row below a 560 px wide list):
+  - the chip **Purchased** (shopping bag icon) where a project's status chip goes;
+  - the line *By {creator} · {n} products · Bought {date}* (the last purchase; the full date on hover);
+  - the hint *You own 3 NFTs · 1 for sale · 1 sold* (for sale and sold only when there are some) with the arrow;
+  - the whole card opens what was bought ([CL-035](#cl-035-purchased-page-the-project-you-bought-shown-by-kind-of-nft)).
+- [ ] At phone width the line and the hint wrap to a second line instead of being cut; a date or one part of the hint never breaks across two lines.
+- [ ] Search finds a purchase by its name, its creator or the names of its products.
+- [ ] The sort orders both together: *Recently updated* by the last purchase or sale, *Newest to oldest* and *Oldest to newest* by the first purchase, *Name A–Z* by name.
+
+Demo stand-ins (prototype only): what was bought is the demo creator's picked in Shopping as.
+
+### Design
+
+- The list's own card (the project card): radius 12, 1 px `border`, `bg-surface`, cover 16:10 in the grid, 96 × 60 in a row; title 16 medium, the line 14 `text-tertiary`, the hint 14 medium `text-secondary`.
+- The chip: DS Badge in the brand tone with the shopping bag icon, the status chip's size (22 px).
+- No new colours or tokens; light and dark.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| |
+| --- |
+| ![All lists the creator's projects and what they bought, with the Purchased chip](docs/changelog/2026-11-19-all-tab-after.png) |
+| ![At phone width, dark: rows, the line and the hint wrap](docs/changelog/2026-11-19-all-tab-phone-after.png) |
+
+---
+
+## CL-036 Sell a bought copy on, and Earn for what you bought
+
+**In the prototype:** 19 November 2026 · **Jira:** [PR-9716](https://ideeza.atlassian.net/browse/PR-9716) · **Production:** Not started
+
+**Screens:** a purchased project's page (`/projects/purchased/<project>`); its **Earn** (`/projects/purchased/<project>/earn`, Overview) and **Earn › Sell** (`/projects/purchased/<project>/earn/sell`); the Physical NFT and Virtual NFT tabs of a project's Marketplace box (`/marketplace/<project>`); the creator's own **Earn › Money** (`/projects/<id>/earn/money`). Web app only.
+
+A creator who bought a Physical or Virtual copy can put it up for sale, change its price or take it off sale, and another creator can buy it from them. Each project they bought copies of has its own **Earn**, built like a project's own Earn, where they see what the copies earned and sell them.
+
+### What to build
+
+**The rules**
+
+- [ ] Only Physical and Virtual copies are sold on here. The Main NFT is the whole project: whoever holds it sells it from that project's own Earn, as the maker does.
+- [ ] A copy sells at one price (Buy now), in the token and on the network it was bought with. There is no auction for one copy.
+- [ ] Putting a copy up for sale is a free signature. A new price is another free signature. Taking it off sale needs nothing to sign, because a listing like this has nothing on chain.
+- [ ] While a copy is for sale it stays the holder's, in their wallet, and no units are made with it, so what a buyer gets can't change under them.
+- [ ] A sale moves the copy (its number), its licence (the same use) and its units left. The units the seller made stay theirs (and with Business use they may still sell them).
+- [ ] Out of the price come the creator's royalty (the listing's royalty, for example 10%) and IDEEZA's 2.5% fee. The rest is paid to the seller. The buyer pays the price plus the network fee.
+- [ ] A copy can be sold on any number of times. It keeps its number and its units count follows it.
+- [ ] The seller can't buy their own listing. A listing whose seller no longer holds the copy can't be bought ("The holder took this copy off sale.").
+
+**Earn for a purchased project**
+
+- [ ] The purchased page's header has an **Earn** button (coins icon, the quiet button) with one line beside it: *1 copy for sale · 0.0525 ETH earned from 1 sold*, or *Sell a copy on, set its price, see what it earned* when nothing is for sale or sold.
+- [ ] Earn's header: *← {project}* back to the purchased page, the Shopping as strip, the title **Earn** and one status pill: *Not selling*, *1 copy for sale* / *{n} copies for sale*, or *Sold every copy*.
+- [ ] Two tabs, **Overview** and **Sell**, drawn like a project's own Earn tabs, each with its own address.
+
+**Overview**
+
+- [ ] **What your copies earned** (one card):
+  - *Earned from selling copies on*: the sum paid to you, per token, with *{n} sold · after royalties and fees*, or *Nothing yet*;
+  - *For sale now*: *{n} copies* with *Asking {total}*, or *None*;
+  - *You hold*: *{n} copies*, and *And the whole project* when held;
+  - *Units made*: *{made} of {allowance}*, with *With the Physical copies you hold* (only with Physical copies held).
+- [ ] Under the figures, one line and at most one button for the next step:
+  - copies held, none for sale: *Put a copy up for sale: you set the price, and it stays yours until someone buys it.* with **Sell a copy**;
+  - some for sale: *1 copy is for sale on Explore marketplace. Change a price or take one off sale on Sell.* with **Manage what's for sale**;
+  - every copy sold: *You sold every copy you had.* with **Buy another copy** while the creator still sells copies.
+- [ ] **Activity**, newest first, with the date and, where money moved, the amount (paid in grey with −, earned in green with +): *Bought #7 of 50 · Physical NFT · Business use from {creator or holder}*, *Put #1 up for sale at 0.035 ETH*, *Took #1 off sale*, *Sold #8 of 50 · Physical NFT · Business use to Sam for 0.06 ETH* (+ what it paid you), *Made 10 units with #7 of 50*. A copy you sold still shows how you got it.
+- [ ] Folded at the foot: **How selling a copy on works**, the rules above in five short lines.
+
+**Sell**
+
+- [ ] **Your copies** with *Pick a copy to sell it, change its price or take it off sale.*
+- [ ] The board groups the copies under labelled bands: *Physical NFTs · {n}* (*Each copy sells with its licence and its units left.*), *Virtual NFTs · {n}* (*Each copy sells with its licence.*), then *Sold on · {n}* (*Copies you sold, and what they paid you.*). A band with nothing in it isn't shown.
+- [ ] Each copy is a tile: a chip (*Not for sale*, *For sale*, *Sold*), its use (and its product when it is a product's own copy), its number (*#7 of 50*), its price (*No price yet*, the asking price, or *Sold for 0.06 ETH to Sam*), and for a Physical copy a units bar with *10 of 50 units made · 40 left*. A tile not for sale says *Set a price ›*.
+- [ ] When the whole project is held too, a dashed band above the copies says *The whole project is yours* / *It sells, with its copies, from its own Earn.* with **Open its Earn**.
+- [ ] Picking a tile opens its item panel beside the board, from a 1024 px wide page; narrower, the panel opens as a side drawer and each tile says what a tap does (*Set a price ›*, *Manage ›*, *Receipt ›*). The purchased page's **Sell this copy** opens Sell on that copy (in the drawer on a narrow page).
+- [ ] No copies and no whole project: a state card *No copies to sell* with **Buy a copy** while copies are on sale.
+
+**The item panel**
+
+- [ ] Its head: the kind and use (*Physical NFT · Business use*), the number large, the chip, *A copy of {project}.* (or *A copy of the whole project: A, B.* / *A copy of {product}, from {project}.*), and for a Physical copy its units line.
+- [ ] **Not for sale: Sell this copy**
+  - **Price** with the token inside the field, filled with the creator's current price for that kind and use (else what you paid). Only digits and a point can be typed. An empty or zero price says *Enter a price above 0, with up to 6 decimals.*
+  - Under the field: *You paid 0.04 ETH* (*… to {holder}* when bought from one), *New copies from {creator}: 0.04 ETH* (or *… are sold out: holders are the only sellers*, or *{creator} isn't selling new copies of this kind*), and *Lowest from other holders: 0.03 ETH* when there is one.
+  - The split, live as the price changes: Price, *Creator's royalty (10%)* −…, *IDEEZA fee (2.5%)* −…, **You get**.
+  - *The buyer gets*: *The copy, its Business use licence and 40 units left to make.* (Virtual: *The copy and its Personal use licence.*). *Stays yours*: *The 10 units you made, and you can still sell them.*, *Nothing: you haven't made units with it.*, or for Virtual *What you made with it. You stop starting new work with it once it sells.*
+  - **List for sale**, then the wallet's signature (*Sign the listing — no fee*, showing the project, the copy, the price, what you get, and the wallet). Under the button: *Listing is a free signature. The copy stays yours, and in your wallet, until someone buys it.*
+- [ ] **For sale**
+  - The price large, *For sale on Explore marketplace since {date}* (and *· new price {date}*), the split, what the buyer gets and what stays yours.
+  - Physical: *No units are made with a copy while it's for sale, so the buyer gets exactly what this says.*
+  - **Change price**: the same field and split, **Sign the new price** (a free signature) and **Keep {price}**.
+  - **Take off sale**: asks *Take #1 off sale?* / *It leaves Explore marketplace at once. Nothing to sign, and you can list it again any time.* with **Take off sale** and **Keep it for sale**.
+  - **See it on Explore marketplace ›** to that tab.
+- [ ] **Sold: Receipt**: Sold to, On, Price, Creator's royalty, IDEEZA fee, **Paid to you**, Units handed over (Physical), Transaction; *The copy and its licence are {buyer}'s now. The payout went to your demo wallet.*
+
+**Buying from a holder (Explore marketplace)**
+
+- [ ] Each Physical NFT and Virtual NFT tab of a project's Marketplace box lists **From holders · {n}** under the creator's own Buy now: *Copies others bought and sell on. You get the copy, its licence and its units left; the creator still gets a royalty.* A product page's tabs list only that product's own copies.
+- [ ] One row per listing, cheapest first: the number and use, *Sold by {name}* and for a Physical copy its units (*12 of 50 units made · 38 left*, or *no units left*), the price and **Buy**. The section isn't shown when nobody sells one.
+- [ ] Buy opens the wallet's *Confirm purchase*: the project, the copy, *You get* (what moves), *From* (the seller), *Paying from*, and a note that the royalty and IDEEZA's fee come out of the price. Paying moves the copy to the buyer.
+- [ ] Your own listing reads *Your listing* with **Manage** (to its Earn › Sell).
+- [ ] *you own {n}* under a tab's price counts the copies you hold now, including ones bought from holders, not ones you sold.
+
+**After a sale**
+
+- [ ] The seller's purchased page: the copy leaves Your NFTs; the project stays in Purchased with what it earned (rail *Earned selling on*, the Earn line, a receipt row *Sold to Sam · …* with *+0.06 ETH*). When every copy is sold, Your NFTs says *You sold every copy* / *… someone else's now, with their licence. What they paid you is in Earn, and each sale is in the receipts below.* with **See what they earned**.
+- [ ] The buyer's purchased page: the copy is in Your NFTs with *Bought from Mira {date}*, the price they paid, its units left, and its own **Sell this copy**.
+- [ ] My projects › Purchased cards add the chips *For sale ×{n}* and *Sold ×{n}*.
+- [ ] The seller's balance goes up by what the sale paid them, and the buyer's down by the price and the network fee.
+
+**The creator's royalty**
+
+- [ ] On the creator's own project, Earn › Money's **Your earnings** card adds *Royalties from resales* with the sum per token and *Paid into your demo wallet when a buyer sells a copy on*.
+
+**Not in this change**
+
+- Selling a share of a Main NFT below 100%, an auction for a copy, units per copy set by the creator (decision open), and the phone app.
+
+Demo stand-ins (prototype only): the buyer and seller are the demo creators picked in Shopping as (Mira, Leo, Sam); the wallets, tokens and signatures are the testnet demo's.
+
+### Design
+
+- Earn: the project Earn's own frame, header, tab strip and cards (radius 2xl, 1 px `border`, `bg-surface`), H2 24 semibold; figures 20 semibold, labels 14 `text-secondary`, notes 12 `text-tertiary`.
+- Sell: the Sell desk's board, bands (`bg-subtle`, kind dot, count chip), tiles (radius xl, picked: `border-brand` + `bg-brand-subtle`), the units bar (the sold meter), the item panel frame (sticky, divided) and the DS Drawer under 1024 px.
+- Chips: DS Badge, *Not for sale* neutral, *For sale* brand, *Sold* success. The price field: DS Text Input xl with the token as its suffix. The split: a `bg-subtle` box, *You get* semibold above a hairline. Buttons: A01 Primary lg 44 px for the panel's one action, Secondary for the rest.
+- From holders: rows in 1 px `border` radius xl, the number in Code, **Buy** Secondary md (the creator's Buy now stays the tab's one violet).
+- Amounts: tabular figures; earned in `text-success` with +, paid in `text-secondary` with −. Light and dark.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| |
+| --- |
+| ![The purchased page with Earn and its line, For sale and Earned selling on in the summary](docs/changelog/2026-11-19-resale-purchased-after.png) |
+| ![Earn › Overview with what the copies earned, the next step and the activity](docs/changelog/2026-11-19-resale-earn-overview-after.png) |
+| ![Earn › Sell, the board of copies and Sell this copy in the panel, with the live split](docs/changelog/2026-11-19-resale-earn-sell-after.png) |
+| ![From holders under the creator's Buy now, with Leo's copy and Buy](docs/changelog/2026-11-19-resale-holders-after.png) |
+| ![At phone width the panel opens as a drawer](docs/changelog/2026-11-19-resale-sell-phone-after.png) |
+
+---
+
+## CL-035 Purchased page: the project you bought, shown by kind of NFT
+
+**In the prototype:** 19 November 2026 · **Jira:** [PR-9715](https://ideeza.atlassian.net/browse/PR-9715) · **Production:** Not started
+
+**Screen:** My projects › Purchased › a project (`/projects/purchased/<project>`). Web app only. It replaces the page in [CL-020](#cl-020-my-projects-purchased), which was never built: build this one.
+
+**Changed by [CL-053](#cl-053-download-a-bought-copys-files-one-unit-at-a-time)** (25 November 2026): a copy's files download from its row in Your copies (a Physical download uses 1 unit), the piece tabs have no download of their own, and a copy's number reads *Copy #7 of 50* with a help. Build those from CL-053.
+
+Each project a creator bought from has its own page. It shows the project in the marketplace page's frame and what each kind of NFT opens: the products themselves first, then the copies with their units, then the rules folded away. A whole project bought is the buyer's own project and opens as one ([CL-038](#cl-038-a-whole-project-you-bought-opens-as-your-project-with-its-purchase)).
+
+### What to build
+
+**The frame**
+
+- [ ] Breadcrumb *My projects › Purchased › {project}*, then the Shopping as strip (prototype only).
+- [ ] The marketplace page's media first (the videos and pictures), then the header: the name with the badge **Purchased**, *By {creator} · {n} products · {category}*, *Bought as {name} (demo creator) · last bought {date}*, then **Earn** and its line ([CL-036](#cl-036-sell-a-bought-copy-on-and-earn-for-what-you-bought)).
+- [ ] When the project's Main NFT was sold to someone else: *The project was sold in full to {name}. Your copies stay yours, with their units and files.*
+- [ ] The rail (from 1024 px), held in view:
+  - **You own** *{n} NFTs*, a row per kind (*Physical NFT · 2 copies*, *Virtual NFT · 1 copy*, *Whole project · 100%*), *Paid in all*, *For sale* and *Earned selling on* when there are some, **Buy another {kind} ›** for each kind still on sale, and *In {name}'s demo wallet · {address}*.
+  - The creator: another creator's card (Follow, Message), or for the browser's own listing *Creator* with *Questions about what you bought go to {creator}.* and **Get creator support**.
+  - No Innovations stats on this page: it is about what the buyer owns.
+- [ ] Narrower: You own comes right after the header; the creator comes after the receipts.
+
+**Your NFTs**
+
+- [ ] One tab per kind of copy held: *Physical NFT*, then *Virtual NFT*; one kind shows as a label. `?nft=physical` (or `virtual`) opens that tab.
+- [ ] When the whole project is held too, one card comes first: *The whole project is yours too: it opens as one of your projects.* with **Open the project** ([CL-038](#cl-038-a-whole-project-you-bought-opens-as-your-project-with-its-purchase)).
+
+**A Physical NFT or Virtual NFT tab, in this order**
+
+- [ ] **Your products · {n}** (*Your product* with one): with several products, a switcher with each product's name on the right. The product picked, in one card, with tabs **Overview** and the pieces this kind opens:
+  - Physical NFT: 3D model, PCB, Firmware, Wiring, Assembly, Parts.
+  - Virtual NFT: 3D model, Parts.
+  - Only the pieces the product's build has. Each piece tab is the project's own piece panel, with its files open to the holder.
+  - Overview: the product's picture, name, summary and specs. A Virtual tab adds *Your copy licenses this product's 3D model and renders; its parts are open to everyone. Its PCB, firmware, wiring and assembly, and making units, come with a Physical NFT.*
+  - A product's own copies cover that product; the whole project's copies cover every product.
+- [ ] **Your copies · {n}** (*Your copy* with one), one card:
+  - Copies of a whole project with several products: *Each copy covers the whole project, so one unit is one set: Watering Hub and Soil Probe.* (Virtual: *Each copy covers the whole project: Watering Hub and Soil Probe.*)
+  - One row per copy: the number (*#7 of 50*), its use, *For sale · {price}* when listed, the price paid and *Bought {date}* or *Bought from {holder} {date}*.
+  - A Physical copy: a units bar, *10 of 50 units made · 40 left*, and *If you sell #7, the buyer gets the 40 units left; the 10 you made stay yours.*
+  - **Send to manufacturing** (Physical; waits, greyed, with *Sending a copy to manufacturing comes in the next step of the prototype. No units are made with a copy while it's for sale.*) and **Sell this copy** / **Manage the listing** ([CL-036](#cl-036-sell-a-bought-copy-on-and-earn-for-what-you-bought)).
+  - Units per copy until the creator sets them when listing (decision open): Personal use 1, Business use 50.
+- [ ] Folded: **What you can and can't do** (for each use held, *You can* / *You can't*):
+  - Physical · Personal use: can *Make the units each copy allows, for yourself*, *Change them for your own use*, *Sell the copy; the units left go with it*; can't *Sell what you make*, *Share the files*, *Make more units than the copy has left*.
+  - Physical · Business use: can *Make and sell the units each copy allows*, *Put your brand on the units*, *Sell the copy; the units left go with it*; can't *Sell or share the files themselves*, *Make more units than the copy has left*.
+  - Virtual · Personal use: can *Use the model and renders in your own work*, *Show it in your portfolio*, *Sell the copy; the licence goes with it*; can't *Use it in ads or paid work*, *Share or sell the model file*, *Start new work with it after you sell the copy*.
+  - Virtual · Business use: can *Use it in ads, games, product pages and client work*, *Sell the copy; the licence goes with it*; can't *Sell or share the model file itself*, *Start new work with it after you sell the copy*.
+- [ ] Folded: **NFT details**: Collection, Blockchain, NFT type, Copies, Paid, Purchased from; *Each copy is one licence. Minted when you bought it.*
+
+**A whole project bought**
+
+- [ ] It has no tab here: it is the buyer's own project in My projects, with its products and builds, opened and edited like any of theirs, and its purchase shows on its own page ([CL-038](#cl-038-a-whole-project-you-bought-opens-as-your-project-with-its-purchase)). Its header and card say *Bought from {creator}*. It doesn't count toward the plan's projects.
+
+**Receipts**
+
+- [ ] A table, newest first: Date, Item (*Physical NFT · Business use*, *… · from {holder}*, *Sold to {name} · …*), Copy, Price (a sale in green with +), Transaction (shortened, the full one on hover). Numbers and prices never wrap; the table scrolls sideways inside its card when narrow.
+
+**Elsewhere**
+
+- [ ] A project's Marketplace box says **See what you own ›** when the buyer holds any of it: to this page, or to the project itself when it was bought whole.
+- [ ] On an Innovations product page, a holder of a Physical copy or the whole project sees PCB, Firmware and Wiring open: *{piece} files are yours* with **Open your files** (to this page, or to the project for a whole project), and no lock on those tabs (not on the maker's own post).
+- [ ] My projects › Purchased: each card says *By {creator} · {n} products*, and with several the product names under it (*Watering Hub · Soil Probe*). The count above the cards reads *{n} projects bought as {name} (demo creator)*.
+
+Demo stand-ins (prototype only): Shopping as, the Testnet demo badge, test tokens; the pieces' files are the prototype's sample builds.
+
+### Design
+
+- The marketplace page's frame: media stage, H1 36 semibold with the brand Badge, the 360 rail cards (radius 2xl, `bg-surface`, 1 px `border`).
+- Your NFTs: the Marketplace box's offer tabs. Products: the product switcher (segmented, picked `bg-brand-subtle` + `text-brand`) and the project page's tab strip; pieces in the project's own panels.
+- Copies: one card, rows divided by hairlines, the number in Code, DS Badge for the use (neutral) and *For sale* (brand), the units bar 6 px (violet 500 on `bg-subtle`); buttons A01 Secondary md, 44 px at phone width.
+- Folds: the Marketplace box's *NFT details* disclosure, with its title. Rules: tick in `text-success`, cross in `text-error`.
+- No new colours or tokens; light and dark.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| |
+| --- |
+| ![A Physical NFT tab: both products with every piece tab, then the copies with their units](docs/changelog/2026-11-19-purchased-page-physical-after.png) |
+| ![The Virtual NFT tab opens only the 3D model and parts, and says why](docs/changelog/2026-11-19-purchased-page-virtual-after.png) |
+| ![At phone width, dark](docs/changelog/2026-11-19-purchased-page-phone-after.png) |
+
+---
+
+## CL-034 Projects per plan: a new project waits until there's room
+
+**In the prototype:** 18 November 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-043](#cl-043-the-project-question-after-an-ai-idea-several-products-start-a-new-project)** (24 November 2026): several products always start a new project (the question asks only its name, and the build gate offers no *Use a project I have* for them); one product picks between two radio cards, **New project** and **A project I have**. Build the project question from CL-043; the plan's card stays as here.
+
+**Screen:** the AI chat (`/chat/<id>`, opened from Home's **Generate with AI**): its **Project** question, and the build gate (**Build this product?**) that **Build** opens; the save dialog after a build and its saved notice; the **Project Information** dialog (Home › **Build manually** › **Create Project**, and the PCB editor's **File › New › Project**); **My projects** (`/projects`); Settings › **Plan & pricing** (`/settings/plan`). Web.
+
+Every plan comes with a number of projects: Free 3, Tinkerer 5, Builder 20, Disruptor 50. It is the one plan amount that stops anything, and it stops only a new project. The maker hears it where a new project would start, before the build's credits move (at the project question, and again at Build), always with a way on: a bigger plan, a project they already have, or making room. A build that was paid for always saves.
+
+### What to build
+
+**The plan's projects**
+
+- [ ] Projects per plan: Free **3** (was 1), Tinkerer **5**, Builder **20**, Disruptor **50** (was 200).
+- [ ] Only a NEW project waits when every one is in use. Opening, changing and adding products to a project the maker has, and minting, listing and selling, never wait for it.
+- [ ] The count is the projects the maker has in My projects, whatever their state (a Draft and a project sold in full count too). What they bought (My projects › Purchased) does not count.
+- [ ] A project takes its place when it is saved. Answering the project question or booking a build holds nothing.
+- [ ] "Every one in use" means the count has reached the plan's number. A maker can be past it (after moving to a smaller plan, or after a Save, see below): nothing is removed or locked, only a new project waits.
+- [ ] The next plan named everywhere below: **Builder** from Free or Tinkerer, **Disruptor** from Builder, none on Disruptor.
+
+**The card that takes the new project's place**
+
+- [ ] One card, the same in the project question, the build gate and Project Information. It replaces the new project's fields. It is never a warning hung under a form.
+- [ ] Its top row: one folder tile per project the plan allows (at most 5 drawn; hovering a tile shows one of the maker's project names), then a dashed tile for what the next plan adds, *+17 with Builder*, and at the row's end *3 of 3 used*.
+- [ ] Heading: *All 3 of your Free projects are in use* (Tinkerer: *All 5 of your Tinkerer projects are in use*).
+- [ ] The line under it: *Builder gives you 20 projects, 300 AI credits a month and your builds go first.* From Builder: *Disruptor gives you 50 projects, 1,200 AI credits a month and 720p video.* On Disruptor: *Delete one in My projects to start another.*
+- [ ] One primary button: **Upgrade to Builder · $10.00 a month**. While the welcome offer runs (Free only, [CL-004](#cl-004-welcome-offer-50-off-the-first-payment-for-12-hours)): **Upgrade to Builder · $5.00 first month**. A maker who pays yearly sees the yearly price per month (**Upgrade to Builder · $8.00 a month**); from Builder, **Upgrade to Disruptor · $20.00 a month**. It opens that plan's checkout in Plan & pricing (monthly from Free, otherwise the cycle the maker pays by). On Disruptor there is no Upgrade.
+- [ ] Then the secondary **Use a project I have** (only when there is a project the maker can add to), then the link **Make room in My projects** (opens My projects).
+- [ ] The card looks the same in light and dark mode. At phone width the tiles, the count and the buttons wrap onto new lines, and nothing scrolls sideways.
+
+**The project question in the AI chat**
+
+- [ ] With every project in use, the chooser's **+ Start a new project** says so before it is picked: *3 of 3 used on Free · Builder gives you 20* (on Disruptor: *50 of 50 used on Disruptor*) in place of its usual line (*This product becomes its first.* / *These products become its first.*).
+- [ ] Picking it shows the card where *New project name* would be. **Use a project I have** clears the choice and opens the project list.
+- [ ] **Start drawing** waits (its grey look) and the reason takes the place of the line beside it: *Pick a project you have, or upgrade*. With no project to pick (none, or all sold in full): *Upgrade to start a new project*. Nothing is drawn or charged.
+- [ ] Picking a project the maker has makes Start drawing ready, as before. When a project frees up (one deleted, a bigger plan), the card gives way to the *New project name* field.
+- [ ] Several products can now go into a project the maker has. When they have projects, the question is *Which project are these for?* with *2 products belong together, so they go in one project: one you have, or a new one.* and the same chooser (**+ Start a new project** · *These products become its first.*, then *Existing projects*). Only a maker with no project to pick gets the name field as before: *What should the project be called?* · *2 products belong together, so they go in one new project.*
+- [ ] A chat started from a project's **Add a product** never meets the limit: the project is never asked, and whatever it builds goes into that project.
+
+**The build gate**
+
+- [ ] Pressing **Build** checks the plan's projects again, because they can fill up after the question was answered (another chat saved, a project made by hand). It checks only when this build would make a new project: the question chose **+ Start a new project** (or a project that has since been deleted), and no build of this chat is in a project yet. A rebuild in a chat whose build is saved becomes that project's next version and is never checked.
+- [ ] When the build would make a new project and every project is in use, the gate keeps its title (*Build this product?* / *Build 2 products?*) and its line reads *Desk Lamp would start a new project, and every project on your plan is in use. Nothing has been charged.* (several products: *WaveLight and PulseBand would start a new project, …*).
+- [ ] The card takes the place of everything that leads to paying: what each product will be, what each product gets, the notes on concept images and design rule checks, the balance and time chips, and **Cancel**, **Buy credits** and **Build**. ✕, Escape and a click outside still close the gate. No credit moves.
+- [ ] **Use a project I have** turns the card into *Build it into* with a project list (*Choose a project*, opening at once; each row shows the project's name and *2 products · updated Nov 18*). Picking one points this build at that project: the answered question in the chat now reads *Building 1 product in Smart Home Kit.*, and the usual gate comes back with its lines and **Build**.
+- [ ] When a project frees up while the gate is open (one deleted, a bigger plan), the usual gate comes back.
+
+**Save**
+
+- [ ] Save never checks the plan's projects. A build that was paid for always saves, as a new project too and even past the plan's number, and so does a chat whose question was answered before the limit existed. (My projects can then read *4 of 3 projects used*; new projects wait.)
+- [ ] Several products saved into a project the maker has: the dialog *Add to Smart Home Kit* · *WaveLight and PulseBand join Smart Home Kit as new products. The project's name and description stay as they are.* · **Add to project**. The saved notice's title: *WaveLight and PulseBand were added to Smart Home Kit* (one product: *WaveLight was added to Smart Home Kit*).
+
+**Project Information (Build manually)**
+
+- [ ] With every project in use, choosing **Create New Project** shows the card in place of the name and description fields. Its secondary button reads **Open a project I have** (only when there is a project to open): it puts the chooser back on *Choose Project* and moves focus to it.
+- [ ] **Create Project** takes the disabled look of the design system's button and does nothing while the card shows, in light and dark mode. Choosing a project the maker has works as before.
+
+**My projects**
+
+- [ ] Beside **New project** in the header: *2 of 3 projects used*. With every project in use: *3 of 3 projects used · Builder gives you 20*, the second part a link to Builder's checkout. On Disruptor there is no link (*50 of 50 projects used*).
+- [ ] At phone width the line and **New project** wrap; nothing scrolls sideways.
+
+**Plan & pricing**
+
+- [ ] The plan cards: *3 projects • 2 exports* (Free plan), *5 projects • 5 exports* (Tinkerer), *20 projects • 50 exports* (Builder), *50 projects • 300 exports* (Disruptor). **Compare plans** › Projects & products › Projects: 3 · 5 · 20 · 50.
+- [ ] Pricing FAQs › Disruptor plan: *1,200 AI credits a month, the fast-track queue with the shortest waits, 50 projects, 720p AI video, and 25% off credits (35% yearly).*
+- [ ] Plan & pricing counts the same projects as the limit: **Plan details** on a paid plan (*Create 20 projects*, *2/20 created*), and a move to a smaller plan (*You have 4. Free allows 3.*, *4/3 created* in the error colour, *Nothing is removed. Every project and contributor you have stays as it is.*).
+- [ ] The phone app's plan screens show the same numbers.
+
+**Prototype only:** the 4 demo projects every account gets ([CL-023](#cl-023-sample-listings-and-demo-projects-that-are-always-there)) take no place on the plan and are left out of every count here. Nothing to build.
+
+**Not in this change**
+
+- The phone app's create flow and My projects are unchanged.
+
+### Design
+
+- The card: `bg-surface`, 1 px `border`, radius `2xl`, padding 20, 20 between its parts. Folder tiles 40 × 40, radius `lg`, `bg-brand-subtle` with a `text-brand` folder icon (20). The next plan's tile: 40 tall, 1 px dashed `border-strong`, radius `lg`, padding 0 12, `text-md` (14) medium `text-tertiary`. The count *3 of 3 used*: `text-md` medium `text-secondary`, tabular numbers. Heading `text-lg` (16) semibold `text-primary`; its line `text-md` `text-secondary`.
+- Buttons: A01 Button primary md for Upgrade (the price in regular weight at 90 % opacity) and A01 secondary md for *Use a project I have* / *Open a project I have*. *Make room in My projects*: a text link, `text-md` semibold `text-link`, hover `text-link-hover`, focus ring `border-focus`. The card uses only neutral and brand tokens, so it reads the same in both themes.
+- Project question: the existing A06 dropdown (SelectMenu); the full hint is the row's muted line. Start drawing waiting: `bg-subtle` with `text-disabled`; its reason `text-sm` (12) `text-tertiary`.
+- Build gate: the existing gate dialog (440 px, `bg-surface`, radius `2xl`, `shadow-3`, padding 24). *Build it into*: `text-sm` medium `text-primary` over the A06 dropdown.
+- Project Information: M07 Modal (unchanged), **Create Project** A01 primary lg in its disabled state.
+- My projects: the line `text-md` `text-secondary`, tabular numbers; the link semibold `text-link`; **New project** stays A01 secondary md (44 px tall at phone width).
+- Plan & pricing: no new components; the usage meters are A22 Progress Bar, the value past the plan in `text-error`.
+
+### Before → After
+
+| Before | After |
+| --- | --- |
+| ![Before: with every project in use, + Start a new project still opens the name field and Start drawing goes ahead](docs/changelog/2026-11-18-project-limit-question-before.png) | ![After: at 3 of 3, the card takes the name field's place and Start drawing waits](docs/changelog/2026-11-18-project-limit-question-after.png) |
+| ![Before: the build gate goes straight to the spend lines and Build](docs/changelog/2026-11-18-project-limit-gate-before.png) | ![After: the build would start a new project at 3 of 3, so the card replaces the spend lines and Build, and nothing is charged](docs/changelog/2026-11-18-project-limit-gate-after.png) |
+| ![Before: New project alone in the My projects header](docs/changelog/2026-11-18-project-limit-my-projects-before.png) | ![After: 3 of 3 projects used, with Builder gives you 20, beside New project](docs/changelog/2026-11-18-project-limit-my-projects-after.png) |
+
+---
+
+## CL-033 Credit packs: new sizes, so Builder and Disruptor are the better buy
+
+**In the prototype:** 18 November 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Settings › Plan & pricing › **Credits** (`/settings/plan?tab=credits`), the **Buy credits** dialog, the pack checkout (`/settings/plan/checkout?pack=pro`), and every other place that lists the packs (web; the phone app reads the same list).
+
+The packs gave more credits for the money than the plans did: Pro was 550 credits for $10, while the $10 Builder plan gives 300 a month, so "get a plan for more credits" wasn't true. The owner decided (upgrade plan, 8 November 2026) that Builder and Disruptor are always the better buy per credit. The pack prices stay the same; Pro and Power now give fewer credits.
+
+### What to build
+
+**The three packs**
+
+- [ ] The packs, prices unchanged:
+
+  | Pack | Price | Before | After |
+  | --- | --- | --- | --- |
+  | Starter | $5 | 100 credits | 100 credits (unchanged) |
+  | Pro (*Most popular*) | $10 | 500 + 50 bonus = 550 credits | 180 + 20 bonus = 200 credits |
+  | Power | $20 | 1,000 + 150 bonus = 1,150 credits | 400 + 50 bonus = 450 credits |
+
+- [ ] Per credit, a pack now costs about 5¢ (Power 4.4¢). Builder is 3.3¢ ($10 for 300 a month) and Disruptor 1.7¢ ($20 for 1,200), so both are always the better buy. Before, Pro (1.8¢) and Power (1.7¢) were about as cheap as Disruptor and far cheaper than Builder.
+- [ ] Pro stays *Most popular*. The custom amount is unchanged: $0.10 a credit, at least 50.
+- [ ] The plan discounts on packs are unchanged: Builder 15% monthly and 25% yearly, Disruptor 25% and 35%. On Builder monthly the packs cost $4.25, $8.50 and $17.00.
+- [ ] Bought credits still last 12 months.
+
+**Everywhere the packs show** (one price list feeds all of them)
+
+- [ ] Plan & pricing › Credits, the three pack cards: Pro reads **Base credits** *180*, **Bonus credits** *+20*, **Total credit** *200*; Power *400*, *+50*, *450*. **Purchase now**'s accessible name: *Purchase the Pro pack, 200 credits for $10.00*.
+- [ ] The Buy credits dialog, *Choose a pack*: *Starter · $5.00 · 100 credits*, *Pro · $10.00 · 200 credits (180 + 20 bonus)*, *Power · $20.00 · 450 credits (400 + 50 bonus)*. From a shortfall it still chooses the smallest pack that covers it, and Power when none does: short by 300 credits, it now chooses Power (it was Pro).
+- [ ] The checkout page for a pack: *Credits · Pro · 200 credits (180 + 20 bonus)*.
+- [ ] **Compare plans** (*Compare credit discounts by plan*): the Pro pack's *Total credits* column reads *200*.
+- [ ] Credit alerts and limits › Auto top-up, the pack choices: *Starter pack, 100 credits for $5.00*, *Pro pack, 200 credits for $10.00*, *Power pack, 450 credits for $20.00*.
+- [ ] Custom amount › *Better deal available!*: 50 to 100 credits offer Starter, 101 to 200 offer Pro (*Get 180 credits (+20 bonus) for just $10.00 instead.* · **Switch to Pro pack**), 201 to 450 offer Power (*Get 400 credits (+50 bonus) for just $20.00 instead.* · **Switch to Power pack**), more than 450 none. Before, Pro was offered up to 550 and Power up to 1,150.
+- [ ] Billing history and the invoice of a new purchase: *Pro pack · 200 credits*.
+- [ ] Tutorials › *Plans and credits*: *Starter: 100 credits for $5.*, *Pro: 180 credits plus 20 bonus for $10.*, *Power: 400 credits plus 50 bonus for $20.*
+- [ ] The phone app's credit screens (Plans › Credits, the Buy credits sheet, Compare credit discounts, Auto top-up) show the same new sizes.
+- [ ] A pack bought before keeps what it gave: its credit history line, billing row and invoice still say 550 or 1,150.
+
+**Not in this change**
+
+- The plan row under the packs and *With Builder: $4.25* on each pack card: CL-032.
+
+### Design
+
+- No layout change: the pack cards and the dialog's pack choices keep their design; only the numbers change.
+- Figma (User Panel V2 › AI Credit Purchase) still shows 550 and 1,150: this entry wins over it, and Figma should be updated to 200 and 450.
+
+### Before → After
+
+| Before | After |
+| --- | --- |
+| ![Before: Pro 500 + 50 = 550 credits and Power 1,000 + 150 = 1,150 credits](docs/changelog/2026-11-18-credit-packs-before.png) | ![After: Pro 180 + 20 = 200 credits and Power 400 + 50 = 450 credits, the prices unchanged](docs/changelog/2026-11-18-credit-packs-after.png) |
+| ![Before: the Buy credits dialog offers 550 and 1,150 credits](docs/changelog/2026-11-18-upgrade-buy-credits-before.png) | ![After: the dialog offers 200 (180 + 20 bonus) and 450 (400 + 50 bonus)](docs/changelog/2026-11-18-upgrade-buy-credits-after.png) |
+
+---
+
+## CL-032 Upgrade nudges: the next plan, shown where a maker runs short
+
+**In the prototype:** 18 November 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules)** (29 November 2026): the project's **Team** tab is the **Contributors** tab (`?tab=team` still opens it), and the plan's contributors note sits under its table. It was never built: build CL-059.
+
+**Changed by [CL-042](#cl-042-the-free-plans-ai-credits-come-once)** (24 November 2026): Free's credits come once, so Free shows no refill day: the sidebar line is *You have 18 credits* and out of credits is *You're out of credits.*; only a paid plan that stays paid says *refills 8 Dec* and *They refill on 8 Dec.* Build those lines from CL-042.
+
+**Screen:** the sidebar's Upgrade card and the account menu (every Creator Panel page); Home's AI box (`/`); the concept chat (`/chat/<id>`), its build bar and the finished build's review (also `/build/<jobId>`); a project's **Add a product › Build with AI** and **Team** tab (`/projects/<id>`); the **Buy credits** dialog; the video **Quality** field in Generate video and Project video; the bell; Settings › **Plan & pricing** (`/settings/plan`, Plans and Credits tabs); the PCB editor (`/pcb`). Web.
+
+A maker who ran short of credits was only told to buy credits, and a bigger plan lived on Plan & pricing alone. Now the next plan sits beside the fix, in the maker's own numbers (their credits, the day they refill, what they spent), and only where they run short. Nothing here ever stops anyone; the one limit that is enforced, a new project past the plan's projects, is CL-034.
+
+### What to build
+
+**The rules for every nudge**
+
+- [ ] The plan named is the next one up: **Builder** from Free or Tinkerer, **Disruptor** from Builder. A Disruptor maker sees no plan line, card or link anywhere.
+- [ ] A plan link opens that plan's checkout (`/settings/plan/checkout?plan=builder&cycle=monthly`): monthly from Free; on a paid plan, the cycle the maker pays by.
+- [ ] Every number is the maker's own (balance, refill day, spend, use) or the plan's real offer: Builder $10.00 a month, 300 credits, packs 15% off, builds go first; Disruptor $20.00 a month, 1,200 credits, packs 25% off, 720p video. Nothing is invented.
+- [ ] The fix comes first and the plan sits beside it, quieter: Buy credits stays the main way out.
+- [ ] No plan talk in Mint, Publish, Sell, Earn (Splits included), Innovations, Explore marketplace, while a build runs, or on the pay step and the checkout.
+- [ ] A card the app shows on its own (in this change: the first ready build card) is one a day across the app. Once one has shown today, any other waits for tomorrow; the one that showed keeps showing for the rest of that day. ✕ on such a card hides it for 7 days. Remembered per account.
+- [ ] The lines inside a moment where the maker is short (out of credits, the Buy credits dialog, the locked 720p) don't count as that card.
+
+**The sidebar's Upgrade card**
+
+- [ ] Under *Upgrade to Builder* and *300 AI credits a month, and more*, a third line with the maker's credits and the day this month's plan credits come back: *You have 18 credits · refills 8 Dec*.
+- [ ] At or under the maker's **Running low at** number (Plan & pricing › Credits › Credit alerts and limits, 8 by default) it turns semibold in the warning colour: *4 credits left · refills 8 Dec* (*1 credit left*, *0 credits left*).
+- [ ] Not shown while the balance is being read, in the collapsed sidebar (the icon only), or while the welcome offer's card stands in the Upgrade card's place (CL-004). The card stays away on Disruptor, as before.
+
+**The account menu**
+
+- [ ] Under the maker's name: *Free plan · Upgrade to Builder* (*Tinkerer plan · Upgrade to Builder*, *Builder plan · Upgrade to Disruptor*). The link opens that plan's checkout and closes the menu. On Disruptor only *Disruptor plan*.
+
+**Out of credits: Home, the chat, Add a product**
+
+- [ ] When the balance can't pay for one concept (1 credit), a centred line goes under Home's AI box (in Generate with AI) and under the concept chat's composer: *You're out of credits. They refill on 8 Dec.*, and under it, side by side, **Buy credits** (opens the Buy credits dialog in place, Starter chosen) and *Or get 300 credits every month with Builder →*.
+- [ ] In the chat it replaces *You are out of credits — top them up to draw another concept.* The send button stays off, as before.
+- [ ] On Disruptor: *You're out of credits. They refill on 8 Dec.* and **Buy credits** only.
+- [ ] Add a product › Build with AI keeps *You need 1 credit to start. You have 0.* Under it, one row in one link style: **Buy credits** (it was *Top up credits*; it opens Plan & pricing › Credits) and *Or get 300 credits every month with Builder →*.
+
+**The build bar, short of credits**
+
+- [ ] With every concept drawn and a build the balance can't pay for, the yellow box under the bar (*Not enough credits to build this*) is gone, and so is the red *· you have 4* in the bar.
+- [ ] The bar itself turns: **Buy credits** is its one filled button, beside **Build 2 products** (off, still showing its 8-credit badge). Buy credits opens the Buy credits dialog in place with the smallest pack that covers the shortfall chosen.
+- [ ] Under the buttons, one line across the bar with a warning icon: *This build costs 8 credits. You have 4, so 4 more.* and, on the right, *Or get 300 credits every month with Builder →* (no plan link on Disruptor).
+- [ ] The rail's next step (*The build costs 8 credits. You have 4. Buy credits to build.*) rings and focuses **Buy credits**.
+- [ ] Once the credits cover the build, the bar is as before: Build is live, Buy credits and the line are gone.
+- [ ] While a concept is still drawing, the bar keeps its usual line on the right (*Not enough credits — this build costs 8, you have 4*) and shows no Buy credits.
+- [ ] At phone width the two buttons stack full width, **Buy credits** on top.
+
+**The Buy credits dialog**
+
+- [ ] On *Choose a pack*, under the three packs, a row for the next plan: *Or get Builder · $10.00 a month*, then *300 credits every month · packs 15% off · your builds go first*, and **See Builder** on the right. From Builder: *Or get Disruptor · $20.00 a month* (*$16.00 a month, billed yearly* when the maker pays yearly), *1,200 credits every month · packs 25% off · 720p video*, **See Disruptor**. Not on Disruptor; not on the pay step.
+- [ ] The packs stay the quick fix: the covering pack is still chosen and **Continue** still goes on to pay for it.
+- [ ] On Free or Tinkerer, when this calendar month has 2 or more credit purchases that add up to at least the plan's monthly price (for example two Starter packs), the row adds: *You've spent $10.00 on credits this month. Builder is $10.00 with 300 credits every month.* Never shown when it isn't true.
+- [ ] When the maker's welcome offer (CL-004) ended without being used, the row adds, in green: *Use code MAKER20 for 20% off your first month.* At most once in 30 days; on the day it shows, it shows each time the dialog opens. MAKER20 is a plan coupon (CL-006): 20% off, every paid plan, until 31 Dec 2027.
+- [ ] At phone width the row stacks and **See Builder** goes under the text, full width.
+
+**720p video**
+
+- [ ] In Generate video and Project video, the locked 720p option's note reads *720p comes with the Disruptor plan.* **Get Disruptor** (it was **See plans**, to Plan & pricing). It opens Disruptor's checkout. Not shown on Disruptor, as before.
+
+**The bell**
+
+- [ ] The low-credits notice (*You have 4 credits left*, at or under the Running low at number) now says *Your low mark is 8. They refill on Dec 8. Need more now? Buy credits, or get Builder for 300 a month.* On Disruptor: *Your low mark is 8. They refill on Dec 8. Need more now? Buy credits.* It opens Plan & pricing › Credits, as before.
+- [ ] New: each month's plan credits get a notice for 7 days after they arrive, except the account's very first month. On Free: *Your 10 free credits are back* · *Want 300 a month? See Builder.*, opening Plan & pricing. On a paid plan: *Your 300 credits for this month are here*, opening Plan & pricing › Credits. Tag *Coin · Credits*.
+- [ ] New: in the welcome offer's last hour, one notice: *Your 50% off ends in less than an hour* · *Half off your first payment on any plan.*, tag *Coin · Plan*, opening Plan & pricing. It goes when the offer ends or is used.
+
+**The first ready build (Free only, once)**
+
+- [ ] On the review of the maker's first finished build, above the footer with Save: a card with *Your first build is ready.* (semibold) *You have 4 credits left. Builder gives 300 a month for $10.00.*, **See Builder** (Builder's checkout, monthly) and ✕ (*Close*).
+- [ ] Only on Free, only while that build is the maker's one ready build, never while a build runs. It shows once in the account's life: it stays for the day it first shows, then never again; ✕ closes it for good. It is the day's one card (rules above).
+
+**Plan & pricing**
+
+- [ ] Plans tab, under the lead: *Last 30 days: 12 credits · 2 projects. Tinkerer fits you.* Credits are those spent on concepts and builds in the last 30 days, less refunds; projects are the projects the maker has now (the plans' project allowances: CL-034). The plan named is the smallest whose monthly credits and projects both cover that; Disruptor when none does.
+- [ ] That plan's card gets a *Fits you* badge beside *Most popular*, only when it is above the maker's plan. When the maker's own plan covers it: *Your Free plan covers that.* and no badge. Never a plan below the maker's. With nothing used and no project, the line is left out.
+- [ ] Credits tab: on a plan without a credit discount (Free, Tinkerer), each pack card's footer reads its price with Builder, *With Builder: $4.25* (Starter), *$8.50* (Pro), *$17.00* (Power), above **Compare plans**. It was *Save up to 35% with an IDEEZA plan*. With a discount it still reads *You're saving 15% with your Builder plan*.
+
+**Exports: counted, never stopped**
+
+- [ ] Each plan's exports a month are counted: Free 2, Tinkerer 5, Builder 50, Disruptor 300. One export is one action: files written together (within 3 seconds, like Design files' schematic, PCB and 3D) count once. The month is the plan's credit month, so exports come back the day the credits do.
+- [ ] Every file the PCB editor downloads counts (Gerber zip, KiCad board, netlist, pictures, design files), and so does the Assembly editor's 3D download.
+- [ ] After each export the PCB editor's toast says *Exported. 1 of 2 exports left this month.* With none left: *Exported. You've used this month's 2 exports; they come back on 8 Dec. Builder gives 50 a month.* (on Builder *Disruptor gives 300 a month.*; on Disruptor no plan sentence). Exports made before the editor opened don't toast.
+- [ ] An export is never stopped or delayed, however many were made.
+
+**Contributors, on the project's Team tab**
+
+- [ ] For the maker who can add people, on Free: under **Open Splits** in the *Just you so far* card, or under *Add people or change shares in Splits* when people are there: *Contributors come with Tinkerer (1) and Builder (20).* **See Builder**.
+- [ ] On Tinkerer with 1 person or more: *Your Tinkerer plan includes 1 contributor. Builder has 20.* **See Builder**. On Builder with 20 or more: *Your Builder plan includes 20 contributors. Disruptor has 200.* **See Disruptor**. Otherwise, and on Disruptor, nothing.
+- [ ] Soft: adding people in Earn › Money › Splits works as before, and Splits says nothing about plans.
+
+**Light, dark and phone width**
+
+- [ ] Every part above uses theme tokens and looks the same in light and dark; the build bar has no yellow box any more (it turned mustard in dark mode).
+- [ ] At phone width nothing scrolls sideways: the out-of-credits links wrap, the plan row and the first-build card stack, the build bar's buttons stack.
+
+**Not in this change**
+
+- The phone app (`/m`) has none of these yet.
+- The new pack sizes: CL-033. The project limit (the only enforced limit): CL-034.
+
+### Design
+
+- Plan row in the Buy credits dialog and the first-build card: `bg-brand-subtle`, radius `xl`, padding 16 (the card 16/12). Row title 16 semibold `text-primary`; perks 14 `text-secondary`; the spend line 14 `text-primary`; the coupon line 14 semibold `text-success`. **See Builder** is A01 Button Outline Brand md (36 px); the card's ✕ is A02 Icon Button sm with a 16 px icon.
+- Plan links (*Or get 300 credits every month with Builder →*, *Upgrade to Builder*, *See Builder*, *Get Disruptor*): 14 semibold `text-link`, hover `text-link-hover`, focus ring `border-focus`; 12 in the account menu.
+- Out-of-credits line: centred, 14 `text-secondary`, its two links 16 px apart.
+- Build bar: **Buy credits** is A01 Button Primary lg (40 px); Build keeps its disabled look (`bg-subtle`, `text-disabled`); the line is 14 `text-primary` with the alert icon (16) in `icon-warning`.
+- Sidebar card's new line: 12 `text-secondary`; at the low mark semibold `text-warning`.
+- *Fits you*: A17 Badge success, 8 px left of the A17 Badge brand-solid *Most popular*, top right of the plan card. The usage line 14 `text-secondary`, its verdict semibold `text-primary`.
+- Bell notices: the bell's existing notice rows. Export toast: the PCB editor's existing toast.
+- No new colours or tokens. Text: body 14, captions 12.
+
+### Before → After
+
+| Before | After |
+| --- | --- |
+| ![Before: at 0 credits Home says nothing under the AI box, and the sidebar card has two lines](docs/changelog/2026-11-18-upgrade-home-before.png) | ![After: You're out of credits with Buy credits and the Builder line, and 0 credits left · refills 18 Dec on the sidebar card](docs/changelog/2026-11-18-upgrade-home-after.png) |
+| ![Before: a yellow Not enough credits box hangs under the build bar](docs/changelog/2026-11-18-upgrade-build-bar-before.png) | ![After: Buy credits is the bar's own button, with one line on what's missing and the Builder link](docs/changelog/2026-11-18-upgrade-build-bar-after.png) |
+| ![Before: the Buy credits dialog shows the packs only](docs/changelog/2026-11-18-upgrade-buy-credits-before.png) | ![After: the Builder row under the packs, with the MAKER20 line after the welcome offer ended unused](docs/changelog/2026-11-18-upgrade-buy-credits-after.png) |
+| ![Before: Choose a plan with no word on what fits](docs/changelog/2026-11-18-upgrade-plans-before.png) | ![After: Last 30 days: 48 credits · 3 projects. Tinkerer fits you., and the Fits you badge](docs/changelog/2026-11-18-upgrade-plans-after.png) |
+| ![Before: each pack card says Save up to 35% with an IDEEZA plan](docs/changelog/2026-11-18-credit-packs-before.png) | ![After: each pack card gives its price with Builder](docs/changelog/2026-11-18-credit-packs-after.png) |
+
+---
+
+## CL-031 Earn from a product page
+
+**In the prototype:** 18 November 2026 · **Jira:** [PR-9675](https://ideeza.atlassian.net/browse/PR-9675) · **Production:** Not started
+
+**Screen:** a product's page (`/projects/<id>/products/<product>`, web), its header; it leads to **Earn › Sell** (`/projects/<id>/earn/sell`).
+
+A product's page had no way to earning: the maker had to go back to the project and open Earn from there. Now the product's header has its own **Earn**, which opens the product's copies on Earn › Sell, with one line saying how they sell.
+
+### What to build
+
+**The button**
+
+- [ ] The product header's buttons are **Open in editor**, **Earn** and ⋯, in that order. Earn has the coins icon, like the project page's Earn.
+- [ ] Open in editor stays the page's one violet button, so Earn is the quiet button. When the product's editor can't be opened (a project sold in full), Earn is the violet one.
+- [ ] Only the owner sees it, on their own project. It is not on the product page in Explore marketplace, on an Innovations post or in Preview as others see it.
+- [ ] While the page is leaving for Earn (or for the editor), both buttons wait, so a second click does nothing.
+
+**The line under it**
+
+- [ ] One line under the buttons says how this product's copies sell (a product sells Physical and Virtual copies only; the Main NFT is the whole project's):
+  - *Not selling copies yet*
+  - *Physical copies on sale*, *Virtual copies on sale* or *Physical and Virtual copies on sale*, with *· 3 sold* once some have sold
+  - *Sold out · 50 sold* when every listed copy has sold
+  - *1 copy sold* or *4 copies sold* when nothing is on sale any more
+  - *Copies wait for videos* when a copies listing of this product is signed and waits for its videos (CL-030)
+  - *Sold in full* once the project is sold in full
+- [ ] In a project with one product, the whole project's copies are that product's, so they count in its line.
+- [ ] The button's accessible description is that line.
+
+**Where it goes**
+
+- [ ] Earn opens **Earn › Sell** on this product's row, and the item panel opens on its copies (Physical first; Virtual when Physical can't be sold), for example *Physical copies of RC Car* with **Sell physical copies** or that listing's controls.
+- [ ] In a project with one product (which has no product row on the board), it opens on the whole project's copies, which are that product's.
+- [ ] Below a 1024 px wide page the board scrolls to the product's row and a tap on a tile opens the panel as a drawer, as on Earn › Sell today (CL-028).
+
+**Layout**
+
+- [ ] Beside the title (from a 720 px wide header) the buttons sit on the right and the line under them is right-aligned. Narrower, the buttons come under the description with the line beside them; at phone width the buttons share one row, 44 px tall, and the line goes under them. The page never scrolls sideways.
+
+**Not in this change**
+
+- The phone app's product page is unchanged.
+
+### Design
+
+- The project header's own action group and button: 40 px tall beside the title, 44 px at phone width. Earn is the quiet header button (`bg-surface`, 1 px `border`, `text-primary`, hover `bg-surface-raised`) with the coins icon (16), the same as the project page's Earn; the violet one is the primary header button. ⋯ is the existing menu button.
+- The line: `text-sm` (14), `text-secondary`, with the same spacing as the project header's line under its buttons.
+
+### Before → After
+
+| Before | After |
+| --- | --- |
+| ![Before: only Open in editor and ⋯; no way to earning from the product](docs/changelog/2026-11-18-product-earn-before.png) | ![After: Earn beside Open in editor, with the product's copies line under it](docs/changelog/2026-11-18-product-earn-after.png) |
+| | ![After: Earn opens Earn › Sell on RC Car's row, with its Physical copies in the panel](docs/changelog/2026-11-18-product-earn-sell-after.png) |
+| | ![After: at phone width the buttons share a row and the line sits under them](docs/changelog/2026-11-18-product-earn-phone-after.png) |
+
+---
+
+## CL-030 AI videos: start them one after another, and sell while they render
+
+**In the prototype:** 18 November 2026 · **Jira:** [PR-9674](https://ideeza.atlassian.net/browse/PR-9674) · **Production:** Not started
+
+**Screen:** a project's **Media** tab, **Generate video** and **Project video**; every place a maker sells or shares (Add to marketplace, the mint with Sell, Sell copies, Relist, Share to Innovations, Earn › Overview); **Earn › Sell**; the project header; the My projects card; the **Videos** button in the bottom-right corner of every page (web).
+
+One AI video takes minutes, and a project with 5 products needs 6 of them (one per product, plus the project video). The maker no longer waits for any render: they start every video one after another, keep working, and can sell or share as soon as every video is started. What they sign waits off Explore marketplace and Innovations, and goes live by itself once every video has **Use this video**.
+
+### What to build
+
+**One video after another**
+
+- [ ] Every video is still made storyboard first: **Generate AI video** → the form → *Drafting your storyboard…* → *Review your storyboard* → **Generate video**. There is no button that makes all videos in one press, and nothing starts a video by itself.
+- [ ] The render screen keeps the progress (*Take 1 · Stage 2 of 5 · Drafting visual sequences*, *under a minute left*) and *You can close this — the render keeps running, and its progress shows in the corner.* Under it the switch *Notify me on this browser · for every video*.
+- [ ] Its buttons: **Cancel render**, **Close** and, while another video of this project has not started, **Next video: WaveLight** (the primary button) with *PlantPal keeps rendering while you set up the next one.* under it. Next video closes this screen and opens that video's form: the next product without a started video (in the products' order, after this one, then from the top), then the project video.
+- [ ] When every video of the project has started: **Close** is the primary button and the line reads *Every video of this project has started.*
+- [ ] The project video's render screen works the same way (*The project video keeps rendering while you set up the next one.*).
+
+**The project video never waits for the product videos**
+
+- [ ] Media › Project video says *Made from your products’ prompts and specs*. With none yet: *No project video yet · it can start now* and **Make project video**, right away. *Opens when every product has a video* is gone.
+- [ ] The Project video dialog: *Smart Home Kit · drafted from your 3 products’ prompts and specs*. The storyboard: **Intro** (2 s: the project's name and the first sentence of its description), one scene per product (5 s, *from its prompt and spec*: the product's concept image, its name, and one line from its prompt, the first sentence up to 60 characters), **Outro** (2 s, *Built with IDEEZA*). The order, the names and the lines can be changed as before. **Generate project video** makes it from the products' images and lines; no product video is needed.
+- [ ] After the products change: *The products changed. You can update the project video now.*
+- [ ] Only a project with 2 or more products has a project video (CL-025).
+
+**Every video must be started before moving on**
+
+- [ ] A video is started when it is rendering or waiting for review. It is not started when it has no video yet or its last render failed; the project video also when it is not made yet or out of date.
+- [ ] Wherever the maker sells or shares, the button stays shut while a video it needs has not started: **Continue to listing** (Add to marketplace), **Sign and list** (the mint with Sell), **Sign and sell** (Sell copies), **Relist**, **Share to Innovations**, and Overview's **Choose what to sell**. The line under it names what is missing: *Start every video first: PulseBand hasn't started yet.* or *Start every video first: WaveLight, LogTag and the project video haven't started yet.*
+- [ ] The dialog's lead says the rule: *Start every video first. You don't wait for them to finish: the listing stays off Explore marketplace until they're ready.* For a post: *The post needs your story, and every video has to be started. You don't wait for them to finish: the post stays off Innovations until they're ready.* For copies of one product: *Start PlantPal's video first. You don't wait for it to finish: these wait off Explore marketplace until it's ready.* Each video's row has its own **Generate AI video** or **Try again**.
+- [ ] Copies of one product need only that product's video. Selling, sharing or relisting the whole project needs every product's video and the project video.
+
+**Sign now, go live later: Waiting for videos**
+
+- [ ] Once every video it needs has started, the button opens, even while the videos render or wait for review. The dialog adds *You don't have to wait. It stays off Explore marketplace until all 4 videos are ready, then goes live by itself. We'll tell you when it does.* and, under the button, *Goes live when all 4 videos are ready · 2 of 4 now* (one video: *Goes live when the video is ready · 0 of 1 now*).
+- [ ] The maker fills in and signs as before. What they signed waits: it is not on Explore marketplace or Innovations, and nobody can see or buy it. The signed lines: *Signed. It goes on Explore marketplace when every video is ready — we'll tell you.*; copies: *Signed: 20 Physical copies of Smart Home Kit. They go on Explore marketplace when every video is ready.*; a relist: *Signed. It goes back on Explore marketplace when every video is ready.*; a post: *Your post goes on Innovations when every video is ready.*
+- [ ] A video is ready when the maker has pressed **Use this video** on it (the review stays as before). When every video an item waits for is ready, the item goes live by itself, whatever page the maker is on: the Main NFT listing on Explore marketplace (listed at that moment), the copies on sale, the paused listing back on sale, the post on Innovations.
+- [ ] When it goes live: a toast *Now on Explore marketplace* (or *Now on Innovations*) with the project's name; a bell notice *Smart Home Kit is live on Explore marketplace* · *Every video is ready, so it went live by itself.* that opens Earn › Sell (a post opens the project); and a browser notification when the switch is on and the tab is in the background.
+- [ ] A failed render keeps it waiting. A product added later keeps it waiting until that product's video is ready too.
+- [ ] **Cancel listing** (or **Cancel the post**) asks *Cancel this listing? Nothing of it was live.* with **Keep it** and **Cancel listing**. Deleting the project drops what waits. Signing the same thing again replaces what waited.
+
+**Where a waiting item shows**
+
+- [ ] The project header: the chip **Waiting for videos**, and in the warning colour *Main NFT listing · goes live when all 4 videos are ready · 2 of 4 ·* **Review videos** (opens the Videos panel at this project).
+- [ ] Earn › Sell: the tile's chip *Waiting for videos*, its use and price (*Buy now · 10% of the project*, *0.5 ETH*) and *0 of 1 videos ready*. The item panel's head reads *Signed · goes live when its videos are ready*, then the waiting block: the chip, *Main NFT listing · signed Nov 18, 2026 · 4:44 PM*, *Goes live on Explore marketplace when the video is ready. Nobody can see or buy it yet.*, a **Videos ready** progress bar, *0 of 1 video ready · Review 1 video to continue.*, **Review videos** and **Cancel listing**. A copies panel shows the same block.
+- [ ] The mint's last step: heading *Minted · listing waits for videos*, the line *It goes on Explore marketplace by itself when every video is ready — we'll tell you.*, and the waiting block for each thing it signed.
+- [ ] The My projects card: the chip *Waiting for videos* and the hint *Next: review 2 videos* (*Waiting for videos* while they still render). The project stays under **Minted** until it is live.
+- [ ] The project's ⋯ menu: while the post waits, **Share to Innovations** reads *Waiting for videos · goes live when they're ready* and opens the Videos panel.
+
+**The Videos button and panel**
+
+- [ ] Bottom-right on every page, while something is going on: a ring with the overall progress (the number to review once nothing renders), **Videos**, a summary such as *2 rendering · 1 to review* (also *1 didn't finish*, *1 waiting*), and a badge with the number to review. Not shown in buyer views (Preview as others see it, Explore marketplace).
+- [ ] It replaces the stack of progress toasts. Toasts are only for moments and hide after 7 seconds: *Video ready · review it* (**Review**), *Video render failed* (**Try again**), *Now on Explore marketplace*.
+- [ ] The panel: **Videos**, *They keep going while you work. Each one waits for your review before it's used.*, ✕. One group per project (its name and *Media ›*, or *Earn › Sell ›* when something waits), then each product's video and the project video with its state (*Rendering · 30 %*, *Ready to review*, *Video ready*, *No video yet*, *Render failed*) and one action: **Review**, **Generate AI video**, **Make project video**, **Try again** or **Cancel**. When something waits: *Waiting for videos · Main NFT listing goes live on Explore marketplace when the video is ready (0 of 1 now).*
+- [ ] At the bottom the switch *Notify me on this browser · for every video*: one setting for all videos (the same switch as on the render screen). Turning it on asks the browser's permission. A notification comes only when the tab is in the background.
+
+**Not in this change**
+
+- The phone app keeps its own flow for now (videos before listing); it follows later.
+
+### Design
+
+- The **Waiting for videos** chip: radius full, `bg-warning-subtle`, `text-warning`, 12 px semibold, a clock icon (14). The waiting block: `bg-warning-subtle`, 1 px `border-warning`, radius `lg`, padding 20/24, the DS ProgressBar, A01 primary (**Review videos**) and ghost (**Cancel listing**) buttons; danger for the confirmed cancel.
+- The Videos button: a `bg-surface-raised` pill, radius full, with a progress ring (brand), the review badge `bg-brand` with `text-on-brand`. The panel: 440 px wide (at most the screen width minus 32 px), `bg-surface`, radius `2xl`, rows divided by `border`. Moment toasts: 400 px, a 32 px icon tile (`bg-success-subtle`, `bg-error-subtle` or `bg-brand-subtle`) and a matching border.
+- **Next video** is the dialog's A01 primary button; Close becomes secondary while a next video exists. The notify switch is the DS Checkbox.
+- Project video storyboard scenes: the product's concept image as the thumbnail, the scene line in a DS text input.
+- Text: body 14, captions 12.
+
+### Before → After
+
+| Before | After |
+| --- | --- |
+| ![Before: the project video waited for every product video](docs/changelog/2026-11-18-video-queue-media-before.png) | ![After: the project video can start now, with the Videos button in the corner](docs/changelog/2026-11-18-video-queue-media-after.png) |
+| ![Before: Continue to listing waited for a video to finish rendering](docs/changelog/2026-11-18-video-queue-listing-before.png) | ![After: with every video started, Continue to listing opens and the listing waits](docs/changelog/2026-11-18-video-queue-listing-after.png) |
+| ![Before: the project video was cut from the product videos](docs/changelog/2026-11-18-video-queue-project-video-before.png) | ![After: the project video's storyboard is drafted from the products' prompts and specs](docs/changelog/2026-11-18-video-queue-project-video-after.png) |
+| ![Before: nothing could be listed while a video rendered](docs/changelog/2026-11-18-video-queue-sell-before.png) | ![After: the signed listing waits for its video on Earn › Sell](docs/changelog/2026-11-18-video-queue-sell-after.png) |
+| ![Before: one progress toast per video](docs/changelog/2026-11-18-video-queue-panel-before.png) | ![After: one Videos button and panel](docs/changelog/2026-11-18-video-queue-panel-after.png) |
+| | ![After: a video not started yet keeps Continue to listing shut](docs/changelog/2026-11-18-video-queue-start-first-after.png) |
+| | ![After: Next video on the render screen](docs/changelog/2026-11-18-video-queue-next-video-after.png) |
+
+---
+
+## CL-029 Innovations post: the story page with an On Marketplace card
+
+**In the prototype:** 13 October 2026 (written into this changelog on 18 November 2026) · **Jira:** [PR-9662](https://ideeza.atlassian.net/browse/PR-9662) · **Production:** Not started
+
+**Screen:** Innovations › a post, `/innovations/<post>`, and a product of the post, `/innovations/<post>/products/<product>`. The post is where a shared project is shown, learned from and talked about. Buying happens only on its Marketplace page ([CL-018](#cl-018-marketplace-details-a-shop-page-with-one-buy-box)).
+
+### What to build
+
+**The page**
+- [ ] A reading page: the media and the story on the left, a rail on the right that stays in view. At phone width one column, with a bar stuck to the bottom: Appreciate · Save · Comments · Copy link.
+- [ ] Media first, and it opens on a video: the project video when there is one, then each product's video in product order, then the cover and concept pictures. Thumbnails show a play badge and the length; pictures open in a lightbox; nothing autoplays.
+- [ ] Under the media: the title with the status chip and the **Minted** chip, then "{category} · {n} product · {n} parts · Shared {date}".
+- [ ] The maker's story, **About this project**, and **What's inside**: each product with what is open, and the PCB, firmware and wiring marked as coming with a copy.
+- [ ] **Activity**: a small path of what was logged, oldest first, the current step ringed (up to six dots, older ones folded into "+n earlier"), then the current entry with its age, description and proof, and **Earlier (n)** opening the rest. The status chip by the title is the current entry's short name.
+- [ ] The ⋯ menu: **Copy link** and **Report post**.
+- [ ] Loading keeps the page's shape. An unknown address reads "We couldn't find this post".
+
+**The rail**
+- [ ] The maker: avatar, name, "{n} projects on Innovations", **Follow** and **Message** (opens a conversation about the post; not on your own post).
+- [ ] **Appreciate · {n}** (the page's one primary button), Save and Share (copy link), then "{n} appreciations · {n} views · {n} comments".
+- [ ] **On Marketplace**, only while something of the project is for sale: one row per offer with its price. "Whole project (Main NFT)" (", auction" for an auction, showing its buy-now price, else its starting bid), "Physical copy" and "Virtual copy" (" of {product}" for a product's own copies). Then **View on Marketplace** (to the project's marketplace page) and the line "Buying and bids happen on the Marketplace page." There is no Buy or Bid on the post.
+- [ ] **About**: only the rows that have a value: Category, Products, Parts, Network, Created, Updated, License, Minted on.
+- [ ] **More from {maker}**: their other posts.
+
+**Comments and replies**
+- [ ] "{n} Comments" (every comment and reply a visitor can see) with Top · Newest · Oldest.
+- [ ] A comment, a reply and a nested reply with the connector line; View n replies · Load n more replies · Hide replies; ten comments a page; See more on long ones; a photo per comment; Reply · ♥ · ⋯.
+- [ ] The ⋯ by role: your own comment Edit · Copy link · Delete (confirmed, then Undo; one with replies stays as "Comment deleted"); someone else's Copy link · Report (with a reason); on the maker's own post also Hide ("Hidden by the maker", Unhide any time) and Delete.
+- [ ] The composer under the thread: link, photo, @mention and **Post**; Enter sends. Typing "@" offers the people in the conversation.
+- [ ] On the maker's own post, a comment that uses one of the maker's hidden words (Settings › Blocking) reads "Hidden: it uses a word you hide" to the maker and "Hidden by the maker" to everyone else.
+
+**The maker's own post**
+- [ ] A bar on top: "This is your post. Visitors see it exactly like this, without this bar." with **Edit post** (the story), **Stop sharing** (confirmed; comments are kept) and **Open project**. Once unshared it reads Not shared, with **Share again**.
+
+**A product of the post**
+- [ ] The breadcrumb from Innovations, the post's product switcher and the way to its comments. Media first (the product's video, then its picture); 3D model and parts open; PCB, firmware code and wiring locked, each saying what a copy includes with the Marketplace prices, or "Not for sale right now".
+
+Demo stand-ins (prototype only): the sample posts, their makers and their conversation; reactions, saves and comments are kept in this browser.
+
+### Design
+
+- DS **M100 Comments** (Figma `3799:842`) for the thread. The rail's cards are the page's cards; **Appreciate** is the one primary button; **View on Marketplace** is a secondary lg button, full width.
+
+### Before → After
+
+On main since 13 October 2026, so there is no Before.
+
+| After | After |
+| --- | --- |
+| ![After: a post with its media, the maker and the On Marketplace card](docs/changelog/2026-11-18-innovations-post-after.png) | ![After: comments and replies beside the rail's On Marketplace, About and More from the maker](docs/changelog/2026-11-18-innovations-post-comments-after.png) |
+
+---
+
+## CL-028 Earn › Sell: one board for everything you sell
+
+**In the prototype:** 18 November 2026 · **Jira:** [PR-9660](https://ideeza.atlassian.net/browse/PR-9660) · **Production:** Not started
+
+**Changed by [CL-039](#cl-039-earn--sell-every-tile-says-which-nft-it-is)** (19 November 2026): every tile names its type with an icon and a line, there are no column heads, a product's Main cell says *No Main NFT*, and a row's name sits beside its tiles from a 960 px wide board. Build those parts from CL-039.
+
+**Screen:** a project's **Earn › Sell** (`/projects/<id>/earn/sell`, web), and the header and tabs of every Earn tab.
+
+### What to build
+
+**Page width**
+
+- [ ] Earn's header (back to the project, **Earn**, the status pill, **Preview as others see it**) and its tabs (Overview · Sell · Business plan · Money) span the full page width on every Earn tab. Overview, Business plan and Money keep their content in the narrow column (720 px) under them.
+- [ ] Sell uses the full width: the board on the left and, from a 1024 px wide page, the item panel (360 px) beside it on the right.
+
+**The board**
+
+- [ ] Heading **What you're selling** (once the project is sold in full: **What you sold**), the **Testnet demo** badge, and a **How selling works** button that opens the three rule cards with their lead, word for word as before (Main NFT, Physical NFT, Virtual NFT and *Each one is listed on its own…*).
+- [ ] Under the heading the lead *Each one is listed on its own. You can sell Physical or Virtual copies without listing the Main NFT, and copies never sell the project itself.* (left out once the project is sold in full).
+- [ ] One line of totals: *n of m on sale* · *n sold out* (only when some are) · *n copies sold* · *X earned*, where earned is the payouts of every sale of the project, the same number as Overview's **Earned** (*Nothing earned yet* when there are none). Sold in full: *Sold in full* · *X earned*.
+- [ ] Column heads: **Main NFT** *The project itself · whole project only*, **Physical NFT** *A built unit you make and ship*, **Virtual NFT** *The design files with a licence*.
+- [ ] Two labelled groups, each a band across the board: **Whole project** *The Main NFT, and copies of everything in it.*, then **One product at a time**, a count (*3 products*) and *Products sell copies only, not a Main NFT.*
+- [ ] The whole project's row: its cover picture, name, *Whole project · n products*, what it earned, then the Main, Physical and Virtual tiles. Each product's row: its initials, name, *Product*, what it earned, an empty dashed Main cell, then its Physical and Virtual tiles.
+- [ ] A project with one product shows one row, the whole project, with the product's name under it. A product row appears only when that product already has copies of its own.
+- [ ] A tile shows a status chip (*On sale*, *Auction*, *In checkout*, *Paused*, *Part sold*, *Sold out*, *Sold in full*, *Not selling*, *Not minted yet*, *Stopped*, *Given*, *Can't sell*), its use (*Buy now*, *Top bid* or *Opening bid*, *Personal use*, *Business use*, *2 uses*), its price (a range for two uses: *0.03–0.04 ETH*), a sold bar with *1 of 50 sold* (copies sold of copies made; for the Main NFT the share sold: *40% sold*), and what it earned. Not selling: *No price yet* and *Set a price ›*. The Main NFT with a step still missing before listing: *1 step before listing*.
+- [ ] A whole tile is one button: clicking it shows that item in the panel and marks the tile (brand border and fill). Rows have no Sell or Manage buttons of their own.
+- [ ] Not minted: one band replaces the tiles, a lock icon, *Not minted yet* and *Mint {project} once, and each of these can go on sale on its own: the Main NFT, Physical copies and Virtual copies.*
+- [ ] Under the board: *Selling the Main NFT sells the project. When all of it is sold, whoever bought it owns everything and your copy listings stop.* (left out once sold in full), **Mint details**, and with no products *No products yet. Add one to the project to sell its copies.* with **Open products**.
+
+**The item panel**
+
+- [ ] Its head: the kind (a dot and *Main NFT*, *Physical NFT* or *Virtual NFT*), the title (the project's name for the Main NFT; *Physical copies of the whole project*, *Virtual copies of {product}*), one line about it, the status chip and the item's state lines (for example *Personal use · 0 of 30 sold · 0.03 ETH*).
+- [ ] Main NFT. Not minted: **Mint and sell the project** (the mint, with Sell chosen). Minted and not listed: the steps still missing (*Before you can list*, each with its fix), then **Sell the Main NFT**, which opens the listing as before (a fixed price or an auction, all of it or a share). Listed or paused: the listing's controls and facts as before (Edit, Remove, Relist, Bidding history, Close auction). Part sold: the listing for another share. Sold in full: **Receipt**, the price, *Bought by*, *You got*, *Date*, *Share*, *It's theirs now, so this project is read-only. The payment joined your balance in Get paid.*, **See this sale in Money** and **Get paid**.
+- [ ] Copies. Not selling: one line on what is asked and **Sell physical copies** or **Sell virtual copies**, which opens the two-step Sell copies dialog as before, with the kind already chosen. On sale: four facts (*Sold* with its bar, *Earned*, *Bought by*, *Last sale*); when sold out, *Every copy is sold. Add copies to keep selling, or leave it closed.*; then each use's controls as before (Price, Price with future updates, Royalties; Edit, Remove listing, Add copies) and *Sell business use copies too* while the other use is open. Blocked: the reason (for example *Stopped · the project was sold*).
+- [ ] The NFT's **Activity** line (add, the latest, its history) for a minted Main NFT and for copies that exist. It is here now, no longer under each row.
+- [ ] **Recent sales**: the item's last three sales, each with the buyer's initial and name (*Sam (demo creator)*), *Copy #1 · Business use* or *40% of the project*, the price and the date; **All sales in Money ›** (*All n sales in Money* past three). None yet: *No sales yet. When someone buys, it shows here.*
+- [ ] **What buyers see**: the project's own Explore marketplace card, exactly as buyers see it. Before anything is on sale: *Not on Explore marketplace yet. Once something here is on sale, buyers find it there.* While the item is on sale: **View on marketplace** (the project's marketplace page on that NFT's tab, or the product's page).
+- [ ] The panel opens on the item that waits for the maker: copies sold out, then a buyer in checkout, an auction ending soon, a paused listing, the Main NFT not listed; else the item sold most recently; else the Main NFT. Overview's *Sell copies of a product* opens the first product's copies; the project page's **Publish › Sell** opens the Main NFT and its listing.
+
+**Small screens**
+
+- [ ] Below a 1024 px wide page there is no panel beside the board and no tile is marked. Each tile says what a tap does: *Manage ›*, *Sell ›*, *Mint ›*, *Receipt ›* or *Details ›*.
+- [ ] A tap opens the panel as a drawer from the right (550 px; full width on a phone), titled with the item and its line, with ✕. Escape or a tap outside closes it and focus goes back to the tile.
+- [ ] A dialog opened from the drawer (Sell copies, the listing, Edit) sits on top of it. While it is open, Tab and Escape stay with the dialog; closing it goes back to the drawer.
+- [ ] The board: from 720 px wide a row's name sits beside its three tiles; narrower, above them; under 480 px the tiles stack and each says its kind. The page never scrolls sideways.
+
+### Design
+
+- Page frame with the rail: content 720 px on the other Earn tabs, rail 360 px, gutter 24 px.
+- The board is one surface card (`bg-surface`, 1 px `border`, radius `2xl`). Group bands: `bg-subtle`, radius `lg`, title `text-md` semibold, lead `text-sm` `text-secondary`, the count an A17 Badge (neutral).
+- Tiles: radius `xl`, 1 px `border`, hover `border-strong`, selected `border-brand` with `bg-brand-subtle`. Status chips are A17 Badges (success, brand, neutral, warning, info) at 12 px semibold, like Earn's status pill. Price `text-lg` semibold; the sold bar 4 px, a `bg-subtle` track with a `bg-success` fill (`bg-brand` when full); earned `text-success`; *Set a price ›* `text-link`; *1 step before listing* `text-warning`.
+- Kind dots: Main `bg-brand`, Physical `bg-warning`, Virtual `bg-info`.
+- The panel is the same surface card, its parts divided by `border`. Fact boxes are Overview's (`bg-subtle`, radius `xl`). One primary button (A01 primary) per panel. The buyer's card is M25 Asset Card. Small screens: M08 Drawer.
+- Text: body 14, captions 12, the panel title 18, the board heading 20.
+
+### Before → After
+
+| Before | After |
+| --- | --- |
+| ![Before: one narrow column; rule cards first, then every row stacked, the right side empty](docs/changelog/2026-11-18-sell-desk-listed-before.png) | ![After: the board across the page with the item panel on the right](docs/changelog/2026-11-18-sell-desk-listed-after.png) |
+| ![Before: a one-product project listed its product's copies twice](docs/changelog/2026-11-18-sell-desk-minted-before.png) | ![After: one row, and the Main NFT's missing step in the panel](docs/changelog/2026-11-18-sell-desk-minted-after.png) |
+| | ![After: below 1024 px a tile opens the panel as a drawer from the side](docs/changelog/2026-11-18-sell-desk-tablet-after.png) |
+| | ![After: on a phone the drawer is full width](docs/changelog/2026-11-18-sell-desk-phone-after.png) |
 
 ---
 
@@ -128,6 +2416,8 @@ docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 ## CL-025 One product, one video
 
 **In the prototype:** 18 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Changed by [CL-030](#cl-030-ai-videos-start-them-one-after-another-and-sell-while-they-render):** on the web, the project video no longer waits for the product videos (it is drafted from the products and can start right away), and listing, sharing and selling no longer wait for videos to finish: every video has to be started, then what the maker signs waits until every video is in use.
 
 **Screen:** the project page's Media tab; the Videos part of Review and sign (mint, sell, give); the Videos dialog (Make videos); Share to Innovations, Add to marketplace, Relist and selling the whole project's copies; the Innovations post; the mint's success screen; the mobile app's project page, Media, Feed clip and marketplace screen.
 
@@ -266,12 +2556,18 @@ Prototype only (nothing to build): the standings, products and the two sample ha
 
 - Explore marketplace always lists the 9 sample projects from the Innovations feed that are for sale, as other creators' listings ("By {creator}"). Each opens a shop page at `/marketplace/p<n>` with the same Marketplace box ([CL-018](#cl-018-marketplace-details-a-shop-page-with-one-buy-box)), the Creator block, About, What's inside and On Innovations. Buying one uses a demo wallet. A sample post's **View on Marketplace** opens that page.
 - Every account gets 4 demo projects in My projects, once: **Smart Plant Pot** (Listed, shared on Innovations, Main NFT on Buy now plus Physical and Virtual copies for both uses), **Gesture LED Lamp** (Sold, bought by Leo), **Heart Rate Band** (Minted) and **BLE Data Logger** (Draft).
+- Added 19 November 2026, so the purchased pages ([CL-035](#cl-035-purchased-page-the-project-you-bought-shown-by-kind-of-nft)) and selling on ([CL-036](#cl-036-sell-a-bought-copy-on-and-earn-for-what-you-bought)) always have something to show (an older account gets what it lacks, never twice, and nothing it did by hand is replaced):
+  - Each demo creator holds sample purchases of every kind. Mira, who shops by default: the Sleep-stage ring whole project (so it is her own project), Air quality room sensor Physical copies for both uses and a Virtual copy, the Lo-fi guitar pedal Physical and Virtual, the two-product Smart plant watering hub Physical (both uses) and Virtual, and the two-product LoRa weather station Virtual. Leo and Sam hold others.
+  - Smart Plant Pot has copies of every kind sold to Sam, Leo and Mira.
+  - Some Physical copies already have units made (Mira 10 of 50 on her Air quality copy, 6 of 50 on the watering hub).
+  - Copies sold on: Mira sold Air quality #8 to Sam and has its Virtual copy for sale; Leo sells his watering hub Virtual copy; Sam sells his Smart Plant Pot Physical copy.
 
 ### Before → After
 
 | Before | After |
 | --- | --- |
 | — | ![After: My projects with the four demo projects](docs/changelog/2026-11-17-demo-projects-after.png) |
+| ![Before (19 Nov): Purchased empty for Mira](docs/changelog/2026-11-19-demo-purchases-before.png) | ![After (19 Nov): Purchased with six projects bought, product names on the multi-product ones](docs/changelog/2026-11-19-demo-purchases-after.png) |
 
 ---
 
@@ -331,6 +2627,8 @@ No screenshot: the change is motion only. At rest the menu looks the same as bef
 ## CL-020 My projects: Purchased
 
 **In the prototype:** 17 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Changed by [CL-035](#cl-035-purchased-page-the-project-you-bought-shown-by-kind-of-nft) and [CL-036](#cl-036-sell-a-bought-copy-on-and-earn-for-what-you-bought)** (19 November 2026): the purchased page is the project by kind of NFT, and a copy can be sold on. Build those instead; this page was never built.
 
 **Screen:** My projects › **Purchased** (`/projects?tab=purchased`) and a page for each project bought from (`/projects/purchased/<project>`). Web app only.
 
@@ -443,9 +2741,13 @@ Demo stand-ins (prototype only): the Testnet demo strip above the grid and on ev
 
 ## CL-018 Marketplace details: a shop page with one buy box
 
-**In the prototype:** 17 November 2026 · **Jira:** not created yet · **Production:** Not started
+**In the prototype:** 17 November 2026 · **Jira:** [PR-9661](https://ideeza.atlassian.net/browse/PR-9661) · **Production:** Not started
+
+**Changed by [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules)** (29 November 2026): the **Team** tab is named **Contributors** and lists the name and role of the people with access now (requests, invites and ended access aren't shown or counted). It was never built: build CL-059.
 
 **Screen:** Explore marketplace › a listed project, `/marketplace/<project>` (a card's tag can open a tab: `?nft=main`, `?nft=physical`, `?nft=virtual`), and a product's marketplace page, `/marketplace/<project>/products/<product>`. The page is now a shop page that answers a buyer's questions in order; the project's story stays on its Innovations post. The creator's Preview as buyer (`/projects/<project>?view=buyer`) shows the same box.
+
+**Changed by [CL-049](#cl-049-explore-marketplace-details-the-same-page-and-rail-everywhere), [CL-050](#cl-050-view-on-blockchain-in-every-nft-tab), [CL-051](#cl-051-report-a-project-or-product-on-the-marketplace) and [CL-052](#cl-052-a-physical-copys-units-said-where-you-pick-the-use)** (25 November 2026): every marketplace project and product now has the same page and one rail (Marketplace → Creator → On Innovations → facts), a product opens inside the marketplace, *See what you own* says what is owned, every NFT tab has View on blockchain, the title row has ⋯ › Report, and a Physical Use row says how many units it makes. Build those parts from CL-049…CL-052.
 
 ### What to build
 
@@ -1002,6 +3304,8 @@ Demo stand-ins (prototype only): the codes IDEEZA100 (100 credits), WELCOME50 (5
 
 **In the prototype:** 15 November 2026 · **Jira:** none (the owner asked for no ticket) · **Production:** Not started
 
+**Changed by [CL-040](#cl-040-mobile-app-the-same-as-the-website-a-to-z)** (24 November 2026): the buy page's box (a tab per NFT, the bar names the pick), My projects with what you bought, the profile (Timeline, Projects), the mint's Review step and the other places listed there now follow the website. Build those parts from CL-040.
+
 **Screen:** the whole mobile app at `/m`. The owner reviewed it and asked that it work the way a phone app works, not like the website made smaller. Every screen was reworked by area. Nothing was removed: things moved, were grouped, or went one tap deeper.
 
 ### What to build
@@ -1456,6 +3760,8 @@ and its buttons lead through Sign up / Sign in ([CL-002](#cl-002-sign-up-and-sig
 ## CL-002 Sign up and sign in
 
 **In the prototype:** 4 November 2026 · **Jira:** [PR-9011](https://ideeza.atlassian.net/browse/PR-9011) · **Production:** Ready for development
+
+**Changed by [CL-046](#cl-046-deactivate-or-delete-your-account-and-signing-in-makes-it-active-again)** (24 November 2026): Settings › Account › **Sign-in and security** has no **Sign out** any more (it stays in the account menus) and adds **Deactivate account** and **Delete account**; signing in to a deactivated account, or one waiting to be deleted, makes it active again. Build those from CL-046.
 
 **Screen:** Sign up (`/sign-up`), Check your email (`/sign-up/check-email`), the
 one question (`/sign-up/welcome`), Sign in (`/sign-in`, with Forgot password),

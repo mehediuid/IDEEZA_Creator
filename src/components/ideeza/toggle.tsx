@@ -1,7 +1,9 @@
 "use client";
 
 // IDEEZA Design System — A10 Toggle (iOS-style switch)
-// Token-driven on/off switch. Track fills brand on, the input edge colour off;
+// Token-driven on/off switch. Track fills brand on, --color-toggle-track-off off (the input
+// edge in light; a lighter grey in dark, where the input edge matched the card and only the knob
+// showed — UX study U38);
 // the knob slides via transform. Sizes are A10's own (Figma _Toggle base
 // 315:683): SM 36×20 and MD 44×24, a 2px inset round the knob. LG is ours, for
 // the rare big switch. Hover steps the track, focus is the 3 px halo outside,
@@ -27,6 +29,27 @@ export interface ToggleProps {
   "aria-label"?: string;
 }
 
+/** A10's look without its own button, for a row that is the control itself (a Menu row with
+ *  `checked`): the row carries the role and the click, this only shows the state. SM. */
+export function ToggleMark({ checked, disabled }: { checked: boolean; disabled?: boolean }) {
+  const s = SIZES.sm;
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "relative inline-flex shrink-0 items-center rounded-[var(--radius-full)] transition-[background-color] [transition-duration:var(--motion-duration-fast)] [transition-timing-function:var(--motion-easing-standard)]",
+        disabled ? "bg-[var(--color-input-bg-disabled)]" : checked ? "bg-[var(--color-bg-brand)]" : "bg-[var(--color-toggle-track-off)]",
+      )}
+      style={{ width: s.w, height: s.h, padding: s.pad }}
+    >
+      <span
+        className="rounded-[var(--radius-full)] bg-[var(--color-bg-surface)] shadow-toggle-thumb transition-transform [transition-duration:var(--motion-duration-fast)] [transition-timing-function:var(--motion-easing-standard)]"
+        style={{ width: s.knob, height: s.knob, transform: checked ? `translateX(${s.w - s.knob - s.pad * 2}px)` : "translateX(0)" }}
+      />
+    </span>
+  );
+}
+
 export function Toggle({ checked, onChange, size = "md", disabled, className, ...props }: ToggleProps) {
   const s = SIZES[size];
   return (
@@ -42,7 +65,7 @@ export function Toggle({ checked, onChange, size = "md", disabled, className, ..
           ? "cursor-not-allowed bg-[var(--color-input-bg-disabled)]"
           : checked
             ? "cursor-pointer bg-[var(--color-bg-brand)] hover:bg-[var(--color-bg-brand-hover)]"
-            : "cursor-pointer bg-[var(--color-input-border)] hover:bg-[var(--color-input-border-hover)]",
+            : "cursor-pointer bg-[var(--color-toggle-track-off)] hover:bg-[var(--color-toggle-track-off-hover)]",
         className,
       )}
       style={{ width: s.w, height: s.h, padding: s.pad }}

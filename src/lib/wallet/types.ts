@@ -158,7 +158,11 @@ export type RequestPurpose =
   /** A stake's unlocked rewards claimed. */
   | "claimStakeReward"
   /** A referral campaign's rewards claimed (Earn Coin › Refer & Earn). */
-  | "claimReferral";
+  | "claimReferral"
+  /** A freelance hire's escrow, or a later milestone, paid from the demo wallet (Freelance). */
+  | "fundEscrow"
+  /** A manufacturing order paid from the demo wallet (Manufacturing › Secure Checkout, Crypto). */
+  | "payManufacturing";
 
 export type WalletRequest = {
   kind: "signature" | "transaction";

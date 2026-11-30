@@ -142,6 +142,10 @@ export function useSubjectAccess(subject: Subject): SubjectAccess {
         ? { name: subject.title, cover: post.image ?? null, gradient: post.gradient ?? null, href: `/m/projects/${post.slug}`, note: null, ended: null }
         : { name: subject.title, cover: null, gradient: null, href: null, note: null, ended: "Post removed" };
     }
+    // A freelance job's conversation is the web's (plan D7): its name, nothing to open on the phone.
+    if (subject.kind === "job") return { name: subject.title, cover: null, gradient: null, href: null, note: null, ended: null };
+    // So is a manufacturer's (Send to Manufacture, D14: web only).
+    if (subject.kind === "rfq") return { name: subject.title, cover: null, gradient: null, href: null, note: null, ended: null };
     const project = projects.find((p) => p.id === subject.projectId);
     if (!project) return { name: subjectNameOf(subject), cover: null, gradient: null, href: null, note: null, ended: "Project deleted" };
     const name = project.name.trim() || "Untitled project";

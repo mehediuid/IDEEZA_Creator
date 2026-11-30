@@ -161,9 +161,9 @@ test("ownershipRow: absent for a buyer preview", () => {
 test("ownershipRow: 'Your role' for a contributor preview, always shown", () => {
   const s = ownershipOf({ createdAt: CREATED, contributors: [ANA], sales: [], listedPercent: 0 });
   const coOwnerViewer = { kind: "contributor-preview", contributorId: ANA.id, name: ANA.name, role: "coOwner", share: 30 };
-  assert.deepEqual(ownershipRow(s, coOwnerViewer), { label: "Your role", value: "Co-owner · 30%" });
+  assert.deepEqual(ownershipRow(s, coOwnerViewer), { label: "Your role", value: "Owner · 30%" });
   const editorViewer = { kind: "contributor-preview", contributorId: LEE.id, name: LEE.name, role: "editor", share: 0 };
-  assert.deepEqual(ownershipRow(s, editorViewer), { label: "Your role", value: "Editor" });
+  assert.deepEqual(ownershipRow(s, editorViewer), { label: "Your role", value: "Developer" });
 });
 
 test("ownedBySegment: absent below a majority", () => {

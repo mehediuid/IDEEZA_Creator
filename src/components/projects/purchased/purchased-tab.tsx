@@ -17,7 +17,7 @@ import { StateCard, Tag, buttonVariants } from "@/components/ideeza";
 import { PAGE_GRID } from "@/components/ideeza/page";
 import { DemoBuyerBanner } from "@/components/marketplace/demo-buyer-banner";
 import { formatDate } from "@/lib/manual/project-summary";
-import { cardChipsOf, usesOf, type PurchasedProject } from "@/lib/market/purchases";
+import { cardChipsOf, purchaseHrefOf, usesOf, type PurchasedProject } from "@/lib/market/purchases";
 import { cn } from "@/lib/utils";
 
 export const purchasedHref = (id: string) => `/projects/purchased/${encodeURIComponent(id)}`;
@@ -29,7 +29,7 @@ export function PurchasedTab({ purchases, buyerName }: { purchases: PurchasedPro
       <p aria-live="polite" className="m-0 text-md font-medium text-text-secondary">
         {purchases.length === 0
           ? `Nothing bought as ${buyerName} yet`
-          : `${purchases.length} ${purchases.length === 1 ? "project" : "projects"} bought from · as ${buyerName} (demo creator)`}
+          : `${purchases.length} ${purchases.length === 1 ? "project" : "projects"} bought as ${buyerName} (demo creator)`}
       </p>
       {purchases.length === 0 ? (
         <StateCard
@@ -80,14 +80,17 @@ function PurchasedCard({ p }: { p: PurchasedProject }) {
           <div className="flex flex-col gap-[8px]">
             <h3 className="truncate text-2xl font-semibold leading-2xl text-text-primary">
               <Link
-                href={purchasedHref(p.id)}
+                href={purchaseHrefOf(p)}
                 title={p.name}
                 className="rounded-sm outline-none after:absolute after:inset-0 after:rounded-[var(--radius-2xl)] hover:text-[color:var(--color-text-primary)] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-border-focus"
               >
                 {p.name}
               </Link>
             </h3>
-            <p className="m-0 truncate text-lg leading-lg text-text-secondary">By {p.creator}</p>
+            <p className="m-0 truncate text-lg leading-lg text-text-secondary">
+              By {p.creator} · {p.products.length === 1 ? "1 product" : `${p.products.length} products`}
+            </p>
+            {p.products.length > 1 && <p className="m-0 truncate text-md leading-md text-text-secondary">{p.products.join(" · ")}</p>}
           </div>
           <ul role="list" aria-label="What you own" className="m-0 flex list-none flex-wrap gap-[8px] p-0">
             {cardChipsOf(p).map((c) => (

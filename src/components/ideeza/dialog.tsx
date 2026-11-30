@@ -161,10 +161,14 @@ export function ModalFrame({
           </div>
         ) : (
         <div className={cn("relative flex flex-col gap-8 px-12 pt-12", labelledBy || bodyContinuesHeader ? "pb-0" : "pb-12")}>
-          <div className="flex h-[var(--touch-min)] items-start">{icon}</div>
+          {/* The icon row (M11) only when there is an icon, or to hold ✕ when the body names the
+              dialog. Without an icon the title starts at the top, beside ✕ — never under an empty
+              44 px row (owner 2026-11-26: the gap over Dispute Hours, after ad126373 had only
+              covered it in two dialogs). */}
+          {(icon || labelledBy) && <div className="flex h-[var(--touch-min)] items-start">{icon}</div>}
           {/* Named from the body (labelledBy): the heading there is the only one, read once. */}
           {!labelledBy && (
-            <div className="flex min-w-0 flex-col gap-2 pr-4">
+            <div className={cn("flex min-w-0 flex-col gap-2", icon ? "pr-4" : "min-h-[var(--touch-min)] justify-center pr-10")}>
               <h2 id={titleId} className="text-2xl font-semibold leading-2xl text-text-primary">
                 {title}
               </h2>
@@ -226,6 +230,16 @@ const INTENT = {
   primary: "bg-[var(--color-bg-info-subtle)] text-[color:var(--color-icon-blue)]",
 } as const;
 
+/** M11's intent badge — the 44 px circle in _Modal header's icon row — for ModalFrame's `icon`
+ *  (ConfirmDialog draws it; a stepped dialog that ends in the same decision uses it too). */
+export function IntentBadge({ tone = "danger", icon = InformationCircleIcon }: { tone?: "danger" | "primary"; icon?: IconValue }) {
+  return (
+    <span aria-hidden className={cn("inline-flex size-[var(--touch-min)] items-center justify-center rounded-full", INTENT[tone])}>
+      <Icon icon={icon} size={24} />
+    </span>
+  );
+}
+
 /** Figma 15 and 17 — a decision that removes something, said plainly, with
  *  the way out first and the danger second. Cancel takes the focus. Drawn as
  *  M11: the intent badge, the title, the message 4 px under it, A01 MD actions. */
@@ -252,11 +266,7 @@ export function ConfirmDialog({
       role={tone === "danger" ? "alertdialog" : "dialog"}
       size="xs"
       initialFocus={cancelRef}
-      icon={
-        <span aria-hidden className={cn("inline-flex size-[var(--touch-min)] items-center justify-center rounded-full", INTENT[tone])}>
-          <Icon icon={icon} size={24} />
-        </span>
-      }
+      icon={<IntentBadge tone={tone} icon={icon} />}
       bodyContinuesHeader
       footer={
         <div className="ml-auto flex flex-wrap items-center justify-end gap-6">

@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { VideoJobsProvider } from "@/components/video-jobs/video-jobs-provider";
 import { GlobalRenderIndicator } from "@/components/video-jobs/global-render-indicator";
+import { HeldPublisher } from "@/components/video-jobs/held-publisher";
 import { ProductFlowProvider } from "@/components/product-flow/product-flow-provider";
 import { PcbProvider } from "@/lib/pcb/store";
 import { CreateHistoryProvider } from "@/lib/create/history";
@@ -15,6 +16,7 @@ import { WalletProvider } from "@/components/wallet/wallet-provider";
 import { BuyCreditsProvider } from "@/components/credits/buy-credits";
 import { VideosDialogHost } from "@/components/projects/make-videos";
 import { ProjectVideoDialogHost } from "@/components/video-jobs/project-video-dialog";
+import { VideoFlowHost } from "@/components/video-jobs/video-flow-host";
 import { PlanRunner } from "@/components/projects/business-plan/plan-runner";
 import { CommerceRoot } from "@/components/commerce/commerce-root";
 import { ReportProblemHost } from "@/components/support/report-problem";
@@ -27,6 +29,7 @@ import { SIDEBAR_PREPAINT } from "@/components/dashboard/sidebar-state";
 import { APPEARANCE_PREPAINT } from "@/lib/settings/appearance";
 import { AppearanceSync } from "@/components/settings/appearance-sync";
 import { AuthGate } from "@/components/auth/auth-gate";
+import { WelcomeBack } from "@/components/auth/welcome-back";
 import { AUTH_PREPAINT } from "@/lib/account/auth";
 import { DemoProjectsSeed } from "@/components/projects/demo-projects-seed";
 
@@ -162,6 +165,7 @@ export default function RootLayout({
                                   openProjectVideoDialog() from a toast or a
                                   render's Try again, on any page. */}
                               <ProjectVideoDialogHost />
+                              <VideoFlowHost />
                               {/* Report a problem: one dialog for every page,
                                   editors included, since they sit outside
                                   the app shell. Opened by
@@ -179,6 +183,10 @@ export default function RootLayout({
                               {/* The welcome offer: on Home after the Welcome, once
                                   (components/credits/welcome-offer.tsx). */}
                               <WelcomeOfferHost />
+                              {/* Your account is active again: once, after a sign-in
+                                  reopened a deactivated account or cancelled its
+                                  deletion (components/auth/welcome-back.tsx). */}
+                              <WelcomeBack />
                             </BuyCreditsProvider>
                           </WalletProvider>
                           {/* A build is a background job: it has to keep
@@ -192,6 +200,8 @@ export default function RootLayout({
                           {/* The plan's credits for each monthly period. */}
                           <PlanCredits />
                           <GlobalRenderIndicator />
+                          {/* Puts what the maker signed live once its videos are ready (lib/market/held.ts). */}
+                          <HeldPublisher />
                           <PlanRunner />
                         </CreateHistoryProvider>
                       </CreditsProvider>

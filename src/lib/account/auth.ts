@@ -16,6 +16,7 @@ import * as React from "react";
 import { parseStored, readStoredKey, storedUnreadable, useStoredKey, writeStoredKey, type WriteResult } from "../key-store";
 import { readProfileFields, saveProfile } from "../people/profile-store";
 import { countryCodeOf, countryNameOf } from "./countries";
+import { closedStateOf, dropSecurity, readDeviceId, readSecurity, reopenAccount, securityOf, twoStepPending, updateSecurity } from "./security";
 import { enterWork, isWorkKey, parkWork, parkedPrefix } from "./work-vault";
 import { ZONE_COUNTRIES } from "./zone-countries";
 
@@ -271,20 +272,37 @@ export function passwordProblem(password: string): string {
   return `Your password still needs ${list}.`;
 }
 
-/** What is wrong with each field, in the form's order; empty when it can be sent. */
-export function signUpProblems(input: SignUpInput, now: number): Partial<Record<SignUpField, string>> {
-  const out: Partial<Record<SignUpField, string>> = {};
+/** The part of Sign up a provider (Google, Facebook) doesn't answer: the name (when it shared
+ *  none), the date of birth and the Terms box. */
+export type AccountDetailsInput = Pick<SignUpInput, "firstName" | "lastName" | "day" | "month" | "year" | "consent">;
+export type AccountDetailsField = "firstName" | "lastName" | "birthday" | "consent";
+
+/** What is wrong with the name, the date of birth and the Terms box, in Sign up's own rules and
+ *  words (the phone asks them after a provider made the account, AUTH-2). */
+export function accountDetailsProblems(input: AccountDetailsInput, now: number): Partial<Record<AccountDetailsField, string>> {
+  const out: Partial<Record<AccountDetailsField, string>> = {};
   if (!str(input.firstName, NAME_PART_MAX)) out.firstName = "Enter your first name.";
   if (!str(input.lastName, NAME_PART_MAX)) out.lastName = "Enter your last name.";
+  if (!input.day || !input.month || !input.year) out.birthday = "Choose your day, month and year of birth.";
+  else if (!birthDateOf(input.day, input.month, input.year, now)) out.birthday = "That date doesn't exist.";
+  if (!input.consent) out.consent = "Agree to the Privacy policy and Terms to continue.";
+  return out;
+}
+
+/** What is wrong with each field, in the form's order; empty when it can be sent. */
+export function signUpProblems(input: SignUpInput, now: number): Partial<Record<SignUpField, string>> {
+  const details = accountDetailsProblems(input, now);
+  const out: Partial<Record<SignUpField, string>> = {};
+  if (details.firstName) out.firstName = details.firstName;
+  if (details.lastName) out.lastName = details.lastName;
   if (!input.email.trim()) out.email = "Enter your email.";
   else if (!isEmail(input.email)) out.email = "Enter an email like name@example.com.";
   const pw = passwordProblem(input.password);
   if (pw) out.password = pw;
   if (!input.confirm) out.confirm = "Type the password again.";
   else if (input.confirm !== input.password) out.confirm = "The passwords don't match.";
-  if (!input.day || !input.month || !input.year) out.birthday = "Choose your day, month and year of birth.";
-  else if (!birthDateOf(input.day, input.month, input.year, now)) out.birthday = "That date doesn't exist.";
-  if (!input.consent) out.consent = "Agree to the Privacy policy and Terms to continue.";
+  if (details.birthday) out.birthday = details.birthday;
+  if (details.consent) out.consent = details.consent;
   return out;
 }
 
@@ -401,18 +419,25 @@ export async function createAccount(input: SignUpInput, utmSource: string, now: 
 /** Google or Facebook vouched for this email (the mobile prototype's
  *  demo provider sheet stands in for theirs): its account is signed in, and
  *  an account that has none is made, verified — the provider proved the email —
- *  with a password nobody knows, until one is added in Sign-in & security. */
+ *  with a password nobody knows, until one is added in Sign-in & security.
+ *  A new account's profile takes the name and country, as verifying does; what
+ *  a provider doesn't share (the date of birth, the Terms box) waits for
+ *  `completeAccountDetails` (`needsAccountDetails`). */
 export async function providerSignIn(
   email: string,
   name: { first: string; last: string },
   now: number,
   utmSource = "",
-): Promise<"in" | "new" | "refused"> {
+  opts: SignInOpts = {},
+): Promise<"in" | "new" | "refused" | "deleted"> {
   const e = normalizeEmail(email);
   if (!isEmail(e)) return "refused";
   const found = accountOf(readAccounts(), e);
   if (found) {
     if (found.verifiedAt === null && !saveAccount({ ...found, verifiedAt: now }).ok) return "refused";
+    const back = comeBack(e, now, opts);
+    if (back === "deleted") return "deleted";
+    if (back === "refused") return "refused";
     await comeIn(e, found.verifiedAt === null);
     return startSession(e, now).ok ? "in" : "refused";
   }
@@ -426,7 +451,8 @@ export async function providerSignIn(
     passwordHash: await hashPassword(newSalt(), salt),
     salt,
     birthDate: "",
-    consentAt: now,
+    // Not ticked yet: the phone asks for the Terms box with the date of birth.
+    consentAt: 0,
     createdAt: now,
     verifiedAt: now,
     source,
@@ -438,7 +464,46 @@ export async function providerSignIn(
   });
   if (!saved.ok) return "refused";
   await comeIn(e, true);
+  const made = accountOf(readAccounts(), e);
+  if (made) fillEmptyProfile(made);
   return startSession(e, now).ok ? "new" : "refused";
+}
+
+/** The profile's name and country from the account, where the profile has none yet (verifying an
+ *  email, a provider making an account, its details completed). */
+function fillEmptyProfile(account: Account): void {
+  const profile = readProfileFields();
+  const patch: { name?: string; location?: string } = {};
+  if (!profile.name) patch.name = `${account.firstName} ${account.lastName}`.trim();
+  if (!profile.location && account.country) patch.location = countryNameOf(account.country);
+  if (patch.name || patch.location) saveProfile(patch);
+}
+
+/** A provider made this account: the name it may not have shared, the date of birth and the Terms
+ *  box are still to come (AUTH-2). An account made by Sign up always has them. */
+export function needsAccountDetails(account: Account): boolean {
+  // Only an account a provider made on the phone and not finished yet (its Terms box never ticked) owes
+  // them; an older account is never stopped for a date of birth the web doesn't ask again.
+  return !account.consentAt;
+}
+
+/** The signed-in account gets what Sign up would have asked (the name, the date of birth, the Terms
+ *  box ticked now), and the profile its name where it has none. */
+export function completeAccountDetails(input: AccountDetailsInput, now: number): "ok" | "invalid" | "refused" {
+  const account = readCurrent();
+  if (!account) return "refused";
+  const birthDate = birthDateOf(input.day, input.month, input.year, now);
+  if (Object.keys(accountDetailsProblems(input, now)).length || !birthDate) return "invalid";
+  const done: Account = {
+    ...account,
+    firstName: str(input.firstName, NAME_PART_MAX),
+    lastName: str(input.lastName, NAME_PART_MAX),
+    birthDate,
+    consentAt: now,
+  };
+  if (!saveAccount(done).ok) return "refused";
+  fillEmptyProfile(done);
+  return "ok";
 }
 
 /** Whether `password` is the account's password now (Reset: "That's your current password"). */
@@ -470,6 +535,55 @@ export function changeAccountEmail(newEmail: string): EmailChange {
   if (!writeAccounts(all.map((a) => (a.email === account.email ? { ...a, email: e } : a))).ok) return "refused";
   const session = readSession();
   return writeStoredKey(SESSION_KEY, { v: 1, email: e, at: session?.at ?? Date.now() } satisfies Session).ok ? "ok" : "refused";
+}
+
+/** Logging in makes a deactivated account, or one waiting to be deleted, active again (owner,
+ *  2026-11-24), on every way in: here, so no screen can forget it. Past its 30 days the account is
+ *  deleted for good instead, and the Log In fails with "deleted". */
+export function comeBack(email: string, now: number, opts: SignInOpts = {}): "open" | "deleted" | "refused" {
+  const e = normalizeEmail(email);
+  const s = securityOf(readSecurity(), e);
+  // The phone asks its 2-step code after this: the code's screen calls comeBack once it is right.
+  if (opts.twoStepFirst && twoStepPending(s, readDeviceId())) return "open";
+  const state = closedStateOf(s, now);
+  if (state === "deleted") {
+    deleteForGood(e);
+    return "deleted";
+  }
+  if (state === "active") return "open";
+  return updateSecurity(e, (s) => reopenAccount(s, now)).ok ? "open" : "refused";
+}
+
+/** phone.ts's PHONE_ACCOUNTS_KEY, written out: phone.ts imports this file, and reads it while loading. */
+const PHONE_ACCOUNTS_KEY = "ideeza:m:accounts";
+
+/** How a way in is used: the phone's screens ask the 2-step code after signing in, so they pass
+ *  `twoStepFirst` (the website asks no code). */
+export type SignInOpts = { twoStepFirst?: boolean };
+
+/** Whenever IDEEZA opens (web and phone): every account past its 30 days goes, signed in or not. */
+export function sweepDeletedAccounts(now: number): string[] {
+  const gone: string[] = [];
+  for (const [email, s] of Object.entries(readSecurity())) {
+    if (closedStateOf(s, now) !== "deleted") continue;
+    if (deleteForGood(email).ok) gone.push(email);
+  }
+  return gone;
+}
+
+/** The 30 days after Delete account are over: the account, its work, its sign-in methods and its
+ *  security record go. */
+export function deleteForGood(email: string): WriteResult {
+  const e = normalizeEmail(email);
+  const gone = removeAccount(e);
+  if (!gone.ok) return gone;
+  const phones = parseStored(readStoredKey(PHONE_ACCOUNTS_KEY)).value;
+  if (phones && typeof phones === "object" && !Array.isArray(phones) && e in phones) {
+    const rest = { ...(phones as Record<string, unknown>) };
+    delete rest[e];
+    writeStoredKey(PHONE_ACCOUNTS_KEY, rest);
+  }
+  return dropSecurity(e);
 }
 
 /** Deleted for good (the 30 days after Delete account are over): the account, its parked work and
@@ -504,11 +618,7 @@ export async function verifyEmail(now: number): Promise<WriteResult> {
   const saved = saveAccount({ ...account, verifiedAt: account.verifiedAt ?? now, country });
   if (!saved.ok) return saved;
   await comeIn(account.email, account.verifiedAt === null);
-  const profile = readProfileFields();
-  const patch: { name?: string; location?: string } = {};
-  if (!profile.name) patch.name = `${account.firstName} ${account.lastName}`.trim();
-  if (!profile.location && country) patch.location = countryNameOf(country);
-  if (patch.name || patch.location) saveProfile(patch);
+  fillEmptyProfile({ ...account, country });
   writeStoredKey(VERIFY_KEY, null);
   return startSession(account.email, now);
 }
@@ -526,17 +636,19 @@ export function discardUnverified(): WriteResult {
   return writeStoredKey(VERIFY_KEY, null);
 }
 
-export type SignInResult = "ok" | "wrong" | "unverified" | "refused";
+export type SignInResult = "ok" | "wrong" | "unverified" | "refused" | "deleted";
 
 /** One answer for an unknown email and a wrong password alike. An account
  *  whose email isn't verified yet becomes the one waiting, and goes back to
  *  Check your email. */
 /** Signs in with the account's own work. Reload the page after "ok". */
-export async function signIn(email: string, password: string, now: number, next = ""): Promise<SignInResult> {
+export async function signIn(email: string, password: string, now: number, next = "", opts: SignInOpts = {}): Promise<SignInResult> {
   const account = accountOf(readAccounts(), email);
   if (!account) return "wrong";
   if ((await hashPassword(password, account.salt)) !== account.passwordHash) return "wrong";
   if (account.verifiedAt === null) return writeStoredKey(VERIFY_KEY, { v: 1, email: account.email, next: safeNext(next) }).ok ? "unverified" : "refused";
+  const back = comeBack(account.email, now, opts);
+  if (back !== "open") return back;
   await comeIn(account.email, false);
   return startSession(account.email, now).ok ? "ok" : "refused";
 }
@@ -556,9 +668,13 @@ export async function resetPassword(
   password: string,
   now: number,
   problem: (password: string) => string = passwordProblem,
-): Promise<WriteResult> {
+  opts: SignInOpts = {},
+): Promise<WriteResult & { deleted?: true }> {
   const account = accountOf(readAccounts(), email);
   if (!account || problem(password)) return { ok: false };
+  const back = comeBack(account.email, now, opts);
+  if (back === "deleted") return { ok: false, deleted: true };
+  if (back === "refused") return { ok: false };
   const salt = newSalt();
   const saved = saveAccount({ ...account, salt, passwordHash: await hashPassword(password, salt), verifiedAt: account.verifiedAt ?? now });
   if (!saved.ok) return saved;

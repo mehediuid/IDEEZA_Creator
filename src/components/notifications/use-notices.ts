@@ -15,11 +15,17 @@ import { updateBlog, useBlog } from "@/lib/blog/store";
 import { useCreateHistory, type BuildAttention } from "@/lib/create/history";
 import { useCredits } from "@/lib/create/credits";
 import { useCreatePlan } from "@/lib/create/plan";
-import { planOf } from "@/lib/create/plans";
+import { nextCreditsAt, planOf } from "@/lib/create/plans";
+import { pitchPlan } from "@/lib/create/upsell";
+import { OFFER_MS } from "@/lib/account/welcome-offer";
+import { useWelcomeOffer } from "@/components/credits/welcome-offer";
 import { COMMENTS_KEY, decodeComments } from "@/lib/innovations/comments-store";
 import { personOf, ME as POST_ME } from "@/lib/innovations/people";
 import { mineSlugOf, postIdOfProject } from "@/lib/innovations/slug";
-import { readStoredKey, subscribeStores } from "@/lib/key-store";
+import { readStoredKey, subscribeStores, useStoredKey } from "@/lib/key-store";
+import { noticesOf } from "@/lib/manufacturing/rules";
+import { settle } from "@/lib/manufacturing/sim";
+import { MANUFACTURING_KEY, decodeManufacturing } from "@/lib/manufacturing/store";
 import { useManualProjects, type ManualProject } from "@/lib/manual/projects";
 import { usePayout } from "@/lib/account/use-payout";
 import { useMarket } from "@/lib/market/market-store";
@@ -33,16 +39,20 @@ import {
   buildNotices,
   coinNotices,
   commentNotices,
+  manufacturingNotices,
   marketNotices,
   messageNotices,
   payoutNotices,
   videoNotices,
+  heldLiveNotices,
+  type ManufacturingNoticeInput,
   type SharedPostInput,
 } from "@/lib/notifications/sources";
 import type { Notice } from "@/lib/notifications/types";
 import { readSettings, updateSettings, type SettingsV1 } from "@/lib/settings/prefs";
 import { useSettings } from "@/lib/settings/use-settings";
 import { useVideoJobs } from "@/components/video-jobs/video-jobs-provider";
+import { useHeld } from "@/lib/market/held";
 
 /** The builds that need the maker, minus the one whose chat is open: it is already in front of
  *  them. The bell used to say "1 needs attention" about the very build on screen. */
@@ -86,6 +96,18 @@ function useSharedComments(projects: readonly ManualProject[]): SharedPostInput[
       comments: decodeComments(raws[i] || null, postIdOfProject(p.id))?.comments ?? [],
     }));
   }, [shared, snapshot]);
+}
+
+/** Send to Manufacture's news (plan I06): the stored record with the sample manufacturers' due
+ *  moves landed in memory. Read only — the bell never plants the sample work or writes the record;
+ *  an account that never opened Manufacturing has none. */
+function useManufacturingNews(now: number): { hydrated: boolean; list: ManufacturingNoticeInput[]; plantedAt: number } {
+  const { hydrated, raw } = useStoredKey(MANUFACTURING_KEY);
+  return React.useMemo(() => {
+    const data = hydrated && now ? decodeManufacturing(raw) : null;
+    if (!data) return { hydrated, list: [], plantedAt: 0 };
+    return { hydrated, list: noticesOf(settle(data, now).data, now), plantedAt: data.seeded };
+  }, [hydrated, raw, now]);
 }
 
 /** Marks notices read: in the bell's own keys, and a Blog result also where the Blog keeps it,
@@ -143,9 +165,12 @@ export function useNotices(): NoticeFeed {
   const credits = useCredits();
   const plan = useCreatePlan();
   const video = useVideoJobs();
+  const held = useHeld();
   const shared = useSharedComments(projects);
   const reads = useNoticeReads();
   const payout = usePayout();
+  const offer = useWelcomeOffer();
+  const manufacturing = useManufacturingNews(now);
 
   const { hydrated: historyReady, getChat } = history;
   const all = React.useMemo<Notice[]>(() => {
@@ -175,11 +200,21 @@ export function useNotices(): NoticeFeed {
                     pendingName: pending,
                   },
             now,
+            // The upgrade plan's C4, D3 and F1.
+            refillAt: nextCreditsAt(sub, now),
+            pitch: (() => {
+              const p = pitchPlan(sub.tier);
+              return p ? { name: p.name, credits: p.credits } : null;
+            })(),
+            onFree: sub.tier === "free",
+            offer: offer.live && offer.entry ? { startedAt: offer.entry.startedAt, endsAt: offer.entry.startedAt + OFFER_MS } : null,
           })
         : []),
       ...(video.hydrated ? videoNotices(video.jobs) : []),
+      ...(held.hydrated ? heldLiveNotices(held.store.live) : []),
       ...commentNotices(shared, POST_ME.id, (id) => personOf(id).name),
       ...(payout ? payoutNotices(payout.methodLog) : []),
+      ...manufacturingNotices(manufacturing.list, manufacturing.plantedAt),
     ];
   }, [
     now,
@@ -201,6 +236,8 @@ export function useNotices(): NoticeFeed {
     credits.hydrated,
     credits.balance,
     credits.ledger,
+    offer.live,
+    offer.entry,
     plan.hydrated,
     plan.sub,
     plan.plan.name,
@@ -208,8 +245,11 @@ export function useNotices(): NoticeFeed {
     settings.credits.expiryReminderDays,
     video.hydrated,
     video.jobs,
+    held.hydrated,
+    held.store.live,
     shared,
     payout,
+    manufacturing,
   ]);
 
   const names = React.useMemo(() => new Map(projects.map((p) => [p.id, p.name.trim() || "Untitled project"])), [projects]);
@@ -230,6 +270,7 @@ export function useNotices(): NoticeFeed {
         credits.hydrated &&
         plan.hydrated &&
         video.hydrated &&
+        manufacturing.hydrated &&
         reads.hydrated,
       settings,
       all,
@@ -256,6 +297,7 @@ export function useNotices(): NoticeFeed {
     credits.hydrated,
     plan.hydrated,
     video.hydrated,
+    manufacturing.hydrated,
     names,
   ]);
 }

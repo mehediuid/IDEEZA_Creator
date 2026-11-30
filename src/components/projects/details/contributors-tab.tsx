@@ -7,7 +7,10 @@
 // `contributor-preview-banner.tsx`.
 //
 // Every row comes from `rosterOf()` (contributors.ts, T05), fed by
-// `view.ownership` — no derivation happens here (COR-74). `can()` decides
+// `view.ownership` — no derivation happens here (COR-74). D11: the people are
+// the project page's Contributors tab's; Splits lists those on the project
+// (Active or Invited, and rows from before access) — a request, a declined,
+// revoked or ended row stays in that tab. `can()` decides
 // what a viewer may do, always with `view.canCtx`, so a locked project loses
 // Add/Edit/Remove the same way every other write control does.
 //
@@ -32,6 +35,7 @@ import {
   type RosterRow,
 } from "@/lib/manual/contributors";
 import type { Contributor } from "@/lib/manual/p2-types";
+import { onProject } from "@/lib/manual/contributor-access";
 import { can } from "@/lib/manual/permissions";
 import { useManualProjects } from "@/lib/manual/projects";
 import { cn } from "@/lib/utils";
@@ -76,6 +80,7 @@ export function ContributorsTab({
   project,
   view,
   viewer,
+  now,
   announce,
   previewHref,
 }: SlotProps & {
@@ -86,7 +91,8 @@ export function ContributorsTab({
 }) {
   const router = useRouter();
   const { removeContributor } = useManualProjects();
-  const contributors = project.contributors ?? [];
+  const stored = project.contributors ?? [];
+  const contributors = stored.filter((c) => onProject(c, now));
 
   const canSeeRoster = can(viewer, "people.seeRoster", view.canCtx);
   const canInvite = can(viewer, "people.invite", view.canCtx);
@@ -146,7 +152,7 @@ export function ContributorsTab({
       <div className="flex flex-col gap-6">
         <h2 className="text-2xl font-semibold leading-2xl text-text-primary">Contributors</h2>
         <ul className="flex flex-col gap-4">
-          {teamOf(contributors).map((t) => (
+          {teamOf(contributors, now).map((t) => (
             <li key={t.id} className="flex items-center gap-3">
               <Avatar name={t.name} />
               <span className="text-md text-text-primary">
@@ -168,9 +174,10 @@ export function ContributorsTab({
     contributors: filteredContributors,
     ownership: view.ownership,
     viewer,
+    now,
   });
   const noMatch = trimmedQuery !== "" && filteredContributors.length === 0 && contributors.length > 0 ? trimmedQuery : null;
-  const atLimit = contributors.length >= CONTRIBUTORS_MAX;
+  const atLimit = stored.length >= CONTRIBUTORS_MAX;
 
   return (
     <div className="flex flex-col gap-8">
@@ -224,7 +231,7 @@ export function ContributorsTab({
 
           {view.ownership.overAllocated && (
             <Banner tone="error">
-              {`Shares add up to ${view.ownership.total}% — more than 100%. Lower a co-owner's share to fix it.`}
+              {`Shares add up to ${view.ownership.total}% — more than 100%. Lower an Owner's share to fix it.`}
             </Banner>
           )}
 

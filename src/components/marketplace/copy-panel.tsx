@@ -26,6 +26,7 @@
 import * as React from "react";
 import { Button, TestnetDemoBadge } from "@/components/ideeza";
 import { helperLineOf } from "@/components/projects/editions/edition-block";
+import { listingUnitsLine, unitsAllowanceOf, unitsUpToOf, type UnitsUse } from "@/lib/market/units";
 import type { SlotProps } from "@/components/projects/details/slots";
 import { historyOf, labelOf } from "@/lib/manual/journey";
 import { useJourney } from "@/lib/manual/journey-store";
@@ -36,14 +37,20 @@ import { checkoutBlocks, IN_CHECKOUT_BUYER_LINE } from "@/lib/market/checkout-ho
 import { useCheckoutHolds } from "@/lib/market/checkout-hold-store";
 import { editionChainOf, trackCardOf, tracksOf } from "@/lib/market/editions";
 import { KIND_LABEL, USE_LABEL } from "@/lib/market/sell-flow";
+import type { Token } from "@/lib/brief/types";
 import type { EditionKind, EditionTrack, EditionUse, Listing, Sale } from "@/lib/market/types";
 import { buyerLabel } from "@/lib/wallet/identities";
-import { formatAmount } from "@/lib/wallet/money";
+import { compareAmounts, formatAmount } from "@/lib/wallet/money";
 import { networkLabelOf } from "@/lib/wallet/request-view";
 import type { DemoBuyerId } from "@/lib/wallet/types";
 import { cn } from "@/lib/utils";
-import { ChoiceRows, FactGrid, MoreFacts, OfferTop, WalletLine } from "./offer-parts";
+import { ChoiceRows, FactGrid, MoreFacts, OfferTop, ViewOnChain, WalletLine } from "./offer-parts";
 import { useEditionPurchase, type EditionTier } from "./purchase-dialog";
+import { HolderOffers } from "./holder-offers";
+import { useResales } from "@/components/projects/purchased/resales-store";
+import { ownSaleKeyOf } from "@/lib/market/purchases";
+import { holderOf } from "@/lib/market/resales";
+import { PROJECT_SCOPE } from "@/lib/market/types";
 
 const KINDS: EditionKind[] = ["physical", "virtual"];
 const USES: EditionUse[] = ["private", "commercial"];
@@ -61,6 +68,20 @@ function listedOf(view: ProjectView, scopeId: string, kind: EditionKind): Listed
 /** The kinds a scope has on sale, Physical first. */
 export function listedKindsOf(view: ProjectView, scopeId: string): EditionKind[] {
   return KINDS.filter((k) => listedOf(view, scopeId, k).length > 0);
+}
+
+/** "Physical NFT on sale · from 0.008 ETH": what of a product's own is listed, at its lowest This
+ *  version price — the shop's product card line (CL-018), read by the phone's product rows too. */
+export function saleLineOf(view: ProjectView, productId: string): string | null {
+  const kinds = listedKindsOf(view, productId);
+  if (!kinds.length) return null;
+  let low: { regular: string; token: Token } | null = null;
+  for (const t of tracksOf(productId, view.editions)) {
+    if (!t.listing || !kinds.includes(t.kind)) continue;
+    if (!low || (t.listing.token === low.token && compareAmounts(t.listing.regular, low.regular) < 0)) low = t.listing;
+  }
+  const what = kinds.length > 1 ? "Physical and Virtual NFTs" : KIND_LABEL[kinds[0]];
+  return low ? `${what} on sale · from ${formatAmount(low.regular, low.token)}` : `${what} on sale`;
 }
 
 /** The kind a buyer already holds in this scope, so the box opens on what they own. */
@@ -97,6 +118,7 @@ export function CopyPanel({
   const buyerId = viewer.kind === "demo-buyer" ? viewer.buyerId : null;
   const firstOpen = offers.find((t) => !trackCardOf(t, view.sales).soldOut) ?? offers[0];
   const [pickedUse, setPickedUse] = React.useState<string | null>(null);
+  const resales = useResales();
   const main: Listing | null = view.listing.kind === "none" ? null : view.listing.listing;
   const chain = editionChainOf(view.mint.record, main, null);
   if (!firstOpen || !chain) return null;
@@ -106,7 +128,11 @@ export function CopyPanel({
   // price), the updates come with it, as before.
   const tier: EditionTier = track.listing.regular === track.listing.extended ? "extended" : "regular";
   const price = formatAmount(track.listing.regular, track.listing.token);
-  const owned = buyerId ? view.sales.filter((s) => s.buyerId === buyerId && s.item.nft !== "main" && s.item.trackId === track.id).length : 0;
+  // Held now: a copy sold on is its new holder's (resales.ts). Each Use row says how many it holds.
+  const ownedOn = (trackId: string) =>
+    buyerId
+      ? view.sales.filter((s) => s.item.nft !== "main" && s.item.trackId === trackId && holderOf(ownSaleKeyOf(s) ?? s.id, s.buyerId, resales) === buyerId).length
+      : 0;
   const name = `${KIND_LABEL[kind]} · ${USE_LABEL[track.use]}`;
 
   return (
@@ -114,6 +140,7 @@ export function CopyPanel({
       {/* A buyer's Testnet demo badge sits by the money (WalletLine); a preview has no wallet line. */}
       {!buyerId && <TestnetDemoBadge className="self-start" />}
       <p className="m-0 text-sm text-text-secondary">{helperLineOf(kind, scopeName)}</p>
+      {kind === "physical" && <p className="m-0 text-sm text-text-secondary">{listingUnitsLine()}</p>}
 
       <ChoiceRows
         legend="Use"
@@ -123,7 +150,14 @@ export function CopyPanel({
           const t = offers.find((o) => o.use === use);
           if (!t) return { value: `none:${use}`, label: USE_LABEL[use], aside: "Not on sale", disabled: true };
           const soldOut = trackCardOf(t, view.sales).soldOut;
-          return { value: t.id, label: USE_LABEL[use], aside: soldOut ? "Sold out" : formatAmount(t.listing.regular, t.listing.token), disabled: soldOut };
+          return {
+            value: t.id,
+            label: USE_LABEL[use],
+            aside: soldOut ? "Sold out" : formatAmount(t.listing.regular, t.listing.token),
+            disabled: soldOut,
+            owned: ownedOn(t.id),
+            detail: kind === "physical" ? unitsUpToOf(unitsAllowanceOf(USE_LABEL[use] as UnitsUse)) : undefined,
+          };
         })}
       />
 
@@ -133,7 +167,6 @@ export function CopyPanel({
         sub={
           <span className="tabular-nums">
             {soldLineOf(card.sold, card.total)}
-            {owned > 0 ? ` · you own ${owned}` : ""}
           </span>
         }
       />
@@ -152,11 +185,14 @@ export function CopyPanel({
         />
       )}
       {buyerId && <WalletLine buyerId={buyerId} token={track.listing.token} network={chain.network} verb="buy" now={now} />}
+      {buyerId && <HolderOffers projectId={project.id} kind={kind} product={scopeId === PROJECT_SCOPE ? null : scopeName} announce={announce} />}
 
       <MoreFacts>
         <FactGrid
           facts={[
             { label: "Copies", value: `${card.total}` },
+            // A Physical copy's units, for the use picked (units.ts).
+            ...(kind === "physical" ? [{ label: "Units per copy", value: `${unitsAllowanceOf(USE_LABEL[track.use] as UnitsUse)}` }] : []),
             { label: "Royalties", value: `${track.listing.royaltyPct}%` },
             { label: "Minting", value: "Lazy" },
             { label: "Chain", value: networkLabelOf(chain.network) },
@@ -168,6 +204,24 @@ export function CopyPanel({
         </p>
         <CopyActivity project={project} track={track} sales={view.sales} />
       </MoreFacts>
+      <ViewOnChain
+        what={`${name} · ${scopeName}`}
+        record={{
+          kind: "copy",
+          network: chain.network,
+          collection: chain.collection,
+          minted: card.sold,
+          of: card.total,
+          txs: view.sales
+            .filter((s) => s.item.nft !== "main" && s.item.trackId === track.id)
+            .map((s) => ({
+              at: s.at,
+              txHash: s.txHash,
+              serial: s.item.nft !== "main" ? s.item.serial : null,
+              mine: buyerId !== null && holderOf(ownSaleKeyOf(s) ?? s.id, s.buyerId, resales) === buyerId,
+            })),
+        }}
+      />
     </>
   );
 }

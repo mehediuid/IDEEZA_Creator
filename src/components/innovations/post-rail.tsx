@@ -6,7 +6,9 @@
 // places each block in the flow (post-page.tsx), and on a phone the actions
 // move to the sticky bar at the bottom (PostActionBar). Sharing has one home
 // in each place: a Share menu with Copy link and the four networks
-// (owner, 2026-11-15), for the maker and a visitor alike.
+// (owner, 2026-11-15), for the maker and a visitor alike. On someone else's
+// post whose project is live on the Marketplace, Share to Innovations leads
+// it (owner, 2026-11-22: a re-share with your words over the original).
 
 import { FollowButton } from "@/components/profile/person-actions";
 import { PersonName } from "@/components/profile/person-name";
@@ -25,6 +27,7 @@ import {
   Link01Icon,
   Linkedin01Icon,
   NewTwitterIcon,
+  News01Icon,
   Share08Icon,
   WhatsappIcon,
 } from "@hugeicons/core-free-icons";
@@ -58,6 +61,9 @@ export type PostActions = {
   copyLink: () => void;
   /** Opens the network's share page for this post in a new tab. */
   shareTo: (network: ShareNetwork) => void;
+  /** Opens Share to Innovations for the post's project: only on someone else's post whose
+   *  project is live on the Marketplace (absent otherwise, and the row with it). */
+  shareToInnovations?: () => void;
 };
 
 const firstName = (name: string) => name.split(" ")[0] || name;
@@ -67,17 +73,23 @@ const plural = (n: number, one: string, many: string) => `${formatCount(n)} ${n 
 
 /** How many posts the maker has on Innovations: this browser's shared projects
  *  for "You", the sample posts for a sample maker. */
-function useMakerPostCount(post: InnovationPost): number {
+/** How many projects a creator has on Innovations: yours from this browser, a sample creator's from code. */
+export function useMakerPostCount(creatorId: string): number {
   const { projects } = useManualProjects();
-  if (post.creator.id === ME_ID) return projects.filter((p) => typeof p.showcasedAt === "number").length;
-  return SAMPLE_POSTS.filter((p) => p.creator.id === post.creator.id).length;
+  if (creatorId === ME_ID) return projects.filter((p) => typeof p.showcasedAt === "number").length;
+  return SAMPLE_POSTS.filter((p) => p.creator.id === creatorId).length;
+}
+
+/** The maker's line under their name, here and in the marketplace's Creator block. */
+export function makerLineOf(count: number): string {
+  return count > 0 ? `${count} ${count === 1 ? "project" : "projects"} on Innovations` : "Nothing on Innovations right now";
 }
 
 /** The maker: a card in the rail, a row under the title on a phone. */
 export function MakerBlock({ post, owner, layout, className }: { post: InnovationPost; owner: boolean; layout: "card" | "row"; className?: string }) {
-  const count = useMakerPostCount(post);
+  const count = useMakerPostCount(post.creator.id);
   const maker = post.creator;
-  const supporting = count > 0 ? `${count} ${count === 1 ? "project" : "projects"} on Innovations` : "Nothing on Innovations right now";
+  const supporting = makerLineOf(count);
   const refusal = useMessageRefusal(maker);
   const reasonId = React.useId();
 
@@ -147,15 +159,21 @@ const NETWORK_ICON: Record<ShareNetwork, Parameters<typeof Icon>[0]["icon"]> = {
   whatsapp: WhatsappIcon,
 };
 
-/** Share: Copy link, then Facebook, LinkedIn, X and WhatsApp, behind one trigger. */
+/** Share: Share to Innovations when it is offered, then Copy link, then Facebook, LinkedIn, X and
+ *  WhatsApp, behind one trigger. The marketplace pages' Share (shares/share-button.tsx) is this menu. */
 export function ShareMenu({
   actions,
   trigger,
+  label = "Share this post",
 }: {
-  actions: PostActions;
+  actions: Pick<PostActions, "copyLink" | "shareTo" | "shareToInnovations">;
   trigger: (props: MenuTriggerProps) => React.ReactNode;
+  label?: string;
 }) {
   const items: MenuItem[] = [
+    ...(actions.shareToInnovations
+      ? [{ id: "innovations", label: "Share to Innovations", icon: <Icon icon={News01Icon} size={20} />, onSelect: actions.shareToInnovations }]
+      : []),
     { id: "copy", label: "Copy link", icon: <Icon icon={Link01Icon} size={20} />, onSelect: actions.copyLink },
     ...SHARE_NETWORKS.map((n) => ({
       id: n.id,
@@ -164,7 +182,7 @@ export function ShareMenu({
       onSelect: () => actions.shareTo(n.id),
     })),
   ];
-  return <Menu label="Share this post" align="end" items={items} trigger={trigger} />;
+  return <Menu label={label} align="end" items={items} trigger={trigger} />;
 }
 
 export function AppreciateButton({

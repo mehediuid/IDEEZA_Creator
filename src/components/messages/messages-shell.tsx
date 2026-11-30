@@ -12,7 +12,8 @@
 // (settings spec D13); the blocked list lives in Settings › Blocking.
 //
 // The old support requests become conversations here, once the market and the
-// projects have been read.
+// projects have been read; the manufacturers you asked for quotes get theirs
+// (rfq-sync.tsx).
 
 import * as React from "react";
 import Link from "next/link";
@@ -30,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { ActingBanner } from "./acting-as";
 import { ConversationList } from "./conversation-list";
 import { MessagesViewProvider, useMessagesView } from "./messages-context";
+import { RfqThreadSync } from "./rfq-sync";
 
 /** A pane's surface: the list and the conversation are two of them, side by side on the page. */
 const PANE = "min-h-0 flex-col overflow-hidden rounded-2xl border border-solid border-border bg-bg-surface";
@@ -113,6 +115,7 @@ export function MessagesShell({ children }: { children: React.ReactNode }) {
   const acting = useActingAs();
   return (
     <MessagesViewProvider acting={acting}>
+      <RfqThreadSync />
       <Panes>{children}</Panes>
     </MessagesViewProvider>
   );

@@ -35,6 +35,7 @@ import { buyerSide } from "@/lib/manual/project-route";
 import { TabStrip, type TabDef } from "../details/tab-strip";
 import { DeliverablesAccess, ProductPiecePanel } from "./product-deliverables";
 import { PRODUCT_SLOTS, type ProductSlotProps } from "./product-slots";
+import { teamOf } from "@/lib/manual/contributors";
 
 export const PRODUCT_TAB_LABEL: Record<ProductTabId, string> = {
   media: "Media",
@@ -89,7 +90,7 @@ export function ProductTabs({
   const owner = !post && can(viewer, "product.openEditor", slot.view.canCtx);
   const [adding, setAdding] = React.useState<BuildItemKind[] | null>(null);
   const panels = PRODUCT_SLOTS.panels;
-  const contributors = project.contributors?.length ?? 0;
+  const contributors = teamOf(project.contributors ?? []).length;
   // The page's product-scoped download grant (an edition holder of this product has it too).
   const downloads = React.useContext(DeliverablesAccess);
   const tabs = productTabsOf(

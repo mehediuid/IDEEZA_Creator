@@ -136,8 +136,10 @@ export function Drawer({
               <Icon icon={ArrowLeft01Icon} size={24} />
             </button>
           )}
-          <div className="h-[var(--touch-min)]" />
-          <div className="flex min-w-0 flex-col gap-2 pr-4">
+          {/* The 44 px row only holds ‹ when there is one; otherwise the title starts at the top,
+              beside ✕ (owner 2026-11-26: no empty gap over a title — ModalFrame had the same). */}
+          {onBack && <div className="h-[var(--touch-min)]" />}
+          <div className={cn("flex min-w-0 flex-col gap-2", onBack ? "pr-4" : "min-h-[var(--touch-min)] justify-center pr-10")}>
             <h2 id={titleId} className="text-2xl font-semibold leading-2xl text-text-primary">
               {title}
             </h2>

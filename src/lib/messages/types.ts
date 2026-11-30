@@ -19,15 +19,23 @@ export const FILE_BYTES_MAX = 10 * 1024 * 1024;
 export const FILE_TYPES: readonly string[] = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
 export const EDIT_WINDOW_MS = 15 * 60 * 1000;
 
+/** What a direct conversation is about: your project, an Innovations post, a freelance job you
+ *  posted (Freelance hiring: talking to a freelancer about a proposal or an order), or a
+ *  manufacturing draft you asked one manufacturer to quote (Send to Manufacture, I01; `title` is
+ *  "RFQ-1042 · Smart Plant Watering Hub"). */
 export type Subject =
   | { kind: "project"; projectId: string; name: string }
-  | { kind: "post"; slug: string; title: string };
+  | { kind: "post"; slug: string; title: string }
+  | { kind: "job"; jobId: string; title: string }
+  | { kind: "rfq"; draftId: string; manufacturerId: string; title: string };
 
 export type ContextRef =
   | { kind: "listing" }
   | { kind: "purchase"; saleId: string }
   | { kind: "team" }
-  | { kind: "post" };
+  | { kind: "post" }
+  | { kind: "job" }
+  | { kind: "rfq" };
 
 export type Participant = { id: PersonId; name: string };
 
@@ -54,6 +62,9 @@ export type Conversation = {
   createdAt: number;
   lastAt: number;
   state: Record<string, MemberState>;
+  /** The newest thing the other side added outside the message store (a manufacturer's quote card,
+   *  drawn from the manufacturing record, rfq-thread.ts): newer than your lastReadAt = unread. */
+  outsideAt?: number;
 };
 
 export type FileRef = { key: string; name: string; type: string; size: number };

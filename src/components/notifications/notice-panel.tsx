@@ -4,7 +4,8 @@
 // Notification main action dropdown" 41571:262629: Mark all as read ·
 // Notification settings), then the notices — under a day or week heading when
 // a summary is chosen — each a link to its place, with its own ⋯ "Mute this
-// project" when it is about one. The panel keeps the bell's look: the sidebar
+// project" when it is about one — and at the foot "See all", the
+// Notifications page (I07). The panel keeps the bell's look: the sidebar
 // draws it with small-caps kickers ("rail"), the phone and the editor with
 // the phone's lines ("bar").
 //
@@ -19,6 +20,7 @@ import { Icon } from "@/components/dashboard/icon";
 import { moveFocus } from "@/components/dashboard/sidebar-account";
 import { Badge, Menu } from "@/components/ideeza";
 import { DEMO_REVIEW_LABEL } from "@/lib/blog/demo-review";
+import { NOTIFICATIONS_HREF } from "@/lib/manufacturing/routes";
 import type { Notice } from "@/lib/notifications/types";
 import { cn } from "@/lib/utils";
 import { markRead, muteProject, unmuteProject, type NoticeFeed } from "./use-notices";
@@ -188,6 +190,16 @@ export function NoticePanelBody({
           ))}
         </div>
       )}
+      <div className="border-t border-solid border-border px-[8px] py-[4px]">
+        <Link
+          href={NOTIFICATIONS_HREF}
+          data-nav-item
+          onClick={onPick}
+          className="flex items-center justify-center rounded-md px-[8px] py-[6px] text-sm font-semibold text-text-brand outline-none transition-colors duration-fast hover:bg-bg-brand-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
+        >
+          See all
+        </Link>
+      </div>
     </>
   );
 }

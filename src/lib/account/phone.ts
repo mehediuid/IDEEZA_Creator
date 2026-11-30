@@ -389,7 +389,7 @@ export function saveProviderAnswer(a: ProviderAnswer | null): WriteResult {
 // ─────────────────────────── where to go ───────────────────────────
 
 /** The way-in screens: open to anyone signed out. */
-export const ENTRY_PATH = /^\/m\/(onboarding|welcome|sign-in|sign-up|verify|reset|signing-in|add-email|link)(\/|$)/;
+export const ENTRY_PATH = /^\/m\/(onboarding|welcome|sign-in|sign-up|verify|reset|signing-in|add-email|link|left)(\/|$)/;
 /** After sign-up, as on the web: the one question (when the link didn't say) and the Welcome map. */
 export const SETUP_PATH = /^\/m\/(source|welcome-map)(\/|$)/;
 
@@ -398,4 +398,13 @@ export function mobileNext(raw: string | null | undefined, fallback = "/m", entr
   if (!raw || !/^\/m(\/|\?|#|$)/.test(raw) || raw.startsWith("//")) return fallback;
   if (!entryOk && ENTRY_PATH.test(raw.split(/[?#]/)[0])) return fallback;
   return raw;
+}
+
+/** A Log In without Remember me ended with its tab (AUTH-8): the next open lands on Welcome, as
+ *  after any sign-out, now saying "Your session expired" and carrying, as `next`, the page that was
+ *  opened — or, on a way-in screen, the page it was itself carrying on to — so Log In comes back
+ *  to it. */
+export function sessionExpiredHref(pathname: string, search: string): string {
+  const opened = ENTRY_PATH.test(pathname) ? mobileNext(new URLSearchParams(search).get("next")) : mobileNext(pathname + search);
+  return `/m/welcome?${new URLSearchParams({ expired: "1", ...(opened === "/m" ? {} : { next: opened }) })}`;
 }

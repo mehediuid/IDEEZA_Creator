@@ -40,10 +40,14 @@ import { OfferBanner, OfferSticker, useWelcomeOffer } from "./welcome-offer";
 import { discountFor, usd, type BillingCycle } from "@/lib/create/credit-pricing";
 import { useCreatePlan } from "@/lib/create/plan";
 import { useManualProjects } from "@/lib/manual/projects";
+import { useCredits } from "@/lib/create/credits";
+import { WHOLE_PRODUCT_COSTS } from "@/lib/create/pieces";
+import { fitsYou, takesPlanSlot, usageOf } from "@/lib/create/upsell";
 import {
   HIGH_VIDEO_TIER,
   PLANS,
   YEARLY_OFF,
+  creditsMonthly,
   lossesOf,
   planOf,
   priceOf,
@@ -62,6 +66,7 @@ const price = (v: number) => (Number.isInteger(v) ? `$${v}` : usd(v));
 
 const PAID = PLANS.filter((p) => p.monthly > 0);
 const FREE = planOf("free");
+const PLAN_ORDER: readonly PlanTier[] = ["free", "tinkerer", "builder", "disruptor"];
 
 type Dialog = { kind: "downgrade"; tier: PlanTier; cycle: BillingCycle } | { kind: "cancel" } | null;
 
@@ -73,6 +78,15 @@ export function PlansPanel() {
   const [cycle, setCycle] = React.useState<BillingCycle>("monthly");
   const [dialog, setDialog] = React.useState<Dialog>(null);
   const [synced, setSynced] = React.useState(false);
+  // Upgrade plan E1: what you used in the last 30 days, and the smallest plan that covers it.
+  const { hydrated: creditsReady, ledger } = useCredits();
+  const { hydrated: projectsReady, projects } = useManualProjects();
+  const [now] = React.useState(() => Date.now());
+  const usage = usageOf(ledger, projects.filter((p) => takesPlanSlot(p.id)).length, now);
+  // A plan above yours that covers it is named; otherwise your own plan covers it (never a nudge down).
+  const fitTier = fitsYou(usage);
+  const fit = PLAN_ORDER.indexOf(fitTier) > PLAN_ORDER.indexOf(sub.tier) ? fitTier : sub.tier;
+  const showUse = hydrated && creditsReady && projectsReady && (usage.credits > 0 || usage.projects > 0);
 
   // Open on the cycle you pay by, once the plan is read.
   if (hydrated && !synced) {
@@ -97,6 +111,15 @@ export function PlansPanel() {
           <p className="max-w-[62ch] text-lg leading-lg text-text-secondary">
             Break creative boundaries with flexible plans made just for you.
           </p>
+          {showUse && (
+            <p className="max-w-[62ch] text-md leading-md text-text-secondary">
+              Last 30 days: {usage.credits.toLocaleString("en-US")} {usage.credits === 1 ? "credit" : "credits"} ·{" "}
+              {usage.projects.toLocaleString("en-US")} {usage.projects === 1 ? "project" : "projects"}.{" "}
+              <strong className="font-semibold text-text-primary">
+                {fit === sub.tier ? `Your ${planOf(fit).name} plan covers that.` : `${planOf(fit).name} fits you.`}
+              </strong>
+            </p>
+          )}
         </div>
         <Segmented
           label="Billing"
@@ -125,6 +148,7 @@ export function PlansPanel() {
               cycle={cycle}
               hydrated={hydrated}
               offer={offerLive}
+              fits={showUse && fit === p.tier && fit !== sub.tier}
               onAct={() => act(p, cycle)}
             />
           ))}
@@ -212,7 +236,7 @@ function Features({ plan: p, className }: { plan: Plan; className?: string }) {
           <Icon icon={AiMagicIcon} size={20} />
         </span>
         <span>
-          AI credits: <CreditChip value={p.credits} /> / month
+          AI credits: <CreditChip value={p.credits} /> {creditsMonthly(p.tier) ? "/ month" : "once"}
         </span>
       </li>
       {rows.map((r) => (
@@ -241,6 +265,7 @@ function PlanCard({
   cycle,
   hydrated,
   offer,
+  fits,
   onAct,
 }: {
   plan: Plan;
@@ -248,6 +273,8 @@ function PlanCard({
   cycle: BillingCycle;
   hydrated: boolean;
   offer: boolean;
+  /** The smallest plan that covers the last 30 days' use (upgrade plan E1). */
+  fits?: boolean;
   onAct: () => void;
 }) {
   const cta = useCta(p, cycle, hydrated);
@@ -260,10 +287,11 @@ function PlanCard({
           : "border-border bg-bg-surface",
       )}
     >
-      {p.popular && (
-        <Badge tone="brand-solid" className="absolute right-[24px] top-[24px]">
-          Most popular
-        </Badge>
+      {(p.popular || fits) && (
+        <span className="absolute right-[24px] top-[24px] flex items-center gap-[8px]">
+          {fits && <Badge tone="success">Fits you</Badge>}
+          {p.popular && <Badge tone="brand-solid">Most popular</Badge>}
+        </span>
       )}
       <div className="flex flex-col gap-[12px] pt-[24px]">
         <h3 className="text-3xl font-semibold leading-3xl text-text-primary">{p.name}</h3>
@@ -314,7 +342,9 @@ export const COMPARE: { group: string; rows: Row[] }[] = [
   {
     group: "AI & resources",
     rows: [
-      { label: "AI credits / month", values: PLANS.map((p) => p.credits), chip: true },
+      { label: "AI credits", values: PLANS.map((p) => p.credits), chip: true },
+      // Free gives its credits once (owner 2026-11-24); a paid plan's come every month.
+      { label: "AI credits given", values: PLANS.map((p) => (creditsMonthly(p.tier) ? "Monthly" : "Once")) },
       { label: "AI queue", values: ["Basic queue", "Standard queue", "Priority queue", "Fast-track queue"] },
       { label: "AI credit discount", values: [false, false, "15% · 25% yearly", "25% · 35% yearly"] },
       { label: "Help & support", values: ["Community", "Standard", "Priority", "Priority"] },
@@ -469,12 +499,12 @@ export const FAQ: Record<FaqTab, { q: string; a: string }[]> = {
   general: [
     {
       q: "Is IDEEZA priced on usage or a subscription?",
-      a: "Both, kept simple. A plan adds AI credits every month and sets how many projects, exports and contributors you have. AI work spends credits, and you can buy more credits any time.",
+      a: "Both, kept simple. Free gives its AI credits once; a paid plan adds AI credits every month. Every plan sets how many projects, exports and contributors you have. AI work spends credits, and you can buy more credits any time.",
     },
-    { q: "What does a credit pay for?", a: "AI work. A concept render (a first draft, a refine or a regenerate) uses 1 credit, and a build uses 4 for each product in it." },
+    { q: "What does a credit pay for?", a: `AI work. A concept render (a first draft, a refine or a regenerate) uses 1 credit, and a build uses ${WHOLE_PRODUCT_COSTS} for each product in it, by its Quality.` },
     {
-      q: "What happens to my credits each month?",
-      a: "Your plan adds its credits at the start of each monthly period, and they last until the period ends. Credits you buy last 12 months. The credits that expire first are spent first.",
+      q: "When do I get my plan's credits?",
+      a: "Free gives its credits once, when your account starts, and they never expire. A paid plan adds its credits at the start of each monthly period, and they last until the period ends. Credits you buy last 12 months. The credits that expire first are spent first.",
     },
     {
       q: "Can I change or cancel my plan?",
@@ -500,7 +530,7 @@ export const FAQ: Record<FaqTab, { q: string; a: string }[]> = {
   disruptor: [
     {
       q: "What's the biggest advantage of the Disruptor plan?",
-      a: "1,200 AI credits a month, the fast-track queue with the shortest waits, 200 projects, 720p AI video, and 25% off credits (35% yearly).",
+      a: "1,200 AI credits a month, the fast-track queue with the shortest waits, 50 projects, 720p AI video, and 25% off credits (35% yearly).",
     },
     { q: "Can I make 720p videos on other plans?", a: "No. Other plans make 480p videos; 720p comes with Disruptor." },
   ],
@@ -645,7 +675,7 @@ function Helpful({ vote, onVote }: { vote: "up" | "down" | undefined; onVote: (v
 export function usePlanUsage(): { projects: number; mostContributors: number } {
   const { projects } = useManualProjects();
   return {
-    projects: projects.length,
+    projects: projects.filter((p) => takesPlanSlot(p.id)).length,
     mostContributors: projects.reduce((m, p) => Math.max(m, p.contributors?.length ?? 0), 0),
   };
 }

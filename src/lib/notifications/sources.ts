@@ -298,9 +298,17 @@ export type CoinInput = {
   /** The paid plan, or null on Free. */
   plan: { subId: string; tier: string; name: string; renewsAt: number | null; autoRenew: boolean; pendingName: string | null } | null;
   now: number;
+  /** When a paid plan's next monthly credits come (upgrade plan C4); null on Free, whose come once. */
+  refillAt?: number | null;
+  /** The next plan up, named beside a fix (upgrade plan C4, D3); null on the top plan. */
+  pitch?: { name: string; credits: number } | null;
+  /** On Free (no monthly credits, owner 2026-11-24). */
+  onFree?: boolean;
+  /** The welcome offer while it runs: its last hour gets one notice (upgrade plan F1). */
+  offer?: { startedAt: number; endsAt: number } | null;
 };
 
-const credits = (n: number) => `${n} credit${n === 1 ? "" : "s"}`;
+const credits = (n: number) => `${n.toLocaleString("en-US")} credit${n === 1 ? "" : "s"}`;
 
 /** The ledger line that last took the balance to `lowAt` or under. */
 function crossingOf(ledger: readonly LotLine[], lowAt: number): LotLine | null {
@@ -328,7 +336,12 @@ export function coinNotices(c: CoinInput): Notice[] {
       kind: "coin",
       tag: "Coin · Credits",
       title: `You have ${credits(c.balance)} left`,
-      body: `Your low mark is ${c.lowAt}. Buy credits to keep building.`,
+      body:
+        c.refillAt || c.pitch
+          ? `Your low mark is ${c.lowAt}.${c.refillAt ? ` They refill on ${shortDate(c.refillAt)}.` : ""} Need more now? Buy credits${
+              c.pitch ? `, or get ${c.pitch.name} for ${c.pitch.credits.toLocaleString("en-US")} a month` : ""
+            }.`
+          : `Your low mark is ${c.lowAt}. Buy credits to keep building.`,
       href: CREDITS_HREF,
       at: line?.ts ?? c.now,
     });
@@ -349,6 +362,36 @@ export function coinNotices(c: CoinInput): Notice[] {
         at: Math.max(lot.ts, lot.expiresAt - window),
       });
     }
+  }
+
+  // A paid plan's month of credits arriving (upgrade plan D3): every paid grant of the last week
+  // but the account's very first grant. Free's credits come once and never come back (owner
+  // 2026-11-24), so a Free grant (older ledgers hold one a month) gets no notice.
+  const grants = c.ledger.filter((l) => l.reason === "grant").sort((a, b) => a.ts - b.ts);
+  for (const g of grants.slice(1)) {
+    if (g.pack === "Free" || g.ts > c.now || c.now - g.ts > 7 * DAY) continue;
+    out.push({
+      id: `coin:grant:${g.id}`,
+      kind: "coin",
+      tag: "Coin · Credits",
+      title: `Your ${credits(g.delta)} for this month are here`,
+      href: CREDITS_HREF,
+      at: g.ts,
+    });
+  }
+
+  // The welcome offer's last hour (upgrade plan F1): its clock is real, so this is too.
+  const o = c.offer;
+  if (o && c.now >= o.endsAt - HOUR && c.now < o.endsAt) {
+    out.push({
+      id: `coin:offer-ending:${o.startedAt}`,
+      kind: "coin",
+      tag: "Coin · Plan",
+      title: "Your 50% off ends in less than an hour",
+      body: "Half off your first payment on any plan.",
+      href: PLAN_PRICING_HREF,
+      at: o.endsAt - HOUR,
+    });
   }
 
   const p = c.plan;
@@ -392,6 +435,29 @@ export function videoNotices(jobs: readonly VideoInput[]): Notice[] {
   return out;
 }
 
+// ─────────────────────────── held listings and shares ───────────────────────────
+
+export type HeldLiveInput = { id: string; projectId: string; projectName: string; kind: "main" | "copies" | "share" | "relist"; at: number };
+
+/** What a maker signed while its videos were still being made, live now that every one is ready
+ *  (owner, 2026-11-18): the Main listing, a copy track, a relist, or the Innovations post. */
+export function heldLiveNotices(live: readonly HeldLiveInput[]): Notice[] {
+  return live.map((l) => {
+    const name = l.projectName.trim() || "Your project";
+    const share = l.kind === "share";
+    return {
+      id: `held:${l.id}`,
+      kind: "product",
+      tag: share ? "Innovations · Live" : "Marketplace · Live",
+      title: share ? `${name} is live on Innovations` : `${name} is live on Explore marketplace`,
+      body: "Every video is ready, so it went live by itself.",
+      href: share ? `/projects/${encodeURIComponent(l.projectId)}` : `/projects/${encodeURIComponent(l.projectId)}/earn/sell`,
+      at: l.at,
+      projectId: l.projectId,
+    };
+  });
+}
+
 // ─────────────────────────── comments ───────────────────────────
 
 export type SharedPostInput = { projectId: string; projectName: string; slug: string; comments: readonly PostComment[] };
@@ -416,4 +482,26 @@ export function commentNotices(posts: readonly SharedPostInput[], meId: string, 
     }
   }
   return out;
+}
+
+// ─────────────────────────── manufacturing ───────────────────────────
+
+/** A Send to Manufacture notice as lib/manufacturing/rules.ts (noticesOf) derives it. */
+export type ManufacturingNoticeInput = { id: string; title: string; body: string; href: string; at: number };
+
+/** Send to Manufacture (plan I06, F40): Parts Review Required, Quote Declined, Quote Request
+ *  Expired, Order Confirmed, Production Started and Delivered, in Quote and Order words, each
+ *  opening its place. What happened before the sample work was planted (`plantedAt`, Prototype
+ *  only) is history the account arrived with, not news: it lists as read. */
+export function manufacturingNotices(list: readonly ManufacturingNoticeInput[], plantedAt: number): Notice[] {
+  return list.map((n) => ({
+    id: `mfg:${n.id}`,
+    kind: "product",
+    tag: "Manufacturing",
+    title: n.title,
+    body: n.body,
+    href: n.href,
+    at: n.at,
+    ...(plantedAt > 0 && n.at <= plantedAt ? { read: true } : null),
+  }));
 }

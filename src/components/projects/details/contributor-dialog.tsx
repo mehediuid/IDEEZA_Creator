@@ -31,6 +31,7 @@ import { Icon } from "@/components/dashboard/icon";
 import { Banner, Button, ModalFrame, NumberInput, Radio, TextInput } from "@/components/ideeza";
 import {
   CONTRIBUTOR_NAME_MAX,
+  CONTRIBUTOR_ROLES,
   ROLE_INFO,
   ROLE_WORD,
   addedMessage,
@@ -49,7 +50,8 @@ import { useStoreWrite } from "./use-store-write";
 import { useMarket } from "@/lib/market/market-store";
 import { cn } from "@/lib/utils";
 
-const ROLE_ORDER: readonly ContributorRole[] = ["viewer", "editor", "coOwner"];
+/** D11: the Figma's four roles, the Contributors tab's order. */
+const ROLE_ORDER: readonly ContributorRole[] = CONTRIBUTOR_ROLES;
 
 const REFUSAL_COPY: Record<ContributorRefusal, string> = {
   missing: "This contributor is no longer on the project.",

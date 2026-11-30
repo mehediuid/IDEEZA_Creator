@@ -14,6 +14,7 @@
 // (COR-74): the parts come from the page's products, the network from its store.
 
 import * as React from "react";
+import { teamOf } from "@/lib/manual/contributors";
 import { can, type Viewer } from "@/lib/manual/permissions";
 import type { ProjectProduct } from "@/lib/manual/project-read";
 import type { ProjectSummary } from "@/lib/manual/project-summary";
@@ -48,7 +49,8 @@ export function RailDetails({
       createdAt: project.createdAt,
       parts: built.length ? built.reduce((n, p) => n + (p.built?.product.parts.length ?? 0), 0) : null,
       network: network ? { protocol: protocol?.radioLabel ?? protocol?.name ?? "Custom", links: network.links.length } : null,
-      team: (project.contributors ?? []).length,
+      // D11: the people with access now, not a request or someone whose access ended.
+      team: teamOf(project.contributors ?? []).length,
     });
   }, [owner, summary.source, summary.when, project.createdAt, project.contributors, products, network]);
 

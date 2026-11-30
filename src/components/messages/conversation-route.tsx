@@ -11,6 +11,7 @@ import { aboutIn, conversationHref } from "@/lib/messages/links";
 import { conversationOf, otherOf, visibleTo } from "@/lib/messages/rules";
 import { ME } from "@/lib/messages/types";
 import { ConversationView } from "./conversation-view";
+import { RfqConversationView } from "./rfq-conversation";
 import { useMessagesView } from "./messages-context";
 import { PaneLoading, PaneState } from "./pane-state";
 
@@ -34,17 +35,17 @@ export function ConversationRoute({ id }: { id: string }) {
       />
     );
   }
-  return (
-    <ConversationView
-      key={`${conversation.id}|${me}`}
-      conversation={conversation}
-      subject={conversation.subject}
-      kind={conversation.kind}
-      other={otherOf(conversation, me)}
-      pending={about}
-      onSent={() => {
-        if (aboutRaw) router.replace(conversationHref(conversation.id));
-      }}
-    />
-  );
+  const props = {
+    conversation,
+    kind: conversation.kind,
+    other: otherOf(conversation, me),
+    pending: about,
+    onSent: () => {
+      if (aboutRaw) router.replace(conversationHref(conversation.id));
+    },
+  };
+  const subject = conversation.subject;
+  // A manufacturer's conversation draws its manufacturing cards too.
+  if (subject.kind === "rfq") return <RfqConversationView key={`${conversation.id}|${me}`} {...props} subject={subject} />;
+  return <ConversationView key={`${conversation.id}|${me}`} {...props} subject={subject} />;
 }

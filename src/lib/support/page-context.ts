@@ -26,8 +26,8 @@ const STEP_PAGE: Record<string, string> = {
 const PROJECT_TAB: Record<string, string> = {
   media: "Media",
   network: "Network",
-  team: "Team",
-  contributors: "Team",
+  team: "Contributors",
+  contributors: "Contributors",
 };
 
 const EARN_SECTION: Record<string, string> = {
@@ -66,6 +66,20 @@ const MOBILE_PAGES: Record<string, string> = {
   "welcome-map": "Welcome map",
 };
 
+/** The web screen a phone screen under /m/projects or /m/ai/chat stands for; null for the rest. */
+function mobileTwinOf(rest: string[], search: string): PageRef | null {
+  const [a, b, c, d] = rest;
+  if (a === "ai" && b === "chat" && c) return { page: "AI chat", route: "/chat/[chatId]" };
+  if (a !== "projects" || !b || b === "purchased") return null;
+  const project = { key: b };
+  if (c === "market") return { page: "Marketplace listing", route: "/marketplace/[id]", project };
+  if (c === "preview") return { page: "Project page · Preview as buyer", route: "/projects/[id]", project };
+  if (c === "products" && d && new URLSearchParams(search).get("view") === "market") {
+    return { page: "Marketplace listing › Product", route: "/marketplace/[id]/products/[productId]", project, productId: d };
+  }
+  return pageRefFor(`/${rest.map((s) => encodeURIComponent(s)).join("/")}`, search);
+}
+
 export function pageRefFor(pathname: string, search = ""): PageRef {
   const parts = pathname.split("?")[0].split("#")[0].split("/").filter(Boolean).map(safeDecode);
   const q = new URLSearchParams(search);
@@ -75,6 +89,11 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
 
   switch (a) {
     case "m": {
+      // A phone screen with a web twin reads as that screen, "Mobile › " in front, and names its project and
+      // product as the web's does (SET-2): a project, its product, its Earn and mint; the shop screen is the
+      // marketplace listing; the AI chat.
+      const twin = mobileTwinOf(parts.slice(1), search);
+      if (twin) return { ...twin, page: `Mobile › ${twin.page}`, route: `/m${twin.route}` };
       // A screen this table doesn't name yet still reads as itself ("earn-history" → "Earn history").
       const name = MOBILE_PAGES[b ?? ""] ?? (b ? b.charAt(0).toUpperCase() + b.slice(1).replace(/-/g, " ") : "");
       return { page: name ? `Mobile › ${name}` : "Mobile", route: b ? `/m/${b}` : "/m" };
@@ -174,6 +193,48 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
       return b ? { page: "Hackathon", route: "/hackathons/[slug]" } : { page: "Hackathon", route: "/hackathons" };
     case "events":
       return b ? { page: "Event", route: "/events/[slug]" } : { page: "Events", route: "/events" };
+    case "freelance": {
+      // Freelance hiring: Job Posts · Orders · Payments and what sits under them.
+      if (!b) return { page: "Freelance › Job Posts", route: "/freelance" };
+      if (b === "orders") {
+        if (!c) return { page: "Freelance › Orders", route: "/freelance/orders" };
+        return d === "details"
+          ? { page: "Freelance › Order details", route: "/freelance/orders/[id]/details" }
+          : { page: "Freelance › Order", route: "/freelance/orders/[id]" };
+      }
+      if (b === "payments") return { page: "Freelance › Payments", route: "/freelance/payments" };
+      if (b === "jobs" && c === "new") return { page: "Freelance › Post a Job", route: "/freelance/jobs/new" };
+      if (b === "jobs" && c) {
+        if (d === "edit") return { page: "Freelance › Edit Job", route: "/freelance/jobs/[id]/edit" };
+        if (d === "freelancers") return { page: "Freelance › Browse Freelancers", route: "/freelance/jobs/[id]/freelancers" };
+        if (d === "proposals" && e) return { page: "Freelance › Proposal", route: "/freelance/jobs/[id]/proposals/[pid]" };
+        if (d === "hire" && e) return { page: "Freelance › Payment method", route: "/freelance/jobs/[id]/hire/[pid]" };
+        if (d === "offer") return { page: "Freelance › Payment method", route: "/freelance/jobs/[id]/offer" };
+        return { page: "Freelance › Job details", route: "/freelance/jobs/[id]" };
+      }
+      break;
+    }
+    case "manufacturing": {
+      // Send to Manufacture (plan PtdgLH9oLasNaaMdcNmaQP): the Manufacturing page and what sits under it.
+      if (!b) return { page: "Manufacturing", route: "/manufacturing" };
+      if (b === "drafts" && c) {
+        if (d === "pcb" && e) return { page: "Manufacturing › PCB Details", route: "/manufacturing/drafts/[id]/pcb/[partId]" };
+        if (d === "3d" && e) return { page: "Manufacturing › 3D Details", route: "/manufacturing/drafts/[id]/3d/[partId]" };
+        if (d === "manufacturers") return { page: "Manufacturing › Select Manufacturer", route: "/manufacturing/drafts/[id]/manufacturers" };
+        if (d === "compare") return { page: "Manufacturing › Compare manufacturers", route: "/manufacturing/drafts/[id]/compare" };
+        if (d === "request") return { page: "Manufacturing › Request Quote", route: "/manufacturing/drafts/[id]/request" };
+        return { page: "Manufacturing › Manufacturing Details", route: "/manufacturing/drafts/[id]" };
+      }
+      if (b === "quotes" && c) return { page: "Manufacturing › Quotes", route: "/manufacturing/quotes/[draftId]" };
+      if (b === "checkout" && c) return { page: "Manufacturing › Secure Checkout", route: "/manufacturing/checkout/[quoteId]" };
+      if (b === "orders" && c)
+        return d === "dispute"
+          ? { page: "Manufacturing › Dispute Center", route: "/manufacturing/orders/[id]/dispute" }
+          : { page: "Manufacturing › Order", route: "/manufacturing/orders/[id]" };
+      break;
+    }
+    case "notifications":
+      return { page: "Notifications", route: "/notifications" };
     case "balance":
       return b === "buy" ? { page: "Balance › Buy IDZ", route: "/balance/buy" } : { page: "Balance", route: "/balance" };
     case "sign-in":

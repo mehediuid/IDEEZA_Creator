@@ -210,6 +210,39 @@ export function mainTileOf(f: {
   };
 }
 
+/**
+ * The product page's line under its Earn button (owner, 2026-11-18): this product's copies in a few
+ * words — "Physical copies on sale · 3 sold", "Sold out · 50 sold", "Not selling copies yet". A
+ * product sells copies only (selling-rules); in a one-product project the project's copies are that
+ * product's (D3), so they count too. A copies listing signed while its videos render reads
+ * "Copies wait for videos"; a project sold in full, "Sold in full".
+ */
+export function productCopiesLineOf(f: {
+  productId: string;
+  /** The project's only current product: the whole project's copies are its own. */
+  onlyProduct: boolean;
+  tracks: readonly EditionTrack[];
+  sales: readonly Sale[];
+  /** Sold in full: no copy sells any more. */
+  locked: boolean;
+  /** A copies listing of this product waits for its videos (lib/market/held.ts). */
+  waiting: boolean;
+}): string {
+  if (f.locked) return "Sold in full";
+  const mine = f.tracks.filter((t) => t.productId === f.productId || (f.onlyProduct && t.productId === PROJECT_SCOPE));
+  const ids = new Set(mine.map((t) => t.id));
+  const sold = f.sales.filter((s) => s.item.nft !== "main" && ids.has(s.item.trackId)).length;
+  const soldPart = sold > 0 ? `${sold} sold` : null;
+  const join = (lead: string) => (soldPart ? `${lead} · ${soldPart}` : lead);
+  if (f.waiting) return join("Copies wait for videos");
+  const live = mine.filter((t) => t.listing !== null && soldOf(t.id, [...f.sales]) < t.supply.total);
+  const kinds = new Set(live.map((t) => t.kind));
+  if (kinds.size === 2) return join("Physical and Virtual copies on sale");
+  if (kinds.size === 1) return join(`${kinds.has("physical") ? "Physical" : "Virtual"} copies on sale`);
+  if (mine.some((t) => t.listing !== null) && sold > 0) return join("Sold out");
+  return sold > 0 ? `${sold} ${sold === 1 ? "copy" : "copies"} sold` : "Not selling copies yet";
+}
+
 /** D5: the tile open on arrival. A hash (`#copies`, `#editions-<product>`) asks for a product's copies. */
 export function defaultTileOf(tiles: readonly DeskTile[], hash = ""): string | null {
   if (!tiles.length) return null;
@@ -260,12 +293,25 @@ export function deskTitleOf(kind: DeskKind, scopeName: string | null, projectNam
   return `${word} copies of ${scopeName ?? "the whole project"}`;
 }
 
-/** What each column holds, in a line (the full rule cards are in "How selling works"). */
+/** What each kind holds, in a line: the item panel's and the drawer's head (the full rule cards are in "How selling works"). */
 export const DESK_KIND_LINE: Record<DeskKind, string> = {
   main: "The project itself · whole project only",
   physical: "A built unit you make and ship",
   virtual: "The design files with a licence",
 };
+
+/** What each kind is, in a line on its tile (owner, 2026-11-18: testers could not tell the tiles apart,
+ *  so each tile names its type and says what it is; "whole project only" is the board's shape). */
+export const DESK_KIND_PLAIN: Record<DeskKind, string> = {
+  main: "The project itself",
+  physical: DESK_KIND_LINE.physical,
+  virtual: DESK_KIND_LINE.virtual,
+};
+
+/** A product's Main slot: products have no Main NFT. The first product's slot says why, the rest only name it. */
+export const NO_MAIN_TITLE = "No Main NFT";
+export const NO_MAIN_WHY = "Products sell copies only. The Main NFT is the whole project, above.";
+export const NO_MAIN_SHORT = "Copies only";
 
 /** Where buyers see a tile: the project's marketplace page on that tab, or a product's page. */
 export function marketHrefOf(projectId: string, scope: string, kind: DeskKind): string {
@@ -273,3 +319,33 @@ export function marketHrefOf(projectId: string, scope: string, kind: DeskKind): 
   if (scope === PROJECT_SCOPE) return `/marketplace/${id}?nft=${kind}`;
   return `/marketplace/${id}/products/${encodeURIComponent(scope)}`;
 }
+
+// ───────────────────────── an item's sales (D6–D8) ─────────────────────────
+// The item panel's numbers and Recent sales, in its words, so the web panel and the phone's item
+// screens (EARN-4) read them from one place.
+
+/** "Earned": the tile's payouts to you, per token, or "Nothing yet". */
+export function earnedTextOf(earned: readonly PayoutLine[]): string {
+  return earned.length ? payoutLinesText(earned) : "Nothing yet";
+}
+
+/** "Bought by": how many people bought it, never a type of user. */
+export function boughtByOf(buyers: number): string {
+  return buyers === 0 ? "Nobody yet" : buyers === 1 ? "1 person" : `${buyers} people`;
+}
+
+/** What one sale was: "40% of the project", or "Copy #1 · Business use". */
+export function saleWhatOf(s: Sale): string {
+  if (s.item.nft === "main") return `${s.item.sharePct}% of the project`;
+  return `Copy #${s.item.serial} · ${USE_LABEL[s.item.use]}`;
+}
+
+/** Recent sales shows the last three; the way to every one of them in Money. */
+export const RECENT_SALES_SHOWN = 3;
+export function allSalesLineOf(count: number): string {
+  return count > RECENT_SALES_SHOWN ? `All ${count} sales in Money` : "All sales in Money";
+}
+export const NO_SALES_LINE = "No sales yet. When someone buys, it shows here.";
+
+/** A copies item whose every listed copy is sold. */
+export const SOLD_OUT_NOTE = "Every copy is sold. Add copies to keep selling, or leave it closed.";
