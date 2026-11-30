@@ -4,7 +4,7 @@
 // says where a cancel, refund or dispute stands, and the Dispute Center's people and files.
 // Pure, relative imports only.
 
-import { AUTO_RELEASE_DAYS, STENCIL_SIZES, buildTimeLabel, finishWord, productDescText, serviceOf, techWord } from "./catalog";
+import { AUTO_RELEASE_DAYS, PRODUCTION_STEPS, STENCIL_SIZES, buildTimeLabel, finishWord, productDescText, serviceOf, techWord } from "./catalog";
 import { arrivesByOf, shipDateOf, shortDate } from "./checkout";
 import { DAY_MS, addDays, dateText, pcs, usd } from "./money";
 import { requestEstimateCents, weightKgOf } from "./price";
@@ -250,8 +250,17 @@ export type StandLine = { tone: "info" | "attention" | "good" | "error"; text: s
 /** Where a cancel, a refund, a dispute or a delivery stands (H02, H04, D5): one line on the
  *  order, or null when nothing waits. `mfr` is the manufacturer's name. An Accepted order says
  *  until when it can be cancelled (U24); a Completed one when and to whom it was paid (U30). */
-export function standOf(o: Order, status: OrderStatus, mfr: string, deliveredAt: number | null): StandLine | null {
+export function standOf(o: Order, status: OrderStatus, mfr: string, deliveredAt: number | null, now = Date.now()): StandLine | null {
+  // U24: a Change address request waiting for the manufacturer comes first while it waits.
+  if (o.addressChange && o.addressChange.answerAt > now && !["cancelled", "refunded", "completed", "disputed"].includes(status))
+    return { tone: "info", text: `Address change requested on ${dateText(o.addressChange.at)}. ${mfr} answers soon; until then it ships to the address below.` };
   switch (status) {
+    case "needs_answer":
+      return o.question ? { tone: "attention", text: `${mfr} asked a question on ${dateText(o.question.at)}. Production waits for your answer.` } : null;
+    case "shipped":
+      return now > orderArrivesByOf(o)
+        ? { tone: "attention", text: `It should have arrived by ${dateText(orderArrivesByOf(o))}. If it hasn't, you can request a refund for not or late delivery.` }
+        : null;
     case "cancel_requested":
       return o.cancel ? { tone: "info", text: `You asked to cancel on ${dateText(o.cancel.at)} (${o.cancel.reason}). Production is paused until ${mfr} answers.` } : null;
     case "cancelled":
@@ -264,7 +273,7 @@ export function standOf(o: Order, status: OrderStatus, mfr: string, deliveredAt:
       return o.refund ? { tone: "good", text: `${usd(o.refund.cents)} was refunded to you on ${dateText(o.refund.answerAt)}.` } : null;
     case "disputed":
       return o.dispute
-        ? { tone: "error", text: `In dispute since ${dateText(o.dispute.openedAt)}: ${usd(o.dispute.cents)} for "${o.dispute.reason}". IDEEZA holds the money and answers within 7 business days.` }
+        ? { tone: "error", text: `In dispute since ${dateText(o.dispute.openedAt)}: ${usd(o.dispute.cents)} for "${o.dispute.reason}". IDEEZA holds the money. Decision expected by ${dateText(decisionByOf(o.dispute.openedAt))}.` }
         : null;
     case "delivered":
       return deliveredAt !== null
@@ -299,3 +308,54 @@ export function extOf(name: string): string {
 
 /** A file that opens as a picture. */
 export const isImageFile = (f: { name: string; type: string }): boolean => /^image\//.test(f.type) || /\.(png|jpe?g|gif|webp)$/i.test(f.name);
+
+/** U26: IDEEZA's decision is due 7 business days after a dispute opens (weekends skipped). */
+export function decisionByOf(openedAt: number): number {
+  let at = openedAt;
+  let left = 7;
+  while (left > 0) {
+    at += DAY_MS;
+    const day = new Date(at).getDay();
+    if (day !== 0 && day !== 6) left -= 1;
+  }
+  return at;
+}
+
+/** U28: "Step 3 of 7 · PCB fabrication" — where production is, on the Production Overview. */
+export function stepLineOf(step: number): string {
+  const s = PRODUCTION_STEPS[Math.max(0, Math.min(PRODUCTION_STEPS.length - 1, step))];
+  return `Step ${PRODUCTION_STEPS.indexOf(s) + 1} of ${PRODUCTION_STEPS.length} · ${s.title}`;
+}
+
+/** U28: the one small line under an order row's status chip: what needs you, or when it lands. */
+export function rowLineOf(o: Order, status: OrderStatus, deliveredAt: number | null, now: number): string | null {
+  if (o.addressChange && o.addressChange.answerAt > now && (status === "accepted" || status === "in_progress" || status === "needs_answer")) return "Address change requested";
+  switch (status) {
+    case "accepted":
+    case "in_progress":
+      return arrivesByShort(orderArrivesByOf(o));
+    case "needs_answer":
+      return "Production waits for you";
+    case "shipped":
+      return now > orderArrivesByOf(o) ? `Was due ${shortDate(orderArrivesByOf(o))}` : arrivesByShort(orderArrivesByOf(o));
+    case "delivered":
+      return deliveredAt !== null ? `Confirm by ${shortDate(releaseAtOf(deliveredAt))}` : null;
+    case "cancel_requested":
+    case "refund_requested":
+      return "Waiting for the manufacturer";
+    case "disputed":
+      return o.dispute ? `Decision by ${shortDate(decisionByOf(o.dispute.openedAt))}` : null;
+    case "refunded":
+      return o.refund ? `${usd(o.refund.cents)} refunded` : null;
+    case "cancelled":
+      return `${usd(o.totalCents)} refunded`;
+    case "completed": {
+      const at = releasedAtOf(o, deliveredAt);
+      return at !== null ? `Completed ${shortDate(at)}` : null;
+    }
+    default:
+      return null;
+  }
+}
+
+const arrivesByShort = (ms: number): string => `Arrives by ${shortDate(ms)}`;

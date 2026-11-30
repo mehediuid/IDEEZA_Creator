@@ -7,7 +7,8 @@
 //   price, Total, Lead time, Substitute, Valid until; Accept · Reject · Request Revise · Ask
 //   question · View substitute while the quote stands), your Request Revise, Quote Accepted,
 //   Order Created (View Order, the Arrives by date and where the money is, in the order page's
-//   words: held by IDEEZA, then released, UX study U20/U21), and a line for a decline, a
+//   words: held by IDEEZA, then released, UX study U20/U21; U28: the manufacturer's question on
+//   the order, answered right there while it says Needs your answer), and a line for a decline, a
 //   withdrawal, an expiry, "not chosen";
 // - View Quote in the header (F39: never Send Quote);
 // - the same steps the Quotes page opens (I03): Accept → Quote Details, Reject → the confirm,
@@ -15,7 +16,7 @@
 // What a step did is said in this pane's own toast.
 
 import * as React from "react";
-import { Button } from "@/components/ideeza";
+import { Button, Textarea } from "@/components/ideeza";
 import { PostToastProvider, usePostToast } from "@/components/innovations/toast";
 import { LinkButton, TAP } from "@/components/freelance/job/parts";
 import { OrderChip, QuoteChip } from "@/components/manufacturing/kit";
@@ -28,9 +29,9 @@ import { otherVolumesLine, quoteFactsOf } from "@/lib/manufacturing/quotes-view"
 import { orderHref } from "@/lib/manufacturing/routes";
 import { arrivesByText, shortDate } from "@/lib/manufacturing/checkout";
 import { orderArrivesByOf, paymentLineOf } from "@/lib/manufacturing/orders-view";
-import { deliveredAtOf, orderStatusOf, quoteOf, quoteStatusOf, requestOf } from "@/lib/manufacturing/rules";
-import { useManufacturing } from "@/lib/manufacturing/store";
-import type { ManufacturingData } from "@/lib/manufacturing/types";
+import { answerOrderQuestion, deliveredAtOf, orderStatusOf, quoteOf, quoteStatusOf, requestOf } from "@/lib/manufacturing/rules";
+import { changeManufacturing, useManufacturing } from "@/lib/manufacturing/store";
+import type { ManufacturingData, Order } from "@/lib/manufacturing/types";
 import type { Subject } from "@/lib/messages/types";
 import { cn } from "@/lib/utils";
 import { ConversationView } from "./conversation-view";
@@ -120,7 +121,7 @@ function RfqCardView({ card, data, now, item, flows }: { card: RfqCard; data: Ma
     if (!r) return null;
     return (
       <div className={CARD}>
-        <Head caption={card.again ? "Quote Request Sent Again" : "Quote Request Sent"} title={`${r.id} · ${item}`} />
+        <Head caption={card.again ? "Quote Request Sent Again" : "Quote Request Sent"} title={`Quote request ${r.id} · ${item}`} />
         <Facts
           rows={[
             { label: "Services", value: servicesWords(r.services) },
@@ -173,6 +174,7 @@ function RfqCardView({ card, data, now, item, flows }: { card: RfqCard; data: Ma
           ]}
         />
         <p className="m-0 text-sm leading-sm text-text-secondary">{paymentLineOf(order, orderStatus, manufacturerOf(order.manufacturerId)?.name ?? "the manufacturer", delivered)}</p>
+        {order.question && order.question.at <= now && <OrderQuestion order={order} waiting={orderStatus === "needs_answer"} />}
         <LinkButton href={orderHref(order.id)} hierarchy="secondary" className="w-full">
           View Order
         </LinkButton>
@@ -242,6 +244,49 @@ function RfqCardView({ card, data, now, item, flows }: { card: RfqCard; data: Ma
           </Button>
         </div>
       )}
+    </div>
+  );
+}
+
+/** U28: the manufacturer's one question on an order, and your answer. While the order says Needs
+ *  your answer, the answer is written here; production goes on once it's sent. */
+function OrderQuestion({ order, waiting }: { order: Order; waiting: boolean }) {
+  const toast = usePostToast();
+  const [text, setText] = React.useState("");
+  const [shown, setShown] = React.useState<string | null>(null);
+  const q = order.question;
+  const fieldId = React.useId();
+  const errorId = React.useId();
+  if (!q) return null;
+  const send = () => {
+    const r = changeManufacturing((d) => answerOrderQuestion(d, order.id, text, Date.now()));
+    if (!r.ok) return setShown(r.reason);
+    setShown(null);
+    setText("");
+    toast("Answer sent. Production goes on.");
+  };
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border border-solid border-border px-5 py-5">
+      <span className="text-sm font-medium leading-sm text-text-secondary">{`Question · ${shortDate(q.at)}`}</span>
+      <p className="m-0 text-md leading-md text-text-primary">{q.text}</p>
+      {q.answer ? (
+        <p className="m-0 text-md leading-md text-text-secondary">{`Your answer: ${q.answer.text}`}</p>
+      ) : waiting ? (
+        <>
+          <label htmlFor={fieldId} className="text-md leading-md text-[color:var(--color-input-label)]">
+            Your answer
+          </label>
+          <Textarea id={fieldId} rows={3} maxLength={2000} value={text} onValueChange={setText} aria-invalid={!!shown || undefined} aria-describedby={shown ? errorId : undefined} />
+          {shown && (
+            <p id={errorId} role="alert" className="m-0 text-sm leading-sm text-[color:var(--color-input-error-text)]">
+              {shown}
+            </p>
+          )}
+          <Button type="button" hierarchy="primary" size="md" className={SMALL} onClick={send}>
+            Send answer
+          </Button>
+        </>
+      ) : null}
     </div>
   );
 }

@@ -24,7 +24,7 @@ export type ChargeKind = "board" | "components" | "assembly" | "stencil" | "prin
 /** One Charge Details line, for the whole quantity. `cents` null shows "-" (nothing to charge,
  *  e.g. no through-hole parts to hand-solder). `grouped` lines sit in the "Economic PCBA Price"
  *  group (B32). */
-export type ChargeLine = { label: string; cents: number | null; kind: ChargeKind; grouped: boolean };
+export type ChargeLine = { label: string; cents: number | null; kind: ChargeKind; grouped: boolean; note?: string };
 
 // ─────────────────────────────── the sample table (Prototype only) ───────────────────────────────
 
@@ -117,7 +117,7 @@ const bomUnits = (bom: readonly BomLine[], pred: (l: BomLine) => boolean) => bom
 
 // ─────────────────────────────── a board (B32) ───────────────────────────────
 
-type UnitLine = { label: string; unit: number | null; kind: ChargeKind; grouped: boolean; always?: boolean };
+type UnitLine = { label: string; unit: number | null; kind: ChargeKind; grouped: boolean; always?: boolean; note?: string };
 
 function pcbUnitLines(spec: PcbSpec, qty: number, bom?: readonly BomLine[]): UnitLine[] {
   const n = q1(qty);
@@ -151,13 +151,16 @@ function pcbUnitLines(spec: PcbSpec, qty: number, bom?: readonly BomLine[]): Uni
   if (a) {
     const parts = bom ?? [];
     const g = (label: string, unit: number | null, kind: ChargeKind = "assembly", always = true): UnitLine => ({ label, unit, kind, grouped: true, always });
-    const components = parts.length ? parts.reduce((s, l) => s + Math.max(0, l.qty) * bomLineCents(l, Math.max(0, l.qty) * n), 0) : null;
+    // UX study U3: the parts are paid for only when the manufacturer buys them; By Customer posts
+    // them, so the line shows "You send the parts" and charges nothing.
+    const byYou = a.partsSelection === "By Customer";
+    const components = byYou ? null : parts.length ? parts.reduce((s, l) => s + Math.max(0, l.qty) * bomLineCents(l, Math.max(0, l.qty) * n), 0) : null;
     const extended = parts.filter((l) => !PASSIVE.test(l.ref) && !THT.test(l.ref)).length;
     const smt = parts.length ? bomUnits(parts, (l) => !THT.test(l.ref)) : 20;
     const tht = bomUnits(parts, (l) => THT.test(l.ref));
     const standard = a.pcbaType === "Standard";
     lines.push(
-      g("Components", components, "components"),
+      { ...g("Components", components, "components"), ...(byYou ? { note: "You send the parts" } : null) },
       g("Extended components fee", extended ? spread(extended * 300, n) : null),
       g("SMT Assembly", Math.round(smt * 1.5) + spread(standard ? 2500 : 800, n)),
       g("Hand-soldering labor fee", tht ? tht * 25 : null),
@@ -186,7 +189,7 @@ function pcbUnitLines(spec: PcbSpec, qty: number, bom?: readonly BomLine[]): Uni
 }
 
 const toCharge = (lines: UnitLine[], qty: number): ChargeLine[] =>
-  lines.map((l) => ({ label: l.label, cents: l.unit === null ? null : l.unit * q1(qty), kind: l.kind, grouped: l.grouped }));
+  lines.map((l) => ({ label: l.label, cents: l.unit === null ? null : l.unit * q1(qty), kind: l.kind, grouped: l.grouped, ...(l.note ? { note: l.note } : null) }));
 const unitSum = (lines: UnitLine[]) => lines.reduce((s, l) => s + (l.unit ?? 0), 0);
 
 /** Charge Details for a board at a quantity (B32): a line per priced choice, the PCBA group
@@ -277,7 +280,9 @@ export function servicesOf(parts: readonly DraftPart[], include: Readonly<Record
   const assembly = boards.some((p) => p.pcb!.assembly);
   return {
     fabrication: boards.length > 0,
-    sourcing: assembly,
+    // U3: parts sourcing only when the manufacturer buys the parts (rules.partsForServices reads
+    // the tick back as Parts Selection, so the two agree).
+    sourcing: boards.some((p) => p.pcb!.assembly?.partsSelection === "By Manufacturer"),
     assembly,
     printing: prints.length > 0,
     stencil: boards.some((p) => p.pcb!.stencil),

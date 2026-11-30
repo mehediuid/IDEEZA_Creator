@@ -68,10 +68,14 @@ export function MfrMeta({ m, reviews = false }: { m: Manufacturer; reviews?: boo
 }
 
 /** The initials avatar with the company name, and the ★ · place line under it (`meta`). */
+/** A manufacturer's initials fill, dark enough for white initials (about 4.5:1, UX study U33):
+ *  the 600 green and orange read about 3.3:1, so they take the 700 step of the same DS colour. */
+export const mfrFillOf = (tone: string): string => tone.replace(/--color-(green|orange)-600\b/, "--color-$1-700");
+
 export function MfrAvatar({ m, size = "sm", meta = true, className }: { m: Manufacturer; size?: AvatarSize; meta?: boolean; className?: string }) {
   return (
     <span className={cn("flex min-w-0 items-center gap-[12px]", className)}>
-      <Avatar initials={m.initials} color={m.tone} size={size} />
+      <Avatar initials={m.initials} color={mfrFillOf(m.tone)} size={size} />
       <span className="flex min-w-0 flex-col gap-[2px]">
         <span className="truncate text-md font-semibold leading-md text-text-primary">{m.name}</span>
         {meta && <MfrMeta m={m} />}
@@ -212,7 +216,8 @@ export function ChargeDetails({
   const top = shown.filter((l) => !l.grouped && l.kind !== "stencil");
   const group = shown.filter((l) => l.grouped);
   const after = shown.filter((l) => !l.grouped && l.kind === "stencil");
-  const value = (l: ChargeLine) => (l.cents === null ? "-" : usd2(l.cents));
+  // A line with a note says it in place of an amount: Components "You send the parts" (U3).
+  const value = (l: ChargeLine) => l.note ?? (l.cents === null ? "-" : usd2(l.cents));
   return (
     <section aria-label={title} className={cn(RAIL, className)}>
       <div className="flex items-center justify-between gap-[8px]">
@@ -231,7 +236,7 @@ export function ChargeDetails({
             aria-expanded={open}
             aria-controls={groupId}
             onClick={() => setOpen(!open)}
-            className="flex items-center justify-between gap-[8px] rounded-sm text-left text-md font-semibold leading-md text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="flex min-h-[24px] items-center justify-between gap-[8px] rounded-sm text-left [@media(pointer:coarse)]:min-h-[var(--touch-min)] text-md font-semibold leading-md text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             {groupLabel}
             <Icon icon={open ? ArrowUp01Icon : ArrowDown01Icon} size={16} />
@@ -270,7 +275,7 @@ function summaryAmount(l: SummaryLine, i: number): string {
 
 /**
  * The Order Summary (F06, F27: one design everywhere): the lines, an optional slot between them
- * and the Total (the coupon field at checkout), Total, "Your Target was $x" only with a Targeted
+ * and the Total (the coupon field at checkout), Total, "Your target was $x per unit" only with a Targeted
  * Price (F29), the main button and the terms line.
  */
 export function SummaryRail({
@@ -306,7 +311,7 @@ export function SummaryRail({
           <span className="text-md font-semibold leading-md text-text-primary">Total</span>
           <span className="text-2xl font-semibold leading-2xl tabular-nums text-text-brand">{usd(totalCents)}</span>
         </div>
-        {targetCents !== null && targetCents > 0 && <span className="self-end text-sm leading-sm text-text-secondary">Your Target was {usd(targetCents)}</span>}
+        {targetCents !== null && targetCents > 0 && <span className="self-end text-sm leading-sm text-text-secondary">Your target was {usd2(targetCents)} per unit</span>}
       </div>
       {action}
       {terms && <p className="m-0 text-sm leading-sm text-text-secondary">{TERMS_LINE}</p>}

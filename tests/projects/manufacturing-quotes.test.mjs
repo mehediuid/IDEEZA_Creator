@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 const view = await import("../../.tmp-test/lib/manufacturing/quotes-view.js");
+const fit = await import("../../.tmp-test/lib/manufacturing/fit.js");
 const chat = await import("../../.tmp-test/lib/manufacturing/chat.js");
 const rules = await import("../../.tmp-test/lib/manufacturing/rules.js");
 const price = await import("../../.tmp-test/lib/manufacturing/price.js");
@@ -60,7 +61,7 @@ test("Quote Details: What's Included follows the request, the breakdown adds up 
   assert.equal(rows.length, Object.values(r.services).filter(Boolean).length);
   for (const row of rows) assert.equal(typeof row.included, "boolean");
   const lines = view.breakdownOf(q.prices[0]);
-  assert.deepEqual(lines.map((l) => l.label), ["Base Amount", "Missing part Amount", "Substitute part Amount", "Counter Price", "Grand Total"]);
+  assert.deepEqual(lines.map((l) => l.label), ["Base Amount", "Parts it can't get (credited)", "Suggested parts (added)", "Counter Price", "Grand Total"]);
   const p = q.prices[0];
   assert.equal(lines.at(-1).value, money.usd(price.quoteTotalCents(p)));
   assert.equal(price.quoteTotalCents(p), p.baseCents - p.missingCreditCents + p.substituteCents + p.counterCents);
@@ -165,4 +166,18 @@ test("a stored rfq conversation reads back; Messages links start one (I01)", () 
   assert.equal(links.startHref(start), "/messages/new?to=mf%3Aprecision-circuit&rfq=s-mfd-hub");
   assert.equal(people.personOf("mf:precision-circuit", { teams: [], creators: [] }).name, "PrecisionCircuit Co.");
   assert.equal(mrules.subjectKeyOf({ kind: "rfq", draftId: "d1", manufacturerId: "m1", title: "x" }), "r:d1:m1");
+});
+
+test("round 2: MOQ, a partial fit that quotes or declines, compare, keep my part (U13, U14, U15, U17)", async () => {
+  const { minimumLine, answerOf, quotedVolumeOf } = fit;
+  assert.equal(minimumLine(25, [20]), "Minimum order 25: you asked for 20");
+  assert.equal(answerOf({ level: "partial", fails: ["No testing"], declines: [] }), "quote");
+  assert.equal(answerOf({ level: "partial", fails: ["No ENIG finish"], declines: ["No ENIG finish"] }), "decline");
+  assert.equal(quotedVolumeOf({ moq: 25 }, 20), 25);
+  assert.equal(quotedVolumeOf({ moq: 25 }, 100), 100);
+  assert.equal(view.moneyFor([600_000, 1_437_750])(600_000), "$6,000.00");
+  assert.equal(view.moneyFor([600_000])(600_000), "$6,000");
+  assert.equal(view.minimumNoteOf({ prices: [{ volume: 25 }] }, { volumes: [20] }), "Quoted at our minimum of 25 pcs");
+  assert.equal(view.minimumNoteOf({ prices: [{ volume: 20 }] }, { volumes: [20] }), null);
+  assert.match(rules.keepPartsMessage([{ ref: "U1", original: { name: "ESP32-C3 module" } }]), /my own part: U1 \(ESP32-C3 module\)/);
 });

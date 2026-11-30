@@ -6,7 +6,8 @@
 // Edit Address, several → the chooser); with none, "+ Add Shipping Address" and the method off
 // (F09); "Use shipping address as default billing address", unticked → the Billing Address form
 // (F13); and the Estimate Shipping Date. Each method says when it would arrive ("Arrives by 12 Dec",
-// UX study U20), and so does the line under the Estimate Shipping Date.
+// UX study U20), and so does the line under the Estimate Shipping Date. One info row says what the
+// total covers and that import duty may be charged on arrival (U19).
 
 import * as React from "react";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -122,6 +123,8 @@ export function ShippingStep({
           </span>
         </div>
       )}
+
+      {/* The import-duty line (U19) lives in the Order Summary, which shows on every step: one place. */}
 
       {dialog === "add" && <AddressDialog open address={null} firstAddress={addresses.length === 0} onClose={() => setDialog(null)} onSaved={() => setDialog(null)} />}
       {dialog === "edit" && shipTo && <AddressDialog open address={shipTo} onClose={() => setDialog(null)} onSaved={() => setDialog(null)} />}

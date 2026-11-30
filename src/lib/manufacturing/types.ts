@@ -165,6 +165,12 @@ export type Draft = {
   madeFrom?: { productId: string; productName: string; buildId: string; at: number }[];
   /** Planted sample work (Prototype only). */
   sample?: boolean;
+  /** UX study U29: a Re-order's draft remembers the order it repeats (its request, manufacturer
+   *  and per-unit price), so Request Quote opens filled in and checkout can compare prices. */
+  reorderOf?: { orderId: string; requestId: string; manufacturerId: string; unitCents: number };
+  /** The parts whose spec page was saved or passed with Next (UX study U10): PCB Details' Next
+   *  names the first part not in this list. */
+  reviewed?: string[];
 };
 
 // ─────────────────────────────── request and quotes ───────────────────────────────
@@ -264,6 +270,9 @@ export type Quote = {
   /** Accept & Continue was pressed for this volume and checkout isn't paid yet (UX study U43):
    *  the card reads Accepted with Continue to checkout. Paying gives the quote its order. */
   acceptedVolume?: number;
+  /** Review Parts' "Keep my part" (UX study U17): the substitutes the maker kept as their own part.
+   *  A Request Revise goes with them; the revised quote leaves them out. */
+  keptParts?: string[];
 };
 
 // ─────────────────────────────── addresses ───────────────────────────────
@@ -284,6 +293,8 @@ export type StepId = "confirmed" | "sourcing" | "fabrication" | "assembly" | "qa
 export type OrderStatus =
   | "accepted"
   | "in_progress"
+  /** UX study U28: the manufacturer asked a question and production waits for your answer. */
+  | "needs_answer"
   | "shipped"
   | "delivered"
   | "completed"
@@ -326,7 +337,12 @@ export type Order = {
   copy: CopySource | null;
   tracking?: { carrier: string; number: string };
   cancel?: { reason: string; text: string; at: number; answerAt: number; agreed?: boolean };
-  refund?: { reason: string; cents: number; text: string; at: number; answerAt: number; outcome?: "refunded" | "refused" };
+  /** U26: `files` = the photos or files sent with the request (the manufacturer agrees when there are some). */
+  refund?: { reason: string; cents: number; text: string; at: number; answerAt: number; outcome?: "refunded" | "refused"; files?: DisputeMessage["files"] };
+  /** U24: a Change address request before Shipped; the manufacturer agrees at `answerAt`. */
+  addressChange?: { to: Address; at: number; answerAt: number };
+  /** U28: the manufacturer's one question; production waits from `at` until it's answered. */
+  question?: { at: number; text: string; answer?: { text: string; at: number } };
   dispute?: { caseId: string; openedAt: number; reason: string; cents: number; messages: DisputeMessage[] };
   /** Confirm Delivery (G12); else the money goes to the manufacturer 14 days after delivery (D5). */
   confirmedAt?: number;

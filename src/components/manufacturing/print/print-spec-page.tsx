@@ -1,7 +1,7 @@
 "use client";
 
 // 3D Details (plan C01–C11; V3D04–V3D11): a 3D part's specification, as the Figma draws it —
-// breadcrumb "Manufacturing Project › Manufacturing Details › 3D Details", the part's name and
+// breadcrumb "Manufacturing › Manufacturing Details › 3D Details", the part's name and
 // Save change; a form card with the 3D Layout Viewer row (its eye opens the part's own model,
 // F15), 3D Technology, Material (the list follows the technology, F16), Color, Surface Finish, Qty,
 // Product Desc (the two-level menu, F17) and Remark 3D; Charge Details on the right (below the
@@ -26,10 +26,10 @@ import { usd2 } from "@/lib/manufacturing/money";
 import { chargeTotalCents, printChargeLines } from "@/lib/manufacturing/price";
 import { volumeOf } from "@/lib/manufacturing/request-form";
 import { draftHref, hubHref } from "@/lib/manufacturing/routes";
-import { draftOf, printSpecProblem, quantityProblem, QUANTITY_MAX, savePrintSpec } from "@/lib/manufacturing/rules";
+import { draftOf, markReviewed, printSpecProblem, quantityProblem, QUANTITY_MAX, savePrintSpec } from "@/lib/manufacturing/rules";
 import { changeManufacturing, useManufacturing } from "@/lib/manufacturing/store";
 import type { Draft, DraftPart, PrintSpec } from "@/lib/manufacturing/types";
-import { PHONE_BAR } from "../pcb/fields";
+import { PHONE_BAR, SAME_QTY } from "../pcb/fields";
 import { FieldRow, RadioCards } from "./radio-cards";
 import { ProductDescField } from "./product-desc-field";
 import { useLeaveGuard } from "./use-leave-guard";
@@ -91,6 +91,8 @@ function PrintForm({ draft, part }: { draft: Draft; part: DraftPart }) {
       toast(res.reason);
       return;
     }
+    // U10: looked at, so PCB Details' Next skips this part.
+    changeManufacturing((d) => markReviewed(d, draft.id, part.id, Date.now()));
     toast(`${part.name} saved`);
     router.push(draftHref(draft.id));
   };
@@ -99,7 +101,7 @@ function PrintForm({ draft, part }: { draft: Draft; part: DraftPart }) {
     <>
       <PageHeader
         breadcrumb={
-          <Breadcrumb trail={[{ label: "Manufacturing Project", href: hubHref() }, { label: "Manufacturing Details", href: draftHref(draft.id) }, { label: "3D Details" }]} />
+          <Breadcrumb trail={[{ label: "Manufacturing", href: hubHref() }, { label: "Manufacturing Details", href: draftHref(draft.id) }, { label: "3D Details" }]} />
         }
         title={part.name}
         actions={
@@ -134,7 +136,7 @@ function PrintForm({ draft, part }: { draft: Draft; part: DraftPart }) {
             onChange={(v) => set({ surfaceFinish: v === "Yes" })}
           />
           <FieldRow label="Qty" labelId={`${qtyId}-label`} htmlFor={qtyId}>
-            <div className="flex max-w-[240px] flex-col gap-[4px]">
+            <div className="flex max-w-[360px] flex-col gap-[4px]">
               <NumberInput
                 id={qtyId}
                 size="lg"
@@ -143,8 +145,11 @@ function PrintForm({ draft, part }: { draft: Draft; part: DraftPart }) {
                 value={qtyText}
                 onChange={setQtyText}
                 stepsWhat="quantity"
-                ariaDescribedBy={qtyError ? qtyErrorId : undefined}
+                ariaDescribedBy={[qtyError ? qtyErrorId : null, `${qtyId}-same`].filter(Boolean).join(" ")}
               />
+              <span id={`${qtyId}-same`} className="text-sm leading-sm text-text-secondary">
+                {SAME_QTY}
+              </span>
               {qtyError && (
                 <span id={qtyErrorId} className="text-sm leading-sm text-[color:var(--color-input-error-text)]">
                   {qtyError}

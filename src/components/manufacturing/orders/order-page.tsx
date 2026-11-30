@@ -17,6 +17,12 @@
 //     Details → the accepted spec;
 //   - Production Progress (G09, F30): steps 1–7, done ✓ / current / upcoming, a time only on a
 //     step that was reached.
+// UX study round 2: the status's own action is in the banner above the tabs, once (Answer, Confirm
+// Delivery, Open Dispute Center); the rail's Track Shipment is primary once Shipped, secondary before (U28);
+// "Step 3 of 7 · PCB fabrication" on the Overview while it's made (U28); Change address beside
+// Address until Shipped, "Address change requested" meanwhile (U24); a late Shipped order can
+// Request Refund, and Report a Problem opens the order's own choice (report-dialog.tsx, U25);
+// dates read "29 Nov" (U31).
 // Below the rail width (1024 px) the rail sits under the column; rows stack on a phone.
 
 import * as React from "react";
@@ -24,15 +30,14 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CircuitBoardIcon, CubeIcon, PackageSearchIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { Badge, Banner, Button, PageHeader, StateCard, WITH_RAIL, buttonVariants } from "@/components/ideeza";
+import { Badge, Banner, Button, PageHeader, StateCard, WITH_RAIL, buttonVariants, linkVariants } from "@/components/ideeza";
 import { TabStrip } from "@/components/projects/details/tab-strip";
 import { Breadcrumb } from "@/components/projects/details/breadcrumb";
-import { openReportProblem } from "@/lib/support/open-report";
 import { manufacturerMessageHref } from "@/lib/messages/rfq-thread";
 import { manufacturerOf } from "@/lib/manufacturing/manufacturers";
 import { buildTimeLabel } from "@/lib/manufacturing/catalog";
-import { arrivesByText } from "@/lib/manufacturing/checkout";
-import { dateTimeText, dayMonth } from "@/lib/manufacturing/money";
+import { arrivesByText, shortDate } from "@/lib/manufacturing/checkout";
+import { dateTimeText } from "@/lib/manufacturing/money";
 import {
   asQuoted,
   groupCentsOf,
@@ -45,18 +50,23 @@ import {
   paymentLineOf,
   scopeOf,
   standOf,
+  stepLineOf,
 } from "@/lib/manufacturing/orders-view";
 import { disputeHref, hubHref, orderHref, type OrderTab } from "@/lib/manufacturing/routes";
 import {
+  addressAskedOf,
   addressText,
+  canChangeAddressOf,
   currentStepOf,
   deliveredAtOf,
   isHistory,
+  isLateOf,
   orderDatesOf,
   orderOf,
   orderStatusOf,
   quoteOf,
   requestOf,
+  shipToOf,
   stepsOf,
   trackingOf,
   type StepView,
@@ -66,7 +76,8 @@ import type { DraftPart, FileRef, ManufacturingData, Order, OrderStatus, PartKin
 import { cn } from "@/lib/utils";
 import { ManufacturingFrame } from "../manufacturing-frame";
 import { MfrAvatar, Money, OrderChip, PartThumb, SampleTag, SummaryRail } from "../kit";
-import { ConfirmDeliveryDialog, TrackShipmentDialog } from "./dialogs";
+import { ChangeAddressDialog, ConfirmDeliveryDialog, RefundDialog, TrackShipmentDialog } from "./dialogs";
+import { ReportProblemDialog } from "./report-dialog";
 import { OrderRowMenu } from "./order-menu";
 import { PcbDetailsDialog, PrintDetailsDialog } from "./spec-dialogs";
 
@@ -116,7 +127,7 @@ function OrderNotFound() {
   );
 }
 
-type PageDialog = { kind: "confirm" } | { kind: "track" } | { kind: "spec"; part: DraftPart } | null;
+type PageDialog = { kind: "confirm" } | { kind: "track" } | { kind: "refund" } | { kind: "report" } | { kind: "address" } | { kind: "spec"; part: DraftPart } | null;
 
 function OrderView({ order, data, now }: { order: Order; data: ManufacturingData; now: number }) {
   const router = useRouter();
@@ -127,7 +138,8 @@ function OrderView({ order, data, now }: { order: Order; data: ManufacturingData
   const m = manufacturerOf(order.manufacturerId);
   const mfrName = m?.name ?? "the manufacturer";
   const delivered = deliveredAtOf(order, now);
-  const stand = standOf(order, status, mfrName, delivered);
+  const stand = standOf(order, status, mfrName, delivered, now);
+  const late = isLateOf(order, now);
   const files: FileRef[] = requestOf(data, order.requestId)?.files ?? data.drafts.find((d) => d.id === order.draftId)?.files ?? [];
   const select = (t: OrderTab) => router.replace(orderHref(order.id, t), { scroll: false });
   const back = isHistory(status) ? ({ label: "Order History", href: hubHref("history") } as const) : ({ label: "Active Orders", href: hubHref("active") } as const);
@@ -153,9 +165,17 @@ function OrderView({ order, data, now }: { order: Order; data: ManufacturingData
           <Banner
             tone={stand.tone}
             action={
-              status === "delivered" ? (
+              addressAskedOf(order, now) ? undefined : status === "delivered" ? (
                 <Button type="button" hierarchy="primary" size="sm" className={TAP} onClick={() => setDialog({ kind: "confirm" })}>
                   Confirm Delivery
+                </Button>
+              ) : status === "needs_answer" ? (
+                <Link href={manufacturerMessageHref(order.manufacturerId, order.draftId)} className={buttonVariants({ hierarchy: "primary", size: "sm", className: TAP })}>
+                  Answer
+                </Link>
+              ) : late ? (
+                <Button type="button" hierarchy="secondary" size="sm" className={TAP} onClick={() => setDialog({ kind: "refund" })}>
+                  Request Refund
                 </Button>
               ) : status === "disputed" ? (
                 <Link href={disputeHref(order.id)} className={buttonVariants({ hierarchy: "secondary", size: "sm", className: TAP })}>
@@ -172,7 +192,18 @@ function OrderView({ order, data, now }: { order: Order; data: ManufacturingData
 
         <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="flex flex-col gap-8">
           <h2 className="m-0 text-xl font-semibold leading-xl text-text-primary">{TABS.find((t) => t.id === tab)?.label}</h2>
-          {tab === "overview" && <Overview order={order} status={status} now={now} payment={paymentLineOf(order, status, mfrName, delivered)} onTrack={() => setDialog({ kind: "track" })} />}
+          {tab === "overview" && (
+            <Overview
+              order={order}
+              status={status}
+              now={now}
+              payment={paymentLineOf(order, status, mfrName, delivered)}
+              onTrack={() => setDialog({ kind: "track" })}
+              onReport={() => setDialog({ kind: "report" })}
+              onAddress={() => setDialog({ kind: "address" })}
+              onProgress={() => select("progress")}
+            />
+          )}
           {tab === "products" && <ProductDetails order={order} data={data} onView={(part) => setDialog({ kind: "spec", part })} />}
           {tab === "progress" && <Progress steps={stepsOf(order, now)} />}
         </div>
@@ -180,13 +211,16 @@ function OrderView({ order, data, now }: { order: Order; data: ManufacturingData
 
       <ConfirmDeliveryDialog order={order} open={dialog?.kind === "confirm"} onClose={() => setDialog(null)} />
       <TrackShipmentDialog order={order} open={dialog?.kind === "track"} onClose={() => setDialog(null)} />
+      <RefundDialog order={order} open={dialog?.kind === "refund"} onClose={() => setDialog(null)} />
+      <ChangeAddressDialog order={order} open={dialog?.kind === "address"} onClose={() => setDialog(null)} />
+      <ReportProblemDialog order={order} open={dialog?.kind === "report"} onClose={() => setDialog(null)} onRefund={() => setDialog({ kind: "refund" })} />
       <PcbDetailsDialog order={order} part={dialog?.kind === "spec" && dialog.part.kind === "pcb" ? dialog.part : null} files={files} open={dialog?.kind === "spec"} onClose={() => setDialog(null)} />
       <PrintDetailsDialog order={order} part={dialog?.kind === "spec" && dialog.part.kind === "3d" ? dialog.part : null} files={files} open={dialog?.kind === "spec"} onClose={() => setDialog(null)} />
     </>
   );
 }
 
-/** Ordered Jun 20 · Est. ship Jun 28 · Arrives by 2 Jul — each says what happened once it has. The
+/** Ordered 20 Jun · Est. ship 28 Jun · Arrives by 2 Jul — each says what happened once it has. The
  *  estimates are the dates checkout promised (U20), never the sample clock's. */
 function HeaderChips({ order, status, now }: { order: Order; status: OrderStatus; now: number }) {
   const d = orderDatesOf(order);
@@ -194,9 +228,9 @@ function HeaderChips({ order, status, now }: { order: Order; status: OrderStatus
   const stopped = status === "cancelled" || status === "cancel_requested";
   return (
     <>
-      <Badge tone="brand">{`Ordered ${dayMonth(d.ordered)}`}</Badge>
-      {!stopped && <Badge tone="brand">{step >= 5 ? `Shipped ${dayMonth(d.ship)}` : `Est. ship ${dayMonth(orderShipDateOf(order))}`}</Badge>}
-      {!stopped && <Badge tone="brand">{step >= 6 ? `Delivered ${dayMonth(d.delivery)}` : arrivesByText(orderArrivesByOf(order))}</Badge>}
+      <Badge tone="brand">{`Ordered ${shortDate(d.ordered)}`}</Badge>
+      {!stopped && <Badge tone="brand">{step >= 5 ? `Shipped ${shortDate(d.ship)}` : `Est. ship ${shortDate(orderShipDateOf(order))}`}</Badge>}
+      {!stopped && <Badge tone="brand">{step >= 6 ? `Delivered ${shortDate(d.delivery)}` : arrivesByText(orderArrivesByOf(order))}</Badge>}
       <span className="tabular-nums">{order.id}</span>
       {order.copy && <span>{`From ${order.copy.label}`}</span>}
     </>
@@ -205,14 +239,41 @@ function HeaderChips({ order, status, now }: { order: Order; status: OrderStatus
 
 // ─────────────────────────── Production Overview (G06) ───────────────────────────
 
-function Overview({ order, status, now, payment, onTrack }: { order: Order; status: OrderStatus; now: number; payment: string; onTrack: () => void }) {
+type OverviewActions = { onTrack: () => void; onReport: () => void; onAddress: () => void; onProgress: () => void };
+
+function Overview({
+  order,
+  status,
+  now,
+  payment,
+  onTrack,
+  onReport,
+  onAddress,
+  onProgress,
+}: { order: Order; status: OrderStatus; now: number; payment: string } & OverviewActions) {
   const m = manufacturerOf(order.manufacturerId);
   const tracking = trackingOf(order, now);
   const reasonId = React.useId();
-  const report = () => openReportProblem({ details: `Manufacturing order ${order.id} (${order.projectName}${m ? `, ${m.name}` : ""}): ` });
+  const making = status === "accepted" || status === "in_progress" || status === "needs_answer";
+  const asked = addressAskedOf(order, now);
+  // The status's own action (Answer, Confirm Delivery, Open Dispute Center) lives once, in the
+  // banner above the tabs, so it shows on every tab; the rail doesn't repeat it. Track Shipment
+  // is the rail's primary once shipped, secondary before (U28).
   return (
     <div className={WITH_RAIL}>
       <div className="flex min-w-0 flex-col gap-8">
+        {making && (
+          <Banner
+            tone="info"
+            action={
+              <button type="button" onClick={onProgress} className={cn(linkVariants({ size: "sm" }), TAP)}>
+                See Production Progress
+              </button>
+            }
+          >
+            {stepLineOf(currentStepOf(order, now))}
+          </Banner>
+        )}
         <section aria-labelledby="scope-h" className={CARD}>
           <div className="flex flex-col gap-1">
             <h3 id="scope-h" className="m-0 text-lg font-semibold leading-lg text-text-primary">
@@ -257,7 +318,20 @@ function Overview({ order, status, now, payment, onTrack }: { order: Order; stat
           </h3>
           <dl className="m-0 flex flex-col gap-6">
             <Stacked label="Shipping Method" value={`${order.shipping.name} · ${order.shipping.days}`} />
-            <Stacked label="Address" value={addressText(order.shipTo)} />
+            <div className="flex flex-col gap-1">
+              <dt className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm leading-sm text-text-secondary">
+                Address
+                {canChangeAddressOf(order, now) && !asked && (
+                  <button type="button" aria-haspopup="dialog" onClick={onAddress} className={cn(linkVariants({ size: "sm" }), TAP)}>
+                    Change address
+                  </button>
+                )}
+              </dt>
+              <dd className="m-0 text-md leading-md text-text-primary [overflow-wrap:anywhere]">{addressText(shipToOf(order, now))}</dd>
+              {asked && order.addressChange && (
+                <dd className="m-0 text-sm leading-sm text-text-secondary [overflow-wrap:anywhere]">{`Address change requested: ${addressText(order.addressChange.to)}`}</dd>
+              )}
+            </div>
             <Stacked
               label="Tracking"
               value={tracking ? `${tracking.carrier} · ${tracking.number}` : status === "cancelled" || status === "cancel_requested" ? "Not shipped" : "Available once shipped"}
@@ -291,7 +365,7 @@ function Overview({ order, status, now, payment, onTrack }: { order: Order; stat
               <div className="flex flex-col gap-2">
                 <Button
                   type="button"
-                  hierarchy="tonal"
+                  hierarchy={tracking ? "primary" : "secondary"}
                   size="lg"
                   className={cn("w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-60", TAP)}
                   aria-disabled={!tracking || undefined}
@@ -306,7 +380,7 @@ function Overview({ order, status, now, payment, onTrack }: { order: Order; stat
                   </span>
                 )}
               </div>
-              <Button type="button" hierarchy="secondary" size="lg" className={cn("w-full", TAP)} onClick={report}>
+              <Button type="button" hierarchy="secondary" size="lg" aria-haspopup="dialog" className={cn("w-full", TAP)} onClick={onReport}>
                 Report a Problem
               </Button>
             </div>

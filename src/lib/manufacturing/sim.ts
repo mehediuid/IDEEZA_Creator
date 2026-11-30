@@ -1,10 +1,13 @@
 // The sample manufacturers acting on their own (X21, Prototype only). Nobody signs in as a
 // manufacturer, so every move is planned as a timestamp when you act (rules.ts) and lands here
 // once that time has passed:
-// - a request's answer (5, 10, 15, 20 s after sending): a quote for every volume, valid 7 days,
-//   or a decline with its reason ("Manufacturing capability mismatch" and what fails);
+// - a request's answer (5, 10, 15, 20 s after sending): a quote for every volume, valid 30 days,
+//   or a decline with its reason ("Manufacturing capability mismatch" and what fails). A volume
+//   under the manufacturer's minimum is quoted at its minimum (U13: "Quoted at our minimum of 25
+//   pcs"); a service it doesn't offer is left out of the quote, a board limit declines (U14);
 // - a received quote past its Valid until is written Expired;
-// - a Request Revise answered 8 s later: 5 % lower, the next revision, valid 7 more days;
+// - a Request Revise answered 8 s later: 5 % lower, the next revision, valid 30 more days; when
+//   Review Parts kept your own part (U17) the revised quote leaves that substitute out instead;
 // - an order reaching Shipped gets its carrier and a sample tracking number (the steps themselves
 //   are planned in `stepAt`, so the status follows the clock without a write);
 // - a cancel request agreed 6 s later; a refund request answered 10 s later: refunded when it
@@ -13,13 +16,21 @@
 // Pure, relative imports only.
 
 import { AUTO_RELEASE_DAYS, DISPUTE_ANSWER_LINE, QUOTE_VALID_DAYS, shippingMethodOf } from "./catalog";
-import { fitOf } from "./fit";
+import { declineReasonsOf, fitOf, quotedVolumeOf } from "./fit";
 import { nextCaseId } from "./ids";
 import { manufacturerOf } from "./manufacturers";
 import { DAY_MS, usd } from "./money";
 import { quotePriceFor, quoteTotalCents, wholeUnits } from "./price";
-import { currentStepOf, orderStatusOf, paidCentsOf } from "./rules";
-import type { ManufacturingData, Order, Quote } from "./types";
+import { currentStepOf, orderStatusOf, paidCentsOf, partsForServices } from "./rules";
+import type { ManufacturingData, Order, Quote, QuoteRequest } from "./types";
+
+/** The request as this quote prices it (U14): only the services it includes, the boards set to
+ *  match (no assembly lines when it doesn't assemble). */
+function asQuoted(r: QuoteRequest, q: Pick<Quote, "included">): QuoteRequest {
+  const services = { ...r.services };
+  for (const id of Object.keys(services) as (keyof typeof services)[]) services[id] = services[id] && q.included.includes(id);
+  return { ...r, services, parts: partsForServices(r.parts, services) };
+}
 
 /** A sample tracking number, the same every time for an order. */
 export function trackingNumberOf(orderId: string, carrier: string): string {
@@ -37,7 +48,8 @@ function landQuote(data: ManufacturingData, q: Quote, now: number): Quote {
     const r = data.requests.find((x) => x.id === next.requestId);
     const m = manufacturerOf(next.manufacturerId);
     if (r && m && next.plan.answer === "quote") {
-      const prices = r.volumes.map((v) => quotePriceFor(m, r, v, next.substitutes));
+      const volumes = [...new Set(r.volumes.map((v) => quotedVolumeOf(m, v)))];
+      const prices = volumes.map((v) => quotePriceFor(m, asQuoted(r, next), v, next.substitutes));
       next = {
         ...next,
         status: "received",
@@ -49,7 +61,7 @@ function landQuote(data: ManufacturingData, q: Quote, now: number): Quote {
         events: [...next.events, { at, kind: "received", note: `${usd(quoteTotalCents(prices[0]))} for ${prices[0].volume.toLocaleString("en-US")} pcs` }],
       };
     } else {
-      const fails = r && m ? fitOf(m, r.parts, r.include, r.services).fails : [];
+      const fails = r && m ? declineReasonsOf(fitOf(m, r.parts, r.include, r.services, r.volumes)) : [];
       const text = fails.length
         ? `We can't take this request as sent. ${fails.join(". ")}.`
         : "We can't take this request as sent: it needs more than our line makes today.";
@@ -67,10 +79,21 @@ function landQuote(data: ManufacturingData, q: Quote, now: number): Quote {
   // A revised quote.
   if (next.status === "received" && next.revise && next.revise.answerAt <= now) {
     const at = next.revise.answerAt;
-    const prices = next.prices.map((p) => ({ ...p, counterCents: p.counterCents - wholeUnits(quoteTotalCents(p) * 0.05, p.volume) }));
+    const kept = next.keptParts ?? [];
+    const r = data.requests.find((x) => x.id === next.requestId);
+    const m = manufacturerOf(next.manufacturerId);
+    // Keep my part (U17): the same quote with those substitutes left out; else 5 % lower.
+    const subs = kept.length ? next.substitutes.filter((x) => !kept.includes(x.id)) : next.substitutes;
+    const prices =
+      kept.length && r && m
+        ? next.prices.map((p) => ({ ...quotePriceFor(m, asQuoted(r, next), p.volume, subs), counterCents: p.counterCents }))
+        : next.prices.map((p) => ({ ...p, counterCents: p.counterCents - wholeUnits(quoteTotalCents(p) * 0.05, p.volume) }));
     next = {
       ...next,
       prices,
+      substitutes: subs,
+      keptParts: undefined,
+      partsReviewed: kept.length ? true : next.partsReviewed,
       revision: next.revision + 1,
       revise: undefined,
       receivedAt: at,
@@ -96,7 +119,8 @@ function landOrder(data: ManufacturingData, o: Order, now: number): Order {
   }
   if (next.refund && !next.refund.outcome && next.refund.answerAt <= now) {
     const at = next.refund.answerAt;
-    const fair = next.refund.cents * 2 <= paidCentsOf(next);
+    // UX study U26: a request with photos or files attached is agreed too.
+    const fair = !!next.refund.files?.length || next.refund.cents * 2 <= paidCentsOf(next);
     if (fair) next = { ...next, refund: { ...next.refund, outcome: "refunded" } };
     else {
       const m = manufacturerOf(next.manufacturerId);
@@ -168,6 +192,7 @@ export function nextEventAt(data: ManufacturingData, now: number): number | null
     const status = orderStatusOf(o, now);
     if (o.cancel && !o.cancel.agreed) soon(o.cancel.answerAt);
     if (o.refund && !o.refund.outcome) soon(o.refund.answerAt);
+    soon(o.addressChange?.answerAt);
     if (status === "accepted" || status === "in_progress" || status === "shipped") for (const t of o.stepAt) soon(t);
     if (status === "delivered" && o.confirmedAt === undefined) soon(o.stepAt[6] + AUTO_RELEASE_DAYS * DAY_MS);
   }

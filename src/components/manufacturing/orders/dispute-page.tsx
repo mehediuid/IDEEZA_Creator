@@ -6,33 +6,34 @@
 //   decision isn't simulated);
 // - the thread: each message's person and role (you, the manufacturer's contact, IDEEZA), date,
 //   text and files; the case's reason heads the opening message;
-// - the reply: Describe + Attachment (jpg, png, csv, docx) with an add slot, Cancel · Submit, and
-//   "IDEEZA answers within 7 business days.";
+// - the reply: Describe + Attachment (jpg, png, csv, docx) with an add slot (attachment-field.tsx,
+//   shared with Request Refund), Clear · Submit, and "IDEEZA answers within 7 business days.
+//   Decision expected by …" (UX study U26); breadcrumb Active Orders › ORD-… › Dispute;
 // - the case facts: the order, the manufacturer, Dispute ID, Date & Time, Dispute Reason, Dispute
 //   Amount, and every file of the thread as a tile that previews (pictures) and downloads.
 // The facts rail goes under the thread below 1024 px.
 
 import * as React from "react";
 import Link from "next/link";
-import { Add01Icon, Attachment01Icon, Cancel01Icon, Download04Icon, File02Icon, PackageSearchIcon, ViewIcon } from "@hugeicons/core-free-icons";
+import { Attachment01Icon, Download04Icon, File02Icon, PackageSearchIcon, ViewIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { useMe } from "@/components/dashboard/sidebar-account";
 import { IdeezaLogo } from "@/components/brand/ideeza-logo";
 import { Avatar, Badge, Button, ModalFrame, PageHeader, StateCard, Textarea, WITH_RAIL, buttonVariants, linkVariants } from "@/components/ideeza";
 import { usePostToast } from "@/components/innovations/toast";
 import { Breadcrumb } from "@/components/projects/details/breadcrumb";
-import { DISPUTE_ANSWER_LINE, DISPUTE_FILES_MAX, DISPUTE_FILE_TYPES } from "@/lib/manufacturing/catalog";
+import { DISPUTE_ANSWER_LINE } from "@/lib/manufacturing/catalog";
 import { manufacturerOf, type Manufacturer } from "@/lib/manufacturing/manufacturers";
-import { dateTimeText, sizeText, usd } from "@/lib/manufacturing/money";
-import { caseNumberOf, disputeFilesOf, extOf, isImageFile, type DisputeFileView } from "@/lib/manufacturing/orders-view";
+import { dateText, dateTimeText, sizeText, usd } from "@/lib/manufacturing/money";
+import { caseNumberOf, decisionByOf, disputeFilesOf, extOf, isImageFile, type DisputeFileView } from "@/lib/manufacturing/orders-view";
 import { hubHref, orderHref } from "@/lib/manufacturing/routes";
 import { disputeReplyProblem, orderOf, replyDispute, type DisputeFile } from "@/lib/manufacturing/rules";
 import { changeManufacturing, useManufacturing } from "@/lib/manufacturing/store";
 import type { DisputeMessage, Order } from "@/lib/manufacturing/types";
 import { cn } from "@/lib/utils";
 import { ManufacturingFrame } from "../manufacturing-frame";
-import { MfrAvatar, SampleTag } from "../kit";
-import { DISPUTE_ACCEPT, disputeFileOf } from "./dispute-files";
+import { MfrAvatar, SampleTag, mfrFillOf } from "../kit";
+import { AttachmentField } from "./attachment-field";
 
 const TAP = "[@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 const CARD = "flex min-w-0 flex-col gap-8 rounded-xl border border-solid border-border bg-bg-surface px-8 py-8 [@container(min-width:720px)]:px-10";
@@ -79,7 +80,7 @@ function DisputeView({ order, dispute }: { order: Order; dispute: NonNullable<Or
   return (
     <>
       <PageHeader
-        breadcrumb={<Breadcrumb trail={[{ label: "Manufacturing", href: hubHref("active") }, { label: "Dispute Details" }]} />}
+        breadcrumb={<Breadcrumb trail={[{ label: "Active Orders", href: hubHref("active") }, { label: order.id, href: orderHref(order.id) }, { label: "Dispute" }]} />}
         title={`Dispute Center Case ID#${num}`}
         meta={<Badge tone="warning">Pending</Badge>}
       />
@@ -125,6 +126,7 @@ function DisputeView({ order, dispute }: { order: Order; dispute: NonNullable<Or
             <Fact label="Date & Time">{dateTimeText(dispute.openedAt)}</Fact>
             <Fact label="Dispute Reason">{dispute.reason}</Fact>
             <Fact label="Dispute Amount">{usd(dispute.cents)}</Fact>
+            <Fact label="Decision expected by">{dateText(decisionByOf(dispute.openedAt))}</Fact>
           </dl>
           <section aria-labelledby="case-files-h" className="flex flex-col gap-6 rounded-lg border border-solid border-border px-6 py-6">
             <h2 id="case-files-h" className="m-0 text-md font-semibold leading-md text-text-primary">
@@ -177,7 +179,7 @@ function Author({ message, m }: { message: DisputeMessage; m: Manufacturer | nul
     message.author === "you"
       ? { avatar: <Avatar initials={me.initials} src={me.photo} size="md" />, name: `${me.name} (You)` }
       : message.author === "manufacturer"
-        ? { avatar: m ? <Avatar initials={m.initials} color={m.tone} size="md" /> : <Avatar initials="M" size="md" />, name: m ? `${m.contact} (${m.name})` : "The manufacturer" }
+        ? { avatar: m ? <Avatar initials={m.initials} color={mfrFillOf(m.tone)} size="md" /> : <Avatar initials="M" size="md" />, name: m ? `${m.contact} (${m.name})` : "The manufacturer" }
         : {
             avatar: (
               <span aria-hidden className="inline-flex size-[40px] shrink-0 items-center justify-center rounded-full border border-solid border-border bg-bg-surface">
@@ -274,27 +276,10 @@ function Reply({ order }: { order: Order }) {
   const [picked, setPicked] = React.useState<DisputeFile[]>([]);
   const [tried, setTried] = React.useState(false);
   const [refused, setRefused] = React.useState<string | null>(null);
-  const [busy, setBusy] = React.useState(false);
-  const inputRef = React.useRef<HTMLInputElement>(null);
   const problem = disputeReplyProblem(text, picked);
   const shown = refused ?? (tried ? problem : null);
   const textId = React.useId();
-  const typesId = React.useId();
   const errorId = React.useId();
-
-  const add = async (list: FileList | null) => {
-    if (!list?.length) return;
-    setBusy(true);
-    setRefused(null);
-    const room = Math.max(0, DISPUTE_FILES_MAX - picked.length);
-    const read = await Promise.all(Array.from(list).slice(0, room).map(disputeFileOf));
-    setBusy(false);
-    const bad = read.find((r): r is string => typeof r === "string");
-    if (bad) setRefused(bad);
-    else if (list.length > room) setRefused(`Up to ${DISPUTE_FILES_MAX} files.`);
-    setPicked((p) => [...p, ...read.filter((r): r is DisputeFile => typeof r !== "string")]);
-    if (inputRef.current) inputRef.current.value = "";
-  };
 
   const clear = () => {
     setText("");
@@ -331,52 +316,7 @@ function Reply({ order }: { order: Order }) {
         </label>
         <Textarea id={textId} rows={5} maxLength={4000} placeholder="Write here" value={text} onValueChange={setText} />
       </div>
-      <div className="flex flex-col gap-4">
-        <p id={typesId} className="m-0 flex flex-wrap items-baseline gap-x-3 text-md font-semibold leading-md text-text-primary">
-          Attachment <span className="text-sm font-regular leading-sm text-text-secondary">{`(File type: ${DISPUTE_FILE_TYPES.join(", ")})`}</span>
-        </p>
-        <ul role="list" aria-labelledby={typesId} className="m-0 flex flex-wrap gap-4 p-0">
-          {picked.map((f, i) => (
-            <li key={`${f.name}-${i}`} className="relative">
-              <span className="flex size-[96px] flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-solid border-border bg-bg-subtle px-2 text-center">
-                {f.url && isImageFile(f) ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={f.url} alt="" className="size-full object-cover" />
-                ) : (
-                  <>
-                    <span aria-hidden className="text-text-secondary">
-                      <Icon icon={File02Icon} size={20} />
-                    </span>
-                    <span className="line-clamp-2 break-all text-xs leading-xs text-text-primary">{f.name}</span>
-                  </>
-                )}
-              </span>
-              <button
-                type="button"
-                aria-label={`Remove ${f.name}`}
-                onClick={() => setPicked((p) => p.filter((_, j) => j !== i))}
-                className="absolute -right-[6px] -top-[6px] inline-flex size-[24px] items-center justify-center rounded-full border border-solid border-border bg-bg-surface text-text-secondary shadow-1 outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
-              >
-                <Icon icon={Cancel01Icon} size={12} />
-              </button>
-            </li>
-          ))}
-          {picked.length < DISPUTE_FILES_MAX && (
-            <li>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => inputRef.current?.click()}
-                className="flex size-[96px] flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border-strong bg-bg-subtle text-text-secondary outline-none transition-colors duration-fast hover:border-border-brand hover:text-text-brand focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-wait"
-              >
-                <Icon icon={Add01Icon} size={20} />
-                <span className="text-xs leading-xs">{busy ? "Adding…" : "Add file"}</span>
-              </button>
-            </li>
-          )}
-        </ul>
-        <input ref={inputRef} type="file" multiple accept={DISPUTE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => void add(e.target.files)} />
-      </div>
+      <AttachmentField files={picked} onFiles={setPicked} onProblem={setRefused} />
       {shown && (
         <p id={errorId} role="alert" className="m-0 text-md leading-md text-text-error">
           {shown}
@@ -384,7 +324,7 @@ function Reply({ order }: { order: Order }) {
       )}
       <div className="grid grid-cols-2 gap-6">
         <Button type="button" hierarchy="secondary" size="lg" className={cn("w-full", TAP)} onClick={clear}>
-          Cancel
+          Clear
         </Button>
         <Button
           type="submit"
@@ -397,7 +337,7 @@ function Reply({ order }: { order: Order }) {
           Submit
         </Button>
       </div>
-      <p className="m-0 text-sm leading-sm text-text-secondary">{DISPUTE_ANSWER_LINE}</p>
+      <p className="m-0 text-sm leading-sm text-text-secondary">{order.dispute ? `${DISPUTE_ANSWER_LINE} Decision expected by ${dateText(decisionByOf(order.dispute.openedAt))}.` : DISPUTE_ANSWER_LINE}</p>
     </form>
   );
 }

@@ -47,15 +47,15 @@ import {
   shippingMethodOf,
   type BuildTimeId,
 } from "./catalog";
-import { fitOf } from "./fit";
+import { answerOf, fitOf } from "./fit";
 import { newId, nextOrderId, nextRequestId, quoteIdOf } from "./ids";
-import { manufacturerOf, type Manufacturer } from "./manufacturers";
+import { manufacturerOf, manufacturerPersonId, type Manufacturer } from "./manufacturers";
 import { DAY_MS, pcs, usd } from "./money";
 import { coinAmountOf, draftEstimateCents, quoteTotalCents, summaryOf, type Summary } from "./price";
 import { orderHref, pcbSpecHref, printSpecHref, quotesHref, type HubTab } from "./routes";
 import { disputeHref } from "./routes";
 import { shortDate } from "./checkout";
-import { confirmByOf, releaseAtOf, releasedAtOf } from "./orders-view";
+import { confirmByOf, orderArrivesByOf, releaseAtOf, releasedAtOf } from "./orders-view";
 import type {
   Address,
   Draft,
@@ -326,7 +326,14 @@ export function savePcbSpec(data: ManufacturingData, draftId: string, partId: st
     (d) => {
       const qp = quantity === null ? null : quantityProblem(d, quantity);
       if (qp) return refuse(qp);
-      const next = withPart(d, partId, (p) => (p.kind === "pcb" ? { ...p, pcb: spec } : refuse("This part isn't a board.")));
+      const next = withPart(d, partId, (p) => {
+        if (p.kind !== "pcb") return refuse("This part isn't a board.");
+        // A bought copy is the creator's design: its layers and size can't change (U4, owner-approved).
+        const was = p.pcb ?? null;
+        if (d.copy && was && (spec.layers !== was.layers || spec.widthMm !== was.widthMm || spec.heightMm !== was.heightMm))
+          return refuse("Layers and size are set by the creator's design.");
+        return { ...p, pcb: spec };
+      });
       return "ok" in next ? next : { ...next, quantity: quantity ?? d.quantity };
     },
     now,
@@ -452,6 +459,10 @@ export function requestProblem(data: ManufacturingData, input: RequestInput, now
     if (!m) return "One of the manufacturers isn't available any more.";
     const fit = fitOf(m, d.parts, d.include, input.services);
     if (fit.level === "cant") return `${m.name} can't build this: ${fit.fails.join("; ")}.`;
+    // A bought copy can't be made beyond its units, and a manufacturer under its minimum quotes at
+    // that minimum (U13), so one whose minimum is above the units left can't take the request.
+    if (d.copy && m.moq > d.copy.allowance)
+      return `${m.name}'s minimum order is ${m.moq.toLocaleString("en-US")} pcs, more than your copy can make (${d.copy.allowance.toLocaleString("en-US")} ${d.copy.allowance === 1 ? "unit" : "units"} left). Pick a manufacturer with a lower minimum.`;
   }
   return null;
 }
@@ -533,7 +544,9 @@ export function sendRequest(data: ManufacturingData, input: RequestInput, now: n
   let subsGiven = false;
   const quotes: Quote[] = input.manufacturerIds.map((mid, i) => {
     const m = mfr(mid)!;
-    const answer = fitOf(m, d.parts, d.include, input.services).level === "meets" ? ("quote" as const) : ("decline" as const);
+    // U13, U14: a Partial fit quotes what it can (at its minimum order when every volume is under
+    // it, without a service it doesn't offer); a board or part limit it can't make declines.
+    const answer = answerOf(fitOf(m, d.parts, d.include, input.services, input.volumes));
     const id = quoteIdOf(requestId, i);
     const subs =
       !subsGiven && answer === "quote" && input.services.assembly && input.services.sourcing && m.services.includes("assembly") && m.services.includes("sourcing")
@@ -609,7 +622,7 @@ export function reRequest(data: ManufacturingData, quoteId: string, now: number)
   const m = q ? mfr(q.manufacturerId) : null;
   if (!q || !r || !m) return refuse("This quote isn't here any more.");
   if (quoteStatusOf(q, now) !== "expired") return refuse("Only an expired request can be sent again.");
-  const answer = fitOf(m, r.parts, r.include, r.services).level === "meets" ? ("quote" as const) : ("decline" as const);
+  const answer = answerOf(fitOf(m, r.parts, r.include, r.services, r.volumes));
   return withQuote(data, quoteId, (x) => ({
     ...x,
     status: "pending",
@@ -636,13 +649,32 @@ export function askRevision(data: ManufacturingData, quoteId: string, message: s
   });
 }
 
-/** Approve All in Review Parts (E14): Accept & Continue turns on. */
-export function approveParts(data: ManufacturingData, quoteId: string, now: number): Change {
+/** Approve All in Review Parts (E14): Accept & Continue turns on. UX study U17: each part is
+ *  either "Use suggested part" or "Keep my part (ask for a new quote)"; `keep` lists the
+ *  substitutes kept as your own part. Keeping any sends a Request Revise naming them, and the
+ *  revised quote drops those substitutes (sim.ts). */
+export function approveParts(data: ManufacturingData, quoteId: string, now: number, keep: readonly string[] = []): Change {
   return withQuote(data, quoteId, (q) => {
     if (quoteStatusOf(q, now) !== "received") return refuse("Only a quote you've received can be reviewed.");
     if (!q.substitutes.length) return refuse("This quote suggests no other parts.");
-    return { ...q, partsReviewed: true };
+    const kept = q.substitutes.filter((s) => keep.includes(s.id));
+    if (!kept.length) return { ...q, partsReviewed: true, keptParts: undefined };
+    if (q.revise) return refuse("A revised quote is already on its way.");
+    const text = keepPartsMessage(kept);
+    return {
+      ...q,
+      partsReviewed: true,
+      keptParts: kept.map((s) => s.id),
+      revise: { askedAt: now, message: text, answerAt: now + SIM.revise * 1000 },
+      events: event(q, now, "revise_asked", text),
+    };
   });
+}
+
+/** The Request Revise that "Keep my part" sends (U17): "Please quote with my own part: U3 (ESP32-C3)." */
+export function keepPartsMessage(kept: readonly Pick<Substitute, "ref" | "original">[]): string {
+  const list = kept.map((s) => `${s.ref} (${s.original.mpn ?? s.original.name})`).join(", ");
+  return `Please quote again with my own ${kept.length === 1 ? "part" : "parts"}: ${list}. I'm keeping ${kept.length === 1 ? "it" : "them"} in place of the suggested ${kept.length === 1 ? "part" : "parts"}.`;
 }
 
 /** A quote's Grand Total for a volume (its first when none is named), or null before it quotes. */
@@ -882,6 +914,10 @@ export function payOrder(data: ManufacturingData, input: PayInput, now: number):
     },
     stepAt: PRODUCTION_STEPS.map((_, i) => now + i * SIM.step * 1000),
     copy: d?.copy ?? null,
+    // U28: on the account's first own order, the sample manufacturer asks one question when the
+    // order reaches its 2nd step, so the "Needs your answer" state is seen once — not on every
+    // order (a real factory asks only when something is unclear).
+    ...(data.orders.some((x) => !x.sample) ? null : { question: { at: now + SIM.step * 1000, text: ORDER_QUESTION } }),
   };
   const draftRequestIds = new Set(data.requests.filter((x) => x.draftId === r.draftId).map((x) => x.id));
   const quotes = data.quotes.map((x): Quote => {
@@ -898,7 +934,8 @@ export function payOrder(data: ManufacturingData, input: PayInput, now: number):
 
 /** The clock production runs on: it stops when a cancel or refund is asked, or a dispute opens. */
 function stepClock(o: Order, now: number): number {
-  return Math.min(now, o.cancel?.at ?? Infinity, o.refund?.at ?? Infinity, o.dispute?.openedAt ?? Infinity);
+  const asked = o.question && !o.question.answer ? o.question.at : Infinity;
+  return Math.min(now, o.cancel?.at ?? Infinity, o.refund?.at ?? Infinity, o.dispute?.openedAt ?? Infinity, asked);
 }
 
 /** The step reached (0 = Order confirmed … 6 = Delivered). */
@@ -921,6 +958,7 @@ export function orderStatusOf(o: Order, now: number): OrderStatus {
   if (o.refund) return o.refund.outcome === "refunded" ? "refunded" : "refund_requested";
   if (o.cancel) return o.cancel.agreed ? "cancelled" : "cancel_requested";
   if (o.confirmedAt !== undefined) return "completed";
+  if (o.question && !o.question.answer && o.question.at <= now) return "needs_answer";
   const step = currentStepOf(o, now);
   if (step >= 6) return now >= o.stepAt[6] + AUTO_RELEASE_DAYS * DAY_MS ? "completed" : "delivered";
   if (step === 5) return "shipped";
@@ -958,26 +996,29 @@ export const orderDatesOf = (o: Order): { ordered: number; ship: number; deliver
 /** The money paid that can still come back (a refund is capped by it, F37). */
 export const paidCentsOf = (o: Order): number => o.totalCents;
 
-export type MenuId = "view" | "message" | "cancel" | "refund" | "track" | "confirm" | "review" | "dispute" | "reorder" | "feedback";
+export type MenuId = "view" | "message" | "answer" | "address" | "cancel" | "refund" | "track" | "confirm" | "review" | "dispute" | "reorder" | "feedback";
 export type MenuEntry = { id: MenuId; label: string; danger?: boolean; off?: string };
 
 const MENU_LABEL: Record<MenuId, string> = {
   view: "View Details",
   message: "Message Manufacturer",
+  answer: "Answer",
+  address: "Change address",
   cancel: "Cancel Order",
   refund: "Request Refund",
   track: "Track Shipment",
   confirm: "Confirm Delivery",
-  review: "Leave Review",
+  review: "Leave a review",
   dispute: "Manage Dispute",
   reorder: "Re-Order",
-  feedback: "Give Feedback",
+  feedback: "Leave a review",
 };
 
 const MENUS: Record<OrderStatus, MenuId[]> = {
-  accepted: ["view", "message", "cancel"],
-  in_progress: ["view", "message", "refund"],
-  shipped: ["view", "message", "track"],
+  accepted: ["view", "message", "address", "cancel"],
+  in_progress: ["view", "message", "address", "refund"],
+  needs_answer: ["view", "answer", "message", "address"],
+  shipped: ["view", "message", "track", "refund"],
   delivered: ["view", "message", "confirm", "review", "refund"],
   refund_requested: ["view", "message"],
   disputed: ["view", "message", "dispute"],
@@ -988,15 +1029,25 @@ const MENUS: Record<OrderStatus, MenuId[]> = {
 };
 
 /** The row's ⋯ menu by status (G02 as drawn, G03 for Shipped and Refund Requested). A review is
- *  once, after delivery (F34): Leave Review / Give Feedback say why when they can't open. */
-export function menuOf(status: OrderStatus, opts: { reviewed?: boolean; delivered?: boolean } = {}): MenuEntry[] {
-  return MENUS[status].map((id) => {
-    const entry: MenuEntry = { id, label: MENU_LABEL[id] };
-    if (id === "cancel") entry.danger = true;
-    if ((id === "review" || id === "feedback") && opts.reviewed) entry.off = "You've reviewed this order.";
-    else if (id === "feedback" && opts.delivered === false) entry.off = "Feedback opens once an order is delivered.";
-    return entry;
-  });
+ *  once, after delivery (F34): Leave a review says why when it can't open. U24: Change address
+ *  until Shipped (greyed while one is asked). U25: a Shipped order asks for a refund only once its
+ *  Arrives by date has passed (`late`). U29: Re-Order names the manufacturer it goes back to. A
+ *  cancelled order is never reviewed (U30). */
+export function menuOf(
+  status: OrderStatus,
+  opts: { reviewed?: boolean; delivered?: boolean; late?: boolean; addressAsked?: boolean; manufacturer?: string } = {},
+): MenuEntry[] {
+  return MENUS[status]
+    .filter((id) => !(status === "shipped" && id === "refund" && !opts.late))
+    .map((id) => {
+      const entry: MenuEntry = { id, label: MENU_LABEL[id] };
+      if (id === "cancel") entry.danger = true;
+      if (id === "reorder" && opts.manufacturer) entry.label = `Re-order from ${opts.manufacturer}`;
+      if (id === "address" && opts.addressAsked) entry.off = "You asked to change the address. Waiting for the manufacturer.";
+      if ((id === "review" || id === "feedback") && opts.reviewed) entry.off = "You've reviewed this order.";
+      else if (id === "feedback" && opts.delivered === false) entry.off = "Reviews open once an order is delivered.";
+      return entry;
+    });
 }
 
 /** Cancel Order (H01, H02): Accepted only; the manufacturer answers (sim.ts). */
@@ -1009,23 +1060,35 @@ export function requestCancel(data: ManufacturingData, orderId: string, f: { rea
   });
 }
 
-/** Why a refund can't be asked, or null (H03, F37). */
-export function refundProblem(o: Order, f: { reason: string; cents: number; text: string }, now: number): string | null {
+/** U25: a Shipped order whose Arrives by date has passed. */
+export const isLateOf = (o: Order, now: number): boolean => orderStatusOf(o, now) === "shipped" && now > orderArrivesByOf(o);
+
+/** U25: the reasons a late Shipped order can give. */
+export const LATE_REFUND_REASONS: readonly string[] = ["Not delivered", "Late delivery"];
+
+/** The reasons Request Refund offers for the order now. */
+export const refundReasonsOf = (o: Order, now: number): readonly string[] => (orderStatusOf(o, now) === "shipped" ? LATE_REFUND_REASONS : REFUND_REASONS);
+
+/** Why a refund can't be asked, or null (H03, F37; U25: a late Shipped order too, for not or late delivery). */
+export function refundProblem(o: Order, f: { reason: string; cents: number; text: string; files?: readonly DisputeFile[] }, now: number): string | null {
   const s = orderStatusOf(o, now);
-  if (s !== "in_progress" && s !== "delivered") return "A refund can be asked while the order is in progress or once it's delivered.";
-  if (!REFUND_REASONS.includes(f.reason)) return "Select a reason.";
+  const late = isLateOf(o, now);
+  if (s !== "in_progress" && s !== "delivered" && !late)
+    return s === "shipped" ? `A shipped order can ask for a refund once its Arrives by date (${shortDate(orderArrivesByOf(o))}) has passed.` : "A refund can be asked while the order is in progress or once it's delivered.";
+  if (!refundReasonsOf(o, now).includes(f.reason)) return "Select a reason.";
   if (!Number.isInteger(f.cents) || f.cents <= 0) return "Enter the amount to refund.";
   if (f.cents > paidCentsOf(o)) return `You can ask for up to ${usd(paidCentsOf(o))}, what you paid.`;
   if (f.reason === "Other" && !f.text.trim()) return "Describe your reason.";
-  return null;
+  return filesProblem(f.files ?? []);
 }
 
-/** Request Refund (H03, H04): answered by the manufacturer (sim.ts). */
-export function requestRefund(data: ManufacturingData, orderId: string, f: { reason: string; cents: number; text: string }, now: number): Change {
+/** Request Refund (H03, H04): answered by the manufacturer (sim.ts); U26: with photos or files. */
+export function requestRefund(data: ManufacturingData, orderId: string, f: { reason: string; cents: number; text: string; files?: readonly DisputeFile[] }, now: number): Change {
   return withOrder(data, orderId, (o) => {
     const problem = refundProblem(o, f, now);
     if (problem) return refuse(problem);
-    return { ...o, refund: { reason: f.reason, cents: f.cents, text: f.text.trim(), at: now, answerAt: now + SIM.refund * 1000 } };
+    const files = (f.files ?? []).map((x) => ({ ...x }));
+    return { ...o, refund: { reason: f.reason, cents: f.cents, text: f.text.trim(), at: now, answerAt: now + SIM.refund * 1000, ...(files.length ? { files } : null) } };
   });
 }
 
@@ -1047,14 +1110,18 @@ export function reviewOrder(data: ManufacturingData, orderId: string, f: { stars
   });
 }
 
-/** Re-Order (G14, X18): a new Draft with the same parts and spec. */
+/** Re-Order (G14, X18): a new Draft with the same parts and spec; U29: it remembers the order, so
+ *  Request Quote opens with the same manufacturer and the last request's answers. */
 export function reorder(data: ManufacturingData, orderId: string, now: number): Change {
   const o = orderOf(data, orderId);
   if (!o) return refuse("This order isn't here any more.");
   const old = draftOf(data, o.draftId);
   const r = requestOf(data, o.requestId);
+  const q = quoteOf(data, o.quoteId);
+  const paidCents = q ? quoteCentsOf(q, o.volume) : null;
   const draft: Draft = {
     id: newId("mfd"),
+    reorderOf: { orderId: o.id, requestId: o.requestId, manufacturerId: o.manufacturerId, unitCents: Math.round((paidCents ?? o.summary[0]?.cents ?? o.totalCents) / Math.max(1, o.volume)) },
     projectId: old?.projectId ?? null,
     projectName: o.projectName,
     image: o.image,
@@ -1095,6 +1162,54 @@ export function replyDispute(data: ManufacturingData, orderId: string, text: str
   });
 }
 
+/** Photos or files sent with a refund request (U26): the Dispute Center's own rules. */
+export function filesProblem(files: readonly DisputeFile[]): string | null {
+  if (files.length > DISPUTE_FILES_MAX) return `Up to ${DISPUTE_FILES_MAX} files.`;
+  for (const f of files) {
+    const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
+    if (!DISPUTE_FILE_TYPES.includes(ext === "jpeg" ? "jpg" : ext)) return `${f.name}: only ${DISPUTE_FILE_TYPES.join(", ")} files.`;
+  }
+  return null;
+}
+
+/** U28: the sample manufacturer's one question on a new paid order (Prototype only). */
+export const ORDER_QUESTION =
+  "Before we order parts: if a part on your list is out of stock, may we fit an equivalent from another maker with the same value and footprint? Or should we wait for yours?";
+
+/** U28: answer the manufacturer's question. Production goes on from now: every step still to come
+ *  moves later by the time it waited. */
+export function answerOrderQuestion(data: ManufacturingData, orderId: string, text: string, now: number): Change {
+  return withOrder(data, orderId, (o) => {
+    if (orderStatusOf(o, now) !== "needs_answer" || !o.question) return refuse("This order has no question waiting.");
+    if (!text.trim()) return refuse("Write your answer.");
+    const waited = Math.max(0, now - o.question.at);
+    const asked = o.question.at;
+    return { ...o, question: { ...o.question, answer: { text: text.trim(), at: now } }, stepAt: o.stepAt.map((t) => (t > asked ? t + waited : t)) };
+  });
+}
+
+/** U24: an order's address can change until it ships. */
+export const canChangeAddressOf = (o: Order, now: number): boolean => ["accepted", "in_progress", "needs_answer"].includes(orderStatusOf(o, now));
+
+/** U24: a Change address request still waiting for the manufacturer. */
+export const addressAskedOf = (o: Order, now: number): boolean => !!o.addressChange && o.addressChange.answerAt > now;
+
+/** U24: where the order ships now: the new address once the manufacturer agreed. */
+export const shipToOf = (o: Order, now: number): Address => (o.addressChange && o.addressChange.answerAt <= now ? o.addressChange.to : o.shipTo);
+
+/** U24: Change address (checkout's own address dialog saves it, then this asks for it). The sample
+ *  manufacturer agrees after SIM.cancel seconds, as with a cancel. */
+export function requestAddressChange(data: ManufacturingData, orderId: string, addressId: string, now: number): Change {
+  const a = addressOf(data, addressId);
+  if (!a) return refuse("Pick an address.");
+  return withOrder(data, orderId, (o) => {
+    if (!canChangeAddressOf(o, now)) return refuse("The address can change only until the order ships.");
+    if (addressAskedOf(o, now)) return refuse("You already asked to change the address. Wait for the manufacturer's answer.");
+    if (addressText(a) === addressText(shipToOf(o, now))) return refuse("The order already ships to this address.");
+    return { ...o, addressChange: { to: { ...a }, at: now, answerAt: now + SIM.cancel * 1000 } };
+  });
+}
+
 // ─────────────────────────────── labels and tones ───────────────────────────────
 
 /** A chip's tone, mapped to the DS Badge in the kit: brand = violet, neutral = grey. */
@@ -1127,6 +1242,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   shipped: "Shipped",
   delivered: "Delivered",
   completed: "Completed",
+  needs_answer: "Needs your answer",
   cancel_requested: "Cancel Requested",
   cancelled: "Cancelled",
   refund_requested: "Refund Requested",
@@ -1136,6 +1252,7 @@ export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
 export const ORDER_STATUS_TONE: Record<OrderStatus, Tone> = {
   accepted: "brand",
   in_progress: "neutral",
+  needs_answer: "warning",
   shipped: "neutral",
   delivered: "success",
   completed: "success",
@@ -1317,6 +1434,18 @@ export function noticesOf(data: ManufacturingData, now: number): Notice[] {
       const t = o.tracking;
       out.push({ id: `shipped:${o.id}`, title: "Shipped", body: sentence(`${o.projectName} (${o.id}) shipped${t ? ` with ${t.carrier}. Tracking number ${t.number}` : ""}`), href: orderHref(o.id), at: o.stepAt[5] });
     }
+    // U28: the manufacturer's question, while it waits for you.
+    if (o.question && !o.question.answer && o.question.at <= now && status === "needs_answer")
+      out.push({
+        id: `question:${o.id}`,
+        title: "Needs your answer",
+        body: sentence(`${name} asked a question about ${o.projectName} (${o.id}). Production waits for your answer`),
+        href: `/messages/new?to=${encodeURIComponent(manufacturerPersonId(o.manufacturerId))}&rfq=${encodeURIComponent(o.draftId)}`,
+        at: o.question.at,
+      });
+    // U24: a Change address agreed.
+    if (o.addressChange && o.addressChange.answerAt <= now)
+      out.push({ id: `address:${o.id}`, title: "Address Changed", body: sentence(`${name} agreed. ${o.id} now ships to ${addressText(o.addressChange.to)}`), href: orderHref(o.id), at: o.addressChange.answerAt });
     if (o.cancel?.agreed)
       out.push({ id: `cancelled:${o.id}`, title: "Order Cancelled", body: sentence(`${name} agreed to cancel ${o.id}. The ${usd(o.totalCents)} you paid comes back to you`), href: orderHref(o.id), at: o.cancel.answerAt });
     if (o.refund?.outcome === "refunded")
@@ -1340,4 +1469,20 @@ export function noticesOf(data: ManufacturingData, now: number): Notice[] {
       });
   }
   return out.filter((n) => n.at <= now).sort((a, b) => b.at - a.at);
+}
+
+// ─────────────────────────────── a part looked at (UX study U10) ───────────────────────────────
+
+/** A part's spec page was saved or passed with Next: PCB Details' Next then names the next part
+ *  not looked at yet. Nothing changes when it is already marked. */
+export function markReviewed(data: ManufacturingData, draftId: string, partId: string, now: number): Change {
+  return withDraft(
+    data,
+    draftId,
+    (d) => {
+      if (!d.parts.some((p) => p.id === partId)) return refuse("This part isn't in the draft any more.");
+      return d.reviewed?.includes(partId) ? d : { ...d, reviewed: [...(d.reviewed ?? []), partId] };
+    },
+    now,
+  );
 }

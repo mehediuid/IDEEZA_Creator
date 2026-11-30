@@ -388,7 +388,7 @@
    * gray-300: WCAG exempts an inactive control, and the owner keeps every value
    * to the design system. */
   --color-text-tertiary: var(--color-gray-600);
-  --color-text-disabled: var(--color-gray-300);
+  --color-text-disabled: var(--color-gray-400);
   --color-text-inverse: var(--color-white);
   --color-text-on-toast: var(--color-white);
   --color-text-on-brand: var(--color-white);
@@ -553,7 +553,7 @@
   /* Icons */
   --color-icon-default: var(--color-gray-600);
   --color-icon-secondary: var(--color-gray-500);
-  --color-icon-disabled: var(--color-gray-300);
+  --color-icon-disabled: var(--color-gray-400);
   --color-icon-on-brand: var(--color-white);
   --color-icon-brand: var(--color-violet-600);
   --color-icon-blue: var(--color-blue-500);
@@ -607,6 +607,9 @@
   --color-input-border-focus: var(--color-border-focus);
   --color-input-border-error: var(--color-border-error);
   --color-input-border-disabled: var(--color-border-subtle);
+  /* A10 Toggle off track (UX study U38): the input edge in light; dark lifts it (see the dark blocks). */
+  --color-toggle-track-off: var(--color-input-border);
+  --color-toggle-track-off-hover: var(--color-input-border-hover);
   --color-input-text: var(--color-text-primary);
   --color-input-placeholder: var(--color-text-tertiary);
   --color-input-label: var(--color-text-secondary);
@@ -743,7 +746,7 @@
   --color-text-primary: var(--color-gray-50);
   --color-text-secondary: var(--color-gray-300);
   --color-text-tertiary: var(--color-gray-400);
-  --color-text-disabled: var(--color-gray-600);
+  --color-text-disabled: var(--color-gray-500);
   --color-text-inverse: var(--color-gray-900);
   --color-text-on-toast: var(--color-white);
   --color-text-brand: var(--color-violet-300);
@@ -760,6 +763,8 @@
 
   /* Borders */
   --color-border-default: var(--color-gray-800);
+  --color-toggle-track-off: var(--color-gray-500);
+  --color-toggle-track-off-hover: var(--color-gray-400);
   --color-border-strong: var(--color-gray-600);
   --color-border-subtle: var(--color-gray-700);
   --color-border-focus: var(--color-violet-400);
@@ -789,7 +794,7 @@
   /* Icons */
   --color-icon-default: var(--color-gray-400);
   --color-icon-secondary: var(--color-gray-300);
-  --color-icon-disabled: var(--color-gray-600);
+  --color-icon-disabled: var(--color-gray-500);
   --color-icon-brand: var(--color-violet-300);
   --color-icon-blue: var(--color-blue-400);
   --color-icon-success: var(--color-green-400);
@@ -874,7 +879,7 @@
     --color-text-primary: var(--color-gray-50);
     --color-text-secondary: var(--color-gray-300);
     --color-text-tertiary: var(--color-gray-400);
-    --color-text-disabled: var(--color-gray-600);
+    --color-text-disabled: var(--color-gray-500);
     --color-text-on-toast: var(--color-white);
     /* Same rule as the tokens above: the system-dark path mirrors
      * [data-theme="dark"], so nothing paints its light value for the frame
@@ -885,6 +890,8 @@
     --color-icon-info: var(--color-blue-400);
 
     --color-border-default: var(--color-gray-800);
+    --color-toggle-track-off: var(--color-gray-500);
+    --color-toggle-track-off-hover: var(--color-gray-400);
     --color-border-strong: var(--color-gray-600);
     --color-border-subtle: var(--color-gray-700);
     --color-border-focus: var(--color-violet-400);

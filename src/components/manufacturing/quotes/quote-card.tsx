@@ -9,27 +9,64 @@
 // UX study round 1: the total says its price per unit (U16); an expired quote keeps what it was
 // ("Quote expired on 27 Nov 2026 · was $4,154 for 100 pcs", U18); Re-Request opens Request Quote
 // filled in (U41); Accept & Continue left before paying reads Accepted · Continue to checkout (U43).
+// UX study round 2: a received quote has the drawer's own volume picker, which switches the
+// total, the price per unit and "Lead time n days" (U15), one money format for every volume (U39),
+// "Quoted at our minimum of 25 pcs" (U13) and "Your target $x per unit · IDEEZA estimate $y"
+// (U16); "Accept Quote" reads View & Accept (U39); Request Revise sits beside Reject (U40); a quote
+// with suggested parts not yet reviewed shows "Parts review needed" and its primary is Review
+// Parts (U17).
 
 import * as React from "react";
 import { MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { Button, IconButton, Menu } from "@/components/ideeza";
+import { Badge, Button, IconButton, Menu } from "@/components/ideeza";
 import { LinkButton, TAP } from "@/components/freelance/job/parts";
 import { MfrAvatar, QuoteChip, SampleTag } from "@/components/manufacturing/kit";
 import { manufacturerOf } from "@/lib/manufacturing/manufacturers";
-import { dateText, pcs, usd } from "@/lib/manufacturing/money";
-import { checkoutVolumeOf, expiredLineOf, perUnitText, quoteTotalOf } from "@/lib/manufacturing/quotes-view";
+import { pcs } from "@/lib/manufacturing/money";
+import {
+  checkoutVolumeOf,
+  expiredLineOf,
+  leadTimeText,
+  minimumNoteOf,
+  moneyFor,
+  needsPartsReview,
+  perUnitText,
+  quoteTotalOf,
+  targetLineOf,
+  totalsOf,
+  validUntilText,
+} from "@/lib/manufacturing/quotes-view";
 import { checkoutHref, orderHref } from "@/lib/manufacturing/routes";
 import { quoteStatusOf } from "@/lib/manufacturing/rules";
-import type { Order, Quote } from "@/lib/manufacturing/types";
+import type { Order, Quote, QuoteRequest } from "@/lib/manufacturing/types";
 import { manufacturerMessageHref } from "@/lib/messages/rfq-thread";
+import { VolumePick } from "./drawers";
 import type { QuoteFlows } from "./quote-flows";
 
-export function QuoteCard({ quote: q, draftId, order, now, flows }: { quote: Quote; draftId: string; order: Order | null; now: number; flows: QuoteFlows }) {
+export function QuoteCard({
+  quote: q,
+  request: r,
+  draftId,
+  order,
+  now,
+  flows,
+}: {
+  quote: Quote;
+  /** The request it answers: the target and the volumes asked. */
+  request: QuoteRequest | null;
+  draftId: string;
+  order: Order | null;
+  now: number;
+  flows: QuoteFlows;
+}) {
+  const [picked, setPicked] = React.useState<number | null>(null);
   const m = manufacturerOf(q.manufacturerId);
   if (!m) return null;
   const status = quoteStatusOf(q, now);
-  const total = quoteTotalOf(q, now, order?.volume);
+  const total = quoteTotalOf(q, now, order?.volume ?? picked ?? undefined);
+  const money = moneyFor(totalsOf(q));
+  const partsReview = status === "received" && needsPartsReview(q);
   const checkoutVolume = checkoutVolumeOf(q, now);
   const expired = status === "expired" ? expiredLineOf(q) : null;
   const message = (
@@ -60,7 +97,12 @@ export function QuoteCard({ quote: q, draftId, order, now, flows }: { quote: Quo
           <>
             {message}
             {button("Reject", () => flows.reject(q.id))}
-            {button("Accept Quote", () => flows.details(q.id), true)}
+            <Button type="button" hierarchy="secondary" size="md" className={TAP} disabled={!!q.revise} onClick={() => flows.revise(q.id)}>
+              Request Revise
+            </Button>
+            {partsReview
+              ? button("Review Parts", () => flows.parts(q.id, "cents" in total ? total.volume : undefined), true)
+              : button("View & Accept", () => flows.details(q.id, "cents" in total ? total.volume : undefined), true)}
           </>
         );
       case "pending":
@@ -97,13 +139,17 @@ export function QuoteCard({ quote: q, draftId, order, now, flows }: { quote: Quo
     }
   })();
 
-  // The line under the total: the volume, and how long a received quote stands (E17).
+  // The line under the total: the volume, its price per unit, the lead time and how long a
+  // received quote stands (E17, U15).
   const caption =
     "cents" in total
-      ? [pcs(total.volume), perUnitText(total.cents, total.volume), status === "received" && q.validUntil !== undefined ? `Valid until ${dateText(q.validUntil)}` : null, status === "received" && q.prices.length > 1 ? `${q.prices.length} volumes quoted` : null]
+      ? [pcs(total.volume), perUnitText(total.cents, total.volume), leadTimeText(q.leadDays), status === "received" && q.validUntil !== undefined ? validUntilText(q.validUntil) : null]
           .filter(Boolean)
           .join(" · ")
       : (expired?.was ?? null);
+  const minimum = "cents" in total && r ? minimumNoteOf(q, r) : null;
+  const target = "cents" in total && r && status === "received" ? targetLineOf(r, total.volume) : null;
+  const pickable = "cents" in total && status === "received" && q.prices.length > 1 && checkoutVolume === null;
 
   return (
     <li className="flex min-w-0 flex-col rounded-xl border border-solid border-border bg-bg-surface">
@@ -111,6 +157,8 @@ export function QuoteCard({ quote: q, draftId, order, now, flows }: { quote: Quo
         <MfrAvatar m={m} size="md" />
         <div className="flex flex-wrap items-center gap-4">
           <SampleTag />
+          {partsReview && <Badge tone="warning">Parts review needed</Badge>}
+          {status === "received" && q.revise && <Badge tone="info">Revised quote on its way</Badge>}
           <QuoteChip status={checkoutVolume !== null ? "accepted" : status} />
           <Menu
             label={`${m.name} quote actions`}
@@ -132,9 +180,16 @@ export function QuoteCard({ quote: q, draftId, order, now, flows }: { quote: Quo
       </div>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-t border-solid border-border px-8 py-6">
         <div className="flex min-w-0 flex-col gap-1">
+          {pickable && (
+            <div className="mb-4">
+              <VolumePick q={q} volume={total.volume} onPick={setPicked} money={money} />
+            </div>
+          )}
           <span className="text-sm leading-sm text-text-secondary">Quote Total</span>
-          <span className="text-lg font-semibold leading-lg tabular-nums text-text-brand">{"cents" in total ? usd(total.cents) : (expired?.title ?? total.text)}</span>
-          {caption && <span className="text-sm leading-sm text-text-secondary">{caption}</span>}
+          <span className="text-lg font-semibold leading-lg tabular-nums text-text-brand">{"cents" in total ? money(total.cents) : (expired?.title ?? total.text)}</span>
+          {caption && <span className="text-sm leading-sm tabular-nums text-text-secondary">{caption}</span>}
+          {minimum && <span className="text-sm font-medium leading-sm text-text-warning">{minimum}</span>}
+          {target && <span className="text-sm leading-sm tabular-nums text-text-secondary">{target}</span>}
         </div>
         <div className="flex flex-wrap items-center justify-end gap-4">{actions}</div>
       </div>

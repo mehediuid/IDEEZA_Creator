@@ -14,6 +14,7 @@ import { BUILD_TIMES, buildTimeLabel, type BuildTimeId } from "@/lib/manufacturi
 import { orderItemsOf, scopeRowsOf, severalProducts } from "@/lib/manufacturing/checkout";
 import type { Manufacturer } from "@/lib/manufacturing/manufacturers";
 import { usd2 } from "@/lib/manufacturing/money";
+import { quoteCentsOf } from "@/lib/manufacturing/rules";
 import type { Quote, QuoteRequest } from "@/lib/manufacturing/types";
 import { cn } from "@/lib/utils";
 import { MfrAvatar, PartThumb, SampleTag } from "../kit";
@@ -27,6 +28,7 @@ export function ReviewStep({
   buildTime,
   onBuildTime,
   onRevise,
+  lastUnitCents = null,
 }: {
   m: Manufacturer;
   quote: Quote;
@@ -36,7 +38,12 @@ export function ReviewStep({
   onBuildTime: (b: BuildTimeId) => void;
   /** "request a new quote" (F03). */
   onRevise: () => void;
+  /** U29: a Re-order's last price per unit; said when this quote's differs. */
+  lastUnitCents?: number | null;
 }) {
+  const quoted = quoteCentsOf(quote, volume);
+  const unitCents = quoted !== null ? Math.round(quoted / Math.max(1, volume)) : null;
+  const lastLine = lastUnitCents !== null && unitCents !== null && unitCents !== lastUnitCents ? `Last order: ${usd2(lastUnitCents)} per unit` : null;
   const scope = scopeRowsOf(request, quote);
   const items = orderItemsOf(request, volume);
   const named = severalProducts(items);
@@ -49,7 +56,10 @@ export function ReviewStep({
           <MfrAvatar m={m} size="md" />
           <SampleTag />
         </span>
-        <span className="text-md leading-md text-text-secondary">Quote #{quote.id} · Accepted today</span>
+        <span className="flex flex-col items-end gap-[2px]">
+          <span className="text-md leading-md text-text-secondary">Quote #{quote.id} · Accepted today</span>
+          {lastLine && <span className="text-sm leading-sm text-text-secondary">{lastLine}</span>}
+        </span>
       </div>
 
       <section aria-labelledby={scopeId} className={cn(CARD, "flex flex-col gap-[16px]")}>

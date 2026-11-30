@@ -13,6 +13,10 @@
 // UX study round 1: each volume and the Grand Total say their price per unit, with "Shipping and
 // tax are added at checkout." under the Grand Total (U16); Accept & Continue keeps the quote as
 // accepted until checkout is paid, so its card leads back there (U43).
+// UX study round 2: Request Revise beside Reject in the foot (U40); one money format for every
+// volume (U39); "Quoted at our minimum of 25 pcs" (U13); "Your target $x per unit · IDEEZA
+// estimate $y" (U16); the Targeted Price you sent reads per unit. VolumePick is shared with the
+// quote card (U15).
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -22,9 +26,9 @@ import { Avatar, Banner, Button, Drawer, Radio } from "@/components/ideeza";
 import { LinkButton, TAP } from "@/components/freelance/job/parts";
 import { QuoteChip, SampleTag } from "@/components/manufacturing/kit";
 import { manufacturerOf, placeOf, type Manufacturer } from "@/lib/manufacturing/manufacturers";
-import { dateText, pcs, rangeText, usd } from "@/lib/manufacturing/money";
+import { dateText, pcs, rangeText, usd, usd2 } from "@/lib/manufacturing/money";
 import { quoteTotalCents, servicesWords } from "@/lib/manufacturing/price";
-import { acceptBlockOf, breakdownOf, includedRowsOf, perUnitText, priceOf } from "@/lib/manufacturing/quotes-view";
+import { acceptBlockOf, breakdownOf, includedRowsOf, minimumNoteOf, moneyFor, perUnitText, priceOf, targetLineOf, totalsOf } from "@/lib/manufacturing/quotes-view";
 import { checkoutHref, orderHref } from "@/lib/manufacturing/routes";
 import { draftOf, quoteOf, quoteStatusOf, requestOf, startCheckout } from "@/lib/manufacturing/rules";
 import { changeManufacturing, useManufacturing } from "@/lib/manufacturing/store";
@@ -162,7 +166,7 @@ export function RequestDetailsDrawer({
                 ["Files", `${files} ${files === 1 ? "file" : "files"}`],
                 ["Volume", r.volumes.map((v) => pcs(v)).join(" · ")],
                 ["Timeline", rangeText(r.timeline.from, r.timeline.to)],
-                ["Targeted Price", r.targetCents !== null ? <span className="font-semibold text-text-brand">{usd(r.targetCents)}</span> : "—"],
+                ["Targeted Price", r.targetCents !== null ? <span className="font-semibold text-text-brand">{usd2(r.targetCents)} per unit</span> : "—"],
               ]}
             />
           </div>
@@ -175,7 +179,8 @@ export function RequestDetailsDrawer({
 
 // ─────────────────────────── Quote Details (E12, E13, CO24, CO25) ───────────────────────────
 
-function VolumePick({ q, volume, onPick }: { q: Quote; volume: number; onPick: (v: number) => void }) {
+/** The volume picker (radio cards): a quote's volumes with their total and price per unit. */
+export function VolumePick({ q, volume, onPick, money = usd }: { q: Quote; volume: number; onPick: (v: number) => void; money?: (cents: number) => string }) {
   const labelId = React.useId();
   const name = React.useId();
   if (q.prices.length < 2) return null;
@@ -199,7 +204,7 @@ function VolumePick({ q, volume, onPick }: { q: Quote; volume: number; onPick: (
               <Radio checked={on} decorative size="sm" />
               <span className="text-md font-medium leading-md text-text-primary">{pcs(p.volume)}</span>
               <span className="text-md leading-md tabular-nums text-text-secondary">
-                {usd(quoteTotalCents(p))} · {perUnitText(quoteTotalCents(p), p.volume)}
+                {money(quoteTotalCents(p))} · {perUnitText(quoteTotalCents(p), p.volume)}
               </span>
             </label>
           );
@@ -216,6 +221,7 @@ export function QuoteDetailsDrawer({
   onClose,
   onReject,
   onReviewParts,
+  onRevise,
 }: {
   quoteId: string | null;
   /** The volume to show first (the order's for an accepted quote). */
@@ -224,6 +230,8 @@ export function QuoteDetailsDrawer({
   onClose: () => void;
   onReject: (quoteId: string) => void;
   onReviewParts: (quoteId: string, volume: number) => void;
+  /** Request Revise (U40): the same dialog as Messages. */
+  onRevise: (quoteId: string) => void;
 }) {
   const { data, now } = useManufacturing();
   const router = useRouter();
@@ -250,11 +258,14 @@ export function QuoteDetailsDrawer({
             <Button type="button" hierarchy="secondary" size="lg" className={TAP} onClick={() => onReject(q.id)}>
               Reject
             </Button>
+            <Button type="button" hierarchy="secondary" size="lg" className={TAP} disabled={!!q.revise} onClick={() => onRevise(q.id)}>
+              Request Revise
+            </Button>
             <Button
               type="button"
               hierarchy="primary"
               size="lg"
-              className={TAP}
+              className={cn(TAP, "col-span-2")}
               disabled={!!block}
               aria-describedby={block ? reasonId : undefined}
               onClick={() => {
@@ -332,7 +343,13 @@ export function QuoteDetailsDrawer({
           )}
           {status === "received" && q.revise && <Banner tone="info">You asked for a revised quote. It&apos;s on its way; this quote stays as it is until then.</Banner>}
 
-          <VolumePick q={q} volume={volume} onPick={setPicked} />
+          <VolumePick q={q} volume={volume} onPick={setPicked} money={moneyFor(totalsOf(q))} />
+          {(minimumNoteOf(q, r) || status === "received") && (
+            <div className="flex flex-col gap-1">
+              {minimumNoteOf(q, r) && <p className="m-0 text-md font-medium leading-md text-text-warning">{minimumNoteOf(q, r)}</p>}
+              {status === "received" && <p className="m-0 text-md leading-md tabular-nums text-text-secondary">{targetLineOf(r, volume)}</p>}
+            </div>
+          )}
 
           <section aria-label="What's Included" className={BOX}>
             <h4 className="m-0 text-md font-semibold leading-md text-text-primary">What&apos;s Included</h4>
@@ -344,7 +361,7 @@ export function QuoteDetailsDrawer({
           <section aria-label="Price Breakdown" className={BOX}>
             <h4 className="m-0 text-md font-semibold leading-md text-text-primary">Price Breakdown</h4>
             <dl className="m-0 flex flex-col gap-4">
-              {breakdownOf(price).map((l) => (
+              {breakdownOf(price, moneyFor(totalsOf(q))).map((l) => (
                 <div key={l.label} className={cn("flex items-baseline justify-between gap-8", l.total && "border-t border-solid border-border pt-4")}>
                   <dt className={cn("text-md leading-md", l.total ? "font-semibold text-text-primary" : "text-text-secondary")}>{l.label}</dt>
                   <dd className={cn("m-0 text-md leading-md tabular-nums", l.total ? "text-lg font-semibold leading-lg text-text-brand" : "text-text-primary")}>{l.value}</dd>

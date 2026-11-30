@@ -48,7 +48,7 @@ export function ManufacturerDrawer({
   onAdd?: () => void;
 }) {
   const reasonId = React.useId();
-  const fit = m ? fitOf(m, draft.parts, draft.include, servicesOf(draft.parts, draft.include)) : null;
+  const fit = m ? fitOf(m, draft.parts, draft.include, servicesOf(draft.parts, draft.include), [draft.quantity]) : null;
   const cant = fit?.level === "cant";
   return (
     <Drawer

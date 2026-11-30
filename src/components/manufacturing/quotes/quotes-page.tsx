@@ -10,34 +10,50 @@
 // UX study round 1: when every quote has ended, All opens on one state card with Find another
 // manufacturer (U18); the link reads "Send another request"; a quote, a decline or a revised
 // quote landing while the page is open is said in the shared toast, a polite live region (U27).
+// UX study round 2: the breadcrumb reads Manufacturing, the requests' ids show under the title as
+// "Quote request RFQ-1043", the tab reads "Quote requests" (U31); with two or more quotes to
+// accept, All opens with Compare quotes — manufacturer × price per unit at each volume, total,
+// lead time, what's included, valid until, the lowest cost and shortest lead time marked (U15);
+// arriving from Send quote request (`?sent=1`) puts focus on the page's heading (U33).
 
 import * as React from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Add01Icon, FactoryIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { Badge, PageHeader, StateCard, linkVariants } from "@/components/ideeza";
+import { Badge, PageHeader, StateCard, Tag, linkVariants } from "@/components/ideeza";
 import { usePostToast } from "@/components/innovations/toast";
 import { LinkButton, NotFoundCard } from "@/components/freelance/job/parts";
 import { Breadcrumb } from "@/components/projects/details/breadcrumb";
 import { TAB, TAB_OFF, TAB_ON } from "@/components/projects/details/tab-strip";
 import { ManufacturingFrame } from "@/components/manufacturing/manufacturing-frame";
 import { useRfqThreadSync } from "@/components/messages/rfq-sync";
-import { dateTimeText } from "@/lib/manufacturing/money";
+import { dateTimeText, pcs, usd2 } from "@/lib/manufacturing/money";
 import { manufacturerOf } from "@/lib/manufacturing/manufacturers";
-import { ACTIVITY_KIND, allEnded, newsOf, quoteTabCounts, quotesInTab, type QuoteList, type QuoteNews } from "@/lib/manufacturing/quotes-view";
+import {
+  ACTIVITY_KIND,
+  allEnded,
+  compareQuotesOf,
+  dayMonthText,
+  moneyFor,
+  newsOf,
+  quoteTabCounts,
+  quotesInTab,
+  type QuoteList,
+  type QuoteNews,
+} from "@/lib/manufacturing/quotes-view";
 import { findAnotherHref } from "@/lib/manufacturing/request-form";
 import { hubHref, orderHref, quotesHref, selectHref, type QuotesTab } from "@/lib/manufacturing/routes";
-import { activityOf, draftOf, quotesOfDraft, requestsOfDraft, type ActivityLine } from "@/lib/manufacturing/rules";
+import { activityOf, draftOf, quotesOfDraft, requestOf, requestsOfDraft, type ActivityLine } from "@/lib/manufacturing/rules";
 import { useManufacturing } from "@/lib/manufacturing/store";
-import type { Order, Quote } from "@/lib/manufacturing/types";
+import type { ManufacturingData, Order, Quote } from "@/lib/manufacturing/types";
 import { cn } from "@/lib/utils";
 import { QuoteCard } from "./quote-card";
 import { useQuoteFlows, type QuoteFlows } from "./quote-flows";
 
 const TABS: readonly { id: QuotesTab; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "requests", label: "Quotes Request" },
+  { id: "requests", label: "Quote requests" },
   { id: "accepted", label: "Accepted Quotes" },
   { id: "activity", label: "Quotes Activity" },
 ];
@@ -62,6 +78,7 @@ function QuotesBody({ draftId }: { draftId: string }) {
   // The chats with these manufacturers stay in step with what happens here.
   useRfqThreadSync();
   useQuoteNews(hydrated ? quotesOfDraft(data, draftId, now) : null, toast);
+  useFocusAfterSend(hydrated);
   if (!hydrated) return null;
   const draft = draftOf(data, draftId);
   if (!draft) {
@@ -91,8 +108,10 @@ function QuotesBody({ draftId }: { draftId: string }) {
   return (
     <>
       <PageHeader
-        breadcrumb={<Breadcrumb trail={[{ label: "Manufacturing Project", href: hubHref("quotes") }, { label: "Quotes" }]} />}
+        breadcrumb={<Breadcrumb trail={[{ label: "Manufacturing", href: hubHref("quotes") }, { label: "Quotes" }]} />}
         title={draft.projectName}
+        description={requestsLine(requestsOfDraft(data, draftId).map((r) => r.id))}
+        descriptionClassName="text-md leading-md text-text-secondary"
       />
 
       <nav aria-label="Quotes" className="mb-12 min-w-0 border-b border-solid border-border">
@@ -126,6 +145,7 @@ function QuotesBody({ draftId }: { draftId: string }) {
           anySent={quotes.length > 0}
           ended={tab === "all" && allEnded(quotes, now) ? findHref : null}
           ordersById={ordersById}
+          data={data}
           now={now}
           flows={flows}
         />
@@ -142,6 +162,7 @@ function QuoteList({
   anySent,
   ended,
   ordersById,
+  data,
   now,
   flows,
 }: {
@@ -152,10 +173,12 @@ function QuoteList({
   /** Every quote has ended: Find another manufacturer's address, else null. */
   ended: string | null;
   ordersById: Map<string, Order>;
+  data: ManufacturingData;
   now: number;
   flows: QuoteFlows;
 }) {
   const accepted = tab === "accepted";
+  const compare = tab === "all" ? compareQuotesOf(quotes, (id) => requestOf(data, id), now) : null;
   return (
     <section aria-labelledby="quotes-list" className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-6">
@@ -182,10 +205,19 @@ function QuoteList({
           }
         />
       )}
+      {compare && compare.rows.length > 1 && <CompareQuotes compare={compare} flows={flows} />}
       {quotes.length ? (
         <ul className="m-0 flex list-none flex-col gap-6 p-0">
           {quotes.map((q) => (
-            <QuoteCard key={q.id} quote={q} draftId={draftId} order={q.orderId ? (ordersById.get(q.orderId) ?? null) : null} now={now} flows={flows} />
+            <QuoteCard
+              key={q.id}
+              quote={q}
+              request={requestOf(data, q.requestId)}
+              draftId={draftId}
+              order={q.orderId ? (ordersById.get(q.orderId) ?? null) : null}
+              now={now}
+              flows={flows}
+            />
           ))}
         </ul>
       ) : (
@@ -285,6 +317,150 @@ function Activity({ lines, draftId, anySent, flows }: { lines: ActivityLine[]; d
       ) : (
         <Empty tab="activity" anySent={false} draftId={draftId} />
       )}
+    </section>
+  );
+}
+
+// ─────────────────────────── round 2 (U15, U31, U33) ───────────────────────────
+
+/** "Quote request RFQ-1043", or "Quote requests RFQ-1043 · RFQ-1042" (U31). */
+function requestsLine(ids: readonly string[]): string | null {
+  if (!ids.length) return null;
+  return `${ids.length === 1 ? "Quote request" : "Quote requests"} ${ids.join(" · ")}`;
+}
+
+/** Arriving from Send quote request (`?sent=1`): focus the page's heading once, then drop the flag
+ *  from the address so a reload doesn't do it again (U33). */
+function useFocusAfterSend(ready: boolean) {
+  const sent = useSearchParams().get("sent") === "1";
+  const router = useRouter();
+  const path = usePathname();
+  React.useEffect(() => {
+    if (!ready || !sent) return;
+    const h1 = document.querySelector<HTMLElement>("main h1");
+    if (h1) {
+      h1.tabIndex = -1;
+      h1.focus();
+    }
+    router.replace(path, { scroll: false });
+  }, [ready, sent, router, path]);
+}
+
+const CELL = "px-[16px] py-[12px] align-top text-md leading-md text-text-primary";
+
+/** Compare quotes (U15): the received quotes side by side. A table from a 720 px page, a block per
+ *  quote under it. */
+function CompareQuotes({ compare, flows }: { compare: ReturnType<typeof compareQuotesOf>; flows: QuoteFlows }) {
+  const { volumes, rows } = compare;
+  const marks = (row: (typeof rows)[number]) =>
+    row.lowestCost || row.shortestLead ? (
+      <span className="flex flex-wrap gap-[4px]">
+        {row.lowestCost && <Badge tone="success">Lowest cost</Badge>}
+        {row.shortestLead && <Badge tone="info">Shortest lead time</Badge>}
+      </span>
+    ) : null;
+  const name = (row: (typeof rows)[number]) => {
+    const m = manufacturerOf(row.quote.manufacturerId);
+    return (
+      <button type="button" onClick={() => flows.details(row.quote.id)} className={cn(linkVariants(), "text-left [@media(pointer:coarse)]:min-h-[var(--touch-min)]")}>
+        {m?.name ?? row.quote.manufacturerId}
+      </button>
+    );
+  };
+  const included = (row: (typeof rows)[number]) => (
+    <ul role="list" className="m-0 flex flex-wrap gap-[4px] p-0">
+      {row.included.map((i) => (
+        <li key={i.label}>
+          <Tag size="sm">
+            {i.label}
+            {i.included ? "" : " · Not Included"}
+          </Tag>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section aria-labelledby="compare-quotes" className="flex flex-col gap-6 [container-type:inline-size]">
+      <h2 id="compare-quotes" className="m-0 text-lg font-semibold leading-lg text-text-primary">
+        Compare quotes
+      </h2>
+      <div className="hidden overflow-x-auto rounded-xl border border-solid border-border bg-bg-surface [@container(min-width:720px)]:block">
+        <table className="w-full border-collapse text-left">
+          <caption className="sr-only">The {rows.length} quotes you can accept, side by side</caption>
+          <thead className="bg-bg-subtle">
+            <tr>
+              <th scope="col" className="px-[16px] py-[12px] text-md font-semibold leading-md text-text-primary">
+                Manufacturer
+              </th>
+              {volumes.map((v) => (
+                <th key={v} scope="col" className="px-[16px] py-[12px] text-md font-semibold leading-md text-text-primary">
+                  Per unit · {pcs(v)}
+                </th>
+              ))}
+              {["Total", "Lead time", "What's included", "Valid until"].map((h) => (
+                <th key={h} scope="col" className="px-[16px] py-[12px] text-md font-semibold leading-md text-text-primary">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const money = moneyFor([row.total.cents]);
+              return (
+                <tr key={row.quote.id} className="border-t border-solid border-border-subtle">
+                  <th scope="row" className={cn(CELL, "font-regular")}>
+                    <span className="flex flex-col items-start gap-[6px]">
+                      {name(row)}
+                      {marks(row)}
+                    </span>
+                  </th>
+                  {row.perUnit.map((c, i) => (
+                    <td key={volumes[i]} className={cn(CELL, "tabular-nums")}>
+                      {c === null ? <span className="text-text-tertiary">—</span> : usd2(c)}
+                    </td>
+                  ))}
+                  <td className={cn(CELL, "tabular-nums")}>
+                    <span className="flex flex-col">
+                      <span className="font-semibold">{money(row.total.cents)}</span>
+                      <span className="text-sm leading-sm text-text-secondary">{pcs(row.total.volume)}</span>
+                    </span>
+                  </td>
+                  <td className={cn(CELL, "tabular-nums")}>
+                    {row.leadDays} {row.leadDays === 1 ? "day" : "days"}
+                  </td>
+                  <td className={CELL}>{included(row)}</td>
+                  <td className={cn(CELL, "tabular-nums")}>{row.validUntil !== null ? dayMonthText(row.validUntil) : "—"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <ul role="list" aria-label="Quotes compared" className="m-0 flex flex-col gap-[12px] p-0 [@container(min-width:720px)]:hidden">
+        {rows.map((row) => (
+          <li key={row.quote.id} className="flex flex-col gap-[12px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[16px]">
+            <span className="flex flex-col items-start gap-[6px]">
+              {name(row)}
+              {marks(row)}
+            </span>
+            <dl className="m-0 flex flex-col gap-[8px]">
+              {[
+                ...volumes.map((v, i) => [`Per unit · ${pcs(v)}`, row.perUnit[i] === null ? "—" : usd2(row.perUnit[i]!)] as const),
+                ["Total", `${moneyFor([row.total.cents])(row.total.cents)} · ${pcs(row.total.volume)}`] as const,
+                ["Lead time", `${row.leadDays} ${row.leadDays === 1 ? "day" : "days"}`] as const,
+                ["Valid until", row.validUntil !== null ? dayMonthText(row.validUntil) : "—"] as const,
+              ].map(([k, v]) => (
+                <div key={k} className="flex items-baseline justify-between gap-[16px]">
+                  <dt className="text-md leading-md text-text-secondary">{k}</dt>
+                  <dd className="m-0 text-right text-md font-medium leading-md tabular-nums text-text-primary">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {included(row)}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

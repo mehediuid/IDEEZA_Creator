@@ -12,12 +12,12 @@
 // Every later step of a sample order is planned days ahead, so nothing races on the first visit.
 // Pure, relative imports only.
 
-import { SHIPPING_METHODS, couponOf, defaultAssembly, defaultPcbSpec, defaultPrintSpec, defaultStencil, type BuildTimeId } from "./catalog";
+import { QUOTE_VALID_DAYS, SHIPPING_METHODS, couponOf, defaultAssembly, defaultPcbSpec, defaultPrintSpec, defaultStencil, type BuildTimeId } from "./catalog";
 import { fitOf } from "./fit";
 import { manufacturerOf } from "./manufacturers";
 import { DAY_MS, HOUR_MS, MINUTE_MS, usd } from "./money";
 import { quotePriceFor, quoteTotalCents, servicesOf, summaryOf, wholeUnits } from "./price";
-import { sampleSubstitutes } from "./rules";
+import { ORDER_QUESTION, sampleSubstitutes } from "./rules";
 import { trackingNumberOf } from "./sim";
 import type { Address, BomLine, Draft, DraftPart, FileRef, ManufacturingData, Order, PlacementLine, PrintSpec, Quote, QuoteEvent, QuoteRequest, ServiceId } from "./types";
 
@@ -109,7 +109,7 @@ function receivedQuote(id: string, r: QuoteRequest, mfrId: string, at: number, s
     manufacturerId: mfrId,
     status: "received",
     receivedAt: at,
-    validUntil: at + 7 * DAY_MS,
+    validUntil: at + QUOTE_VALID_DAYS * DAY_MS,
     prices,
     leadDays: m.leadDays,
     included: (Object.keys(r.services) as ServiceId[]).filter((s) => r.services[s] && m.services.includes(s)),
@@ -320,7 +320,7 @@ export function seedData(now: number): ManufacturingData {
     assemblyProcess: "SMT",
     sides: "Single-side",
     volumes: [100, 250],
-    targetCents: 120000,
+    targetCents: 1200, // $12.00 per unit (Targeted Price is per unit, U16)
     timeline: { from: now + 3 * DAY_MS, to: now + 21 * DAY_MS },
     requirement: "Please keep the enclosure lid's snap-fit to ±0.1 mm and pack each unit in its own antistatic bag.",
     manufacturerIds: ["precision-circuit", "pearl-river", "mekong", "lone-star"],
@@ -337,7 +337,7 @@ export function seedData(now: number): ManufacturingData {
     { at: revisedAt - 8 * HOUR_MS, kind: "revise_asked", note: "Could you bring the 100 pcs price closer to our $1,200 target?" },
     { at: revisedAt, kind: "revised", note: usd(quoteTotalCents(pcPrices[0])) },
   ];
-  const qPc: Quote = { ...pcFirst, prices: pcPrices, revision: 1, receivedAt: revisedAt, validUntil: revisedAt + 7 * DAY_MS, events: pcEvents };
+  const qPc: Quote = { ...pcFirst, prices: pcPrices, revision: 1, receivedAt: revisedAt, validUntil: revisedAt + QUOTE_VALID_DAYS * DAY_MS, events: pcEvents };
   // 2. Pearl River: still working on it.
   const pearl = manufacturerOf("pearl-river")!;
   const qPearl: Quote = {
@@ -375,7 +375,10 @@ export function seedData(now: number): ManufacturingData {
     ],
   };
   // 4. Lone Star: quoted, nobody answered within 7 days.
-  const lsReceived = receivedQuote("QT-1042-4", rfq1042, "lone-star", hubSent + 4 * HOUR_MS);
+  // This manufacturer gave its quote a short 7-day validity, so the sample shows the Expired state
+  // (new quotes stay valid QUOTE_VALID_DAYS, UX study round 2).
+  const lsQuote = receivedQuote("QT-1042-4", rfq1042, "lone-star", hubSent + 4 * HOUR_MS);
+  const lsReceived: Quote = { ...lsQuote, validUntil: hubSent + 4 * HOUR_MS + 7 * DAY_MS };
   const qLone: Quote = { ...lsReceived, status: "expired", events: [...lsReceived.events, { at: lsReceived.validUntil!, kind: "expired" }] };
 
   // ── An accepted quote and its order (Accepted) ──
@@ -397,7 +400,7 @@ export function seedData(now: number): ManufacturingData {
       paidAgoDays: 2 / 24,
       steps: [0, 1, 2, 3, 4, 5, 8],
       methodId: "dhl-standard",
-      targetCents: 90000,
+      targetCents: 900,
     },
     shipTo,
     now,
@@ -423,6 +426,8 @@ export function seedData(now: number): ManufacturingData {
         steps: [0, -3, -1, 1, 2, 3, 6],
         methodId: "fedex-express",
         buildTime: "rush",
+        // UX study U28: Pearl River asked its question two hours ago; production waits for it.
+        extra: (_o, now) => ({ question: { at: now - 2 * HOUR_MS, text: ORDER_QUESTION } }),
       },
       shipTo,
       now,
@@ -461,8 +466,8 @@ export function seedData(now: number): ManufacturingData {
         paidAgoDays: 12,
         steps: [0, -11, -10, -8, -6, -4, -2],
         methodId: "dhl-standard",
-        coupon: "IDEEZA30",
-        targetCents: 150000,
+        coupon: "IDEEZA10",
+        targetCents: 1500,
       },
       shipTo,
       now,

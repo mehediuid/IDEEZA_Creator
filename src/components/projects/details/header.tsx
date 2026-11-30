@@ -63,6 +63,7 @@ import { BUYER_PREVIEW_ENTRY, isPreview, useFocusAfterPreview } from "./buyer-pr
 import { ProjectDescription } from "./description-editor";
 import { useEditDetails } from "./edit-details";
 import { ProjectMenu } from "./project-menu";
+import { SendToManufacturingButton } from "@/components/manufacturing/details/send-button";
 import { PublishDialog } from "./publish-dialog";
 import type { ProjectSlots, SlotProps } from "./slots";
 import { ProjectTitle } from "./title-editor";
@@ -318,6 +319,7 @@ export function ProjectHeader({
                   {earn.label}
                 </LeaveButton>
               )}
+              {earn && <SendToManufacturingButton project={project} view={view} className={HEADER_BUTTON} />}
               {menu && (
                 <ProjectMenu {...slotProps} canEdit={canEdit} onEdit={() => edit.open()} triggerRef={menuRef} />
               )}

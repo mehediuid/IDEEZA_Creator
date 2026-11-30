@@ -6,7 +6,8 @@
 // (RQ10), Review Parts (CO27, E14) — over the Quote Details drawer when opened from it — Request
 // Revise (AFT02, I04) and Re-Request (UX study U41: Request Quote with that manufacturer ticked and
 // the old answers filled in, to check before it goes). Decline Reason offers Find another
-// manufacturer with the request's other ticks kept (U18). Each change goes through the record's rules;
+// manufacturer with the request's other ticks kept (U18). Round 2: the drawer's foot opens Request
+// Revise (U40); Review Parts sends each part's choice, "Keep my part" asking for a new quote (U17). Each change goes through the record's rules;
 // `notify` says how it went (the host's toast), a refusal in the same words.
 
 import * as React from "react";
@@ -88,6 +89,7 @@ export function useQuoteFlows(notify: (text: string) => void): QuoteFlows {
         onClose={() => setDetails(null)}
         onReject={(id) => setOver({ kind: "reject", quoteId: id })}
         onReviewParts={(id, volume) => setOver({ kind: "parts", quoteId: id, volume })}
+        onRevise={(id) => setOver({ kind: "revise", quoteId: id })}
       />
       <RequestDetailsDrawer
         quoteId={kind === "request" ? (details?.quoteId ?? null) : null}
@@ -132,11 +134,16 @@ export function useQuoteFlows(notify: (text: string) => void): QuoteFlows {
         key={`p-${over?.quoteId ?? ""}`}
         open={over?.kind === "parts"}
         quote={over?.kind === "parts" ? q : null}
+        parts={over?.kind === "parts" && q ? (requestOf(data, q.requestId)?.parts ?? []) : []}
+        volume={over?.kind === "parts" ? over.volume : 0}
         costCents={partsPrice ? quoteTotalCents(partsPrice) : null}
         onClose={close}
-        onApprove={() => {
+        onApprove={(keep) => {
           if (!over) return;
-          if (run((d) => approveParts(d, over.quoteId, Date.now()), "Suggested parts approved")) close();
+          const done = keep.length
+            ? `Suggested parts approved. ${nameOf(over.quoteId)} is asked for a new quote with your own ${keep.length === 1 ? "part" : "parts"}`
+            : "Suggested parts approved";
+          if (run((d) => approveParts(d, over.quoteId, Date.now(), keep), done)) close();
         }}
       />
     </>

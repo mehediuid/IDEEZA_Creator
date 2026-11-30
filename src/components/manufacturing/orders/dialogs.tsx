@@ -10,6 +10,11 @@
 // - Public Review (G13, F34, ORD05): 1–5 stars, Share your experience, Post anonymously; Skip for
 //   now · Submit Feedback; once per order, after delivery.
 // - Track Shipment (G11, X16): the carrier and its sample tracking number.
+// - UX study U25/U26: Request Refund takes photos or files (the Dispute Center's Attachment field)
+//   and says what happens when the manufacturer doesn't agree; a late Shipped order asks with
+//   "Not delivered" / "Late delivery". U24: Change address (checkout's own address dialog, then the
+//   request). U25: the order's Report a Problem = Message the manufacturer · Request a refund ·
+//   Report a bug (the app's feedback form). U31: the review is "Leave a review".
 // Every change goes through rules.ts; a form's problem shows when its button is pressed (and then
 // follows the form as it's fixed), a refusal from the store shows the same way.
 
@@ -18,15 +23,33 @@ import { Copy01Icon, StarIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Badge, Button, Checkbox, ConfirmDialog, IconButton, ModalFrame, SelectMenu, Textarea, TextInput } from "@/components/ideeza";
 import { usePostToast } from "@/components/innovations/toast";
-import { CANCEL_REASONS, REFUND_REASONS } from "@/lib/manufacturing/catalog";
+import { CANCEL_REASONS } from "@/lib/manufacturing/catalog";
 import { manufacturerOf } from "@/lib/manufacturing/manufacturers";
 import { shortDate } from "@/lib/manufacturing/checkout";
 import { centsOf, dateText, usd } from "@/lib/manufacturing/money";
 import { cancelRuleOf, orderArrivesByOf } from "@/lib/manufacturing/orders-view";
-import { addressText, confirmDelivery, deliveredAtOf, orderOf, orderStatusOf, paidCentsOf, refundProblem, requestCancel, requestRefund, reviewOrder, trackingOf } from "@/lib/manufacturing/rules";
+import {
+  addressText,
+  confirmDelivery,
+  deliveredAtOf,
+  orderOf,
+  orderStatusOf,
+  paidCentsOf,
+  refundProblem,
+  refundReasonsOf,
+  requestAddressChange,
+  requestCancel,
+  requestRefund,
+  reviewOrder,
+  shipToOf,
+  trackingOf,
+  type DisputeFile,
+} from "@/lib/manufacturing/rules";
 import { changeManufacturing, useManufacturing } from "@/lib/manufacturing/store";
 import type { Order } from "@/lib/manufacturing/types";
+import { AddressDialog } from "../checkout/address-dialogs";
 import { FactsList } from "../kit";
+import { AttachmentField } from "./attachment-field";
 
 export type OrderDialogProps = { order: Order; open: boolean; onClose: () => void };
 
@@ -87,6 +110,7 @@ function Footer({
   errorId,
   onSend,
   onCancel,
+  note,
 }: {
   cancel: string;
   label: string;
@@ -95,6 +119,8 @@ function Footer({
   errorId: string;
   onSend: () => void;
   onCancel: () => void;
+  /** One line under the buttons. */
+  note?: string;
 }) {
   return (
     <div className="flex w-full flex-col gap-6">
@@ -119,6 +145,7 @@ function Footer({
           {label}
         </Button>
       </div>
+      {note && <p className="m-0 text-sm leading-sm text-text-secondary">{note}</p>}
     </div>
   );
 }
@@ -175,13 +202,16 @@ export function RefundDialog({ order, open, onClose }: OrderDialogProps) {
   const [reason, setReason] = React.useState<string | null>(null);
   const [amount, setAmount] = React.useState("");
   const [text, setText] = React.useState("");
+  const [files, setFiles] = React.useState<DisputeFile[]>([]);
+  const [fileProblem, setFileProblem] = React.useState<string | null>(null);
   const cents = centsOf(amount) ?? 0;
   const max = paidCentsOf(live);
   const m = manufacturerOf(order.manufacturerId);
-  const problem = !reason ? "Select a reason." : amount.trim() && !centsOf(amount) ? "Enter an amount in dollars, like 120 or 120.50." : refundProblem(live, { reason, cents, text }, now);
+  const reasons = refundReasonsOf(live, now);
+  const problem = !reason ? "Select a reason." : amount.trim() && !centsOf(amount) ? "Enter an amount in dollars, like 120 or 120.50." : refundProblem(live, { reason, cents, text, files }, now);
   const form = useSend(
     problem,
-    () => changeManufacturing((d) => requestRefund(d, order.id, { reason: reason ?? "", cents, text }, Date.now())),
+    () => changeManufacturing((d) => requestRefund(d, order.id, { reason: reason ?? "", cents, text, files }, Date.now())),
     () => {
       toast(`Refund of ${usd(cents)} requested. ${m?.name ?? "The manufacturer"} answers soon.`);
       onClose();
@@ -191,6 +221,8 @@ export function RefundDialog({ order, open, onClose }: OrderDialogProps) {
     setReason(null);
     setAmount("");
     setText("");
+    setFiles([]);
+    setFileProblem(null);
     form.reset();
   });
   const amountId = React.useId();
@@ -204,10 +236,21 @@ export function RefundDialog({ order, open, onClose }: OrderDialogProps) {
       size="sm"
       sheet
       title="Request Refund"
-      footer={<Footer cancel="Cancel" label="Request" blocked={form.blocked} shown={form.shown} errorId={errorId} onSend={form.send} onCancel={onClose} />}
+      footer={
+        <Footer
+          cancel="Cancel"
+          label="Request"
+          blocked={form.blocked}
+          shown={fileProblem ?? form.shown}
+          errorId={errorId}
+          onSend={form.send}
+          onCancel={onClose}
+          note="If they don't agree, IDEEZA decides and holds the money until then."
+        />
+      }
     >
       <div className="flex flex-col gap-10">
-        <SelectMenu label="Select Reason" value={reason} onChange={setReason} options={REFUND_REASONS.map((r) => ({ value: r, label: r }))} placeholder="Select Reason" />
+        <SelectMenu label="Select Reason" value={reasons.includes(reason ?? "") ? reason : null} onChange={setReason} options={reasons.map((r) => ({ value: r, label: r }))} placeholder="Select Reason" />
         <div className="flex flex-col gap-2">
           <FieldLabel htmlFor={amountId}>Amount</FieldLabel>
           <TextInput id={amountId} size="lg" inputMode="decimal" prefixText="$" placeholder="0.00" value={amount} onValueChange={setAmount} aria-describedby={hintId} />
@@ -219,6 +262,7 @@ export function RefundDialog({ order, open, onClose }: OrderDialogProps) {
           <FieldLabel htmlFor={textId}>Description</FieldLabel>
           <Textarea id={textId} rows={5} maxLength={2000} placeholder="Describe your reason" value={text} onValueChange={setText} />
         </div>
+        <AttachmentField label="Photos or files" files={files} onFiles={setFiles} onProblem={setFileProblem} />
       </div>
     </ModalFrame>
   );
@@ -313,7 +357,7 @@ export function ReviewDialog({ order, open, onClose }: OrderDialogProps) {
       onClose={onClose}
       size="sm"
       sheet
-      title="Public Review"
+      title="Leave a review"
       description="Your review helps other founders make informed choices"
       footer={<Footer cancel="Skip for now" label="Submit Feedback" blocked={form.blocked} shown={form.shown} errorId={errorId} onSend={form.send} onCancel={onClose} />}
     >
@@ -368,7 +412,7 @@ export function TrackShipmentDialog({ order, open, onClose }: OrderDialogProps) 
         ["Shipping Method", `${live.shipping.name} · ${live.shipping.days}`],
         ["Shipped", dateText(shippedAt)],
         delivered !== null ? ["Delivered", dateText(delivered)] : ["Arrives by", shortDate(orderArrivesByOf(live))],
-        ["Address", addressText(live.shipTo)],
+        ["Address", addressText(shipToOf(live, now))],
       ]
     : [];
   return (
@@ -384,5 +428,28 @@ export function TrackShipmentDialog({ order, open, onClose }: OrderDialogProps) 
         <p className="m-0 text-md leading-md text-text-secondary">{`Tracking is available once ${live.projectName} ships${orderStatusOf(live, now) === "cancelled" ? ". This order was cancelled before it shipped." : "."}`}</p>
       )}
     </ModalFrame>
+  );
+}
+
+// ─────────────────────────── Change address (UX study U24) ───────────────────────────
+
+/** Checkout's own "Add new Address" dialog; once saved, the order asks the manufacturer to ship
+ *  there. They agree after a few seconds (a bell notice says so); until then the order says
+ *  "Address change requested". */
+export function ChangeAddressDialog({ order, open, onClose }: OrderDialogProps) {
+  const toast = usePostToast();
+  const m = manufacturerOf(order.manufacturerId);
+  if (!open) return null;
+  return (
+    <AddressDialog
+      open
+      address={null}
+      onClose={onClose}
+      onSaved={(id) => {
+        const r = changeManufacturing((d) => requestAddressChange(d, order.id, id, Date.now()));
+        toast(r.ok ? `Address change sent to ${m?.name ?? "the manufacturer"}. They answer soon.` : r.reason);
+        onClose();
+      }}
+    />
   );
 }

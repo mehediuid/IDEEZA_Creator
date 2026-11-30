@@ -27,11 +27,14 @@ import { changeManufacturing, useManufacturing } from "@/lib/manufacturing/store
 import { draftHref, hubHref, HUB_TABS, orderHref, quotesHref, selectHref, type HubTab } from "@/lib/manufacturing/routes";
 import { countText, deleteFromQuotes, hubOf, orderOf, removeDraft, restoreDraft, type HubRow } from "@/lib/manufacturing/rules";
 import type { Draft, Order } from "@/lib/manufacturing/types";
+import { pcs } from "@/lib/manufacturing/money";
 import { cn } from "@/lib/utils";
 import { ManufacturingFrame } from "../manufacturing-frame";
 import { Money, OrderChip, PartThumb, TypeIcons } from "../kit";
+import { OrderStatusCell } from "../orders/order-status-cell";
 import { CostInfo } from "./cost-info";
 import { ShowFilesDialog, showFilesLabel } from "./show-files-dialog";
+import { StartDraftDialog } from "./start-draft-dialog";
 
 export { ShowFilesDialog } from "./show-files-dialog";
 
@@ -208,11 +211,15 @@ function RowCard({ row, order, draft }: { row: HubRow; order: Order | null; draf
             Cost
             <CostInfo note={row.costNote} label={`What the cost of ${row.name} is`} />
           </span>
-          {row.costCents === null ? (
-            <span className="text-lg font-semibold leading-lg text-text-tertiary">—</span>
-          ) : (
-            <Money cents={row.costCents} className="text-lg font-semibold leading-lg text-text-primary" />
-          )}
+          <span className="flex flex-wrap items-baseline gap-x-[8px]">
+            {row.costCents === null ? (
+              <span className="text-lg font-semibold leading-lg text-text-tertiary">—</span>
+            ) : (
+              <Money cents={row.costCents} className="text-lg font-semibold leading-lg text-text-primary" />
+            )}
+            {/* U5: the draft's one quantity, beside what it costs. */}
+            {draft && <span className="text-md leading-md tabular-nums text-text-secondary">{pcs(draft.draft.quantity)}</span>}
+          </span>
         </div>
       </div>
 
@@ -227,7 +234,8 @@ function RowCard({ row, order, draft }: { row: HubRow; order: Order | null; draf
 
 /** Draft: Select Manufacturer · Quotes: View · orders: the status chip. */
 function RowAction({ row }: { row: HubRow }) {
-  if (row.status) return <OrderChip status={row.status} />;
+  // U28: the chip, the line under it, and Answer when the order waits for you.
+  if (row.status) return row.orderId ? <OrderStatusCell orderId={row.orderId} /> : <OrderChip status={row.status} />;
   const draft = row.tab === "draft";
   return (
     <Link
@@ -326,6 +334,7 @@ function RowMenu({ row, order, draft }: { row: HubRow; order: Order | null; draf
 // ─────────────────────────── empty tabs (A11, X3) ───────────────────────────
 
 function EmptyTab({ tab, counts, onTab }: { tab: HubTab; counts: Record<HubTab, number>; onTab: (t: HubTab) => void }) {
+  const [picking, setPicking] = React.useState(false);
   const link = (label: string, href: string) => (
     <Link href={href} className={buttonVariants({ hierarchy: "primary", size: "md", className: TAP })}>
       {label}
@@ -340,8 +349,13 @@ function EmptyTab({ tab, counts, onTab }: { tab: HubTab; counts: Record<HubTab, 
     draft: {
       icon: FactoryIcon,
       title: "Nothing to manufacture yet",
-      body: "Open a built project and choose Send to manufacturing in its ⋯ menu. It waits here as a draft until you pick manufacturers.",
-      action: link("Go to My projects", "/projects"),
+      body: "Pick a built project or a Physical copy. It waits here as a draft until you pick manufacturers.",
+      // U9: pick here, instead of hunting in My projects.
+      action: (
+        <button type="button" onClick={() => setPicking(true)} className={buttonVariants({ hierarchy: "primary", size: "md", className: TAP })}>
+          Choose what to manufacture
+        </button>
+      ),
     },
     quotes: {
       icon: Task01Icon,
@@ -365,6 +379,7 @@ function EmptyTab({ tab, counts, onTab }: { tab: HubTab; counts: Record<HubTab, 
   return (
     <div className="flex justify-center py-[48px]">
       <StateCard tone="empty" icon={<Icon icon={card.icon} size={28} />} title={card.title} body={card.body} action={card.action ?? undefined} />
+      {tab === "draft" && picking && <StartDraftDialog open={picking} onClose={() => setPicking(false)} />}
     </div>
   );
 }

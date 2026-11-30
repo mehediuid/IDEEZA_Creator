@@ -25,6 +25,9 @@ export { Hint, NO_YES, TAP, yes, type ChipOption } from "../choice-chips";
 export const PHONE_BAR =
   "sticky bottom-[16px] z-10 mt-[16px] flex items-center justify-between gap-[12px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[12px] shadow-2 min-[720px]:hidden";
 
+/** The PCB Qty and Qty helper (UX study U5): the draft's one quantity is set on Manufacturing Details. */
+export const SAME_QTY = "Same quantity for every part · change it on Manufacturing Details";
+
 /** The DS input label: text md in the input-label ink. */
 export const LABEL = "text-md leading-md text-[color:var(--color-input-label)]";
 

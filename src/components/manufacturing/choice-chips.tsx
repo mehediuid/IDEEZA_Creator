@@ -8,12 +8,14 @@
 // - hover steps the edge (input-border-hover), the picked chip takes the brand edge and brand
 //   ink, focus is the DS 3 px halo (shadow-focus-brand);
 // - a greyed choice (`off`) is the input's disabled fill, edge and ink with the disabled Radio,
-//   says why in the DS Tooltip on hover (X6) and to a screen reader (aria-describedby), and can't
-//   be picked. It is not a Tab stop and the arrows skip it, so a sighted keyboard user doesn't see
-//   the reason (UX study U33: owner decision whether greyed chips become Tab stops).
+//   says why in the DS Tooltip on hover or focus (X6) and to a screen reader (aria-describedby),
+//   and can't be picked. It is its own Tab stop, so a keyboard user can reach it and read the
+//   reason (the arrows still skip it); on a touch screen, where hover never happens, the reasons
+//   are written under the group, one line per reason (UX study U33, owner-approved).
 // Real buttons with role="radio" (no hidden inputs: a visually hidden input with no positioned
 // parent sat outside the page's scroll box, and picking it scrolled the whole window away). One
-// Tab stop (the picked chip); the arrows move the pick, skip greyed choices and wrap.
+// Tab stop for the pick (the picked chip) plus one per greyed chip; the arrows move the pick, skip
+// greyed choices and wrap.
 
 import * as React from "react";
 import { Radio, Tooltip } from "@/components/ideeza";
@@ -92,7 +94,10 @@ export function ChoiceChips({
       }
     }
   };
-  return (
+  // Touch screens: "2.5 oz, 3.5 oz, 4.5 oz: Heavy copper isn't offered yet", one line per reason.
+  const reasons = new Map<string, string[]>();
+  for (const o of options) if (o.off) reasons.set(o.off, [...(reasons.get(o.off) ?? []), o.label ?? o.value]);
+  const group = (
     <div
       role="radiogroup"
       aria-labelledby={labelledBy}
@@ -116,7 +121,7 @@ export function ChoiceChips({
             aria-checked={on}
             aria-disabled={off || undefined}
             aria-describedby={off ? `${reasonId}-${i}` : undefined}
-            tabIndex={i === tabAt ? 0 : -1}
+            tabIndex={off || i === tabAt ? 0 : -1}
             onClick={() => {
               if (!off && !on) onChange(o.value);
             }}
@@ -159,6 +164,20 @@ export function ChoiceChips({
           <React.Fragment key={o.value}>{chip}</React.Fragment>
         );
       })}
+    </div>
+  );
+  if (!reasons.size) return group;
+  return (
+    <div className="flex min-w-0 flex-col gap-[8px]">
+      {group}
+      {/* Screen readers already hear each reason on its chip; this is for eyes on a touch screen. */}
+      <div aria-hidden className="hidden flex-col gap-[2px] [@media(pointer:coarse)]:flex">
+        {[...reasons].map(([why, names]) => (
+          <p key={why} className="m-0 text-sm leading-sm text-[color:var(--color-input-helper)]">
+            {names.join(", ")}: {why}
+          </p>
+        ))}
+      </div>
     </div>
   );
 }

@@ -39,3 +39,17 @@ test("no screen of the feature uses the browser-blue link look", () => {
     assert.doesNotMatch(readFileSync(f, "utf8"), /text-text-link/, `${f} uses text-text-link instead of the DS Link`);
   }
 });
+
+test("greyed chips are Tab stops and their reasons are written for touch screens (U33)", () => {
+  const src = read("choice-chips.tsx");
+  assert.match(src, /tabIndex=\{off \|\| i === tabAt \? 0 : -1\}/);
+  assert.match(src, /\[@media\(pointer:coarse\)\]:flex/);
+});
+
+test("the DS Toggle's off track has its own token, visible on dark cards (U38)", () => {
+  const toggle = readFileSync(fileURLToPath(new URL("../../src/components/ideeza/toggle.tsx", import.meta.url)), "utf8");
+  const tokens = readFileSync(fileURLToPath(new URL("../../src/styles/tokens.css", import.meta.url)), "utf8");
+  assert.match(toggle, /--color-toggle-track-off\)/);
+  assert.doesNotMatch(toggle, /bg-\[var\(--color-input-border\)\]/);
+  assert.ok((tokens.match(/--color-toggle-track-off: var\(--color-gray-500\)/g) ?? []).length >= 2, "both dark blocks lift the track");
+});

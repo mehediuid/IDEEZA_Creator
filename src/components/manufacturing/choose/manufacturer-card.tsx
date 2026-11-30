@@ -11,6 +11,8 @@
 // reason they point to (F18). EST. COST names the quantity it prices and the price per unit (U8).
 // Below a 480 px card (a phone; desktop cards are ~540 px and keep the Figma's one row) the name
 // has its own row, the chip and the tick the next one (U32).
+// UX study round 2: the fit counts the minimum order (U13) and a Partial fit says when it is
+// likely to decline (U14); a chip is marked as matching or not only where the fit checks it (U39).
 // The pieces also make the details drawer (manufacturer-drawer.tsx).
 
 import * as React from "react";
@@ -28,8 +30,10 @@ import { cn } from "@/lib/utils";
 const CAPS = "m-0 text-xs font-semibold uppercase leading-xs tracking-caps text-text-secondary";
 const TAP = "[@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 
-/** The fit badge, and what fails on a Partial fit or Can't build this. */
+/** The fit badge, and what fails on a Partial fit or Can't build this. A Partial fit that can't
+ *  make a board or part limit says "Likely to decline: …" before you send (U14). */
 export function FitLine({ fit, id }: { fit: Fit; id?: string }) {
+  const declines = fit.level === "partial" ? (fit.declines ?? []) : [];
   return (
     <div className="flex flex-col items-start gap-[4px]">
       <FitBadge fit={fit} />
@@ -38,6 +42,7 @@ export function FitLine({ fit, id }: { fit: Fit; id?: string }) {
           {fit.fails.join(" · ")}
         </p>
       )}
+      {declines.length > 0 && <p className="m-0 text-sm font-medium leading-sm text-text-warning">Likely to decline: {declines.join(" · ")}</p>}
     </div>
   );
 }
@@ -49,9 +54,9 @@ export function CapabilityChips({ m, parts }: { m: Manufacturer; parts: Paramete
       <ul role="list" aria-label="Capability" className="m-0 flex flex-wrap gap-[6px] p-0">
         {chipsOf(m, parts).map((c) => (
           <li key={c.label}>
-            <Tag size="md" icon={c.ok ? <Icon icon={Tick02Icon} size={14} /> : undefined}>
+            <Tag size="md" icon={c.ok === true ? <Icon icon={Tick02Icon} size={14} /> : undefined}>
               {c.label}
-              {!c.ok && <span className="sr-only"> (doesn&apos;t match your boards)</span>}
+              {c.ok === false && <span className="sr-only"> (doesn&apos;t match your boards)</span>}
             </Tag>
           </li>
         ))}

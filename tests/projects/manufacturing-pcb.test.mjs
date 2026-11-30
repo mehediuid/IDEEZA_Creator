@@ -23,7 +23,7 @@ test("a typed size is a positive number of mm", () => {
   assert.equal(form.parseMm("4mm"), null);
 });
 
-test("PCB Qty keeps the draft's own number and greys what a copy can't make (D8, A14)", () => {
+test("PCB Qty keeps the draft's own number and lists only what a copy can make (D8, A14, U5)", () => {
   const own = form.qtyChoices(7, null);
   assert.ok(own.some((c) => c.value === 7 && !c.off));
   assert.ok(own.every((c) => !c.off));
@@ -34,11 +34,41 @@ test("PCB Qty keeps the draft's own number and greys what a copy can't make (D8,
   const copy = { copyKey: "k", label: "Copy #7 of 50 · Business use", allowance: 40, href: "/x" };
   const capped = form.qtyChoices(5, copy);
   assert.ok(capped.some((c) => c.value === 40 && !c.off));
-  const fifty = capped.find((c) => c.value === 50);
-  assert.match(fifty.off, /40 more units/);
+  assert.ok(capped.every((c) => c.value <= 40 && !c.off));
   const one = form.qtyChoices(1, { ...copy, allowance: 1 });
-  assert.ok(one.some((c) => c.value === 1 && !c.off));
-  assert.ok(one.filter((c) => c.value > 1).every((c) => c.off));
+  assert.deepEqual(one.map((c) => c.value), [1]);
+});
+
+test("U4, U10, U33: the design's own facts, the next part and the size boxes", () => {
+  const draft = {
+    copy: null,
+    include: { pcb: true, "3d": true },
+    reviewed: [],
+    parts: [
+      { id: "a-pcb", kind: "pcb", name: "A PCB" },
+      { id: "a-3d", kind: "3d", name: "A enclosure" },
+      { id: "b-pcb", kind: "pcb", name: "B PCB" },
+    ],
+  };
+  assert.equal(form.nextPartOf(draft, "a-pcb").id, "a-3d");
+  assert.equal(form.nextPartOf({ ...draft, reviewed: ["a-3d"] }, "a-pcb").id, "b-pcb");
+  assert.equal(form.nextPartOf({ ...draft, reviewed: ["a-3d", "b-pcb"] }, "a-pcb"), null);
+  assert.equal(form.nextPartOf({ ...draft, include: { pcb: true, "3d": false } }, "a-pcb").id, "b-pcb");
+  assert.deepEqual(form.partPositionOf(draft, "b-pcb"), { n: 3, of: 3 });
+  assert.equal(form.designLockOf({ copy: null }), null);
+  assert.equal(form.designLockOf({ copy: { label: "x" } }), "Set by the creator's design");
+  assert.equal(form.layersWarning(detected, detected.layers), null);
+  assert.match(form.layersWarning({ ...detected, layers: 2 }, 4), /Your design has 2 layers/);
+  assert.equal(form.sizeWarning(detected, detected.widthMm, detected.heightMm), null);
+  assert.match(form.sizeWarning(detected, detected.widthMm + 1, detected.heightMm), /A different size/);
+  assert.equal(form.mmTyping("4a.b.5"), "4.5");
+  assert.equal(form.mmTyping("12,5"), "12.5");
+  assert.match(form.dimsProblem("abc", "10"), /width and height/);
+  assert.match(form.dimsProblem("900", "10"), /up to 500/);
+  assert.equal(form.dimsProblem("50", "40"), null);
+  assert.equal(form.parseQty("3"), 3);
+  assert.equal(form.parseQty("1,000"), 1000);
+  assert.equal(form.parseQty("2.5"), null);
 });
 
 test("a spec read back in another key order is not a change (B08, X5)", () => {

@@ -4,7 +4,7 @@
 // as a file (B30's Download). Pure, relative imports only.
 
 import { quantityProblem, QUANTITY_MAX } from "./rules";
-import type { CopySource, DraftPart, PcbSpec, PlacementLine } from "./types";
+import type { CopySource, Draft, DraftPart, PcbSpec, PlacementLine } from "./types";
 
 const MM_PER_INCH = 25.4;
 
@@ -36,11 +36,88 @@ export type QtyChoice = { value: number; off?: string };
 
 export function qtyChoices(current: number, copy: CopySource | null): QtyChoice[] {
   const extra = [current, ...(copy ? [copy.allowance] : [])].filter((n) => Number.isInteger(n) && n >= 1 && n <= QUANTITY_MAX);
-  const values = [...new Set([...RUNS, ...extra])].sort((a, b) => a - b);
+  // U5: a copy lists only the amounts it can make (24 greyed runs it can never use said nothing).
+  const values = [...new Set([...RUNS, ...extra])].filter((n) => !copy || n <= copy.allowance).sort((a, b) => a - b);
   return values.map((value) => {
     const off = quantityProblem({ copy }, value);
     return off ? { value, off } : { value };
   });
+}
+
+/** The Quantity box on Manufacturing Details (U5): a whole number typed, or null. */
+export function parseQty(text: string): number | null {
+  const t = text.trim().replace(/[,\s]/g, "");
+  return /^\d+$/.test(t) ? Number(t) : null;
+}
+
+// ─────────────────────────── the design's own facts (U4) ───────────────────────────
+
+/** Why Layers and Dimensions can't change, or null: a bought copy makes the creator's board. */
+export const DESIGN_LOCKED = "Set by the creator's design";
+export const designLockOf = (draft: Pick<Draft, "copy">): string | null => (draft.copy ? DESIGN_LOCKED : null);
+
+/** "2 · your design" on the detected value's chip. */
+export const yourDesignLabel = (value: string | number): string => `${value} · your design`;
+
+/** A different number of layers than the build's: "Your design has 2 layers. A different value
+ *  makes a different board." Null when it matches or nothing was detected. */
+export function layersWarning(detected: DraftPart["detected"], layers: number): string | null {
+  if (!detected || detected.layers === layers) return null;
+  return `Your design has ${detected.layers} ${detected.layers === 1 ? "layer" : "layers"}. A different value makes a different board.`;
+}
+
+/** A width or height other than the build's (to 0.01 mm): "Your design is 50.2 × 56.17 mm. A
+ *  different size makes a different board." Null when it matches, nothing was detected or a box
+ *  isn't a size yet (its error says so). */
+export function sizeWarning(detected: DraftPart["detected"], widthMm: number, heightMm: number): string | null {
+  if (!detected || !(widthMm > 0) || !(heightMm > 0)) return null;
+  const same = (a: number, b: number) => Math.abs(a - b) < 0.005;
+  if (same(detected.widthMm, widthMm) && same(detected.heightMm, heightMm)) return null;
+  return `Your design is ${mmText(detected.widthMm)} × ${mmText(detected.heightMm)} mm. A different size makes a different board.`;
+}
+
+/** Board sizes the form takes (the rules' 500 × 500 mm). */
+export const BOARD_MAX_MM = 500;
+
+/** A Dimensions box's problem, or null: empty or not a number, or past the largest board. */
+export function dimsProblem(w: string, h: string): string | null {
+  const pw = parseMm(w);
+  const ph = parseMm(h);
+  if (pw === null || ph === null) return "Enter the board's width and height in mm.";
+  if (pw > BOARD_MAX_MM || ph > BOARD_MAX_MM) return `Boards go up to ${BOARD_MAX_MM} × ${BOARD_MAX_MM} mm.`;
+  return null;
+}
+
+/** What a Dimensions box takes while typing: digits and one point (a comma reads as one). */
+export function mmTyping(text: string): string {
+  const t = text.replace(",", ".").replace(/[^\d.]/g, "");
+  const i = t.indexOf(".");
+  return i < 0 ? t : t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, "");
+}
+
+// ─────────────────────────── the next step (U10) ───────────────────────────
+
+/** The parts a request sends: those of the groups ticked (all of them when none is). */
+function sentParts(draft: Pick<Draft, "parts" | "include">): DraftPart[] {
+  const ticked = draft.parts.filter((p) => draft.include[p.kind]);
+  return ticked.length ? ticked : draft.parts;
+}
+
+/** "Part 1 of 2": where this part sits among the parts the request sends. */
+export function partPositionOf(draft: Pick<Draft, "parts" | "include">, partId: string): { n: number; of: number } | null {
+  const list = sentParts(draft);
+  const i = list.findIndex((p) => p.id === partId);
+  return i < 0 ? null : { n: i + 1, of: list.length };
+}
+
+/** The part Next opens: the first one after this, else before it, not reviewed yet; null when
+ *  every other part was (Next then goes to Select Manufacturer). */
+export function nextPartOf(draft: Pick<Draft, "parts" | "include" | "reviewed">, partId: string): DraftPart | null {
+  const list = sentParts(draft);
+  const done = new Set(draft.reviewed ?? []);
+  const i = list.findIndex((p) => p.id === partId);
+  const order = i < 0 ? list : [...list.slice(i + 1), ...list.slice(0, i)];
+  return order.find((p) => p.id !== partId && !done.has(p.id)) ?? null;
 }
 
 /** One key per value whatever the order its keys were written in, so a spec read back from the

@@ -242,7 +242,9 @@ export function defaultAssembly(): AssemblySpec {
     confirmPlacement: false,
     stencilStorage: false,
     fixtureStorage: false,
-    partsSelection: "By Customer",
+    // UX study U3 (owner approved): the manufacturer buys the parts. Someone who built a project
+    // with AI has no parts to post (the Figma draws By Customer picked).
+    partsSelection: "By Manufacturer",
     advanced: Object.fromEntries(ADVANCED_OPTIONS.map((o) => [o.label, o.default])),
     remark: "",
   };
@@ -499,8 +501,9 @@ export const buildTimeCents = (id: BuildTimeId): number => BUILD_TIMES.find((b) 
 
 export const TAX_PCT = 8.75;
 
-/** F14: IDEEZA30 = −$10.00 as drawn; any other code is refused with COUPON_INVALID. */
-export const COUPONS: Readonly<Record<string, number>> = { IDEEZA30: 1000 };
+/** F14: −$10.00 as drawn; its name says its value (UX study U22: was IDEEZA30). Any other code is
+ *  refused with COUPON_INVALID. */
+export const COUPONS: Readonly<Record<string, number>> = { IDEEZA10: 1000 };
 export const COUPON_INVALID = "Sorry, this voucher is not valid.";
 export function couponOf(code: string): { code: string; cents: number } | null {
   const c = code.trim().toUpperCase();
@@ -560,8 +563,8 @@ export const REFUND_REASONS: readonly string[] = [
 export const DISPUTE_FILE_TYPES: readonly string[] = ["jpg", "png", "csv", "docx"];
 export const DISPUTE_FILES_MAX = 6;
 
-/** E17: a quote is valid this long. */
-export const QUOTE_VALID_DAYS = 7;
+/** E17: a quote is valid this long (30 days, the market standard; owner-approved in the UX study). */
+export const QUOTE_VALID_DAYS = 30;
 /** D5: a delivered order you don't confirm releases the money this long after delivery. */
 export const AUTO_RELEASE_DAYS = 14;
 /** D12: a dispute waits for IDEEZA. */

@@ -31,7 +31,7 @@ import { appendUnits } from "@/components/projects/purchased/units-store";
 import { useWalletRequest } from "@/components/wallet/wallet-provider";
 import { useDefaultToken } from "@/lib/account/payment";
 import type { BuildTimeId } from "@/lib/manufacturing/catalog";
-import { arrivesByOf, cardBrandOf, cardErrorsOf, checkoutStepOf, manufacturingPayRequest, shipDateOf, type CardFields, type CheckoutStepId } from "@/lib/manufacturing/checkout";
+import { arrivesByOf, cardBrandOf, cardErrorsOf, checkoutStepOf, coinPickOf, coinShortLine, manufacturingPayRequest, shipDateOf, type CardFields, type CheckoutStepId } from "@/lib/manufacturing/checkout";
 import { manufacturerOf, type Manufacturer } from "@/lib/manufacturing/manufacturers";
 import { coinAmountOf, weightKgOf } from "@/lib/manufacturing/price";
 import { checkoutHref, hubHref, orderHref, quotesHref } from "@/lib/manufacturing/routes";
@@ -115,7 +115,7 @@ function targetOf(data: ManufacturingData, quoteId: string, volumeParam: string 
 }
 
 const crumbs = (draftId: string | null) => [
-  { label: "Manufacturing Project", href: hubHref("quotes") },
+  { label: "Manufacturing", href: hubHref("quotes") },
   ...(draftId ? [{ label: "Quote Details", href: quotesHref(draftId) }] : []),
   { label: "Checkout" },
 ];
@@ -211,7 +211,8 @@ function CheckoutForm({
   const [card, setCard] = React.useState<CardFields>({ number: "", expiry: "", cvv: "" });
   const [touched, setTouched] = React.useState<Partial<Record<keyof CardFields, boolean>>>({});
   const [remember, setRemember] = React.useState(true);
-  const [coin, setCoin] = React.useState<Coin>(defaultToken);
+  // U44: Crypto opens on the token that covers the total; a pick of yours wins after that.
+  const [pickedCoin, setPickedCoin] = React.useState<Coin | null>(null);
   const [revising, setRevising] = React.useState(false);
   const [paying, setPaying] = React.useState(false);
   const [failed, setFailed] = React.useState<string | null>(null);
@@ -220,7 +221,7 @@ function CheckoutForm({
 
   const shipTo: Address | null = defaultAddressOf(data);
   const cardDigits = card.number.replace(/\D/g, "");
-  const input: PayInput = {
+  const baseInput: PayInput = {
     quoteId: quote.id,
     volume,
     buildTime,
@@ -229,10 +230,9 @@ function CheckoutForm({
     shipToId: shipTo?.id ?? null,
     billTo: billingSame ? null : { id: "billing", ...billing, isDefault: false },
     method: way === "crypto" ? "crypto" : way === "paypal" ? "paypal" : "card",
-    ...(way === "crypto" ? { coin } : null),
     ...(way === "saved" ? { card: savedCard.last4 } : way === "card" ? { card: cardDigits.slice(-4) } : null),
   };
-  const summary = checkoutSummaryOf(data, input);
+  const summary = checkoutSummaryOf(data, baseInput);
 
   // ── each step's reason (rule 5); a later step can't be opened before the one it needs ──
   const copy = draft?.copy ?? null;
@@ -243,9 +243,14 @@ function CheckoutForm({
 
   // Crypto (X12): the Total in the token, what the wallet holds, and the wallet's own check (it
   // also needs test ETH for the network fee).
-  const coinNeed = summary ? coinAmountOf(summary.totalCents, coin) : 0;
   const ctx = { wallet: demo, market, now };
-  const balance = wallet.connected && demo ? Number(availableOf(makerId(demo.account), coin, "baseSepolia", ctx)) : null;
+  const heldOf = (c: Coin): number => (demo ? Number(availableOf(makerId(demo.account), c, "baseSepolia", ctx)) : 0);
+  const needOf = (c: Coin): number => (summary ? coinAmountOf(summary.totalCents, c) : 0);
+  const coinPick = coinPickOf({ USDT: needOf("USDT"), IDZ: needOf("IDZ") }, { USDT: heldOf("USDT"), IDZ: heldOf("IDZ") }, defaultToken);
+  const coin: Coin = pickedCoin ?? coinPick.coin;
+  const input: PayInput = { ...baseInput, ...(way === "crypto" ? { coin } : null) };
+  const coinNeed = needOf(coin);
+  const balance = wallet.connected && demo ? heldOf(coin) : null;
   const payRequest = summary
     ? manufacturingPayRequest({ projectName: draft?.projectName ?? "Project", manufacturerName: m.name, quoteId: quote.id, volume, totalCents: summary.totalCents, coin })
     : null;
@@ -353,7 +358,16 @@ function CheckoutForm({
         <div className={cn(NARROW_COLUMN, "flex flex-col gap-[24px]")}>
           <CheckoutStepper current={step} onGo={go} />
           {step === "review" && (
-            <ReviewStep m={m} quote={quote} request={request} volume={volume} buildTime={buildTime} onBuildTime={setBuildTime} onRevise={() => setRevising(true)} />
+            <ReviewStep
+              m={m}
+              quote={quote}
+              request={request}
+              volume={volume}
+              buildTime={buildTime}
+              onBuildTime={setBuildTime}
+              onRevise={() => setRevising(true)}
+              lastUnitCents={draft?.reorderOf?.unitCents ?? null}
+            />
           )}
           {step === "shipping" && (
             <ShippingStep
@@ -382,7 +396,8 @@ function CheckoutForm({
               remember={remember}
               onRemember={setRemember}
               coin={coin}
-              onCoin={setCoin}
+              onCoin={setPickedCoin}
+              coinNote={coinShortLine(coinPick)}
               coinAmount={coinNeed}
               balance={balance}
               wallet={wallet}

@@ -1,6 +1,7 @@
 "use client";
 
-// Request Quote (plan D11–D20; RQ02): breadcrumb "Draft › Select Manufacturer › Request Quote", then
+// Request Quote (plan D11–D20; RQ02): breadcrumb "Manufacturing Details › Select Manufacturer ›
+// Request Quote" (U31), then
 // - What the manufacturer will receive: each included board and 3D part with its spec chips, and
 //   the files that go with them (D11);
 // - What you need Quoted: the six service cards, ticked to match the spec (D12, servicesOf), with
@@ -19,17 +20,24 @@
 // UX study round 1: a bought copy's draft adds READY TO SEND's "Within your copy's n units" (U12);
 // `?from=<request>` (Re-Request) opens with that request's answers filled in (U41); below a
 // 1024 px page a sticky bar keeps "n of 3 ready · Send quote request" in reach (U32).
+// UX study round 2: each Send to row repeats its fit when it isn't a full one — "Minimum order 25:
+// you asked for 20" (U13), "Likely to decline: …" (U14); Targeted Price is per unit and the rail
+// shows it with Requirement: Added / None (U16); the rail says Project, not Board (U39); READY TO
+// SEND adds the neutral "Boards come without parts" when assembly isn't asked (U1); after sending,
+// focus lands on the Quotes page's heading (U33).
 
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Add01Icon, Alert02Icon, CancelCircleIcon, CheckmarkCircle02Icon, Delete02Icon, File02Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Alert02Icon, CancelCircleIcon, CheckmarkCircle02Icon, Delete02Icon, File02Icon, InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Badge, Button, Checkbox, IconButton, NumberInput, PageHeader, TextInput, Textarea, WITH_RAIL, buttonVariants, linkVariants } from "@/components/ideeza";
 import { usePostToast } from "@/components/innovations/toast";
 import { useMainScrollPadding } from "@/components/dashboard/main-scroll";
 import { Breadcrumb } from "@/components/projects/details/breadcrumb";
 import { MfrAvatar, PartThumb, SampleTag } from "@/components/manufacturing/kit";
+import { fitOf } from "@/lib/manufacturing/fit";
+import { usd2 } from "@/lib/manufacturing/money";
 import { ManufacturingFrame } from "@/components/manufacturing/manufacturing-frame";
 import { ChoiceChips } from "@/components/manufacturing/choice-chips";
 import { ASSEMBLY_PROCESSES, ASSEMBLY_SIDE_OPTIONS, SERVICES } from "@/lib/manufacturing/catalog";
@@ -38,12 +46,15 @@ import { centsOf, rangeText } from "@/lib/manufacturing/money";
 import { servicesOf } from "@/lib/manufacturing/price";
 import {
   assemblyText,
+  bareBoardsLineOf,
   copyReadyOf,
   dateInputOf,
   defaultTimeline,
   msOfDateInput,
   prefillOf,
+  quotesAfterSendHref,
   recipientsText,
+  requirementText,
   servicesText,
   sidesOf,
   specChipsOf,
@@ -51,11 +62,12 @@ import {
   volumeOf,
   volumesText,
 } from "@/lib/manufacturing/request-form";
-import { draftHref, quotesHref, selectHref } from "@/lib/manufacturing/routes";
+import { draftHref, selectHref } from "@/lib/manufacturing/routes";
 import { QUANTITY_MAX, draftOf, quantityProblem, readyToSendOf, requestOf, requestProblem, sendRequest, setQuantity, type RequestInput } from "@/lib/manufacturing/rules";
 import { changeManufacturing, useManufacturing } from "@/lib/manufacturing/store";
 import type { Draft, ManufacturingData, QuoteRequest, ServiceId } from "@/lib/manufacturing/types";
 import { cn } from "@/lib/utils";
+import { FitLine } from "./manufacturer-card";
 import { DraftMissing, useTicks } from "./parts";
 
 const TAP = "[@media(pointer:coarse)]:min-h-[var(--touch-min)]";
@@ -119,9 +131,9 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
   const fromId = useSearchParams().get("from");
   const barRef = useMainScrollPadding("bottom");
   const [form, setForm] = React.useState<Form>(() => {
-    // Re-Request (U41): the old request's answers, for this draft only.
+    // Re-Request (U41): the old request's answers, for this draft only (or the order a Re-order repeats, U29).
     const old = fromId ? requestOf(data, fromId) : null;
-    if (old && old.draftId === draft.id) {
+    if (old && (old.draftId === draft.id || draft.reorderOf?.requestId === old.id)) {
       const p = prefillOf(old, Date.now());
       return {
         services: p.services,
@@ -213,6 +225,8 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
   const copyLine = copyReadyOf(draft, volumes);
   const ready: { id: string; label: string; ok: boolean; href?: string }[] = [...readyToSendOf(draft, ids), ...(copyLine ? [{ id: "copy", ...copyLine }] : [])];
   const readyCount = ready.filter((l) => l.ok).length;
+  // U1: a neutral line, not counted and never blocking.
+  const bareBoards = bareBoardsLineOf(draft.parts, draft.include, form.services);
   const reason = volumeError ?? extraError ?? targetError ?? timelineError ?? requestProblem(data, input, now);
 
   const send = () => {
@@ -226,13 +240,13 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
     }
     const n = ids.length;
     toast(`Quote request sent to ${n} ${n === 1 ? "manufacturer" : "manufacturers"}`);
-    router.push(quotesHref(draft.id));
+    router.push(quotesAfterSendHref(draft.id));
   };
 
   return (
     <>
       <PageHeader
-        breadcrumb={<Breadcrumb trail={[{ label: "Draft", href: draftHref(draft.id) }, { label: "Select Manufacturer", href: selectHref(draft.id, ids) }, { label: "Request Quote" }]} />}
+        breadcrumb={<Breadcrumb trail={[{ label: "Manufacturing Details", href: draftHref(draft.id) }, { label: "Select Manufacturer", href: selectHref(draft.id, ids) }, { label: "Request Quote" }]} />}
         title="Request Quote"
       />
       <div className={WITH_RAIL}>
@@ -333,6 +347,7 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
                     <div className="flex min-w-0 flex-1 flex-col items-start gap-[8px]">
                       <MfrAvatar m={m} size="md" className="max-w-full" />
                       <SampleTag />
+                      <SendToFit m={m} draft={draft} services={form.services} volumes={volumes} />
                     </div>
                     <IconButton
                       hierarchy="ghost"
@@ -390,7 +405,7 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
               </div>
               <div className="flex min-w-0 flex-col gap-[6px]">
                 <label htmlFor={fid.target} className={LABEL}>
-                  Targeted Price <span className="font-regular text-text-secondary">(optional)</span>
+                  Targeted Price (per unit) <span className="font-regular text-text-secondary">(optional)</span>
                 </label>
                 <TextInput
                   id={fid.target}
@@ -494,12 +509,14 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
           <dl className="m-0 flex flex-col gap-[10px]">
             {(
               [
-                ["Board", draft.projectName],
+                ["Project", draft.projectName],
                 ["Service", servicesText(form.services)],
                 ["Assembly", assemblyText(form.services, form.process, form.sides)],
                 ["Recipients", recipientsText(ids.length)],
                 ["Volume", volume !== null && !extraError ? volumesText(volumes) : "—"],
                 ["Duration", from !== null && to !== null ? rangeText(from, to) : "—"],
+                ["Targeted Price", targetCents !== null && !targetError ? `${usd2(targetCents)} per unit` : "—"],
+                ["Requirement", requirementText(form.requirement)],
               ] as const
             ).map(([k, v]) => (
               <div key={k} className="flex items-baseline justify-between gap-[16px]">
@@ -526,6 +543,15 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
                   )}
                 </li>
               ))}
+              {bareBoards && (
+                <li className="flex items-start gap-[8px] text-md leading-md">
+                  <span aria-hidden className="mt-[2px] inline-flex shrink-0 text-[color:var(--color-icon-secondary)]">
+                    <Icon icon={InformationCircleIcon} size={18} />
+                  </span>
+                  <span className="sr-only">Note: </span>
+                  <span className="min-w-0 text-text-secondary">{bareBoards}</span>
+                </li>
+              )}
             </ul>
           </div>
           <div className="flex flex-col gap-[8px] border-t border-solid border-border pt-[12px]">
@@ -557,4 +583,12 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
       </div>
     </>
   );
+}
+
+/** A Send to row's fit when it isn't a full one (U13, U14): the badge, what fails and "Likely to
+ *  decline" — the same line as the manufacturer's card on Select Manufacturer. */
+function SendToFit({ m, draft, services, volumes }: { m: Manufacturer; draft: Draft; services: Record<ServiceId, boolean>; volumes: number[] }) {
+  const fit = fitOf(m, draft.parts, draft.include, services, volumes.filter((v) => v > 0));
+  if (fit.level === "meets") return null;
+  return <FitLine fit={fit} />;
 }

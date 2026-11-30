@@ -8,17 +8,21 @@
 // - RequestReviseDialog (AFT02): Message, Cancel · Request Revise; an empty message is refused.
 // - ReviewPartsDialog (CO27, D10): your parts on the left, the suggested part for the one picked on
 //   the right with every fact, the Technical Justification, Estimated Product Cost and Approve All.
+//   UX study U17: "Your part" and "Suggested part" side by side (same facts, price per unit, the
+//   difference), per part radio cards "Use suggested part / Keep my part (ask for a new quote)",
+//   and one plain line above Approve All, which applies those choices.
 // Each says nothing itself: the host runs the change and says how it went.
 
 import * as React from "react";
 import { Alert02Icon, HelpCircleIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { Button, ConfirmDialog, IntentBadge, ModalFrame, Textarea, linkVariants } from "@/components/ideeza";
+import { Button, ConfirmDialog, IntentBadge, ModalFrame, Radio, Textarea, linkVariants } from "@/components/ideeza";
 import { LinkButton, TAP } from "@/components/freelance/job/parts";
 import { PartThumb } from "@/components/manufacturing/kit";
 import type { Manufacturer } from "@/lib/manufacturing/manufacturers";
 import { usd, usd2 } from "@/lib/manufacturing/money";
-import type { Quote, Substitute } from "@/lib/manufacturing/types";
+import { partPairOf, type PartPair } from "@/lib/manufacturing/quotes-view";
+import type { DraftPart, Quote, Substitute } from "@/lib/manufacturing/types";
 import { cn } from "@/lib/utils";
 
 // ─────────────────────────── Reject (E10, CO26) ───────────────────────────
@@ -177,6 +181,77 @@ export function RequestReviseDialog({ open, onClose, onSend }: { open: boolean; 
 
 // ─────────────────────────── Review Parts (E14, CO27) ───────────────────────────
 
+/** Your part and the suggested part side by side (U17): the same facts, the price per unit of
+ *  each and the difference. */
+function PartCompare({ pair }: { pair: PartPair }) {
+  const diff = pair.diffCents;
+  const diffText = diff === null ? "—" : diff === 0 ? "Same price" : `${diff > 0 ? "+" : "−"}${usd2(Math.abs(diff))} per unit`;
+  const col = (title: string, p: { name: string; mpn: string | null; pkg: string | null; maker: string | null; priceCents: number | null }) => (
+    <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-xl border border-solid border-border px-8 py-6">
+      <h4 className="m-0 text-md font-semibold leading-md text-text-primary">{title}</h4>
+      <dl className="m-0 flex flex-col gap-3">
+        <Fact label="Part">{p.name}</Fact>
+        <Fact label="MFR Part #">{p.mpn ?? "—"}</Fact>
+        <Fact label="Manufacturer">{p.maker ?? "—"}</Fact>
+        <Fact label="Package">{p.pkg ?? "—"}</Fact>
+        <Fact label="Price per unit">{p.priceCents !== null ? usd2(p.priceCents) : "—"}</Fact>
+      </dl>
+    </div>
+  );
+  return (
+    <section aria-label="Your part and the suggested part" className="flex flex-col gap-4 [container-type:inline-size]">
+      <div className="flex flex-col gap-4 [@container(min-width:560px)]:flex-row">
+        {col("Your part", pair.yours)}
+        {col("Suggested part", pair.suggested)}
+      </div>
+      <p className="m-0 text-md leading-md tabular-nums text-text-secondary">
+        Difference: <span className={cn("font-medium", diff !== null && diff > 0 ? "text-text-warning" : "text-text-primary")}>{diffText}</span>
+      </p>
+    </section>
+  );
+}
+
+/** Per part (U17): "Use suggested part" or "Keep my part (ask for a new quote)", radio cards. */
+function KeepChoice({ s, keep, disabled, onChange }: { s: Substitute; keep: boolean; disabled: boolean; onChange: (keep: boolean) => void }) {
+  const labelId = React.useId();
+  const name = React.useId();
+  const options: { value: boolean; label: string; line: string }[] = [
+    { value: false, label: "Use suggested part", line: "The manufacturer builds your units with it." },
+    { value: true, label: "Keep my part (ask for a new quote)", line: "Approving asks for a new quote with your own part." },
+  ];
+  return (
+    <div className="flex flex-col gap-3">
+      <span id={labelId} className="text-md font-medium leading-md text-text-primary">
+        For {s.ref} · {s.original.name}
+      </span>
+      <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {options.map((o) => {
+          const on = o.value === keep;
+          return (
+            <label
+              key={String(o.value)}
+              className={cn(
+                "flex min-h-[40px] items-start gap-4 rounded-lg border border-solid px-5 py-4 transition-colors duration-fast has-[:focus-visible]:shadow-focus-brand [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
+                on ? "border-border-brand" : "border-border",
+                disabled ? "cursor-not-allowed" : "cursor-pointer hover:bg-bg-subtle",
+              )}
+            >
+              <input type="radio" name={name} checked={on} disabled={disabled} onChange={() => onChange(o.value)} className="sr-only" />
+              <span className="mt-[2px] inline-flex">
+                <Radio checked={on} disabled={disabled} decorative size="sm" />
+              </span>
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="text-md font-medium leading-md text-text-primary">{o.label}</span>
+                <span className="text-sm leading-sm text-text-secondary">{o.line}</span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 const FACT_ROW = "grid grid-cols-1 gap-x-8 gap-y-1 [@container(min-width:520px)]:grid-cols-[148px_minmax(0,1fr)]";
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
@@ -240,21 +315,29 @@ function SuggestedPart({ s }: { s: Substitute }) {
 export function ReviewPartsDialog({
   open,
   quote,
+  parts,
+  volume,
   costCents,
   onClose,
   onApprove,
 }: {
   open: boolean;
   quote: Quote | null;
+  /** The request's parts, for your part's facts and price (U17). */
+  parts: readonly DraftPart[];
+  volume: number;
   costCents: number | null;
   onClose: () => void;
-  onApprove: () => void;
+  /** Approve All with the per-part choices: `keep` = the substitutes kept as your own part. */
+  onApprove: (keep: string[]) => void;
 }) {
   const subs = React.useMemo(() => quote?.substitutes ?? [], [quote]);
   const [pick, setPick] = React.useState<string | null>(null);
+  const [kept, setKept] = React.useState<string[]>(() => quote?.keptParts ?? []);
   const current = subs.find((s) => s.id === pick) ?? subs[0] ?? null;
   const listId = React.useId();
   const approved = !!quote?.partsReviewed;
+  const keepCount = kept.filter((id) => subs.some((s) => s.id === id)).length;
   return (
     <ModalFrame open={open} onClose={onClose} title="Review Parts" size="lg" bodyClassName="@container">
       <div className="flex flex-col gap-8 [@container(min-width:720px)]:flex-row">
@@ -297,13 +380,34 @@ export function ReviewPartsDialog({
                   {approved ? "You approved the suggested parts." : "The manufacturer has suggested alternative parts. Please review and approve them."}
                 </p>
                 {costCents !== null && <p className="m-0 text-md leading-md text-text-secondary">Estimated Product Cost {usd(costCents)}</p>}
+                {!approved && (
+                  <p className="m-0 text-md leading-md text-text-secondary">
+                    Approving means your units are built with these parts. Check they suit your product and any certification.
+                  </p>
+                )}
+                {!approved && keepCount > 0 && (
+                  <p className="m-0 text-md leading-md text-text-secondary">
+                    You keep {keepCount} of your own {keepCount === 1 ? "part" : "parts"}: approving asks the manufacturer for a new quote with {keepCount === 1 ? "it" : "them"}.
+                  </p>
+                )}
               </div>
             </div>
-            <Button type="button" hierarchy="primary" size="md" className={TAP} disabled={approved || !subs.length} onClick={onApprove}>
+            <Button type="button" hierarchy="primary" size="md" className={TAP} disabled={approved || !subs.length} onClick={() => onApprove(kept.filter((id) => subs.some((s) => s.id === id)))}>
               {approved ? "Approved" : "Approve All"}
             </Button>
           </div>
-          {current && <SuggestedPart s={current} />}
+          {current && (
+            <>
+              <PartCompare pair={partPairOf(current, parts, volume)} />
+              <KeepChoice
+                s={current}
+                keep={kept.includes(current.id)}
+                disabled={approved}
+                onChange={(keep) => setKept((k) => (keep ? [...k.filter((x) => x !== current.id), current.id] : k.filter((x) => x !== current.id)))}
+              />
+              <SuggestedPart s={current} />
+            </>
+          )}
         </div>
       </div>
     </ModalFrame>

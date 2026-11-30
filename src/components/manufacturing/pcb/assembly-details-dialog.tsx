@@ -181,6 +181,10 @@ function BomTab({ part }: { part: Pick<DraftPart, "bom"> }) {
         </ul>
       </div>
       <p className="m-0 text-md font-medium leading-md text-text-brand">Parts detected {bom.length}</p>
+      {/* U11: who fills the blank columns. No stock or risk marks: there is no real stock data. */}
+      <p className="m-0 text-sm leading-sm text-text-secondary">
+        Part numbers the build didn&apos;t choose are left blank. The manufacturer suggests matching parts in their quote, and you approve them.
+      </p>
     </div>
   );
 }

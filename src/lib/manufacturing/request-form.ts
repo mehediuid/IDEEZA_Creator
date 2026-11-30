@@ -13,7 +13,7 @@ import { fitOf } from "./fit";
 import { manufacturerOf } from "./manufacturers";
 import { addDays, dayStart, typedOf } from "./money";
 import { servicesOf } from "./price";
-import { requestHref, selectHref } from "./routes";
+import { quotesHref, requestHref, selectHref } from "./routes";
 import type { Draft, DraftPart, PartKind, QuoteRequest, ServiceId } from "./types";
 
 const mm = (n: number): string => `${Number.isInteger(n) ? n : n.toFixed(1)}`;
@@ -159,3 +159,22 @@ export function prefillOf(r: QuoteRequest, now: number): RequestPrefill {
     requirement: r.requirement,
   };
 }
+
+// ─────────────────────────── round 2 (UX study U1, U16, U33) ───────────────────────────
+
+/** READY TO SEND's neutral line (U1, not blocking): "Boards come without parts" when PCB Assembly
+ *  isn't asked for boards that have a parts list. Null otherwise. */
+export function bareBoardsLineOf(
+  parts: readonly DraftPart[],
+  include: Readonly<Record<PartKind, boolean>>,
+  services: Readonly<Record<ServiceId, boolean>>,
+): string | null {
+  if (services.assembly || !include.pcb) return null;
+  return parts.some((p) => p.kind === "pcb" && p.pcb && (p.bom?.length ?? 0) > 0) ? "Boards come without parts" : null;
+}
+
+/** The Your Request rail's Requirement row (U16): "Added" or "None". */
+export const requirementText = (text: string): string => (text.trim() ? "Added" : "None");
+
+/** The Quotes page right after Send quote request: `sent=1` moves focus to its heading (U33). */
+export const quotesAfterSendHref = (draftId: string): string => `${quotesHref(draftId)}?sent=1`;

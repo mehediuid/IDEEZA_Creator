@@ -52,6 +52,7 @@ export function PaymentStep({
   balance,
   wallet,
   onConnect,
+  coinNote = null,
 }: {
   saved: SavedCard;
   way: PayWay;
@@ -71,15 +72,17 @@ export function PaymentStep({
   balance: number | null;
   wallet: { connected: boolean; short: string | null; detail: string | null };
   onConnect: () => void;
+  /** U44: when neither token covers the total, which comes closest and how much is missing. */
+  coinNote?: string | null;
 }) {
   const [connecting, setConnecting] = React.useState(false);
   const labelId = React.useId();
   return (
     <div className="flex flex-col gap-[24px]">
       <div className="flex flex-col gap-[12px]">
-        <span id={labelId} className={LABEL}>
+        <h2 id={labelId} className={cn(LABEL, "m-0")}>
           Payment method
-        </span>
+        </h2>
         {way === "saved" ? (
           <>
             <div className={cn(CARD, "flex items-center gap-[16px]")}>
@@ -117,6 +120,11 @@ export function PaymentStep({
       {way === "crypto" && (
         <div className="flex flex-col gap-[16px]">
           <TokenChoice coin={coin} onCoin={onCoin} />
+          {coinNote && (
+            <p role="status" className="m-0 text-md leading-md text-text-warning">
+              {coinNote}
+            </p>
+          )}
           {wallet.connected ? (
             <div className="flex items-start gap-[12px] rounded-xl bg-bg-brand-subtle p-[16px]">
               <span aria-hidden className="mt-[2px] text-text-brand">

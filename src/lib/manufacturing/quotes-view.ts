@@ -6,9 +6,9 @@
 
 import { SERVICE_IDS, serviceOf } from "./catalog";
 import { dateText, pcs, usd, usd2 } from "./money";
-import { quoteTotalCents } from "./price";
+import { bomLineCents, quoteTotalCents, requestEstimateCents } from "./price";
 import { quoteStatusOf } from "./rules";
-import type { Quote, QuoteEventKind, QuotePrice, QuoteRequest, QuoteStatus } from "./types";
+import type { BomLine, DraftPart, Quote, QuoteEventKind, QuotePrice, QuoteRequest, QuoteStatus, Substitute } from "./types";
 
 // ─────────────────────────── tabs (E01) ───────────────────────────
 
@@ -62,11 +62,12 @@ export function includedRowsOf(q: Pick<Quote, "included">, r: Pick<QuoteRequest,
 }
 
 /** Price Breakdown lines for one volume, Grand Total last (F3: computed, it adds up). */
-export function breakdownOf(p: QuotePrice): { label: string; value: string; total?: boolean }[] {
+export function breakdownOf(p: QuotePrice, money: (cents: number) => string = usd): { label: string; value: string; total?: boolean }[] {
+  const usd = money;
   return [
     { label: "Base Amount", value: usd(p.baseCents) },
-    { label: "Missing part Amount", value: p.missingCreditCents ? `−${usd(p.missingCreditCents)}` : usd(0) },
-    { label: "Substitute part Amount", value: p.substituteCents ? `+${usd(p.substituteCents)}` : usd(0) },
+    { label: "Parts it can't get (credited)", value: p.missingCreditCents ? `−${usd(p.missingCreditCents)}` : usd(0) },
+    { label: "Suggested parts (added)", value: p.substituteCents ? `+${usd(p.substituteCents)}` : usd(0) },
     { label: "Counter Price", value: p.counterCents < 0 ? `−${usd(-p.counterCents)}` : p.counterCents ? `+${usd(p.counterCents)}` : usd(0) },
     { label: "Grand Total", value: usd(quoteTotalCents(p)), total: true },
   ];
@@ -166,4 +167,111 @@ export function newsOf(quotes: readonly Quote[], nameOf: (manufacturerId: string
     }
   }
   return out;
+}
+
+// ─────────────────────────── comparing quotes (UX study U13, U15, U16, U17, U39) ───────────────────────────
+
+/** One money format for every amount shown together (U39): two decimals for all when any has
+ *  cents, else whole dollars for all ("$6,442.00 · $14,377.50", never "$6,442 · $14,377.50"). */
+export function moneyFor(peers: readonly number[]): (cents: number) => string {
+  return peers.some((c) => Math.round(c) % 100 !== 0) ? usd2 : usd;
+}
+
+/** A quote's totals and every breakdown amount, for moneyFor: one format across the drawer. */
+export const totalsOf = (q: Pick<Quote, "prices">): number[] =>
+  q.prices.flatMap((p) => [quoteTotalCents(p), p.baseCents, p.missingCreditCents, p.substituteCents, p.counterCents]);
+
+/** "Quoted at our minimum of 25 pcs" when a volume asked was under the minimum (U13), else null. */
+export function minimumNoteOf(q: Pick<Quote, "prices">, r: Pick<QuoteRequest, "volumes">): string | null {
+  const raised = q.prices.filter((p) => !r.volumes.includes(p.volume));
+  if (!raised.length) return null;
+  return `Quoted at our minimum of ${pcs(Math.min(...raised.map((p) => p.volume)))}`;
+}
+
+/** IDEEZA's estimate per unit for the request at a volume, from the one price model. */
+export const estimateUnitCentsOf = (r: Pick<QuoteRequest, "parts" | "include" | "services">, volume: number): number =>
+  unitCentsOf(requestEstimateCents(r.parts, r.include, r.services, volume), volume);
+
+/** "Your target $40.00 per unit · IDEEZA estimate $38.12" on a received quote (U16); the estimate
+ *  alone without a target. */
+export function targetLineOf(r: Pick<QuoteRequest, "parts" | "include" | "services" | "targetCents">, volume: number): string {
+  const estimate = `IDEEZA estimate ${usd2(estimateUnitCentsOf(r, volume))} per unit`;
+  return r.targetCents !== null ? `Your target ${usd2(r.targetCents)} per unit · ${estimate}` : estimate;
+}
+
+/** The quote card's primary (U17): Review Parts until the suggested parts are approved. */
+export const needsPartsReview = (q: Pick<Quote, "substitutes" | "partsReviewed">): boolean => q.substitutes.length > 0 && !q.partsReviewed;
+
+export type CompareRow = {
+  quote: Quote;
+  /** Per unit at each volume of `volumes` (null where this quote has no price for it). */
+  perUnit: (number | null)[];
+  /** The first price's total and volume. */
+  total: { cents: number; volume: number };
+  leadDays: number;
+  included: { label: string; included: boolean }[];
+  validUntil: number | null;
+  lowestCost: boolean;
+  shortestLead: boolean;
+};
+
+/** Compare quotes (U15): every received quote, a column per volume quoted by any. Lowest cost =
+ *  the lowest price per unit at the first volume asked; shortest lead time = the fewest days.
+ *  Each mark only when more than one quote is compared and it stands alone or ties. */
+export function compareQuotesOf(quotes: readonly Quote[], requestOf: (id: string) => QuoteRequest | null, now: number): { volumes: number[]; rows: CompareRow[] } {
+  const live = quotes.filter((q) => quoteStatusOf(q, now) === "received" && q.prices.length > 0);
+  const volumes = [...new Set(live.flatMap((q) => q.prices.map((p) => p.volume)))].sort((a, b) => a - b);
+  const firstUnit = (q: Quote) => unitCentsOf(quoteTotalCents(q.prices[0]), q.prices[0].volume);
+  const lowest = live.length > 1 ? Math.min(...live.map(firstUnit)) : null;
+  const fastest = live.length > 1 ? Math.min(...live.map((q) => q.leadDays)) : null;
+  const rows = live.map((q) => {
+    const r = requestOf(q.requestId);
+    return {
+      quote: q,
+      perUnit: volumes.map((v) => {
+        const p = q.prices.find((x) => x.volume === v);
+        return p ? unitCentsOf(quoteTotalCents(p), v) : null;
+      }),
+      total: { cents: quoteTotalCents(q.prices[0]), volume: q.prices[0].volume },
+      leadDays: q.leadDays,
+      included: r ? includedRowsOf(q, r) : [],
+      validUntil: q.validUntil ?? null,
+      lowestCost: lowest !== null && firstUnit(q) === lowest,
+      shortestLead: fastest !== null && q.leadDays === fastest,
+    };
+  });
+  return { volumes, rows };
+}
+
+/** "Lead time 12 days". */
+export const leadTimeText = (days: number): string => `Lead time ${days} ${days === 1 ? "day" : "days"}`;
+
+/** "Valid until 29 Dec" (U31: day month on short lines). */
+export const validUntilText = (ms: number): string => `Valid until ${dayMonthText(ms)}`;
+
+/** "29 Nov" (U31). */
+export function dayMonthText(ms: number): string {
+  const d = new Date(ms);
+  return `${d.getDate()} ${d.toLocaleDateString("en-GB", { month: "short" })}`;
+}
+
+/** Review Parts (U17): your part and the suggested one with the same facts, the price per unit
+ *  of each and the difference. Your part's price is the price model's for the request's volume. */
+export type PartPair = {
+  yours: { name: string; mpn: string | null; pkg: string | null; maker: string | null; priceCents: number | null };
+  suggested: { name: string; mpn: string; pkg: string; maker: string; priceCents: number };
+  /** Suggested − yours, per unit; null when your part has no price. */
+  diffCents: number | null;
+};
+
+export function partPairOf(s: Substitute, parts: readonly DraftPart[], volume: number): PartPair {
+  let line: BomLine | null = null;
+  for (const p of parts) for (const l of p.bom ?? []) if (!line && l.ref === s.ref) line = l;
+  const perBoard = Math.max(1, line?.qty ?? 1);
+  const yoursCents = line ? bomLineCents(line, perBoard * Math.max(1, volume)) : null;
+  return {
+    yours: { name: s.original.name, mpn: s.original.mpn ?? null, pkg: line?.pkg ?? null, maker: line?.maker ?? null, priceCents: yoursCents },
+    suggested: { name: s.suggested.description, mpn: s.suggested.mfrPart, pkg: s.suggested.pkg, maker: s.suggested.manufacturer, priceCents: s.suggested.priceCents },
+    diffCents: yoursCents !== null ? s.suggested.priceCents - yoursCents : null,
+  };
 }

@@ -7,14 +7,15 @@
 // Total (F25). Under the Total, "Your Target was $x" only with a Targeted Price (F29), the one
 // "Arrives by" date (UX study U20), where the money waits (U21, on every step), the step's main
 // button (greyed with its reason, rule 5) and the terms line. Expedite names its Build Time as the
-// radio does ("Expedite (24 Hours)", U22).
+// radio does ("Expedite (24 Hours)", U22). Under it, what the total covers and that import duty may
+// be charged on arrival (U19).
 
 import * as React from "react";
 import { Cancel01Icon, InformationCircleIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Button, IconButton, TextInput, linkVariants } from "@/components/ideeza";
 import { COUPON_INVALID, buildTimeLabel, couponOf } from "@/lib/manufacturing/catalog";
-import { HELD_LINE, arrivesByText } from "@/lib/manufacturing/checkout";
+import { DUTY_LINE, HELD_LINE, arrivesByText } from "@/lib/manufacturing/checkout";
 import { usd2 } from "@/lib/manufacturing/money";
 import type { Summary } from "@/lib/manufacturing/price";
 import { cn } from "@/lib/utils";
@@ -61,6 +62,12 @@ export function CheckoutSummary({
               <Icon icon={InformationCircleIcon} size={16} />
             </span>
             {HELD_LINE}
+          </p>
+          <p className="m-0 mb-[4px] flex items-start gap-[8px] text-sm leading-sm text-text-secondary">
+            <span aria-hidden className="mt-[1px] shrink-0 text-[color:var(--color-icon-default)]">
+              <Icon icon={InformationCircleIcon} size={16} />
+            </span>
+            {DUTY_LINE}
           </p>
           <Button
             hierarchy="primary"

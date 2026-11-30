@@ -2,9 +2,13 @@
 
 // PCB Details (plan rows B08–B33 with X5, X6, X23; Figma SPEC07, SPEC01–SPEC06): the board you
 // clicked on Manufacturing Details, with its own data (F5).
-// - Header: breadcrumb "Manufacturing Project › Manufacturing Details › PCB Details", the board's
-//   name, Save change (on once something changed, F6) and Next (F14: goes to Select Manufacturer,
-//   saving first; greyed with the reason while the form has a problem).
+// - Header: breadcrumb "Manufacturing › Manufacturing Details › PCB Details", the board's
+//   name, "Part 1 of 2" under it, Save change (on once something changed, F6) and Next (saving
+//   first; greyed with the reason while the form has a problem). Next names its step (UX study
+//   U10): "Next: PlantPal enclosure" while a part of the draft hasn't been looked at (saved or
+//   passed with Next), then "Next: Select Manufacturer" (F14's destination).
+// - U4: the build's own Layers chip reads "2 · your design"; another value, or another size, shows
+//   a DS warning in its row; a bought copy's Layers and Dimensions are the creator's (locked).
 // - The form, top to bottom as drawn: the detected line (B10), the board's top and bottom (B11),
 //   Base Material with its ⓘ card (B12), Layers 1 · 2 · 4 · 6 (F7), Dimensions in mm, PCB Qty (the
 //   draft's one quantity, D8), Product type; PCB Specifications (B17–B19); High-spec Options
@@ -64,11 +68,25 @@ import {
   defaultStencil,
   type Choice,
 } from "@/lib/manufacturing/catalog";
-import { detectedLine, mmText, parseMm, qtyChoices, specChanged } from "@/lib/manufacturing/pcb-form";
+import {
+  designLockOf,
+  detectedLine,
+  dimsProblem,
+  layersWarning,
+  mmText,
+  mmTyping,
+  nextPartOf,
+  parseMm,
+  partPositionOf,
+  qtyChoices,
+  sizeWarning,
+  specChanged,
+  yourDesignLabel,
+} from "@/lib/manufacturing/pcb-form";
 import { usd2 } from "@/lib/manufacturing/money";
 import { chargeTotalCents, pcbChargeLines, pcbaGroupLabel } from "@/lib/manufacturing/price";
-import { MANUFACTURING_HREF, draftHref, printSpecHref, selectHref } from "@/lib/manufacturing/routes";
-import { draftOf, pcbSpecProblem, quantityProblem, savePcbSpec } from "@/lib/manufacturing/rules";
+import { MANUFACTURING_HREF, draftHref, pcbSpecHref, printSpecHref, selectHref } from "@/lib/manufacturing/routes";
+import { draftOf, markReviewed, pcbSpecProblem, quantityProblem, savePcbSpec } from "@/lib/manufacturing/rules";
 import { changeManufacturing, useManufacturing } from "@/lib/manufacturing/store";
 import type { AssemblySpec, Draft, DraftPart, PcbSpec, StencilSpec } from "@/lib/manufacturing/types";
 import { cn } from "@/lib/utils";
@@ -76,7 +94,7 @@ import { ChargeDetails } from "../kit";
 import { ManufacturingFrame } from "../manufacturing-frame";
 import { AssemblyDetailsDialog } from "./assembly-details-dialog";
 import { BoardView } from "./board-view";
-import { FieldError, FieldRow, FieldTip, HelpNote, Hint, LABEL, NO_YES, PHONE_BAR, RadioChips, SectionHead, TAP, yes, type ChipOption } from "./fields";
+import { FieldError, FieldRow, FieldTip, HelpNote, Hint, LABEL, NO_YES, PHONE_BAR, RadioChips, SAME_QTY, SectionHead, TAP, yes, type ChipOption } from "./fields";
 import { MaterialInfo } from "./material-info";
 import { useLeaveGuard } from "./use-leave-guard";
 
@@ -225,9 +243,17 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
     if (!r.ok) toast(r.reason);
     return r.ok;
   };
+  // U10: this part has been looked at, so Next on another part's page skips it.
+  const reviewed = () => changeManufacturing((d) => markReviewed(d, draft.id, part.id, Date.now()));
+  const nextPart = nextPartOf(draft, part.id);
+  const nextLabel = `Next: ${nextPart ? nextPart.name : "Select Manufacturer"}`;
+  const nextHref = nextPart ? (nextPart.kind === "pcb" ? pcbSpecHref(draft.id, nextPart.id) : printSpecHref(draft.id, nextPart.id)) : selectHref(draft.id);
+  const position = partPositionOf(draft, part.id);
+  const lock = designLockOf(draft);
   // The toast host is the /manufacturing layout's, so "<board> saved" stays up on Details.
   const saveChange = () => {
     if (!dirty || !write()) return;
+    reviewed();
     toast(`${part.name} saved`);
     go(draftHref(draft.id));
   };
@@ -237,13 +263,19 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
       return;
     }
     if (dirty && !write()) return;
-    go(selectHref(draft.id));
+    reviewed();
+    go(nextHref);
   };
 
   const ids = React.useId();
   const L = (key: string) => `${ids}-${key}`;
   const tap = "max-md:min-h-[var(--touch-min)]";
-  const dimsBad = parseMm(dims.w) === null || parseMm(dims.h) === null;
+  const dimsBad = dimsProblem(dims.w, dims.h);
+  // Which box is wrong: empty or not a size, or past the largest board.
+  const parseMmOk = (t: string) => {
+    const n = parseMm(t);
+    return n !== null && n <= 500;
+  };
   const lines = pcbChargeLines(spec, qty, part.bom);
   const swatches = (list: readonly (Choice & { swatch: string })[]): ChipOption[] => list.map((c) => ({ value: c.value, off: c.off, swatch: c.swatch }));
 
@@ -253,13 +285,15 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
         breadcrumb={
           <Breadcrumb
             trail={[
-              { label: "Manufacturing Project", href: MANUFACTURING_HREF },
+              { label: "Manufacturing", href: MANUFACTURING_HREF },
               { label: "Manufacturing Details", href: draftHref(draft.id) },
               { label: "PCB Details" },
             ]}
           />
         }
         title={part.name}
+        description={position && position.of > 1 ? `Part ${position.n} of ${position.of}` : undefined}
+        descriptionClassName="text-md leading-md text-text-secondary"
         actions={
           <>
             <Hint text={dirty ? undefined : "Nothing changed yet"}>
@@ -269,7 +303,7 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
             </Hint>
             <Hint text={problem ? `Fix the form first: ${problem}` : undefined}>
               <Button type="button" hierarchy="primary" size="lg" aria-disabled={!!problem || undefined} className={cn(tap, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")} onClick={next}>
-                Next
+                {nextLabel}
               </Button>
             </Hint>
           </>
@@ -288,7 +322,22 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
           <FieldRow label="Base Material" labelId={L("material")} extra={<MaterialInfo material={spec.baseMaterial} />}>
             <RadioChips labelledBy={L("material")} value={spec.baseMaterial} options={chips(BASE_MATERIALS)} onChange={(v) => set("baseMaterial", v)} />
           </FieldRow>
-          <ChipsRow id={L("layers")} label="Layers" value={String(spec.layers)} options={numberChips(LAYERS)} onChange={(v) => set("layers", Number(v))} />
+          <FieldRow label="Layers" labelId={L("layers")}>
+            <div className="flex flex-col gap-[8px]">
+              <RadioChips
+                labelledBy={L("layers")}
+                value={String(spec.layers)}
+                options={LAYERS.map((n) => ({
+                  value: String(n),
+                  label: part.detected?.layers === n ? yourDesignLabel(n) : String(n),
+                  off: lock && n !== spec.layers ? lock : undefined,
+                }))}
+                onChange={(v) => set("layers", Number(v))}
+              />
+              {/* A copy's other layer counts are greyed with the lock as their reason (said under the chips). */}
+              {!lock && <DesignWarning text={layersWarning(part.detected, spec.layers)} />}
+            </div>
+          </FieldRow>
           <FieldRow label="Dimensions" labelId={L("dims")}>
             <div role="group" aria-labelledby={L("dims")} className="flex flex-col gap-[6px]">
               <div className="flex flex-wrap items-center gap-[8px]">
@@ -296,10 +345,14 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
                   aria-label="Width (mm)"
                   inputMode="decimal"
                   value={dims.w}
-                  invalid={parseMm(dims.w) === null}
+                  disabled={!!lock}
+                  invalid={!!dimsBad && parseMmOk(dims.w) === false}
+                  aria-invalid={(!!dimsBad && parseMmOk(dims.w) === false) || undefined}
+                  aria-describedby={dimsBad ? L("dims-error") : lock ? L("dims-lock") : undefined}
                   onValueChange={(v) => {
-                    setDims((d) => ({ ...d, w: v }));
-                    set("widthMm", parseMm(v) ?? 0);
+                    const t = mmTyping(v);
+                    setDims((d) => ({ ...d, w: t }));
+                    set("widthMm", parseMm(t) ?? 0);
                   }}
                   containerClassName="w-[112px]"
                 />
@@ -310,16 +363,24 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
                   aria-label="Height (mm)"
                   inputMode="decimal"
                   value={dims.h}
-                  invalid={parseMm(dims.h) === null}
+                  disabled={!!lock}
+                  invalid={!!dimsBad && parseMmOk(dims.h) === false}
+                  aria-invalid={(!!dimsBad && parseMmOk(dims.h) === false) || undefined}
+                  aria-describedby={dimsBad ? L("dims-error") : lock ? L("dims-lock") : undefined}
                   onValueChange={(v) => {
-                    setDims((d) => ({ ...d, h: v }));
-                    set("heightMm", parseMm(v) ?? 0);
+                    const t = mmTyping(v);
+                    setDims((d) => ({ ...d, h: t }));
+                    set("heightMm", parseMm(t) ?? 0);
                   }}
                   containerClassName="w-[112px]"
                 />
                 <SelectMenu ariaLabel="Unit" placeholder="mm" value="mm" onChange={() => undefined} options={[{ value: "mm", label: "mm" }]} disabled className="w-[112px]" />
               </div>
-              {dimsBad && <FieldError>Enter the board&apos;s width and height in mm.</FieldError>}
+              {/* U33: one live error, tied to both boxes. */}
+              <div role="alert" id={L("dims-error")}>
+                {dimsBad && <FieldError>{dimsBad}</FieldError>}
+              </div>
+              {lock ? <Locked text={lock} id={L("dims-lock")} /> : !dimsBad && <DesignWarning text={sizeWarning(part.detected, spec.widthMm, spec.heightMm)} />}
             </div>
           </FieldRow>
           <FieldRow label="PCB Qty" labelId={L("qty")}>
@@ -329,8 +390,13 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
               value={String(qty)}
               onChange={(v) => setQty(Number(v))}
               options={qtyChoices(qty, draft.copy).map((c) => ({ value: String(c.value), label: c.value.toLocaleString("en-US"), disabled: !!c.off, info: c.off }))}
-              hint={draft.copy ? `${draft.copy.label} · ${draft.copy.allowance.toLocaleString("en-US")} ${draft.copy.allowance === 1 ? "unit" : "units"} left` : undefined}
-              className="w-full max-w-[240px]"
+              hint={[
+                SAME_QTY,
+                draft.copy ? `${draft.copy.allowance.toLocaleString("en-US")} ${draft.copy.allowance === 1 ? "unit" : "units"} left on your copy` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              className="w-full max-w-[360px]"
             />
           </FieldRow>
           <ChipsRow id={L("product")} label="Product type" value={spec.productType} options={chips(PRODUCT_TYPES)} onChange={(v) => set("productType", v)} />
@@ -387,14 +453,28 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
           <span className="text-sm leading-sm text-text-secondary">Calculated Price</span>
           <span className="text-lg font-semibold leading-lg tabular-nums text-text-brand">{usd2(chargeTotalCents(lines))}</span>
         </p>
-        <Button type="button" hierarchy="primary" size="lg" aria-disabled={!!problem || undefined} className={cn(tap, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")} onClick={next}>
-          Next
+        <Button type="button" hierarchy="primary" size="lg" aria-disabled={!!problem || undefined} className={cn(tap, "min-w-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-60")} onClick={next}>
+          <span className="truncate">{nextLabel}</span>
         </Button>
       </div>
 
       {spec.assembly && <AssemblyDetailsDialog open={assemblyOpen} onClose={() => setAssemblyOpen(false)} part={part} spec={spec} quantity={qty} />}
       {dialog}
     </>
+  );
+}
+
+/** U4: a DS warning inside a row when the board leaves the build's design. */
+function DesignWarning({ text }: { text: string | null }) {
+  return text ? <Banner tone="attention">{text}</Banner> : null;
+}
+
+/** U4: a bought copy's Layers and Dimensions are the creator's. */
+function Locked({ text, id }: { text: string; id?: string }) {
+  return (
+    <p id={id} className="m-0 text-sm leading-sm text-text-secondary">
+      {text}
+    </p>
   );
 }
 
@@ -468,12 +548,20 @@ function AssemblyFields({
         onChange={(v) => setA("pcbaType", v as AssemblySpec["pcbaType"])}
         after={<HelpNote label="What's the difference?" lines={PCBA_DIFFERENCE} />}
       />
-      <ChipsRow id={ids("side")} label="Assembly Side" value={assembly.side} options={chips(ASSEMBLY_SIDES)} onChange={side} />
+      <ChipsRow id={ids("side")} label="Assembly Side (same as above)" value={assembly.side} options={chips(ASSEMBLY_SIDES)} onChange={side} />
       <ChipsRow id={ids("tooling")} label="Tooling holes" value={assembly.toolingHoles} options={chips(TOOLING_HOLES)} onChange={(v) => setA("toolingHoles", v as AssemblySpec["toolingHoles"])} />
       <FlagRow id={ids("placement")} label="Confirm Parts Placement" value={assembly.confirmPlacement} onChange={(v) => setA("confirmPlacement", v)} />
       <FlagRow id={ids("stencil-storage")} label="Stencil Storage" value={assembly.stencilStorage} onChange={(v) => setA("stencilStorage", v)} />
       <FlagRow id={ids("fixture")} label="Fixture Storage" value={assembly.fixtureStorage} onChange={(v) => setA("fixtureStorage", v)} />
-      <ChipsRow id={ids("parts")} label="Parts Selection" value={assembly.partsSelection} options={chips(PARTS_SELECTION)} onChange={(v) => setA("partsSelection", v as AssemblySpec["partsSelection"])} />
+      <FieldRow label="Parts Selection" labelId={ids("parts")}>
+        <div className="flex flex-col gap-[8px]">
+          <RadioChips labelledBy={ids("parts")} value={assembly.partsSelection} options={chips(PARTS_SELECTION)} onChange={(v) => setA("partsSelection", v as AssemblySpec["partsSelection"])} />
+          {/* U3: what the pick means, as it changes. */}
+          <p className="m-0 text-sm leading-sm text-text-secondary">
+            {assembly.partsSelection === "By Manufacturer" ? "The manufacturer buys every part on the parts list" : "You send the parts to the manufacturer"}
+          </p>
+        </div>
+      </FieldRow>
 
       <SectionHead title="Advanced Options" />
       {ADVANCED_OPTIONS.map((o, i) => (

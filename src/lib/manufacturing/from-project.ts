@@ -6,13 +6,16 @@
 // - a 3D part "<Product> enclosure" when its 3D piece is built: the enclosure's outer size, and
 //   the build's model when it wears one (the same rule as the 3D tab's download: only the primary
 //   product, never the bundled sample mesh);
+// - the board's defaults for a draft (UX study U1, U7, owner approved): PCB Assembly starts on when
+//   the build has a parts list (people sending a build want working units, the Figma draws it off),
+//   and a Business use copy's boards start lead-free (LeadFree HASL), since its units may be sold;
 // - the files the manufacturer receives (board files, parts list, placement, the model, firmware)
 //   with plausible sizes. Data the build doesn't have stays empty, never made up (X23).
 // Pure: the builds come in as arguments. Relative imports only.
 
 import { bomFor, firmwareFor, isSampleModel, specOfSource } from "../create/build-artifacts";
 import type { BuildJob, BuildProduct } from "../create/history";
-import { defaultPcbSpec, defaultPrintSpec } from "./catalog";
+import { defaultAssembly, defaultPcbSpec, defaultPrintSpec } from "./catalog";
 import { newId } from "./ids";
 import type { BomLine, CopySource, Draft, DraftPart, FileRef, PlacementLine } from "./types";
 
@@ -54,7 +57,10 @@ const ready = (bp: NonNullable<ProjectProductLike["bp"]>, kind: string) => bp.it
 type MadeFrom = NonNullable<Draft["madeFrom"]>[number];
 
 /** The parts and files one built product brings, or null when it has nothing built to make. */
-function partsOfProduct(p: ProjectProductLike, many: boolean): { parts: DraftPart[]; files: FileRef[]; from: MadeFrom } | null {
+/** A copy bought for Business use: its units may be sold, so its boards start lead-free (U7). */
+export const isBusinessCopy = (copy: Pick<CopySource, "label"> | null): boolean => !!copy && /\bBusiness use\b/.test(copy.label);
+
+function partsOfProduct(p: ProjectProductLike, many: boolean, business: boolean): { parts: DraftPart[]; files: FileRef[]; from: MadeFrom } | null {
   const bp = p.bp;
   if (!bp || !p.job) return null;
   const productId = p.id ?? bp.id;
@@ -80,7 +86,11 @@ function partsOfProduct(p: ProjectProductLike, many: boolean): { parts: DraftPar
       detected,
       bom,
       placement,
-      pcb: defaultPcbSpec(detected),
+      pcb: {
+        ...defaultPcbSpec(detected),
+        ...(business ? { surfaceFinish: "LeadFree HASL" } : null),
+        assembly: bom.length ? defaultAssembly() : null,
+      },
     });
     files.push(
       { name: `${slug}-board-files.zip`, size: 120_000 + bom.length * 4_200, kind: "board" },
@@ -116,7 +126,7 @@ function partsOfProduct(p: ProjectProductLike, many: boolean): { parts: DraftPar
 
 function makeDraft(project: { id: string; name: string; image: string | null }, products: readonly ProjectProductLike[], quantity: number, copy: CopySource | null, now: number): DraftResult {
   const many = products.filter((p) => p.bp).length > 1;
-  const made = products.map((p) => partsOfProduct(p, many)).filter((x): x is NonNullable<typeof x> => !!x);
+  const made = products.map((p) => partsOfProduct(p, many, isBusinessCopy(copy))).filter((x): x is NonNullable<typeof x> => !!x);
   const parts = made.flatMap((m) => m.parts);
   if (!parts.length) return { ok: false, reason: NOTHING_BUILT };
   return {

@@ -173,3 +173,30 @@ export function manufacturingPayRequest(o: { projectName: string; manufacturerNa
 
 /** Where the money waits (D5, F21): said under the payment and in the success dialog. */
 export const HELD_LINE = `IDEEZA holds your payment until you confirm delivery. If you don't, it goes to the manufacturer ${AUTO_RELEASE_DAYS} days after delivery.`;
+
+/** UX study U19: what the total covers and what may be charged on arrival, in plain words. */
+export const DUTY_LINE =
+  "Import duty: the total covers the goods, shipping and the estimated tax. Your country may charge import duty or carrier fees when the parcel arrives; you pay those to the carrier.";
+
+export type CoinPick = { coin: "USDT" | "IDZ"; covers: boolean; short: number };
+
+/**
+ * UX study U44: the token Crypto opens on. The preferred token when it covers the total, else the
+ * other one that does; when neither does, the one that comes closest (the larger share of its own
+ * need) with how much of it is missing.
+ */
+export function coinPickOf(need: Record<"USDT" | "IDZ", number>, held: Record<"USDT" | "IDZ", number>, preferred: "USDT" | "IDZ"): CoinPick {
+  const order: ("USDT" | "IDZ")[] = preferred === "IDZ" ? ["IDZ", "USDT"] : ["USDT", "IDZ"];
+  const covering = order.find((c) => held[c] >= need[c]);
+  if (covering) return { coin: covering, covers: true, short: 0 };
+  const share = (c: "USDT" | "IDZ") => (need[c] > 0 ? held[c] / need[c] : 1);
+  const closest = order.reduce((a, b) => (share(b) > share(a) ? b : a));
+  return { coin: closest, covers: false, short: Math.max(0, need[closest] - held[closest]) };
+}
+
+/** U44: "Neither token covers the total. USDT comes closest: 312.40 USDT more is needed." */
+export function coinShortLine(p: CoinPick): string | null {
+  if (p.covers) return null;
+  const amount = p.short.toLocaleString("en-US", { maximumFractionDigits: p.coin === "IDZ" ? 0 : 2 });
+  return `Neither token covers the total. ${p.coin} comes closest: ${amount} ${p.coin} more is needed.`;
+}

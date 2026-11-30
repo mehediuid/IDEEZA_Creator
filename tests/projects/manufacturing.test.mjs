@@ -116,7 +116,8 @@ test("catalog: Figma lists with the fixes (F7, F12, F16, F17, F41, D10)", () => 
   assert.equal(catalog.THICKNESSES.find((t) => t.value === "0.6mm").off.length > 0, true);
   assert.equal(catalog.COMPARE_ROWS.length, 14);
   assert.equal(catalog.PRODUCTION_STEPS.length, 7);
-  assert.equal(catalog.couponOf("ideeza30").cents, 1000);
+  assert.equal(catalog.couponOf("ideeza10").cents, 1000);
+  assert.equal(catalog.couponOf("IDEEZA30"), null); // U22: renamed to say its value
   assert.equal(catalog.couponOf("NEWUSER50"), null);
   assert.equal(catalog.COUPON_INVALID, "Sorry, this voucher is not valid.");
   assert.ok(Number(catalog.TEST_CARD.expiry.slice(3)) >= 27);
@@ -174,7 +175,7 @@ test("price: the Order Summary adds up; Expedite only when 24 Hours is picked; t
   assert.ok(s.lines.some((l) => l.label === "Shipping (FedEx Express)"));
   const standard = price.summaryOf({ price: p, services, buildTime: "standard", shipping: { name: "FedEx Express", cents: 2800 }, coupon: null });
   assert.ok(!standard.lines.some((l) => l.label === "Expedite"));
-  const coupon = price.summaryOf({ price: p, services, buildTime: "standard", shipping: { name: "FedEx Express", cents: 2800 }, coupon: { code: "IDEEZA30", cents: 1000 } });
+  const coupon = price.summaryOf({ price: p, services, buildTime: "standard", shipping: { name: "FedEx Express", cents: 2800 }, coupon: { code: "IDEEZA10", cents: 1000 } });
   assert.equal(coupon.totalCents, standard.totalCents - 1000);
   assert.equal(coupon.lines.at(-1).label, "Coupon Applied");
   // No method picked yet: no shipping line.
@@ -288,7 +289,6 @@ test("from a project: a board + an enclosure per built product, files, nothing b
 
 test("request → quotes answer on the timer → review parts → pay → order", () => {
   let data = withAddress(empty());
-  // Isar makes no assembly: a Partial fit, so it declines.
   no(rules.sendRequest(data, requestInput({ manufacturerIds: [] }), NOW), /at least one manufacturer/);
   no(rules.sendRequest(data, requestInput({ manufacturerIds: ["formosa"] }), NOW), /can't build this/);
   const sent = rules.sendRequest(data, requestInput(), NOW);
@@ -308,17 +308,20 @@ test("request → quotes answer on the timer → review parts → pay → order"
   let q1 = rules.quoteOf(data, "QT-1042-1");
   assert.equal(q1.status, "received");
   assert.equal(q1.prices.length, 2);
-  assert.equal(q1.validUntil, NOW + 5 * S + 7 * DAY);
+  assert.equal(q1.validUntil, NOW + 5 * S + 30 * DAY); // valid 30 days (UX study, owner-approved)
   assert.ok(q1.prices[0].substituteCents > 0 && q1.prices[0].missingCreditCents > 0);
   assert.equal(q1.partsReviewed, false);
   assert.equal(rules.quoteOf(data, "QT-1042-2").status, "pending");
   data = sim.settle(data, NOW + 15 * S).data;
   assert.equal(rules.quoteOf(data, "QT-1042-2").status, "received");
+  // U14: Isar makes no assembly, a service: it quotes without it (What's Included: Not Included).
   const isar = rules.quoteOf(data, "QT-1042-3");
-  assert.equal(isar.status, "declined");
-  assert.equal(isar.declineReason.title, "Manufacturing capability mismatch");
-  assert.match(isar.declineReason.text, /No PCB assembly/);
-  assert.equal(rules.lowestQuoteCents(data, "d1", NOW + 16 * S), Math.min(rules.quoteCentsOf(q1), rules.quoteCentsOf(rules.quoteOf(data, "QT-1042-2"))));
+  assert.equal(isar.status, "received");
+  assert.ok(!isar.included.includes("assembly"));
+  assert.equal(
+    rules.lowestQuoteCents(data, "d1", NOW + 16 * S),
+    Math.min(rules.quoteCentsOf(q1), rules.quoteCentsOf(rules.quoteOf(data, "QT-1042-2")), rules.quoteCentsOf(isar)),
+  );
 
   const at = NOW + 20 * S;
   const pay = {
@@ -349,11 +352,18 @@ test("request → quotes answer on the timer → review parts → pay → order"
   assert.equal(rules.quoteOf(data, "QT-1042-1").status, "accepted");
   assert.equal(rules.quoteOf(data, "QT-1042-1").orderId, "ORD-102394");
   assert.equal(rules.quoteOf(data, "QT-1042-2").status, "not_chosen");
-  assert.equal(rules.quoteOf(data, "QT-1042-3").status, "declined");
+  assert.equal(rules.quoteOf(data, "QT-1042-3").status, "not_chosen"); // Isar quoted too (U14)
   const hub = rules.hubOf(data, at);
   assert.deepEqual(hub.counts, { draft: 0, quotes: 0, active: 1, history: 0 });
   assert.equal(hub.rows.active[0].costCents, order.totalCents);
   assert.ok(rules.activityOf(data, "d1").some((a) => a.text === "You accepted PrecisionCircuit Co.'s quote (Order ID ORD-102394)"));
+
+  // U28: the sample manufacturer asks one question at the 2nd step; production waits for the answer.
+  assert.equal(rules.orderStatusOf(rules.orderOf(data, "ORD-102394"), at + 30 * S), "needs_answer");
+  assert.equal(rules.currentStepOf(rules.orderOf(data, "ORD-102394"), at + 999 * S), 1);
+  assert.ok(rules.noticesOf(data, at + 30 * S).some((n) => n.id === "question:ORD-102394"));
+  no(rules.answerOrderQuestion(data, "ORD-102394", " ", at + 30 * S), /answer/);
+  data = ok(rules.answerOrderQuestion(data, "ORD-102394", "Yes, an equivalent part is fine.", at + 30 * S));
 
   // The steps drive the status (G10); tracking once shipped (G11).
   const st = (t) => rules.orderStatusOf(rules.orderOf(sim.settle(data, t).data, "ORD-102394"), t);
@@ -389,9 +399,9 @@ test("cancel, refund ≤ half (refunded), refund > half (disputed), dispute repl
   let data = withAddress(empty());
   data = ok(rules.sendRequest(data, requestInput({ manufacturerIds: ["precision-circuit"], services: { ...allServices(), sourcing: false } }), NOW));
   data = sim.settle(data, NOW + 5 * S).data;
-  const pay = { quoteId: "QT-1042-1", volume: 10, buildTime: "rush", shippingMethodId: "fedex-express", couponCode: "IDEEZA30", shipToId: data.addresses[0].id, billTo: null, method: "paypal" };
+  const pay = { quoteId: "QT-1042-1", volume: 10, buildTime: "rush", shippingMethodId: "fedex-express", couponCode: "IDEEZA10", shipToId: data.addresses[0].id, billTo: null, method: "paypal" };
   const t = NOW + 10 * S;
-  const base = ok(rules.payOrder(data, pay, t));
+  const base = ok(rules.answerOrderQuestion(ok(rules.payOrder(data, pay, t)), "ORD-102394", "Yes", t + 30 * S));
   const o = rules.orderOf(base, "ORD-102394");
   assert.ok(o.summary.some((l) => l.label === "Expedite"));
   assert.equal(o.coupon.cents, 1000);
@@ -448,7 +458,7 @@ test("quotes: expiry, revise, withdraw, reject, re-request", () => {
   // 5 % lower, kept to a whole cent per unit so unit price × quantity is the total (F38).
   const vol = revised.prices[0].volume;
   assert.equal(rules.quoteCentsOf(revised), before - Math.round((before * 0.05) / vol) * vol);
-  assert.equal(revised.validUntil, NOW + 39 * S + 7 * DAY);
+  assert.equal(revised.validUntil, NOW + 39 * S + 30 * DAY);
   // Expired after Valid until (E17).
   const late = revised.validUntil;
   assert.equal(rules.quoteStatusOf(revised, late), "expired");
@@ -472,12 +482,16 @@ test("quotes: expiry, revise, withdraw, reject, re-request", () => {
 
 test("menus by status (G02, G03) and labels", () => {
   const labels = (s, o) => rules.menuOf(s, o).map((m) => m.label);
-  assert.deepEqual(labels("accepted"), ["View Details", "Message Manufacturer", "Cancel Order"]);
-  assert.deepEqual(labels("in_progress"), ["View Details", "Message Manufacturer", "Request Refund"]);
+  assert.deepEqual(labels("accepted"), ["View Details", "Message Manufacturer", "Change address", "Cancel Order"]);
+  assert.deepEqual(labels("in_progress"), ["View Details", "Message Manufacturer", "Change address", "Request Refund"]);
+  assert.deepEqual(labels("needs_answer"), ["View Details", "Answer", "Message Manufacturer", "Change address"]);
   assert.deepEqual(labels("shipped"), ["View Details", "Message Manufacturer", "Track Shipment"]);
-  assert.deepEqual(labels("delivered"), ["View Details", "Message Manufacturer", "Confirm Delivery", "Leave Review", "Request Refund"]);
+  assert.deepEqual(labels("shipped", { late: true }), ["View Details", "Message Manufacturer", "Track Shipment", "Request Refund"]);
+  assert.deepEqual(labels("delivered"), ["View Details", "Message Manufacturer", "Confirm Delivery", "Leave a review", "Request Refund"]);
   assert.deepEqual(labels("refund_requested"), ["View Details", "Message Manufacturer"]);
-  assert.deepEqual(labels("completed"), ["View Details", "Re-Order", "Give Feedback"]);
+  assert.deepEqual(labels("completed"), ["View Details", "Re-Order", "Leave a review"]);
+  assert.deepEqual(labels("completed", { manufacturer: "Pearl River Manufacturing" }), ["View Details", "Re-order from Pearl River Manufacturing", "Leave a review"]);
+  assert.ok(rules.menuOf("accepted", { addressAsked: true })[2].off);
   assert.equal(rules.menuOf("completed", { reviewed: true })[2].off, "You've reviewed this order.");
   // U30: a cancelled order never asks for feedback on a delivery that won't come.
   assert.deepEqual(labels("cancelled"), ["View Details", "Re-Order"]);
@@ -520,7 +534,7 @@ test("ids: RFQ, QT, ORD and CASE forms", () => {
 test("the sample work: every status, every quote state, no races on the first visit", () => {
   const data = seedData(NOW);
   const statuses = new Set(data.orders.map((o) => rules.orderStatusOf(o, NOW)));
-  for (const s of ["accepted", "in_progress", "shipped", "delivered", "refund_requested", "disputed", "cancel_requested", "completed", "refunded", "cancelled"]) assert.ok(statuses.has(s), s);
+  for (const s of ["accepted", "needs_answer", "shipped", "delivered", "refund_requested", "disputed", "cancel_requested", "completed", "refunded", "cancelled"]) assert.ok(statuses.has(s), s);
   for (const [want, id] of Object.entries(SAMPLE_IDS.orders)) assert.ok(rules.orderOf(data, id), `${want} ${id}`);
   const quotes = rules.quotesOfDraft(data, SAMPLE_IDS.quotesDraft, NOW);
   assert.deepEqual(quotes.map((q) => q.status), ["received", "pending", "declined", "expired"]);
@@ -578,4 +592,39 @@ test("a quote's unit price times its quantity is exactly its total, revised or n
   }
   assert.equal(price.wholeUnits(230850, 100), 230900);
   assert.equal(price.wholeUnits(47889, 5), 47890);
+});
+
+test("U3: parts are charged only when the manufacturer buys them; the request's sourcing tick agrees", () => {
+  const d = draft();
+  const b = d.parts[0];
+  assert.equal(b.pcb.assembly.partsSelection, "By Manufacturer");
+  const bought = price.pcbChargeLines(b.pcb, 10, b.bom).find((l) => l.label === "Components");
+  assert.ok(bought.cents > 0 && !bought.note);
+  const byYou = { ...b.pcb, assembly: { ...b.pcb.assembly, partsSelection: "By Customer" } };
+  const sent = price.pcbChargeLines(byYou, 10, b.bom).find((l) => l.label === "Components");
+  assert.equal(sent.cents, null);
+  assert.equal(sent.note, "You send the parts");
+  assert.equal(price.servicesOf(d.parts, d.include).sourcing, true);
+  const parts = [{ ...b, pcb: byYou }, ...d.parts.slice(1)];
+  const services = price.servicesOf(parts, d.include);
+  assert.equal(services.sourcing, false);
+  assert.equal(services.assembly, true);
+  assert.equal(rules.partsForServices(parts, services)[0].pcb.assembly.partsSelection, "By Customer");
+});
+
+test("U10: markReviewed keeps each part once and refuses a part that isn't there", () => {
+  const data = { ...rules.EMPTY_DATA, drafts: [draft()] };
+  const id = data.drafts[0].id;
+  const part = data.drafts[0].parts[0].id;
+  const once = rules.markReviewed(data, id, part, 1);
+  assert.ok(once.ok);
+  const twice = rules.markReviewed(once.data, id, part, 2);
+  assert.deepEqual(rules.draftOf(twice.data, id).reviewed, [part]);
+  assert.equal(rules.markReviewed(data, id, "nope", 1).ok, false);
+});
+
+test("U7: a Business use copy starts lead-free; isBusinessCopy reads the copy's use", () => {
+  assert.equal(fromProject.isBusinessCopy({ label: "Copy #7 of 50 · Business use" }), true);
+  assert.equal(fromProject.isBusinessCopy({ label: "Copy #1 of 50 · Personal use" }), false);
+  assert.equal(fromProject.isBusinessCopy(null), false);
 });

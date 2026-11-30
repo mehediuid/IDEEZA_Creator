@@ -1,6 +1,7 @@
 "use client";
 
-// Select Manufacturer (plan D01–D09; RQ05, RQ03): breadcrumb "Draft › Select Manufacturer", search
+// Select Manufacturer (plan D01–D09; RQ05, RQ03): breadcrumb "Manufacturing Details › Select
+// Manufacturer" (U31), search
 // by name, the four filters, then a card per sample manufacturer, its fit worked out from this
 // draft's spec (fit.ts). Ticking cards shows the bar "n manufacturers selected · Compare · Continue
 // to quotes"; a card's own Request Quote asks that one manufacturer. Can't build this: the tick
@@ -89,7 +90,7 @@ function SelectList({ draft }: { draft: Draft }) {
 
   return (
     <>
-      <PageHeader breadcrumb={<Breadcrumb trail={[{ label: "Draft", href: draftHref(draft.id) }, { label: "Select Manufacturer" }]} />} title="Select Manufacturer" />
+      <PageHeader breadcrumb={<Breadcrumb trail={[{ label: "Manufacturing Details", href: draftHref(draft.id) }, { label: "Select Manufacturer" }]} />} title="Select Manufacturer" />
       <div className="flex flex-col gap-[24px]">
         <div className="flex flex-col gap-[16px] border-b border-solid border-border-subtle pb-[20px] [@container(min-width:900px)]:flex-row [@container(min-width:900px)]:items-center [@container(min-width:900px)]:justify-between">
           <SearchInput
@@ -113,7 +114,7 @@ function SelectList({ draft }: { draft: Draft }) {
               <li key={m.id} className="min-w-0 [container-type:inline-size]">
                 <ManufacturerCard
                   m={m}
-                  fit={fitOf(m, draft.parts, draft.include, services)}
+                  fit={fitOf(m, draft.parts, draft.include, services, [draft.quantity])}
                   parts={draft.parts.filter((p) => draft.include[p.kind])}
                   estimateCents={manufacturerEstimateCents(m, draft)}
                   quantity={draft.quantity}

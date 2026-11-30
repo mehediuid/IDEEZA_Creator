@@ -32,7 +32,9 @@ export function useSendToManufacturing(): (project: ProjectLike, products: reado
     if (!made.ok) return made.reason;
     const r = changeManufacturing((d) => createDraft(d, made.draft, now), now);
     if (!r.ok) return r.reason;
-    router.push(draftHref(r.id ?? made.draft.id));
+    // A new draft says so on Manufacturing Details (U9: "Draft made from …"); one already waiting just opens.
+    const id = r.id ?? made.draft.id;
+    router.push(id === made.draft.id ? `${draftHref(id)}?made=1` : draftHref(id));
     return null;
   };
 }
