@@ -20,7 +20,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Add01Icon, FactoryIcon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Clock01Icon, DeliveryBox01Icon, FactoryIcon, Task01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Badge, PageHeader, StateCard, linkVariants } from "@/components/ideeza";
 import { usePostToast } from "@/components/innovations/toast";
@@ -178,6 +178,9 @@ function QuoteList({
   now: number;
   flows: QuoteFlows;
 }) {
+  // An empty tab is only its state card, centred as on the Manufacturing page's own empty tabs; no
+  // heading over it that repeats the tab's name.
+  if (!quotes.length) return <Empty tab={tab} anySent={anySent} draftId={draftId} />;
   const accepted = tab === "accepted";
   const marks = quoteMarksOf(quotes, (id) => requestOf(data, id), now);
   // One money format for the whole list, so the quotes compare digit for digit (U15, U39).
@@ -208,48 +211,54 @@ function QuoteList({
           }
         />
       )}
-      {quotes.length ? (
-        <ul className="m-0 flex list-none flex-col gap-6 p-0">
-          {quotes.map((q) => (
-            <QuoteCard
-              key={q.id}
-              quote={q}
-              request={requestOf(data, q.requestId)}
-              draftId={draftId}
-              order={q.orderId ? (ordersById.get(q.orderId) ?? null) : null}
-              marks={marks.get(q.id) ?? null}
-              money={money}
-              now={now}
-              flows={flows}
-            />
-          ))}
-        </ul>
-      ) : (
-        <Empty tab={tab} anySent={anySent} draftId={draftId} />
-      )}
+      <ul className="m-0 flex list-none flex-col gap-6 p-0">
+        {quotes.map((q) => (
+          <QuoteCard
+            key={q.id}
+            quote={q}
+            request={requestOf(data, q.requestId)}
+            draftId={draftId}
+            order={q.orderId ? (ordersById.get(q.orderId) ?? null) : null}
+            marks={marks.get(q.id) ?? null}
+            money={money}
+            now={now}
+            flows={flows}
+          />
+        ))}
+      </ul>
     </section>
   );
 }
 
+/** An empty tab, drawn as the Manufacturing page draws its own (hub-page.tsx EmptyTab): the DS
+ *  M48 card centred in the tab, the tab's own icon, and the one way on. */
 function Empty({ tab, anySent, draftId }: { tab: QuotesTab; anySent: boolean; draftId: string }) {
-  const icon = <Icon icon={FactoryIcon} size={24} />;
-  if (!anySent) {
-    return (
-      <StateCard
-        tone="empty"
-        icon={icon}
-        title="No quote requests yet"
-        body="Choose manufacturers for this project and send them a quote request. Their quotes come in here."
-        action={
+  const seeAll = (
+    <LinkButton href={quotesHref(draftId)} hierarchy="secondary">
+      See all quotes
+    </LinkButton>
+  );
+  const card = !anySent
+    ? {
+        icon: FactoryIcon,
+        title: "No quote requests yet",
+        body: "Choose manufacturers for this project and send them a quote request. Their quotes come in here.",
+        action: (
           <LinkButton href={selectHref(draftId)} hierarchy="primary">
             Select Manufacturer
           </LinkButton>
-        }
-      />
-    );
-  }
-  if (tab === "requests") return <StateCard tone="empty" icon={icon} title="No requests waiting" body="Every manufacturer you asked has answered. Their quotes are under All." />;
-  return <StateCard tone="empty" icon={icon} title="No accepted quote yet" body="Accept a quote you've received and pay for it at checkout; it shows here with its order." />;
+        ),
+      }
+    : tab === "requests"
+      ? { icon: Task01Icon, title: "No requests waiting", body: "Every manufacturer you asked has answered.", action: seeAll }
+      : tab === "activity"
+        ? { icon: Clock01Icon, title: "No activity yet", body: "What happens to your quote requests shows here, newest first.", action: null }
+        : { icon: DeliveryBox01Icon, title: "No accepted quote yet", body: "Accept a quote and pay for it at checkout. It shows here with its order.", action: seeAll };
+  return (
+    <div className="flex justify-center py-[48px]">
+      <StateCard tone="empty" icon={<Icon icon={card.icon} size={28} />} title={card.title} body={card.body} action={card.action ?? undefined} />
+    </div>
+  );
 }
 
 // ─────────────────────────── news while the page is open (U27) ───────────────────────────
@@ -281,46 +290,41 @@ const INLINE =
   cn(linkVariants(), "[@media(pointer:coarse)]:min-h-[var(--touch-min)]");
 
 function Activity({ lines, draftId, anySent, flows }: { lines: ActivityLine[]; draftId: string; anySent: boolean; flows: QuoteFlows }) {
+  if (!lines.length) return <Empty tab="activity" anySent={anySent} draftId={draftId} />;
   return (
     <section aria-labelledby="quotes-activity" className="flex flex-col gap-8">
       <h2 id="quotes-activity" className="m-0 text-xl font-semibold leading-xl text-text-primary">
         Quotes Activity
       </h2>
-      {lines.length ? (
-        <ol className="m-0 flex list-none flex-col rounded-xl border border-solid border-border bg-bg-surface px-8 py-8">
-          {lines.map((l, i) => (
-            <li key={`${l.quoteId}-${l.at}-${l.kind}-${i}`} className="flex gap-6 pb-8 last:pb-0">
-              {/* The dot, and the line down to the next one. */}
-              <span aria-hidden className="relative flex w-[20px] shrink-0 justify-center">
-                <span className="mt-[2px] size-[20px] rounded-full border-4 border-solid border-bg-brand-subtle bg-bg-brand" />
-                {i < lines.length - 1 && <span className="absolute bottom-[-32px] top-[22px] w-[2px] bg-border-brand" />}
-              </span>
-              <div className="flex min-w-0 flex-col gap-1">
-                <time dateTime={new Date(l.at).toISOString()} className="text-sm leading-sm text-text-tertiary">
-                  {dateTimeText(l.at)}
-                </time>
-                <span className="text-sm leading-sm text-text-secondary">{ACTIVITY_KIND[l.kind]}</span>
-                <p className="m-0 text-md leading-md text-text-primary">
-                  {l.text}{" "}
-                  {l.orderId ? (
-                    <Link href={orderHref(l.orderId)} className={INLINE}>
-                      View Order
-                    </Link>
-                  ) : (
-                    <button type="button" onClick={() => flows.details(l.quoteId)} className={INLINE}>
-                      {l.quoteId}
-                    </button>
-                  )}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      ) : anySent ? (
-        <StateCard tone="empty" icon={<Icon icon={FactoryIcon} size={24} />} title="No activity yet" body="What happens to your quote requests shows here, newest first." />
-      ) : (
-        <Empty tab="activity" anySent={false} draftId={draftId} />
-      )}
+      <ol className="m-0 flex list-none flex-col rounded-xl border border-solid border-border bg-bg-surface px-8 py-8">
+        {lines.map((l, i) => (
+          <li key={`${l.quoteId}-${l.at}-${l.kind}-${i}`} className="flex gap-6 pb-8 last:pb-0">
+            {/* The dot, and the line down to the next one. */}
+            <span aria-hidden className="relative flex w-[20px] shrink-0 justify-center">
+              <span className="mt-[2px] size-[20px] rounded-full border-4 border-solid border-bg-brand-subtle bg-bg-brand" />
+              {i < lines.length - 1 && <span className="absolute bottom-[-32px] top-[22px] w-[2px] bg-border-brand" />}
+            </span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <time dateTime={new Date(l.at).toISOString()} className="text-sm leading-sm text-text-tertiary">
+                {dateTimeText(l.at)}
+              </time>
+              <span className="text-sm leading-sm text-text-secondary">{ACTIVITY_KIND[l.kind]}</span>
+              <p className="m-0 text-md leading-md text-text-primary">
+                {l.text}{" "}
+                {l.orderId ? (
+                  <Link href={orderHref(l.orderId)} className={INLINE}>
+                    View Order
+                  </Link>
+                ) : (
+                  <button type="button" onClick={() => flows.details(l.quoteId)} className={INLINE}>
+                    {l.quoteId}
+                  </button>
+                )}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
