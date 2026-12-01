@@ -6,6 +6,7 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-075](#cl-075-web-messages-laid-out-like-the-ai-chat-page-drawn-from-the-design-system) | Web Messages: laid out like the AI chat page, drawn from the design system | 2 Dec 2026 | Not created yet | Not started |
 | [CL-074](#cl-074-mobile-app-a-plain-chevron-back-on-every-screen-appearance-without-default-units) | Mobile app: a plain chevron Back on every screen; Appearance without Default units | 1 Dec 2026 | Not created yet | Not started |
 | [CL-073](#cl-073-mobile-app-messages-manufacturer-conversations-with-their-quote-and-order-cards) | Mobile app Messages: manufacturer conversations with their quote and order cards | 1 Dec 2026 | Not created yet | Not started |
 | [CL-072](#cl-072-every-text-box-a-thin-round-scroll-bar) | Every text box: a thin round scroll bar | 1 Dec 2026 | Not created yet | Not started |
@@ -104,6 +105,100 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-075 Web Messages: laid out like the AI chat page, drawn from the design system
+
+**In the prototype:** 2 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Sidebar › **Messages** (`/messages`, a conversation at `/messages/<id>`). Web. The phone's Messages shares only the clock rule below.
+
+Web Messages has been in the prototype since October and never had an entry, so this one describes the whole page as it looks now. The list and the open conversation are two columns the full height of the page, like the AI chat page: no box around them and no page title above. People, tabs, filters and bubbles are the panel's own design-system parts, and the bubbles look like the phone's chat (CL-070). Sending, photos and PDFs, Edit within 15 minutes, Mute, Archive, Block, Report, hidden words and quiet mode work as before and are not part of this entry.
+
+### What to build
+
+**Layout**
+
+- [ ] From a 768 px content width: the list is a column 360 px wide on the surface colour, with a hairline on its right. The open conversation fills the rest, on the page colour. Each column scrolls on its own.
+- [ ] No frame, no rounded box, no page title above the columns.
+- [ ] The list column's head is 72 px tall, with a hairline under it: **Messages** (semibold) on the left and a plain settings icon on the right. The settings icon opens Settings › Privacy & safety at "Who can message you". The conversation's header is also 72 px tall, so the two hairlines run as one line.
+- [ ] Below 768 px, one column shows at a time, edge to edge: the list on `/messages`, a conversation on its own page with a plain chevron Back at its left.
+
+**The list**
+
+- [ ] **Inbox** · **Requests** are pill tabs. The current tab has the brand tint and brand text.
+- [ ] Each tab shows a count in a small round badge while there is something: Inbox counts unread conversations, Requests counts requests.
+- [ ] The tabs are 36 px tall, 44 px on a phone-width page. ← → Home End move between them.
+- [ ] At the end of the tabs row is a plain **Filters** icon.
+  - [ ] Pressing it opens a row under the search with two selects. **Show**: All · Unread · Archived. **Project**: All projects, then Your projects / Others' projects when you have both kinds, then each project. The Project select shows only when there are 2 or more projects.
+  - [ ] While the row is open, the icon is filled.
+  - [ ] When the row is closed with a filter on, a small brand dot sits on the icon and its name says which filters are on: "Filters: Unread, Gesture LED Lamp".
+- [ ] **Search messages** sits on its own row, full width, under the tabs.
+- [ ] One row per conversation, two lines, with a 32 px avatar on the left. Rows are rounded and sit inside the column's edges.
+  - [ ] Line 1: the name, then what the conversation is about in small grey type, then the time at the end in small grey type. Examples: "Diego Alvarez · Desk occupancy tracker · their post"; for a manufacturer, the project first and then the RFQ number: "PrecisionCircuit Co. · Gesture LED Lamp · RFQ-1041"; for a team: "Smart Lamp team · Team · 3 people".
+  - [ ] Line 2: the last message, then on the right one of three things: the unread count as a brand badge; **Waiting for you** (small, brand colour) when the conversation is read and the last word is theirs, or when a manufacturer's quote is still open for you to accept; or nothing. A muted conversation also shows a bell-off icon.
+  - [ ] Unread rows and the open row carry the weight: the name is semibold and the last line is the main text colour. Read rows have a medium-weight name and the last line in grey.
+  - [ ] A manufacturer's row: when its newest card is newer than the last message, line 2 shows that card instead. The card lines are: *Quote received*, *Revised quote received*, *Order created*, *You sent a quote request*, *You sent the request again*, *You asked for a revised quote*, *You accepted the quote*, or the card's own line (a decline, a withdrawal and so on).
+  - [ ] The open conversation's row has the brand tint, and its avatar fills in the brand colour, so the row reads as the conversation beside it.
+- [ ] Empty states:
+  - [ ] No match: "No conversations match" / "Try another search, or show All."
+  - [ ] Empty Inbox: "No messages yet" / "Conversations start from a project: people ask from your listing, and you can write to someone who bought from you (Earn › Money) or to a teammate (Team tab)."
+  - [ ] Empty Requests: "No requests" / "Messages from people you haven't worked with land here first."
+- [ ] While loading: skeleton rows (circle, name, two lines).
+
+**The conversation**
+
+- [ ] The header is 72 px tall, with a hairline under it.
+  - [ ] On the left: a 40 px avatar and the name (semibold; opens their profile).
+  - [ ] Under the name, how you stand with them, in one short line: "Their post", "Asked about your listing". A team shows "3 people". A manufacturer shows no line.
+  - [ ] On the right: a manufacturer's **View Quote**, then ⋯ (Mute · Archive · Block · Report…).
+- [ ] What the conversation is about, said once:
+  - [ ] From a 1024 px content width, a small chip at the header's end: a 24 px cover, "Desk occupancy tracker · Innovations post", and a chevron. The chip opens the subject.
+  - [ ] Narrower than 1024 px, a slim row under the header: a 32 px cover, the same words and a chevron. The whole row is the link.
+  - [ ] When the subject can't be opened, the reason shows in place of the chevron.
+- [ ] A request (Requests tab): a bar under the header.
+  - [ ] It says "Naim Rahman wants to message you about Hexapod walking robot." / "Replying keeps it here. Accept moves it to your Inbox."
+  - [ ] Two buttons: **Accept** (primary) and **Delete** (secondary).
+  - [ ] **Delete** goes back to the list and shows a toast "Request deleted" with **Undo**. Undo brings the request back and opens it.
+  - [ ] **Block** is not in this bar; it stays in ⋯.
+- [ ] The timeline is a centred column up to 720 px wide.
+  - [ ] It starts with a quiet line (shield icon, no box): "IDEEZA never asks you to pay or share your wallet phrase in Messages."
+  - [ ] Days are plain centred labels ("Mon, 30 Nov", "Yesterday"), with no lines beside them.
+  - [ ] The opening context line is left out when it says the same as the subject. Later context lines still show.
+- [ ] Bubbles:
+  - [ ] Yours on the right, theirs on the left, both on the same subtle fill with the main text colour.
+  - [ ] Corners are radius 2xl. The last bubble of a run (one person, minutes apart) has a small corner on its sender's side.
+  - [ ] A bubble is at most 520 px wide, and no wider than 75 % of the column (85 % on a phone-width page).
+  - [ ] Their runs have their 32 px avatar beside the run's last bubble. In a team conversation their name is also above the run.
+- [ ] Inside every bubble, under the text at the right: *Edited* when edited, then the time, then on yours ✓ (grey) once sent or ✓✓ (brand) once seen. Screen readers hear "Seen by Diego". There is no separate time under a run.
+- [ ] The clock in Messages uses 12-hour time without a leading zero: *3:16 pm*, not *03:16 pm*. A 24-hour clock keeps its zero (*03:16*). The phone's Messages uses the same rule; other places (Settings) are unchanged.
+- [ ] The composer:
+  - [ ] No line above it. It sits in the same centred 720 px column.
+  - [ ] A round **+** (44 px) and a field in the input fill: "Write a message…", with an outline only while it is focused.
+  - [ ] A round **Send**: a quiet icon while there is nothing to send (it can't be pressed, and screen readers hear it as unavailable), the brand button once there is text, and a spinner while sending.
+- [ ] No conversation open: in the conversation column, with no card around it, a chat icon, "Choose a conversation" and "Pick one from the list to read it and reply."
+
+**Prototype only (nothing to build):** the line "Demo · messages stay in this browser." at the foot of the list.
+
+### Design
+
+- Design-system parts only: A02 pill tabs with count badges (the same look as the tabs on My projects and Manufacturing), A07 Search Input, Select menu, ghost Icon Button for Filters and the settings icon, A16 Avatar (sm 32 in rows and beside their runs, md 40 in the header), A17 Badge brand-solid for the unread count, A01 Buttons (Accept primary, Delete secondary, View Quote), Skeleton, the shared toast, and M48 Empty State without its card.
+- Tokens: layout rail (360 px), surface colour for the list column and page colour for the conversation, default border for the hairlines, brand subtle for the current tab and the open row, brand fill for the open row's avatar, tertiary text for the meta line and read rows, the subtle fill for every bubble, radius 2xl with radius sm for the pointing corner, icon brand for Seen, icon secondary for Sent.
+- No gradients, glass or glow, and no colours outside the design system.
+
+### Screenshots
+
+Web Messages was never built (no ticket in development), so there is no before.
+
+| After | After |
+| --- | --- |
+| ![Messages, dark: the list column with its head, Inbox 5 · Requests 1, Filters open with Show and Project, two-line rows with Waiting for you and unread badges, and "Choose a conversation" in the open page beside it](docs/changelog/2026-12-02-messages-web-filters-after.png) | ![A conversation with Diego Alvarez, dark: the open row in the brand tint with its avatar filled, the header "Their post", the slim subject row, your bubble on the right with 3:16 pm and ✓✓, Diego's on the left with his avatar beside it](docs/changelog/2026-12-02-messages-web-conversation-after.png) |
+| ![A manufacturer's conversation, light: PrecisionCircuit Co. with View Quote, the subject row "Heart Rate Band · RFQ-1042 · Sample manufacturer", the Revised Quote Requested and Revised Quote cards with Accept, Reject, Request Revise, Ask question and View substitute](docs/changelog/2026-12-02-messages-web-manufacturer-light-after.png) | ![The Requests tab, dark: Naim Rahman's request open, the bar "Naim Rahman wants to message you about Hexapod walking robot." with Accept and Delete, and the demo line at the list's foot](docs/changelog/2026-12-02-messages-web-request-after.png) |
+
+| Phone width (375): the list | Phone width (375): a conversation |
+| --- | --- |
+| ![At 375 px: the Messages head with the settings icon, the pill tabs with the Filters icon, search, and two-line rows](docs/changelog/2026-12-02-messages-web-375-list-after.png) | ![At 375 px: the conversation alone, a plain chevron Back, Diego's header and subject row, both bubbles with the time inside, the round + and Send around the field](docs/changelog/2026-12-02-messages-web-375-conversation-after.png) |
 
 ---
 
