@@ -6,6 +6,10 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-079](#cl-079-website-styles-that-did-nothing-now-work) | Website: styles that did nothing now work | 2 Dec 2026 | Not created yet | Not started |
+| [CL-078](#cl-078-mobile-app-design-system-colours-layers-motion-and-sizes-on-every-screen) | Mobile app: design-system colours, layers, motion and sizes on every screen | 2 Dec 2026 | Not created yet | Not started |
+| [CL-077](#cl-077-mobile-app-popups-every-sheet-and-menu-in-one-quieter-style) | Mobile app popups: every sheet and menu in one quieter style | 2 Dec 2026 | Not created yet | Not started |
+| [CL-076](#cl-076-mobile-app-log-in-and-sign-up-the-way-in-opens-on-log-in-with-a-larger-form) | Mobile app Log In and Sign up: the way in opens on Log In, with a larger form | 2 Dec 2026 | Not created yet | Not started |
 | [CL-075](#cl-075-web-messages-laid-out-like-the-ai-chat-page-drawn-from-the-design-system) | Web Messages: laid out like the AI chat page, drawn from the design system | 2 Dec 2026 | Not created yet | Not started |
 | [CL-074](#cl-074-mobile-app-a-plain-chevron-back-on-every-screen-appearance-without-default-units) | Mobile app: a plain chevron Back on every screen; Appearance without Default units | 1 Dec 2026 | Not created yet | Not started |
 | [CL-073](#cl-073-mobile-app-messages-manufacturer-conversations-with-their-quote-and-order-cards) | Mobile app Messages: manufacturer conversations with their quote and order cards | 1 Dec 2026 | Not created yet | Not started |
@@ -105,6 +109,186 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-079 Website: styles that did nothing now work
+
+**In the prototype:** 2 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** on the website: Sign up and Log In (the password rules, the 3D stage), the email code boxes, *Where did you hear about IDEEZA?*, the welcome offer's plan choice, the hackathon page's planet video, a project's **Media** tab, the business plan's edit view, the AI chat while a picture is being made, and the PCB editor's **Text** dialog and library preview. Web.
+
+A check of every value against the design system (the same check as [CL-078](#cl-078-mobile-app-design-system-colours-layers-motion-and-sizes-on-every-screen)) found a few styles on the website that never applied, because they named a timing, a see-through colour or a token the design system doesn't have. They now apply, from the design system.
+
+### What to build
+
+- [ ] These change over the design system's normal duration (200 ms) instead of at once: the password strength bars and the rules under **Create password**, the 3D stage fading in beside Sign up and Log In, the email code boxes' border on focus, the hover lift on the *Where did you hear about IDEEZA?* tiles, and the welcome offer's plan rows when you pick one.
+- [ ] The hackathon page's planet video fades in over the design system's slowest duration (500 ms) once it can play.
+- [ ] A project's **Media** tab: the **Use as cover** button on a picture has a see-through backing, the surface colour at the overlay opacity (0.8), so it reads on any picture.
+- [ ] The business plan's edit view: the sticky *Editing the plan* bar has a solid page-colour backing (no blur), so the plan doesn't show through it, and it sits on the sticky layer.
+- [ ] The AI chat: while a picture is being made, its frame shows a fine dot pattern in the default border colour, one border width per dot.
+- [ ] PCB editor: the **Text** dialog's **Cancel** has the same padding as the other dialogs' Cancel; the library's board preview draws its pads in the pad copper colour.
+
+### Design
+
+- Design-system values only: durations normal (200 ms) and slower (500 ms), opacity overlay, the page and surface colours, border default and border width 1, spacing 12, pad copper, the sticky layer.
+
+### Screenshots
+
+Most of these are motion, and the rest are small fills, so there is no screenshot.
+
+---
+
+## CL-078 Mobile app: design-system colours, layers, motion and sizes on every screen
+
+**In the prototype:** 2 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** every screen of the mobile app at `/m`, except the splash and onboarding art and the drawn status bar and home indicator (the owner's design, [CL-009](#cl-009-mobile-app-splash-onboarding-welcome-and-log-in)). Mobile app only. This changes the bar and row heights in [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
+
+Every value in the mobile app was checked against the design system. Colours, see-through values, layers, shadows, animation timings and box sizes that weren't the design system's own are now taken from it. Most changes are small; the ones you'll notice are the bar and row heights.
+
+### What to build
+
+**Sizes**
+
+- [ ] Every top bar, the tab bar and the search bars are 48 tall (they were 56).
+- [ ] List rows and thumbnails that were 56 are 48. Menu rows, search rows and the payout choices that were 52 are 48.
+- [ ] Every other box up to 96 px takes a size the design system uses, the nearest one, the smaller when two are as near:
+  - [ ] 40: the small AI build and concept thumbnails (were 38).
+  - [ ] 64: Earn Coin's action tiles, the presale date box, the AR camera's record button, covers and rows that were 60 to 72.
+  - [ ] 80: the Stake card, Search's posters and the inbox's swipe action (were 76 to 88).
+  - [ ] 96: loading blocks that were 100.
+- [ ] Small round tiles: the play badge on a thumbnail is 24; the spec sheet's remove button, the round icon in the Feed's offer pill and the support avatar are 32. Tags and chips stay 28.
+- [ ] Dividers one pixel thick (such as the lines beside *Or login with*) are the design system's border width 1.
+- [ ] Pictures, charts and loading blocks wider than 96 px keep their sizes.
+
+**Colours and see-through values**
+
+- [ ] Every colour is a design-system meaning colour: no other palette, no colour typed by hand.
+- [ ] Every see-through value is a design-system opacity: muted 0.6, disabled 0.4, overlay 0.8, pressed 0.12. A see-through colour is the design-system colour at one of those opacities.
+- [ ] Over a video or the camera, dark backings are the overlay colour at the overlay (0.8) or muted (0.6) opacity.
+- [ ] AR/VR and the 3D light stage use the surface and subtle fills.
+- [ ] No glass blur: the Feed's offer pill and the *can't play* note keep their scrim fill without blur.
+
+**Layers, shadows and motion**
+
+- [ ] Layers are the design system's: what sits above its neighbours uses the sticky layer, and what sits behind them the layer just under it.
+- [ ] Shadows are design-system elevations (elevation 1 for a small lift).
+- [ ] Every animation uses a design-system duration (fast, normal, slow, slower) and easing (decelerate).
+- [ ] A product's *Part of* link keeps its 44 px tap area without moving the line around it.
+
+### Design
+
+- Box sizes the design system uses: its spacing scale (2 to 24, 32, 40, 48, 64, 80, 96), the A01 button heights 36, 44 and 48, Tag 24, 28 and 32, Avatar 20 to 64, and the 22 px icon slot.
+- Tokens: the meaning colours (text, icon, bg, border), the overlay and inverse colours over media, opacity muted, disabled, overlay and pressed, the sticky layer, elevation 1, durations fast, normal, slow and slower, easing decelerate, border width 1.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After |
+| --- | --- |
+| ![Messages inbox: the 48 px top bar, Inbox and Requests, Search messages, the filter chips, the conversation rows and the 48 px tab bar](docs/changelog/2026-12-02-m-ds-inbox-after.png) | ![The Feed: Aiko Tanaka's Smart plant watering hub clip with the You shared chip, the offer pill with its 32 px round icon, and the 48 px tab bar](docs/changelog/2026-12-02-m-ds-feed-after.png) |
+
+---
+
+## CL-077 Mobile app popups: every sheet and menu in one quieter style
+
+**In the prototype:** 2 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** every popup in the mobile app: the sheets (a title, a few lines and buttons, such as *Sign out of IDEEZA?*), the confirm sheets, the menus (⋯ on a conversation, a project, a clip) and the 3D part panel on a product's 3D model. Mobile app only. This changes the sheet and the menu in [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
+
+Every popup is drawn from one place, so all of them look the same. The panel is the page's own dark colour with a thin edge, a title is the size of a screen's title, and a menu's rows are the size of the app's list rows.
+
+### What to build
+
+**Every popup**
+
+- [ ] It rises from the bottom and sits on the foot of the screen. Its top corners are rounded (radius 3xl). A thin edge runs along the top and sides: the modal border at the muted opacity (0.6). Inside is the page colour. It has the modal shadow, and the scrim dims the screen behind.
+- [ ] A handle at the top: 40 × 4, round, in the strong border colour, 8 px from the top.
+- [ ] Tapping the scrim, swiping down or pressing Escape closes it. A menu has no **Cancel** button.
+
+**Sheet**
+
+- [ ] Header: the title (16, semibold) and a plain ✕ (a 22 px icon, 44 to tap, no box) on one line. The description sits under them (14). 24 px to the sides.
+- [ ] The content scrolls inside the sheet. A hairline shows under the header once it has scrolled.
+- [ ] Actions: stacked and full width (XL), the main action on top, with no line above them. A sheet where you pick one thing has no actions.
+
+**Menu**
+
+- [ ] The title on the left (16, semibold), such as *Kurt Bates*.
+- [ ] Rows are 48 tall: a plain 20 px icon in the secondary icon colour, then the label (14, main text colour), like a Settings row. The destructive row (*Block Kurt*, *Delete*) is red, icon and label.
+- [ ] A row shows the pressed layer when tapped.
+
+**The same parts elsewhere**
+
+- [ ] The 3D part panel on a product's 3D model uses the same panel, handle and header.
+- [ ] Edit profile's ✕ in its top bar is the same plain icon.
+
+### Design
+
+- M09 Bottom Sheet and M12 Action Sheet, on one panel. A02 Icon Button, Ghost, XL (44) for ✕, icon 22.
+- Tokens: bg page; modal border at opacity muted, mixed the way the design system mixes its modal scrim; radius 3xl; modal shadow; border strong for the handle; Heading/H6 (16 semibold) for titles; Body/SM (14) for the description and the menu rows; icon secondary; text error for the destructive row.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After |
+| --- | --- |
+| ![Settings › Sign out: the sheet on the page colour with its thin edge and handle, the title Sign out of IDEEZA? beside a plain ✕, the line under it and the Sign out button](docs/changelog/2026-12-02-m-sheet-after.png) | ![A conversation with Kurt Bates, ⋯ open: the menu titled Kurt Bates on the left, rows Mute, Archive, Block Kurt in red and Report conversation, each with a plain icon](docs/changelog/2026-12-02-m-menu-after.png) |
+
+---
+
+## CL-076 Mobile app Log In and Sign up: the way in opens on Log In, with a larger form
+
+**In the prototype:** 2 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Log In (`/m/sign-in`), Sign up (`/m/sign-up`), and every way into the app that opened Welcome (`/m/welcome`). Mobile app only. This changes [CL-009](#cl-009-mobile-app-splash-onboarding-welcome-and-log-in): there is no Welcome screen any more, and Log In and Sign up are laid out again.
+
+The way in opens on Log In. Welcome (the logo with **Sign up** and **Log In**) is gone, since Log In already links to Sign up. Log In and Sign up have the logo on top, a larger title with a line under it, and a bigger form, on the same glow as the website's Home.
+
+### What to build
+
+**No Welcome**
+
+- [ ] The onboarding's **Continue** on its last screen, and **Skip**, open Log In.
+- [ ] Opening the app signed out (once the onboarding has been seen) opens Log In.
+- [ ] Every place that opened Welcome opens Log In: signing out, a session that expired (Log In says *Your session expired*), the reset password, link and add email screens, erasing this phone's data, and the screen after deactivating or deleting the account.
+- [ ] An old link to `/m/welcome` opens Log In with what it carried: where the person was going, *Your session expired*, or a Google or Facebook error (*Couldn't log in with Google*).
+
+**Log In**
+
+- [ ] The head, centred: the IDEEZA logo (36 tall), the title *Enter your Email to Log In* in the display size, and under it *Log in to pick up where you left off.*
+- [ ] The form sits in the middle of the screen when it fits, its fields 16 px apart.
+- [ ] **Email** and **Password** are 48 tall, with 16 px text (the Text Input's 2XL).
+- [ ] **Log In** is the primary button, 2XL (48), full width. **Google** and **Facebook** are secondary buttons, XL (44), side by side under *Or login with*.
+- [ ] Remember me, Forgot password, the errors under each field, too many tries, offline and *Don't Have an Account? Sign Up* at the foot work as before. Account suspended: the title is *Welcome to IDEEZA*, with no line under it.
+
+**Sign up**
+
+- [ ] The same head: the logo, *Create your IDEEZA account*, and *Build electronics with AI or on your own. No wallet or KYC to start.*
+- [ ] **First name**, **Last name**, **Email**, **Create password** (with its rules) and **Re-type password** are 48 tall, 16 px apart. The **Date of birth** selects (Day, Month, Year) are 48 tall too.
+- [ ] **Create account** is the primary button, 2XL.
+
+**The glow**
+
+- [ ] Log In and Sign up sit on the website Home's glow: a soft violet wash, with a light moving along the top. It starts at the very top of the screen, behind the status bar, so there is no dark band under the bar. It stays in place while the form scrolls. With reduced motion the light doesn't move and only the wash shows.
+
+### Design
+
+- A05 Text Input, 2XL: a new step, 48 tall, radius 2xl, 16 px sides, 16/24 type (the same height as the A01 2XL button). A06 Select 2XL for the date of birth.
+- A01 Primary 2XL (Log In, Create account), A01 Secondary XL (Google, Facebook).
+- Type: display for the title, Body/LG for the line under it.
+- The Home's glow as it is on the website. No gradient text, glass or glowing buttons.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After |
+| --- | --- |
+| ![Log In: the IDEEZA logo, Enter your Email to Log In with Log in to pick up where you left off. under it, the 48 px Email and Password fields, Remember me and Forgot password, the Log In button, Google and Facebook, on the violet glow](docs/changelog/2026-12-02-m-log-in-after.png) | ![Sign up: the logo, Create your IDEEZA account and its line, the 48 px name, email and password fields with the password rules, and the Day, Month and Year selects](docs/changelog/2026-12-02-m-sign-up-after.png) |
 
 ---
 
@@ -4659,6 +4843,8 @@ Demo stand-ins (prototype only): the codes IDEEZA100 (100 credits), WELCOME50 (5
 
 **In the prototype:** 15 November 2026 · **Jira:** none (the owner asked for no ticket) · **Production:** Not started
 
+**Changed by [CL-077](#cl-077-mobile-app-popups-every-sheet-and-menu-in-one-quieter-style) and [CL-078](#cl-078-mobile-app-design-system-colours-layers-motion-and-sizes-on-every-screen)** (2 December 2026): every sheet and menu is drawn on the page colour with 16 px titles and 48 px rows, and no menu has a Cancel (CL-077); top bars, the tab bar and rows are 48 tall, and every colour, layer, timing and box size comes from the design system (CL-078). Build those parts from CL-077 and CL-078.
+
 **Changed by [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web)** (30 November 2026): inbox rows say how they stand in the subject line (no chip beside the name), a conversation's name sits beside Back, and a freelancer's name opens View profile on the web. Build those parts from CL-069.
 
 **Changed by [CL-040](#cl-040-mobile-app-the-same-as-the-website-a-to-z)** (24 November 2026): the buy page's box (a tab per NFT, the bar names the pick), My projects with what you bought, the profile (Timeline, Projects), the mint's Review step and the other places listed there now follow the website. Build those parts from CL-040.
@@ -4756,6 +4942,8 @@ Demo stand-ins (prototype only): testnet money, demo buyers (Mira, Leo, Sam), sa
 ## CL-009 Mobile app: splash, onboarding, Welcome and Log In
 
 **In the prototype:** 9 November 2026 · **Jira:** not created yet (a Story under PR-9007 once Jira is connected) · **Production:** Not started
+
+**Changed by [CL-076](#cl-076-mobile-app-log-in-and-sign-up-the-way-in-opens-on-log-in-with-a-larger-form)** (2 December 2026): there is no Welcome screen; the way in opens on Log In, and Log In and Sign up have the logo, a larger title and a 48 px form on the Home's glow. Build the way in from CL-076; the splash and the onboarding stay as here.
 
 **Screen:** the mobile app's way in, in the phone prototype at `/m`: the splash
 on opening, the onboarding (`/m/onboarding`), Welcome (`/m/welcome`), Log In
