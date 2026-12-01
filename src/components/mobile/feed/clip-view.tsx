@@ -63,7 +63,7 @@ import { ClipOffers } from "./clip-offers";
 /** A clip's own note (can't play, not in this browser): a small dark glass card, centred between
  *  the screen's left edge and the side buttons. */
 const CLIP_NOTE =
-  "absolute inset-x-[64px] top-[40%] flex -translate-y-1/2 flex-col items-center gap-2 rounded-xl bg-[var(--color-modal-scrim)] px-8 py-6 text-center backdrop-blur-sm";
+  "absolute inset-x-[64px] top-[40%] flex -translate-y-1/2 flex-col items-center gap-2 rounded-xl bg-[var(--color-modal-scrim)] px-8 py-6 text-center";
 
 /** The clip's creator, its type icon, its title and a line of its description: the text column the
  *  Feed and AR/VR mode share. The title and the description open the item's details. */
@@ -307,10 +307,10 @@ export function ClipView({
         />
       )}
       {model && <ModelView clip={clip} poster={poster} />}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[140px] bg-gradient-to-b from-[color:color-mix(in_srgb,var(--color-black)_70%,transparent)] to-transparent" />
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-b from-transparent from-[10%] to-[color:color-mix(in_srgb,var(--color-black)_70%,transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[140px] bg-gradient-to-b from-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)] to-transparent" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-b from-transparent from-[10%] to-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)]" />
       {/* Behind the side buttons: a light picture (a product shot on white) keeps their white marks readable. */}
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-[96px] bg-gradient-to-l from-[color:color-mix(in_srgb,var(--color-black)_45%,transparent)] to-transparent" />
+      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-[96px] bg-gradient-to-l from-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] to-transparent" />
 
       <button
         type="button"
@@ -430,7 +430,7 @@ function SideButton({
  *  here (the web's words), so this is its render, on the light stage the Figma draws. */
 function ModelView({ clip, poster }: { clip: FeedClip; poster: string | null }) {
   return (
-    <div data-theme="light" className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-[var(--color-white)] to-[var(--color-gray-300)]">
+    <div data-theme="light" className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-[var(--color-bg-surface)] to-[var(--color-bg-subtle)]">
       {poster && (
         // eslint-disable-next-line @next/next/no-img-element -- the item's render
         <img src={poster} alt={`${clip.title}, its render`} className="max-h-[50%] w-full object-contain px-12" />

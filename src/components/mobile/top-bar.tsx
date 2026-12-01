@@ -1,7 +1,7 @@
 "use client";
 
 // Figma "Mobile / Top bar" (Shared kit 10600:21, Project Details 10325:20):
-// 56 tall, Back on the left, the title centred (Heading/H6, text/primary) and a
+// 48 tall, Back on the left, the title centred (Heading/H6, text/primary) and a
 // right slot of 44 px buttons (⋯, settings, search). With no Back the left slot
 // stays empty, so the title keeps the centre. Owner 2026-12-01 (first on a
 // conversation, then "do it everywhere"): Back is a chevron (arrow-left-01) and
@@ -59,7 +59,7 @@ export function TopBar({
   return (
     <header
       className={cn(
-        "flex h-[56px] shrink-0 items-center justify-between gap-4 px-8",
+        "flex h-[48px] shrink-0 items-center justify-between gap-4 px-8",
         // A conversation's bar: the 44 px buttons sit at the screen's edges, so the chevron and ⋯ line up
         // with the page's 16 px gutter, and the avatar follows Back with no extra gap (owner 2026-12-01).
         plain && "gap-0 px-0",

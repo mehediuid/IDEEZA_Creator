@@ -129,7 +129,7 @@ export function ShareProjectSheet({
                   onClick={() => onPick({ kind: "project", projectId: p.id, name })}
                   className={cn("flex w-full items-center gap-8 px-8 py-4 text-left outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:hover:bg-transparent", PRESSED)}
                 >
-                  <CoverTile access={{ name, cover: coverOf(p, buildsOf(p, builds)), gradient: null }} size={56} />
+                  <CoverTile access={{ name, cover: coverOf(p, buildsOf(p, builds)), gradient: null }} />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <span className={cn(T.bodyStrong, "truncate")}>{name}</span>
                     <span className={cn(T.body, "truncate")}>{line}</span>

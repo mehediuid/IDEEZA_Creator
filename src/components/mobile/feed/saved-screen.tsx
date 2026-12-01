@@ -123,7 +123,7 @@ export function SavedScreen() {
 
   return (
     <Screen top={<TopBar back="/m/profile" title="Saved" />}>
-      <div className="sticky top-0 z-10 bg-bg-page">
+      <div className="sticky top-0 z-sticky bg-bg-page">
         <MobileTabs
           label="Your lists"
           idBase="saved-lists"
@@ -155,13 +155,13 @@ export function SavedScreen() {
                 <button
                   type="button"
                   onClick={() => router.push(r.href)}
-                  className="-ml-2 flex min-h-[72px] min-w-0 flex-1 items-center gap-6 rounded-md pl-2 text-left outline-none transition-colors duration-fast active:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+                  className="-ml-2 flex min-h-[64px] min-w-0 flex-1 items-center gap-6 rounded-md pl-2 text-left outline-none transition-colors duration-fast active:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
                 >
                   {r.poster ? (
                     // eslint-disable-next-line @next/next/no-img-element -- the clip's picture
-                    <img src={r.poster} alt="" className="size-[56px] shrink-0 rounded-md object-cover" />
+                    <img src={r.poster} alt="" className="size-[48px] shrink-0 rounded-md object-cover" />
                   ) : (
-                    <span aria-hidden className="size-[56px] shrink-0 rounded-md bg-bg-subtle" />
+                    <span aria-hidden className="size-[48px] shrink-0 rounded-md bg-bg-subtle" />
                   )}
                   <span className="flex min-w-0 flex-col gap-1">
                     <span className={cn(T.rowTitle, "line-clamp-2 break-words")}>{r.title}</span>

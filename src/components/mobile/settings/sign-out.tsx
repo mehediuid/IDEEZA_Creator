@@ -23,7 +23,7 @@ export async function signOutToWelcome(toast = "Signed out"): Promise<void> {
   await signOut();
   updatePhone({ explored: false });
   toastAfterReload(toast);
-  window.location.replace("/m/welcome");
+  window.location.replace("/m/sign-in");
 }
 
 export function SignOutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {

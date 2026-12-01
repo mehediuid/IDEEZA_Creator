@@ -181,7 +181,7 @@ export default function SharedKitPage() {
         <Group title="Account states with no cause in the demo">
           <Row label="Account suspended" note="AU-05i" onClick={() => router.push("/m/sign-in?demo=suspended")} />
           <Row label="Session expired" note="AU-05j" onClick={() => router.push("/m/sign-in?demo=expired")} />
-          <Row label="Couldn’t sign in with Google" note="AU-04c" onClick={() => router.push("/m/welcome?error=google")} />
+          <Row label="Couldn’t sign in with Google" note="AU-04c" onClick={() => router.push("/m/sign-in?error=google")} />
         </Group>
 
         <Group title="Pre-prompts (KIT-PM)">

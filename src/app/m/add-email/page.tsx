@@ -30,7 +30,7 @@ export default function AddEmailPage() {
   const [inbox, setInbox] = React.useState(0);
 
   React.useEffect(() => {
-    if (!answer) router.replace("/m/welcome");
+    if (!answer) router.replace("/m/sign-in");
   }, [answer, router]);
   if (!answer) return null;
 

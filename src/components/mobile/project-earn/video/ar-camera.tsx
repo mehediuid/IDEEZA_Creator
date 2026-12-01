@@ -473,7 +473,7 @@ function ArCamera({ target, fromVideo, asked }: { target: VideoTarget; fromVideo
               aria-label={flashLabel(flash.can, flash.on)}
               aria-pressed={flash.can ? flash.on : undefined}
               aria-disabled={!flash.can || undefined}
-              className={cn(!flash.can && "opacity-60")}
+              className={cn(!flash.can && "opacity-[var(--opacity-muted)]")}
               icon={<Icon icon={flash.on ? FlashIcon : FlashOffIcon} size={22} />}
               onClick={() => void toggleFlash()}
             />
@@ -489,7 +489,7 @@ function ArCamera({ target, fromVideo, asked }: { target: VideoTarget; fromVideo
           )}
         </div>
         {live && (
-          <div className={cn(MEDIA_INK, "mx-8 mt-4 flex flex-col gap-1 rounded-xl bg-[color-mix(in_srgb,var(--color-bg-inverse)_80%,transparent)] px-8 py-6")}>
+          <div className={cn(MEDIA_INK, "mx-8 mt-4 flex flex-col gap-1 rounded-xl bg-[color-mix(in_srgb,var(--color-bg-inverse)_calc(var(--opacity-overlay)*100%),transparent)] px-8 py-6")}>
             <p className={cn(T.rowTitle, MEDIA_INK)}>{recording ? "Record a 10-second clip" : "Ready when you are"}</p>
             <p className={cn(T.meta, MEDIA_INK)}>
               {recording
@@ -540,7 +540,7 @@ function ArCamera({ target, fromVideo, asked }: { target: VideoTarget; fromVideo
           <HomeIndicator tone="media" />
         </div>
       ) : (
-        <div className="relative flex flex-col items-center gap-6 bg-[color-mix(in_srgb,var(--color-bg-inverse)_90%,transparent)] px-16 pt-8">
+        <div className="relative flex flex-col items-center gap-6 bg-[color-mix(in_srgb,var(--color-bg-inverse)_calc(var(--opacity-overlay)*100%),transparent)] px-16 pt-8">
           <ProgressBar value={(shown / RECORD_MS) * 100} label="Recording" />
           <p className={cn(T.meta, MEDIA_INK, "tabular-nums")}>{recordClock(shown)}</p>
           <button
@@ -548,9 +548,9 @@ function ArCamera({ target, fromVideo, asked }: { target: VideoTarget; fromVideo
             aria-label={recording ? "Stop recording" : "Start recording"}
             disabled={phase.kind !== "ready" && !recording}
             onClick={recording ? stop : shutter}
-            className="inline-flex size-[72px] items-center justify-center rounded-full border-[length:var(--border-width-2)] border-solid border-[color:var(--color-text-inverse)] outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-border-focus-inverse)] disabled:opacity-50"
+            className="inline-flex size-[64px] items-center justify-center rounded-full border-[length:var(--border-width-2)] border-solid border-[color:var(--color-text-inverse)] outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--color-border-focus-inverse)] disabled:opacity-[var(--opacity-disabled)]"
           >
-            <span aria-hidden className={cn("bg-[var(--color-icon-error)]", recording ? "size-[28px] rounded-md" : "size-[56px] rounded-full")} />
+            <span aria-hidden className={cn("bg-[var(--color-icon-error)]", recording ? "size-[24px] rounded-md" : "size-[48px] rounded-full")} />
           </button>
           <HomeIndicator tone="media" />
         </div>

@@ -61,10 +61,10 @@ export function VideoLoading({ title }: { title: string }) {
     <Screen top={<TopBar back title={title} />}>
       <div role="status" aria-label="Loading" className="flex flex-col gap-6 px-8 pb-8">
         <Skeleton shape="text" size="md" />
-        <Skeleton shape="block" className="h-[70px] w-full" />
-        <Skeleton shape="block" className="h-[66px] w-full" />
-        <Skeleton shape="block" className="h-[100px] w-full" />
-        <Skeleton shape="block" className="h-[100px] w-full" />
+        <Skeleton shape="block" className="h-[64px] w-full" />
+        <Skeleton shape="block" className="h-[64px] w-full" />
+        <Skeleton shape="block" className="h-[96px] w-full" />
+        <Skeleton shape="block" className="h-[96px] w-full" />
       </div>
     </Screen>
   );

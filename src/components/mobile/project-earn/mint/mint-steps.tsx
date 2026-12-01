@@ -925,7 +925,7 @@ export function MintDone({
     <div className="flex flex-col gap-8">
       {warning && <Banner tone="attention">{warning}</Banner>}
       <div className="flex flex-col items-center gap-3 pt-4 text-center">
-        <span aria-hidden className="inline-flex size-[56px] items-center justify-center rounded-full bg-bg-success-subtle text-text-success">
+        <span aria-hidden className="inline-flex size-[48px] items-center justify-center rounded-full bg-bg-success-subtle text-text-success">
           <Icon icon={Tick02Icon} size={28} />
         </span>
         <h2 className={T.title}>{title}</h2>

@@ -234,7 +234,7 @@ export function ModelView({
                       "border-t-[length:var(--border-width-1)] border-solid border-border-subtle",
                   )}
                 >
-                  <label className="flex min-h-[56px] cursor-pointer items-center gap-5 px-6">
+                  <label className="flex min-h-[48px] cursor-pointer items-center gap-5 px-6">
                     <input
                       type="checkbox"
                       className="sr-only"

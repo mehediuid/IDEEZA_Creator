@@ -183,9 +183,9 @@ export function ClipShare({
         <div className={cn(LIST_CARD, "flex-row items-center gap-6 p-4")}>
           {item.cover ? (
             // eslint-disable-next-line @next/next/no-img-element -- the item's picture
-            <img src={item.cover} alt="" className="size-[56px] shrink-0 rounded-md object-cover" />
+            <img src={item.cover} alt="" className="size-[48px] shrink-0 rounded-md object-cover" />
           ) : (
-            <span aria-hidden className="size-[56px] shrink-0 rounded-md bg-bg-subtle" />
+            <span aria-hidden className="size-[48px] shrink-0 rounded-md bg-bg-subtle" />
           )}
           <span className="flex min-w-0 flex-col gap-1">
             <span className={cn(T.rowTitle, "line-clamp-2 break-words")}>{item.title}</span>

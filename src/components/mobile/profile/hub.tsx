@@ -142,7 +142,7 @@ function PlanValue() {
   const { hydrated: creditsRead, ledger } = useCredits();
   const { lowAt } = useSettings().credits;
   const refill = useRefillDay();
-  if (!planRead || !creditsRead) return <Skeleton shape="text" size="md" className="inline-block w-[72px]" />;
+  if (!planRead || !creditsRead) return <Skeleton shape="text" size="md" className="inline-block w-[64px]" />;
   const credits = creditTotals(ledger).remaining;
   return (
     <span className="inline-flex flex-col items-end">

@@ -182,7 +182,7 @@ function ProjectVideoSection() {
       {owner && showRow && (
         // Its state; its action is the screen's bar.
         <div className={cn(LIST_CARD, !inUse && "border-dashed", "flex-row items-start gap-6 p-6")}>
-          <span className="grid size-[56px] shrink-0 grid-cols-2 grid-rows-2 gap-[1px] overflow-hidden rounded-md bg-bg-surface-raised">
+          <span className="grid size-[48px] shrink-0 grid-cols-2 grid-rows-2 gap-[var(--border-width-1)] overflow-hidden rounded-md bg-bg-surface-raised">
             {current.slice(0, 4).map((p) => (
               <Thumb key={p.id} url={p.built?.product.conceptImageUrl} className="size-full rounded-none" />
             ))}
@@ -348,7 +348,7 @@ function ProductVideosSection() {
             <>
               <Thumb url={product.built?.product.conceptImageUrl}>
                 {plays && (
-                  <span aria-hidden className={cn(MEDIA_GROUND, MEDIA_INK, "absolute inline-flex size-[28px] items-center justify-center rounded-full")}>
+                  <span aria-hidden className={cn(MEDIA_GROUND, MEDIA_INK, "absolute inline-flex size-[24px] items-center justify-center rounded-full")}>
                     <Icon icon={PlayIcon} size={16} />
                   </span>
                 )}

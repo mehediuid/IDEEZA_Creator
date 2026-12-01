@@ -89,7 +89,7 @@ export function StakeDetail({ stakeKey }: { stakeKey: string }) {
   const claimBlock = stakeActionBlockOf(s, status, now, "claim");
   const share = tranches[0]?.amount ?? "0";
   const txn = s.txHash ?? s.id;
-  const off = "aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+  const off = "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-muted)]";
 
   return (
     <Screen

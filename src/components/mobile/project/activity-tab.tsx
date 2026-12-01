@@ -150,7 +150,7 @@ export function ActivityTab() {
                       onClick={() => setLink(u)}
                       className="flex min-h-[44px] w-full items-center gap-6 text-left outline-none hover:bg-bg-subtle focus-visible:bg-bg-subtle"
                     >
-                      <span className={cn(T.body, "w-[56px] shrink-0")}>Link</span>
+                      <span className={cn(T.body, "w-[48px] shrink-0")}>Link</span>
                       <span className={cn(T.body, "min-w-0 flex-1 truncate text-text-primary")}>{u.replace(/^https:\/\//i, "")}</span>
                       <Icon icon={ArrowRight01Icon} size={20} className="shrink-0 text-[color:var(--color-icon-default)]" />
                     </button>
@@ -313,7 +313,7 @@ export function ProofTile({ media, onOpen }: { media: MediaRef; onOpen: () => vo
       aria-label={`Open ${media.name}`}
       aria-haspopup="dialog"
       onClick={onOpen}
-      className="relative flex size-[56px] items-center justify-center overflow-hidden rounded-md bg-bg-surface-raised outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+      className="relative flex size-[48px] items-center justify-center overflow-hidden rounded-md bg-bg-surface-raised outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
     >
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element -- a proof file from this browser

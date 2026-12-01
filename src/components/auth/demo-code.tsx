@@ -74,7 +74,7 @@ function CodeBoxes({ value, onChange, invalid, disabled }: { value: string; onCh
               put(i, e.clipboardData.getData("text").replace(/\D/g, "").slice(0, LENGTH));
             }}
             className={cn(
-              "h-[56px] w-0 min-w-0 flex-1 rounded-[var(--radius-xl)] border-solid bg-[var(--color-input-bg)] text-center font-[family-name:var(--font-family-display)] text-3xl font-semibold leading-3xl text-text-primary outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-normal)]",
+              "h-[56px] w-0 min-w-0 flex-1 rounded-[var(--radius-xl)] border-solid bg-[var(--color-input-bg)] text-center font-[family-name:var(--font-family-display)] text-3xl font-semibold leading-3xl text-text-primary outline-none transition-[border-color,box-shadow] duration-normal",
               "border-[length:var(--border-width-1-5)] focus:border-[var(--color-input-border-focus)] focus:shadow-focus-brand disabled:cursor-default",
               invalid
                 ? "border-[var(--color-input-border-error)]"

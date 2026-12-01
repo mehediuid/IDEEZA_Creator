@@ -58,8 +58,8 @@ export const TEXT_ACTION = cn(
 
 // ── Avatar tile for a subject (a project or a post) ─────────────────────
 
-export function CoverTile({ access, size = 48 }: { access: Pick<SubjectAccess, "name" | "cover" | "gradient">; size?: 40 | 48 | 56 }) {
-  const box = cn("shrink-0 overflow-hidden", size === 40 ? "size-[40px] rounded-md" : size === 48 ? "size-[48px] rounded-lg" : "size-[56px] rounded-lg");
+export function CoverTile({ access, size = 48 }: { access: Pick<SubjectAccess, "name" | "cover" | "gradient">; size?: 40 | 48 }) {
+  const box = cn("shrink-0 overflow-hidden", size === 40 ? "size-[40px] rounded-md" : "size-[48px] rounded-lg");
   const [failed, setFailed] = React.useState<string | null>(null);
   if (access.cover && failed !== access.cover) {
     const src = access.cover;
@@ -157,7 +157,7 @@ export function SubjectBar({
 }) {
   const bar = cn(
     "flex w-full shrink-0 items-center gap-6 border-b-[length:var(--border-width-1)] border-solid border-border bg-bg-surface px-8 text-left transition-[min-height,padding] duration-fast",
-    collapsed ? "min-h-[44px] py-2" : "min-h-[56px] py-3",
+    collapsed ? "min-h-[44px] py-2" : "min-h-[48px] py-3",
   );
   if (access.ended) {
     return (
@@ -282,7 +282,7 @@ export function ComposerContextBar({ children, onClose, closeLabel }: { children
 export function InlineNote({ tone, children }: { tone: "helper" | "error"; children: React.ReactNode }) {
   return (
     <p className={cn(T.meta, "flex items-start gap-2", tone === "error" && "text-text-error")}>
-      <span className={cn("pt-[1px]", tone === "error" ? "text-[color:var(--color-icon-error)]" : "text-[color:var(--color-icon-secondary)]")}>
+      <span className={cn("pt-1", tone === "error" ? "text-[color:var(--color-icon-error)]" : "text-[color:var(--color-icon-secondary)]")}>
         <Icon icon={tone === "error" ? CancelCircleIcon : HelpCircleIcon} size={16} />
       </span>
       <span className="min-w-0 flex-1">{children}</span>

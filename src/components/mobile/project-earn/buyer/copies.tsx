@@ -288,7 +288,7 @@ export function KindHead({ id, kind, name }: { id: string; kind: EditionKind; na
 export function SoldBar({ share, line }: { share: number; line: string }) {
   return (
     <span className="flex items-center gap-3">
-      <span aria-hidden className="h-[4px] w-[56px] shrink-0 overflow-hidden rounded-full bg-[var(--color-border-default)]">
+      <span aria-hidden className="h-[4px] w-[48px] shrink-0 overflow-hidden rounded-full bg-[var(--color-border-default)]">
         <span className="block h-full rounded-full bg-bg-brand" style={{ width: `${Math.min(100, Math.max(0, share))}%` }} />
       </span>
       <span className={cn(T.caption, "tabular-nums")}>{line}</span>

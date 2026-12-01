@@ -98,7 +98,7 @@ export function ImageViewer(props: ImageViewerProps) {
       className={cn("fixed inset-0 z-sheet flex flex-col font-sans motion-safe:animate-in motion-safe:fade-in motion-safe:duration-normal", MEDIA_GROUND, MEDIA_INK)}
     >
       <StatusBar tone="media" />
-      <header className="flex h-[56px] shrink-0 items-center justify-between gap-4 px-8">
+      <header className="flex h-[48px] shrink-0 items-center justify-between gap-4 px-8">
         <span {...LIGHT}>
           <IconButton hierarchy="secondary" size="xl" aria-label="Close" className={PRESSED_SECONDARY} icon={<Icon icon={Cancel01Icon} size={22} />} onClick={onClose} />
         </span>

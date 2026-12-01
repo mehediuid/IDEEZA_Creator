@@ -454,7 +454,7 @@ function WithdrawFlow({ store, earned, verified }: { store: PayoutStore; earned:
     } else if (result.reason !== "rejected") setFailure(result.message ?? "The wallet didn’t confirm it. Nothing was withdrawn; try again.");
   };
 
-  const radio = (on: boolean) => cn("flex min-h-[52px] cursor-pointer items-center gap-5 rounded-xl border-[length:var(--border-width-1-5)] border-solid px-6 transition-colors duration-fast", on ? "border-border-brand bg-bg-brand-subtle" : "border-border bg-bg-surface active:bg-bg-subtle");
+  const radio = (on: boolean) => cn("flex min-h-[48px] cursor-pointer items-center gap-5 rounded-xl border-[length:var(--border-width-1-5)] border-solid px-6 transition-colors duration-fast", on ? "border-border-brand bg-bg-brand-subtle" : "border-border bg-bg-surface active:bg-bg-subtle");
   const total = amount ? formatUsd(amount) : "$0.00";
 
   // One primary per step, in the thumb zone: the web dialog's Verify and continue / Continue / Sign and withdraw.

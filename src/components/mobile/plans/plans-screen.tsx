@@ -391,7 +391,7 @@ function ComparePlans({ cycle, offer }: { cycle: BillingCycle; offer: boolean })
           <OfferSticker size="sm" /> Welcome offer prices, your first month or year
         </p>
       )}
-      <div className="sticky top-0 z-10 grid grid-cols-4 rounded-xl bg-bg-subtle p-2 text-center">
+      <div className="sticky top-0 z-sticky grid grid-cols-4 rounded-xl bg-bg-subtle p-2 text-center">
         {PLANS.map((p) => {
           const per = priceOf(p.tier, p.monthly > 0 ? cycle : "monthly").perMonth;
           const offered = offer && p.monthly > 0;
@@ -422,7 +422,7 @@ function ComparePlans({ cycle, offer }: { cycle: BillingCycle; offer: boolean })
                 aria-expanded={on}
                 aria-controls={id}
                 onClick={() => toggle(g.group)}
-                className={cn(T.section, "flex min-h-[56px] w-full items-center justify-between gap-4 px-8 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus")}
+                className={cn(T.section, "flex min-h-[48px] w-full items-center justify-between gap-4 px-8 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus")}
               >
                 {g.group.charAt(0).toUpperCase() + g.group.slice(1)}
                 <span aria-hidden className="shrink-0 text-[color:var(--color-icon-default)]">

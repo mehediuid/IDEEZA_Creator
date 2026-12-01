@@ -490,7 +490,7 @@ export function PlanEditView({
 
   return (
     <div>
-      <div className="sticky top-0 z-10 -mx-8 flex items-center justify-between gap-4 border-b border-solid border-border bg-bg-page/95 px-8 py-4 backdrop-blur">
+      <div className="sticky top-0 z-sticky -mx-8 flex items-center justify-between gap-4 border-b border-solid border-border bg-bg-page px-8 py-4">
         <span className="text-sm text-text-secondary">{dirty ? "Unsaved changes" : "Editing the plan"}</span>
         <div className="flex items-center gap-3">
           <Button type="button" hierarchy="secondary" onClick={cancel}>

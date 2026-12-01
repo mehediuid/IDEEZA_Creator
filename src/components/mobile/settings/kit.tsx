@@ -57,7 +57,7 @@ export const HELPER_LINK = cn(T.caption, "font-medium text-text-brand outline-no
 
 /** Kept out of cn() (tailwind-merge drops a bare `outline`): the row a search or link lands on. */
 export const ARRIVED =
-  " scroll-mt-24 data-[arrived]:outline data-[arrived]:outline-2 data-[arrived]:-outline-offset-2 data-[arrived]:outline-border-focus";
+  " scroll-mt-24 data-[arrived]:outline data-[arrived]:outline-2 data-[arrived]:-outline-offset-[var(--border-width-2)] data-[arrived]:outline-border-focus";
 
 /** Arriving at a page's #row (search, a link): the row scrolls into view and is outlined once —
  *  the web's rule, run again once the page's bones give way to its rows. */

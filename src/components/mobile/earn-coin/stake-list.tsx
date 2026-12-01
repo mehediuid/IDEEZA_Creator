@@ -41,7 +41,7 @@ export function StakeList() {
                   <Link
                     href={`/m/earn/contract/${c.id}`}
                     data-theme="dark"
-                    className={cn(PRESSED, "flex h-full min-h-[88px] flex-col justify-between gap-4 overflow-hidden rounded-lg border-[length:var(--border-width-1)] border-solid border-border bg-bg-page bg-[radial-gradient(circle_at_100%_70%,color-mix(in_srgb,var(--color-violet-600)_55%,transparent),transparent_55%)] p-5 outline-none focus-visible:ring-2 focus-visible:ring-border-focus")}
+                    className={cn(PRESSED, "flex h-full min-h-[80px] flex-col justify-between gap-4 overflow-hidden rounded-lg border-[length:var(--border-width-1)] border-solid border-border bg-bg-page bg-[radial-gradient(circle_at_100%_70%,color-mix(in_srgb,var(--color-bg-brand)_calc(var(--opacity-muted)*100%),transparent),transparent_55%)] p-5 outline-none focus-visible:ring-2 focus-visible:ring-border-focus")}
                   >
                     <span className="flex flex-col">
                       <span className={cn(T.name, "truncate")}>{c.name}</span>

@@ -291,7 +291,7 @@ export function SampleMarketSection() {
       </h2>
       <YouOwnRow projectId={id} />
       {tab ? (
-        <div id={BUY_BOX_ID} className="flex scroll-mt-[56px] flex-col gap-6">
+        <div id={BUY_BOX_ID} className="flex scroll-mt-[48px] flex-col gap-6">
           <PickTabs tabs={tabs} value={tab} onChange={setTab} idBase={BOX_TABS} />
           <div {...(tabs.length > 1 ? tabPanelProps(BOX_TABS, tab) : {})} className="flex flex-col gap-6 outline-none">
             {tab === "main" ? <MainPanel shop={shop} /> : <CopyPanel shop={shop} kind={tab} />}

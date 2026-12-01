@@ -370,7 +370,7 @@ export function ResultView({
         <span
           aria-hidden
           className={cn(
-            "inline-flex size-[64px] items-center justify-center rounded-full text-[color:var(--color-white)]",
+            "inline-flex size-[64px] items-center justify-center rounded-full text-[color:var(--color-icon-on-brand)]",
             tone === "success" ? "bg-[var(--color-icon-success)]" : "bg-[var(--color-icon-error)]",
           )}
         >

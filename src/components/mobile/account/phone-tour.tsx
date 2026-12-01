@@ -223,8 +223,8 @@ export function PhoneTour() {
               <span
                 key={s.href}
                 className={cn(
-                  "h-[6px] rounded-full transition-[width,background-color] duration-200",
-                  i === at ? "w-[16px] bg-[var(--color-violet-500)]" : "w-[6px] bg-[var(--color-icon-disabled)]",
+                  "h-[6px] rounded-full transition-[width,background-color] duration-normal",
+                  i === at ? "w-[16px] bg-bg-brand" : "w-[6px] bg-[var(--color-icon-disabled)]",
                 )}
               />
             ))}

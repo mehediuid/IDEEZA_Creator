@@ -17,11 +17,18 @@
 // here (AUTH-8), so "Your session expired" shows here too (`?demo=expired`
 // shows it as well). A provider that failed after starting here says so here
 // (AU-04c), and a browser that won't save the sign-in says that.
+// Owner 2026-12-01 ("very basic, update it"; then "no AI slop"; then Welcome
+// removed, "make the form bigger, no gradient"): the first screen of the way
+// in, on the page with no gradients — the logo, a larger title and its line,
+// the form centred and roomy (fields 16 apart, Log In 2XL, Google and Facebook
+// XL), every part of the owner's phone design kept.
 
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Field, PasswordInput, errorProps, useFieldIds } from "@/components/auth/auth-parts";
+import { IdeezaLogo } from "@/components/brand/ideeza-logo";
+import { HeroGlow } from "@/components/dashboard/hero-glow";
 import { Button } from "@/components/ideeza/button";
 import { Checkbox } from "@/components/ideeza/checkbox";
 import { TextInput } from "@/components/ideeza/text-input";
@@ -149,19 +156,28 @@ export default function SignInPage() {
 
   return (
     <Screen
+      // The web Home's glow (owner 2026-12-01: "bring the web Home's glowing effect"), from the
+      // screen's very top: behind the status bar too (owner: "the black on top doesn't look good").
+      backdrop={<HeroGlow />}
       footer={
         <div className="px-8 pb-4 pt-4">
           <SwitchLine text="Don’t Have an Account?" link="Sign Up" href={signUpHref} />
         </div>
       }
     >
-      <form id="sign-in" noValidate onSubmit={submit} className={cn(ACCOUNT_CONTENT, "pt-10")}>
-        <h1 className={cn(T.title, "text-center")}>{suspended ? "Welcome to IDEEZA" : "Enter your Email to Log In"}</h1>
-        <div className="flex flex-col gap-4">
+      <form id="sign-in" noValidate onSubmit={submit} className={cn(ACCOUNT_CONTENT, "min-h-full justify-center gap-10 pb-12 pt-10")}>
+        <div className="flex flex-col items-center gap-6 text-center">
+          <IdeezaLogo height={36} title="IDEEZA" />
+          <div className="flex flex-col gap-2">
+            <h1 className={cn(T.display, "text-balance")}>{suspended ? "Welcome to IDEEZA" : "Enter your Email to Log In"}</h1>
+            {!suspended && <p className={T.bodyLg}>Log in to pick up where you left off.</p>}
+          </div>
+        </div>
+        <div className="flex flex-col gap-8">
           <Field label="Email" htmlFor={ids.email.id} error={emailError} errorId={ids.email.errorId}>
             <TextInput
               id={ids.email.id}
-              size="xl"
+              size="2xl"
               type="email"
               inputMode="email"
               autoComplete="email"
@@ -179,6 +195,7 @@ export default function SignInPage() {
           <Field label="Password" htmlFor={ids.password.id} error={passwordError} errorId={ids.password.errorId}>
             <PasswordInput
               id={ids.password.id}
+              size="2xl"
               autoComplete="current-password"
               autoFocus={!!params.get("email")}
               placeholder="8 characters and more"
@@ -202,17 +219,17 @@ export default function SignInPage() {
           </div>
         </div>
         <AccountAlert alert={alert} />
-        <Button type="submit" size="xl" className="w-full" loading={busy} disabled={!online || !!lockedFor || suspended}>
+        <Button type="submit" size="2xl" className="w-full" loading={busy} disabled={!online || !!lockedFor || suspended}>
           {suspended ? "Account Suspended" : "Log In"}
         </Button>
         <div className="flex items-center gap-4" role="separator" aria-label="Or login with">
-          <span className="h-[1px] flex-1 bg-border" />
+          <span className="h-[var(--border-width-1)] flex-1 bg-border" />
           <span className={T.caption}>Or login with</span>
-          <span className="h-[1px] flex-1 bg-border" />
+          <span className="h-[var(--border-width-1)] flex-1 bg-border" />
         </div>
         <div className="grid grid-cols-2 gap-4">
           {(["google", "facebook"] as const).map((p) => (
-            <Button key={p} type="button" hierarchy="secondary" size="lg" className="w-full" iconLeading={<WayMark way={p} />} onClick={() => {
+            <Button key={p} type="button" hierarchy="secondary" size="xl" className="w-full" iconLeading={<WayMark way={p} />} onClick={() => {
                 setFailed(null);
                 start(p);
               }} disabled={suspended}>

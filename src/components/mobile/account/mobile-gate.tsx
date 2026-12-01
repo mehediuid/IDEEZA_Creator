@@ -60,19 +60,20 @@ function redirectFor(
     const after = ENTRY_PATH.test(pathname) || OWED_PATH.test(pathname) ? mobileNext(asked) : here;
     return `/m/${owes}${after === "/m" ? "" : `?next=${encodeURIComponent(after)}`}`;
   }
-  if (OWED_PATH.test(pathname)) return signedIn ? mobileNext(asked) : "/m/welcome";
+  if (OWED_PATH.test(pathname)) return signedIn ? mobileNext(asked) : "/m/sign-in";
   if (ENTRY_PATH.test(pathname)) {
     // Reset is also reached from Settings; the Shared kit's state demos (`?demo=`) open signed in
     // too. A provider's error (`?error=`) is only ever shown to someone signed out.
     if (!signedIn || /^\/m\/(reset|verify)(\/|$)/.test(pathname) || /[?&]demo=/.test(search)) return null;
     return mobileNext(new URLSearchParams(search).get("next"));
   }
-  if (SETUP_PATH.test(pathname)) return signedIn ? null : "/m/welcome";
+  if (SETUP_PATH.test(pathname)) return signedIn ? null : "/m/sign-in";
   if (signedIn) return null;
   if (pathname === "/m" && explored) return null;
   const here = pathname + search;
-  // The first time, the onboarding comes before Welcome (and hands on to it).
-  const door = onboarded ? "/m/welcome" : "/m/onboarding";
+  // The first time, the onboarding comes before Log In (and hands on to it). Welcome was removed
+  // (owner 2026-12-01: "remove this screen totally").
+  const door = onboarded ? "/m/sign-in" : "/m/onboarding";
   return pathname === "/m" ? door : `${door}?next=${encodeURIComponent(here)}`;
 }
 

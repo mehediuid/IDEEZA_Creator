@@ -263,7 +263,7 @@ export function AuthStage3D({ still, labels }: { still: boolean; labels: boolean
   return (
     <Canvas
       onCreated={() => requestAnimationFrame(() => setReady(true))}
-      className={ready ? "opacity-100 transition-opacity duration-[var(--motion-duration-normal)] ease-out" : "opacity-0"}
+      className={ready ? "opacity-100 transition-opacity duration-normal ease-out" : "opacity-0"}
       dpr={[1, 1.75]}
       frameloop={still ? "demand" : "always"}
       camera={{ position: [10.5, 7.8, 11], fov: 30 }}

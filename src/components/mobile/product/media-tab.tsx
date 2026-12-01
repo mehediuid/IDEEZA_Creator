@@ -386,7 +386,7 @@ function TakePoster({ take, playing, onPlay }: { take: VideoTake; playing: boole
       aria-label={`Play take ${take.n}`}
       aria-pressed={playing}
       className={cn(
-        "relative flex h-[44px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-md border-[length:var(--border-width-1)] border-solid bg-bg-surface-raised outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+        "relative flex h-[44px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-md border-[length:var(--border-width-1)] border-solid bg-bg-surface-raised outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
         playing ? "border-border-brand" : "border-border",
       )}
     >

@@ -95,7 +95,7 @@ export function ArVrMode({ id }: { id: string }) {
       top={<TopBar back title="AR/VR Mode" />}
       className="relative flex flex-col"
     >
-      <div className="relative flex min-h-full flex-1 flex-col bg-gradient-to-b from-[var(--color-white)] to-[var(--color-gray-300)]">
+      <div className="relative flex min-h-full flex-1 flex-col bg-gradient-to-b from-[var(--color-bg-surface)] to-[var(--color-bg-subtle)]">
         <div data-theme="light" className="flex justify-center px-8 pt-4">
           <button
             type="button"
@@ -115,7 +115,7 @@ export function ArVrMode({ id }: { id: string }) {
         </div>
         <div
           data-theme="dark"
-          className="flex flex-col gap-6 bg-gradient-to-b from-transparent via-[color:color-mix(in_srgb,var(--color-black)_50%,transparent)] via-[30%] to-[color:color-mix(in_srgb,var(--color-black)_80%,transparent)] px-8 pb-6 pt-16"
+          className="flex flex-col gap-6 bg-gradient-to-b from-transparent via-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] via-[30%] to-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)] px-8 pb-6 pt-16"
         >
           <ClipText
             clip={clip}

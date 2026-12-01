@@ -207,7 +207,7 @@ export const VIEWER_TABS_ID = "bv";
 /** M14 Tabs, Line Full (the kit's MobileTabs), pinned under the top bar while the page scrolls. */
 export function ViewerTabs<T extends string>({ tabs, tab, onChange }: { tabs: readonly ViewerTab<T>[]; tab: T; onChange: (t: T) => void }) {
   return (
-    <div className="sticky top-0 z-10 bg-bg-page">
+    <div className="sticky top-0 z-sticky bg-bg-page">
       <MobileTabs label="Project" idBase={VIEWER_TABS_ID} tabs={tabs.map((t) => ({ value: t.id, label: t.label }))} value={tab} onChange={onChange} />
     </div>
   );

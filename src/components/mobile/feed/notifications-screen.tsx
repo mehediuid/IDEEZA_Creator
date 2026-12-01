@@ -305,7 +305,7 @@ function NoticeRow({
           <span className={cn(read ? T.body : T.rowTitle, error ? "text-text-error" : "text-text-primary")}>{n.title}</span>
           {n.body && <span className={cn(T.body, "line-clamp-2")}>{n.body}</span>}
         </button>
-        <div className="relative z-[1] flex flex-wrap gap-4">
+        <div className="relative z-sticky flex flex-wrap gap-4">
           <Button size="md" hierarchy="secondary" className={cn("relative", HIT44)} onClick={onOpen}>
             {actionLabelOf(n)}
           </Button>
@@ -320,7 +320,7 @@ function NoticeRow({
         type="button"
         aria-label={`More for: ${n.title}`}
         onClick={onMenu}
-        className="relative z-[1] -mr-4 inline-flex size-[44px] shrink-0 items-center justify-center rounded-md text-[color:var(--color-icon-default)] outline-none active:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="relative z-sticky -mr-4 inline-flex size-[44px] shrink-0 items-center justify-center rounded-md text-[color:var(--color-icon-default)] outline-none active:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         <Icon icon={MoreVerticalIcon} size={20} />
       </button>

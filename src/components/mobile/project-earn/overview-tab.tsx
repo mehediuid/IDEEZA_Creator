@@ -196,7 +196,7 @@ export function EarnHub({ titleRef }: { titleRef: React.RefObject<HTMLHeadingEle
         ) : (
           <Button
             size="xl"
-            className="w-full cursor-not-allowed opacity-60"
+            className="w-full cursor-not-allowed opacity-[var(--opacity-muted)]"
             aria-disabled
             aria-describedby={heldId}
             onClick={() => {
@@ -240,7 +240,7 @@ function Progress({ ready, done, total }: { ready: boolean; done: number; total:
         className="h-[8px] min-w-0 flex-1 overflow-hidden rounded-sm bg-bg-subtle"
       >
         <span
-          className="block h-full rounded-sm bg-bg-success transition-[width] duration-normal ease-out motion-reduce:transition-none"
+          className="block h-full rounded-sm bg-bg-success transition-[width] duration-normal ease-decelerate motion-reduce:transition-none"
           style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }}
         />
       </div>
@@ -411,7 +411,7 @@ function StepGroup({
       </div>
 
       {step.state !== "done" && ready && (
-        <ul className={cn("flex flex-col", !current && "opacity-60")}>
+        <ul className={cn("flex flex-col", !current && "opacity-[var(--opacity-muted)]")}>
           {tasks.map((t) => {
             // The videos task, started but not ready, stays open with its fix (the web's).
             const started = current && !t.ok && t.id === "videos" && videosStarted;

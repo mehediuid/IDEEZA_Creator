@@ -92,6 +92,7 @@ export function BirthDateField({
             options={pickers[p].options}
             onChange={(v) => onChange(p, v)}
             invalid={!!errors[p]}
+            size="2xl"
           />
         ))}
         {/* A date that can't be is about all three: its line runs the row's width (it is the day's, as on the web). */}
