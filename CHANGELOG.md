@@ -6,8 +6,8 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
-| [CL-071](#cl-071-mobile-app-tab-bar-the-tab-youre-on-in-the-brand-colour-a-smaller-ai-orb) | Mobile app tab bar: the tab you're on in the brand colour, a smaller AI orb | 1 Dec 2026 | Not created yet | Not started |
-| [CL-070](#cl-070-mobile-app-chat-plain-top-bar-icons-a-quiet-text-box-bubbles-with-the-time-inside-sent-and-seen) | Mobile app chat: plain top-bar icons, a quiet text box, bubbles with the time inside, Sent and Seen | 1 Dec 2026 | Not created yet | Not started |
+| [CL-071](#cl-071-mobile-app-tab-bar-the-tab-youre-on-in-the-brand-colour-a-smaller-ai-orb) | Mobile app tab bar: the tab you're on in the brand colour, a smaller AI orb | 1 Dec 2026 | [PR-9905](https://ideeza.atlassian.net/browse/PR-9905) (one Story with CL-070) | Not started |
+| [CL-070](#cl-070-mobile-app-chat-plain-top-bar-icons-a-quiet-text-box-bubbles-with-the-time-inside-sent-and-seen) | Mobile app chat: plain top-bar icons, a quiet text box, bubbles with the time inside, Sent and Seen | 1 Dec 2026 | [PR-9905](https://ideeza.atlassian.net/browse/PR-9905) (one Story with CL-071) | Not started |
 | [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web) | Mobile app Messages: the name beside Back, how they stand in the subject line, a freelancer's profile on the web | 30 Nov 2026 | [PR-9901](https://ideeza.atlassian.net/browse/PR-9901) | Ready for development |
 | [CL-068](#cl-068-manufacturing-sample-work-on-your-own-projects) | Manufacturing sample work on your own projects | 30 Nov 2026 | None: prototype only | Nothing to build |
 | [CL-067](#cl-067-design-system-link-buttons-on-hover-greyed-text-the-toggles-off-track-toasts-that-wait-and-pick-one-chips) | Design system: link buttons on hover, greyed text, the Toggle's off track, toasts that wait and pick-one chips | 30 Nov 2026 | [PR-9862](https://ideeza.atlassian.net/browse/PR-9862) | Not started |
@@ -106,7 +106,7 @@ docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 
 ## CL-071 Mobile app tab bar: the tab you're on in the brand colour, a smaller AI orb
 
-**In the prototype:** 1 December 2026 · **Jira:** Not created yet · **Production:** Not started
+**In the prototype:** 1 December 2026 · **Jira:** [PR-9905](https://ideeza.atlassian.net/browse/PR-9905) (CL-070 and CL-071 in one Story) · **Production:** Not started
 
 **Screen:** the tab bar at the foot of every main screen of the mobile app (Home, Earn Coin, the AI orb, Message, Profile). Mobile app only. This changes [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
 
@@ -138,7 +138,7 @@ The mobile app was never built (no ticket in development), so there is no before
 
 ## CL-070 Mobile app chat: plain top-bar icons, a quiet text box, bubbles with the time inside, Sent and Seen
 
-**In the prototype:** 1 December 2026 · **Jira:** Not created yet · **Production:** Not started
+**In the prototype:** 1 December 2026 · **Jira:** [PR-9905](https://ideeza.atlassian.net/browse/PR-9905) (CL-070 and CL-071 in one Story) · **Production:** Not started
 
 **Screen:** a conversation in the mobile app (`/m/messages/<id>`) and the Messages inbox's top bar (`/m/messages`). Mobile app only. This changes [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web).
 
