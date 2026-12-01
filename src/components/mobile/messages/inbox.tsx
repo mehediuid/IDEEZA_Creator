@@ -221,6 +221,8 @@ function InboxScreen() {
       top={
         <TopBar
           title="Messages"
+          // Settings as a plain icon, as a conversation's Back and ⋯ (owner 2026-12-01: "here too").
+          plain
           actions={[{ icon: Settings01Icon, label: "Message settings", onClick: () => router.push(M_MESSAGE_SETTINGS_HREF) }]}
         />
       }

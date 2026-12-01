@@ -15,7 +15,7 @@
 // icon button draws none), so a tap answers under the finger (lens 16).
 
 import * as React from "react";
-import { ArrowLeft02Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, ArrowLeft02Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { Icon, type IconValue } from "@/components/dashboard/icon";
 import { IconButton } from "@/components/ideeza/icon-button";
 import { cn } from "@/lib/utils";
@@ -32,6 +32,7 @@ export function TopBar({
   titleAs: TitleTag = "h1",
   actions = [],
   align = "center",
+  plain = false,
   className,
 }: {
   title?: React.ReactNode;
@@ -45,20 +46,32 @@ export function TopBar({
   actions?: TopBarAction[];
   /** `start`: the title sits beside Back, as a chat app's header (a conversation: avatar, name, role). */
   align?: "center" | "start";
+  /** Back and the actions as plain icons (DS ghost) instead of boxed buttons: a conversation's bar,
+   *  where boxes beside the avatar and name read heavy (owner 2026-12-01). Still 44 px targets. */
+  plain?: boolean;
   className?: string;
 }) {
   const goBack = useGoBack(typeof back === "string" ? back : "/m");
   const slot = "flex min-w-[44px] shrink-0 items-center gap-4";
   return (
-    <header className={cn("flex h-[56px] shrink-0 items-center justify-between gap-4 px-8", className)}>
+    <header
+      className={cn(
+        "flex h-[56px] shrink-0 items-center justify-between gap-4 px-8",
+        // A conversation's bar: the 44 px buttons sit at the screen's edges, so the chevron and ⋯ line up
+        // with the page's 16 px gutter, and the avatar follows Back with no extra gap (owner 2026-12-01).
+        plain && "gap-0 px-0",
+        className,
+      )}
+    >
       <div className={slot}>
         {back && (
           <IconButton
-            hierarchy="secondary"
+            hierarchy={plain ? "ghost" : "secondary"}
             size="xl"
             aria-label="Back"
-            className={PRESSED_SECONDARY}
-            icon={<Icon icon={ArrowLeft02Icon} size={22} />}
+            className={plain ? undefined : PRESSED_SECONDARY}
+            // A conversation's plain bar uses the chevron, as chat apps do (owner 2026-12-01).
+            icon={<Icon icon={plain ? ArrowLeft01Icon : ArrowLeft02Icon} size={22} />}
             onClick={onBack ? () => onBack(goBack) : goBack}
           />
         )}
@@ -70,10 +83,10 @@ export function TopBar({
         {actions.map((a) => (
           <IconButton
             key={a.label}
-            hierarchy="secondary"
+            hierarchy={plain ? "ghost" : "secondary"}
             size="xl"
             aria-label={a.label}
-            className={PRESSED_SECONDARY}
+            className={plain ? undefined : PRESSED_SECONDARY}
             icon={<Icon icon={a.icon} size={22} />}
             onClick={a.onClick}
           />

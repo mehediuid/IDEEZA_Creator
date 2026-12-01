@@ -5,9 +5,11 @@
 // the middle. bg/page with Elevation/4 — Overlay; a 64 px row padded 12 / 4,
 // items spread. Each item is 48 wide: a 2 px border/focus line on top when
 // it is the current tab, then the 24 px icon and its Caption/SM label 4
-// apart — icon/default + text/secondary when current, icon/secondary +
-// text/tertiary when not. The orb (48) has no label. Under the row: the home
-// indicator (21) in the phone frame, the safe-area inset on a phone.
+// apart — icon/brand + text/brand when current, icon/default + text/tertiary
+// when not (owner 2026-12-01: the current tab's icon read dimmer than the
+// others, as dark mode's icon/default is lighter than icon/secondary). The orb
+// (40, Figma 48: it outweighed the icons) has no label. Under the row: the
+// home indicator (21) in the phone frame, the safe-area inset on a phone.
 //
 // Like the web's sidebar, Message carries the count of unread Inbox
 // conversations (a brand pill on the icon, "99+" past 99; the same number the
@@ -206,7 +208,7 @@ export function TabBar() {
                     <span
                       className={cn(
                         "relative",
-                        current ? "text-[color:var(--color-icon-default)]" : "text-[color:var(--color-icon-secondary)]",
+                        current ? "text-[color:var(--color-icon-brand)]" : "text-[color:var(--color-icon-default)]",
                       )}
                     >
                       <Icon icon={t.icon} size={24} />
@@ -216,13 +218,13 @@ export function TabBar() {
                         </span>
                       )}
                     </span>
-                    <span className={cn(T.micro, "whitespace-nowrap", !current && "text-text-tertiary")}>{t.label}</span>
+                    <span className={cn(T.micro, "whitespace-nowrap", current ? "text-text-brand" : "text-text-tertiary")}>{t.label}</span>
                   </>
                 ) : (
                   <span className="relative">
                     {/* eslint-disable-next-line @next/next/no-img-element -- the orb is a static brand mark, preloaded by the /m layout */}
-                    <img src={AI_ORB_SRC} alt="" width={48} height={48} className="size-[48px]" />
-                    {dot > 0 && <span aria-hidden className={cn(DOT, "right-2 top-2 bg-bg-error")} />}
+                    <img src={AI_ORB_SRC} alt="" width={40} height={40} className="size-[40px]" />
+                    {dot > 0 && <span aria-hidden className={cn(DOT, "right-1 top-1 bg-bg-error")} />}
                   </span>
                 )}
               </Link>

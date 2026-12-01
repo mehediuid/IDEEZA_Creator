@@ -4,8 +4,11 @@
 // components 10817:7445, and the Shared kit's Composer parts), as code, from
 // DS tokens, text styles, A16 Avatar, A17 Badge, A01 Button and A03 Link only:
 // · Chat bubble — Theirs · Theirs in team · Yours · Yours Not sent: Body/SM on
-//   bg/subtle (theirs) or bg/brand-subtle (yours), radius/lg, 8 × 12, a
-//   Body/XS meta line 4 under it; 48 kept clear on the far side.
+//   bg/surface, the text box's fill, for theirs and yours alike (owner
+//   2026-12-01, after brand-subtle, then bg/brand: "the same colour for mine"),
+//   radius/2xl with the run's last bubble pointing at its sender (radius/sm
+//   corner), 8 × 12, the time inside under the text; 48 kept clear on the far
+//   side. Yours carry Sent ✓ / Seen ✓✓ by the time.
 // · Conversation row — A16 LG, the name with its relation (A17 Subtle Neutral
 //   SM), the subject (Body/XS tertiary), the last line, then the time and the
 //   unread count (A17 Solid Brand SM).
@@ -32,10 +35,15 @@ import type { SubjectAccess } from "./view";
 
 export type Side = "theirs" | "yours";
 
-export const BUBBLE = cn(T.body, "whitespace-pre-wrap break-words rounded-lg px-6 py-4 text-text-primary [overflow-wrap:anywhere]");
+export const BUBBLE = cn(T.body, "whitespace-pre-wrap break-words rounded-[var(--radius-2xl)] px-6 py-4 [overflow-wrap:anywhere]");
 
-export function bubbleTone(side: Side): string {
-  return side === "yours" ? "bg-bg-brand-subtle" : "bg-bg-subtle";
+/** The bubble's fill and ink, one for both sides (the side tells them apart); `tail` = the last
+ *  bubble of a run, its corner by the sender drawn small. */
+export function bubbleTone(side: Side, tail = false): string {
+  return cn(
+    "bg-bg-surface text-text-primary",
+    tail && (side === "yours" ? "rounded-br-[var(--radius-sm)]" : "rounded-bl-[var(--radius-sm)]"),
+  );
 }
 
 export function BubbleMeta({ tone = "default", children }: { tone?: "default" | "error"; children: React.ReactNode }) {

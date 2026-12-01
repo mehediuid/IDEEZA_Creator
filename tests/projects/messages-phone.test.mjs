@@ -23,6 +23,8 @@ import {
   quoteLineOf,
   quoteOf,
   sameDay,
+  seenByOf,
+  seenWordsOf,
   startPersonIdOf,
   threadRowsOf,
   unreadCountOf,
@@ -153,4 +155,23 @@ test("sameDay: the quiet-mode line drops the date only for today", () => {
   const morning = new Date(2026, 10, 12, 9, 0).getTime();
   assert.equal(sameDay(morning, new Date(2026, 10, 12, 23, 59).getTime()), true);
   assert.equal(sameDay(morning, new Date(2026, 10, 13, 0, 1).getTime()), false);
+});
+
+test("your message reads Sent until the other side has read it, then Seen (owner 2026-12-01)", () => {
+  let data = thread();
+  const conv = () => data.conversations.find((c) => c.id === "cnv_1");
+  // Mira wrote after your reply (her send marks her read), so your 3-minute message is seen.
+  assert.deepEqual(seenByOf(conv(), T0 + 3 * MIN, ME), [MIRA.id]);
+  // A message after her last read is only sent.
+  const r = send(data, { conversationId: "cnv_1", from: ME, draft: draft("Anything else?"), context: null, now: T0 + 40 * MIN, id: "m9", contextId: "c9" });
+  data = r.value.data;
+  assert.deepEqual(seenByOf(conv(), T0 + 40 * MIN, ME), []);
+  // Once she opens the conversation, it is seen; your own read never counts.
+  data = markRead(data, "cnv_1", MIRA.id, T0 + 41 * MIN);
+  assert.deepEqual(seenByOf(conv(), T0 + 40 * MIN, ME), [MIRA.id]);
+  assert.ok(!seenByOf(conv(), T0 + 40 * MIN, ME).includes(ME));
+  assert.equal(seenWordsOf(["Mira"], false), "Seen");
+  assert.equal(seenWordsOf(["Mira"], true), "Seen by Mira");
+  assert.equal(seenWordsOf(["Mira", "Leo"], true), "Seen by Mira and Leo");
+  assert.equal(seenWordsOf(["Mira", "Leo", "Sam"], true), "Seen by 3 people");
 });

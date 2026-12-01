@@ -11,7 +11,7 @@ test("the thread's top bar puts the name at the start", () => {
   const bar = read("top-bar.tsx");
   assert.match(bar, /align === "start" \? "text-left" : "text-center"/);
   const thread = read("messages/thread.tsx");
-  assert.match(thread, /<TopBar\s+back=\{M_MESSAGES_HREF\}\s+align="start"\s+title=\{titleNode\}/);
+  assert.match(thread, /<TopBar\s+back=\{M_MESSAGES_HREF\}\s+align="start"\s+plain\s+title=\{titleNode\}/);
 });
 
 test("an inbox row has no chip beside the name; the standing goes in the subject line", () => {
@@ -32,4 +32,50 @@ test("the search field never shrinks in a flex column, and the inbox blocks keep
   assert.match(search, /"group flex shrink-0 items-center/);
   const inbox = read("messages/inbox.tsx");
   assert.match(inbox, /className="flex flex-col gap-6 px-8 pb-8 \[&>\*\]:shrink-0"/);
+});
+
+test("a conversation's bar draws Back and ⋯ as plain icons; Send is quiet until there is something to send", () => {
+  const bar = read("top-bar.tsx");
+  assert.match(bar, /hierarchy=\{plain \? "ghost" : "secondary"\}/);
+  // The inbox's settings button is plain too.
+  assert.match(read("messages/inbox.tsx"), /title="Messages"\s*\/\/[^\n]*\n\s*plain\s*\n\s*actions=/);
+  const composer = read("messages/composer.tsx");
+  assert.match(composer, /hierarchy=\{canSend \? "primary" : "ghost"\}/);
+  assert.match(composer, /aria-disabled=\{!canSend \|\| undefined\}/);
+});
+
+test("the chat's text box row: even ends, a field in the DS input fill, round + and Send", () => {
+  const composer = read("messages/composer.tsx");
+  assert.match(composer, /className="flex items-end gap-2 px-4 py-4"/);
+  assert.match(composer, /border-\[var\(--color-input-bg\)\] bg-\[var\(--color-input-bg\)\]/);
+  assert.match(composer, /cn\("rounded-\[var\(--radius-full\)\]", !canSend/);
+});
+
+test("chat bubbles: yours and theirs on bg/surface (the text box's fill), round, the run's last pointing at its sender", () => {
+  const kit = read("messages/kit.tsx");
+  assert.match(kit, /rounded-\[var\(--radius-2xl\)\]/);
+  assert.match(kit, /"bg-bg-surface text-text-primary",\s*tail && \(side === "yours" \? "rounded-br-\[var\(--radius-sm\)\]" : "rounded-bl-\[var\(--radius-sm\)\]"\)/);
+  assert.doesNotMatch(kit, /bg-bg-brand text-text-on-brand|bg-bg-brand-subtle"\s*:\s*"bg-bg-subtle"/);
+});
+
+test("each bubble's time sits inside it under the text, with your Sent ✓ / Seen ✓✓ ticks; no time line under a text bubble", () => {
+  const timeline = read("messages/timeline.tsx");
+  assert.match(timeline, /<InBubbleStamp stamp=\{stamp\} edited=\{edited\} \/>/);
+  // Every bubble has its own time, and each of yours its own Sent / Seen (owner: "why doesn't every one have a time?").
+  assert.match(timeline, /stamp=\{stampOf\(e\)\}/);
+  assert.match(timeline, /seenByOf\(conversation, e\.at, me\)/);
+  assert.match(timeline, /status: seenBy \? \(seenBy\.length \? "seen" : "sent"\) : null/);
+  assert.match(timeline, /stamp\.status === "sending" \? Clock01Icon : stamp\.status === "seen" \? TickDouble02Icon : Tick02Icon/);
+  // The time is on a line of its own under the text, at the right, in every bubble (owner: same place everywhere).
+  assert.match(timeline, /"flex items-center justify-end gap-2 whitespace-nowrap text-text-tertiary"/);
+  assert.doesNotMatch(timeline, /"invisible ml-4"|absolute bottom-\d right-6/);
+  assert.match(timeline, /\{!hasBubble && <StampLine stamp=\{stamp\} edited=\{edited\} \/>\}/);
+  assert.doesNotMatch(timeline, /\{messages\}\s*\{time\}/);
+});
+
+test("the tab bar: the current tab in brand, the others one grey, the AI orb 40", () => {
+  const bar = read("tab-bar.tsx");
+  assert.match(bar, /current \? "text-\[color:var\(--color-icon-brand\)\]" : "text-\[color:var\(--color-icon-default\)\]"/);
+  assert.match(bar, /current \? "text-text-brand" : "text-text-tertiary"/);
+  assert.match(bar, /width=\{40\} height=\{40\} className="size-\[40px\]"/);
 });
