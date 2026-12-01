@@ -37,7 +37,7 @@ export function ChoiceList({ choices, label }: { choices: ReviewChoice[]; label:
           <button
             type="button"
             onClick={c.onClick}
-            className="flex min-h-[56px] w-full items-center gap-6 px-8 py-6 text-left outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:bg-bg-subtle active:bg-bg-subtle"
+            className="flex min-h-[48px] w-full items-center gap-6 px-8 py-6 text-left outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:bg-bg-subtle active:bg-bg-subtle"
           >
             <span className="flex min-w-0 flex-1 flex-col gap-1">
               <span className={T.rowTitle}>{c.title}</span>
@@ -132,7 +132,7 @@ export function TakeReview({
           <h3 className={T.section}>Your takes</h3>
           <ul aria-label="Your takes" className={cn(LIST_CARD, LIST_DIVIDERS)}>
             {[...finished].reverse().map((t) => (
-              <li key={t.id} className="flex min-h-[56px] items-center gap-6 px-8 py-4">
+              <li key={t.id} className="flex min-h-[48px] items-center gap-6 px-8 py-4">
                 <span className={cn(T.body, "min-w-0 flex-1 text-text-primary")}>
                   Take {t.n} · {resolutionOf(t.quality)} · {t.clip ? Math.round(t.clip.durationMs / 1000) : 10} s
                 </span>

@@ -268,7 +268,7 @@ function PresaleHead({ now, raised }: { now: number; raised: Amount }) {
 function RateLine({ price, whitelisted, coin }: { price: Amount; whitelisted?: boolean; coin?: PayCoin }) {
   return (
     <div className="flex items-center gap-6">
-      <span aria-hidden className="h-[1px] flex-1 bg-border-subtle" />
+      <span aria-hidden className="h-[var(--border-width-1)] flex-1 bg-border-subtle" />
       <p className={cn(T.body, "font-mono tabular-nums text-text-primary")}>
         1 $IDZ ={" "}
         {whitelisted && (
@@ -280,7 +280,7 @@ function RateLine({ price, whitelisted, coin }: { price: Amount; whitelisted?: b
         {formatPrice(price)}
         {coin === "ETH" && <span className={cn(T.meta, "block")}>1 ETH = {formatPrice(coinRateOf("ETH"))} (demo rate)</span>}
       </p>
-      <span aria-hidden className="h-[1px] flex-1 bg-border-subtle" />
+      <span aria-hidden className="h-[var(--border-width-1)] flex-1 bg-border-subtle" />
     </div>
   );
 }
@@ -371,7 +371,7 @@ function NeedWalletStep({ error }: { error: string | null }) {
           <li>Create your account</li>
           <li>Buy in-app with card or crypto</li>
         </ol>
-        <div className="flex size-[72px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border-[length:var(--border-width-1)] border-solid border-border bg-bg-subtle text-text-tertiary">
+        <div className="flex size-[64px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border-[length:var(--border-width-1)] border-solid border-border bg-bg-subtle text-text-tertiary">
           <Icon icon={QrCodeIcon} size={24} />
           <span className={cn(T.micro, "text-text-tertiary")}>Coming soon</span>
         </div>
@@ -582,7 +582,7 @@ function useBuyForm({
       <RateLine price={price} whitelisted={whitelisted} coin={coin} />
       <div className="flex flex-col">
         {payFirst ? payBox : getBox}
-        <div className="relative z-[1] -my-3 flex justify-center">
+        <div className="relative z-sticky -my-3 flex justify-center">
           <button
             type="button"
             onClick={() => setDraft((d) => ({ ...d, payFirst: !d.payFirst }))}
@@ -623,7 +623,7 @@ function useBuyForm({
 
   const footer = id ? (
     <BottomBar>
-      <Button size="xl" className="w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-60" aria-disabled={!!check.error || undefined} loading={sheet.busy} onClick={buy}>
+      <Button size="xl" className="w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-muted)]" aria-disabled={!!check.error || undefined} loading={sheet.busy} onClick={buy}>
         Buy $IDZ
       </Button>
     </BottomBar>

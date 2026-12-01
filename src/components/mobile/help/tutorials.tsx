@@ -123,7 +123,7 @@ function CategoryRow({ category, progress }: { category: TutorialCategory; progr
   return (
     <Link href={slug ? tutorialHref(category.slug, slug) : "/m/tutorials"} className={cn(LIST_ROW, "items-start active:bg-bg-subtle")}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a static cover from public/ */}
-      <img src={category.cover.src} alt="" decoding="async" className="aspect-square w-[72px] shrink-0 rounded-lg bg-bg-subtle object-cover" />
+      <img src={category.cover.src} alt="" decoding="async" className="aspect-square w-[64px] shrink-0 rounded-lg bg-bg-subtle object-cover" />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-start gap-4">
           <span className={cn(T.rowTitle, "min-w-0 flex-1")}>{category.title}</span>
@@ -238,7 +238,7 @@ function TopicPage({ match }: { match: PageMatch }) {
         )}
         <nav aria-label="More in this category" className="flex gap-4 border-t-[length:var(--border-width-1)] border-solid border-border pt-6">
           {prev ? (
-            <Link href={tutorialHref(category.slug, prev.page.slug)} className="flex min-h-[56px] min-w-0 flex-1 flex-col justify-center gap-1 rounded-xl bg-bg-subtle px-6 py-4 outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <Link href={tutorialHref(category.slug, prev.page.slug)} className="flex min-h-[48px] min-w-0 flex-1 flex-col justify-center gap-1 rounded-xl bg-bg-subtle px-6 py-4 outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
               <span className={cn(T.meta, "flex items-center gap-1")}>
                 <Icon icon={ArrowLeft01Icon} size={14} />
                 Previous
@@ -249,7 +249,7 @@ function TopicPage({ match }: { match: PageMatch }) {
             <span className="flex-1" />
           )}
           {next ? (
-            <Link href={tutorialHref(category.slug, next.page.slug)} className="flex min-h-[56px] min-w-0 flex-1 flex-col items-end justify-center gap-1 rounded-xl bg-bg-subtle px-6 py-4 text-right outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
+            <Link href={tutorialHref(category.slug, next.page.slug)} className="flex min-h-[48px] min-w-0 flex-1 flex-col items-end justify-center gap-1 rounded-xl bg-bg-subtle px-6 py-4 text-right outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
               <span className={cn(T.meta, "flex items-center gap-1")}>
                 Next
                 <Icon icon={ArrowRight01Icon} size={14} />

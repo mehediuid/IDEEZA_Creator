@@ -299,7 +299,7 @@ function ContributorSheet({ editing, onClose }: { editing: Contributor | null; o
                     setDraft((d) => ({ ...d, role }));
                   }}
                   className={cn(
-                    "flex items-start gap-6 rounded-xl border-[length:var(--border-width-1)] border-solid p-6 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-60",
+                    "flex items-start gap-6 rounded-xl border-[length:var(--border-width-1)] border-solid p-6 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-[var(--opacity-muted)]",
                     checked ? "border-[var(--color-border-brand)] bg-bg-brand-subtle" : "border-[var(--color-border-default)] bg-bg-surface hover:bg-bg-subtle",
                   )}
                 >

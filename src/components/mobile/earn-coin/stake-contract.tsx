@@ -141,7 +141,7 @@ export function StakeContractScreen({ contractId }: { contractId: string }) {
           </>
         }
       >
-        <span aria-hidden className="inline-flex size-[56px] items-center justify-center self-center rounded-full bg-bg-success-subtle text-text-success">
+        <span aria-hidden className="inline-flex size-[48px] items-center justify-center self-center rounded-full bg-bg-success-subtle text-text-success">
           <Icon icon={Tick02Icon} size={28} />
         </span>
       </Sheet>
@@ -216,7 +216,7 @@ function StakeSheet({
         title="Staking Options"
         description={`${o.name} · ${c.name}`}
         actions={
-          <Button size="xl" className="w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-60" aria-disabled={(connected && !!check.error) || undefined} loading={sheet.busy} onClick={stake}>
+          <Button size="xl" className="w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-muted)]" aria-disabled={(connected && !!check.error) || undefined} loading={sheet.busy} onClick={stake}>
             Stake
           </Button>
         }

@@ -57,8 +57,8 @@ export function MintLoading() {
       <div role="status" aria-label="Loading the mint flow" className="flex flex-col gap-6 px-8 pb-8">
         <Skeleton shape="text" size="md" />
         <Skeleton shape="text" size="md" />
-        <Skeleton shape="block" className="h-[68px] w-full" />
-        <Skeleton shape="block" className="h-[68px] w-full" />
+        <Skeleton shape="block" className="h-[64px] w-full" />
+        <Skeleton shape="block" className="h-[64px] w-full" />
         <Skeleton shape="block" className="h-[240px] w-full" />
       </div>
     </Screen>

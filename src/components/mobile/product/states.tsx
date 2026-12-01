@@ -51,14 +51,14 @@ export function ProductLoading() {
           <Skeleton shape="text" size="sm" />
           <Skeleton shape="text" size="lg" />
           <Skeleton shape="text" size="md" />
-          <Skeleton shape="block" className="h-[60px] w-full" />
+          <Skeleton shape="block" className="h-[64px] w-full" />
           <div className="flex gap-4">
-            <Skeleton shape="block" className="h-[28px] w-[88px]" />
-            <Skeleton shape="block" className="h-[28px] w-[72px]" />
+            <Skeleton shape="block" className="h-[28px] w-[80px]" />
+            <Skeleton shape="block" className="h-[28px] w-[64px]" />
           </div>
           <Skeleton shape="block" className="h-[40px] w-full" />
           {[0, 1, 2].map((i) => (
-            <Skeleton key={i} shape="block" className="h-[72px] w-full" />
+            <Skeleton key={i} shape="block" className="h-[64px] w-full" />
           ))}
         </div>
       </div>

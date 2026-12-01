@@ -48,7 +48,7 @@ export function EraseSheet({ open, onClose }: { open: boolean; onClose: () => vo
       onConfirm={async () => {
         await dl.settled();
         await eraseBrowserData();
-        landOnPhone("/m/welcome", "IDEEZA was erased from this phone. You’re starting fresh.");
+        landOnPhone("/m/sign-in", "IDEEZA was erased from this phone. You’re starting fresh.");
         // The page is leaving: keep the sheet busy until it has.
         await new Promise(() => {});
       }}

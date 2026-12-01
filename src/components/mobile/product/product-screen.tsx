@@ -183,7 +183,7 @@ function ProductReady() {
           ) : (
             <>
               {tab && (
-                <div ref={tabsRef} className={cn("sticky top-0 z-10 bg-bg-page", TABS_SCROLL)}>
+                <div ref={tabsRef} className={cn("sticky top-0 z-sticky bg-bg-page", TABS_SCROLL)}>
                   <MobileTabs
                     label="Product"
                     idBase="pd"
@@ -329,7 +329,7 @@ function PartOfLine() {
   const href = mode === "preview" ? phonePreviewHref(project.id, "buyer") : phoneMarketHref(project.id);
   return (
     <p className={cn(T.meta, "break-words")}>
-      <Link href={href} className="-my-[13px] inline-flex min-h-[44px] items-center rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus">
+      <Link href={href} className="relative inline-flex items-center rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus after:absolute after:inset-x-0 after:top-1/2 after:h-[44px] after:-translate-y-1/2 after:content-['']">
         <span>
           Part of <span className="font-medium text-text-brand">{project.name}</span>
         </span>

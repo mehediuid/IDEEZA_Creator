@@ -364,7 +364,7 @@ export function SectionEditSheet({
           <>
             <Button
               size="xl"
-              className={cn("w-full", saveBlocked && "cursor-not-allowed opacity-60")}
+              className={cn("w-full", saveBlocked && "cursor-not-allowed opacity-[var(--opacity-muted)]")}
               aria-disabled={saveBlocked ? true : undefined}
               aria-describedby={saveBlocked ? blockedId : undefined}
               onClick={save}

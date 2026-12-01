@@ -266,11 +266,11 @@ function ProductChips({
             aria-selected={on}
             onClick={() => onProduct(p.id)}
             className={cn(
-              "relative flex min-h-[56px] min-w-[156px] flex-1 items-center gap-4 rounded-xl bg-bg-surface px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+              "relative flex min-h-[48px] min-w-[156px] flex-1 items-center gap-4 rounded-xl bg-bg-surface px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
               on ? "border-[length:var(--border-width-2)] border-solid border-border-brand" : "border-[length:var(--border-width-1)] border-solid border-border-subtle",
             )}
           >
-            <span className="relative size-[38px] shrink-0 overflow-hidden rounded-lg bg-bg-subtle">
+            <span className="relative size-[40px] shrink-0 overflow-hidden rounded-lg bg-bg-subtle">
               {p.image && <Image src={p.image} alt="" fill sizes="38px" className="object-cover" unoptimized />}
             </span>
             <span className="flex min-w-0 flex-col">
@@ -340,7 +340,7 @@ function PiecesSheet({ job, product, open, onClose }: { job: BuildJob; product: 
             const word = pieceWord({ kind: item.kind, status: item.status, progress: item.progress, omitted: item.omitted }, pieces, { systemFailure, queued: status === "queued" });
             const failed = item.status === "failed" && !systemFailure;
             return (
-              <li key={item.kind} className="flex min-h-[56px] items-center gap-5 px-6">
+              <li key={item.kind} className="flex min-h-[48px] items-center gap-5 px-6">
                 <span className={cn("shrink-0", failed ? "text-[color:var(--color-icon-error)]" : "text-[color:var(--color-icon-brand)]")}>
                   <Icon icon={PIECE_ICON[item.kind]} size={20} />
                 </span>
@@ -530,7 +530,7 @@ export function FinishedCard({
   const seg = (on: boolean) =>
     cn(
       T.rowTitle, "min-h-[40px] flex-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
-      on ? "bg-bg-surface text-text-primary shadow-sm" : "text-text-secondary",
+      on ? "bg-bg-surface text-text-primary shadow-1" : "text-text-secondary",
     );
   return (
     <section aria-label="Build finished" className="flex flex-col gap-5">

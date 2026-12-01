@@ -143,12 +143,13 @@ function draftOf(f: ProfileFields): Draft {
   };
 }
 
-/** The ✕ top bar Edit profile draws (Mobile / Top bar with Close in the left slot). */
+/** The ✕ top bar Edit profile draws (Mobile / Top bar with Close in the left slot), plain as every
+ *  top bar (owner 2026-12-01): a ghost ✕ at the screen's edge. */
 function CloseBar({ onClose }: { onClose: () => void }) {
   return (
-    <header className="flex h-[56px] shrink-0 items-center gap-4 px-8">
+    <header className="flex h-[48px] shrink-0 items-center">
       <div className="flex min-w-[44px] shrink-0">
-        <IconButton hierarchy="secondary" size="xl" aria-label="Close" icon={<Icon icon={Cancel01Icon} size={22} />} onClick={onClose} />
+        <IconButton hierarchy="ghost" size="xl" aria-label="Close" icon={<Icon icon={Cancel01Icon} size={22} />} onClick={onClose} />
       </div>
       <h1 className={cn(T.screenTitle, "min-w-0 flex-1 truncate text-center")}>Edit profile</h1>
       <div className="min-w-[44px] shrink-0" />

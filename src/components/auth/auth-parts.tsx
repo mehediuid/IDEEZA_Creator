@@ -214,7 +214,7 @@ export function NewPasswordField({
       ) : null}
       <div
         className={cn(
-          "grid transition-[grid-template-rows] duration-[var(--motion-duration-normal)] ease-out motion-reduce:transition-none",
+          "grid transition-[grid-template-rows] duration-normal ease-out motion-reduce:transition-none",
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
         )}
       >
@@ -225,7 +225,7 @@ export function NewPasswordField({
                 {checks.map((c, i) => (
                   <span
                     key={c.id}
-                    className={cn("h-[4px] flex-1 rounded-full transition-colors duration-[var(--motion-duration-normal)]", value && i < met ? level.bar : "bg-[var(--color-border-default)]")}
+                    className={cn("h-[4px] flex-1 rounded-full transition-colors duration-normal", value && i < met ? level.bar : "bg-[var(--color-border-default)]")}
                   />
                 ))}
               </div>
@@ -238,7 +238,7 @@ export function NewPasswordField({
                 <li
                   key={c.id}
                   className={cn(
-                    "flex items-center gap-[8px] text-sm leading-sm transition-colors duration-[var(--motion-duration-normal)]",
+                    "flex items-center gap-[8px] text-sm leading-sm transition-colors duration-normal",
                     c.met ? "text-text-primary" : error ? "text-text-error" : "text-text-secondary",
                   )}
                 >

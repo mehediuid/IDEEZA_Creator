@@ -121,7 +121,7 @@ export function PlanDoc({
         )}
       </div>
 
-      <div className="sticky top-0 z-10 -mx-8 -my-4 bg-bg-page px-8 py-4">
+      <div className="sticky top-0 z-sticky -mx-8 -my-4 bg-bg-page px-8 py-4">
         <SheetSelect
           title="Jump to section"
           placeholder="Jump to section"

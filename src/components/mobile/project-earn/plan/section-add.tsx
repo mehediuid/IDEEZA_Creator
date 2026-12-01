@@ -103,7 +103,7 @@ export function AddSectionSheet({
           {proposal ? (
             <Button
               size="xl"
-              className={cn("w-full", saveBlocked && "cursor-not-allowed opacity-60")}
+              className={cn("w-full", saveBlocked && "cursor-not-allowed opacity-[var(--opacity-muted)]")}
               aria-disabled={saveBlocked ? true : undefined}
               aria-describedby={saveBlocked ? blockedId : undefined}
               onClick={() => add(proposal)}
@@ -113,7 +113,7 @@ export function AddSectionSheet({
           ) : own ? (
             <Button
               size="xl"
-              className={cn("w-full", saveBlocked && "cursor-not-allowed opacity-60")}
+              className={cn("w-full", saveBlocked && "cursor-not-allowed opacity-[var(--opacity-muted)]")}
               aria-disabled={saveBlocked ? true : undefined}
               aria-describedby={saveBlocked ? blockedId : undefined}
               onClick={() => add(writtenSectionFields(free))}
@@ -123,7 +123,7 @@ export function AddSectionSheet({
           ) : (
             <Button
               size="xl"
-              className={cn("w-full", saveBlocked && "cursor-not-allowed opacity-60")}
+              className={cn("w-full", saveBlocked && "cursor-not-allowed opacity-[var(--opacity-muted)]")}
               loading={busy}
               aria-disabled={saveBlocked ? true : undefined}
               aria-describedby={saveBlocked ? blockedId : undefined}

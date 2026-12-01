@@ -565,7 +565,7 @@ export function SellCopiesSheet({
                   const fix = c.ok ? null : c.fix;
                   return (
                     <li key={c.id} className="flex items-start gap-4">
-                      <span aria-hidden className={cn("inline-flex pt-px", c.ok ? "text-text-success" : "text-text-tertiary")}>
+                      <span aria-hidden className={cn("inline-flex pt-1", c.ok ? "text-text-success" : "text-text-tertiary")}>
                         <Icon icon={c.ok ? CheckmarkCircle02Icon : CircleIcon} size={20} />
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-1">

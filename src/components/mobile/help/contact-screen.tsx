@@ -164,7 +164,7 @@ export function ContactScreen() {
           {shots.length > 0 && (
             <ul className="flex gap-3">
               {shots.map((s) => (
-                <li key={s.key} className="relative size-[56px] overflow-hidden rounded-lg bg-bg-subtle">
+                <li key={s.key} className="relative size-[48px] overflow-hidden rounded-lg bg-bg-subtle">
                   {/* eslint-disable-next-line @next/next/no-img-element -- a local blob preview */}
                   <img src={s.url} alt={s.name} className="size-full object-cover" />
                   <button
@@ -232,7 +232,7 @@ export function ContactScreen() {
                 aria-label="Send"
                 disabled={busy}
                 onClick={send}
-                className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--color-button-primary-bg)] text-[color:var(--color-button-primary-text)] outline-none focus-visible:ring-2 focus-visible:ring-border-focus active:opacity-90 disabled:bg-bg-subtle disabled:text-text-disabled"
+                className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full bg-[var(--color-button-primary-bg)] text-[color:var(--color-button-primary-text)] outline-none focus-visible:ring-2 focus-visible:ring-border-focus active:opacity-[var(--opacity-overlay)] disabled:bg-bg-subtle disabled:text-text-disabled"
               >
                 <Icon icon={SentIcon} size={20} />
               </button>
@@ -253,9 +253,9 @@ export function ContactScreen() {
           <React.Fragment key={m.id}>
             {(i === 0 || day(all[i - 1].at) !== day(m.at)) && (
               <li className={cn(T.micro, "flex items-center gap-4 text-text-tertiary")}>
-                <span aria-hidden className="h-[1px] flex-1 bg-[var(--color-border-default)]" />
+                <span aria-hidden className="h-[var(--border-width-1)] flex-1 bg-[var(--color-border-default)]" />
                 {day(m.at)}
-                <span aria-hidden className="h-[1px] flex-1 bg-[var(--color-border-default)]" />
+                <span aria-hidden className="h-[var(--border-width-1)] flex-1 bg-[var(--color-border-default)]" />
               </li>
             )}
             <li className="flex flex-col items-end gap-1">
@@ -311,7 +311,7 @@ function TeamBubble({ children, at }: { children: React.ReactNode; at?: number }
   const dates = useDates();
   return (
     <li className="flex items-end gap-3">
-      <span aria-hidden className="inline-flex size-[28px] shrink-0 items-center justify-center rounded-full bg-bg-surface ring-[length:var(--border-width-1)] ring-border">
+      <span aria-hidden className="inline-flex size-[32px] shrink-0 items-center justify-center rounded-full bg-bg-surface ring-[length:var(--border-width-1)] ring-border">
         <IdeezaLogo mark height={14} decorative />
       </span>
       <div className={cn(T.body, "max-w-[85%] rounded-xl rounded-bl-sm bg-bg-surface px-6 py-4 text-text-primary ring-[length:var(--border-width-1)] ring-border")}>

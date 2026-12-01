@@ -26,7 +26,7 @@ export function LeftScreen() {
   const params = useSearchParams();
   const [left] = React.useState(() => leftOf(params.get("left"), params.get("until")));
   React.useEffect(() => {
-    if (!left) window.location.replace("/m/welcome");
+    if (!left) window.location.replace("/m/sign-in");
   }, [left]);
   if (!left) return null;
   const day = left.until ? formatDate(left.until, "auto", { style: "medium" }) : "";
@@ -35,7 +35,7 @@ export function LeftScreen() {
     <Screen
       footer={
         <BottomBar>
-          <Button size="xl" className="w-full" onClick={() => window.location.replace("/m/welcome")}>
+          <Button size="xl" className="w-full" onClick={() => window.location.replace("/m/sign-in")}>
             Done
           </Button>
         </BottomBar>

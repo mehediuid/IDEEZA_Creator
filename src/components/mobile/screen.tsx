@@ -32,10 +32,14 @@ export function Screen({
   top,
   footer,
   status = "default",
+  backdrop,
   className,
   children,
 }: {
   top?: React.ReactNode;
+  /** Drawn behind the whole screen, the status bar included (Log In / Sign up's glow), so it
+   *  never stops in a band under the bar. */
+  backdrop?: React.ReactNode;
   footer?: React.ReactNode;
   status?: StatusTone;
   className?: string;
@@ -45,7 +49,12 @@ export function Screen({
   const pathname = usePathname();
   const scroll = React.useRef<HTMLDivElement>(null);
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className={cn("flex h-full min-h-0 flex-col", backdrop != null && "relative isolate")}>
+      {backdrop != null && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-sticky overflow-hidden">
+          {backdrop}
+        </div>
+      )}
       <StatusBar tone={status} />
       {top}
       <DockSlot edge="top" />

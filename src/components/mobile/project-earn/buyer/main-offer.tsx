@@ -307,7 +307,7 @@ export function AuctionCard({
             <Button
               hierarchy="secondary"
               size="xl"
-              className={cn("w-full", buyHeld && "cursor-not-allowed opacity-60")}
+              className={cn("w-full", buyHeld && "cursor-not-allowed opacity-[var(--opacity-muted)]")}
               aria-disabled={buyBusy || buyHeld || undefined}
               aria-describedby={buyHeld ? heldId : undefined}
               onClick={() => {

@@ -524,7 +524,7 @@ function BuyFoot({ pick, reason, action }: { pick: BarPick; reason: string | nul
       ) : (
         <Button
           size="xl"
-          className={cn("w-full", action.off && "cursor-not-allowed opacity-60")}
+          className={cn("w-full", action.off && "cursor-not-allowed opacity-[var(--opacity-muted)]")}
           loading={action.busy}
           // Not `disabled`: that drops its focus before the wallet sheet reads its opener; pressing it does nothing (CL-016).
           aria-disabled={action.busy || action.off || undefined}

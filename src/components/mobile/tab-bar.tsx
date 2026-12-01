@@ -198,7 +198,7 @@ export function TabBar() {
                   }
                 }}
                 className={cn(
-                  "flex h-[56px] min-w-[48px] flex-col items-center justify-center gap-2 border-t-[length:var(--border-width-2)] border-solid outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+                  "flex h-[48px] min-w-[48px] flex-col items-center justify-center gap-2 border-t-[length:var(--border-width-2)] border-solid outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
                   PRESSED_DIM,
                   current ? "border-[var(--color-border-focus)]" : "border-transparent",
                 )}

@@ -59,7 +59,7 @@ function release(all: readonly Picked[]) {
 
 function PhotoThumb({ picked, onRemove }: { picked: Picked; onRemove: () => void }) {
   return (
-    <li className="relative size-[56px] shrink-0">
+    <li className="relative size-[48px] shrink-0">
       {/* A picked photo, shown from memory before it is sent. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {picked.url && <img src={picked.url} alt="" className="size-full rounded-lg bg-bg-subtle object-cover" />}

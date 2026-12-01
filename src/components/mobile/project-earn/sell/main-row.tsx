@@ -338,7 +338,7 @@ function MainNftScreen({
     primary = (
       <Button
         size="xl"
-        className={cn("w-full", !relist.ready && "cursor-not-allowed opacity-60")}
+        className={cn("w-full", !relist.ready && "cursor-not-allowed opacity-[var(--opacity-muted)]")}
         loading={relist.busy}
         disabled={!relist.ladder.ok}
         aria-disabled={!relist.ready || undefined}
@@ -998,7 +998,7 @@ function PayoutChange({ projectId, account }: { projectId: string; account: numb
           setPending(false);
         }
       }}
-      className={cn(LINK_SM, "-my-3 inline-flex min-h-[44px] items-center self-start disabled:opacity-60")}
+      className={cn(LINK_SM, "-my-3 inline-flex min-h-[44px] items-center self-start disabled:opacity-[var(--opacity-muted)]")}
     >
       {`Use ${label} instead`}
     </button>

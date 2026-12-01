@@ -346,7 +346,7 @@ export function ActionTiles({ onImport }: { onImport: () => void }) {
       onClick={onClick}
       className={cn(
         T.body,
-        "flex h-[72px] min-w-0 flex-1 flex-col items-center justify-center gap-3 rounded-xl border-[length:var(--border-width-1)] border-solid border-border bg-bg-subtle text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+        "flex h-[64px] min-w-0 flex-1 flex-col items-center justify-center gap-3 rounded-xl border-[length:var(--border-width-1)] border-solid border-border bg-bg-subtle text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
         PRESSED,
       )}
     >
@@ -622,7 +622,7 @@ export function AllDetails({ rows, title = "All details" }: { rows: readonly { l
 export function TestnetLine({ children = "Testnet demo · no real money moves." }: { children?: React.ReactNode }) {
   return (
     <p className={cn(T.meta, "flex items-start gap-3")}>
-      <span aria-hidden className="mt-[1px] shrink-0 text-[color:var(--color-icon-warning)]">
+      <span aria-hidden className="mt-1 shrink-0 text-[color:var(--color-icon-warning)]">
         <Icon icon={TestTube01Icon} size={16} />
       </span>
       <span className="min-w-0 flex-1">{children}</span>
@@ -823,7 +823,7 @@ function DemoCreatorRows({ wallet, ctx }: { wallet: DemoWallet; ctx: BalanceCtx 
           const rowBusy = busy === b.id;
           const [, address, holds] = buyerRowOf(b.id, b.name, wallet, ctx).split(" · ");
           return (
-            <li key={b.id} className="flex min-h-[56px] items-center justify-between gap-6 px-6 py-3">
+            <li key={b.id} className="flex min-h-[48px] items-center justify-between gap-6 px-6 py-3">
               <span className="flex min-w-0 flex-col">
                 <span className={T.bodyLg}>
                   {b.name} <span className={cn(T.meta, on && "text-text-success")}>{on ? "· Connected" : "· Not connected"}</span>

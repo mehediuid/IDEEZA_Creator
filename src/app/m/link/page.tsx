@@ -62,7 +62,7 @@ export default function LinkAccountsPage() {
   }, [lockedFor]);
 
   React.useEffect(() => {
-    if (!answer) router.replace("/m/welcome");
+    if (!answer) router.replace("/m/sign-in");
   }, [answer, router]);
   if (!answer) return null;
 
@@ -91,7 +91,7 @@ export default function LinkAccountsPage() {
     if (result === "deleted") {
       // Past the 30 days after Delete account: gone for good, as Log In says.
       toastAfterReload(DELETED_WORDS.title);
-      return window.location.replace("/m/welcome");
+      return window.location.replace("/m/sign-in");
     }
     if (result === "ok") {
       saveTries(afterRightSignIn(readTries(), answer.email));
@@ -109,7 +109,7 @@ export default function LinkAccountsPage() {
     const r = await providerSignIn(answer.email, { first: "", last: "" }, clockNow(), "", { twoStepFirst: true });
     if (r === "deleted") {
       toastAfterReload(DELETED_WORDS.title);
-      return window.location.replace("/m/welcome");
+      return window.location.replace("/m/sign-in");
     }
     if (r !== "refused") done(p);
     else setRefused(true);

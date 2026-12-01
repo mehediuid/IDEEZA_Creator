@@ -109,3 +109,14 @@ test("every phone top bar is plain by default: a chevron Back and plain icons (o
   }
   assert.match(read("feed/clip-page.tsx"), /<Icon icon=\{ArrowLeft01Icon\} size=\{22\} \/>/);
 });
+
+test("every phone popup is one panel drawn in kit/sheet.tsx: bg-page with modal/border at opacity/muted, the app's type sizes, a plain ✕, menus as Settings rows and no Cancel", () => {
+  const sheet = read("kit/sheet.tsx");
+  // DS tokens only: modal/border at opacity/muted, no number of our own.
+  assert.match(sheet, /border-\[color:color-mix\(in_srgb,var\(--color-modal-border\)_calc\(var\(--opacity-muted\)\*100%\),transparent\)\] bg-bg-page/);
+  assert.match(sheet, /<h2 className=\{cn\(T\.section, "min-w-0 flex-1"\)\}>\{title\}<\/h2>/);
+  assert.match(sheet, /<p className=\{cn\(T\.screenTitle, "truncate"\)\}>\{title\}<\/p>/);
+  assert.match(sheet, /min-h-\[48px\]/);
+  assert.match(sheet, /cn\(T\.body, "min-w-0 flex-1", it\.destructive \? "text-text-error" : "text-text-primary"\)/);
+  assert.doesNotMatch(sheet, />\s*Cancel\s*</);
+});

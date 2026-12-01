@@ -95,8 +95,8 @@ const ALL = "all";
 const SIDE_MINE = "side:mine";
 const SIDE_THEIRS = "side:theirs";
 const NO_WORDS: readonly string[] = [];
-/** The swiped row's action, 88 wide (the w-[88px] below). */
-const ACTION_W = 88;
+/** The swiped row's action, 80 wide (the w-[80px] below). */
+const ACTION_W = 80;
 
 export function Inbox() {
   return (
@@ -365,7 +365,7 @@ function SwipeRow({ row }: { row: ListRow }) {
   const unread = count > 0;
   return (
     <li className="group relative -mx-8 overflow-hidden">
-      <div className="absolute inset-y-0 right-0 flex w-[88px]" aria-hidden={swipe.offset === 0 || undefined}>
+      <div className="absolute inset-y-0 right-0 flex w-[80px]" aria-hidden={swipe.offset === 0 || undefined}>
         <button
           type="button"
           tabIndex={swipe.open ? 0 : -1}
@@ -386,7 +386,7 @@ function SwipeRow({ row }: { row: ListRow }) {
           // A chat row (WhatsApp / iMessage): the avatar, then the name and the time on one line, what it's
           // about, and the last line with its unread count at the end; it darkens while pressed.
           "relative flex touch-pan-y select-none items-start gap-6 bg-bg-page px-8 outline-none transition-colors duration-fast active:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus",
-          !swipe.dragging && "transition-[transform,background-color] ease-out",
+          !swipe.dragging && "transition-[transform,background-color] duration-normal ease-decelerate",
         )}
       >
         <span className="py-6">

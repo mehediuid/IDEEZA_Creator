@@ -109,7 +109,7 @@ export function ProfileSearchScreen() {
             remember((at) => ({ kind: "query", text: q, at }));
             field.current?.blur();
           }}
-          className="flex h-[56px] shrink-0 items-center gap-2 pr-8"
+          className="flex h-[48px] shrink-0 items-center gap-2 pr-8"
         >
           {/* Back as every top bar draws it: a plain chevron at the edge (owner 2026-12-01). */}
           <IconButton type="button" hierarchy="ghost" size="xl" aria-label="Back" icon={<Icon icon={ArrowLeft01Icon} size={22} />} onClick={back} />

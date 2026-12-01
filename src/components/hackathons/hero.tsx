@@ -104,7 +104,7 @@ function Planet() {
           loop
           playsInline
           onCanPlay={() => setReady(true)}
-          className={cn("absolute left-1/2 top-0 w-[max(100%,1240px)] -translate-x-1/2 mix-blend-screen transition-opacity duration-[800ms]", ready ? "opacity-100" : "opacity-0")}
+          className={cn("absolute left-1/2 top-0 w-[max(100%,1240px)] -translate-x-1/2 mix-blend-screen transition-opacity duration-slower", ready ? "opacity-100" : "opacity-0")}
         />
       ) : null}
     </div>

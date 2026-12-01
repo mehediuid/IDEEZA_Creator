@@ -339,7 +339,7 @@ export function InfoButton({ label, title, children }: { label: string; title: s
 export function NoteLine({ icon = InformationCircleIcon, children, id }: { icon?: IconValue; children: React.ReactNode; id?: string }) {
   return (
     <p id={id} className={cn(T.meta, "flex items-start gap-3")}>
-      <span aria-hidden className="mt-[1px] shrink-0 text-[color:var(--color-icon-secondary)]">
+      <span aria-hidden className="mt-1 shrink-0 text-[color:var(--color-icon-secondary)]">
         <Icon icon={icon} size={16} />
       </span>
       <span className="min-w-0 flex-1">{children}</span>
@@ -555,7 +555,7 @@ function ReadinessRows({ readiness }: { readiness: ReturnType<typeof useLiveRead
             <>
               <Thumb url={p.thumb}>
                 {ready && (
-                  <span aria-hidden className={cn(MEDIA_CHIP, "absolute size-[28px] justify-center p-0")}>
+                  <span aria-hidden className={cn(MEDIA_CHIP, "absolute size-[24px] justify-center p-0")}>
                     <Icon icon={PlayIcon} size={16} />
                   </span>
                 )}
@@ -620,14 +620,14 @@ export function ProjectVideoSection({ projectId, projectName, readiness }: { pro
     <>
       <h3 className={T.section}>Project video</h3>
       <section aria-label={`${projectName} project video`} className={cn(LIST_CARD, "flex-row items-start gap-6 p-6")}>
-        <span className="relative flex size-[56px] shrink-0 items-center justify-center">
-          <span aria-hidden className="grid size-full grid-cols-2 grid-rows-2 gap-[1px] overflow-hidden rounded-md bg-bg-surface-raised">
+        <span className="relative flex size-[48px] shrink-0 items-center justify-center">
+          <span aria-hidden className="grid size-full grid-cols-2 grid-rows-2 gap-[var(--border-width-1)] overflow-hidden rounded-md bg-bg-surface-raised">
             {readiness.products.slice(0, 4).map((p) => (
               <Thumb key={p.productId} url={p.thumb} className="size-full rounded-none" />
             ))}
           </span>
           {ready && (
-            <span aria-hidden className={cn(MEDIA_CHIP, "absolute size-[28px] justify-center p-0")}>
+            <span aria-hidden className={cn(MEDIA_CHIP, "absolute size-[24px] justify-center p-0")}>
               <Icon icon={PlayIcon} size={16} />
             </span>
           )}

@@ -154,7 +154,7 @@ export function AiStart() {
                     <button
                       type="button"
                       onClick={() => pick(idea.title)}
-                      className="flex min-h-[56px] max-w-[232px] items-center gap-4 rounded-xl border-[length:var(--border-width-1)] border-solid border-border bg-bg-surface py-3 pl-3 pr-6 text-left outline-none transition-colors duration-fast hover:bg-bg-subtle active:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+                      className="flex min-h-[48px] max-w-[232px] items-center gap-4 rounded-xl border-[length:var(--border-width-1)] border-solid border-border bg-bg-surface py-3 pl-3 pr-6 text-left outline-none transition-colors duration-fast hover:bg-bg-subtle active:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
                     >
                       <span className="relative inline-flex size-[40px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-bg-brand-subtle text-[color:var(--color-icon-brand)]">
                         {idea.image ? <Image src={idea.image} alt="" fill sizes="40px" className="object-cover" /> : <Icon icon={AiMagicIcon} size={18} />}
@@ -187,9 +187,9 @@ export function AiStart() {
 /** The AI wash and dot grid behind the hero (Figma "Ambient background"). */
 function AiWash() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[460px] overflow-hidden">
-      <div className="absolute inset-x-[-30%] top-[-200px] h-[420px] rounded-full bg-[image:var(--gradient-ai)] opacity-40 blur-3xl" />
-      <div className="absolute inset-0 bg-[radial-gradient(var(--color-border-subtle)_1px,transparent_1px)] [background-size:12px_12px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-sticky h-[460px] overflow-hidden">
+      <div className="absolute inset-x-[-30%] top-[-200px] h-[420px] rounded-full bg-[image:var(--gradient-ai)] opacity-[var(--opacity-disabled)] blur-3xl" />
+      <div className="absolute inset-0 bg-[radial-gradient(var(--color-border-subtle)_var(--border-width-1),transparent_var(--border-width-1))] [background-size:12px_12px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
     </div>
   );
 }

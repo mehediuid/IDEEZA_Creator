@@ -61,7 +61,7 @@ export const SOURCE_HINT: Record<Source, string> = {
 };
 
 const TILE =
-  "group flex min-h-[112px] cursor-pointer flex-col items-start gap-[12px] rounded-[var(--radius-xl)] border-[length:var(--border-width-1-5)] border-solid bg-bg-surface p-[16px] text-left outline-none transition-[border-color,box-shadow,transform] duration-[var(--motion-duration-normal)] ease-out hover:-translate-y-[2px] hover:border-[var(--color-border-brand)] hover:shadow-2 focus-visible:shadow-focus-brand motion-reduce:hover:translate-y-0";
+  "group flex min-h-[112px] cursor-pointer flex-col items-start gap-[12px] rounded-[var(--radius-xl)] border-[length:var(--border-width-1-5)] border-solid bg-bg-surface p-[16px] text-left outline-none transition-[border-color,box-shadow,transform] duration-normal ease-out hover:-translate-y-[2px] hover:border-[var(--color-border-brand)] hover:shadow-2 focus-visible:shadow-focus-brand motion-reduce:hover:translate-y-0";
 
 function SourcePicker({ onAnswered, variant }: { onAnswered: () => void; variant: "tiles" | "tags" }) {
   const [other, setOther] = React.useState(false);
@@ -102,7 +102,7 @@ function SourcePicker({ onAnswered, variant }: { onAnswered: () => void; variant
               >
                 <span
                   aria-hidden
-                  className="inline-flex size-[40px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-bg-brand-subtle)] text-[color:var(--color-icon-brand)] transition-colors duration-[var(--motion-duration-normal)] group-hover:bg-[image:var(--gradient-button-ai)] group-hover:text-[color:var(--color-white)]"
+                  className="inline-flex size-[40px] items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-bg-brand-subtle)] text-[color:var(--color-icon-brand)] transition-colors duration-normal group-hover:bg-[image:var(--gradient-button-ai)] group-hover:text-[color:var(--color-white)]"
                 >
                   <Icon icon={SOURCE_ICON[s]} size={20} />
                 </span>

@@ -21,6 +21,7 @@ export function SheetSelect({
   title,
   id,
   invalid,
+  size = "xl",
   className,
 }: {
   value: string;
@@ -31,6 +32,8 @@ export function SheetSelect({
   title: string;
   id?: string;
   invalid?: boolean;
+  /** A06 XL (44, the default) or the 2XL step (48) beside 2XL fields. */
+  size?: "xl" | "2xl";
   className?: string;
 }) {
   const [open, setOpen] = React.useState(false);
@@ -44,7 +47,8 @@ export function SheetSelect({
         aria-label={picked ? `${title}: ${picked.label}` : title}
         onClick={() => setOpen(true)}
         className={cn(
-          "flex h-[44px] w-full items-center justify-between gap-4 rounded-xl border-[length:var(--border-width-1-5)] border-solid bg-[var(--color-input-bg)] px-6 text-left outline-none transition-[border-color,box-shadow] duration-fast focus-visible:shadow-focus-brand",
+          "flex w-full items-center justify-between gap-4 border-[length:var(--border-width-1-5)] border-solid bg-[var(--color-input-bg)] text-left outline-none transition-[border-color,box-shadow] duration-fast focus-visible:shadow-focus-brand",
+          size === "2xl" ? "h-[48px] rounded-2xl px-8" : "h-[44px] rounded-xl px-6",
           invalid ? "border-[var(--color-input-border-error)]" : "border-[var(--color-input-border)] focus-visible:border-[var(--color-input-border-focus)]",
           className,
         )}

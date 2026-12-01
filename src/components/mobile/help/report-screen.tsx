@@ -376,7 +376,7 @@ export function ReportScreen() {
             id={ids.images.id}
             disabled={shots.length + preparing >= IMAGES_MAX}
             onClick={() => fileRef.current?.click()}
-            className="flex flex-col items-center gap-3 rounded-xl bg-bg-subtle px-8 py-10 text-center outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-60"
+            className="flex flex-col items-center gap-3 rounded-xl bg-bg-subtle px-8 py-10 text-center outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-[var(--opacity-muted)]"
           >
             <span aria-hidden className="text-[color:var(--color-icon-default)]">
               <Icon icon={Upload04Icon} size={22} />

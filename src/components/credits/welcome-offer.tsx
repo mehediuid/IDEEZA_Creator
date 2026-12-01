@@ -250,7 +250,7 @@ function OfferDialog({ offer, onClose }: { offer: WelcomeOffer; onClose: () => v
                 aria-checked={on}
                 onClick={() => setTier(p.tier)}
                 className={cn(
-                  "flex w-full cursor-pointer items-center gap-[12px] rounded-[var(--radius-xl)] border-[length:var(--border-width-1-5)] border-solid px-[14px] py-[12px] text-left outline-none transition-colors duration-[var(--motion-duration-normal)] focus-visible:shadow-focus-brand",
+                  "flex w-full cursor-pointer items-center gap-[12px] rounded-[var(--radius-xl)] border-[length:var(--border-width-1-5)] border-solid px-[14px] py-[12px] text-left outline-none transition-colors duration-normal focus-visible:shadow-focus-brand",
                   on ? "border-[var(--color-border-brand)] bg-[var(--color-bg-brand-subtle)]" : "border-[var(--color-border-default)] bg-bg-surface hover:bg-bg-subtle",
                 )}
               >

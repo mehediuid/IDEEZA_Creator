@@ -151,7 +151,7 @@ export function ProductsSection() {
           {add.canAdd && (
             <li className={LIST_ROW}>
               <button type="button" aria-haspopup="dialog" aria-disabled={add.reason ? true : undefined} onClick={add.tryAdd} className={ROW}>
-                <span aria-hidden className="flex size-[56px] shrink-0 items-center justify-center rounded-md bg-bg-surface-raised text-[color:var(--color-icon-default)]">
+                <span aria-hidden className="flex size-[48px] shrink-0 items-center justify-center rounded-md bg-bg-surface-raised text-[color:var(--color-icon-default)]">
                   <Icon icon={Add01Icon} size={24} />
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">

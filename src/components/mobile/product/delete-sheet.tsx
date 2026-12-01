@@ -138,7 +138,7 @@ export function DeleteProductSheet({ onClose }: { onClose: () => void }) {
           <Button
             hierarchy="danger"
             size="xl"
-            className={cn("min-w-0 flex-1", off && "cursor-not-allowed opacity-60")}
+            className={cn("min-w-0 flex-1", off && "cursor-not-allowed opacity-[var(--opacity-muted)]")}
             aria-disabled={off || undefined}
             loading={pending}
             onClick={confirm}

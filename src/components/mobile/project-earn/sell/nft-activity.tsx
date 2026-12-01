@@ -273,7 +273,7 @@ function NftHistory({ target, onClose }: { target: NftTarget; onClose: () => voi
 function ProofTile({ media }: { media: MediaRef }) {
   const url = useMediaUrl(media.kind === "image" ? media.blobKey : null);
   return (
-    <span title={media.name} className="relative flex size-[56px] items-center justify-center overflow-hidden rounded-md bg-bg-surface-raised text-[color:var(--color-icon-secondary)]">
+    <span title={media.name} className="relative flex size-[48px] items-center justify-center overflow-hidden rounded-md bg-bg-surface-raised text-[color:var(--color-icon-secondary)]">
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element -- a proof file kept in this browser
         <img src={url} alt={media.name} className="absolute inset-0 size-full object-cover" />

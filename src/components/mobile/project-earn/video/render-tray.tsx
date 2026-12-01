@@ -419,7 +419,7 @@ function Tray() {
                 aria-label={`Videos · ${summary}`}
                 onClick={() => setVideosPanel(true)}
                 className={cn(
-                  "pointer-events-auto flex min-h-[56px] w-full items-center gap-6 rounded-xl border-[length:var(--border-width-1)] border-solid border-border-brand bg-bg-surface-raised py-4 pl-4 pr-6 text-left shadow-2 outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+                  "pointer-events-auto flex min-h-[48px] w-full items-center gap-6 rounded-xl border-[length:var(--border-width-1)] border-solid border-border-brand bg-bg-surface-raised py-4 pl-4 pr-6 text-left shadow-2 outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
                   PRESSED,
                 )}
               >

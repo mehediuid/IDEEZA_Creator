@@ -47,6 +47,7 @@ import { Eyebrow } from "../kit/eyebrow";
 import { LIST_CARD, ListCard, ListRow } from "../kit/list";
 import { T } from "../type";
 import { FactCard } from "./parts";
+import { SHEET_GRIP, SHEET_PANEL } from "../kit/sheet";
 
 /** The web viewer's presets (viewer-controls.tsx), 3/4 first. */
 const PRESETS: { label: string; value: ViewPreset }[] = [
@@ -60,7 +61,6 @@ const PRESETS: { label: string; value: ViewPreset }[] = [
  *  isolation (the web's `select null` ends both, which left the phone no way to see one). */
 type PhoneAction = ViewAction | { t: "closePart" };
 
-const SURFACE = "border-[length:var(--border-width-1)] border-solid border-[color:var(--color-modal-border)] bg-bg-surface shadow-modal";
 
 /** The web's ModelTab rule: the 3D Module shows the enclosure alone when the build has an
  *  Assembly piece to show the rest; only the primary product wears the generated mesh. */
@@ -322,18 +322,19 @@ function PartSheet({
       aria-modal="false"
       aria-labelledby={titleId}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-sheet flex max-h-[50dvh] flex-col rounded-t-xl border-b-0 pt-6 font-sans",
-        SURFACE,
+        // The same panel as every sheet (kit/sheet.tsx), owner 2026-12-01.
+        "fixed inset-x-0 bottom-0 z-sheet flex max-h-[50dvh] flex-col font-sans",
+        SHEET_PANEL,
         "motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-normal motion-safe:ease-decelerate",
       )}
     >
       <div className="flex shrink-0 justify-center pb-4">
-        <span aria-hidden className="h-[4px] w-[36px] rounded-full bg-[var(--color-icon-default)]" />
+        <span aria-hidden className={SHEET_GRIP} />
       </div>
-      <div className="flex shrink-0 items-start gap-8 px-16 pb-4">
+      <div className="flex shrink-0 items-start gap-4 px-16 pb-8 pt-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Eyebrow>{SYSTEM_LABEL[part.system]}</Eyebrow>
-          <h2 id={titleId} className={cn(T.title, "break-words")}>
+          <h2 id={titleId} className={cn(T.section, "break-words")}>
             {part.name}
           </h2>
         </div>
@@ -341,9 +342,9 @@ function PartSheet({
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-[color:var(--color-icon-default)] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="-mr-[10px] inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-[color:var(--color-icon-default)] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
         >
-          <Icon icon={Cancel01Icon} size={24} />
+          <Icon icon={Cancel01Icon} size={22} />
         </button>
       </div>
       <div className="flex min-h-0 flex-col gap-6 overflow-y-auto overscroll-contain px-16 pb-8">

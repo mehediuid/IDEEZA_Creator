@@ -176,7 +176,7 @@ function MarketLoading() {
   return (
     <Screen top={<TopBar back />}>
       <div role="status" aria-label="Loading the listing" className="flex flex-col gap-6 px-8 pb-8">
-        <Skeleton shape="block" className="h-[84px] w-full" />
+        <Skeleton shape="block" className="h-[80px] w-full" />
         <Skeleton shape="text" size="lg" />
         <Skeleton shape="text" size="md" />
         <Skeleton shape="block" className="h-[40px] w-full" />
@@ -513,7 +513,7 @@ function MarketReady({ data }: { data: Ready }) {
             </div>
           )}
           {boxTab ? (
-            <div id={BUY_BOX_ID} className="flex scroll-mt-[56px] flex-col gap-6">
+            <div id={BUY_BOX_ID} className="flex scroll-mt-[48px] flex-col gap-6">
               <PickTabs tabs={tabs} value={boxTab} onChange={setPickedTab} idBase={BOX_TABS} />
               <div {...(tabs.length > 1 ? tabPanelProps(BOX_TABS, boxTab) : {})} className="flex flex-col gap-6 outline-none">
                 {boxTab === "main" ? (
@@ -616,7 +616,7 @@ function CreatorSection({ projectName }: { projectName: string }) {
       <SectionHeading id="bv-creator" title="Creator" />
       <ListCard label="Creator">
         <ListRow
-          leading={<Avatar initials={creator.initials} color="var(--color-gray-700)" size="sm" />}
+          leading={<Avatar initials={creator.initials} size="sm" />}
           title={creator.name}
           meta={`Made ${projectName}`}
           href={profile}

@@ -222,7 +222,7 @@ function Message({
         className={cn(
           "relative flex max-w-full touch-pan-y select-none flex-col gap-2 outline-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-border-focus",
           side === "yours" ? "items-end" : "items-start",
-          !gestures.offset && "transition-transform duration-fast ease-out",
+          !gestures.offset && "transition-transform duration-fast ease-decelerate",
         )}
       >
         {gestures.offset > 0 && (
@@ -447,7 +447,7 @@ export function Timeline({
           if (team && side === "theirs") {
             return (
               <div key={row.key} className="flex items-end gap-4 pr-24">
-                <span className="pb-[22px]">
+                <span className="pb-[calc(var(--line-height-xs)_+_var(--spacing-3))]">
                   <Avatar size="sm" initials={initialsOfName(name)} />
                 </span>
                 <div className="flex min-w-0 flex-1 flex-col items-start gap-2">

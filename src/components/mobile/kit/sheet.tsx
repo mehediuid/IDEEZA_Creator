@@ -3,19 +3,23 @@
 // Every mobile popup rises from the bottom, in one style (owner rule,
 // Shared kit KIT-RB / KIT-CF):
 //
-// · Sheet — the detached M09 Bottom Sheet: bg/surface, modal/border, radius/xl
-//   on top, Elevation/3 — Modal. A 36 × 4 drag handle (icon/default) 12 from
-//   the top, then _Modal header (Inline-left: Heading/H4 title, Body/SM
-//   description, a 44 round ✕; 24 padding), the content (24 to the sides, 12
-//   apart; it scrolls inside the sheet), and _Modal actions (Stacked, XL,
-//   full width, the action on top; a border/subtle line above, 16 / 24 / 24
-//   padding), then the home indicator. Pick-one sheets have no actions.
-// · ActionSheet — M12 Action Sheet: the same surface, radius/xl all round,
-//   floating on the 35 px sheet safe area. Handle, a centred Body/SM Medium
-//   title in text/secondary, rows (_Select item MD: a 16 px icon, Body/MD
-//   label, radius/md; 44 tall, the phone's least tap target — lens 16), then
-//   Cancel (A01 Secondary LG). The destructive row (Block, Delete) is the one
-//   red row. Every row and the ✕ show the pressed layer (kit/press.ts).
+// Owner 2026-12-01 ("the modals look like a junior designer made them; change it in the one
+// component so it changes everywhere", then "the colour and the font size are the problem"):
+// one panel for both, drawn here only, on bg/page with modal/border at opacity/muted (owner:
+// "show it on bg page", "make the border darker", "only DS colours") and in
+// the app's own type sizes (a sheet's or a menu's title as a screen title, Heading/H6 16; a
+// menu's rows as the app's list rows, Body/SM 14) —
+// · Sheet — the M09 Bottom Sheet: radius/3xl on top, Elevation/3 — Modal. A 40 × 4 handle in
+//   border/strong 8 from the top, then the header — the title and a plain ✕ (the top bar's
+//   ghost icon) on one line, the Body/SM description under them; 24 to the sides — the content
+//   (24 to the sides, 12 apart; it scrolls inside the sheet), and the actions (Stacked, XL, full
+//   width, the action on top; no line above them), then the home indicator. Pick-one sheets
+//   have no actions.
+// · ActionSheet — the M12 menu on the same panel, attached at the foot like the Sheet: the
+//   handle, the title on the left, then the rows — 48 tall, a plain 20 px icon and the label, as
+//   a Settings row. The destructive row (Block, Delete) is red. No Cancel: as on every sheet
+//   (owner 2026-11-15), the scrim, a swipe down and Escape close it. Every row and the ✕ show
+//   the pressed layer (kit/press.ts).
 //   A sheet whose content scrolls draws a hairline under its header once it
 //   has scrolled (kit/scroll-edge.tsx).
 //
@@ -32,7 +36,6 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { Icon, type IconValue } from "@/components/dashboard/icon";
-import { Button } from "@/components/ideeza/button";
 import { useDialogFocus } from "@/components/create/use-dialog-focus";
 import { cn } from "@/lib/utils";
 import { useFramed, useVisibleViewport } from "../device";
@@ -178,12 +181,22 @@ function Layer({
 }
 
 const RISE = "motion-safe:animate-in motion-safe:slide-in-from-bottom motion-safe:duration-normal motion-safe:ease-decelerate";
-const SURFACE = "border-[length:var(--border-width-1)] border-solid border-[color:var(--color-modal-border)] bg-bg-surface shadow-modal";
+/** Both panels: the surface, rounded on top, lifted by the modal shadow (no outline). */
+/** Both panels (owner 2026-12-01: "only the design system's colours, nothing of your own"): on
+ *  bg/page (the darkest the app uses), edged by modal/border (border/default, the DS's darkest
+ *  border) at opacity/muted — DS tokens only, mixed as the DS mixes its own modal/scrim. */
+const PANEL =
+  "rounded-t-[var(--radius-3xl)] border-[length:var(--border-width-1)] border-b-0 border-solid border-[color:color-mix(in_srgb,var(--color-modal-border)_calc(var(--opacity-muted)*100%),transparent)] bg-bg-page pt-4 shadow-modal";
+
+/** The panel and the handle, for the one panel that isn't a modal layer (the 3D part sheet,
+ *  product/model-view.tsx): it looks the same as every sheet. */
+export const SHEET_PANEL = PANEL;
+export const SHEET_GRIP = "h-[4px] w-[40px] rounded-full bg-[var(--color-border-strong)]";
 
 function Handle({ drag }: { drag: ReturnType<typeof useDragToClose> }) {
   return (
-    <div className="flex shrink-0 touch-none justify-center pb-6" {...drag.handlers}>
-      <span aria-hidden className="h-[4px] w-[36px] rounded-full bg-[var(--color-icon-default)]" />
+    <div className="flex shrink-0 touch-none justify-center pb-4" {...drag.handlers}>
+      <span aria-hidden className={SHEET_GRIP} />
     </div>
   );
 }
@@ -253,8 +266,8 @@ function SheetPanel({
     <div
       {...(rowsOnly ? { [FOOT_ATTR]: "" } : {})}
       className={cn(
-        "flex min-h-0 flex-col rounded-t-xl border-b-0 pt-6",
-        SURFACE,
+        "flex min-h-0 flex-col",
+        PANEL,
         RISE,
         // Clear of the status bar: Figma's tallest sheet stops 61 under the top (8 under the bar).
         framed ? "max-h-[calc(100dvh_-_61px)]" : "max-h-[calc(100dvh_-_env(safe-area-inset-top)_-_var(--spacing-4))]",
@@ -263,26 +276,26 @@ function SheetPanel({
       style={drag.offset ? { transform: `translateY(${drag.offset}px)` } : undefined}
     >
       <Handle drag={drag} />
-      <div className="shrink-0 pb-4">
-        <div className="flex items-start gap-8 p-16">
-          <div className="flex min-w-0 flex-1 flex-col gap-2 pt-5">
-            <h2 className={T.title}>{title}</h2>
-            {description && <p className={T.body}>{description}</p>}
-          </div>
+      <div className="flex shrink-0 flex-col gap-2 px-16 pb-8 pt-2">
+        <div className="flex min-h-[44px] items-center gap-4">
+          {/* Heading/H6, as a screen's own title: a sheet never speaks louder than the screen under it. */}
+          <h2 className={cn(T.section, "min-w-0 flex-1")}>{title}</h2>
           {!hideClose && (
             <button
               type="button"
               aria-label="Close"
               onClick={onClose}
               className={cn(
-                "inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-[color:var(--color-icon-default)] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus",
+                // The top bar's plain icon: 44 to tap, its ✕ on the 24 px gutter.
+                "-mr-[10px] inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-[color:var(--color-icon-default)] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus",
                 PRESSED,
               )}
             >
-              <Icon icon={Cancel01Icon} size={24} />
+              <Icon icon={Cancel01Icon} size={22} />
             </button>
           )}
         </div>
+        {description && <p className={T.body}>{description}</p>}
       </div>
       {children != null && <ScrollEdge target={body} />}
       {children != null && (
@@ -299,10 +312,8 @@ function SheetPanel({
         </div>
       )}
       {actions && (
-        <div {...{ [FOOT_ATTR]: "" }} className="shrink-0 pt-4">
-          <div className="flex flex-col gap-4 border-t-[length:var(--border-width-1)] border-solid border-border-subtle px-16 pb-6 pt-6 [&>p]:order-first">
-            {actions}
-          </div>
+        <div {...{ [FOOT_ATTR]: "" }} className="shrink-0">
+          <div className="flex flex-col gap-4 px-16 pb-6 pt-6 [&>p]:order-first">{actions}</div>
         </div>
       )}
       <div {...{ [FOOT_ATTR]: "" }} className="shrink-0">
@@ -349,51 +360,43 @@ function ActionPanel({
   title?: string;
   items: ActionSheetItem[];
 }) {
-  const framed = useFramed();
   const drag = useDragToClose(panel, onClose);
   return (
-    <div {...{ [FOOT_ATTR]: "" }} className={cn("flex flex-col", RISE)} style={drag.offset ? { transform: `translateY(${drag.offset}px)` } : undefined}>
-      <div className={cn("flex flex-col rounded-xl pb-4 pt-6", SURFACE)}>
-        <Handle drag={drag} />
-        {title && (
-          <div className="px-4 pb-3 pt-4">
-            <p className={cn(T.rowTitle, "truncate text-center text-text-secondary")}>{title}</p>
-          </div>
-        )}
-        <ul className="flex flex-col px-2">
-          {items.map((it) => (
-            <li key={it.label}>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  it.onSelect();
-                }}
-                className={cn(
-                  "flex min-h-[44px] w-full items-center gap-4 rounded-md px-6 text-left outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus",
-                  PRESSED,
-                  it.destructive ? "text-text-error" : "text-text-primary",
-                )}
-              >
-                {/* M12: only the destructive row's label is red; its icon stays icon/default. */}
-                <span className="text-[color:var(--color-icon-default)]">
-                  <Icon icon={it.icon} size={16} />
-                </span>
-                <span className={cn(T.bodyLg, it.destructive && "text-text-error")}>{it.label}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <div className="px-4 pt-2">
-          <Button hierarchy="secondary" size="lg" className="w-full" onClick={onClose}>
-            Cancel
-          </Button>
+    <div
+      {...{ [FOOT_ATTR]: "" }}
+      className={cn("flex flex-col", PANEL, RISE)}
+      style={drag.offset ? { transform: `translateY(${drag.offset}px)` } : undefined}
+    >
+      <Handle drag={drag} />
+      {title && (
+        <div className="px-16 pb-4 pt-2">
+          <p className={cn(T.screenTitle, "truncate")}>{title}</p>
         </div>
-      </div>
-      {/* The 35 px sheet safe area the menu floats on (bg/surface, 10600:221), the home indicator at its foot. */}
-      <div className={cn("flex shrink-0 flex-col justify-end bg-bg-surface", framed ? "h-[35px]" : "pb-4")}>
-        <HomeIndicator />
-      </div>
+      )}
+      <ul className="flex flex-col px-4 pb-6">
+        {items.map((it) => (
+          <li key={it.label}>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                it.onSelect();
+              }}
+              className={cn(
+                "flex min-h-[48px] w-full items-center gap-6 rounded-[var(--radius-xl)] px-8 text-left outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus",
+                PRESSED,
+              )}
+            >
+              <span className={cn("inline-flex shrink-0", it.destructive ? "text-text-error" : "text-[color:var(--color-icon-secondary)]")}>
+                <Icon icon={it.icon} size={20} />
+              </span>
+              {/* A Settings row's label: Body/SM in text/primary. */}
+              <span className={cn(T.body, "min-w-0 flex-1", it.destructive ? "text-text-error" : "text-text-primary")}>{it.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <HomeIndicator />
     </div>
   );
 }

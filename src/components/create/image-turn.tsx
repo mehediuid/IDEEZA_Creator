@@ -504,7 +504,7 @@ function PendingImageTurn({
         className="pointer-events-none absolute inset-0 opacity-60"
         style={{
           backgroundImage:
-            "radial-gradient(var(--color-border) 1px, transparent 1px)",
+            "radial-gradient(var(--color-border-default) var(--border-width-1), transparent var(--border-width-1))",
           backgroundSize: "8px 8px",
         }}
       />

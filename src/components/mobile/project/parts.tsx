@@ -7,12 +7,12 @@
 // · ListCard / LIST_CARD / Chevron — the kit's one list card (kit/list.tsx):
 //   radius/xl, border/default, the rows divided by a border/default line;
 //   LIST_ROW is that line for a row that keeps its own layout;
-// · ProductRow — Mobile / Product row: a 56 thumbnail (radius/md), the name
+// · ProductRow — Mobile / Product row: a 48 thumbnail (radius/md), the name
 //   (Label/LG) with its stage badge (A17 Subtle Neutral MD), a Body/XS
 //   secondary line and a tertiary one, the chevron; 12 padding, 12 apart;
 // · InfoRow — Mobile / Info row: Body/SM label (secondary) and value
 //   (primary), a chevron when it opens something; 12 padding;
-// · Thumb — the 56 thumbnail, its placeholder icon when there is no image;
+// · Thumb — the 48 thumbnail, its placeholder icon when there is no image;
 // · PhoneStatusChip / SharedChip — the status chip as Figma 01 / 20a 10411:7895
 //   draws it on the phone: outlined, no fill, Caption/MD, a 12 px icon (A18 Tag).
 
@@ -101,7 +101,7 @@ export function Thumb({
   const [failed, setFailed] = React.useState<string | null>(null);
   const ok = !!url && failed !== url;
   return (
-    <span className={cn("relative flex size-[56px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-bg-surface-raised", className)}>
+    <span className={cn("relative flex size-[48px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-bg-surface-raised", className)}>
       {ok ? (
         // eslint-disable-next-line @next/next/no-img-element -- a concept image from the build store
         <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailed(url)} className="absolute inset-0 size-full object-cover" />

@@ -287,7 +287,7 @@ function MarketplaceBlock() {
             const t = ofKind.find((x) => x.use === use);
             if (!t) {
               return (
-                <li key={`${kind}-${use}`} aria-label={`${KIND_WORD[kind]} NFT · ${USE_LABEL[use]}: not on sale`} className={cn(LIST_ROW, "items-start opacity-60 hover:bg-transparent")}>
+                <li key={`${kind}-${use}`} aria-label={`${KIND_WORD[kind]} NFT · ${USE_LABEL[use]}: not on sale`} className={cn(LIST_ROW, "items-start opacity-[var(--opacity-muted)] hover:bg-transparent")}>
                   <KindMark kind={kind} />
                   <span className={cn(T.rowTitle, "min-w-0 flex-1")}>
                     {KIND_WORD[kind]} NFT · {USE_LABEL[use]}

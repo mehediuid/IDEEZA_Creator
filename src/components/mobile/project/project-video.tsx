@@ -417,7 +417,7 @@ function ProjectVideo({ data, reviewId }: { data: Ready; reviewId: string | null
 function Part({ label, sub, children }: { label: string; sub: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-6">
-      <span className={cn(T.caption, "flex size-[56px] shrink-0 items-center justify-center rounded-md bg-bg-brand-subtle text-text-brand")}>{label}</span>
+      <span className={cn(T.caption, "flex size-[48px] shrink-0 items-center justify-center rounded-md bg-bg-brand-subtle text-text-brand")}>{label}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <span className="flex flex-col">
           <span className={T.rowTitle}>{label}</span>
