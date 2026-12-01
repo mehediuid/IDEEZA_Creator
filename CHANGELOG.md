@@ -6,6 +6,8 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-071](#cl-071-mobile-app-tab-bar-the-tab-youre-on-in-the-brand-colour-a-smaller-ai-orb) | Mobile app tab bar: the tab you're on in the brand colour, a smaller AI orb | 1 Dec 2026 | Not created yet | Not started |
+| [CL-070](#cl-070-mobile-app-chat-plain-top-bar-icons-a-quiet-text-box-bubbles-with-the-time-inside-sent-and-seen) | Mobile app chat: plain top-bar icons, a quiet text box, bubbles with the time inside, Sent and Seen | 1 Dec 2026 | Not created yet | Not started |
 | [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web) | Mobile app Messages: the name beside Back, how they stand in the subject line, a freelancer's profile on the web | 30 Nov 2026 | [PR-9901](https://ideeza.atlassian.net/browse/PR-9901) | Ready for development |
 | [CL-068](#cl-068-manufacturing-sample-work-on-your-own-projects) | Manufacturing sample work on your own projects | 30 Nov 2026 | None: prototype only | Nothing to build |
 | [CL-067](#cl-067-design-system-link-buttons-on-hover-greyed-text-the-toggles-off-track-toasts-that-wait-and-pick-one-chips) | Design system: link buttons on hover, greyed text, the Toggle's off track, toasts that wait and pick-one chips | 30 Nov 2026 | [PR-9862](https://ideeza.atlassian.net/browse/PR-9862) | Not started |
@@ -102,9 +104,103 @@ docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 
 ---
 
+## CL-071 Mobile app tab bar: the tab you're on in the brand colour, a smaller AI orb
+
+**In the prototype:** 1 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the tab bar at the foot of every main screen of the mobile app (Home, Earn Coin, the AI orb, Message, Profile). Mobile app only. This changes [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
+
+The tab you're on is the one that stands out, and the AI orb no longer outweighs the other tabs.
+
+### What to build
+
+- [ ] The tab you're on: its icon and its label in the brand colour, with the 2 px brand line above it (as before).
+- [ ] The other tabs: icon and label in the same quiet grey. In dark mode the tab you were on used to read dimmer than the rest; it must not.
+- [ ] Icons stay 24 px, labels 11 px, 4 px apart.
+- [ ] The AI orb in the middle is 40 px (was 48), centred in the bar, still with no label. Its red dot (a build needs you) sits at its top-right edge.
+- [ ] The unread count on Message stays as it was.
+- [ ] Light and dark.
+
+### Design
+
+- Mobile design system only. Current tab: `icon-brand` and `text-brand`, line `border-focus`. Other tabs: `icon-default` and `text-tertiary`. Labels Caption/SM (11/16).
+- AI orb: the brand orb art at 40 × 40.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After (dark) | After (light) |
+| --- | --- |
+| ![The tab bar in dark mode: Message, the tab you're on, in violet; the others grey; the AI orb smaller](docs/changelog/2026-12-01-m-tab-bar-dark-after.png) | ![The tab bar in light mode: Message in violet, the others grey](docs/changelog/2026-12-01-m-tab-bar-light-after.png) |
+
+---
+
+## CL-070 Mobile app chat: plain top-bar icons, a quiet text box, bubbles with the time inside, Sent and Seen
+
+**In the prototype:** 1 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a conversation in the mobile app (`/m/messages/<id>`) and the Messages inbox's top bar (`/m/messages`). Mobile app only. This changes [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web).
+
+A conversation reads like a chat app: plain icons in the top bar, a quiet text box, everyone's messages in round bubbles of one colour with each message's time inside it, and your messages say whether they've been sent or seen.
+
+### What to build
+
+**Top bar**
+
+- [ ] A conversation's bar: Back as a chevron and ⋯ as plain icons (no box, no fill), 44 px to tap, at the screen's edges. The avatar follows Back with no extra gap, then the name and its line under it (as CL-069).
+- [ ] While the conversation loads, the bar looks the same.
+- [ ] The Messages inbox: the settings button right of *Messages* is a plain icon too.
+
+**Text box**
+
+- [ ] The bar under the conversation has no top border and no fill of its own: it sits on the page.
+- [ ] One row: **+** at the left, the field, **Send** at the right; 8 px from each edge, 4 px apart. **+** and **Send** are round, 44 px.
+- [ ] The field is filled with the input colour (the same colour as the bubbles) and has no outline until it is focused, then the focus outline. Placeholder *Write a message…*. It grows with the text, as before.
+- [ ] **Send** is a plain icon in the disabled colour while there is nothing to send, and can't be pressed. It becomes the primary button once there is text or an attachment.
+
+**Bubbles**
+
+- [ ] Your messages on the right, theirs on the left, both on the same fill (the surface colour: dark grey in dark mode, white in light mode) with the primary text colour. Left or right tells whose message it is.
+- [ ] Round corners. The last bubble of a run (messages from one person within 5 minutes) has a small corner on the sender's side: bottom-right for yours, bottom-left for theirs.
+- [ ] A reply's quote inside a bubble stays as it was: a line on its left, the name, two lines of the message.
+
+**The time inside each bubble**
+
+- [ ] Every bubble has its own time inside it, on a line of its own under the text, at the right: *10:19 am*. It sits in the same place in a short message and a long one. The time line under a run of messages is gone.
+- [ ] An edited message reads *Edited 10:19 am* there.
+- [ ] A message with no text bubble (only photos or a PDF, or *Message deleted*) keeps its time under it.
+
+**Sent and Seen**
+
+- [ ] Each of your messages has a tick after its time: ✓ (grey) once it is sent; ✓✓ (brand colour) once the other person has opened the conversation after it (Seen). A message on its way shows a small clock in place of the tick. A message that couldn't go keeps *Not sent* · *Retry* under it, as before.
+- [ ] Seen comes from the other person's last read of that conversation: everything you sent before they last opened it is Seen.
+- [ ] There is no separate *Delivered*: a sent message is already in their inbox.
+- [ ] A screen reader hears *Sent*, *Seen* or *Sending…*; in a team conversation *Seen by Mira*, *Seen by Mira and Leo*, *Seen by 3 people*.
+
+### Design
+
+- Mobile design system only. Top bar icons: A02 Icon Button, Ghost, XL (44 px), icon 22 (chevron-left, ⋯, settings).
+- Text box: DS Textarea on `input-bg`, focus border on focus; **+** A02 Ghost XL; **Send** A02 Ghost XL in `icon-disabled`, then A02 Primary XL; both radius `full`.
+- Bubbles: `bg-surface`, `text-primary`, Body/SM (14/20), padding 8 × 12 (6 at the foot), radius `2xl`, the sender's last corner radius `sm`.
+- Time: DS xs (11/16) in `text-tertiary`; ticks 14 px, Sent `icon-secondary`, Seen `icon-brand`.
+- Light and dark.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After | After |
+| --- | --- | --- |
+| ![A conversation: plain chevron and ⋯, round bubbles of one colour, each time inside its bubble, Seen ✓✓ on the first message and Sent ✓ on the last, the quiet text box](docs/changelog/2026-12-01-m-chat-thread-after.png) | ![Another conversation: your message Seen, their reply, both times inside the bubbles](docs/changelog/2026-12-01-m-chat-seen-after.png) | ![The Messages inbox: the settings button a plain icon (and the tab bar of CL-071)](docs/changelog/2026-12-01-m-chat-inbox-after.png) |
+
+---
+
 ## CL-069 Mobile app Messages: the name beside Back, how they stand in the subject line, a freelancer's profile on the web
 
 **In the prototype:** 30 November 2026 · **Jira:** [PR-9901](https://ideeza.atlassian.net/browse/PR-9901) · **Production:** Ready for development
+
+**Changed by [CL-070](#cl-070-mobile-app-chat-plain-top-bar-icons-a-quiet-text-box-bubbles-with-the-time-inside-sent-and-seen)** (1 December 2026): a conversation's Back and ⋯, and the inbox's settings button, are plain icons, not boxed buttons. Build the bar from CL-070.
 
 **Screen:** the mobile app's Messages (`/m/messages`) and a conversation (`/m/messages/<id>`). Mobile app only. This changes [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
 
