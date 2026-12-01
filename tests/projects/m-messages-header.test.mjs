@@ -37,6 +37,8 @@ test("the search field never shrinks in a flex column, and the inbox blocks keep
 test("a conversation's bar draws Back and ⋯ as plain icons; Send is quiet until there is something to send", () => {
   const bar = read("top-bar.tsx");
   assert.match(bar, /hierarchy=\{plain \? "ghost" : "secondary"\}/);
+  // The inbox's settings button is plain too.
+  assert.match(read("messages/inbox.tsx"), /title="Messages"\s*\/\/[^\n]*\n\s*plain\s*\n\s*actions=/);
   const composer = read("messages/composer.tsx");
   assert.match(composer, /hierarchy=\{canSend \? "primary" : "ghost"\}/);
   assert.match(composer, /aria-disabled=\{!canSend \|\| undefined\}/);
