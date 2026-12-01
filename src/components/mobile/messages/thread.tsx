@@ -109,6 +109,7 @@ import { Composer, type ComposerMode, type Draft } from "./composer";
 import { ComposerNotice, RequestBar, SubjectBar, ThreadBones } from "./kit";
 import { MembersSheet, PhotoViewer, type Member } from "./sheets";
 import { Timeline, type SendingItem } from "./timeline";
+import { usePhoneRfqCards } from "./rfq-cards";
 import { ActingLine, PhoneMessages, useAfter, useProfileHref, useSubjectAccess } from "./view";
 
 // The web's reasons, in its order (components/messages/report-dialog).
@@ -367,6 +368,8 @@ function ThreadView({
   const entries = React.useMemo(() => (conversationId ? entriesOf(data, conversationId) : EMPTY), [data, conversationId]);
   const unsent = React.useMemo(() => (conversationId ? outboxOf(outbox, conversationId) : EMPTY), [outbox, conversationId]);
   const photos = React.useMemo(() => photosOf(entries), [entries]);
+  // A manufacturer conversation: its quote and order cards between the messages (rfq-cards.tsx).
+  const rfqCards = usePhoneRfqCards(subject);
   const latest = conversationId ? latestContextOf(data, conversationId) : null;
   const pendingShown = pending && !sameContext(latest, pending) ? pending : null;
   const cardContext = latest ?? pending;
@@ -735,6 +738,7 @@ function ThreadView({
         sending={sending}
         unsent={unsent}
         onAway={setAway}
+        cards={rfqCards}
         handlers={{
           onHold: (e) => setMenu({ kind: "message", entry: e, at: Date.now() }),
           onReply: (e) => setMode({ kind: "reply", entryId: e.id }),

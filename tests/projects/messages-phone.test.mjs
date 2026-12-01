@@ -175,3 +175,14 @@ test("your message reads Sent until the other side has read it, then Seen (owner
   assert.equal(seenWordsOf(["Mira", "Leo"], true), "Seen by Mira and Leo");
   assert.equal(seenWordsOf(["Mira", "Leo", "Sam"], true), "Seen by 3 people");
 });
+
+test("a thread's extras (a manufacturer's cards) take their place by time and end a run", () => {
+  const data = thread();
+  const entries = data.entries.filter((e) => e.conversationId === "cnv_1");
+  const rows = threadRowsOf(entries, undefined, [{ key: "card-1", at: T0 + MIN }]);
+  const kinds = rows.map((r) => (r.kind === "run" ? `run:${r.items.length}` : r.kind));
+  // Mira's first line, the card, then her second line as a run of its own.
+  assert.deepEqual(kinds.slice(0, 5), ["day", "context", "run:1", "extra", "run:1"]);
+  assert.equal(rows.find((r) => r.kind === "extra").key, "card-1");
+  assert.deepEqual(threadRowsOf(entries).map((r) => r.kind), threadRowsOf(entries, undefined, []).map((r) => r.kind));
+});

@@ -79,3 +79,33 @@ test("the tab bar: the current tab in brand, the others one grey, the AI orb 40"
   assert.match(bar, /current \? "text-text-brand" : "text-text-tertiary"/);
   assert.match(bar, /width=\{40\} height=\{40\} className="size-\[40px\]"/);
 });
+
+test("every text box scrolls with a thin round DS bar, not the browser's (reset.css, web and phone)", () => {
+  const reset = readFileSync(new URL("../../src/styles/reset.css", import.meta.url), "utf8");
+  assert.match(reset, /textarea::-webkit-scrollbar-thumb \{[^}]*border-radius: var\(--radius-full\);[^}]*background: var\(--color-border-strong\);[^}]*background-clip: padding-box;/);
+  assert.match(reset, /textarea::-webkit-scrollbar-track \{[^}]*margin-block: var\(--spacing-4\);/);
+  // One rule for all: the chat's text box has no scroll bar of its own.
+  assert.doesNotMatch(read("messages/composer.tsx"), /webkit-scrollbar/);
+});
+
+test("the phone syncs manufacturer conversations and draws their cards; Appearance has no Default units", () => {
+  assert.match(read("mobile-root.tsx"), /<RfqThreadSync \/>/);
+  const thread = read("messages/thread.tsx");
+  assert.match(thread, /const rfqCards = usePhoneRfqCards\(subject\);/);
+  assert.match(thread, /cards=\{rfqCards\}/);
+  const cards = read("messages/rfq-cards.tsx");
+  assert.match(cards, /label="Open on the web" href=\{quotesHref\(draftId\)\}/);
+  assert.match(cards, /label="View order on the web" href=\{orderHref\(order\.id\)\}/);
+  const appearance = read("settings/appearance.tsx");
+  assert.doesNotMatch(appearance, /label="Default units"/);
+  assert.match(appearance, /label="Data saver"/);
+  assert.match(read("feed/use-search-index.ts"), /const NOT_ON_PHONE = new Set\(\["appearance:units"\]\);/);
+});
+
+test("every phone top bar is plain by default: a chevron Back and plain icons (owner: everywhere)", () => {
+  assert.match(read("top-bar.tsx"), /plain = true,/);
+  for (const f of ["feed/search-screen.tsx", "profile/profile-search.tsx"]) {
+    assert.match(read(f), /hierarchy="ghost" size="xl" aria-label="Back" icon=\{<Icon icon=\{ArrowLeft01Icon\}/, f);
+  }
+  assert.match(read("feed/clip-page.tsx"), /<Icon icon=\{ArrowLeft01Icon\} size=\{22\} \/>/);
+});

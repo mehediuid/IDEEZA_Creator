@@ -29,6 +29,10 @@ import { pagesOf } from "@/lib/tutorials/catalog";
 import { TUTORIAL_CATEGORIES } from "@/lib/tutorials/content";
 import { useMineClips } from "./use-clips";
 
+/** Settings rows the phone's Settings doesn't show, so its search doesn't find them either
+ *  (owner 2026-12-01: Appearance's Default units removed from the phone). */
+const NOT_ON_PHONE = new Set(["appearance:units"]);
+
 export type SearchItem =
   | { type: "person"; person: Person; subtitle: string; followKey: string | null; href: string }
   | { type: "post"; clip: FeedClip }
@@ -86,6 +90,7 @@ function fixedEntries(): SearchEntry<SearchItem>[] {
     const hit = { page: page.id, pageLabel: page.label, rowId: null, label: page.label, href: page.href };
     out.push({ kind: "settings", id: `settings:${page.id}`, title: page.label, words: [], ref: { type: "settings", title: page.label, where: "Settings", href: mobileSettingsHref(hit) } });
     for (const row of SETTINGS_ROWS[page.id] ?? []) {
+      if (NOT_ON_PHONE.has(`${page.id}:${row.id}`)) continue;
       const rowHit = { page: page.id, pageLabel: page.label, rowId: row.id, label: row.label, help: row.help, href: row.href ?? page.href };
       out.push({
         kind: "settings",

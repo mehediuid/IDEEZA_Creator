@@ -57,6 +57,27 @@ select {
   color: inherit;
 }
 
+/* A text box that scrolls shows a thin, round bar in the DS colours, kept off the box's rounded
+ * corners, instead of the browser's grey bar: every text box, web and phone (owner 2026-12-01).
+ * WebKit / Blink only; Firefox keeps its own. */
+textarea::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+textarea::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: var(--spacing-4);
+}
+textarea::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  background-clip: padding-box;
+}
+textarea::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 button {
   background: transparent;
   border: 0;
