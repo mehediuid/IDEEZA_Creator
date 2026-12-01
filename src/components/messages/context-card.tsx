@@ -1,7 +1,9 @@
 "use client";
 
-// What a conversation is about (spec §6): the context card under the header
-// and a shared project card in the timeline draw the same tile — the cover (or
+// What a conversation is about (spec §6). Under the header, one slim row that
+// is itself the link (small cover, "name · what it is", a chevron), as the
+// phone's subject bar; when it can't be opened, the reason in place of the
+// chevron. A shared project card in the timeline draws the tile — the cover (or
 // an initials tile), the subject's name, a line, and Open when the reader may
 // open it. The maker opens their project's page; anyone else opens its
 // marketplace page while it has a live Main listing or live copies; a post
@@ -9,6 +11,8 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/dashboard/icon";
 import { buttonVariants } from "@/components/ideeza";
 import { projectLockOf } from "@/lib/commerce/edit-gate";
 import { useCreateHistory } from "@/lib/create/history";
@@ -77,8 +81,8 @@ function useSubjectAccess(subject: Subject): Access {
   }, [subject, draft, projects, builds, me, market.listings, market.sales, tracks]);
 }
 
-function Cover({ access }: { access: Access }) {
-  const box = "size-[48px] shrink-0 overflow-hidden rounded-lg";
+function Cover({ access, small = false, tiny = false }: { access: Access; small?: boolean; tiny?: boolean }) {
+  const box = cn("shrink-0 overflow-hidden", tiny ? "size-[24px] rounded-sm" : small ? "size-[32px] rounded-md" : "size-[40px] rounded-md");
   const [failed, setFailed] = React.useState<string | null>(null);
   if (access.cover && failed !== access.cover) {
     const src = access.cover;
@@ -92,7 +96,8 @@ function Cover({ access }: { access: Access }) {
       style={access.gradient ? { background: access.gradient } : undefined}
       className={cn(
         box,
-        "inline-flex items-center justify-center bg-bg-subtle text-md font-semibold leading-md text-text-secondary",
+        "inline-flex items-center justify-center bg-bg-subtle font-semibold text-text-secondary",
+        tiny ? "text-2xs leading-2xs" : small ? "text-sm leading-sm" : "text-md leading-md",
         access.gradient && "text-text-on-brand",
       )}
     >
@@ -107,16 +112,16 @@ export function SubjectTile({ subject, line }: { subject: Subject; line?: string
   return (
     <div className="flex min-w-0 items-center gap-6">
       <Cover access={access} />
-      <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="truncate text-md font-semibold leading-md text-text-primary">{access.name}</p>
-        {line && <p className="truncate text-md leading-md text-text-secondary">{line}</p>}
-        {access.note && <p className="text-md leading-md text-text-tertiary">{access.note}</p>}
+        {line && <p className="truncate text-sm leading-sm text-text-tertiary">{line}</p>}
+        {access.note && <p className="text-sm leading-sm text-text-tertiary">{access.note}</p>}
       </div>
       {access.href && (
         <Link
           href={access.href}
           aria-label={`Open ${access.name}`}
-          className={cn(buttonVariants({ hierarchy: "secondary", size: "lg" }), "shrink-0 max-md:min-h-[var(--touch-min)]")}
+          className={cn(buttonVariants({ hierarchy: "secondary", size: "md" }), "shrink-0 max-md:min-h-[var(--touch-min)]")}
         >
           Open
         </Link>
@@ -142,24 +147,102 @@ export function useContextInfo(teamMemberId: string | null, subject: Subject) {
 }
 
 /** The band under the conversation header, for the conversation's latest context. */
-export function ContextCard({
-  subject,
-  context,
-  teamMemberId,
-}: {
+/** What the conversation is about, in one line: the subject's name and what it is. */
+function useSubjectLine(subject: Subject, context: ContextRef | null, teamMemberId: string | null) {
+  const infoOf = useContextInfo(teamMemberId, subject);
+  const access = useSubjectAccess(subject);
+  // A manufacturer's conversation always says what it is about, and that the manufacturer is a sample.
+  const rfq = subject.kind === "rfq" && subject.title.startsWith("RFQ-") ? `${subject.title.split(" · ")[0]} · ` : "";
+  // A listing: the header already says they asked about it, so the subject names what it is.
+  const line =
+    subject.kind === "rfq"
+      ? `${rfq}Sample manufacturer`
+      : context?.kind === "listing"
+        ? "Marketplace listing"
+        : context
+          ? contextLineOf(context, infoOf(context))
+          : null;
+  return { access, line };
+}
+
+type SubjectProps = {
   subject: Subject;
   context: ContextRef | null;
   /** The participant whose team role a team context names. */
   teamMemberId: string | null;
-}) {
-  const infoOf = useContextInfo(teamMemberId, subject);
-  // A manufacturer's conversation always says what it is about, and that the manufacturer is a sample.
-  const rfq = subject.kind === "rfq" && subject.title.startsWith("RFQ-") ? `${subject.title.split(" · ")[0]} · ` : "";
-  const line = subject.kind === "rfq" ? `${rfq}Sample manufacturer` : context ? contextLineOf(context, infoOf(context)) : null;
+};
+
+/** Under the header while the page is narrower than 1024 px: one slim row that is the link. */
+export function ContextCard({ subject, context, teamMemberId }: SubjectProps) {
+  const { access, line } = useSubjectLine(subject, context, teamMemberId);
+  const body = (
+    <>
+      <Cover access={access} small />
+      <p className="min-w-0 flex-1 truncate">
+        <span className="text-md font-semibold leading-md text-text-primary">{access.name}</span>
+        {line && <span className="text-sm leading-sm text-text-tertiary"> · {line}</span>}
+      </p>
+      {access.href ? (
+        <Icon icon={ArrowRight01Icon} size={20} className="shrink-0 text-[color:var(--color-icon-secondary)]" />
+      ) : (
+        access.note && <span className="shrink-0 text-sm leading-sm text-text-tertiary">{access.note}</span>
+      )}
+    </>
+  );
+  const row = "flex min-h-[52px] items-center gap-6 px-6 py-4 md:px-12";
   return (
-    <section aria-label="About this conversation" className="shrink-0 border-b border-solid border-border bg-bg-surface px-8 py-4">
-      <SubjectTile subject={subject} line={line} />
+    <section
+      aria-label="About this conversation"
+      className="shrink-0 border-b border-solid border-border-subtle bg-bg-page [@container(min-width:1024px)]:hidden"
+    >
+      {access.href ? (
+        <Link
+          href={access.href}
+          aria-label={line ? `Open ${access.name}, ${line}` : `Open ${access.name}`}
+          className={cn(
+            row,
+            "outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus",
+          )}
+        >
+          {body}
+        </Link>
+      ) : (
+        <div className={row}>{body}</div>
+      )}
     </section>
+  );
+}
+
+/** In the header's end from a 1024 px page: the same subject as a small secondary button with its
+ *  cover, so the conversation keeps one bar above the messages instead of two. */
+export function SubjectChip({ subject, context, teamMemberId }: SubjectProps) {
+  const { access, line } = useSubjectLine(subject, context, teamMemberId);
+  const inner = (
+    <>
+      <Cover access={access} tiny />
+      <span className="min-w-0 truncate">
+        <span className="text-sm font-semibold leading-sm text-text-primary">{access.name}</span>
+        {line && <span className="text-sm leading-sm text-text-tertiary"> · {line}</span>}
+      </span>
+      {access.href ? (
+        <Icon icon={ArrowRight01Icon} size={16} className="shrink-0 text-[color:var(--color-icon-secondary)]" />
+      ) : (
+        access.note && <span className="shrink-0 text-sm leading-sm text-text-tertiary">· {access.note}</span>
+      )}
+    </>
+  );
+  const chip =
+    "hidden min-h-[40px] min-w-0 max-w-[min(380px,45%)] items-center gap-4 rounded-lg border border-solid border-border py-2 pl-2 pr-4 [@container(min-width:1024px)]:inline-flex";
+  return access.href ? (
+    <Link
+      href={access.href}
+      aria-label={line ? `Open ${access.name}, ${line}` : `Open ${access.name}`}
+      className={cn(chip, "outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus")}
+    >
+      {inner}
+    </Link>
+  ) : (
+    <span className={chip}>{inner}</span>
   );
 }
 

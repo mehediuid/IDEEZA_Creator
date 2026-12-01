@@ -1,13 +1,14 @@
 "use client";
 
-// The Messages layout (spec §6), a workspace on the page frame (D7): the
-// title, then the list (320 px) beside the open conversation — two surfaces
-// that fill the frame and scroll on their own. They sit side by side from a
-// 768 px page container (the list, the gutter and a conversation as wide as a
-// rail); below it one shows at a time — the list on /messages, the
-// conversation anywhere under it, where the title steps aside for its
-// ‹ Messages. Under the title: the line that says this tab acts as someone
-// else, and the one error a store that can't be read leaves. The gear opens
+// The Messages layout (spec §6), laid out as the AI chat page: the list is a
+// column the full height of the page (the panel's rail width, 360 px, on the
+// surface, a hairline at its edge) with its own head (Messages and the gear),
+// and the open conversation fills the rest, open on the page — no frame, no
+// page title above (owner 2026-12-01). Each scrolls on its own. They sit side
+// by side from a 768 px page container; below it one shows at a time — the
+// list on /messages, the conversation anywhere under it, with its Back. Under
+// the list's head: the line that says this tab acts as someone else, and the
+// one error a store that can't be read leaves. The gear opens
 // Settings › Privacy & safety at "Who can message you", the rule's one home
 // (settings spec D13); the blocked list lives in Settings › Blocking.
 //
@@ -20,7 +21,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Settings02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { Banner, PAGE_CONTAINER, PageHeader, iconButtonVariants } from "@/components/ideeza";
+import { Banner, PAGE_CONTAINER, iconButtonVariants } from "@/components/ideeza";
 import { useManualProjects } from "@/lib/manual/projects";
 import { useMarket } from "@/lib/market/market-store";
 import { migrateSupportOnce } from "@/lib/messages/actions";
@@ -33,8 +34,8 @@ import { ConversationList } from "./conversation-list";
 import { MessagesViewProvider, useMessagesView } from "./messages-context";
 import { RfqThreadSync } from "./rfq-sync";
 
-/** A pane's surface: the list and the conversation are two of them, side by side on the page. */
-const PANE = "min-h-0 flex-col overflow-hidden rounded-2xl border border-solid border-border bg-bg-surface";
+/** A pane: the list and the conversation share one surface (the frame below), side by side. */
+const PANE = "min-h-0 flex-col overflow-hidden";
 
 function useSupportMigration() {
   const { ready, people } = useMessagesView();
@@ -67,45 +68,40 @@ function Panes({ children }: { children: React.ReactNode }) {
   useMessagesTitle();
   return (
     <div className={cn(PAGE_CONTAINER, "h-full")}>
-      <div className="flex h-full min-h-0 flex-col p-[var(--layout-page-inset)]">
-        <PageHeader
-          title="Messages"
-          description="Demo · messages stay in this browser."
-          descriptionClassName="text-md leading-md text-text-tertiary"
-          actions={
+      {/* Two columns the full height of the page, as the AI chat page (concept-chat.tsx): no frame
+          and no page title above them (owner 2026-12-01: "why box style? the AI prompt page is all
+          open"). */}
+      <div className="flex h-full min-h-0">
+        <section
+          aria-label="Conversations"
+          className={cn(
+            PANE,
+            "w-full bg-bg-surface [@container(min-width:768px)]:flex [@container(min-width:768px)]:w-[var(--layout-rail)] [@container(min-width:768px)]:shrink-0 [@container(min-width:768px)]:border-r [@container(min-width:768px)]:border-solid [@container(min-width:768px)]:border-border",
+            open ? "hidden" : "flex",
+          )}
+        >
+          {/* The column's head, as the AI chat rail's: the title and the gear on one line. */}
+          {/* 72 tall, as the conversation's header, so the two lines under them run as one. */}
+          <header className="flex min-h-[72px] shrink-0 items-center gap-4 border-b border-solid border-border px-[var(--spacing-9)] py-4">
+            <h1 className="min-w-0 flex-1 truncate text-lg font-semibold leading-lg text-text-primary">Messages</h1>
             <Link
               href={MESSAGE_SETTINGS_HREF}
               aria-label="Message settings"
               title="Message settings"
-              className={cn(iconButtonVariants({ hierarchy: "ghost", size: "lg" }), "max-md:size-[var(--touch-min)]")}
+              className={cn(iconButtonVariants({ hierarchy: "ghost", size: "md" }), "max-md:size-[var(--touch-min)]")}
             >
               <Icon icon={Settings02Icon} size={20} />
             </Link>
-          }
-          className={cn("shrink-0", open && "hidden [@container(min-width:768px)]:flex")}
-        />
-        <div className="mb-12 flex shrink-0 flex-col gap-6 empty:hidden">
-          {unreadable && <Banner tone="error">This browser&apos;s messages couldn&apos;t be read, so new ones can&apos;t be saved.</Banner>}
-          <ActingBanner />
-        </div>
-        <div className="flex min-h-0 flex-1 gap-[var(--layout-gutter)]">
-          <section
-            aria-label="Conversations"
-            className={cn(
-              PANE,
-              "w-full [@container(min-width:768px)]:flex [@container(min-width:768px)]:w-[320px] [@container(min-width:768px)]:shrink-0",
-              open ? "hidden" : "flex",
-            )}
-          >
-            <ConversationList />
-          </section>
-          <section
-            aria-label="Conversation"
-            className={cn(PANE, "min-w-0 flex-1 [@container(min-width:768px)]:flex", open ? "flex" : "hidden")}
-          >
-            {children}
-          </section>
-        </div>
+          </header>
+          <div className="flex shrink-0 flex-col gap-4 px-8 pt-6 empty:hidden">
+            {unreadable && <Banner tone="error">This browser&apos;s messages couldn&apos;t be read, so new ones can&apos;t be saved.</Banner>}
+            <ActingBanner />
+          </div>
+          <ConversationList />
+        </section>
+        <section aria-label="Conversation" className={cn(PANE, "min-w-0 flex-1 bg-bg-page [@container(min-width:768px)]:flex", open ? "flex" : "hidden")}>
+          {children}
+        </section>
       </div>
     </div>
   );

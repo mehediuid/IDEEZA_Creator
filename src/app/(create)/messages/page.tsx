@@ -4,5 +4,5 @@
 import { PaneState } from "@/components/messages/pane-state";
 
 export default function MessagesPage() {
-  return <PaneState title="Choose a conversation" />;
+  return <PaneState title="Choose a conversation" body="Pick one from the list to read it and reply." />;
 }
