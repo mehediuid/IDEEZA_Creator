@@ -6,6 +6,9 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-074](#cl-074-mobile-app-a-plain-chevron-back-on-every-screen-appearance-without-default-units) | Mobile app: a plain chevron Back on every screen; Appearance without Default units | 1 Dec 2026 | Not created yet | Not started |
+| [CL-073](#cl-073-mobile-app-messages-manufacturer-conversations-with-their-quote-and-order-cards) | Mobile app Messages: manufacturer conversations with their quote and order cards | 1 Dec 2026 | Not created yet | Not started |
+| [CL-072](#cl-072-every-text-box-a-thin-round-scroll-bar) | Every text box: a thin round scroll bar | 1 Dec 2026 | Not created yet | Not started |
 | [CL-071](#cl-071-mobile-app-tab-bar-the-tab-youre-on-in-the-brand-colour-a-smaller-ai-orb) | Mobile app tab bar: the tab you're on in the brand colour, a smaller AI orb | 1 Dec 2026 | [PR-9905](https://ideeza.atlassian.net/browse/PR-9905) (one Story with CL-070) | Not started |
 | [CL-070](#cl-070-mobile-app-chat-plain-top-bar-icons-a-quiet-text-box-bubbles-with-the-time-inside-sent-and-seen) | Mobile app chat: plain top-bar icons, a quiet text box, bubbles with the time inside, Sent and Seen | 1 Dec 2026 | [PR-9905](https://ideeza.atlassian.net/browse/PR-9905) (one Story with CL-071) | Not started |
 | [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web) | Mobile app Messages: the name beside Back, how they stand in the subject line, a freelancer's profile on the web | 30 Nov 2026 | [PR-9901](https://ideeza.atlassian.net/browse/PR-9901) | Ready for development |
@@ -101,6 +104,114 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-074 Mobile app: a plain chevron Back on every screen; Appearance without Default units
+
+**In the prototype:** 1 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** every screen of the mobile app with a top bar, the Feed's and a profile's search, a clip page, and Settings › Appearance & accessibility (`/m/settings/appearance`). Mobile app only. This changes [CL-070](#cl-070-mobile-app-chat-plain-top-bar-icons-a-quiet-text-box-bubbles-with-the-time-inside-sent-and-seen) (which did it for a conversation and the Messages inbox) and [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
+
+Back looks the same everywhere: the plain chevron a conversation got in CL-070. And Appearance no longer offers the editors' default units, since the editors are on the website.
+
+### What to build
+
+**Top bar, every screen**
+
+- [ ] Back is a chevron as a plain icon (no box, no fill), 44 px to tap, at the screen's left edge, so the chevron lines up with the 16 px gutter.
+- [ ] The buttons on the right (⋯, settings, search, filters) are plain icons too, at the right edge.
+- [ ] The title stays centred, as before.
+- [ ] The Feed's search and a profile's search: the same chevron Back at the edge, the search field right after it.
+- [ ] A clip page (a video under the bar): Back is the chevron, on its small glass backing, so it stays visible on a bright video.
+
+**Settings › Appearance & accessibility**
+
+- [ ] Display (Theme, Text size, High contrast, Reduce motion) and Videos › Data saver, as before.
+- [ ] No Editors › Default units on the phone, and the phone's search doesn't find it. The website keeps it.
+
+### Design
+
+- Mobile design system only. Back and the bar's buttons: A02 Icon Button, Ghost, XL (44 px), icon 22, Back arrow-left-01.
+- Over a video: the media glass fill (`glass-fill-sm`), white icon.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After |
+| --- | --- |
+| ![Appearance & accessibility: a plain chevron Back; Display and Data saver, no Default units](docs/changelog/2026-12-01-m-appearance-after.png) | ![A conversation's bar as on every screen: the chevron Back at the edge](docs/changelog/2026-12-01-m-rfq-order-card-after.png) |
+
+---
+
+## CL-073 Mobile app Messages: manufacturer conversations with their quote and order cards
+
+**In the prototype:** 1 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the mobile app's Messages (`/m/messages`) and a conversation with a manufacturer (`/m/messages/<id>`). Mobile app only. This changes [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web).
+
+The phone's Messages now lists the conversations with manufacturers, as the website's Messages does, and opening one shows what happened on the request: the quotes, the revision asked for, the accepted quote, the order and the manufacturer's question. Manufacturing itself stays on the website, so these cards are to read; their buttons open the website.
+
+### What to build
+
+**The inbox**
+
+- [ ] A conversation with a manufacturer shows in the phone's inbox as soon as there is one on the website, with the request in the subject line: *PrecisionCircuit Co. · RFQ-1042 · Heart Rate Band*. It moves up and reads unread when the manufacturer adds something (a quote, an order step).
+
+**Inside the conversation**, the cards sit between the messages by their time, yours on the right, theirs on the left:
+
+- [ ] **Quote Request Sent** (*Sent Again* for a repeat): *Quote request RFQ-1042 · Heart Rate Band*, then Services, Volume, Need by, Files.
+- [ ] **Quote Received** / **Revised Quote**: *QT-1042-1 · PrecisionCircuit Co.*, then Item, Qty, Unit price, Total, Lead time, Substitute (in the warning colour while there are parts to review), Valid until, and *Also quoted: …* when it prices more quantities. While it's open: *Accept it, reject it or ask for a revised quote on the website.* and **Open on the web** (the project's Quotes page, in a new tab). Once it isn't open, its status chip (Accepted, Rejected, Expired…). An older quote reads *Replaced by the revised quote below.*
+- [ ] **Revised Quote Requested**: what you asked.
+- [ ] **Quote Accepted**: Qty, Total, Lead time.
+- [ ] **Order Created**: *ORD-102392 · Smart Plant Pot* with its status chip, then Qty, Paid, Delivery (*Arrives by 2 Dec* or *Delivered …*), the line about the money (*Held by IDEEZA · released when you confirm delivery or on 16 Dec*), the manufacturer's question with *Answer it on the website.* while it waits (or *Your answer: …*), and **View order on the web** (the order's page, in a new tab).
+- [ ] A decline, a withdrawal, an expiry or *not chosen* is one centred line.
+- [ ] The message box works as in any conversation.
+
+**Prototype only** (nothing to build): so Messages is never empty, every account also gets three conversations with the sample freelancers about the sample hires: Kurt Bates (Smart Home Hub PCB, milestone 2 delivered, unread), Klaus Brenner (the enclosure, a question about the wall, unread) and Samir Patel (the soil sensor firmware), and the conversations about its sample manufacturing work.
+
+### Design
+
+- Mobile design system only. A card: `bg-surface`, a 1 px `border` line, radius `xl`, 280 px wide; caption Body/XS `text-tertiary`, title `rowTitle`; facts in two columns, labels `text-tertiary`, values `text-primary`. The question on `bg-subtle`. Chips: the website's quote and order chips (A17 Badge).
+- **Open on the web** / **View order on the web**: A01 Secondary MD, full width, globe icon.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After | After |
+| --- | --- | --- |
+| ![Messages: freelancers and manufacturers in the inbox, each with its subject line](docs/changelog/2026-12-01-m-messages-demo-inbox-after.png) | ![A manufacturer conversation: the request, the first quote, the revision asked for and the open revised quote with Open on the web](docs/changelog/2026-12-01-m-rfq-quote-card-after.png) | ![The order card: Needs your answer, Qty, Paid, Delivery, the money line, the manufacturer's question and View order on the web](docs/changelog/2026-12-01-m-rfq-order-card-after.png) |
+
+---
+
+## CL-072 Every text box: a thin round scroll bar
+
+**In the prototype:** 1 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** every text box that can scroll, on the website and in the mobile app: a conversation's message box, the AI prompt, comments, descriptions and the rest.
+
+When the text grows past the box's height, the box scrolls with a thin, round bar inside it, not the browser's grey bar.
+
+### What to build
+
+- [ ] The bar shows only while the text is longer than the box.
+- [ ] A thin round thumb (4 px wide in an 8 px gutter) in the strong border colour, on a clear track, kept 8 px off the box's top and bottom so it never touches the rounded corners.
+- [ ] The same in every text box, light and dark.
+- [ ] Browsers that don't allow styling a scroll bar (Firefox) keep their own.
+
+### Design
+
+- Thumb `border-strong`, radius `full`; track transparent; inset `spacing-4` (8 px).
+
+### Screenshots
+
+A small change to the browser's own bar, so no before.
+
+| After |
+| --- |
+| ![The mobile app's message box with a long message: the thin round scroll bar inside it](docs/changelog/2026-12-01-text-box-scroll-bar-after.png) |
 
 ---
 
