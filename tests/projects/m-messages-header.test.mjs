@@ -72,3 +72,10 @@ test("each bubble's time sits inside it under the text, with your Sent ✓ / See
   assert.match(timeline, /\{!hasBubble && <StampLine stamp=\{stamp\} edited=\{edited\} \/>\}/);
   assert.doesNotMatch(timeline, /\{messages\}\s*\{time\}/);
 });
+
+test("the tab bar: the current tab in brand, the others one grey, the AI orb 40", () => {
+  const bar = read("tab-bar.tsx");
+  assert.match(bar, /current \? "text-\[color:var\(--color-icon-brand\)\]" : "text-\[color:var\(--color-icon-default\)\]"/);
+  assert.match(bar, /current \? "text-text-brand" : "text-text-tertiary"/);
+  assert.match(bar, /width=\{40\} height=\{40\} className="size-\[40px\]"/);
+});
