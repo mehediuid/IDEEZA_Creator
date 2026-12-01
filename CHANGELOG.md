@@ -8,8 +8,8 @@ to build and how to check it is done, and links to its Jira ticket.
 | --- | --- | --- | --- | --- |
 | [CL-079](#cl-079-website-styles-that-did-nothing-now-work) | Website: styles that did nothing now work | 2 Dec 2026 | Not created yet | Not started |
 | [CL-078](#cl-078-mobile-app-design-system-colours-layers-motion-and-sizes-on-every-screen) | Mobile app: design-system colours, layers, motion and sizes on every screen | 2 Dec 2026 | Not created yet | Not started |
-| [CL-077](#cl-077-mobile-app-popups-every-sheet-and-menu-in-one-quieter-style) | Mobile app popups: every sheet and menu in one quieter style | 2 Dec 2026 | [PR-9945](https://ideeza.atlassian.net/browse/PR-9945) | Not started |
-| [CL-076](#cl-076-mobile-app-log-in-and-sign-up-the-way-in-opens-on-log-in-with-a-larger-form) | Mobile app Log In and Sign up: the way in opens on Log In, with a larger form | 2 Dec 2026 | [PR-9944](https://ideeza.atlassian.net/browse/PR-9944) | Not started |
+| [CL-077](#cl-077-mobile-app-popups-every-sheet-and-menu-in-one-quieter-style) | Mobile app popups: every sheet and menu in one quieter style | 2 Dec 2026 | [PR-9945](https://ideeza.atlassian.net/browse/PR-9945) | Ready for development |
+| [CL-076](#cl-076-mobile-app-log-in-and-sign-up-the-way-in-opens-on-log-in-with-a-larger-form) | Mobile app Log In and Sign up: the way in opens on Log In, with a larger form | 2 Dec 2026 | [PR-9944](https://ideeza.atlassian.net/browse/PR-9944) | Ready for development |
 | [CL-075](#cl-075-web-messages-laid-out-like-the-ai-chat-page-drawn-from-the-design-system) | Web Messages: laid out like the AI chat page, drawn from the design system | 2 Dec 2026 | Not created yet | Not started |
 | [CL-074](#cl-074-mobile-app-a-plain-chevron-back-on-every-screen-appearance-without-default-units) | Mobile app: a plain chevron Back on every screen; Appearance without Default units | 1 Dec 2026 | Not created yet | Not started |
 | [CL-073](#cl-073-mobile-app-messages-manufacturer-conversations-with-their-quote-and-order-cards) | Mobile app Messages: manufacturer conversations with their quote and order cards | 1 Dec 2026 | Not created yet | Not started |
@@ -194,7 +194,7 @@ The mobile app was never built (no ticket in development), so there is no before
 
 ## CL-077 Mobile app popups: every sheet and menu in one quieter style
 
-**In the prototype:** 2 December 2026 · **Jira:** [PR-9945](https://ideeza.atlassian.net/browse/PR-9945) · **Production:** Not started
+**In the prototype:** 2 December 2026 · **Jira:** [PR-9945](https://ideeza.atlassian.net/browse/PR-9945) · **Production:** Ready for development
 
 **Screen:** every popup in the mobile app: the sheets (a title, a few lines and buttons, such as *Sign out of IDEEZA?*), the confirm sheets, the menus (⋯ on a conversation, a project, a clip) and the 3D part panel on a product's 3D model. Mobile app only. This changes the sheet and the menu in [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
 
@@ -242,7 +242,7 @@ The mobile app was never built (no ticket in development), so there is no before
 
 ## CL-076 Mobile app Log In and Sign up: the way in opens on Log In, with a larger form
 
-**In the prototype:** 2 December 2026 · **Jira:** [PR-9944](https://ideeza.atlassian.net/browse/PR-9944) · **Production:** Not started
+**In the prototype:** 2 December 2026 · **Jira:** [PR-9944](https://ideeza.atlassian.net/browse/PR-9944) · **Production:** Ready for development
 
 **Screen:** Log In (`/m/sign-in`), Sign up (`/m/sign-up`), and every way into the app that opened Welcome (`/m/welcome`). Mobile app only. This changes [CL-009](#cl-009-mobile-app-splash-onboarding-welcome-and-log-in): there is no Welcome screen any more, and Log In and Sign up are laid out again.
 
