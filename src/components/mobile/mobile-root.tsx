@@ -17,6 +17,7 @@ import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { DS_DEFAULT_BUTTON_PAD, FramedProvider, PATH_MESSAGE, useDeviceMode, useVisibleViewport } from "./device";
 import { MobileGate } from "./account/mobile-gate";
+import { RfqThreadSync } from "@/components/messages/rfq-sync";
 import { BuildWatcher } from "./ai/build-watcher";
 import { BackOnlineToast } from "./kit/states";
 import { PendingToast, ToastProvider } from "./kit/toast";
@@ -107,6 +108,9 @@ function MobileApp({ framed, children }: { framed: boolean; children: React.Reac
           <BackOnlineToast />
           <PendingToast />
           <BuildWatcher />
+          {/* Manufacturer conversations in Messages follow the manufacturing record here too, as on
+              the web's Messages (owner 2026-12-01: every demo conversation shows on the phone). */}
+          <RfqThreadSync />
         </ToastProvider>
       </div>
     </FramedProvider>

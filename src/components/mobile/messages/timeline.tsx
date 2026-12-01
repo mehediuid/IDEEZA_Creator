@@ -42,6 +42,11 @@ import { BUBBLE, BubbleMeta, bubbleTone, ContextCard, SystemNote, TEXT_ACTION, t
 import { useSubjectAccess } from "./view";
 
 const NEAR_BOTTOM_PX = 96;
+const NO_CARDS: readonly ThreadCard[] = [];
+
+/** Something in the thread that isn't a message (a manufacturer's quote or order card), placed by
+ *  its time: on your side, theirs, or centred (`mine: null`, a line such as "… declined"). */
+export type ThreadCard = { key: string; at: number; mine: boolean | null; node: React.ReactNode };
 
 /** A message on its way, shown until the store has it. */
 export type SendingItem = { id: string; text: string; fileNames: string[]; cards: CardRef[]; at: number };
@@ -305,6 +310,7 @@ export function Timeline({
   unsent,
   handlers,
   onAway,
+  cards = NO_CARDS,
 }: {
   conversationId: string | null;
   entries: readonly Entry[];
@@ -321,6 +327,8 @@ export function Timeline({
   handlers: TimelineHandlers;
   /** Whether you've scrolled away from the newest (the context card folds to one line). */
   onAway: (away: boolean) => void;
+  /** Cards drawn between the messages by time (a manufacturer conversation's quotes and orders). */
+  cards?: readonly ThreadCard[];
 }) {
   const { me, now, people, data } = useMessagesView();
   const infoOf = useContextInfo(teamMemberId, subject);
@@ -328,7 +336,8 @@ export function Timeline({
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const atBottom = React.useRef(true);
-  const rows = React.useMemo(() => threadRowsOf(entries), [entries]);
+  const rows = React.useMemo(() => threadRowsOf(entries, undefined, cards), [entries, cards]);
+  const cardOf = React.useMemo(() => new Map(cards.map((c) => [c.key, c])), [cards]);
   const conversation = conversationId ? (data.conversations.find((c) => c.id === conversationId) ?? null) : null;
   const roleOf = React.useCallback(
     (id: string) =>
@@ -397,6 +406,18 @@ export function Timeline({
               <p key={row.key} className={cn(T.meta, "text-center")}>
                 {phoneContextSentenceOf(row.entry.context, infoOf(row.entry.context))}
               </p>
+            );
+          }
+          if (row.kind === "extra") {
+            const card = cardOf.get(row.key);
+            if (!card) return null;
+            return (
+              <div
+                key={row.key}
+                className={cn("flex", card.mine === null ? "justify-center" : card.mine ? "justify-end pl-24" : "justify-start pr-24")}
+              >
+                {card.node}
+              </div>
             );
           }
           const side: Side = row.from === me ? "yours" : "theirs";
