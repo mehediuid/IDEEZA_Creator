@@ -14,7 +14,7 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowDown01Icon, ArrowLeft02Icon, Clock02Icon, Delete02Icon, MoreVerticalIcon, PlayIcon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowLeft01Icon, Clock02Icon, Delete02Icon, MoreVerticalIcon, PlayIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Avatar } from "@/components/ideeza/avatar";
 import { IconButton } from "@/components/ideeza/icon-button";
@@ -109,9 +109,10 @@ export function ProfileSearchScreen() {
             remember((at) => ({ kind: "query", text: q, at }));
             field.current?.blur();
           }}
-          className="flex h-[56px] shrink-0 items-center gap-4 px-8"
+          className="flex h-[56px] shrink-0 items-center gap-2 pr-8"
         >
-          <IconButton type="button" hierarchy="secondary" size="xl" aria-label="Back" icon={<Icon icon={ArrowLeft02Icon} size={22} />} onClick={back} />
+          {/* Back as every top bar draws it: a plain chevron at the edge (owner 2026-12-01). */}
+          <IconButton type="button" hierarchy="ghost" size="xl" aria-label="Back" icon={<Icon icon={ArrowLeft01Icon} size={22} />} onClick={back} />
           <SearchInput
             ref={field}
             size="xl"

@@ -1,10 +1,13 @@
 "use client";
 
 // Figma "Mobile / Top bar" (Shared kit 10600:21, Project Details 10325:20):
-// 56 tall, 16 to each side, Back on the left (A02 Icon Button, Secondary, 44,
-// arrow-left-02), the title centred (Heading/H6, text/primary) and a right
-// slot of 44 px buttons 8 apart (A02 Secondary — ⋯, settings, search). With no
-// Back the left slot stays empty, so the title keeps the centre.
+// 56 tall, Back on the left, the title centred (Heading/H6, text/primary) and a
+// right slot of 44 px buttons (⋯, settings, search). With no Back the left slot
+// stays empty, so the title keeps the centre. Owner 2026-12-01 (first on a
+// conversation, then "do it everywhere"): Back is a chevron (arrow-left-01) and
+// every button is a plain icon (A02 Ghost, still 44 to tap), not a boxed
+// Secondary; the buttons sit at the screen's edges so the chevron lines up with
+// the 16 px gutter. `plain={false}` keeps the old boxed look.
 //
 // Back never pushes: it goes to the previous screen when the app has one in
 // this tab's history (nav-trail.ts), else it replaces this screen with its
@@ -32,7 +35,7 @@ export function TopBar({
   titleAs: TitleTag = "h1",
   actions = [],
   align = "center",
-  plain = false,
+  plain = true,
   className,
 }: {
   title?: React.ReactNode;
@@ -46,8 +49,8 @@ export function TopBar({
   actions?: TopBarAction[];
   /** `start`: the title sits beside Back, as a chat app's header (a conversation: avatar, name, role). */
   align?: "center" | "start";
-  /** Back and the actions as plain icons (DS ghost) instead of boxed buttons: a conversation's bar,
-   *  where boxes beside the avatar and name read heavy (owner 2026-12-01). Still 44 px targets. */
+  /** Back and the actions as plain icons (DS ghost), Back a chevron, at the screen's edges: every
+   *  bar since 2026-12-01 (owner). `false`: the boxed Secondary buttons. Still 44 px targets. */
   plain?: boolean;
   className?: string;
 }) {

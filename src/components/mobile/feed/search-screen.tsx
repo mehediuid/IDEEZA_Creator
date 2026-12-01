@@ -26,7 +26,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ArrowLeft02Icon,
+  ArrowLeft01Icon,
   ArrowRight01Icon,
   Cancel01Icon,
   Clock01Icon,
@@ -187,8 +187,9 @@ export function SearchScreen() {
   return (
     <Screen
       top={
-        <form role="search" onSubmit={submit} className="flex h-[56px] shrink-0 items-center gap-4 px-8">
-          <IconButton type="button" hierarchy="secondary" size="xl" aria-label="Back" icon={<Icon icon={ArrowLeft02Icon} size={22} />} onClick={back} />
+        <form role="search" onSubmit={submit} className="flex h-[56px] shrink-0 items-center gap-2 pr-8">
+          {/* Back as every top bar draws it: a plain chevron at the edge (owner 2026-12-01). */}
+          <IconButton type="button" hierarchy="ghost" size="xl" aria-label="Back" icon={<Icon icon={ArrowLeft01Icon} size={22} />} onClick={back} />
           <div className="flex h-[44px] min-w-0 flex-1 items-center gap-4 rounded-xl border-[length:var(--border-width-1-5)] border-solid border-[var(--color-input-border)] bg-[var(--color-input-bg)] pl-6 focus-within:border-[var(--color-input-border-focus)] focus-within:shadow-focus-brand">
             <span className="text-[color:var(--color-icon-default)]">
               <Icon icon={Search01Icon} size={16} />
