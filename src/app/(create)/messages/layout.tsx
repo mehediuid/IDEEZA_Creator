@@ -10,6 +10,7 @@ import * as React from "react";
 import { Page } from "@/components/ideeza/page";
 import { PageHeader } from "@/components/ideeza/page-header";
 import { MessagesShell } from "@/components/messages/messages-shell";
+import { PostToastProvider } from "@/components/innovations/toast";
 
 export const metadata: Metadata = { title: "Messages · IDEEZA" };
 
@@ -18,15 +19,14 @@ export default function MessagesLayout({ children }: { children: React.ReactNode
     <React.Suspense
       fallback={
         <Page>
-          <PageHeader
-            title="Messages"
-            description="Demo · messages stay in this browser."
-            descriptionClassName="text-md leading-md text-text-tertiary"
-          />
+          <PageHeader title="Messages" />
         </Page>
       }
     >
-      <MessagesShell>{children}</MessagesShell>
+      {/* The shared toast ("Request deleted · Undo") outlives the page change back to the list. */}
+      <PostToastProvider>
+        <MessagesShell>{children}</MessagesShell>
+      </PostToastProvider>
     </React.Suspense>
   );
 }

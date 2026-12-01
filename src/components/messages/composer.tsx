@@ -7,9 +7,9 @@
 // send keeps the draft and says why under the field.
 
 import * as React from "react";
-import { Add01Icon, Cancel01Icon, Folder01Icon, Image01Icon, Pdf01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Cancel01Icon, Folder01Icon, Image01Icon, Pdf01Icon, SentIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { Button, Textarea } from "@/components/ideeza";
+import { IconButton, Spinner, Textarea } from "@/components/ideeza";
 import { sendMessage, type NewConversation } from "@/lib/messages/actions";
 import { fileError } from "@/lib/messages/rules";
 import { COUNT_FROM, FILE_TYPES, FILES_MAX, ME, TEXT_MAX, type CardRef, type ContextRef, type PersonId } from "@/lib/messages/types";
@@ -140,7 +140,10 @@ export function Composer({
   const describedBy = [showCount ? counterId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className="flex shrink-0 flex-col gap-3 border-t border-solid border-border bg-bg-surface px-6 py-4 md:px-8">
+    // As the phone's approved composer (CL-070), on the page as the phone's: no line above it, round +
+    // and Send at even ends, the field in the input fill with no outline until it is focused, Send quiet
+    // until there is something to send and then the brand button.
+    <div className="mx-auto flex w-full max-w-[720px] shrink-0 flex-col gap-3 px-6 pb-6 pt-4 md:px-12">
       {pendingLine && (
         <p className="w-fit max-w-full truncate rounded-full bg-bg-subtle px-4 py-1 text-md leading-md text-text-secondary">
           {pendingLine}
@@ -183,7 +186,7 @@ export function Composer({
           align="start"
           items={addItems}
           trigger={<Icon icon={Add01Icon} size={20} />}
-          className="size-[42px]"
+          className="size-[44px] rounded-full"
         />
         <Textarea
           ref={fieldRef}
@@ -204,20 +207,26 @@ export function Composer({
           aria-label={`Message to ${recipientName}`}
           aria-describedby={describedBy}
           placeholder="Write a message…"
-          containerClassName="min-w-0 flex-1"
+          containerClassName="min-h-[44px] min-w-0 flex-1 border-[var(--color-input-bg)] bg-[var(--color-input-bg)] hover:border-[var(--color-input-bg)]"
           className="max-h-[200px] resize-none overflow-y-auto py-[var(--spacing-5)] max-md:min-h-[var(--touch-min)]"
         />
-        <Button
+        {/* Nothing to send: a plain, quiet icon (aria-disabled, so it stays in the tab order); something
+            to send: the brand button. */}
+        <IconButton
           type="button"
-          hierarchy="primary"
-          size="lg"
-          disabled={!canSend}
-          loading={sending}
-          onClick={() => void send()}
-          className="max-md:min-h-[var(--touch-min)]"
-        >
-          Send
-        </Button>
+          hierarchy={canSend ? "primary" : "ghost"}
+          size="xl"
+          aria-label={sending ? "Sending" : "Send"}
+          aria-disabled={!canSend || undefined}
+          icon={sending ? <Spinner size={20} /> : <Icon icon={SentIcon} size={22} />}
+          className={cn(
+            "rounded-[var(--radius-full)]",
+            !canSend && "cursor-default text-[color:var(--color-icon-disabled)] hover:bg-transparent",
+          )}
+          onClick={() => {
+            if (canSend) void send();
+          }}
+        />
       </div>
       {(showCount || error) && (
         <div className="flex items-start justify-between gap-4">

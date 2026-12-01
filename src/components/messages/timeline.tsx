@@ -1,9 +1,14 @@
 "use client";
 
-// The conversation's timeline (spec §6), its own scroll area: the safety line
-// first, a divider per day, context entries as a centred line, and messages in
+// The conversation's timeline (spec §6), its own scroll area: the safety note
+// first (a quiet line: no box, owner 2026-12-01 "still congested"), a plain
+// centred label per day,
+// context entries as a centred line — but not the opening one when it is what
+// the subject band above already says (`leadContext`), and messages in
 // groups (one sender, minutes apart) with the sender's name above in a team
-// conversation and the time under the group. It opens at the newest entry and
+// conversation. Each bubble carries its own time inside it and, on yours,
+// Sent ✓ · Seen ✓✓ (the phone's approved chat look, CL-070); the group's last
+// bubble points at its sender. It opens at the newest entry and
 // follows new ones while the reader is at the bottom (or wrote it). A manufacturer's conversation
 // also shows its manufacturing cards (`cards`, drawn from the manufacturing record, never stored as
 // messages), placed among the messages by their time.
@@ -11,12 +16,14 @@
 import * as React from "react";
 import { Shield01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { contextSentenceOf } from "@/lib/messages/people";
-import { clockOf, dayLabelOf } from "@/lib/messages/rules";
-import type { ContextEntry, Entry, MessageEntry, Participant, Subject } from "@/lib/messages/types";
+import { Avatar } from "@/components/ideeza";
+import { contextSentenceOf, initialsOfName } from "@/lib/messages/people";
+import { firstNameOf, seenByOf, seenWordsOf } from "@/lib/messages/phone";
+import { dayLabelOf, sameContext } from "@/lib/messages/rules";
+import type { ContextEntry, ContextRef, Entry, MessageEntry, Participant, Subject } from "@/lib/messages/types";
 import { cn } from "@/lib/utils";
 import { useContextInfo } from "./context-card";
-import { MessageItem } from "./message-item";
+import { MessageItem, type Stamp } from "./message-item";
 import { useMessagesView } from "./messages-context";
 import type { DateLocale } from "@/lib/settings/prefs";
 import { useDates } from "@/lib/settings/use-dates";
@@ -76,6 +83,7 @@ export function Timeline({
   readOnly,
   onReport,
   cards = NO_CARDS,
+  leadContext = null,
 }: {
   conversationId: string | null;
   entries: readonly Entry[];
@@ -88,15 +96,26 @@ export function Timeline({
   readOnly: boolean;
   onReport: (entryId: string) => void;
   cards?: readonly TimelineCard[];
+  /** What the subject band above says this conversation is about. */
+  leadContext?: ContextRef | null;
 }) {
-  const { me, now, people } = useMessagesView();
+  const { me, now, people, data } = useMessagesView();
+  const conversation = conversationId ? (data.conversations.find((c) => c.id === conversationId) ?? null) : null;
   const infoOf = useContextInfo(teamMemberId, subject);
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
   const atBottom = React.useRef(true);
   // Settings › Language › Date & Time Formatting.
   const { locale } = useDates();
-  const rows = React.useMemo(() => rowsOf(entries, cards, now, locale), [entries, cards, now, locale]);
+  const rows = React.useMemo(() => {
+    const all = rowsOf(entries, cards, now, locale);
+    // The opening context line repeats the band: leave it out (a later change of subject still shows).
+    const first = all.findIndex((r) => r.kind !== "day");
+    const opening = all[first];
+    return opening?.kind === "context" && leadContext && sameContext(opening.entry.context, leadContext)
+      ? all.filter((_, i) => i !== first)
+      : all;
+  }, [entries, cards, now, locale, leadContext]);
   const last = entries[entries.length - 1];
   const lastCard = cards[cards.length - 1];
 
@@ -143,19 +162,17 @@ export function Timeline({
       }}
       className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
     >
-      <div ref={contentRef} className="mx-auto flex w-full max-w-[880px] flex-col gap-6 px-6 py-8 md:px-8">
-        <p className="mx-auto flex max-w-[52ch] items-start gap-2 text-center text-md leading-md text-text-secondary">
-          <Icon icon={Shield01Icon} size={16} className="mt-[2px] shrink-0" />
-          <span>IDEEZA never asks you to pay or share your wallet phrase in Messages.</span>
+      <div ref={contentRef} className="mx-auto flex w-full max-w-[720px] flex-col gap-8 px-8 py-12 md:px-12">
+        <p className="mx-auto max-w-[62ch] text-center text-sm leading-sm text-text-tertiary">
+          <Icon icon={Shield01Icon} size={14} className="mr-2 inline-block align-[-2px]" />
+          IDEEZA never asks you to pay or share your wallet phrase in Messages.
         </p>
         {rows.map((row) => {
           if (row.kind === "day") {
             return (
-              <div key={row.key} className="flex items-center gap-4">
-                <span aria-hidden className="h-px flex-1 bg-border" />
-                <p className="text-md font-medium leading-md text-text-tertiary">{row.label}</p>
-                <span aria-hidden className="h-px flex-1 bg-border" />
-              </div>
+              <p key={row.key} className="text-center text-sm font-medium leading-sm text-text-tertiary">
+                {row.label}
+              </p>
             );
           }
           if (row.kind === "card") {
@@ -167,27 +184,58 @@ export function Timeline({
           }
           if (row.kind === "context") {
             return (
-              <p key={row.entry.id} className="mx-auto max-w-[62ch] text-center text-md leading-md text-text-secondary">
+              <p key={row.entry.id} className="mx-auto max-w-[62ch] text-center text-sm leading-sm text-text-secondary">
                 {contextSentenceOf(row.entry.context, infoOf(row.entry.context))}
               </p>
             );
           }
           const mine = row.from === me;
-          const name = mine ? "You" : people.personOf(row.from, snapshots).name;
-          const tail = row.items[row.items.length - 1];
-          return (
-            <div key={row.key} className={cn("flex flex-col gap-2", mine ? "items-end" : "items-start")}>
+          const sender = people.personOf(row.from, snapshots);
+          const name = mine ? "You" : sender.name;
+          const last = row.items[row.items.length - 1];
+          const bubbles = (
+            <>
               {team && !mine ? (
-                <p className="px-1 text-md font-semibold leading-md text-text-secondary">{name}</p>
+                <p className="px-1 text-sm font-semibold leading-sm text-text-secondary">{name}</p>
               ) : (
                 <span className="sr-only">{name}</span>
               )}
-              {row.items.map((e) => (
-                <MessageItem key={e.id} entry={e} mine={mine} readOnly={readOnly} onReport={onReport} />
-              ))}
-              <p className="px-1 text-md leading-md text-text-tertiary">
-                <time dateTime={new Date(tail.at).toISOString()}>{clockOf(tail.at, locale)}</time>
-              </p>
+              {row.items.map((e) => {
+                const seenBy = mine && conversation ? seenByOf(conversation, e.at, me) : null;
+                const stamp: Stamp = {
+                  at: e.at,
+                  status: seenBy ? (seenBy.length ? "seen" : "sent") : null,
+                  words: seenBy?.length
+                    ? seenWordsOf(
+                        seenBy.map((id) => firstNameOf(people.personOf(id, snapshots).name)),
+                        team,
+                      )
+                    : "Sent",
+                };
+                return (
+                  <MessageItem
+                    key={e.id}
+                    entry={e}
+                    mine={mine}
+                    tail={e === last}
+                    stamp={stamp}
+                    readOnly={readOnly}
+                    onReport={onReport}
+                  />
+                );
+              })}
+            </>
+          );
+          // Theirs: their picture beside the run, at its last bubble, so whose message it is reads at a
+          // glance (yours sit on the right with Sent / Seen). The same DS Avatar as the list and header.
+          return mine ? (
+            <div key={row.key} className="flex flex-col items-end gap-2">
+              {bubbles}
+            </div>
+          ) : (
+            <div key={row.key} className="flex items-end gap-4">
+              <Avatar size="sm" initials={sender.initials || initialsOfName(sender.name)} className="mb-1" />
+              <div className="flex min-w-0 flex-1 flex-col items-start gap-2">{bubbles}</div>
             </div>
           );
         })}

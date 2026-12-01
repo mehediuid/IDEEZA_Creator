@@ -109,6 +109,30 @@ export function syncRfqThreads(messages: MessagesData, data: ManufacturingData, 
  * - accepted / order: you accepted and paid, and the order was made (I05, AFT03, AFT04).
  * - line: a decline (with its reason), a withdrawal, a rejection, an expiry, "not chosen".
  */
+/** The list row's last line for a manufacturer's conversation: what its newest card says
+ *  ("Quote received", "Order created", "PrecisionCircuit Co. declined the request."). */
+export function rfqCardLineOf(card: RfqCard): string {
+  switch (card.kind) {
+    case "sent":
+      return card.again ? "You sent the request again" : "You sent a quote request";
+    case "quote":
+      return card.revised ? "Revised quote received" : "Quote received";
+    case "revise":
+      return "You asked for a revised quote";
+    case "accepted":
+      return "You accepted the quote";
+    case "order":
+      return "Order created";
+    case "line":
+      return card.text.replace(/\.$/, "");
+  }
+}
+
+/** A manufacturer's newest card waits for you while it is a quote still open to accept. */
+export function rfqWaitsOnYou(card: RfqCard): boolean {
+  return card.kind === "quote" && card.live;
+}
+
 export type RfqCard =
   | { kind: "sent"; key: string; at: number; mine: true; quoteId: string; requestId: string; again: boolean }
   | { kind: "quote"; key: string; at: number; mine: false; quoteId: string; revised: boolean; live: boolean; note: string | null }

@@ -1,20 +1,23 @@
 "use client";
 
-// One message in the timeline (spec §6): the bubble (mine right on the brand
-// tint, others left on the subtle fill), its photos, PDFs and project cards,
-// "Edited", "Message deleted", and the scam hint under a risky message I
+// One message in the timeline (spec §6): the bubble (mine right, others left,
+// both on the same fill — the side tells them apart, as on the phone, CL-070),
+// with its time inside it under the text and, on mine, Sent ✓ · Seen ✓✓; the
+// group's last bubble points at its sender. Then its photos, PDFs and project
+// cards, "Message deleted", and the scam hint under a risky message I
 // received. ⋯ holds Edit · Delete on my own message within its 15 minutes and
 // Report message on someone else's; Edit opens in place with Save and Cancel.
 // A message you reported stays readable to you as it was when you reported it
 // (settings spec §5.10), even after its sender edits or deletes it.
 
 import * as React from "react";
-import { Alert02Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, MoreHorizontalIcon, Tick02Icon, TickDouble02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Button, ConfirmDialog, Textarea } from "@/components/ideeza";
 import { deleteMessage, editMessage } from "@/lib/messages/actions";
 import { isRisky, RISK_NOTE } from "@/lib/messages/risk";
-import { canEdit, reportEvidenceOf } from "@/lib/messages/rules";
+import { canEdit, clockOf, reportEvidenceOf } from "@/lib/messages/rules";
+import { useDates } from "@/lib/settings/use-dates";
 import { TEXT_MAX, type MessageEntry } from "@/lib/messages/types";
 import { cn } from "@/lib/utils";
 import { ProjectCard } from "./context-card";
@@ -23,6 +26,40 @@ import { MessageFiles } from "./message-files";
 import { useMessagesView } from "./messages-context";
 
 const TAP = "max-md:min-h-[var(--touch-min)]";
+
+/** A bubble: DS Body 14/20 on the raised fill, radius 2xl; the group's last one draws its corner
+ *  by the sender small (it points at them). */
+function bubbleClass(mine: boolean, tail: boolean): string {
+  return cn(
+    "flex flex-col gap-1 whitespace-pre-wrap break-words rounded-[var(--radius-2xl)] bg-bg-subtle px-6 pb-3 pt-4 text-md leading-md text-text-primary [overflow-wrap:anywhere]",
+    tail && (mine ? "rounded-br-[var(--radius-sm)]" : "rounded-bl-[var(--radius-sm)]"),
+  );
+}
+
+/** What a message carries under its text: its time and, on mine, Sent or Seen (`words` is what
+ *  the ticks say to a screen reader: "Seen by Mira"). */
+export type Stamp = { at: number; status: "sent" | "seen" | null; words: string };
+
+function StampBody({ stamp, edited }: { stamp: Stamp; edited: boolean }) {
+  const { locale } = useDates();
+  return (
+    <>
+      {edited && <span>Edited</span>}
+      <time dateTime={new Date(stamp.at).toISOString()}>{clockOf(stamp.at, locale)}</time>
+      {stamp.status && (
+        <span
+          className={cn(
+            "inline-flex items-center",
+            stamp.status === "seen" ? "text-[color:var(--color-icon-brand)]" : "text-[color:var(--color-icon-secondary)]",
+          )}
+        >
+          <Icon icon={stamp.status === "seen" ? TickDouble02Icon : Tick02Icon} size={14} />
+          <span className="sr-only">{stamp.words}</span>
+        </span>
+      )}
+    </>
+  );
+}
 
 function Editor({ entry, onDone }: { entry: MessageEntry; onDone: () => void }) {
   const { me } = useMessagesView();
@@ -88,11 +125,17 @@ function Editor({ entry, onDone }: { entry: MessageEntry; onDone: () => void }) 
 export function MessageItem({
   entry,
   mine,
+  tail = true,
+  stamp,
   readOnly,
   onReport,
 }: {
   entry: MessageEntry;
   mine: boolean;
+  /** The group's last message: its bubble points at the sender. */
+  tail?: boolean;
+  /** Its time and, on mine, Sent / Seen. */
+  stamp: Stamp;
   /** No actions at all (a conversation the reader can't write in). */
   readOnly: boolean;
   onReport: (entryId: string) => void;
@@ -107,6 +150,9 @@ export function MessageItem({
   const editable = !readOnly && canEdit(entry, me, now);
   const evidence = mine ? null : reportEvidenceOf(data, entry.id, me);
   const changedSince = !!evidence && !deleted && evidence.text !== entry.text;
+  const edited = !deleted && entry.editedAt !== undefined;
+  // A message with no text bubble (photos only, or deleted) keeps its time under it.
+  const hasBubble = deleted ? !!evidence?.text : !!entry.text;
 
   const items: MenuItem[] = editable
     ? [
@@ -136,35 +182,40 @@ export function MessageItem({
 
   return (
     <div ref={rowRef} className={cn("group/msg flex w-full items-start gap-2", mine ? "flex-row-reverse" : "flex-row")}>
-      <div className={cn("flex min-w-0 max-w-[85%] flex-col gap-2 md:max-w-[75%]", mine ? "items-end" : "items-start")}>
+      <div className={cn("flex min-w-0 max-w-[min(520px,85%)] flex-col md:max-w-[min(520px,75%)] gap-2", mine ? "items-end" : "items-start")}>
         {deleted && evidence ? (
           <>
             {evidence.text && (
-              <p className="whitespace-pre-wrap break-words rounded-xl bg-bg-subtle px-6 py-3 text-md leading-md text-text-primary [overflow-wrap:anywhere]">
+              <p className={bubbleClass(mine, tail)}>
                 {evidence.text}
+                <span className="flex items-center justify-end gap-2 whitespace-nowrap text-xs leading-xs text-text-tertiary">
+                  <StampBody stamp={stamp} edited={false} />
+                </span>
               </p>
             )}
             <MessageFiles files={evidence.files} mine={false} />
           </>
         ) : deleted ? (
-          <p className="rounded-xl border border-dashed border-border px-6 py-3 text-md leading-md text-text-tertiary">
+          <p className="rounded-[var(--radius-2xl)] border border-dashed border-border px-6 py-4 text-md leading-md text-text-tertiary">
             Message deleted
           </p>
         ) : (
           entry.text && (
-            <p
-              className={cn(
-                "whitespace-pre-wrap break-words rounded-xl px-6 py-3 text-md leading-md text-text-primary [overflow-wrap:anywhere]",
-                mine ? "bg-bg-brand-subtle" : "bg-bg-subtle",
-              )}
-            >
+            <p className={bubbleClass(mine, tail)}>
               {entry.text}
+              <span className="flex items-center justify-end gap-2 whitespace-nowrap text-xs leading-xs text-text-tertiary">
+                <StampBody stamp={stamp} edited={edited} />
+              </span>
             </p>
           )
         )}
         {!deleted && <MessageFiles files={entry.files} mine={mine} />}
         {!deleted && entry.cards.map((c) => <ProjectCard key={c.projectId} projectId={c.projectId} name={c.name} />)}
-        {!deleted && entry.editedAt !== undefined && <p className="px-1 text-md leading-md text-text-tertiary">Edited</p>}
+        {!hasBubble && (
+          <p className="inline-flex items-center gap-2 px-1 text-xs leading-xs text-text-tertiary">
+            <StampBody stamp={stamp} edited={edited} />
+          </p>
+        )}
         {evidence && (
           <div className="flex max-w-[62ch] flex-col gap-1 px-1 text-md leading-md text-text-secondary">
             <p>
