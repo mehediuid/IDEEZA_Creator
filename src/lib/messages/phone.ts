@@ -96,6 +96,23 @@ export function firstNameOf(name: string): string {
 
 // ─────────────────────────── the thread ───────────────────────────
 
+/** Who else in the conversation has read a message you sent at `at` (owner 2026-12-01: your message
+ *  says Sent or Seen). Seen = their last read is at or after it; a message in the store has reached
+ *  them (there is no device apart from the store), so until then it reads Sent. */
+export function seenByOf(c: Conversation, at: number, me: PersonId): PersonId[] {
+  return Object.entries(c.state)
+    .filter(([id, s]) => id !== me && s.lastReadAt >= at)
+    .map(([id]) => id);
+}
+
+/** "Seen", or in a team "Seen by Mira" · "Seen by Mira and Leo" · "Seen by 3 people". */
+export function seenWordsOf(firstNames: readonly string[], team: boolean): string {
+  if (!team || firstNames.length === 0) return "Seen";
+  if (firstNames.length === 1) return `Seen by ${firstNames[0]}`;
+  if (firstNames.length === 2) return `Seen by ${firstNames[0]} and ${firstNames[1]}`;
+  return `Seen by ${firstNames.length} people`;
+}
+
 export const RUN_GAP_MS = 5 * 60 * 1000;
 
 export type ThreadRow =

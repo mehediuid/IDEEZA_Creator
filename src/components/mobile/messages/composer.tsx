@@ -225,7 +225,9 @@ export function Composer({
 
   const attached = !editing && (files.length > 0 || cards.length > 0);
   return (
-    <div className="flex flex-col border-t-[length:var(--border-width-1)] border-solid border-border bg-bg-surface">
+    // No border and no colour of its own: the soft field sits on the conversation (owner 2026-12-01 picked
+    // "nothing" over border + colour and border only).
+    <div className="flex flex-col">
       {bar && <div className="border-b-[length:var(--border-width-1)] border-solid border-border-subtle">{bar}</div>}
       {(attached || fileErrors.length > 0) && (
         <div className="flex flex-col gap-3 px-8 pt-6">
@@ -264,10 +266,15 @@ export function Composer({
           )}
         </div>
       )}
-      <div className="flex items-end gap-4 py-6 pl-2 pr-8">
+      {/* The row (owner 2026-12-01: "the text box area doesn't look good"): the same 8 px at both ends, so +
+          and Send line up under the conversation bar's ‹ and ⋯; a field in the DS input fill (darker than
+          bg-subtle, owner: "too highlighted") with no outline until it is focused (the DS focus border then); + and Send round, Send the brand circle once there is
+          something to send. DS tokens only. */}
+      <div className="flex items-end gap-2 px-4 py-4">
         <IconButton
           hierarchy="ghost"
           size="xl"
+          className="rounded-[var(--radius-full)]"
           aria-label={editing ? "Add to message (not while editing)" : "Add to message"}
           disabled={editing || disabled}
           icon={<Icon icon={Add01Icon} size={22} />}
@@ -296,16 +303,22 @@ export function Composer({
           aria-label={editing ? "Edit your message" : `Message to ${recipientName}`}
           aria-describedby={error ? errorId : undefined}
           placeholder={attached ? "Add a message (optional)" : "Write a message…"}
-          containerClassName="min-h-[44px] min-w-0 flex-1"
+          containerClassName="min-h-[44px] min-w-0 flex-1 border-[var(--color-input-bg)] bg-[var(--color-input-bg)] hover:border-[var(--color-input-bg)]"
           className={cn(T.bodyLg, "resize-none overflow-y-auto py-4")}
         />
+        {/* Nothing to send: a plain, quiet icon (aria-disabled, so it stays in the tab order and
+            says why it does nothing); something to send: the brand button. A disabled button drew a
+            grey box beside the field (owner 2026-12-01). */}
         <IconButton
-          hierarchy="primary"
+          hierarchy={canSend ? "primary" : "ghost"}
           size="xl"
           aria-label={editing ? "Save" : "Send"}
-          disabled={!canSend}
+          aria-disabled={!canSend || undefined}
           icon={<Icon icon={SentIcon} size={22} />}
-          onClick={() => void send()}
+          className={cn("rounded-[var(--radius-full)]", !canSend && "cursor-default text-[color:var(--color-icon-disabled)] hover:bg-transparent")}
+          onClick={() => {
+            if (canSend) void send();
+          }}
         />
       </div>
       {(error || text.length >= COUNT_FROM) && (

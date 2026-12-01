@@ -151,7 +151,7 @@ function Loading({ title }: { title?: string }) {
   const show = useAfter(300);
   return (
     <Screen
-      top={<TopBar back={M_MESSAGES_HREF} align="start" title={title} />}
+      top={<TopBar back={M_MESSAGES_HREF} align="start" plain title={title} />}
       className="flex flex-col justify-end px-8 pb-6"
       footer={<Composer recipientName="this conversation" mode={null} onCloseMode={noSave} contextLine={null} canAddProject={false} disabled onSend={noSend} onSaveEdit={noSave} />}
     >
@@ -678,6 +678,7 @@ function ThreadView({
         <TopBar
           back={M_MESSAGES_HREF}
           align="start"
+          plain
           title={titleNode}
           actions={threadItems.length ? [{ icon: MoreHorizontalIcon, label: "Conversation actions", onClick: () => setMenu({ kind: "thread" }) }] : []}
         />
