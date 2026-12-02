@@ -364,7 +364,9 @@ export function ConversationList() {
         id={LIST_ID}
         role="tabpanel"
         aria-labelledby={tabIdOf(tab)}
-        className="md:min-h-0 md:flex-1 md:overflow-y-auto"
+        // `relative`: the rows' screen-reader words ("unread", "Muted") are absolute; without a
+        // positioned box here they escaped the scroll box and made the whole page scroll.
+        className="relative md:min-h-0 md:flex-1 md:overflow-y-auto"
       >
         {!ready ? (
           <LoadingRows />

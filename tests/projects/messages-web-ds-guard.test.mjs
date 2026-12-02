@@ -137,3 +137,27 @@ test("their messages carry their picture, so whose message it is reads at a glan
   const timeline = read("messages/timeline.tsx");
   assert.match(timeline, /<Avatar size="sm" initials=\{sender\.initials/);
 });
+
+test("the list's scroll box holds its rows' screen-reader words, so the page never scrolls as a whole", () => {
+  // 2026-12-02: the rows' absolute sr-only "unread" escaped an unpositioned scroll box and made <html>
+  // 1,348 px tall; scrolling past the list's end moved the whole app up and left the bottom blank.
+  assert.match(read("messages/conversation-list.tsx"), /className="relative md:min-h-0 md:flex-1 md:overflow-y-auto"/);
+});
+
+test("+ says what it adds — Photo · PDF, web as the phone — and there is no Project to add", () => {
+  // Owner, 2026-12-02: "what does picking a project even do? is it needed?" → "remove Project"; then, on +
+  // opening the file picker at once: "+ needs to say Photo or PDF, or at least Attachment".
+  // A conversation is already about one project; cards on older messages still show.
+  const web = read("messages/composer.tsx");
+  assert.match(web, /<Menu\n\s+label="Add to message"/);
+  assert.match(web, /\{ id: "photo", label: "Photo", icon: <Icon icon=\{Image01Icon\}/);
+  assert.match(web, /\{ id: "pdf", label: "PDF", icon: <Icon icon=\{Pdf01Icon\}/);
+  assert.doesNotMatch(web, /ProjectPicker|MenuButton|setCards|label: "Project"/);
+  assert.ok(!existsSync(join(root, "messages/project-picker.tsx")), "the web project picker is back");
+  const phone = read("mobile/messages/composer.tsx");
+  assert.doesNotMatch(phone, /label: "Project"|ShareProjectSheet|canAddProject|setCards/);
+  assert.match(phone, /\{ label: "Photo", icon: Image01Icon/);
+  assert.match(phone, /\{ label: "PDF", icon: Pdf01Icon/);
+  assert.doesNotMatch(read("mobile/messages/sheets.tsx"), /ShareProjectSheet/);
+  assert.match(read("messages/message-item.tsx"), /entry\.cards\.map/, "older messages' project cards stopped showing");
+});
