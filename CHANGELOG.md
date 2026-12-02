@@ -306,7 +306,7 @@ Web Messages has been in the prototype since October and never had an entry, so 
 
 - [ ] From a 768 px content width: the list is a column 360 px wide on the surface colour, with a hairline on its right. The open conversation fills the rest, on the page colour. Each column scrolls on its own.
 - [ ] No frame, no rounded box, no page title above the columns.
-- [ ] The list column's head is 72 px tall, with a hairline under it: **Messages** (semibold) on the left and a plain settings icon on the right. The settings icon opens Settings › Privacy & safety at "Who can message you". The conversation's header is also 72 px tall, so the two hairlines run as one line.
+- [ ] The list column's head is 64 px tall, the same as the sidebar's logo row, with a hairline under it: **Messages** (semibold) on the left and a plain settings icon on the right. The settings icon opens Settings › Privacy & safety at "Who can message you". The conversation's header is also 64 px tall, so the line under the sidebar's logo, the list's head and the conversation's header runs as one line across the page.
 - [ ] Below 768 px, one column shows at a time, edge to edge: the list on `/messages`, a conversation on its own page with a plain chevron Back at its left.
 
 **The list**
@@ -333,7 +333,7 @@ Web Messages has been in the prototype since October and never had an entry, so 
 
 **The conversation**
 
-- [ ] The header is 72 px tall, with a hairline under it.
+- [ ] The header is 64 px tall, with a hairline under it.
   - [ ] On the left: a 40 px avatar and the name (semibold; opens their profile).
   - [ ] Under the name, how you stand with them, in one short line: "Their post", "Asked about your listing". A team shows "3 people". A manufacturer shows no line.
   - [ ] On the right: a manufacturer's **View Quote**, then ⋯ (Mute · Archive · Block · Report…).
@@ -377,7 +377,7 @@ Web Messages was never built (no ticket in development), so there is no before.
 
 | After | After |
 | --- | --- |
-| ![Messages, dark: the list column with its head, Inbox 5 · Requests 1, Filters open with Show and Project, two-line rows with Waiting for you and unread badges, and "Choose a conversation" in the open page beside it](docs/changelog/2026-12-02-messages-web-filters-after.png) | ![A conversation with Diego Alvarez, dark: the open row in the brand tint with its avatar filled, the header "Their post", the slim subject row, your bubble on the right with 3:16 pm and ✓✓, Diego's on the left with his avatar beside it](docs/changelog/2026-12-02-messages-web-conversation-after.png) |
+| ![Messages, dark: the list column with its head, Inbox 4 · Requests 1, Filters open with Show and Project, two-line rows with Waiting for you and unread badges, and "Choose a conversation" in the open page beside it](docs/changelog/2026-12-02-messages-web-filters-after.png) | ![A conversation with Diego Alvarez, dark: the open row in the brand tint with its avatar filled, the header "Their post", the slim subject row, your bubble on the right with 3:16 pm and ✓✓, Diego's on the left with his avatar beside it](docs/changelog/2026-12-02-messages-web-conversation-after.png) |
 | ![A manufacturer's conversation, light: PrecisionCircuit Co. with View Quote, the subject row "Heart Rate Band · RFQ-1042 · Sample manufacturer", the Revised Quote Requested and Revised Quote cards with Accept, Reject, Request Revise, Ask question and View substitute](docs/changelog/2026-12-02-messages-web-manufacturer-light-after.png) | ![The Requests tab, dark: Naim Rahman's request open, the bar "Naim Rahman wants to message you about Hexapod walking robot." with Accept and Delete, and the demo line at the list's foot](docs/changelog/2026-12-02-messages-web-request-after.png) |
 
 | Phone width (375): the list | Phone width (375): a conversation |
