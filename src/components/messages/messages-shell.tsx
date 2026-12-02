@@ -81,8 +81,8 @@ function Panes({ children }: { children: React.ReactNode }) {
           )}
         >
           {/* The column's head, as the AI chat rail's: the title and the gear on one line. */}
-          {/* 72 tall, as the conversation's header, so the two lines under them run as one. */}
-          <header className="flex min-h-[72px] shrink-0 items-center gap-4 border-b border-solid border-border px-[var(--spacing-9)] py-4">
+          {/* 64 tall, as the sidebar's logo row and the conversation's header, so the line under them runs as one across the page. */}
+          <header className="flex h-[64px] shrink-0 items-center gap-4 border-b border-solid border-border px-[var(--spacing-9)]">
             <h1 className="min-w-0 flex-1 truncate text-lg font-semibold leading-lg text-text-primary">Messages</h1>
             <Link
               href={MESSAGE_SETTINGS_HREF}

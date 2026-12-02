@@ -41,7 +41,7 @@ export function ConversationHeader({
   subject?: React.ReactNode;
 }) {
   return (
-    <header className="flex min-h-[72px] shrink-0 items-center gap-6 border-b border-solid border-border bg-bg-page px-6 py-4 md:px-12">
+    <header className="flex h-[64px] shrink-0 items-center gap-6 border-b border-solid border-border bg-bg-page px-6 md:px-12">
       <h1 className="sr-only [@container(min-width:768px)]:hidden">Messages</h1>
       <Link
         href={MESSAGES_HREF}

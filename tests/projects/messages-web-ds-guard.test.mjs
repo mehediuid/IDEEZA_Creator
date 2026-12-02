@@ -61,6 +61,14 @@ test("laid out as the AI chat page: two full-height columns, no frame, no page t
   assert.match(shell, /min-w-0 flex-1 bg-bg-page/);
 });
 
+test("the line under the heads runs as one with the sidebar's line under the logo", () => {
+  // Owner, 2026-12-02: the line under the sidebar's logo and the one under Messages didn't meet.
+  const sidebar = readFileSync(join(root, "dashboard/sidebar.tsx"), "utf8");
+  assert.match(sidebar, /flex h-\[64px\] items-center gap-\[12px\] border-b border-border/);
+  assert.match(read("messages/messages-shell.tsx"), /<header className="flex h-\[64px\] shrink-0 items-center gap-4 border-b/);
+  assert.match(read("messages/conversation-header.tsx"), /<header className="flex h-\[64px\] shrink-0 items-center gap-6 border-b/);
+});
+
 test("a bubble has one fill for both sides and carries its own time and Sent / Seen", () => {
   const item = read("messages/message-item.tsx");
   assert.doesNotMatch(item, /bg-bg-brand-subtle/, "your bubble is back on the brand tint");
