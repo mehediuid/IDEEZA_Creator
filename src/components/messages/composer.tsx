@@ -1,25 +1,25 @@
 "use client";
 
 // The composer (spec §6): the pending context the entry point brought ("About:
-// …"), an autosizing message field, + for a photo or PDF (and, for the maker,
-// a project), the attached chips with remove, and Send. Enter sends and
+// …"), an autosizing message field, + (the DS Menu: Photo · PDF, as the phone's
+// Add to message), the attached chips with remove, and Send. Enter sends and
 // Shift+Enter adds a line; a counter shows from 1,800 characters; a refused
-// send keeps the draft and says why under the field.
+// send keeps the draft and says why under the field. There is no "add a
+// project": a conversation is already about one (owner, 2026-12-02).
 
 import * as React from "react";
-import { Add01Icon, Cancel01Icon, Folder01Icon, Image01Icon, Pdf01Icon, SentIcon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Cancel01Icon, Image01Icon, Pdf01Icon, SentIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { IconButton, Spinner, Textarea } from "@/components/ideeza";
+import { IconButton, Menu, Spinner, Textarea } from "@/components/ideeza";
 import { sendMessage, type NewConversation } from "@/lib/messages/actions";
 import { fileError } from "@/lib/messages/rules";
-import { COUNT_FROM, FILE_TYPES, FILES_MAX, ME, TEXT_MAX, type CardRef, type ContextRef, type PersonId } from "@/lib/messages/types";
+import { COUNT_FROM, FILE_TYPES, FILES_MAX, TEXT_MAX, type ContextRef, type PersonId } from "@/lib/messages/types";
 import { cn } from "@/lib/utils";
-import { MenuButton, type MenuItem } from "./menu";
 import { sizeOf } from "./message-files";
 import { useMessagesView } from "./messages-context";
-import { ProjectPicker } from "./project-picker";
 
 const MAX_FIELD_PX = 200;
+const PHOTO_TYPES = FILE_TYPES.filter((t) => t.startsWith("image/"));
 
 function Chip({ icon, label, onRemove, removeLabel }: { icon: typeof Add01Icon; label: string; onRemove: () => void; removeLabel: string }) {
   return (
@@ -63,13 +63,12 @@ export function Composer({
   const { me, meAs, unreadable, people } = useMessagesView();
   const [text, setText] = React.useState("");
   const [files, setFiles] = React.useState<File[]>([]);
-  const [cards, setCards] = React.useState<CardRef[]>([]);
   const [fileErrors, setFileErrors] = React.useState<string[]>([]);
   const [error, setError] = React.useState<string | null>(null);
   const [sending, setSending] = React.useState(false);
-  const [picking, setPicking] = React.useState(false);
   const fieldRef = React.useRef<HTMLTextAreaElement>(null);
-  const fileRef = React.useRef<HTMLInputElement>(null);
+  const photoRef = React.useRef<HTMLInputElement>(null);
+  const pdfRef = React.useRef<HTMLInputElement>(null);
   const counterId = React.useId();
   const errorId = React.useId();
 
@@ -84,7 +83,7 @@ export function Composer({
     if (autoFocus && window.matchMedia("(pointer: fine)").matches) fieldRef.current?.focus();
   }, [autoFocus]);
 
-  const empty = !text.trim() && !files.length && !cards.length;
+  const empty = !text.trim() && !files.length;
   const canSend = !unreadable && !sending && !empty;
   const showCount = text.length >= COUNT_FROM;
 
@@ -113,7 +112,7 @@ export function Composer({
       from: { id: me, name: meAs.name },
       text,
       files,
-      cards,
+      cards: [],
       context: pending,
       teamIds,
       policy: people.policy,
@@ -125,17 +124,11 @@ export function Composer({
     }
     setText("");
     setFiles([]);
-    setCards([]);
     setFileErrors([]);
     setError(null);
     fieldRef.current?.focus();
     onSent(r.value.conversationId);
   };
-
-  const addItems: MenuItem[] = [
-    { id: "file", label: "Photo or PDF", onSelect: () => fileRef.current?.click() },
-    ...(me === ME ? [{ id: "project", label: "Project", onSelect: () => setPicking(true) }] : []),
-  ];
 
   const describedBy = [showCount ? counterId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined;
 
@@ -149,7 +142,7 @@ export function Composer({
           {pendingLine}
         </p>
       )}
-      {(files.length > 0 || cards.length > 0) && (
+      {files.length > 0 && (
         <ul role="list" aria-label="Attached" className="flex flex-wrap gap-2">
           {files.map((f, i) => (
             <Chip
@@ -158,15 +151,6 @@ export function Composer({
               label={`${f.name} · ${sizeOf(f.size)}`}
               removeLabel={`Remove ${f.name}`}
               onRemove={() => setFiles((all) => all.filter((_, j) => j !== i))}
-            />
-          ))}
-          {cards.map((c) => (
-            <Chip
-              key={c.projectId}
-              icon={Folder01Icon}
-              label={c.name}
-              removeLabel={`Remove ${c.name}`}
-              onRemove={() => setCards((all) => all.filter((x) => x.projectId !== c.projectId))}
             />
           ))}
         </ul>
@@ -181,12 +165,25 @@ export function Composer({
         </ul>
       )}
       <div className="flex items-end gap-3">
-        <MenuButton
+        <Menu
           label="Add to message"
-          align="start"
-          items={addItems}
-          trigger={<Icon icon={Add01Icon} size={20} />}
-          className="size-[44px] rounded-full"
+          items={[
+            { id: "photo", label: "Photo", icon: <Icon icon={Image01Icon} size={20} />, onSelect: () => photoRef.current?.click() },
+            { id: "pdf", label: "PDF", icon: <Icon icon={Pdf01Icon} size={20} />, onSelect: () => pdfRef.current?.click() },
+          ]}
+          trigger={(props, { open }) => (
+            <IconButton
+              {...props}
+              type="button"
+              hierarchy="ghost"
+              size="xl"
+              aria-label="Add to message"
+              title="Add a photo or PDF"
+              disabled={unreadable}
+              icon={<Icon icon={Add01Icon} size={20} />}
+              className={cn("rounded-[var(--radius-full)]", open && "bg-bg-subtle text-text-primary")}
+            />
+          )}
         />
         <Textarea
           ref={fieldRef}
@@ -247,29 +244,25 @@ export function Composer({
           )}
         </div>
       )}
-      <input
-        ref={fileRef}
-        type="file"
-        accept={FILE_TYPES.join(",")}
-        multiple
-        hidden
-        tabIndex={-1}
-        onChange={(e) => {
-          addFiles(e.target.files);
-          e.target.value = "";
-        }}
-      />
-      {picking && (
-        <ProjectPicker
-          attached={cards.map((c) => c.projectId)}
-          onClose={() => setPicking(false)}
-          onPick={(card) => {
-            setCards((all) => [...all, card]);
-            setPicking(false);
-            fieldRef.current?.focus();
+      {/* + › Photo opens the photo picker, + › PDF the PDF picker. */}
+      {[
+        { ref: photoRef, accept: PHOTO_TYPES.join(",") },
+        { ref: pdfRef, accept: "application/pdf" },
+      ].map(({ ref, accept }) => (
+        <input
+          key={accept}
+          ref={ref}
+          type="file"
+          accept={accept}
+          multiple
+          hidden
+          tabIndex={-1}
+          onChange={(e) => {
+            addFiles(e.target.files);
+            e.target.value = "";
           }}
         />
-      )}
+      ))}
     </div>
   );
 }

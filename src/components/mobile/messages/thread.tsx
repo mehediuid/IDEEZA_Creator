@@ -154,7 +154,7 @@ function Loading({ title }: { title?: string }) {
     <Screen
       top={<TopBar back={M_MESSAGES_HREF} align="start" plain title={title} />}
       className="flex flex-col justify-end px-8 pb-6"
-      footer={<Composer recipientName="this conversation" mode={null} onCloseMode={noSave} contextLine={null} canAddProject={false} disabled onSend={noSend} onSaveEdit={noSave} />}
+      footer={<Composer recipientName="this conversation" mode={null} onCloseMode={noSave} contextLine={null} disabled onSend={noSend} onSaveEdit={noSave} />}
     >
       {show && <ThreadBones />}
     </Screen>
@@ -652,7 +652,6 @@ function ThreadView({
         mode={composerMode}
         onCloseMode={() => setMode(null)}
         contextLine={pendingShown ? phoneContextSentenceOf(pendingShown, infoOf(pendingShown)) : null}
-        canAddProject={me === ME}
         disabled={unreadable}
         autoFocus={!conversation}
         onSend={onSend}
