@@ -17,8 +17,8 @@ export function HowToWin() {
   const STEPS = c.steps(unit);
   return (
     <section id="how" aria-labelledby="how-title" className={SECTION}>
-      <div className="grid grid-cols-1 gap-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-32">
-        <div className="flex flex-col gap-12 self-start lg:sticky lg:top-[184px]">
+      <div className="grid grid-cols-1 gap-24 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:gap-32">
+        <div className="flex flex-col gap-12 self-start xl:sticky xl:top-[180px]">
           <div className="flex flex-col gap-8 md:gap-10">
             <h2 id="how-title" className="font-display text-5xl font-semibold leading-5xl tracking-snug text-[color:var(--color-text-primary)] [text-wrap:balance] md:text-6xl md:leading-6xl">
               From idea to the competition in {STEPS.length} steps
@@ -27,7 +27,7 @@ export function HowToWin() {
               No engineering background needed. Describe your idea in plain language and IDEEZA AI generates the full hardware design.
             </p>
           </div>
-          <div className="flex flex-col gap-6 sm:flex-row">
+          <div className="flex flex-col gap-6 md:flex-row">
             <JoinButton size="xl" />
             <VoteLink size="xl" />
           </div>
@@ -37,17 +37,17 @@ export function HowToWin() {
           {STEPS.map(([t, d], i) => (
             <li key={t} className="relative flex gap-8 pb-16 last:pb-0 md:gap-10">
               {/* The track joining the steps. */}
-              {i < STEPS.length - 1 ? <span aria-hidden className="absolute bottom-0 left-[23px] top-[52px] w-px bg-[color:color-mix(in_srgb,var(--color-white)_14%,transparent)]" /> : null}
+              {i < STEPS.length - 1 ? <span aria-hidden className="absolute bottom-0 left-[23px] top-[52px] w-px bg-[color:var(--color-glass-border-default)]" /> : null}
               <span
                 aria-hidden
                 className={cn(
                   "relative flex size-[48px] shrink-0 items-center justify-center rounded-full font-display text-xl font-semibold tabular-nums",
-                  i === STEPS.length - 1 ? "bg-[var(--color-button-primary-bg)] text-[color:var(--color-white)]" : "border border-solid border-[color:color-mix(in_srgb,var(--color-violet-300)_45%,transparent)] text-[color:var(--color-violet-200)]",
+                  i === STEPS.length - 1 ? "bg-[var(--color-button-primary-bg)] text-[color:var(--color-text-on-brand)]" : "border border-solid border-[color:color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)] text-[color:var(--color-text-ai)]",
                 )}
               >
                 {i + 1}
               </span>
-              <div className="flex flex-col gap-4 pt-[10px]">
+              <div className="flex flex-col gap-4 pt-5">
                 <h3 className="text-2xl font-semibold leading-2xl text-[color:var(--color-text-primary)]">{t}</h3>
                 <p className="max-w-[600px] text-xl leading-xl text-[color:var(--color-text-secondary)]">{d}</p>
               </div>

@@ -37,7 +37,7 @@ const PER_PAGE = 10;
 const UNSET = "";
 const ALL = "all";
 
-const CELL = "px-[16px] py-[8px]";
+const CELL = "px-8 py-4";
 
 function signed(r: IdzRow): string {
   if (r.held) return formatAmount(r.amount, "IDZ");
@@ -58,7 +58,7 @@ function chainOf(r: IdzRow): string {
 function Direction({ r }: { r: IdzRow }) {
   const into = r.direction === "in";
   return (
-    <span className={cn("inline-flex items-center gap-[2px] text-sm font-medium leading-xs", into ? "text-text-success" : "text-text-error")}>
+    <span className={cn("inline-flex items-center gap-1 text-sm font-medium leading-xs", into ? "text-text-success" : "text-text-error")}>
       <Icon icon={into ? ArrowUp02Icon : ArrowDown02Icon} size={20} />
       {into ? "In" : "Out"}
     </span>
@@ -69,7 +69,7 @@ export function AddressChip({ address }: { address: string }) {
   return (
     <span
       title={address}
-      className="inline-flex h-[24px] items-center rounded-lg bg-bg-subtle px-[8px] text-sm font-medium leading-xs tabular-nums text-text-secondary"
+      className="inline-flex h-[24px] items-center rounded-lg bg-bg-subtle px-4 text-sm font-medium leading-xs tabular-nums text-text-secondary"
     >
       <span aria-hidden>{shortAddress(address)}</span>
       <span className="sr-only">{address}</span>
@@ -93,7 +93,7 @@ export function TxHashCell({
 }) {
   if (!hash) return <span title={none}>—</span>;
   return (
-    <span className="inline-flex items-center gap-[4px]">
+    <span className="inline-flex items-center gap-2">
       <span title={hash} className="tabular-nums">
         <span aria-hidden>{shortAddress(hash)}</span>
         <span className="sr-only">{hash}</span>
@@ -122,13 +122,13 @@ export function IdzActivity({ rows, now }: { rows: IdzRow[]; now: number }) {
   const txCell = (r: IdzRow) => <TxHashCell id={r.id} hash={r.txHash} copied={copied} copy={copy} />;
 
   return (
-    <section aria-labelledby="idz-activity-title" className="flex flex-col gap-[24px] [container-type:inline-size]">
+    <section aria-labelledby="idz-activity-title" className="flex flex-col gap-12 [container-type:inline-size]">
       <Divider />
-      <div className="flex flex-wrap items-center justify-between gap-[12px]">
+      <div className="flex flex-wrap items-center justify-between gap-6">
         <h2 id="idz-activity-title" className="text-lg font-semibold leading-lg text-text-primary">
           Transaction Activity
         </h2>
-        <div className="flex flex-wrap items-center gap-[12px]">
+        <div className="flex flex-wrap items-center gap-6">
           <Select
             aria-label="Chain Type"
             size="lg"
@@ -155,7 +155,7 @@ export function IdzActivity({ rows, now }: { rows: IdzRow[]; now: number }) {
       </div>
 
       {shown.length === 0 ? (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-[12px] rounded-xl border border-solid border-border p-[20px]">
+        <div role="status" className="flex flex-wrap items-center justify-between gap-6 rounded-xl border border-solid border-border p-10">
           <p className="text-md leading-md text-text-secondary">
             {filtered ? "No transactions match these filters." : "No IDZ has moved in this wallet yet."}
           </p>
@@ -183,7 +183,7 @@ export function IdzActivity({ rows, now }: { rows: IdzRow[]; now: number }) {
               <thead className="bg-bg-subtle text-text-primary">
                 <tr>
                   {["Transaction ID", "Date & Time", "Amount", "Wallet Address", "Chain", "Transfer Type"].map((h) => (
-                    <th key={h} scope="col" className={cn(CELL, "whitespace-nowrap py-[12px] font-medium")}>
+                    <th key={h} scope="col" className={cn(CELL, "whitespace-nowrap py-6 font-medium")}>
                       {h}
                     </th>
                   ))}
@@ -197,8 +197,8 @@ export function IdzActivity({ rows, now }: { rows: IdzRow[]; now: number }) {
                     </th>
                     <td className={cn(CELL, "whitespace-nowrap tabular-nums")}>{r.at === null ? "—" : formatWhen(r.at)}</td>
                     <td className={cn(CELL, "whitespace-nowrap")}>
-                      <span className="flex flex-col gap-[2px]">
-                        <span className="inline-flex items-center gap-[4px] font-medium tabular-nums">
+                      <span className="flex flex-col gap-1">
+                        <span className="inline-flex items-center gap-2 font-medium tabular-nums">
                           <IdzCoin height={20} />
                           {signed(r)}
                         </span>
@@ -210,8 +210,8 @@ export function IdzActivity({ rows, now }: { rows: IdzRow[]; now: number }) {
                     </td>
                     <td className={cn(CELL, "text-sm font-medium leading-xs")}>{chainOf(r)}</td>
                     <td className={CELL}>
-                      <span className="flex flex-col gap-[2px]">
-                        <span className="flex flex-wrap items-center gap-x-[8px]">
+                      <span className="flex flex-col gap-1">
+                        <span className="flex flex-wrap items-center gap-x-4">
                           <span className="text-text-primary">{transferTypeLabel(r.type)}</span>
                           <Direction r={r} />
                         </span>
@@ -226,17 +226,17 @@ export function IdzActivity({ rows, now }: { rows: IdzRow[]; now: number }) {
 
           <ul aria-label="IDZ transactions, newest first" className="flex flex-col rounded-xl border border-solid border-border [@container(min-width:720px)]:hidden">
             {pageRows.map((r, i) => (
-              <li key={r.id} className={cn("flex flex-col gap-[8px] p-[16px]", i > 0 && "border-t border-solid border-border")}>
-                <div className="flex items-start justify-between gap-[12px]">
-                  <span className="flex flex-col gap-[2px]">
-                    <span className="flex flex-wrap items-center gap-x-[8px] text-md font-medium leading-md text-text-primary">
+              <li key={r.id} className={cn("flex flex-col gap-4 p-8", i > 0 && "border-t border-solid border-border")}>
+                <div className="flex items-start justify-between gap-6">
+                  <span className="flex flex-col gap-1">
+                    <span className="flex flex-wrap items-center gap-x-4 text-md font-medium leading-md text-text-primary">
                       {transferTypeLabel(r.type)}
                       <Direction r={r} />
                     </span>
                     <span className="text-sm leading-xs text-text-tertiary">{r.title}</span>
                   </span>
-                  <span className="flex shrink-0 flex-col items-end gap-[2px]">
-                    <span className="inline-flex items-center gap-[4px] text-md font-semibold leading-md tabular-nums text-text-primary">
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    <span className="inline-flex items-center gap-2 text-md font-semibold leading-md tabular-nums text-text-primary">
                       <IdzCoin height={20} />
                       {signed(r)}
                     </span>
@@ -246,7 +246,7 @@ export function IdzActivity({ rows, now }: { rows: IdzRow[]; now: number }) {
                 <p className="text-sm leading-xs text-text-secondary">
                   {r.at === null ? "Starting balance" : formatWhen(r.at)} · {chainOf(r)}
                 </p>
-                <div className="flex flex-wrap items-center justify-between gap-[8px] text-sm leading-xs text-text-secondary">
+                <div className="flex flex-wrap items-center justify-between gap-4 text-sm leading-xs text-text-secondary">
                   <AddressChip address={r.address} />
                   {r.txHash && txCell(r)}
                 </div>
@@ -256,8 +256,8 @@ export function IdzActivity({ rows, now }: { rows: IdzRow[]; now: number }) {
         </>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-[12px]">
-        <p className="flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-6">
+        <p className="flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
           <TestnetDemoBadge /> Read from the demo wallet on testnet. No real money moved.
         </p>
         {pageCount > 1 && <Pagination page={current} pageCount={pageCount} onChange={setPage} />}

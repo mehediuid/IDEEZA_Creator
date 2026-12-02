@@ -84,10 +84,10 @@ export function ProfileDropdown({
             background: "var(--color-bg-surface)",
             border: "var(--border-width-1) solid var(--color-border-default)",
             borderRadius: "var(--radius-lg)",
-            boxShadow: "0 16px 40px -8px rgba(0,0,0,.22)",
-            padding: 6,
-            zIndex: 60,
-            animation: "ix-profile-in .14s ease-out",
+            boxShadow: "var(--elevation-overlay)",
+            padding: "var(--spacing-3)",
+            zIndex: "var(--z-dropdown)",
+            animation: "ix-profile-in var(--motion-duration-interaction) var(--motion-easing-decelerate)",
           }}
         >
           {/* Account header */}
@@ -96,7 +96,7 @@ export function ProfileDropdown({
               padding: "10px 12px",
               display: "flex",
               alignItems: "center",
-              gap: 10,
+              gap: "var(--spacing-5)",
             }}
           >
             <div
@@ -104,10 +104,9 @@ export function ProfileDropdown({
                 width: 36,
                 height: 36,
                 borderRadius: "50%",
-                background:
-                  "linear-gradient(135deg,#b06be0,#7c2db9)",
+                background: "var(--gradient-brand)",
                 color: "var(--color-text-on-brand)",
-                fontSize: 13,
+                fontSize: "var(--font-size-sm)",
                 fontWeight: 700,
                 display: "flex",
                 alignItems: "center",
@@ -120,7 +119,7 @@ export function ProfileDropdown({
             <div>
               <div
                 style={{
-                  fontSize: 13,
+                  fontSize: "var(--font-size-md)",
                   fontWeight: 700,
                   color: "var(--color-text-primary)",
                 }}
@@ -131,9 +130,9 @@ export function ProfileDropdown({
                 href="/creators/me"
                 onClick={close}
                 style={{
-                  fontSize: 11,
+                  fontSize: "var(--font-size-xs)",
                   color: "var(--color-text-link)",
-                  marginTop: 1,
+                  marginTop: "var(--spacing-1)",
                   display: "inline-block",
                 }}
               >
@@ -216,10 +215,10 @@ const ROW_STYLE: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   gap: 12,
-  fontSize: 13,
+  fontSize: "var(--font-size-md)",
   fontFamily: "inherit",
   fontWeight: 500,
-  transition: "background .12s",
+  transition: "background var(--motion-duration-interaction) var(--motion-easing-standard)",
   textAlign: "left",
 };
 const ICON_STYLE: React.CSSProperties = {

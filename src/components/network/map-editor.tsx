@@ -61,7 +61,7 @@ export function MapEditor({
   renderNode,
   renderIdle,
   canvasHeight,
-  columns = "grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]",
+  columns = "grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]",
   fitKey,
   keysActive = true,
 }: {
@@ -296,7 +296,7 @@ export function MapEditor({
                 onClick={() => setTool(t.key)}
                 className={cn(tb, on ? "bg-bg-brand-subtle text-text-brand" : "text-text-secondary hover:bg-bg-subtle hover:text-text-primary")}
               >
-                <Icon icon={t.icon} size={15} />
+                <Icon icon={t.icon} size={14} />
                 {t.label}
               </button>
             );
@@ -314,11 +314,11 @@ export function MapEditor({
         </div>
         <div className="ml-auto flex items-center gap-2">
           <button type="button" onClick={undo} disabled={!past.length} title="Undo (⌘Z)" className={cn(tb, "text-text-primary hover:bg-bg-subtle disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:bg-transparent")}>
-            <Icon icon={Undo02Icon} size={15} />
+            <Icon icon={Undo02Icon} size={14} />
             Undo
           </button>
           <button type="button" onClick={redo} disabled={!future.length} title="Redo (⇧⌘Z)" className={cn(tb, "text-text-primary hover:bg-bg-subtle disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:bg-transparent")}>
-            <Icon icon={Redo02Icon} size={15} />
+            <Icon icon={Redo02Icon} size={14} />
             Redo
           </button>
           <button type="button" onClick={onHowTo} className={cn(btn.link, "ml-4")}>

@@ -391,7 +391,7 @@ export function PcbPreview({ job }: { job: ArtifactSource }) {
                 width={b.w}
                 height={b.h}
                 rx={4}
-                fill="color-mix(in srgb, var(--color-bg-brand) 18%, transparent)"
+                fill="color-mix(in srgb, var(--color-bg-brand) calc(var(--opacity-pressed) * 100%), transparent)"
               />
               <text
                 x={b.x + 10}
@@ -672,7 +672,7 @@ export function WiringPreview({ job }: { job: ArtifactSource }) {
                 width={b.w}
                 height={b.h}
                 rx={4}
-                fill="color-mix(in srgb, var(--color-bg-brand) 18%, transparent)"
+                fill="color-mix(in srgb, var(--color-bg-brand) calc(var(--opacity-pressed) * 100%), transparent)"
               />
               <text
                 x={b.x + 10}
@@ -805,7 +805,7 @@ export function FirmwarePreview({ job }: { job: ArtifactSource }) {
         className="border-b border-border px-12 py-6"
         style={{
           background:
-            "color-mix(in srgb, var(--color-bg-brand) 14%, var(--color-bg-brand-subtle))",
+            "color-mix(in srgb, var(--color-bg-brand) calc(var(--opacity-pressed) * 100%), var(--color-bg-brand-subtle))",
         }}
       >
         <span className="font-mono text-sm text-text-primary">
@@ -813,7 +813,7 @@ export function FirmwarePreview({ job }: { job: ArtifactSource }) {
         </span>
       </div>
       <div className="overflow-x-auto p-12">
-        <pre className="font-mono text-sm leading-[1.7] text-text-primary">
+        <pre className="font-mono text-sm leading-md text-text-primary">
           <code>
             {firmware.lines.map((line, i) => (
               <span key={i} className="block whitespace-pre">

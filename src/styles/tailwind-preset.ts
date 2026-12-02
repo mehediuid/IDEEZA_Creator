@@ -103,11 +103,37 @@ export const ideezaPreset = {
         "3xl": "var(--radius-3xl)",
         full: "var(--radius-full)",
       },
+      // Bare `border` / `border-t` / `divide-y` (Tailwind's 1 px) and the ring and outline widths
+      // go through the DS border widths too, so no line width is Tailwind's own.
       borderWidth: {
+        DEFAULT: "var(--border-width-1)",
         1: "var(--border-width-1)",
         "1-5": "var(--border-width-1-5)",
         2: "var(--border-width-2)",
         3: "var(--border-width-3)",
+        4: "var(--border-width-4)",
+      },
+      ringWidth: {
+        DEFAULT: "var(--border-width-3)",
+        1: "var(--border-width-1)",
+        "1-5": "var(--border-width-1-5)",
+        2: "var(--border-width-2)",
+        3: "var(--border-width-3)",
+        4: "var(--border-width-4)",
+      },
+      ringOffsetWidth: {
+        1: "var(--border-width-1)",
+        2: "var(--border-width-2)",
+        4: "var(--border-width-4)",
+      },
+      outlineWidth: {
+        1: "var(--border-width-1)",
+        2: "var(--border-width-2)",
+        4: "var(--border-width-4)",
+      },
+      outlineOffset: {
+        1: "var(--border-width-1)",
+        2: "var(--border-width-2)",
         4: "var(--border-width-4)",
       },
       boxShadow: {
@@ -135,7 +161,10 @@ export const ideezaPreset = {
         "depth-focus-on-fill": "var(--elevation-depth-focus-on-fill)",
         "depth-focus-danger": "var(--elevation-depth-focus-danger)",
       },
+      // A bare `transition` / `animate-in` (Tailwind's 150 ms, its standard curve) runs on the DS's
+      // interaction duration and standard easing.
       transitionDuration: {
+        DEFAULT: "var(--motion-duration-interaction)",
         instant: "var(--motion-duration-instant)",
         fast: "var(--motion-duration-fast)",
         normal: "var(--motion-duration-normal)",
@@ -143,6 +172,7 @@ export const ideezaPreset = {
         slower: "var(--motion-duration-slower)",
       },
       transitionTimingFunction: {
+        DEFAULT: "var(--motion-easing-standard)",
         standard: "var(--motion-easing-standard)",
         decelerate: "var(--motion-easing-decelerate)",
         accelerate: "var(--motion-easing-accelerate)",

@@ -91,8 +91,8 @@ function SelectList({ draft }: { draft: Draft }) {
   return (
     <>
       <PageHeader breadcrumb={<Breadcrumb trail={[{ label: "Manufacturing Details", href: draftHref(draft.id) }, { label: "Select Manufacturer" }]} />} title="Select Manufacturer" />
-      <div className="flex flex-col gap-[24px]">
-        <div className="flex flex-col gap-[16px] border-b border-solid border-border-subtle pb-[20px] [@container(min-width:900px)]:flex-row [@container(min-width:900px)]:items-center [@container(min-width:900px)]:justify-between">
+      <div className="flex flex-col gap-12">
+        <div className="flex flex-col gap-8 border-b border-solid border-border-subtle pb-10 [@container(min-width:900px)]:flex-row [@container(min-width:900px)]:items-center [@container(min-width:900px)]:justify-between">
           <SearchInput
             value={query}
             onValueChange={setQuery}
@@ -101,7 +101,7 @@ function SelectList({ draft }: { draft: Draft }) {
             aria-label="Search manufacturers by name"
             containerClassName="w-full [@container(min-width:900px)]:max-w-[320px]"
           />
-          <div className="flex flex-wrap gap-[8px]">
+          <div className="flex flex-wrap gap-4">
             <FilterMenu name="Capability" mode="many" options={CAPABILITY_FILTERS} value={capabilities} onChange={setCapabilities} />
             <FilterMenu name="Lead Time" mode="one" anyLabel="Any lead time" options={LEAD_TIME_FILTERS.map((f) => f.label)} value={leadTime} onChange={setLeadTime} />
             <FilterMenu name="Region" mode="many" options={REGION_FILTERS} value={regions} onChange={setRegions} />
@@ -109,7 +109,7 @@ function SelectList({ draft }: { draft: Draft }) {
           </div>
         </div>
         {shown.length ? (
-          <ul role="list" aria-label="Manufacturers" className="m-0 grid grid-cols-1 gap-[20px] p-0 [@container(min-width:900px)]:grid-cols-2">
+          <ul role="list" aria-label="Manufacturers" className="m-0 grid grid-cols-1 gap-10 p-0 [@container(min-width:900px)]:grid-cols-2">
             {shown.map((m) => (
               <li key={m.id} className="min-w-0 [container-type:inline-size]">
                 <ManufacturerCard
@@ -147,12 +147,12 @@ function SelectList({ draft }: { draft: Draft }) {
             ref={barRef}
             role="region"
             aria-label="Selected manufacturers"
-            className="sticky bottom-[16px] z-10 flex flex-wrap items-center justify-between gap-[12px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[12px] shadow-2"
+            className="sticky bottom-8 z-sticky flex flex-wrap items-center justify-between gap-6 rounded-xl border border-solid border-border bg-bg-surface px-8 py-6 shadow-2"
           >
             <p className="m-0 text-md font-semibold leading-md text-text-primary" aria-live="polite">
               {ids.length} {ids.length === 1 ? "manufacturer" : "manufacturers"} selected
             </p>
-            <div className="flex flex-wrap items-center gap-[8px]">
+            <div className="flex flex-wrap items-center gap-4">
               <LinkButton href={compareHref(draft.id, ids)} hierarchy="secondary" className={TAP}>
                 Compare
               </LinkButton>

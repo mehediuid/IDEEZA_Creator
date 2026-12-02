@@ -243,9 +243,9 @@ function MenuItem({ item, onRun }: { item: Item; onRun: () => void }) {
       <Icon
         icon={item.icon}
         size={18}
-        className={cn("mt-[1px] shrink-0", off ? "text-text-disabled" : item.danger ? "text-text-error" : "text-text-secondary")}
+        className={cn("mt-1 shrink-0", off ? "text-text-disabled" : item.danger ? "text-text-error" : "text-text-secondary")}
       />
-      <span className="flex min-w-0 flex-col gap-[2px]">
+      <span className="flex min-w-0 flex-col gap-1">
         <span
           className={cn(
             "break-words text-md font-medium leading-md",

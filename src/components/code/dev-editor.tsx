@@ -139,13 +139,13 @@ function MenuButton({
             position: "absolute",
             top: "100%",
             left: 0,
-            marginTop: 4,
+            marginTop: "var(--spacing-2)",
             minWidth: 240,
             background: "var(--color-bg-surface)",
             border: "var(--border-width-1) solid var(--color-border-default)",
             borderRadius: "var(--radius-md)",
             boxShadow: "var(--elevation-3)",
-            zIndex: 40,
+            zIndex: "var(--z-dropdown)",
             padding: "var(--spacing-2) 0",
           }}
         >
@@ -163,7 +163,7 @@ function MenuButton({
                 fontSize: "var(--font-size-sm)",
                 cursor: it.note ? "default" : "pointer",
                 color: it.note ? "var(--color-text-tertiary)" : C.text,
-                opacity: it.note ? 0.45 : 1,
+                opacity: it.note ? "var(--opacity-disabled)" : 1,
               }}
             >
               <span>{it.label}</span>
@@ -205,13 +205,13 @@ function ChooseLanguage({ onPick, value, langOpen, onToggle }: { onPick: (id: st
             position: "absolute",
             top: "100%",
             right: 0,
-            marginTop: 4,
+            marginTop: "var(--spacing-2)",
             minWidth: 180,
             background: "var(--color-bg-surface)",
             border: "var(--border-width-1) solid var(--color-border-default)",
             borderRadius: "var(--radius-md)",
             boxShadow: "var(--elevation-3)",
-            zIndex: 30,
+            zIndex: "var(--z-dropdown)",
             padding: "var(--spacing-2) 0",
           }}
         >
@@ -459,7 +459,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
           }}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill={C.primary}>
-            <path d="M6 2h12l4 6-10 14L2 8z" opacity="0.85" />
+            <path d="M6 2h12l4 6-10 14L2 8z" style={{ opacity: "var(--opacity-overlay)" }} />
           </svg>
           {Object.keys(MENU_DEFS).map((m) => (
             <MenuButton
@@ -514,7 +514,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
             <button
               onClick={() => setShowSidebar((v) => !v)}
               title={showSidebar ? "Hide sidebar" : "Show sidebar"}
-              style={{ background: "transparent", border: "none", padding: 4, cursor: "pointer", color: showSidebar ? C.primary : "var(--color-text-tertiary)" }}
+              style={{ background: "transparent", border: "none", padding: "var(--spacing-2)", cursor: "pointer", color: showSidebar ? C.primary : "var(--color-text-tertiary)" }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -523,7 +523,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
             <button
               onClick={() => runMenu("find")}
               title="Find in files"
-              style={{ background: "transparent", border: "none", padding: 4, cursor: "pointer", color: "var(--color-text-tertiary)" }}
+              style={{ background: "transparent", border: "none", padding: "var(--spacing-2)", cursor: "pointer", color: "var(--color-text-tertiary)" }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <circle cx="11" cy="11" r="7" />
@@ -534,7 +534,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
               disabled
               title={RUN_NOTE}
               aria-label={`Run File: ${RUN_NOTE}`}
-              style={{ background: "transparent", border: "none", padding: 4, cursor: "not-allowed", color: "var(--color-green-600)", opacity: 0.45 }}
+              style={{ background: "transparent", border: "none", padding: "var(--spacing-2)", cursor: "not-allowed", color: "var(--color-icon-success)", opacity: "var(--opacity-disabled)" }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 21,12 5,21" /></svg>
             </button>
@@ -543,7 +543,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
                 onClick={() => setShowAi((v) => !v)}
                 title="AI assistant"
                 aria-label="AI assistant"
-                style={{ background: "transparent", border: "none", padding: 4, cursor: "pointer", color: showAi ? C.primary : "var(--color-text-tertiary)" }}
+                style={{ background: "transparent", border: "none", padding: "var(--spacing-2)", cursor: "pointer", color: showAi ? C.primary : "var(--color-text-tertiary)" }}
               >
                 {AI_BOT_ICON}
               </button>
@@ -552,7 +552,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
             <button
               onClick={() => setShowTerminal((v) => !v)}
               title="Toggle terminal"
-              style={{ background: "transparent", border: "none", padding: 4, cursor: "pointer", color: showTerminal ? C.primary : "var(--color-text-tertiary)", marginBottom: 12 }}
+              style={{ background: "transparent", border: "none", padding: "var(--spacing-2)", cursor: "pointer", color: showTerminal ? C.primary : "var(--color-text-tertiary)", marginBottom: "var(--spacing-6)" }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -577,7 +577,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
                 <span style={{ fontSize: "var(--font-size-sm)", fontWeight: 700, color: C.text }}>Discord Bot</span>
                 <button
                   onClick={(e) => { e.stopPropagation(); newFile(); }}
-                  style={{ background: "transparent", border: "none", fontSize: 16, color: C.body, cursor: "pointer", padding: 0 }}
+                  style={{ background: "transparent", border: "none", fontSize: "var(--font-size-lg)", color: C.body, cursor: "pointer", padding: 0 }}
                   title="New file"
                 >
                   +
@@ -662,7 +662,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
                     {name}
                     <span
                       onClick={(e) => { e.stopPropagation(); closeTab(name); }}
-                      style={{ color: "var(--color-text-tertiary)", fontSize: 14 }}
+                      style={{ color: "var(--color-text-tertiary)", fontSize: "var(--font-size-md)" }}
                     >×</span>
                   </div>
                 );
@@ -679,7 +679,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
                   onChange={updateContent}
                   onMount={(ed: unknown) => { editorRef.current = ed; }}
                   theme="vs"
-                  options={{ minimap: { enabled: false }, fontSize: 13, scrollBeyondLastLine: false, wordWrap: "on", automaticLayout: true }}
+                  options={{ minimap: { enabled: false }, fontSize: 14, scrollBeyondLastLine: false, wordWrap: "on", automaticLayout: true }}
                 />
               ) : (
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: C.body }}>
@@ -692,15 +692,15 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
             {showTerminal && (
               <div style={{ borderTop: "var(--border-width-1) solid var(--color-border-subtle)", background: "var(--color-bg-surface)", maxHeight: 180, display: "flex", flexDirection: "column" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "var(--spacing-5)", padding: "var(--spacing-2) var(--spacing-5)", borderBottom: "var(--border-width-1) solid var(--color-border-subtle)" }}>
-                  <span style={{ fontSize: "var(--font-size-sm)", fontWeight: 600, color: C.text, borderBottom: `2px solid ${C.primary}`, paddingBottom: 4 }}>Terminal</span>
+                  <span style={{ fontSize: "var(--font-size-sm)", fontWeight: 600, color: C.text, borderBottom: `2px solid ${C.primary}`, paddingBottom: "var(--spacing-2)" }}>Terminal</span>
                   <span aria-disabled title="Output panel isn't built yet." style={{ fontSize: "var(--font-size-sm)", color: C.body, cursor: "default" }}>Output</span>
                   <span style={{ marginLeft: "auto", color: "var(--color-text-tertiary)", cursor: "pointer" }} onClick={() => setShowTerminal(false)}>×</span>
                 </div>
-                <div style={{ flex: 1, overflowY: "auto", padding: "var(--spacing-3) var(--spacing-5)", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "var(--font-size-xs)", color: C.body, lineHeight: 1.7 }}>
+                <div style={{ flex: 1, overflowY: "auto", padding: "var(--spacing-3) var(--spacing-5)", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: "var(--font-size-xs)", color: C.body, lineHeight: "var(--line-height-xs)" }}>
                   {terminal.map((l, i) => (
                     <div key={i} style={{ color: l.kind === "in" ? C.text : C.body, whiteSpace: "pre-wrap" }}>{l.text}</div>
                   ))}
-                  <form onSubmit={submitTerm} style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4 }}>
+                  <form onSubmit={submitTerm} style={{ display: "flex", alignItems: "center", gap: "var(--spacing-3)", marginTop: "var(--spacing-2)" }}>
                     <span style={{ color: C.text }}>C:\Users\dev&gt;</span>
                     <input
                       value={termInput}

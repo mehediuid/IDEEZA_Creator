@@ -72,12 +72,12 @@ function ProfileCard() {
               People who don&apos;t work with you on a project see only your name, your photo and “This profile is locked”. Your project
               teams still see all of it.
             </span>
-            <span className="mt-[4px] block">
+            <span className="mt-2 block">
               Still public while it&apos;s locked: the projects you shared on Innovations, your marketplace listings and your comments.
               People can still message you if your message rule lets them.
             </span>
             {lockFailed && (
-              <span role="alert" className="mt-[4px] block text-text-error">
+              <span role="alert" className="mt-2 block text-text-error">
                 {SAVE_FAILED}
               </span>
             )}

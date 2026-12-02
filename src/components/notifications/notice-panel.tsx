@@ -32,10 +32,10 @@ export type PanelVariant = "rail" | "bar";
 // A focused row shows a ring inside its own edge (the DS Menu row's), not just a fill that
 // measures 1.04:1 against the panel (F10); 44 px tall on touch.
 const ROW =
-  "block min-w-0 flex-1 px-[16px] py-[10px] outline-none transition-colors duration-fast hover:bg-bg-brand-subtle focus-visible:bg-bg-brand-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
+  "block min-w-0 flex-1 px-8 py-5 outline-none transition-colors duration-fast hover:bg-bg-brand-subtle focus-visible:bg-bg-brand-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 const KICKER: Record<PanelVariant, string> = {
-  rail: "flex flex-wrap items-center gap-[6px] text-2xs font-bold uppercase tracking-wider text-text-tertiary",
-  bar: "flex flex-wrap items-center gap-[6px] text-sm font-medium leading-sm text-text-secondary",
+  rail: "flex flex-wrap items-center gap-3 text-2xs font-bold uppercase tracking-wider text-text-tertiary",
+  bar: "flex flex-wrap items-center gap-3 text-sm font-medium leading-sm text-text-secondary",
 };
 const HEADER: Record<PanelVariant, string> = {
   rail: "text-2xs font-bold uppercase tracking-wider text-text-tertiary",
@@ -133,12 +133,12 @@ export function NoticePanelBody({
 
   return (
     <>
-      <div className="flex items-center justify-between gap-[8px] border-b border-solid border-border py-[4px] pl-[16px] pr-[8px]">
+      <div className="flex items-center justify-between gap-4 border-b border-solid border-border py-2 pl-8 pr-4">
         <h2 className={cn("m-0", HEADER[variant])}>Notifications</h2>
         {headerMenu}
       </div>
       {(muted || failed) && (
-        <p role="status" className="m-0 flex flex-wrap items-center gap-x-[8px] gap-y-[2px] border-b border-solid border-border px-[16px] py-[8px] text-sm leading-sm text-text-secondary">
+        <p role="status" className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-solid border-border px-8 py-4 text-sm leading-sm text-text-secondary">
           {failed ? (
             <span className="text-text-error">This browser couldn&apos;t save it (storage is full or blocked). Nothing changed.</span>
           ) : (
@@ -163,14 +163,14 @@ export function NoticePanelBody({
         </p>
       )}
       {feed.list.length === 0 ? (
-        <p className={cn("m-0 px-[16px] py-[16px] text-sm font-regular", variant === "rail" ? "text-text-tertiary" : "text-text-secondary")}>
+        <p className={cn("m-0 px-8 py-8 text-sm font-regular", variant === "rail" ? "text-text-tertiary" : "text-text-secondary")}>
           No notifications yet. Builds that need you, sales, messages and your Blog&apos;s review results show up here.
         </p>
       ) : (
-        <div className="max-h-[min(420px,60vh)] overflow-y-auto py-[4px]">
+        <div className="max-h-[min(420px,60vh)] overflow-y-auto py-2">
           {feed.groups.map((g) => (
             <section key={g.key} aria-label={g.label ?? undefined}>
-              {g.label && <h3 className="m-0 px-[16px] pb-[2px] pt-[8px] text-xs font-semibold leading-xs text-text-tertiary">{g.label}</h3>}
+              {g.label && <h3 className="m-0 px-8 pb-1 pt-4 text-xs font-semibold leading-xs text-text-tertiary">{g.label}</h3>}
               <ul role="list" className="m-0 list-none p-0">
                 {g.notices.map((n) => (
                   <NoticeRow
@@ -190,12 +190,12 @@ export function NoticePanelBody({
           ))}
         </div>
       )}
-      <div className="border-t border-solid border-border px-[8px] py-[4px]">
+      <div className="border-t border-solid border-border px-4 py-2">
         <Link
           href={NOTIFICATIONS_HREF}
           data-nav-item
           onClick={onPick}
-          className="flex items-center justify-center rounded-md px-[8px] py-[6px] text-sm font-semibold text-text-brand outline-none transition-colors duration-fast hover:bg-bg-brand-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
+          className="flex items-center justify-center rounded-md px-4 py-3 text-sm font-semibold text-text-brand outline-none transition-colors duration-fast hover:bg-bg-brand-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
         >
           See all
         </Link>
@@ -225,16 +225,16 @@ function NoticeRow({
           {!read && <span className="sr-only">Unread: </span>}
           {n.tag}
           {n.demo && (
-            <Badge tone="neutral" className="px-[6px] py-0 text-xs normal-case leading-xs tracking-normal">
+            <Badge tone="neutral" className="px-3 py-0 text-xs normal-case leading-xs tracking-normal">
               {DEMO_REVIEW_LABEL}
             </Badge>
           )}
         </span>
-        <span className={cn("mt-[2px] block text-sm font-regular", read ? "text-text-secondary" : "text-text-primary")}>{n.title}</span>
-        {n.body && <span className="mt-[2px] block truncate text-sm font-regular text-text-tertiary">{n.body}</span>}
+        <span className={cn("mt-1 block text-sm font-regular", read ? "text-text-secondary" : "text-text-primary")}>{n.title}</span>
+        {n.body && <span className="mt-1 block truncate text-sm font-regular text-text-tertiary">{n.body}</span>}
       </Link>
       {n.projectId && (
-        <div className="shrink-0 pr-[8px] pt-[6px]">
+        <div className="shrink-0 pr-4 pt-3">
           <Menu
             label="Notice actions"
             align="end"

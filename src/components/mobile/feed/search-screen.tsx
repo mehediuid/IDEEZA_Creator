@@ -113,7 +113,7 @@ const previewOf = (kind: SearchKind) => (kind === "post" ? 4 : 3);
 const PRESS = "transition-colors duration-fast active:bg-bg-subtle";
 
 /** A 36 px button's tap area grown to 44 (the kit's touch rule). */
-const HIT44 = "relative after:absolute after:inset-x-0 after:-inset-y-[4px] after:content-['']";
+const HIT44 = "relative after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']";
 
 /** Search is signed in (the gate sends everyone else to Welcome), so a clip's ⋯ runs at once. */
 const SIGNED_IN: Guard = (_title, run) => run();

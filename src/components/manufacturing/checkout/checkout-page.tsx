@@ -355,7 +355,7 @@ function CheckoutForm({
     <>
       <PageHeader breadcrumb={<Breadcrumb trail={crumbs(request.draftId)} />} title="Secure Checkout" />
       <div className={NARROW_WITH_RAIL}>
-        <div className={cn(NARROW_COLUMN, "flex flex-col gap-[24px]")}>
+        <div className={cn(NARROW_COLUMN, "flex flex-col gap-12")}>
           <CheckoutStepper current={step} onGo={go} />
           {step === "review" && (
             <ReviewStep

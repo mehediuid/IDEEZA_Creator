@@ -95,18 +95,18 @@ function FooterItem({ link }: { link: FooterLink }) {
 }
 
 // The social tiles drawn in CSS in Figma (Discord, Telegram, X): bg/page
-// under a raw violet gradient fill, with a raw #dfd4fe gradient stroke (the
-// same paint the three exported tiles carry).
+// under a violet gradient fill, with a light-violet gradient stroke (the same
+// paint the three exported tiles carry), in DS colours at DS opacities.
 const GLYPH_TILE =
-  "flex size-[36px] items-center justify-center rounded-lg border-solid border border-transparent [background:linear-gradient(50.455deg,rgba(175,148,253,0.096)_24.149%,rgba(175,148,251,0.48)_51.899%,rgba(175,148,253,0.144)_82.944%)_padding-box,linear-gradient(var(--color-bg-page),var(--color-bg-page))_padding-box,linear-gradient(36.22deg,rgba(223,212,254,0)_0%,rgba(223,212,254,0.6)_44.46%,rgba(223,212,254,0)_94.54%)_border-box]";
+  "flex size-[36px] items-center justify-center rounded-lg border-solid border border-transparent [background:linear-gradient(50.455deg,color-mix(in_srgb,var(--color-text-brand)_calc(var(--opacity-hover)*100%),transparent)_24.149%,color-mix(in_srgb,var(--color-text-brand)_calc(var(--opacity-disabled)*100%),transparent)_51.899%,color-mix(in_srgb,var(--color-text-brand)_calc(var(--opacity-pressed)*100%),transparent)_82.944%)_padding-box,linear-gradient(var(--color-bg-page),var(--color-bg-page))_padding-box,linear-gradient(36.22deg,transparent_0%,color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-muted)*100%),transparent)_44.46%,transparent_94.54%)_border-box]";
 
 // Figma I18590:19178;18716:36089 — six 36 px tiles, gap 10.
 const SOCIALS: { name: string; node: string; src: string; glyph?: { w: string; width: number; height: number } }[] = [
-  { name: "Discord", node: "18716:36090", src: "discord.svg", glyph: { w: "h-[13.775px] w-[18px]", width: 18, height: 14 } },
+  { name: "Discord", node: "18716:36090", src: "discord.svg", glyph: { w: "h-auto w-[var(--spacing-9)]", width: 18, height: 14 } },
   { name: "Facebook", node: "18716:36097", src: "facebook-tile.svg" },
   { name: "LinkedIn", node: "18716:36099", src: "linkedin-tile.svg" },
-  { name: "Telegram", node: "18716:36101", src: "telegram.svg", glyph: { w: "h-[13.995px] w-[15px]", width: 15, height: 14 } },
-  { name: "X", node: "18716:36105", src: "x.svg", glyph: { w: "h-[14px] w-[15.75px]", width: 16, height: 14 } },
+  { name: "Telegram", node: "18716:36101", src: "telegram.svg", glyph: { w: "h-auto w-7", width: 15, height: 14 } },
+  { name: "X", node: "18716:36105", src: "x.svg", glyph: { w: "h-auto w-8", width: 16, height: 14 } },
   { name: "Threads", node: "18716:36108", src: "threads-tile.svg" },
 ];
 
@@ -146,7 +146,7 @@ function Newsletter() {
   };
 
   return (
-    <div className="flex w-full flex-col gap-[28px]">
+    <div className="flex w-full flex-col gap-12">
       {/* Figma I18590:19178;18590:16594 (gap 16) */}
       <div className="flex w-full flex-col gap-8">
         <h2 className="text-md font-semibold leading-md tracking-wide text-[color:var(--color-text-primary)]">Newsletter</h2>
@@ -158,9 +158,9 @@ function Newsletter() {
         <label htmlFor={inputId} className="sr-only">
           Email address
         </label>
-        {/* Figma I18590:19178;18590:16597 — a pill with Figma's raw 1.5 px #dfd4fe
-            stroke; padding 24 / 6 / 6 less the CSS border. */}
-        <div className="flex w-full items-center justify-between gap-4 rounded-[100px] border-solid border-[1.5px] border-[#dfd4fe] bg-transparent py-[calc(var(--spacing-3)_-_1.5px)] pl-[calc(var(--spacing-12)_-_1.5px)] pr-[calc(var(--spacing-3)_-_1.5px)] focus-within:shadow-focus-brand">
+        {/* Figma I18590:19178;18590:16597 — a pill with a 1.5 px light-violet
+            stroke (DS text/ai); padding 24 / 6 / 6 less the CSS border. */}
+        <div className="flex w-full items-center justify-between gap-4 rounded-full border-solid border-1-5 border-[var(--color-text-ai)] bg-transparent py-[calc(var(--spacing-3)_-_1.5px)] pl-[calc(var(--spacing-12)_-_1.5px)] pr-[calc(var(--spacing-3)_-_1.5px)] focus-within:shadow-focus-brand">
           <input
             id={inputId}
             type="email"
@@ -174,17 +174,17 @@ function Newsletter() {
             }}
             aria-invalid={status === "invalid" || undefined}
             aria-describedby={messageId}
-            className="min-w-0 flex-1 border-0 bg-transparent p-0 font-display text-md font-regular leading-md tracking-normal text-[color:var(--color-text-primary)] outline-none placeholder:text-[color:var(--color-violet-100)] placeholder:opacity-100"
+            className="min-w-0 flex-1 border-0 bg-transparent p-0 font-display text-md font-regular leading-md tracking-normal text-[color:var(--color-text-primary)] outline-none placeholder:text-[color:var(--color-text-ai)] placeholder:opacity-100"
           />
-          {/* Figma I18590:19178;18590:16599 — 49 × 40, bg/page, a raw violet inner glow. */}
+          {/* Figma I18590:19178;18590:16599 — 49 × 40, bg/page, a violet inner glow (the DS depth elevation here). */}
           <button
             type="submit"
             aria-label="Sign up for the newsletter"
-            className="flex h-[40px] w-[49px] shrink-0 cursor-pointer items-center justify-center rounded-[64px] border-solid border border-[var(--color-border-default)] bg-[var(--color-bg-page)] shadow-[inset_0px_4px_12px_0px_rgba(160,124,197,0.32),inset_-1px_0px_5px_0px_rgba(66,45,98,0.23),inset_0px_-3px_12px_0px_rgba(178,141,235,0.32)] focus-visible:outline-none focus-visible:border-[var(--color-border-focus)]"
+            className="flex h-[40px] w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-full border-solid border border-[var(--color-border-default)] bg-[var(--color-bg-page)] shadow-[inset_0px_4px_12px_0px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent),inset_0px_-3px_12px_0px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)] focus-visible:outline-none focus-visible:border-[var(--color-border-focus)]"
           >
             {/* Figma I18590:19178;18590:16600 icon-leading */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${ASSET}/arrow-right.svg`} alt="" width={15.5} height={13.5} className="block h-[13.5px] w-[15.5px]" />
+            <img src={`${ASSET}/arrow-right.svg`} alt="" width={15.5} height={13.5} className="block h-auto w-8" />
           </button>
         </div>
         <p
@@ -215,7 +215,7 @@ export function LandingFooter() {
     // Figma 18590:19178
     <footer className="relative overflow-hidden bg-[var(--color-bg-page)]">
       {/* Figma I18590:19178;18590:16552 — the 1260 block, 172 px down. */}
-      <div className="relative mx-auto w-full max-w-[1260px] px-8 pb-16 pt-40 xl:px-0 xl:pb-[54px] xl:pt-[172px]">
+      <div className="relative mx-auto w-full max-w-[1260px] px-8 pb-16 pt-40 xl:px-0 xl:pb-24 xl:pt-[172px]">
         <div className="relative">
           {/* Figma I18590:19178;18590:16553 "Logo Text Bottom" — 1260 × 249.4. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -241,7 +241,7 @@ export function LandingFooter() {
               </nav>
 
               {/* Figma I18590:19178;18716:38700 — newsletter, then socials (gap 44). */}
-              <div className="col-span-2 flex w-full max-w-[420px] flex-col gap-[44px] md:col-span-4 xl:w-[309px] xl:max-w-none">
+              <div className="col-span-2 flex w-full max-w-[420px] flex-col gap-20 md:col-span-4 xl:w-[309px] xl:max-w-none">
                 <Newsletter />
                 <div className="flex flex-wrap items-center gap-5">
                   {SOCIALS.map((s) => (
@@ -252,17 +252,17 @@ export function LandingFooter() {
             </div>
 
             {/* Figma I18590:19178;18590:16618 — logo and copyright. */}
-            <div className="flex flex-col items-start gap-8 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col items-start gap-8 md:flex-row md:items-center md:justify-between">
               {/* Figma I18590:19178;18716:44203 — 68.8 × 32, the mark 3.17 px down. */}
               <Link
                 href="/landing"
                 aria-label="IDEEZA home"
-                className="flex h-[32px] w-[68.8px] shrink-0 items-start rounded-xs focus-visible:outline-none focus-visible:shadow-focus-brand"
+                className="flex h-[32px] w-[64px] shrink-0 items-start rounded-xs focus-visible:outline-none focus-visible:shadow-focus-brand"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${ASSET}/logo.svg`} alt="IDEEZA" width={68.8} height={28.868} className="mt-[3.17px] block h-[28.868px] w-[68.8px]" />
+                <img src={`${ASSET}/logo.svg`} alt="IDEEZA" width={68.8} height={28.868} className="mt-2 block h-auto w-[64px]" />
               </Link>
-              <p className="text-md font-medium leading-md tracking-normal text-[color:var(--color-text-tertiary)] sm:whitespace-nowrap">
+              <p className="text-md font-medium leading-md tracking-normal text-[color:var(--color-text-tertiary)] md:whitespace-nowrap">
                 © 2026 ideeza.com Technology Limited. All rights reserved.
               </p>
             </div>

@@ -21,7 +21,7 @@ export function SharedPostChip({ project }: { project: { id: string; name: strin
     <Link
       href={`${postHref(mineSlugOf(project))}${count ? "#comments" : ""}`}
       aria-label={`Shared to Innovations${comments}. Open the post.`}
-      className="inline-flex h-[22px] items-center gap-[4px] whitespace-nowrap rounded-full bg-badge-blue-bg px-[8px] text-sm font-semibold leading-none text-badge-blue-text outline-none transition-colors duration-fast hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+      className="inline-flex h-[22px] items-center gap-2 whitespace-nowrap rounded-full bg-badge-blue-bg px-4 text-sm font-semibold leading-sm text-badge-blue-text outline-none transition-colors duration-fast hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
     >
       <Icon icon={ViewIcon} size={12} aria-hidden />
       {`Shared${comments}`}

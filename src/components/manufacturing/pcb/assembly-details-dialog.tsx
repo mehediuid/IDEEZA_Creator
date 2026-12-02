@@ -49,7 +49,7 @@ export function AssemblyDetailsDialog({
   const ids = React.useId();
   return (
     <ModalFrame open={open} onClose={onClose} title="Assembly Details" size="xl" sheet bodyClassName="[container-type:inline-size]">
-      <div className="flex flex-col gap-[16px]">
+      <div className="flex flex-col gap-8">
         <div
           role="tablist"
           aria-label="Assembly Details"
@@ -96,8 +96,8 @@ export function AssemblyDetailsDialog({
 function PcbTab({ part, spec, quantity }: { part: Pick<DraftPart, "placement" | "detected">; spec: PcbSpec; quantity: number }) {
   const [side, setSide] = React.useState<BoardSide>(spec.assembly?.side === "Bottom Side" ? "bottom" : "top");
   return (
-    <div className="flex flex-col gap-[16px] [@container(min-width:720px)]:flex-row [@container(min-width:720px)]:items-start">
-      <div className="flex min-w-0 flex-1 flex-col gap-[12px] rounded-xl bg-bg-subtle p-[12px]">
+    <div className="flex flex-col gap-8 [@container(min-width:720px)]:flex-row [@container(min-width:720px)]:items-start">
+      <div className="flex min-w-0 flex-1 flex-col gap-6 rounded-xl bg-bg-subtle p-6">
         <Segmented
           size="sm"
           label="Board side"
@@ -112,7 +112,7 @@ function PcbTab({ part, spec, quantity }: { part: Pick<DraftPart, "placement" | 
           <BoardView part={part} spec={spec} side={side} label={`${side === "top" ? "Top" : "Bottom"} side of the board`} className="block size-full" />
         </div>
       </div>
-      <section aria-label="PCB Specification" className="flex flex-col gap-[12px] rounded-xl border border-solid border-border bg-bg-surface p-[16px] [@container(min-width:720px)]:w-[260px]">
+      <section aria-label="PCB Specification" className="flex flex-col gap-6 rounded-xl border border-solid border-border bg-bg-surface p-8 [@container(min-width:720px)]:w-[260px]">
         <h3 className="m-0 text-md font-semibold leading-md text-text-primary">PCB Specification</h3>
         <FactsList
           rows={[
@@ -141,13 +141,13 @@ function BomTab({ part }: { part: Pick<DraftPart, "bom"> }) {
     );
   }
   return (
-    <div className="flex flex-col gap-[12px]">
+    <div className="flex flex-col gap-6">
       <div className="overflow-hidden rounded-xl border border-solid border-border">
         <table className="hidden w-full border-collapse text-left [@container(min-width:640px)]:table">
           <thead className="bg-bg-subtle">
             <tr>
               {HEAD.map((h) => (
-                <th key={h} scope="col" className="px-[12px] py-[10px] text-sm font-medium leading-sm text-text-secondary">
+                <th key={h} scope="col" className="px-6 py-5 text-sm font-medium leading-sm text-text-secondary">
                   {h}
                 </th>
               ))}
@@ -156,20 +156,20 @@ function BomTab({ part }: { part: Pick<DraftPart, "bom"> }) {
           <tbody>
             {bom.map((l, i) => (
               <tr key={`${l.ref}-${i}`} className="border-t border-solid border-border-subtle">
-                <td className="px-[12px] py-[10px] text-md font-medium leading-md text-text-primary">{l.ref}</td>
-                <td className="px-[12px] py-[10px] text-md leading-md text-text-primary">{l.name}</td>
-                <td className="px-[12px] py-[10px] text-md leading-md text-text-secondary">{l.mpn ?? ""}</td>
-                <td className="px-[12px] py-[10px] text-md leading-md text-text-secondary">{l.pkg ?? ""}</td>
-                <td className="whitespace-nowrap px-[12px] py-[10px] text-md leading-md tabular-nums text-text-primary">{pcs(l.qty)}</td>
-                <td className="px-[12px] py-[10px] text-md leading-md text-text-secondary">{l.maker ?? ""}</td>
+                <td className="px-6 py-5 text-md font-medium leading-md text-text-primary">{l.ref}</td>
+                <td className="px-6 py-5 text-md leading-md text-text-primary">{l.name}</td>
+                <td className="px-6 py-5 text-md leading-md text-text-secondary">{l.mpn ?? ""}</td>
+                <td className="px-6 py-5 text-md leading-md text-text-secondary">{l.pkg ?? ""}</td>
+                <td className="whitespace-nowrap px-6 py-5 text-md leading-md tabular-nums text-text-primary">{pcs(l.qty)}</td>
+                <td className="px-6 py-5 text-md leading-md text-text-secondary">{l.maker ?? ""}</td>
               </tr>
             ))}
           </tbody>
         </table>
         <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle p-0 [@container(min-width:640px)]:hidden">
           {bom.map((l, i) => (
-            <li key={`${l.ref}-${i}`} className="flex items-start justify-between gap-[12px] px-[12px] py-[10px]">
-              <span className="flex min-w-0 flex-col gap-[2px]">
+            <li key={`${l.ref}-${i}`} className="flex items-start justify-between gap-6 px-6 py-5">
+              <span className="flex min-w-0 flex-col gap-1">
                 <span className="text-md font-medium leading-md text-text-primary">
                   {l.ref} · {l.name}
                 </span>

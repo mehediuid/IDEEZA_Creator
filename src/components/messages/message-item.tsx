@@ -234,7 +234,7 @@ export function MessageItem({
         )}
         {!mine && !deleted && isRisky(entry.text) && (
           <p className="flex max-w-[62ch] items-start gap-2 px-1 text-md leading-md text-text-warning">
-            <Icon icon={Alert02Icon} size={16} className="mt-[2px] shrink-0" />
+            <Icon icon={Alert02Icon} size={16} className="mt-1 shrink-0" />
             <span>{RISK_NOTE}</span>
           </p>
         )}

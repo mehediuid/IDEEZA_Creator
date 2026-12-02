@@ -34,15 +34,15 @@ export function SettingsFrame({
       <div className="flex min-h-[calc(100dvh-var(--layout-page-inset)-var(--spacing-24))] rounded-2xl bg-bg-surface max-md:min-h-0 max-md:rounded-none">
         <nav
           aria-label="Settings"
-          className="hidden w-[var(--layout-sidebar)] shrink-0 border-r border-solid border-border px-[16px] py-[24px] [@container(min-width:768px)]:block"
+          className="hidden w-[var(--layout-sidebar)] shrink-0 border-r border-solid border-border px-8 py-12 [@container(min-width:768px)]:block"
         >
           <SettingsNav current={page} />
         </nav>
-        <div className="flex min-w-0 flex-1 flex-col gap-[24px] p-[24px] max-md:p-[16px]">
+        <div className="flex min-w-0 flex-1 flex-col gap-12 p-12 max-md:p-8">
           {page !== "home" && (
             <Link
               href={SETTINGS_HOME}
-              className="inline-flex w-fit items-center gap-[6px] rounded-md text-md font-medium leading-md text-text-brand outline-none focus-visible:ring-2 focus-visible:ring-border-focus [@container(min-width:768px)]:hidden"
+              className="inline-flex w-fit items-center gap-3 rounded-md text-md font-medium leading-md text-text-brand outline-none focus-visible:ring-2 focus-visible:ring-border-focus [@container(min-width:768px)]:hidden"
             >
               <Icon icon={ArrowLeft01Icon} size={16} />
               Settings
@@ -68,11 +68,11 @@ function SettingsCrumbs({ page }: { page: SettingsPageId }) {
   return (
     // On a phone the "Settings" back link above the title already leads home.
     <nav aria-label="Breadcrumb" className="hidden [@container(min-width:768px)]:block">
-      <ol className="flex flex-wrap items-center gap-[6px] text-md leading-md">
+      <ol className="flex flex-wrap items-center gap-3 text-md leading-md">
         {crumbs.map((c, i) => {
           const last = i === crumbs.length - 1;
           return (
-            <li key={c.label} className="flex items-center gap-[6px]">
+            <li key={c.label} className="flex items-center gap-3">
               {c.href && !last ? (
                 <Link
                   href={c.href}

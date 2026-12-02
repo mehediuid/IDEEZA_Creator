@@ -153,7 +153,7 @@ const DOT = "pointer-events-none absolute right-0 top-0 size-[8px] rounded-full"
 /** The unread count on a tab's icon: a 16 px brand pill, Caption/SM in text/on-brand. */
 const COUNT = cn(
   T.micro,
-  "pointer-events-none absolute -top-2 left-[14px] inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-bg-brand px-2 tabular-nums text-[color:var(--color-text-on-brand)]",
+  "pointer-events-none absolute -top-2 left-7 inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-bg-brand px-2 tabular-nums text-[color:var(--color-text-on-brand)]",
 );
 
 export function TabBar() {

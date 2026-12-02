@@ -335,7 +335,7 @@ export function usePlanLine(): string | null {
 export function ShortOfCreditsLine({ cost, balance }: { cost: number; balance: number }) {
   return (
     <p className={cn(T.meta, "flex items-start gap-2 text-text-primary")}>
-      <span aria-hidden className="mt-[2px] inline-flex shrink-0 text-[color:var(--color-icon-warning)]">
+      <span aria-hidden className="mt-1 inline-flex shrink-0 text-[color:var(--color-icon-warning)]">
         <Icon icon={Alert02Icon} size={14} />
       </span>
       This build costs {cost} credits. You have {balance}, so {cost - balance} more.

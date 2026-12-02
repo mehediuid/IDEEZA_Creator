@@ -35,7 +35,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 function StageBadges({ item, category }: { item: MadeItem; category?: boolean }) {
   return (
-    <span className="flex flex-wrap items-center gap-[6px]">
+    <span className="flex flex-wrap items-center gap-3">
       {item.stage && <Badge tone={TONE[stageToneOf(item.stageId)]}>{item.stage}</Badge>}
       {item.sale && <Badge tone="blue">{SALE_WORD[item.sale]}</Badge>}
       {category && item.category && <Badge tone="neutral">{item.category}</Badge>}
@@ -53,7 +53,7 @@ function Cover({ item, className }: { item: MadeItem; className?: string }) {
         <Icon icon={CpuIcon} size={32} />
       )}
       {item.pinned && (
-        <span className="absolute left-[8px] top-[8px]">
+        <span className="absolute left-4 top-4">
           <Badge tone="neutral" icon={<Icon icon={PinIcon} size={12} />} className="bg-bg-surface">
             Pinned
           </Badge>
@@ -65,7 +65,7 @@ function Cover({ item, className }: { item: MadeItem; className?: string }) {
 
 function PinMenu({ item, onTogglePin }: { item: MadeItem; onTogglePin: (item: MadeItem) => void }) {
   return (
-    <span className="absolute right-[8px] top-[8px]">
+    <span className="absolute right-4 top-4">
       <MenuButton
         label={`Actions for ${item.title}`}
         align="end"
@@ -78,7 +78,7 @@ function PinMenu({ item, onTogglePin }: { item: MadeItem; onTogglePin: (item: Ma
 }
 
 const CARD =
-  "group flex h-full overflow-hidden border border-solid border-border bg-bg-surface outline-none transition-[box-shadow,transform] duration-normal ease-decelerate hover:-translate-y-[2px] hover:shadow-2 focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "group flex h-full overflow-hidden border border-solid border-border bg-bg-surface outline-none transition-[box-shadow,transform] duration-normal ease-decelerate hover:-translate-y-1 hover:shadow-2 focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 
 const TITLE_HOVER = "group-hover:underline group-hover:underline-offset-[3px]";
 
@@ -110,7 +110,7 @@ function FeaturedCard({
       >
         {/* No picture yet: the words carry the card on their own, not an empty frame. */}
         {item.cover && <Cover item={item} className="aspect-[16/9] [@container(min-width:620px)]:aspect-auto [@container(min-width:620px)]:min-h-[300px]" />}
-        <span className={cn("flex flex-col justify-center gap-[12px] p-[20px] [@container(min-width:620px)]:p-[32px]", onTogglePin && !item.cover && "pr-[56px]")}>
+        <span className={cn("flex flex-col justify-center gap-6 p-10 [@container(min-width:620px)]:p-16", onTogglePin && !item.cover && "pr-24")}>
           {caption && <span className="text-sm font-semibold leading-sm text-text-tertiary">{caption}</span>}
           <StageBadges item={item} category />
           <span className={cn("text-3xl font-semibold leading-3xl tracking-slight text-text-primary [text-wrap:balance]", TITLE_HOVER)}>{item.title}</span>
@@ -129,13 +129,13 @@ function ProjectCard({ item, onTogglePin }: { item: MadeItem; onTogglePin?: (ite
     <li className="relative min-w-0">
       <Link href={item.href} className={cn(CARD, "flex-col rounded-xl")}>
         <Cover item={item} className="aspect-[4/3]" />
-        <span className="flex flex-col gap-[6px] px-[12px] pb-[14px] pt-[12px] max-[479px]:px-[10px] max-[479px]:pb-[12px] max-[479px]:pt-[10px]">
-          <span className={cn("truncate text-lg font-semibold leading-lg text-text-primary max-[479px]:text-md max-[479px]:leading-md", TITLE_HOVER)}>
+        <span className="flex flex-col gap-3 px-6 pb-7 pt-6 max-md:px-5 max-md:pb-6 max-md:pt-5">
+          <span className={cn("truncate text-lg font-semibold leading-lg text-text-primary max-md:text-md max-md:leading-md", TITLE_HOVER)}>
             {item.title}
           </span>
-          <span className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px]">
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <StageBadges item={item} />
-            <span className="text-sm leading-sm text-text-tertiary max-[479px]:hidden">{facts.join(" · ")}</span>
+            <span className="text-sm leading-sm text-text-tertiary max-md:hidden">{facts.join(" · ")}</span>
           </span>
         </span>
       </Link>
@@ -148,13 +148,13 @@ function EmptyWork({ own, ownerName }: { own: boolean; ownerName: string }) {
   return own ? (
     <StateCard
       tone="empty"
-      icon={<Icon icon={Folder01Icon} size={36} />}
+      icon={<Icon icon={Folder01Icon} size={32} />}
       title="Nothing shared yet"
       body="Projects you share to Innovations or put on sale show here. Everything else stays private."
       action={
         <Link
           href="/projects"
-          className="inline-flex h-[36px] items-center justify-center rounded-md bg-[var(--color-button-primary-bg)] px-[12px] text-sm font-semibold text-[color:var(--color-button-primary-text)] outline-none hover:bg-[var(--color-button-primary-bg-hover)] focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2"
+          className="inline-flex h-[36px] items-center justify-center rounded-md bg-[var(--color-button-primary-bg)] px-6 text-sm font-semibold text-[color:var(--color-button-primary-text)] outline-none hover:bg-[var(--color-button-primary-bg-hover)] focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2"
         >
           Share a project
         </Link>
@@ -162,7 +162,7 @@ function EmptyWork({ own, ownerName }: { own: boolean; ownerName: string }) {
       className="w-full"
     />
   ) : (
-    <p className="rounded-xl border border-dashed border-border px-[24px] py-[32px] text-center text-md leading-md text-text-secondary">
+    <p className="rounded-xl border border-dashed border-border px-12 py-16 text-center text-md leading-md text-text-secondary">
       {`${ownerName} hasn't shared a project yet.`}
     </p>
   );
@@ -186,9 +186,9 @@ function ProjectsPanel({ items, own, ownerName, appreciationsOf, onTogglePin }: 
   const firstName = ownerName.split(/\s+/)[0] || ownerName;
   const caption = lead.pinned ? (own ? "Pinned by you" : `Pinned by ${firstName}`) : null;
   return (
-    <div className="flex flex-col gap-[24px]">
-      <section aria-labelledby={featuredId} className="flex flex-col gap-[12px]">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-[12px] gap-y-[4px]">
+    <div className="flex flex-col gap-12">
+      <section aria-labelledby={featuredId} className="flex flex-col gap-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <h2 id={featuredId} className="text-lg font-semibold leading-lg text-text-primary">
             Featured
           </h2>
@@ -200,7 +200,7 @@ function ProjectsPanel({ items, own, ownerName, appreciationsOf, onTogglePin }: 
         <ul
           role="list"
           aria-label="More projects"
-          className="m-0 grid list-none grid-cols-2 gap-[12px] p-0 [@container(min-width:560px)]:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] [@container(min-width:560px)]:gap-[20px]"
+          className="m-0 grid list-none grid-cols-2 gap-6 p-0 [@container(min-width:560px)]:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] [@container(min-width:560px)]:gap-10"
         >
           {lead.rest.map((item) => (
             <ProjectCard key={item.key} item={item} onTogglePin={onTogglePin} />
@@ -220,13 +220,13 @@ function ActivityPanel({ items, onlyYou }: { items: readonly ActivityItem[]; onl
   const [all, setAll] = React.useState(false);
   const shown = all ? items : items.slice(0, ACTIVITY_FIRST);
   return (
-    <div className="flex flex-col gap-[8px]">
+    <div className="flex flex-col gap-4">
       {onlyYou && <p className="text-sm leading-sm text-text-tertiary">Only you see your Activity.</p>}
       <ol id={listId} className="m-0 list-none p-0">
         {shown.map((a) => (
-          <li key={a.key} className="grid grid-cols-[18px_minmax(0,1fr)] gap-x-[12px] border-b border-solid border-border-subtle py-[16px] first:pt-[4px] last:border-b-0 min-[480px]:grid-cols-[18px_minmax(0,1fr)_auto]">
-            <span aria-hidden className="mt-[5px] size-[10px] rounded-full border-2 border-solid border-border-brand bg-bg-surface" />
-            <div className="flex min-w-0 flex-col gap-[2px]">
+          <li key={a.key} className="grid grid-cols-[18px_minmax(0,1fr)] gap-x-6 border-b border-solid border-border-subtle py-8 first:pt-2 last:border-b-0 md:grid-cols-[18px_minmax(0,1fr)_auto]">
+            <span aria-hidden className="mt-2 size-[10px] rounded-full border-2 border-solid border-border-brand bg-bg-surface" />
+            <div className="flex min-w-0 flex-col gap-1">
               <p className="text-md leading-md text-text-primary">
                 <span className="font-semibold">{a.type}</span>
                 {" · "}
@@ -235,11 +235,11 @@ function ActivityPanel({ items, onlyYou }: { items: readonly ActivityItem[]; onl
                 </Link>
               </p>
               {a.text && <p className="line-clamp-3 max-w-[62ch] text-md leading-md text-text-secondary">{a.text}</p>}
-              <time dateTime={new Date(a.at).toISOString()} className="text-sm leading-sm text-text-tertiary min-[480px]:hidden">
+              <time dateTime={new Date(a.at).toISOString()} className="text-sm leading-sm text-text-tertiary md:hidden">
                 {fullDate(a.at)}
               </time>
             </div>
-            <time dateTime={new Date(a.at).toISOString()} className="whitespace-nowrap text-sm leading-sm text-text-tertiary max-[479px]:hidden">
+            <time dateTime={new Date(a.at).toISOString()} className="whitespace-nowrap text-sm leading-sm text-text-tertiary max-md:hidden">
               {fullDate(a.at)}
             </time>
           </li>
@@ -315,7 +315,7 @@ export function WorkTabs({
     );
   }
   return (
-    <div className="flex flex-col gap-[24px]">
+    <div className="flex flex-col gap-12">
       <TabStrip<WorkTab>
         label="Work"
         groups={[

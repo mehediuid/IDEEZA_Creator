@@ -24,7 +24,7 @@ export function VotesLeft() {
       {HACKATHON.votesPerPerson <= 20 ? (
         <span aria-hidden className="flex gap-2">
           {Array.from({ length: HACKATHON.votesPerPerson }, (_, i) => (
-            <span key={i} className={cn("h-[8px] w-[20px] rounded-full", i < used ? "bg-[var(--color-violet-400)]" : "bg-[color:color-mix(in_srgb,var(--color-white)_14%,transparent)]")} />
+            <span key={i} className={cn("h-[8px] w-[20px] rounded-full", i < used ? "bg-[var(--color-border-brand)]" : "bg-[color:color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-pressed)*100%),transparent)]")} />
           ))}
         </span>
       ) : null}

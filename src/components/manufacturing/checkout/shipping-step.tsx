@@ -64,27 +64,27 @@ export function ShippingStep({
   const change = () => setDialog(addresses.length > 1 ? "choose" : "edit");
 
   return (
-    <div className="flex flex-col gap-[24px]">
-      <div className="flex flex-col gap-[8px]">
+    <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-4">
         <span className={CARD_TITLE}>
           Shipping Method
         </span>
         <SelectMenu ariaLabel="Shipping Method" placeholder="Choose a shipping method" value={methodId} onChange={onMethod} options={options} disabled={!shipTo} />
         {shipTo && method && (
-          <div className="flex flex-wrap items-baseline justify-between gap-x-[16px] gap-y-[4px] text-md leading-md">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 text-md leading-md">
             <span className="text-text-secondary">Product Weight: {weightKg.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg</span>
             <span className="font-medium text-text-primary">Shipping Estimate: {usd(method.cents)}</span>
           </div>
         )}
       </div>
 
-      <section aria-labelledby={addressId} className="flex flex-col gap-[12px]">
+      <section aria-labelledby={addressId} className="flex flex-col gap-6">
         <h2 id={addressId} className={CARD_TITLE}>
           Shipping Address
         </h2>
         {shipTo ? (
-          <div className={cn(CARD, "flex flex-col gap-[12px]")}>
-            <div className="flex flex-wrap items-center justify-between gap-[8px]">
+          <div className={cn(CARD, "flex flex-col gap-6")}>
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <AddressChips billing={billingSame} />
               <button type="button" aria-haspopup="dialog" onClick={change} className={cn(linkVariants({ size: "md" }), "[@media(pointer:coarse)]:min-h-[var(--touch-min)]")}>
                 Change Address
@@ -106,7 +106,7 @@ export function ShippingStep({
       </section>
 
       {shipTo && !billingSame && (
-        <section aria-labelledby={billingId} className={cn(CARD, "flex flex-col gap-[16px]")}>
+        <section aria-labelledby={billingId} className={cn(CARD, "flex flex-col gap-8")}>
           <h2 id={billingId} className={CARD_TITLE}>
             Billing Address
           </h2>
@@ -115,7 +115,7 @@ export function ShippingStep({
       )}
 
       {shipTo && (
-        <div className="flex flex-wrap items-baseline justify-between gap-x-[16px] gap-y-[4px]">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
           <span className={LABEL}>Estimate Shipping Date</span>
           <span className="flex flex-col items-end">
             <span className="text-md leading-md text-text-primary">{dateText(shipDate)}</span>

@@ -58,7 +58,7 @@ export function MintTypeField({
   const opts = mintTypeOptions({ intent, current, network, locked, address });
 
   const label = (
-    <div className="flex flex-wrap items-center gap-[8px]">
+    <div className="flex flex-wrap items-center gap-4">
       <span id={labelId} className="text-md font-semibold text-text-primary">
         Minting type
       </span>
@@ -73,9 +73,9 @@ export function MintTypeField({
         ? (opts.lockedText?.title ?? "Minted on chain")
         : (opts.options.find((o) => o.type === value)?.title ?? opts.lockedText?.title ?? "");
     return (
-      <div role="group" aria-labelledby={labelId} aria-describedby={describedBy} className={cn("flex flex-col gap-[8px]", className)}>
+      <div role="group" aria-labelledby={labelId} aria-describedby={describedBy} className={cn("flex flex-col gap-4", className)}>
         {label}
-        <div className="flex flex-col gap-[2px] rounded-lg border border-solid border-border bg-bg-surface-raised px-[14px] py-[12px]">
+        <div className="flex flex-col gap-1 rounded-lg border border-solid border-border bg-bg-surface-raised px-7 py-6">
           <span className="text-md font-semibold text-text-primary">{title}</span>
           {opts.lockedText?.note && <span className="text-md text-text-secondary">{opts.lockedText.note}</span>}
         </div>
@@ -90,13 +90,13 @@ export function MintTypeField({
   };
 
   return (
-    <div className={cn("flex flex-col gap-[8px]", className)}>
+    <div className={cn("flex flex-col gap-4", className)}>
       {label}
       <div
         role="radiogroup"
         aria-labelledby={labelId}
         aria-describedby={describedBy}
-        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,232px),1fr))] gap-[12px]"
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,232px),1fr))] gap-6"
       >
         {opts.options.map((o, i) => {
           const on = o.type === value;
@@ -121,12 +121,12 @@ export function MintTypeField({
                 }
               }}
               className={cn(
-                "flex min-h-[var(--touch-min)] items-start gap-[10px] rounded-lg border border-solid p-[14px] text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+                "flex min-h-[var(--touch-min)] items-start gap-5 rounded-lg border border-solid p-7 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
                 on ? "border-border-brand bg-bg-brand-subtle" : "border-border bg-bg-surface hover:bg-bg-subtle",
               )}
             >
-              <Radio checked={on} decorative size="sm" className="mt-[2px]" />
-              <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
+              <Radio checked={on} decorative size="sm" className="mt-1" />
+              <span className="flex min-w-0 flex-1 flex-col gap-3">
                 <span className="text-md font-semibold text-text-primary">{o.title}</span>
                 <span className="text-md leading-relaxed text-text-secondary">{o.sub}</span>
                 <Badge tone="neutral" className="self-start tabular-nums">

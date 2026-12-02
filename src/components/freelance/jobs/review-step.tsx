@@ -19,7 +19,7 @@ const NONE = "—";
 /** "Label : value" on one line, as S07 draws its facts. */
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[112px_minmax(0,1fr)] items-baseline gap-[12px]">
+    <div className="grid grid-cols-[112px_minmax(0,1fr)] items-baseline gap-6">
       <dt className="text-md leading-md text-text-secondary">{label}</dt>
       <dd className="m-0 min-w-0 text-md leading-md text-text-primary [overflow-wrap:anywhere]">{children}</dd>
     </div>
@@ -29,7 +29,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 /** A label over a longer value (Title, Description, Attachments). */
 function Block({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-[4px]">
+    <div className="flex flex-col gap-2">
       <dt className="text-md font-medium leading-md text-text-secondary">{label}</dt>
       <dd className="m-0 min-w-0 text-md leading-md text-text-primary [overflow-wrap:anywhere]">{children}</dd>
     </div>
@@ -56,9 +56,9 @@ export function ReviewStep({
   const milestone = input.payType === "milestone";
   const ms = milestonesFooter(input.milestones);
   return (
-    <div className="flex flex-col gap-[16px]">
+    <div className="flex flex-col gap-8">
       <Panel title="Job Details" actions={pencil("details")}>
-        <dl className="m-0 flex flex-col gap-[16px]">
+        <dl className="m-0 flex flex-col gap-8">
           <Block label="Title">{input.title.trim() || NONE}</Block>
           <Row label="Category">{input.category ? categoryLabel(input.category) : NONE}</Row>
           <Block label="Description">
@@ -72,7 +72,7 @@ export function ReviewStep({
         </dl>
       </Panel>
       <Panel title="Budget & Scope" actions={pencil("budget")}>
-        <dl className="m-0 flex flex-col gap-[12px]">
+        <dl className="m-0 flex flex-col gap-6">
           <Row label="Payment type">{PAY_LABEL[input.payType]}</Row>
           <Row label="Budget">
             <span className="font-semibold tabular-nums">
@@ -81,9 +81,9 @@ export function ReviewStep({
           </Row>
           {milestone && input.milestones.length > 0 && (
             <Row label="Milestones">
-              <ol className="m-0 flex list-none flex-col gap-[6px] p-0">
+              <ol className="m-0 flex list-none flex-col gap-3 p-0">
                 {input.milestones.map((m, i) => (
-                  <li key={m.id} className="flex flex-wrap items-baseline gap-x-[8px]">
+                  <li key={m.id} className="flex flex-wrap items-baseline gap-x-4">
                     <span className="text-text-secondary">{i + 1}.</span>
                     <span className="min-w-0 flex-1">{m.title.trim() || NONE}</span>
                     <span className="tabular-nums">{m.amount ? usd(m.amount) : NONE}</span>
@@ -98,7 +98,7 @@ export function ReviewStep({
       </Panel>
       <Panel title="Skills & Preferences" actions={pencil("skills")}>
         {input.skills.length > 0 ? (
-          <ul role="list" aria-label="Required skills" className="m-0 flex list-none flex-wrap gap-[8px] p-0">
+          <ul role="list" aria-label="Required skills" className="m-0 flex list-none flex-wrap gap-4 p-0">
             {input.skills.map((s) => (
               <li key={s}>
                 <Tag size="lg">{s}</Tag>
@@ -108,7 +108,7 @@ export function ReviewStep({
         ) : (
           <p className="m-0 text-md leading-md text-text-secondary">No skills added yet.</p>
         )}
-        <dl className="m-0 flex flex-col gap-[12px]">
+        <dl className="m-0 flex flex-col gap-6">
           <Row label="Experience">{experienceLabel(input.experience)}</Row>
           <Row label="Visibility">{VISIBILITY.find((v) => v.id === input.visibility)?.label ?? NONE}</Row>
         </dl>

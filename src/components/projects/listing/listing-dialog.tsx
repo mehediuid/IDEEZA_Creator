@@ -415,7 +415,7 @@ export function ListingDialog({ mode, project, view, brief, now, listing, onClos
                 aria-disabled={firstReason ? true : undefined}
                 aria-describedby={firstReason ? reasonId : undefined}
                 aria-busy={busy || undefined}
-                className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
+                className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")}
                 onClick={() => void submit()}
               >
                 {busy && <Spinner size={16} />}

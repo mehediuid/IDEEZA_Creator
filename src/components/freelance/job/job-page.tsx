@@ -560,7 +560,7 @@ function ProposalCard({
         className="absolute inset-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
       />
       <div className="flex items-start gap-6">
-        <button type="button" tabIndex={-1} aria-hidden onClick={onPreview} className="relative z-[1] shrink-0 cursor-pointer rounded-full">
+        <button type="button" tabIndex={-1} aria-hidden onClick={onPreview} className="relative z-sticky shrink-0 cursor-pointer rounded-full">
           <FreelancerAvatar f={f} size="sm" />
         </button>
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-1">
@@ -569,7 +569,7 @@ function ProposalCard({
               type="button"
               onClick={onPreview}
               aria-haspopup="dialog"
-              className="relative z-[1] cursor-pointer rounded-sm text-left text-text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="relative z-sticky cursor-pointer rounded-sm text-left text-text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               {f.name}
             </button>
@@ -579,11 +579,11 @@ function ProposalCard({
         </div>
         <span className="shrink-0 text-lg font-semibold leading-lg tabular-nums text-text-primary">{priceText(job.payType, p.price)}</span>
       </div>
-      <div className="[&_button]:relative [&_button]:z-[1]">
+      <div className="[&_button]:relative [&_button]:z-sticky">
         <SeeMore text={p.coverLetter} lines={2} />
       </div>
       <span className="text-sm leading-sm text-text-tertiary">{agoText(p.at, now)}</span>
-      {actions.length > 0 && <div className="relative z-[1] flex flex-wrap justify-end gap-6">{actions}</div>}
+      {actions.length > 0 && <div className="relative z-sticky flex flex-wrap justify-end gap-6">{actions}</div>}
     </article>
   );
 }

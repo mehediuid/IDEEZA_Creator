@@ -84,7 +84,7 @@ export function HolderOffers({
       <div className="flex flex-col gap-1">
         <h3 id={headingId} className="m-0 flex items-center gap-3 text-md font-semibold leading-md text-text-primary">
           From holders
-          <Badge tone="neutral" className="h-[22px] px-[8px] py-0 text-sm font-semibold leading-sm">
+          <Badge tone="neutral" className="h-[22px] px-4 py-0 text-sm font-semibold leading-sm">
             {rows.length}
           </Badge>
         </h3>

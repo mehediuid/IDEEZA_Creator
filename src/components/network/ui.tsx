@@ -21,7 +21,7 @@ export const btn = {
   primary: cn(base, "bg-bg-brand text-text-on-brand hover:bg-bg-brand-hover disabled:bg-[var(--color-button-disabled-bg)] disabled:text-[color:var(--color-button-disabled-text)]"),
   quiet: cn(base, "border border-solid border-border bg-bg-surface text-text-primary hover:bg-bg-surface-raised disabled:text-text-disabled"),
   subtle: cn(base, "bg-bg-subtle text-text-primary hover:bg-bg-surface-raised disabled:text-text-disabled"),
-  danger: cn(base, "bg-[var(--color-button-danger-bg)] text-[color:var(--color-button-danger-text)] hover:opacity-90"),
+  danger: cn(base, "bg-[var(--color-button-danger-bg)] text-[color:var(--color-button-danger-text)] hover:opacity-[var(--opacity-overlay)]"),
   link: "rounded-sm text-sm font-semibold text-text-brand outline-none transition-colors duration-fast hover:text-text-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:text-text-disabled",
 };
 
@@ -170,7 +170,7 @@ export function PasswordInput({
         aria-label={show ? "Hide password" : "Show password"}
         aria-pressed={show}
         aria-controls={id}
-        className="absolute right-2 top-1/2 inline-flex h-16 w-16 -translate-y-1/2 items-center justify-center rounded-md text-text-tertiary outline-none transition-colors duration-fast hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40"
+        className="absolute right-2 top-1/2 inline-flex h-16 w-16 -translate-y-1/2 items-center justify-center rounded-md text-text-tertiary outline-none transition-colors duration-fast hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]"
       >
         <Icon icon={show ? ViewOffSlashIcon : ViewIcon} size={16} />
       </button>

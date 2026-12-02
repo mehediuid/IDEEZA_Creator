@@ -58,7 +58,7 @@ export function StateCard({
       >
         {icon}
       </span>
-      <div className="flex flex-col gap-[4px]">
+      <div className="flex flex-col gap-2">
         {titleAs === "h1" ? (
           <h1 ref={titleRef} tabIndex={-1} className={cn(titleClass, "outline-none")}>
             {title}

@@ -154,7 +154,7 @@ export function ModalFrame({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="absolute right-[12px] top-[12px] inline-flex size-[var(--touch-min)] items-center justify-center rounded-full text-[color:var(--color-white)] outline-none transition-colors duration-fast hover:bg-[color:color-mix(in_srgb,var(--color-white)_14%,transparent)] focus-visible:ring-2 focus-visible:ring-[var(--color-white)]"
+              className="absolute right-6 top-6 inline-flex size-[var(--touch-min)] items-center justify-center rounded-full text-[color:var(--color-white)] outline-none transition-colors duration-fast hover:bg-[color:color-mix(in_srgb,var(--color-white)_calc(var(--opacity-pressed)*100%),transparent)] focus-visible:ring-2 focus-visible:ring-[var(--color-white)]"
             >
               <Icon icon={Cancel01Icon} size={24} />
             </button>
@@ -280,7 +280,7 @@ export function ConfirmDialog({
             aria-disabled={confirmUnavailable || undefined}
             className={cn(
               tap,
-              "aria-disabled:cursor-not-allowed aria-disabled:opacity-60",
+              "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]",
             )}
             onClick={onConfirm}
           >

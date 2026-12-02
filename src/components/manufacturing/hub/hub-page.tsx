@@ -68,13 +68,13 @@ function Hub() {
   return (
     <>
       <PageHeader title="Manufacturing" />
-      <div className="flex flex-col gap-[24px]">
+      <div className="flex flex-col gap-12">
         <HubTabs tab={tab} counts={counts} onChange={go} />
         <div id={PANEL_ID} role="tabpanel" aria-labelledby={tabId(tab)} className="[container-type:inline-size]">
           {rows[tab].length === 0 ? (
             <EmptyTab tab={tab} counts={counts} onTab={go} />
           ) : (
-            <ul role="list" aria-label={TAB_LABEL[tab]} className="m-0 flex list-none flex-col gap-[16px] p-0">
+            <ul role="list" aria-label={TAB_LABEL[tab]} className="m-0 flex list-none flex-col gap-8 p-0">
               {rows[tab].map((r) => {
                 const draft = r.tab === "draft" ? (data.drafts.find((d) => d.id === r.draftId) ?? null) : null;
                 return (
@@ -115,7 +115,7 @@ function HubTabs({ tab, counts, onChange }: { tab: HubTab; counts: Record<HubTab
     <div
       role="tablist"
       aria-label="Manufacturing"
-      className="flex flex-wrap items-center gap-[8px] border-b border-solid border-border pb-[16px] [@container(min-width:720px)]:justify-center"
+      className="flex flex-wrap items-center gap-4 border-b border-solid border-border pb-8 [@container(min-width:720px)]:justify-center"
     >
       {HUB_TABS.map((t) => {
         const active = t === tab;
@@ -137,7 +137,7 @@ function HubTabs({ tab, counts, onChange }: { tab: HubTab; counts: Record<HubTab
             onClick={() => onChange(t)}
             onKeyDown={(e) => onKeyDown(e, t)}
             className={cn(
-              "inline-flex h-[36px] items-center gap-[8px] rounded-full border border-solid px-[14px] text-md font-semibold outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none [@container(max-width:559px)]:h-[44px]",
+              "inline-flex h-[36px] items-center gap-4 rounded-full border border-solid px-7 text-md font-semibold outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none [@container(max-width:559px)]:h-[44px]",
               active ? "border-transparent bg-bg-brand-subtle text-text-brand" : "border-border bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary",
             )}
           >
@@ -145,7 +145,7 @@ function HubTabs({ tab, counts, onChange }: { tab: HubTab; counts: Record<HubTab
             <span
               aria-hidden
               className={cn(
-                "inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-[6px] text-sm font-semibold tabular-nums",
+                "inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-3 text-sm font-semibold tabular-nums",
                 active ? "bg-bg-brand text-text-on-brand" : "bg-bg-brand-subtle text-text-brand",
               )}
             >
@@ -161,7 +161,7 @@ function HubTabs({ tab, counts, onChange }: { tab: HubTab; counts: Record<HubTab
 // ─────────────────────────── a row (A03, A08, A10) ───────────────────────────
 
 const ROW =
-  "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[16px] gap-y-[16px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[16px] [@container(min-width:720px)]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_168px_44px] [@container(min-width:720px)]:px-[20px]";
+  "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-8 gap-y-8 rounded-xl border border-solid border-border bg-bg-surface px-8 py-8 [@container(min-width:720px)]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_168px_44px] [@container(min-width:720px)]:px-10";
 
 const CAPTION = "text-sm leading-sm text-text-secondary";
 
@@ -173,12 +173,12 @@ function RowCard({ row, order, draft }: { row: HubRow; order: Order | null; draf
   return (
     <article aria-label={row.name} className={ROW}>
       {/* The project: picture, name (opens the same place View does), the copy it came from, Show Files. */}
-      <div className="flex min-w-0 items-center gap-[12px]">
+      <div className="flex min-w-0 items-center gap-6">
         {/* The picture opens the same place as the name (U37); one tab stop, the name's. */}
         <Link href={href} tabIndex={-1} aria-hidden className="shrink-0 rounded-md">
           <PartThumb src={row.image} size={48} />
         </Link>
-        <div className="flex min-w-0 flex-col gap-[2px]">
+        <div className="flex min-w-0 flex-col gap-1">
           <Link
             href={href}
             className="truncate rounded-sm text-md font-semibold leading-md text-text-primary outline-none hover:text-text-brand focus-visible:ring-2 focus-visible:ring-border-focus"
@@ -201,17 +201,17 @@ function RowCard({ row, order, draft }: { row: HubRow; order: Order | null; draf
         <RowMenu row={row} order={order} draft={draft} />
       </div>
 
-      <div className="col-span-2 grid grid-cols-2 gap-[16px] [@container(min-width:720px)]:contents">
-        <div className="flex min-w-0 flex-col gap-[4px] [@container(min-width:720px)]:col-start-2 [@container(min-width:720px)]:row-start-1">
+      <div className="col-span-2 grid grid-cols-2 gap-8 [@container(min-width:720px)]:contents">
+        <div className="flex min-w-0 flex-col gap-2 [@container(min-width:720px)]:col-start-2 [@container(min-width:720px)]:row-start-1">
           <span className={CAPTION}>Type Included</span>
           <TypeIcons types={row.types} />
         </div>
-        <div className="flex min-w-0 flex-col gap-[2px] [@container(min-width:720px)]:col-start-3 [@container(min-width:720px)]:row-start-1">
-          <span className={cn(CAPTION, "inline-flex items-center gap-[2px]")}>
+        <div className="flex min-w-0 flex-col gap-1 [@container(min-width:720px)]:col-start-3 [@container(min-width:720px)]:row-start-1">
+          <span className={cn(CAPTION, "inline-flex items-center gap-1")}>
             Cost
             <CostInfo note={row.costNote} label={`What the cost of ${row.name} is`} />
           </span>
-          <span className="flex flex-wrap items-baseline gap-x-[8px]">
+          <span className="flex flex-wrap items-baseline gap-x-4">
             {row.costCents === null ? (
               <span className="text-lg font-semibold leading-lg text-text-tertiary">—</span>
             ) : (
@@ -377,8 +377,8 @@ function EmptyTab({ tab, counts, onTab }: { tab: HubTab; counts: Record<HubTab, 
     },
   }[tab];
   return (
-    <div className="flex justify-center py-[48px]">
-      <StateCard tone="empty" icon={<Icon icon={card.icon} size={28} />} title={card.title} body={card.body} action={card.action ?? undefined} />
+    <div className="flex justify-center py-24">
+      <StateCard tone="empty" icon={<Icon icon={card.icon} size={24} />} title={card.title} body={card.body} action={card.action ?? undefined} />
       {tab === "draft" && picking && <StartDraftDialog open={picking} onClose={() => setPicking(false)} />}
     </div>
   );

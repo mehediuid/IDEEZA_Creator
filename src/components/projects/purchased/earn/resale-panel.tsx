@@ -89,7 +89,7 @@ export function ResalePanel({
         )}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {!inDrawer && <h2 className="m-0 font-mono text-2xl font-semibold leading-2xl text-text-primary tabular-nums">{tile.number}</h2>}
-          <Badge tone={chip.tone} className="h-[24px] px-[10px] py-0 text-sm font-semibold leading-sm">
+          <Badge tone={chip.tone} className="h-[24px] px-5 py-0 text-sm font-semibold leading-sm">
             {chip.label}
           </Badge>
         </div>
@@ -268,11 +268,11 @@ function ListForm({
       <Split price={price ?? "0"} token={token} royaltyPct={royaltyPct} />
       {!editing && <Moves tile={tile} />}
       <div className="flex flex-wrap gap-4">
-        <Button type="submit" hierarchy="primary" size="lg" aria-disabled={busy || undefined} className="h-[44px] max-sm:w-full">
+        <Button type="submit" hierarchy="primary" size="lg" aria-disabled={busy || undefined} className="h-[44px] max-md:w-full">
           {editing ? "Sign the new price" : "List for sale"}
         </Button>
         {editing && (
-          <Button type="button" hierarchy="secondary" size="lg" onClick={onDone} className="h-[44px] max-sm:w-full">
+          <Button type="button" hierarchy="secondary" size="lg" onClick={onDone} className="h-[44px] max-md:w-full">
             Keep {formatAmount(editing.price, editing.token)}
           </Button>
         )}
@@ -328,20 +328,20 @@ function ListedBody({
           <p className="m-0 text-md font-semibold leading-md text-text-primary">Take {tile.number} off sale?</p>
           <p className="m-0 text-md leading-md text-text-secondary">It leaves Explore marketplace at once. Nothing to sign, and you can list it again any time.</p>
           <div className="flex flex-wrap gap-4">
-            <Button type="button" hierarchy="primary" size="md" onClick={takeOff} className="max-sm:w-full">
+            <Button type="button" hierarchy="primary" size="md" onClick={takeOff} className="max-md:w-full">
               Take off sale
             </Button>
-            <Button type="button" hierarchy="secondary" size="md" onClick={() => setMode("view")} className="max-sm:w-full">
+            <Button type="button" hierarchy="secondary" size="md" onClick={() => setMode("view")} className="max-md:w-full">
               Keep it for sale
             </Button>
           </div>
         </div>
       ) : (
         <div className="flex flex-wrap gap-4">
-          <Button type="button" hierarchy="secondary" size="lg" onClick={() => setMode("price")} className="h-[44px] max-sm:w-full">
+          <Button type="button" hierarchy="secondary" size="lg" onClick={() => setMode("price")} className="h-[44px] max-md:w-full">
             Change price
           </Button>
-          <Button type="button" hierarchy="secondary" size="lg" onClick={() => setMode("off")} className="h-[44px] max-sm:w-full">
+          <Button type="button" hierarchy="secondary" size="lg" onClick={() => setMode("off")} className="h-[44px] max-md:w-full">
             Take off sale
           </Button>
         </div>

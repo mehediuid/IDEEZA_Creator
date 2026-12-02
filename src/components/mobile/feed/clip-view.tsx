@@ -124,7 +124,7 @@ export function ClipText({
       </div>
       <button type="button" onClick={onDetails} className="flex w-full min-w-0 flex-col gap-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
         <span className={cn(T.section, MEDIA_INK, "flex items-start gap-3")}>
-          <span aria-hidden title={kind} className="mt-[2px] shrink-0">
+          <span aria-hidden title={kind} className="mt-1 shrink-0">
             <Icon icon={clip.kind === "project" ? Layers01Icon : CpuIcon} size={20} />
           </span>
           <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">

@@ -42,28 +42,28 @@ export function OrderSummary({
   return (
     <section
       aria-label="Order summary"
-      className="flex flex-col gap-[20px] rounded-2xl border border-solid border-border bg-bg-surface p-[24px] shadow-2"
+      className="flex flex-col gap-10 rounded-2xl border border-solid border-border bg-bg-surface p-12 shadow-2"
     >
-      <div className="flex flex-col gap-[8px] rounded-xl bg-bg-subtle p-[16px]">
-        <div className="flex items-baseline justify-between gap-[12px]">
+      <div className="flex flex-col gap-4 rounded-xl bg-bg-subtle p-8">
+        <div className="flex items-baseline justify-between gap-6">
           <h2 className="text-xl font-semibold leading-xl text-text-primary">{head.title}</h2>
           <span className="text-xl font-semibold leading-xl tabular-nums text-text-primary">{head.price}</span>
         </div>
-        <div className="flex items-baseline justify-between gap-[12px]">
+        <div className="flex items-baseline justify-between gap-6">
           <span className="text-lg leading-lg text-text-secondary">{head.sub}</span>
           {head.save && <span className="text-lg leading-lg text-text-success">{head.save}</span>}
         </div>
       </div>
 
-      <dl className="flex flex-col gap-[14px] text-lg leading-lg">
+      <dl className="flex flex-col gap-7 text-lg leading-lg">
         {lines.map((l, i) => (
-          <div key={i} className="flex items-baseline justify-between gap-[12px]">
+          <div key={i} className="flex items-baseline justify-between gap-6">
             <dt className="text-text-secondary">{l.label}</dt>
             <dd className={cn("tabular-nums", l.tone === "success" ? "text-text-success" : "text-text-primary")}>{l.value}</dd>
           </div>
         ))}
         {renewal && (
-          <div className="flex items-center justify-between gap-[12px]">
+          <div className="flex items-center justify-between gap-6">
             <dt id="auto-renewal" className="text-text-secondary">
               Auto renewal
             </dt>
@@ -74,27 +74,27 @@ export function OrderSummary({
         )}
       </dl>
 
-      <div className="flex flex-col gap-[14px] border-t border-solid border-border pt-[20px]">
+      <div className="flex flex-col gap-7 border-t border-solid border-border pt-10">
         {coupon}
-        <dl className="flex flex-col gap-[14px] text-lg leading-lg">
+        <dl className="flex flex-col gap-7 text-lg leading-lg">
           {adjustments.map((l, i) => (
-            <div key={i} className="flex items-baseline justify-between gap-[12px]">
+            <div key={i} className="flex items-baseline justify-between gap-6">
               <dt className="text-text-secondary">{l.label}</dt>
               <dd className={cn("tabular-nums", l.tone === "success" ? "text-text-success" : "text-text-primary")}>{l.value}</dd>
             </div>
           ))}
-          <div className="flex items-baseline justify-between gap-[12px]">
+          <div className="flex items-baseline justify-between gap-6">
             <dt className="text-text-secondary">Subtotal</dt>
             <dd className="tabular-nums text-text-primary">{subtotal}</dd>
           </div>
-          <div className="flex items-baseline justify-between gap-[12px] font-semibold">
+          <div className="flex items-baseline justify-between gap-6 font-semibold">
             <dt className="text-text-primary">Due today</dt>
             <dd className="text-xl leading-xl tabular-nums text-text-primary">{total}</dd>
           </div>
         </dl>
       </div>
 
-      <div className="flex flex-col gap-[8px]">
+      <div className="flex flex-col gap-4">
         <Button
           hierarchy="primary"
           size="xl"
@@ -145,8 +145,8 @@ export function PaymentResult({
       role="status"
       aria-labelledby="payment-result"
       className={cn(
-        "flex flex-col items-center justify-center gap-[16px] rounded-2xl bg-bg-subtle px-[24px] text-center",
-        compact ? "py-[32px]" : "min-h-[560px] flex-1 py-[48px]",
+        "flex flex-col items-center justify-center gap-8 rounded-2xl bg-bg-subtle px-12 text-center",
+        compact ? "py-16" : "min-h-[560px] flex-1 py-24",
       )}
     >
       <span
@@ -157,18 +157,18 @@ export function PaymentResult({
         )}
       >
         {ok ? (
-          <span className="inline-flex size-[60px] items-center justify-center rounded-full bg-bg-success text-text-on-brand">
-            <Icon icon={Tick02Icon} size={36} strokeWidth={2.5} />
+          <span className="inline-flex size-[64px] items-center justify-center rounded-full bg-bg-success text-text-on-brand">
+            <Icon icon={Tick02Icon} size={32} strokeWidth={2.5} />
           </span>
         ) : (
-          <Icon icon={Alert02Icon} size={64} strokeWidth={2} />
+          <Icon icon={Alert02Icon} size={32} strokeWidth={2} />
         )}
       </span>
       <Heading id="payment-result" ref={ref} tabIndex={-1} className="text-3xl font-semibold leading-3xl text-text-primary outline-none">
         {title}
       </Heading>
-      <div className="flex max-w-[56ch] flex-col items-center gap-[8px] text-lg leading-lg text-text-secondary">{children}</div>
-      <div className="mt-[8px] flex flex-wrap items-center justify-center gap-[12px]">
+      <div className="flex max-w-[56ch] flex-col items-center gap-4 text-lg leading-lg text-text-secondary">{children}</div>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-6">
         {primary.href ? (
           <Link href={primary.href} className={cn(buttonVariants({ hierarchy: ok ? "primary" : "danger", size: "xl" }), "min-w-[260px]")}>
             {primary.label}
@@ -185,7 +185,7 @@ export function PaymentResult({
         )}
       </div>
       {ok && (
-        <p className="flex flex-wrap items-center justify-center gap-[8px] text-sm leading-sm text-text-secondary">
+        <p className="flex flex-wrap items-center justify-center gap-4 text-sm leading-sm text-text-secondary">
           <TestnetDemoBadge /> Paid from your demo wallet. No real money moved.
         </p>
       )}

@@ -476,7 +476,7 @@ export function MoreFrom({ post, className }: { post: InnovationPost; className?
                   {image && image.kind === "image" ? (
                     <PostImg
                       src={image.src}
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-normal ease-out group-hover:scale-105 motion-reduce:transition-none"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-normal ease-decelerate group-hover:scale-105 motion-reduce:transition-none"
                       fallback={<ImageGone />}
                     />
                   ) : (

@@ -34,7 +34,7 @@ import { PayCoinGlyph } from "./pay-coin-glyph";
 import { RateLine } from "./presale-head";
 
 const BOX =
-  "flex flex-col gap-[8px] rounded-xl bg-bg-subtle px-[16px] py-[12px] text-left focus-within:ring-2 focus-within:ring-border-focus";
+  "flex flex-col gap-4 rounded-xl bg-bg-subtle px-8 py-6 text-left focus-within:ring-2 focus-within:ring-border-focus";
 const INPUT =
   "min-w-0 flex-1 bg-transparent text-lg font-semibold leading-lg tabular-nums text-text-primary outline-none placeholder:font-regular placeholder:text-text-tertiary";
 const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
@@ -115,12 +115,12 @@ export function BuyForm({
   };
 
   const getBox = (
-    <div key="get" className="flex flex-col gap-[4px]">
+    <div key="get" className="flex flex-col gap-2">
       <div className={BOX}>
         <label htmlFor={ids.get} className="text-sm leading-xs text-text-secondary">
           You get
         </label>
-        <div className="flex items-center gap-[8px]">
+        <div className="flex items-center gap-4">
           <IdzCoin height={24} />
           <input
             ref={getRef}
@@ -146,9 +146,9 @@ export function BuyForm({
   );
 
   const payBox = (
-    <div key="pay" className="flex flex-col gap-[4px]">
+    <div key="pay" className="flex flex-col gap-2">
       <div className={BOX}>
-        <div className="flex items-center justify-between gap-[8px]">
+        <div className="flex items-center justify-between gap-4">
           <label htmlFor={ids.pay} className="text-sm leading-xs text-text-secondary">
             You pay
           </label>
@@ -169,7 +169,7 @@ export function BuyForm({
                 type="button"
                 aria-label={`Pay with ${coin}, change`}
                 className={cn(
-                  "inline-flex h-[32px] items-center gap-[6px] rounded-lg bg-bg-brand-subtle px-[10px] text-md font-medium leading-md text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface focus-visible:ring-2 focus-visible:ring-border-focus",
+                  "inline-flex h-[32px] items-center gap-3 rounded-lg bg-bg-brand-subtle px-5 text-md font-medium leading-md text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface focus-visible:ring-2 focus-visible:ring-border-focus",
                   TAP,
                 )}
               >
@@ -180,7 +180,7 @@ export function BuyForm({
             )}
           />
         </div>
-        <div className="flex flex-wrap items-center gap-[8px]">
+        <div className="flex flex-wrap items-center gap-4">
           <PayCoinGlyph coin={coin} />
           <input
             ref={payRef}
@@ -229,11 +229,11 @@ export function BuyForm({
   );
 
   return (
-    <div className="flex flex-col gap-[12px]">
+    <div className="flex flex-col gap-6">
       <RateLine price={price} whitelisted={whitelisted} coin={coin} />
       <div className="flex flex-col">
         {payFirst ? payBox : getBox}
-        <div className="relative z-[1] -my-[6px] flex justify-center">
+        <div className="relative z-sticky -my-3 flex justify-center">
           <button
             type="button"
             onClick={() => setPayFirst((v) => !v)}
@@ -275,7 +275,7 @@ export function BuyForm({
         type="button"
         hierarchy="primary"
         size="2xl"
-        className="w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+        className="w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]"
         aria-disabled={paying || !!check.error || undefined}
         aria-busy={paying || undefined}
         aria-describedby={shown?.field === "form" ? ids.form : undefined}
@@ -284,7 +284,7 @@ export function BuyForm({
         {paying ? "Waiting for the wallet…" : "Buy $IDZ"}
       </Button>
 
-      <p className="flex flex-wrap items-center justify-center gap-x-[8px] text-sm leading-xs text-text-tertiary">
+      <p className="flex flex-wrap items-center justify-center gap-x-4 text-sm leading-xs text-text-tertiary">
         <span className="uppercase tabular-nums tracking-caps">Available balance = {formatAmount(have.coin, coin)}</span>
         <Button type="button" hierarchy="ghost" size="sm" className={TAP} onClick={useMax}>
           Max

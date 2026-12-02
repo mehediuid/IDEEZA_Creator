@@ -42,7 +42,7 @@ function PrizesBackdrop() {
     return () => io.disconnect();
   }, []);
   return (
-    <div ref={ref} aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 overflow-hidden bg-[var(--color-bg-page)] [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]">
+    <div ref={ref} aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 -z-sticky w-screen -translate-x-1/2 overflow-hidden bg-[var(--color-bg-page)] [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]">
       {/* Graded into the site's colours (owner: the white ribbon on pure black did not match the
           rest of the site): inside the group, a violet-to-blue multiply layer tints the white
           ribbon and leaves its black black; the group is screen-blended onto the page's own
@@ -54,7 +54,7 @@ function PrizesBackdrop() {
           ) : (
             <video src={HERO_MEDIA.ribbon} autoPlay muted loop playsInline className="h-full w-full object-cover" />
           )}
-          <div className="absolute inset-0 bg-[linear-gradient(100deg,var(--color-violet-500)_0%,var(--color-violet-400)_35%,var(--color-violet-300)_60%,var(--color-blue-400)_100%)] mix-blend-multiply" />
+          <div className="absolute inset-0 bg-[linear-gradient(100deg,var(--color-bg-brand)_0%,var(--color-border-brand)_35%,var(--color-icon-brand)_60%,var(--color-bg-info)_100%)] mix-blend-multiply" />
         </div>
       ) : null}
     </div>
@@ -76,13 +76,13 @@ export function Prizes() {
   return (
     <section id="prizes" aria-labelledby="prizes-title" className={cn(SECTION, "relative isolate")}>
       <PrizesBackdrop />
-      <Heading className="[text-shadow:0_2px_18px_rgba(0,0,0,0.85)]" id="prizes-title" title={`${money(prizePool)} in prizes`} />
+      <Heading className="[text-shadow:0_2px_18px_color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)]" id="prizes-title" title={`${money(prizePool)} in prizes`} />
 
       <ol className="m-0 mx-auto mt-24 grid max-w-[960px] list-none grid-cols-3 items-end p-0 md:mt-32">
         {HACKATHON.prizes.slice(0, 3).map((amount, i) => {
           const first = i === 0;
           return (
-            <li key={i} aria-label={`${PLACE.at(i)}: ${money(amount)}`} className={cn("relative flex min-w-0 flex-col items-center", ORDER.at(i), first && "z-[1]")}>
+            <li key={i} aria-label={`${PLACE.at(i)}: ${money(amount)}`} className={cn("relative flex min-w-0 flex-col items-center", ORDER.at(i), first && "z-sticky")}>
               {/* The place and what it pays: a cup over first, a medal over the others. */}
               <div className="flex w-full min-w-0 flex-col items-center gap-4 px-1 pb-8 text-center md:gap-5 md:pb-10">
                 <HugeiconsIcon
@@ -90,10 +90,10 @@ export function Prizes() {
                   size={first ? 44 : 36}
                   strokeWidth={1.6}
                   aria-hidden
-                  className={cn(first ? "text-[color:var(--color-violet-300)] drop-shadow-[0_0_18px_color-mix(in_srgb,var(--color-violet-500)_80%,transparent)]" : "text-[color:var(--color-violet-200)]")}
+                  className={cn(first ? "text-[color:var(--color-text-brand)] drop-shadow-[0_0_18px_color-mix(in_srgb,var(--color-bg-brand)_calc(var(--opacity-overlay)*100%),transparent)]" : "text-[color:var(--color-text-ai)]")}
                 />
-                <span className="max-w-full truncate rounded-xl bg-[color:color-mix(in_srgb,var(--color-black)_50%,transparent)] px-2 py-1 text-lg max-md:whitespace-normal max-md:[overflow-wrap:anywhere] font-medium leading-lg text-[color:var(--color-white)] backdrop-blur-[8px] md:px-3 md:text-2xl md:leading-2xl">{PLACE.at(i)}</span>
-                <span className="rounded-xl border border-solid border-[color:color-mix(in_srgb,var(--color-white)_14%,transparent)] bg-[color:color-mix(in_srgb,var(--color-black)_62%,transparent)] px-3 py-1 backdrop-blur-[8px] text-md font-semibold leading-md tabular-nums text-[color:var(--color-white)] md:px-5 md:py-2 md:text-xl md:leading-xl">
+                <span className="max-w-full truncate rounded-xl bg-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] px-2 py-1 text-lg max-md:whitespace-normal max-md:[overflow-wrap:anywhere] font-medium leading-lg text-[color:var(--color-text-on-brand)] md:px-3 md:text-2xl md:leading-2xl">{PLACE.at(i)}</span>
+                <span className="rounded-xl border border-solid border-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-pressed)*100%),transparent)] bg-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] px-3 py-1 text-md font-semibold leading-md tabular-nums text-[color:var(--color-text-on-brand)] md:px-5 md:py-2 md:text-xl md:leading-xl">
                   {amount.toLocaleString("en-US")} <span className="font-regular text-[color:var(--color-text-secondary)]">{HACKATHON.currency}</span>
                 </span>
               </div>
@@ -102,10 +102,10 @@ export function Prizes() {
               <div aria-hidden className="w-full [mask-image:linear-gradient(to_bottom,black_60%,transparent)]">
                 <div
                   className={cn(
-                    "h-[18px] w-full [clip-path:polygon(7%_0,93%_0,100%_100%,0_100%)] md:h-[30px]",
+                    "h-[18px] w-full [clip-path:polygon(7%_0,93%_0,100%_100%,0_100%)] md:h-[28px]",
                     first
-                      ? "bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--color-violet-200)_60%,transparent),color-mix(in_srgb,var(--color-violet-400)_45%,transparent))]"
-                      : "bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--color-white)_30%,transparent),color-mix(in_srgb,var(--color-violet-300)_18%,transparent))]",
+                      ? "bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-muted)*100%),transparent),color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent))]"
+                      : "bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-disabled)*100%),transparent),color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-pressed)*100%),transparent))]",
                   )}
                 />
                 <div
@@ -113,11 +113,11 @@ export function Prizes() {
                     "flex w-full items-start justify-center pt-6 md:pt-12",
                     STEP.at(i),
                     first
-                      ? "bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--color-violet-500)_42%,transparent),color-mix(in_srgb,var(--color-violet-800)_18%,transparent))] shadow-[0_-30px_90px_-10px_color-mix(in_srgb,var(--color-violet-600)_45%,transparent)]"
-                      : "bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--color-violet-300)_16%,transparent),color-mix(in_srgb,var(--color-violet-900)_8%,transparent))]",
+                      ? "bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--color-bg-brand)_calc(var(--opacity-disabled)*100%),transparent),color-mix(in_srgb,var(--color-bg-brand-pressed)_calc(var(--opacity-pressed)*100%),transparent))] shadow-[0_-30px_90px_-10px_color-mix(in_srgb,var(--color-bg-brand-hover)_calc(var(--opacity-disabled)*100%),transparent)]"
+                      : "bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-pressed)*100%),transparent),color-mix(in_srgb,var(--color-bg-brand-subtle)_calc(var(--opacity-hover)*100%),transparent))]",
                   )}
                 >
-                  <span className="bg-[linear-gradient(to_bottom,var(--color-white),color-mix(in_srgb,var(--color-violet-200)_45%,transparent))] bg-clip-text font-display text-7xl font-semibold leading-7xl text-transparent [-webkit-background-clip:text] md:text-8xl md:leading-8xl">{i + 1}</span>
+                  <span className="bg-[linear-gradient(to_bottom,var(--color-text-on-brand),color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent))] bg-clip-text font-display text-7xl font-semibold leading-7xl text-transparent [-webkit-background-clip:text] md:text-8xl md:leading-8xl">{i + 1}</span>
                 </div>
               </div>
             </li>
@@ -129,7 +129,7 @@ export function Prizes() {
         <ul className={cn("m-0 mx-auto mt-16 grid list-none grid-cols-1 gap-6 p-0 md:mt-20 md:gap-10", EXTRAS.length > 1 ? "max-w-[960px] md:grid-cols-2" : "max-w-[560px]")}>
           {EXTRAS.map((x) => (
             <li key={x.title} className={cn("flex items-start gap-8 rounded-2xl px-10 py-10 md:px-12", SURFACE)}>
-              <span className="flex size-[44px] shrink-0 items-center justify-center rounded-xl bg-[color:color-mix(in_srgb,var(--color-violet-600)_22%,transparent)] text-[color:var(--color-violet-200)]">
+              <span className="flex size-[44px] shrink-0 items-center justify-center rounded-xl bg-[color:color-mix(in_srgb,var(--color-bg-brand-hover)_calc(var(--opacity-pressed)*100%),transparent)] text-[color:var(--color-text-ai)]">
                 <HugeiconsIcon icon={x.icon} size={22} strokeWidth={1.8} />
               </span>
               <span className="flex flex-col gap-3">

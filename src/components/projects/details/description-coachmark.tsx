@@ -65,7 +65,7 @@ export function DescriptionCoachmark({ project, view, viewer }: SlotProps) {
       )}
     >
       <p id={textId} className="flex items-start gap-3 text-md leading-relaxed text-text-primary">
-        <Icon icon={AiMagicIcon} size={18} className="mt-[3px] shrink-0 text-text-secondary" />
+        <Icon icon={AiMagicIcon} size={18} className="mt-1 shrink-0 text-text-secondary" />
         <span>{COACHMARK_TEXT}</span>
       </p>
       <div className="flex flex-wrap items-center gap-4">

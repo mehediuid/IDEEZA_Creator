@@ -42,7 +42,7 @@ export function BusinessPlanChip({ project, view, viewer }: SlotProps) {
   const writes = can(viewer, "businessPlan.manage", view.canCtx);
 
   const chipClass =
-    "ml-auto inline-flex h-[28px] items-center gap-2 whitespace-nowrap rounded-full border border-solid border-border bg-bg-surface px-3 text-sm font-semibold text-text-secondary outline-none transition-colors hover:border-border-strong hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus max-md:min-h-[var(--touch-min)]";
+    "ml-auto inline-flex h-[28px] items-center gap-2 whitespace-nowrap rounded-full border border-solid border-border bg-bg-surface px-3 text-sm font-semibold text-text-secondary outline-none transition-colors duration-normal ease-decelerate hover:border-border-strong hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus max-md:min-h-[var(--touch-min)]";
 
   if (!writes) {
     return state === "none" ? null : (
@@ -111,9 +111,9 @@ export function BusinessPlanChip({ project, view, viewer }: SlotProps) {
           className={cn(chipClass, "relative ml-0 overflow-hidden")}
           onClick={() => setWritingOpen(true)}
         >
-          <span className="relative z-10">Writing business plan · {next} of 7</span>
+          <span className="relative z-sticky">Writing business plan · {next} of 7</span>
           <span aria-hidden className="absolute inset-0">
-            <ProgressBar value={pct} label="" className="h-full rounded-full opacity-20" />
+            <ProgressBar value={pct} label="" className="h-full rounded-full opacity-[var(--opacity-pressed)]" />
           </span>
         </button>
         <IconButton

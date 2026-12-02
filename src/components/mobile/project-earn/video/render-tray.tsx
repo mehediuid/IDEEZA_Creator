@@ -510,7 +510,7 @@ function VideoRow({ row, onAct }: { row: Row; onAct: (a: RowAction) => void }) {
         <span className={cn(T.rowTitle, "break-words")}>{row.name}</span>
         {!row.project && <span className={cn(T.meta, "text-text-tertiary")}>Product video</span>}
         <span className={cn(T.meta, "flex items-start gap-2")}>
-          <span aria-hidden className={cn("mt-[2px] shrink-0", INK[row.tone])}>
+          <span aria-hidden className={cn("mt-1 shrink-0", INK[row.tone])}>
             <Icon icon={GLYPH[row.icon]} size={14} />
           </span>
           <span className="min-w-0 break-words">{row.text}</span>

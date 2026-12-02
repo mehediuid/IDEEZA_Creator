@@ -416,7 +416,7 @@ function PinTable() {
               <tr
                 key={p.id}
                 className={[
-                  "border-b border-border-subtle transition-colors",
+                  "border-b border-border-subtle transition-colors duration-normal ease-decelerate",
                   p.id === selected ? "bg-bg-brand-subtle" : "hover:bg-bg-surface-raised",
                 ].join(" ")}
               >
@@ -449,9 +449,9 @@ function PinTable() {
                     onClick={() => rotate(p.id, p.angle)}
                     aria-label={`Rotate pin ${p.num} — now ${p.angle}°`}
                     title={`Rotate 90° — now ${p.angle}°`}
-                    className="inline-flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-border bg-bg-surface text-text-secondary outline-none transition-colors duration-fast hover:border-border-strong hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+                    className="inline-flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-border bg-bg-surface text-text-secondary outline-none transition-colors duration-fast hover:border-border-strong hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
                   >
-                    <DsIcon name="tRotRight" size={15} />
+                    <DsIcon name="tRotRight" size={14} />
                   </button>
                 </td>
                 <td className="w-[44px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
@@ -460,9 +460,9 @@ function PinTable() {
                     onClick={() => actions.removeSym(p.id)}
                     aria-label={`Delete pin ${p.num}`}
                     title="Delete pin"
-                    className="inline-flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-border bg-bg-surface text-text-secondary outline-none transition-colors duration-fast hover:border-border-error hover:text-text-error focus-visible:ring-2 focus-visible:ring-border-focus"
+                    className="inline-flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-border bg-bg-surface text-text-secondary outline-none transition-colors duration-fast hover:border-border-error hover:text-text-error focus-visible:ring-2 focus-visible:ring-border-focus"
                   >
-                    <Icon icon={Delete02Icon} size={15} />
+                    <Icon icon={Delete02Icon} size={14} />
                   </button>
                 </td>
               </tr>

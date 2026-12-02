@@ -19,7 +19,7 @@ import { SAVE_FAILED, SettingsCard, SettingsRow } from "./settings-card";
 const NOTE = "m-0 max-w-[62ch] text-md leading-md text-text-secondary";
 const LINK = "rounded-sm text-text-primary underline-offset-2 outline-none hover:text-text-brand hover:underline focus-visible:ring-2 focus-visible:ring-border-focus";
 const TAP = "[@media(pointer:coarse)]:h-[var(--touch-min)]";
-const TOGGLE_TAP = "max-md:after:absolute max-md:after:-inset-[10px] max-md:after:content-['']";
+const TOGGLE_TAP = "max-md:after:absolute max-md:after:-inset-5 max-md:after:content-['']";
 /** Lines shown before "Show all". */
 const FIRST = 10;
 
@@ -63,19 +63,19 @@ export function SearchHistoryCard() {
         }
       />
       {!hydrated ? null : unreadable ? (
-        <p className={`${NOTE} pt-[8px]`}>Your search history can&apos;t be read in this browser. Clear it to start again.</p>
+        <p className={`${NOTE} pt-4`}>Your search history can&apos;t be read in this browser. Clear it to start again.</p>
       ) : n === 0 ? (
-        on && <p className={`${NOTE} pt-[8px]`}>Searches you run show here.</p>
+        on && <p className={`${NOTE} pt-4`}>Searches you run show here.</p>
       ) : (
-        <div className="flex flex-col gap-[8px]">
+        <div className="flex flex-col gap-4">
           {groups.map((g) => (
             <section key={g.key} aria-label={g.label} className="flex flex-col">
-              <h3 className="m-0 pt-[12px] text-md font-semibold leading-md text-text-secondary">{g.label}</h3>
+              <h3 className="m-0 pt-6 text-md font-semibold leading-md text-text-secondary">{g.label}</h3>
               <ul role="list" className="m-0 flex flex-col pl-0">
                 {g.items.map((s) => {
                   const href = searchHref(s);
                   return (
-                    <li key={s.id} className="flex flex-col gap-[2px] border-b border-solid border-border py-[12px] last:border-b-0">
+                    <li key={s.id} className="flex flex-col gap-1 border-b border-solid border-border py-6 last:border-b-0">
                       <span className="text-md leading-md text-text-primary [overflow-wrap:anywhere]">
                         {href ? (
                           <Link href={href} className={LINK}>
@@ -95,14 +95,14 @@ export function SearchHistoryCard() {
             </section>
           ))}
           {n > FIRST && (
-            <Button type="button" hierarchy="ghost" size="sm" className={`-ml-[12px] w-fit ${TAP}`} aria-expanded={all} onClick={() => setAll((x) => !x)}>
+            <Button type="button" hierarchy="ghost" size="sm" className={`-ml-6 w-fit ${TAP}`} aria-expanded={all} onClick={() => setAll((x) => !x)}>
               {all ? "Show fewer" : `Show all ${n} searches`}
             </Button>
           )}
         </div>
       )}
       {failed && (
-        <p role="alert" className="m-0 pt-[8px] text-md leading-md text-text-error">
+        <p role="alert" className="m-0 pt-4 text-md leading-md text-text-error">
           {SAVE_FAILED}
         </p>
       )}

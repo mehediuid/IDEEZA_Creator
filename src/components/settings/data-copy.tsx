@@ -78,7 +78,7 @@ export type Download = ReturnType<typeof useDownload>;
 export function DownloadStatus({ dl, where }: { dl: Download; where: Where }) {
   if (dl.from !== where) return null;
   return (
-    <div aria-live="polite" className="flex flex-col gap-[8px] empty:hidden">
+    <div aria-live="polite" className="flex flex-col gap-4 empty:hidden">
       {dl.busy && (
         <>
           <p className={NOTE}>
@@ -124,16 +124,16 @@ function DownloadCard({ dl }: { dl: Download }) {
       title="Download your information"
       description="One zip of everything IDEEZA keeps in this browser: pages you can open in any browser, your project files, your photos and videos, and a backup you can restore here or in another browser. It's made here; nothing is sent anywhere."
     >
-      <ul role="list" className="m-0 grid grid-cols-1 gap-x-[24px] pl-0 [@container(min-width:720px)]:grid-cols-2">
+      <ul role="list" className="m-0 grid grid-cols-1 gap-x-12 pl-0 [@container(min-width:720px)]:grid-cols-2">
         {CATEGORIES.map((c) => (
-          <li key={c.id} className="flex flex-col gap-[2px] border-b border-solid border-border py-[12px]">
+          <li key={c.id} className="flex flex-col gap-1 border-b border-solid border-border py-6">
             <span className="text-md font-medium leading-md text-text-primary">{c.label}</span>
             <span className="text-sm leading-sm text-text-tertiary">{holds ? holds[c.id] : "Reading…"}</span>
           </li>
         ))}
       </ul>
-      <div className="flex flex-col gap-[12px] pt-[16px]">
-        <div className="flex flex-wrap items-center justify-between gap-[12px]">
+      <div className="flex flex-col gap-6 pt-8">
+        <div className="flex flex-wrap items-center justify-between gap-6">
           <p className={NOTE}>
             {!hydrated ? " " : at ? `Last downloaded ${dates.dateTime(at, { style: "medium" })}.` : "You haven't downloaded a copy in this browser yet."}
           </p>
@@ -165,7 +165,7 @@ function KeepRow() {
   return (
     <SettingsRow
       id="storage"
-      className="border-t border-solid border-border mt-[16px]"
+      className="border-t border-solid border-border mt-8"
       label="Keep this browser from clearing it"
       help={help}
       control={
@@ -231,7 +231,7 @@ function RestoreCard({ dl }: { dl: Download }) {
       title="Restore from a backup"
       description="Choose a zip that Download your information made, here or in another browser. You'll see what it holds before anything changes."
     >
-      <div className="flex flex-col gap-[8px] pt-[8px]">
+      <div className="flex flex-col gap-4 pt-4">
         <input
           ref={input}
           type="file"
@@ -265,7 +265,7 @@ function RestoreCard({ dl }: { dl: Download }) {
         title="Restore this backup?"
         description={plan ? `Made ${dates.dateTime(plan.madeAt, { style: "medium" })}. It replaces everything IDEEZA keeps in this browser now.` : undefined}
         footer={
-          <div className="flex w-full flex-wrap items-center justify-end gap-[8px]">
+          <div className="flex w-full flex-wrap items-center justify-end gap-4">
             <Button type="button" hierarchy="secondary" size="lg" className={TAP} disabled={restoring} onClick={() => setRead(null)}>
               Cancel
             </Button>
@@ -276,18 +276,18 @@ function RestoreCard({ dl }: { dl: Download }) {
         }
       >
         {plan && (
-          <div className="flex flex-col gap-[12px]">
+          <div className="flex flex-col gap-6">
             {plan.empty && <Banner tone="attention">This backup holds nothing. Restoring it leaves IDEEZA empty in this browser.</Banner>}
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-solid border-border">
-                  <th scope="col" className="py-[8px] pr-[12px] text-sm font-medium leading-sm text-text-tertiary">
+                  <th scope="col" className="py-4 pr-6 text-sm font-medium leading-sm text-text-tertiary">
                     Kind
                   </th>
-                  <th scope="col" className="py-[8px] pr-[12px] text-sm font-medium leading-sm text-text-tertiary">
+                  <th scope="col" className="py-4 pr-6 text-sm font-medium leading-sm text-text-tertiary">
                     In the backup
                   </th>
-                  <th scope="col" className="py-[8px] text-sm font-medium leading-sm text-text-tertiary">
+                  <th scope="col" className="py-4 text-sm font-medium leading-sm text-text-tertiary">
                     Here now
                   </th>
                 </tr>
@@ -295,11 +295,11 @@ function RestoreCard({ dl }: { dl: Download }) {
               <tbody>
                 {CATEGORIES.map((c) => (
                   <tr key={c.id} className="border-b border-solid border-border last:border-b-0 align-top">
-                    <th scope="row" className="py-[8px] pr-[12px] text-md font-medium leading-md text-text-primary">
+                    <th scope="row" className="py-4 pr-6 text-md font-medium leading-md text-text-primary">
                       {c.label.replace(/ Information$/, "")}
                     </th>
-                    <td className="py-[8px] pr-[12px] text-md leading-md text-text-primary">{plan.holds[c.id]}</td>
-                    <td className="py-[8px] text-md leading-md text-text-secondary">{plan.replaces[c.id]}</td>
+                    <td className="py-4 pr-6 text-md leading-md text-text-primary">{plan.holds[c.id]}</td>
+                    <td className="py-4 text-md leading-md text-text-secondary">{plan.replaces[c.id]}</td>
                   </tr>
                 ))}
               </tbody>
@@ -308,8 +308,8 @@ function RestoreCard({ dl }: { dl: Download }) {
               {plan.files ? `It also holds ${plan.files} ${plan.files === 1 ? "photo, file or video" : "photos, files and videos"}. ` : ""}
               {OTHER_TABS}
             </p>
-            <div className="flex flex-col gap-[8px]">
-              <Button type="button" hierarchy="ghost" size="sm" className={`-ml-[12px] w-fit ${TAP}`} disabled={restoring || !!dl.busy} loading={!!dl.busy && dl.from === "restore"} onClick={() => dl.start("restore")}>
+            <div className="flex flex-col gap-4">
+              <Button type="button" hierarchy="ghost" size="sm" className={`-ml-6 w-fit ${TAP}`} disabled={restoring || !!dl.busy} loading={!!dl.busy && dl.from === "restore"} onClick={() => dl.start("restore")}>
                 Download what&apos;s here first
               </Button>
               <DownloadStatus dl={dl} where="restore" />
@@ -337,8 +337,8 @@ function EraseCard({ dl }: { dl: Download }) {
       title="Erase IDEEZA from this browser"
       description="For a shared or old computer: removes your projects, chats, messages, blogs, settings, photos and videos from this browser and starts IDEEZA fresh. It can't be undone, so download a copy first."
     >
-      <div className="flex flex-col gap-[8px] pt-[8px]">
-        <div className="flex flex-wrap gap-[8px]">
+      <div className="flex flex-col gap-4 pt-4">
+        <div className="flex flex-wrap gap-4">
           <Button type="button" hierarchy="secondary" size="md" className={TAP} loading={!!dl.busy && dl.from === "erase"} disabled={!!dl.busy} onClick={() => dl.start("erase")}>
             Download a copy first
           </Button>

@@ -203,7 +203,7 @@ function EditProductDetailsDialog({ slot, onClose }: { slot: ProductSlotProps; o
                 disabled={write.saving}
                 aria-disabled={blocked !== null || undefined}
                 aria-describedby={reason ? messageId : undefined}
-                className={cn(TAP, blocked !== null && "cursor-not-allowed opacity-60")}
+                className={cn(TAP, blocked !== null && "cursor-not-allowed opacity-[var(--opacity-disabled)]")}
               >
                 {write.saving ? "Saving…" : "Save"}
               </Button>

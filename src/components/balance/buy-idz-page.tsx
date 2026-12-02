@@ -96,7 +96,7 @@ export function BuyIdzPage() {
   return (
     <PricingFrame crumbs={[{ label: "Balance", href: "/balance" }, { label: "Buy IDZ Token" }]}>
       <h1 className="sr-only">Buy IDZ Token</h1>
-      <div className="flex flex-col gap-[24px]">
+      <div className="flex flex-col gap-12">
         {!wallet ? (
           <BalanceCardSkeleton />
         ) : holdings ? (
@@ -105,7 +105,7 @@ export function BuyIdzPage() {
             holdings={holdings}
             label="Current Balance"
             actions={
-              <div className="flex flex-wrap items-center gap-[12px]">
+              <div className="flex flex-wrap items-center gap-6">
                 <Button hierarchy="outline-brand" size="md" className="max-md:min-h-[var(--touch-min)]" onClick={() => setImporting(true)}>
                   Import IDZ Token
                 </Button>

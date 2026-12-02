@@ -28,7 +28,7 @@ import { SAVE_FAILED, SettingsCard, SettingsRow } from "./settings-card";
 import { SettingsFrame } from "./settings-frame";
 
 /** A 44 px touch target round the 24 px switch on phones (its hit area, not its look). */
-export const TOGGLE_TAP = "max-md:after:absolute max-md:after:-inset-[10px] max-md:after:content-['']";
+export const TOGGLE_TAP = "max-md:after:absolute max-md:after:-inset-5 max-md:after:content-['']";
 
 type Images = "aihorde" | "pollinations";
 type ThreeD = "meshy" | "demo";
@@ -125,7 +125,7 @@ function WhereCard({ images, threeD }: { images: Images; threeD: ThreeD }) {
     <SettingsCard id="where" title="Where your data goes" description="What IDEEZA keeps, and what leaves this browser and where to.">
       <ul role="list" className="m-0 flex flex-col pl-0">
         {places.map((p) => (
-          <li key={p.id} className="flex flex-col gap-[2px] border-b border-solid border-border py-[12px]">
+          <li key={p.id} className="flex flex-col gap-1 border-b border-solid border-border py-6">
             <span className="text-md font-medium leading-md text-text-primary">{p.name}</span>
             <span className="max-w-[62ch] text-md leading-md text-text-secondary">{p.what}</span>
           </li>
@@ -180,7 +180,7 @@ function AiCard({ images }: { images: Images }) {
         }
       />
       {failed && (
-        <p role="alert" className="m-0 pt-[8px] text-md leading-md text-text-error">
+        <p role="alert" className="m-0 pt-4 text-md leading-md text-text-error">
           {SAVE_FAILED}
         </p>
       )}

@@ -107,14 +107,14 @@ export function FreelancerPreview({
             {p.topRated && <Badge tone="brand">Top Rated</Badge>}
             {p.available && (
               <Badge tone="success">
-                <span aria-hidden className="size-[7px] rounded-full bg-[var(--color-icon-success)]" />
+                <span aria-hidden className="size-[6px] rounded-full bg-[var(--color-icon-success)]" />
                 Available now
               </Badge>
             )}
           </div>
           <p className="m-0 text-md leading-md text-text-secondary">{p.headline}</p>
           <p className="m-0 flex items-start gap-3 text-sm leading-sm text-text-secondary">
-            <Icon icon={Location01Icon} size={14} className="mt-[3px] shrink-0 text-[color:var(--color-icon-secondary)]" />
+            <Icon icon={Location01Icon} size={14} className="mt-1 shrink-0 text-[color:var(--color-icon-secondary)]" />
             <span>
               {placeOf(f.location)}
               {local && <span className="tabular-nums"> · {local} local</span>}

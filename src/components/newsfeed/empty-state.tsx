@@ -22,7 +22,7 @@ export function EmptyState({
   if (variant === "saved" || variant === "appreciated") {
     const saved = variant === "saved";
     return (
-      <div className="flex flex-col items-center gap-[12px] rounded-2xl border border-border bg-bg-surface px-[24px] py-[48px] text-center">
+      <div className="flex flex-col items-center gap-6 rounded-2xl border border-border bg-bg-surface px-12 py-24 text-center">
         <span
           aria-hidden
           className="inline-flex h-[48px] w-[48px] items-center justify-center rounded-full bg-bg-brand-subtle text-text-brand"
@@ -39,7 +39,7 @@ export function EmptyState({
         </p>
         <Link
           href="/innovations"
-          className={buttonVariants({ hierarchy: "primary", size: "md", className: "mt-[8px]" })}
+          className={buttonVariants({ hierarchy: "primary", size: "md", className: "mt-4" })}
         >
           Discover projects
         </Link>
@@ -49,7 +49,7 @@ export function EmptyState({
 
   if (variant === "following") {
     return (
-      <div className="flex flex-col items-center gap-[12px] rounded-2xl border border-border bg-bg-surface px-[24px] py-[48px] text-center">
+      <div className="flex flex-col items-center gap-6 rounded-2xl border border-border bg-bg-surface px-12 py-24 text-center">
         <span
           aria-hidden
           className="inline-flex h-[48px] w-[48px] items-center justify-center rounded-full bg-bg-brand-subtle text-text-brand"
@@ -65,7 +65,7 @@ export function EmptyState({
         </p>
         <Link
           href="/innovations"
-          className={buttonVariants({ hierarchy: "primary", size: "md", className: "mt-[8px]" })}
+          className={buttonVariants({ hierarchy: "primary", size: "md", className: "mt-4" })}
         >
           Discover creators
         </Link>
@@ -74,7 +74,7 @@ export function EmptyState({
   }
 
   return (
-    <div className="flex flex-col items-center gap-[12px] rounded-2xl border border-border bg-bg-surface px-[24px] py-[48px] text-center">
+    <div className="flex flex-col items-center gap-6 rounded-2xl border border-border bg-bg-surface px-12 py-24 text-center">
       <span
         aria-hidden
         className="inline-flex h-[48px] w-[48px] items-center justify-center rounded-full bg-bg-surface-raised text-text-tertiary"
@@ -91,7 +91,7 @@ export function EmptyState({
         <button
           type="button"
           onClick={onClear}
-          className="mt-[8px] inline-flex h-[36px] items-center rounded-lg border border-border bg-bg-surface px-[16px] text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:border-border-strong focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="mt-4 inline-flex h-[36px] items-center rounded-lg border border-border bg-bg-surface px-8 text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:border-border-strong focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           Clear filters
         </button>

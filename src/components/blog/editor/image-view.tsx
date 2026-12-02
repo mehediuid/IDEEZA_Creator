@@ -298,7 +298,7 @@ export function ImageView({ node, updateAttributes, deleteNode, selected, editor
               onChange={(e) => updateAttributes({ decorative: e.target.checked })}
               className="sr-only"
             />
-            <Checkbox checked={a.decorative} decorative className="mt-[1px]" />
+            <Checkbox checked={a.decorative} decorative className="mt-1" />
             <span className="min-w-0 flex-1 text-md font-medium leading-md text-text-primary">This image is decoration only</span>
           </label>
           <div className="flex justify-end">

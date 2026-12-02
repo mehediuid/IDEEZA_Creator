@@ -287,7 +287,7 @@ function SheetPanel({
               onClick={onClose}
               className={cn(
                 // The top bar's plain icon: 44 to tap, its ✕ on the 24 px gutter.
-                "-mr-[10px] inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-[color:var(--color-icon-default)] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus",
+                "-mr-5 inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-[color:var(--color-icon-default)] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus",
                 PRESSED,
               )}
             >

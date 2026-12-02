@@ -34,7 +34,7 @@ export function ProfilePortfolio({ items }: { items: readonly PortfolioItem[] })
               onClick={() => setOpen(item)}
               className="group flex w-full cursor-pointer flex-col gap-4 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
             >
-              <Cover item={item} className="aspect-[4/3] w-full transition-opacity duration-fast group-hover:opacity-90" />
+              <Cover item={item} className="aspect-[4/3] w-full transition-opacity duration-fast group-hover:opacity-[var(--opacity-overlay)]" />
               <span className="flex min-w-0 flex-col gap-1">
                 <span className="text-md font-semibold leading-md text-text-primary group-hover:underline group-hover:underline-offset-4">{item.title}</span>
                 <span className="text-sm leading-sm text-text-secondary">{item.line}</span>

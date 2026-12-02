@@ -180,7 +180,7 @@ export function ModulePicker({
           else openPanel();
         }}
         className={cn(
-          "flex min-h-[40px] w-full cursor-pointer items-center gap-[var(--spacing-4)] rounded-[var(--radius-xl)] border-[length:var(--border-width-1-5)] border-solid bg-[var(--color-input-bg)] py-[var(--spacing-2)] pl-[var(--spacing-4)] pr-[var(--spacing-2)] transition-[border-color,box-shadow] [transition-duration:var(--motion-duration-fast)]",
+          "flex min-h-[40px] w-full cursor-pointer items-center gap-[var(--spacing-4)] rounded-[var(--radius-xl)] border-[length:var(--border-width-1-5)] border-solid bg-[var(--color-input-bg)] py-[var(--spacing-2)] pl-[var(--spacing-4)] pr-[var(--spacing-2)] transition-[border-color,box-shadow] duration-fast",
           invalid
             ? "border-[var(--color-input-border-error)] bg-[var(--color-bg-error-subtle)]"
             : open
@@ -321,9 +321,9 @@ function Row({
       onClick={onPick}
       onMouseEnter={onHover}
       className={cn(
-        "flex cursor-pointer items-center gap-[var(--spacing-4)] rounded-[var(--radius-md)] px-[var(--spacing-4)] py-[var(--spacing-3)] text-md leading-md transition-colors [transition-duration:var(--motion-duration-fast)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
+        "flex cursor-pointer items-center gap-[var(--spacing-4)] rounded-[var(--radius-md)] px-[var(--spacing-4)] py-[var(--spacing-3)] text-md leading-md transition-colors duration-fast [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
         selected ? "bg-[var(--color-bg-brand-subtle)]" : active && "bg-bg-subtle",
-        active && selected && "shadow-[inset_2px_0_0_0_var(--color-border-brand)]",
+        active && selected && "border-l-[length:var(--border-width-2)] border-solid border-border-brand pl-[calc(var(--spacing-4)-var(--border-width-2))]",
       )}
     >
       {children}

@@ -324,7 +324,7 @@ export function PriceStep({
           More options
           <span
             aria-hidden
-            className="inline-flex text-text-tertiary transition-transform duration-normal ease-out group-open:rotate-180 motion-reduce:transition-none"
+            className="inline-flex text-text-tertiary transition-transform duration-normal ease-decelerate group-open:rotate-180 motion-reduce:transition-none"
           >
             <Icon icon={ArrowDown01Icon} size={16} />
           </span>

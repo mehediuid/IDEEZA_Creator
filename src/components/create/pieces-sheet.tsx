@@ -137,8 +137,8 @@ function PiecesPanel({
 
   const body = (
     <>
-      <header className="flex shrink-0 items-start gap-[12px] border-b border-solid border-border px-[16px] py-[16px] md:px-[24px] md:py-[20px]">
-        <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+      <header className="flex shrink-0 items-start gap-6 border-b border-solid border-border px-8 py-8 md:px-12 md:py-10">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id={titleId} tabIndex={-1} className="text-lg font-semibold text-text-primary outline-none">
             What to build
           </h2>
@@ -150,7 +150,7 @@ function PiecesPanel({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="-mr-[4px] inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-lg text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="-mr-2 inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-lg text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <Icon icon={Cancel01Icon} size={16} />
         </button>
@@ -160,7 +160,7 @@ function PiecesPanel({
           list and the lines around it shrank to the panel's height, and the
           list — clipping its own corners — cut off its last pieces with no
           way to reach them (owner, 2026-10-25). */}
-      <div key={productId} className="flex min-h-0 flex-1 flex-col gap-[16px] overflow-y-auto overscroll-contain px-[16px] py-[16px] md:px-[24px] [&>*]:shrink-0">
+      <div key={productId} className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overscroll-contain px-8 py-8 md:px-12 [&>*]:shrink-0">
         <p className="text-sm text-text-secondary">
           Pick the pieces {product.name} gets. Each shows what it costs and about how long it takes.
         </p>
@@ -215,7 +215,7 @@ function PiecesPanel({
             <button
               type="button"
               onClick={() => onOpenSpec(productId)}
-              className="inline-flex min-h-[24px] items-center rounded-sm px-[2px] align-baseline font-semibold text-text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="inline-flex min-h-[24px] items-center rounded-sm px-1 align-baseline font-semibold text-text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               Edit spec
             </button>
@@ -223,8 +223,8 @@ function PiecesPanel({
         </p>
       </div>
 
-      <footer className="flex shrink-0 flex-wrap items-center gap-x-[12px] gap-y-[10px] border-t border-solid border-border px-[16px] pb-[max(12px,env(safe-area-inset-bottom))] pt-[12px] md:px-[24px]">
-        <div className="flex min-w-0 flex-1 basis-[200px] flex-col gap-[2px]">
+      <footer className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-5 border-t border-solid border-border px-8 pb-[max(12px,env(safe-area-inset-bottom))] pt-6 md:px-12">
+        <div className="flex min-w-0 flex-1 basis-[200px] flex-col gap-1">
           <p className="text-md font-semibold tabular-nums text-text-primary">
             {kinds.length ? `${creditsLabel(cost)} · ${aboutTime(seconds)}` : "Nothing picked"}
           </p>
@@ -260,7 +260,7 @@ function PiecesPanel({
       <div
         aria-hidden
         onClick={onClose}
-        className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_62%,transparent)] backdrop-blur-sm motion-safe:animate-in motion-safe:fade-in motion-safe:duration-normal"
+        className="absolute inset-0 bg-[var(--color-modal-scrim)] motion-safe:animate-in motion-safe:fade-in motion-safe:duration-normal"
       />
       <div
         ref={panelRef as React.RefObject<HTMLDivElement>}
@@ -303,24 +303,24 @@ function PieceRow({
   return (
     <li
       className={[
-        "flex flex-col gap-[10px] px-[12px] py-[12px]",
+        "flex flex-col gap-5 px-6 py-6",
         first ? "" : "border-t border-solid border-border",
         c.on ? "bg-bg-surface" : "bg-bg-page",
       ].join(" ")}
     >
-      <div className="flex items-start gap-[10px]">
+      <div className="flex items-start gap-5">
         <button
           type="button"
           role="checkbox"
           aria-checked={c.on}
           aria-disabled={!onToggle || undefined}
           onClick={onToggle}
-          className="flex min-w-0 flex-1 items-start gap-[12px] rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed"
+          className="flex min-w-0 flex-1 items-start gap-6 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed"
         >
-          <span className="mt-[2px] inline-flex shrink-0">
+          <span className="mt-1 inline-flex shrink-0">
             <Checkbox checked={c.on} decorative size="sm" />
           </span>
-          <span className="flex min-w-0 flex-col gap-[2px]">
+          <span className="flex min-w-0 flex-col gap-1">
             <span className="text-md font-medium text-text-primary">{p.name}</span>
             <span className="text-sm text-text-tertiary">{p.sub}</span>
           </span>
@@ -335,9 +335,9 @@ function PieceRow({
 
 
       {c.on && (p.quality || p.optimize) && (
-        <div className="ml-[32px] flex flex-col gap-[10px]">
+        <div className="ml-16 flex flex-col gap-5">
           {p.quality && (
-            <div className="flex flex-wrap items-center gap-[10px]">
+            <div className="flex flex-wrap items-center gap-5">
               <span id={qualityId} className="w-[64px] text-sm text-text-tertiary">
                 Quality
               </span>
@@ -355,7 +355,7 @@ function PieceRow({
             </div>
           )}
           {p.optimize && (
-            <div className="flex items-center gap-[10px]">
+            <div className="flex items-center gap-5">
               <span className="w-[64px] text-sm text-text-tertiary">Optimize</span>
               <Toggle
                 checked={c.optimize}

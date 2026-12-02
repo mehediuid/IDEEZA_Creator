@@ -61,9 +61,9 @@ export function BlogReuseCard() {
       {!hydrated ? null : unreadable ? (
         <p className={NOTE}>Your blogs can&apos;t be read in this browser, so nothing here can change.</p>
       ) : grants.length === 0 ? (
-        <div className="flex flex-col items-start gap-[8px] pt-[8px]">
+        <div className="flex flex-col items-start gap-4 pt-4">
           <p className={NOTE}>No blog gives IDEEZA access for future use. You choose it when you publish a blog, and you can take it back here.</p>
-          <Link href="/blog" className={buttonVariants({ hierarchy: "ghost", size: "sm", className: `-ml-[12px] ${TAP}` })}>
+          <Link href="/blog" className={buttonVariants({ hierarchy: "ghost", size: "sm", className: `-ml-6 ${TAP}` })}>
             Go to your blogs
           </Link>
         </div>
@@ -102,7 +102,7 @@ export function BlogReuseCard() {
       <p
         role="status"
         aria-live="polite"
-        className={said ? cn("m-0 pt-[8px] text-md leading-md", said.error ? "text-text-error" : "text-text-secondary") : "sr-only"}
+        className={said ? cn("m-0 pt-4 text-md leading-md", said.error ? "text-text-error" : "text-text-secondary") : "sr-only"}
       >
         {said?.text ?? ""}
       </p>

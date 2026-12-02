@@ -35,7 +35,7 @@ type Prefs = SettingsV1["notifications"];
 // A row whose control is wide (two times, a select): under it on a narrow page.
 const STACK = "[@container(max-width:640px)]:flex-col [@container(max-width:640px)]:items-start";
 // A switch's hit area grows to 44 px on a phone, as on the other settings pages.
-const TOGGLE_TAP = "max-md:after:absolute max-md:after:-inset-[10px] max-md:after:content-['']";
+const TOGGLE_TAP = "max-md:after:absolute max-md:after:-inset-5 max-md:after:content-['']";
 // The settings-card arrival outline, for the blocks this page draws itself (kept out of cn()).
 const ARRIVED =
   " scroll-mt-24 data-[arrived]:rounded-lg data-[arrived]:outline data-[arrived]:outline-2 data-[arrived]:outline-offset-4 data-[arrived]:outline-border-focus";
@@ -51,7 +51,7 @@ export function NotificationsPage() {
   const write = (card: string, ok: boolean) => setFailed(ok ? null : card);
   const error = (card: string) =>
     failed === card ? (
-      <p role="alert" className="m-0 mt-[8px] text-md leading-md text-text-error">
+      <p role="alert" className="m-0 mt-4 text-md leading-md text-text-error">
         {SAVE_FAILED}
       </p>
     ) : null;
@@ -102,7 +102,7 @@ export function NotificationsPage() {
             )}
           </React.Fragment>
         ))}
-        <p id="email" className={"m-0 pt-[12px] text-sm leading-sm text-text-tertiary" + ARRIVED}>
+        <p id="email" className={"m-0 pt-6 text-sm leading-sm text-text-tertiary" + ARRIVED}>
           Email and phone notifications come with sign-in.
         </p>
         {error("kinds")}
@@ -141,11 +141,11 @@ function PopupsChoice({ mode, onChange }: { mode: PopupMode; onChange: (mode: Po
   const legendId = React.useId();
   const helpId = React.useId();
   return (
-    <div id="popups" className={"flex flex-col gap-[4px] border-b border-solid border-border pb-[12px]" + ARRIVED}>
+    <div id="popups" className={"flex flex-col gap-2 border-b border-solid border-border pb-6" + ARRIVED}>
       <span id={legendId} className="text-md font-medium leading-md text-text-primary">
         Show pop-ups
       </span>
-      <div role="radiogroup" aria-labelledby={legendId} aria-describedby={helpId} className="-mx-[12px] flex flex-col">
+      <div role="radiogroup" aria-labelledby={legendId} aria-describedby={helpId} className="-mx-6 flex flex-col">
         {MODES.map((o) => (
           <ChoiceRow key={o.value} name={name} option={{ value: o.value, label: o.label }} checked={mode === o.value} onChange={onChange} />
         ))}
@@ -186,10 +186,10 @@ function QuietHours({ prefs, onChange }: { prefs: Prefs; onChange: (patch: Parti
           <SettingsRow
             id="quiet-hours-time"
             label="Between"
-            className={cn("pl-[16px]", STACK)}
+            className={cn("pl-8", STACK)}
             help="In this device's time."
             control={
-              <span className="flex flex-wrap items-center gap-[8px]">
+              <span className="flex flex-wrap items-center gap-4">
                 <TextInput
                   type="time"
                   size="md"
@@ -213,7 +213,7 @@ function QuietHours({ prefs, onChange }: { prefs: Prefs; onChange: (patch: Parti
           <SettingsRow
             id="quiet-hours-sales"
             label="Let sales through"
-            className="pl-[16px]"
+            className="pl-8"
             help="A sale still pops up and counts on the bell during quiet hours."
             control={
               <Toggle
@@ -339,7 +339,7 @@ function BidThreshold({ value, salesOn, onChange }: { value: number | null; sale
     <SettingsRow
       id="bid-threshold"
       label="Bids to hear about"
-      className={cn("pl-[16px]", STACK)}
+      className={cn("pl-8", STACK)}
       help={help}
       control={
         <SelectMenu
@@ -362,7 +362,7 @@ function MutedProjects({ ids, onFail }: { ids: string[]; onFail: () => void }) {
   const { projects } = useManualProjects();
   if (ids.length === 0) {
     return (
-      <p className="m-0 max-w-[62ch] py-[8px] text-md leading-md text-text-secondary">
+      <p className="m-0 max-w-[62ch] py-4 text-md leading-md text-text-secondary">
         No muted projects. To mute one, open the bell, choose ⋯ on a notice about that project, then Mute this project.
       </p>
     );

@@ -7,8 +7,8 @@ import { Icon } from "@/components/dashboard/icon";
 
 export function MintedBadge() {
   return (
-    <span className="inline-flex items-center gap-[4px] rounded-full bg-violet-600 px-[8px] py-[3px] text-2xs font-bold text-text-on-brand shadow-1">
-      <Icon icon={CubeIcon} size={11} strokeWidth={2} />
+    <span className="inline-flex items-center gap-2 rounded-full bg-bg-brand px-4 py-1 text-2xs font-bold text-text-on-brand shadow-1">
+      <Icon icon={CubeIcon} size={12} strokeWidth={2} />
       Minted
     </span>
   );

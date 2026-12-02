@@ -222,7 +222,7 @@ export function MediaTile({ media, onView, small = false }: { media: MediaRef; o
       title={media.name}
       className={cn(
         "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-solid border-border bg-bg-surface-raised outline-none transition-colors duration-fast hover:border-border-strong focus-visible:ring-2 focus-visible:ring-border-focus",
-        small ? "size-[36px] max-md:size-[44px]" : "size-[60px]",
+        small ? "size-[36px] max-md:size-[44px]" : "size-[64px]",
       )}
     >
       {media.kind === "image" && url ? (
@@ -420,7 +420,7 @@ export function ActivityEntry({
 // ─────────────────────────── the lightbox (CNT-18's pattern, image + video) ───────────────────────────
 
 const LIGHTBOX_BUTTON =
-  "z-10 inline-flex h-[var(--touch-min)] w-[var(--touch-min)] items-center justify-center rounded-lg text-text-on-brand outline-none transition-colors duration-normal ease-decelerate hover:bg-[color-mix(in_srgb,var(--color-text-on-brand)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none";
+  "z-sticky inline-flex h-[var(--touch-min)] w-[var(--touch-min)] items-center justify-center rounded-lg text-text-on-brand outline-none transition-colors duration-normal ease-decelerate hover:bg-[color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-hover)*100%),transparent)] focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none";
 
 export function ActivityLightbox({
   media,
@@ -485,7 +485,7 @@ export function ActivityLightbox({
       onClick={onClose}
       className="fixed inset-0 z-modal flex flex-col items-center justify-center gap-4 px-4 py-6"
     >
-      <div aria-hidden className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_62%,transparent)] backdrop-blur-sm" />
+      <div aria-hidden className="absolute inset-0 bg-[var(--color-modal-scrim)]" />
 
       <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className={`absolute right-4 top-4 ${LIGHTBOX_BUTTON}`}>
         <Icon icon={Cancel01Icon} size={22} />
@@ -533,7 +533,7 @@ export function ActivityLightbox({
         <span className={cn("relative", "text-text-on-brand")}>Loading…</span>
       )}
 
-      <p onClick={(e) => e.stopPropagation()} className="relative z-10 text-md text-text-on-brand">
+      <p onClick={(e) => e.stopPropagation()} className="relative z-sticky text-md text-text-on-brand">
         {index + 1} of {media.length} · {item.name}
       </p>
     </div>,

@@ -55,9 +55,9 @@ const DELETED = `${DELETED_WORDS.title}. ${DELETED_WORDS.body}`;
 /** What happens now, after leaving: when, and how to come back. */
 function LeftTimeline({ kind, until }: { kind: LeaveKind; until: string }) {
   return (
-    <dl className="m-0 flex flex-col rounded-xl border border-solid border-border bg-bg-surface px-[16px]">
+    <dl className="m-0 flex flex-col rounded-xl border border-solid border-border bg-bg-surface px-8">
       {leftTimelineOf(kind, "Sign in", until).map(([term, value]) => (
-        <div key={term} className="flex items-baseline justify-between gap-[16px] border-b border-solid border-border py-[12px] last:border-b-0">
+        <div key={term} className="flex items-baseline justify-between gap-8 border-b border-solid border-border py-6 last:border-b-0">
           <dt className="shrink-0 text-md font-medium leading-md text-text-primary">{term}</dt>
           <dd className="m-0 min-w-0 text-right text-md leading-md text-text-secondary">{value}</dd>
         </div>
@@ -176,9 +176,9 @@ export function SignInForm() {
     return (
       <>
         <AuthHeading title="Reset your password">Enter your account&apos;s email and we&apos;ll send you a link to set a new one.</AuthHeading>
-        <form noValidate onSubmit={submitForgot} className="flex flex-col gap-[16px]">
+        <form noValidate onSubmit={submitForgot} className="flex flex-col gap-8">
           {emailField(true)}
-          <Button type="submit" hierarchy="ai" size="xl" className="mt-[8px] w-full">
+          <Button type="submit" hierarchy="ai" size="xl" className="mt-4 w-full">
             Send link
           </Button>
         </form>
@@ -196,7 +196,7 @@ export function SignInForm() {
             There&apos;s no account for <strong className="font-semibold text-text-primary">{clean}</strong> in this browser. Check the
             spelling, or create an account with it.
           </AuthHeading>
-          <div className="flex flex-col gap-[12px]">
+          <div className="flex flex-col gap-6">
             <Button hierarchy="secondary" size="xl" onClick={() => go("forgot")} className="w-full">
               Try another email
             </Button>
@@ -249,7 +249,7 @@ export function SignInForm() {
     return (
       <>
         <AuthHeading title="Set a new password">For {clean}. You&apos;ll be signed in as soon as it&apos;s saved.</AuthHeading>
-        <form noValidate onSubmit={submitNew} className="flex flex-col gap-[16px]">
+        <form noValidate onSubmit={submitNew} className="flex flex-col gap-8">
           <NewPasswordField
             id={ids.password.id}
             errorId={ids.password.errorId}
@@ -274,7 +274,7 @@ export function SignInForm() {
               {error}
             </p>
           ) : null}
-          <Button type="submit" hierarchy="ai" size="xl" loading={busy} className="mt-[8px] w-full">
+          <Button type="submit" hierarchy="ai" size="xl" loading={busy} className="mt-4 w-full">
             Save and sign in
           </Button>
         </form>
@@ -292,7 +292,7 @@ export function SignInForm() {
             {leftHeadingOf(arrived.left.kind, "Sign in", arrived.left.until).line}
           </AuthHeading>
           <LeftTimeline kind={arrived.left.kind} until={arrived.left.until} />
-          <h2 className="m-0 pt-[8px] text-lg font-semibold leading-lg text-text-primary">Sign in to come back</h2>
+          <h2 className="m-0 pt-4 text-lg font-semibold leading-lg text-text-primary">Sign in to come back</h2>
         </>
       ) : (
         <>
@@ -304,7 +304,7 @@ export function SignInForm() {
           <AuthHeading title="Welcome back">Sign in to pick up where you left off.</AuthHeading>
         </>
       )}
-      <form noValidate onSubmit={submitSignIn} className="flex flex-col gap-[16px]">
+      <form noValidate onSubmit={submitSignIn} className="flex flex-col gap-8">
         {emailField(!arrived.email)}
         <Field
           label="Password"
@@ -332,7 +332,7 @@ export function SignInForm() {
             {error}
           </p>
         ) : null}
-        <Button type="submit" hierarchy="ai" size="xl" loading={busy} className="mt-[8px] w-full">
+        <Button type="submit" hierarchy="ai" size="xl" loading={busy} className="mt-4 w-full">
           Sign in
         </Button>
       </form>

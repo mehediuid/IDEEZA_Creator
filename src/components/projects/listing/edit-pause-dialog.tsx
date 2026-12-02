@@ -40,13 +40,13 @@ function EditPauseDialogOpen({ onCancel, onConfirm, error }: EditPauseDialogProp
       size="sm"
       initialFocus={cancelRef}
       title={
-        <span className="flex items-start gap-[8px]">
-          <Icon icon={InformationCircleIcon} size={20} className="mt-[2px] shrink-0 text-[color:var(--color-text-blue)]" />
+        <span className="flex items-start gap-4">
+          <Icon icon={InformationCircleIcon} size={20} className="mt-1 shrink-0 text-[color:var(--color-text-blue)]" />
           <span>Temporarily remove from the marketplace?</span>
         </span>
       }
       footer={
-        <div className="ml-auto flex flex-col items-end gap-[6px]">
+        <div className="ml-auto flex flex-col items-end gap-3">
           <div className="flex flex-wrap items-center justify-end gap-6">
             <Button ref={cancelRef} type="button" hierarchy="secondary" size="lg" className={tap} onClick={onCancel}>
               Cancel
@@ -57,7 +57,7 @@ function EditPauseDialogOpen({ onCancel, onConfirm, error }: EditPauseDialogProp
               size="lg"
               aria-disabled={!ticked || undefined}
               aria-describedby={ticked ? undefined : hintId}
-              className={cn(tap, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
+              className={cn(tap, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")}
               onClick={() => {
                 if (ticked) onConfirm();
                 else boxRef.current?.focus();
@@ -74,7 +74,7 @@ function EditPauseDialogOpen({ onCancel, onConfirm, error }: EditPauseDialogProp
         </div>
       }
     >
-      <div className="flex flex-col gap-[12px] text-md leading-relaxed text-text-secondary">
+      <div className="flex flex-col gap-6 text-md leading-relaxed text-text-secondary">
         <p>
           The marketplace shows this project as it was listed. Changing it takes the listing off the marketplace until you
           relist it.
@@ -90,7 +90,7 @@ function EditPauseDialogOpen({ onCancel, onConfirm, error }: EditPauseDialogProp
           aria-checked={ticked}
           onClick={() => setTicked((t) => !t)}
           className={cn(
-            "flex min-h-[32px] items-center gap-[10px] self-start rounded-md px-[4px] text-left font-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+            "flex min-h-[32px] items-center gap-5 self-start rounded-md px-2 text-left font-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
             tap,
           )}
         >

@@ -39,7 +39,6 @@ export function CreatorRailBlock({ project, view, viewer }: Pick<SlotProps, "pro
   return (
     <CreatorBlock
       initials={creator.initials}
-      color="var(--color-gray-700)"
       name={
         <PersonName id={ME} className="truncate">
           {creator.name}

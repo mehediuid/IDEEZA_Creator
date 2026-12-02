@@ -559,7 +559,7 @@ export function BuildOptionsSheet({ flow, open, onClose }: { flow: ConceptFlow; 
                   <span className={cn(T.meta, "shrink-0 tabular-nums")}>{inBuild ? `${pickCost(pick)} credits` : "—"}</span>
                 </div>
                 {inBuild && (
-                  <span className="ml-[64px] flex">
+                  <span className="ml-32 flex">
                     <Tag disabled={flow.held} onClick={() => setQualityFor(r.productId)}>
                       Quality · {QUALITY_INFO[qualityOf(pick)].label}
                     </Tag>

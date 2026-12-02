@@ -9,7 +9,7 @@ export function ProblemSolution() {
   return (
     <section
       aria-labelledby="problem-solution-title"
-      className="relative isolate flex min-h-[640px] items-center overflow-hidden bg-[var(--color-bg-page)] py-40 lg:min-h-[1024px] lg:py-0"
+      className="relative isolate flex min-h-[640px] items-center overflow-hidden bg-[var(--color-bg-page)] py-40 xl:min-h-[1024px] xl:py-0"
     >
       {/* Figma 18532:52001 — "Rectangle 2336", the faint blurred haze turned
           180° over the top of the section (export of its visible 1440 x 649,
@@ -60,7 +60,7 @@ export function ProblemSolution() {
         aria-hidden="true"
         loading="lazy"
         decoding="async"
-        className="pointer-events-none absolute left-1/2 top-[2px] h-[1022px] w-[1440px] max-w-none -translate-x-1/2 select-none mix-blend-lighten"
+        className="pointer-events-none absolute left-1/2 top-1 h-[1022px] w-[1440px] max-w-none -translate-x-1/2 select-none mix-blend-lighten"
       />
     </section>
   );

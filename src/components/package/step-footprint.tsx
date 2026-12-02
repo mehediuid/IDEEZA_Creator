@@ -461,11 +461,11 @@ function PadTable() {
               <tr
                 key={p.id}
                 className={[
-                  "border-b border-border-subtle transition-colors",
+                  "border-b border-border-subtle transition-colors duration-normal ease-decelerate",
                   p.id === selected ? "bg-bg-brand-subtle" : "hover:bg-bg-surface-raised",
                 ].join(" ")}
               >
-                <td className="w-[56px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
+                <td className="w-[48px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
                   <button
                     type="button"
                     onClick={() => actions.select(p.id)}
@@ -499,14 +499,14 @@ function PadTable() {
                     }}
                   />
                 </td>
-                <td className="w-[92px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
+                <td className="w-[96px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
                   <MmField size="sm" ariaLabel={`Pad ${padLabel(draft, p.id)} width`} value={p.w} unit={u} min={0.05} onCommit={(mm) => actions.updateFp(p.id, { w: mm })} />
                 </td>
-                <td className="w-[92px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
+                <td className="w-[96px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
                   <MmField size="sm" ariaLabel={`Pad ${padLabel(draft, p.id)} height`} value={p.h} unit={u} min={0.05} onCommit={(mm) => actions.updateFp(p.id, { h: mm })} />
                 </td>
                 {showDrill ? (
-                  <td className="w-[92px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
+                  <td className="w-[96px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
                     {p.shape.startsWith("THT") ? (
                       <MmField
                         size="sm"
@@ -521,10 +521,10 @@ function PadTable() {
                     )}
                   </td>
                 ) : null}
-                <td className="w-[92px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
+                <td className="w-[96px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
                   <MmField size="sm" ariaLabel={`Pad ${padLabel(draft, p.id)} X`} value={p.x} unit={u} min={-999} onCommit={(mm) => actions.updateFp(p.id, { x: mm })} />
                 </td>
-                <td className="w-[92px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
+                <td className="w-[96px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
                   <MmField size="sm" ariaLabel={`Pad ${padLabel(draft, p.id)} Y`} value={p.y} unit={u} min={-999} onCommit={(mm) => actions.updateFp(p.id, { y: mm })} />
                 </td>
                 <td className="w-[44px] px-[var(--spacing-3)] py-[var(--spacing-3)]">
@@ -533,9 +533,9 @@ function PadTable() {
                     onClick={() => actions.removeFp(p.id)}
                     aria-label={`Delete pad ${padLabel(draft, p.id)}`}
                     title="Delete pad"
-                    className="inline-flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-border bg-bg-surface text-text-secondary outline-none transition-colors duration-fast hover:border-border-error hover:text-text-error focus-visible:ring-2 focus-visible:ring-border-focus"
+                    className="inline-flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-[var(--radius-md)] border border-border bg-bg-surface text-text-secondary outline-none transition-colors duration-fast hover:border-border-error hover:text-text-error focus-visible:ring-2 focus-visible:ring-border-focus"
                   >
-                    <Icon icon={Delete02Icon} size={15} />
+                    <Icon icon={Delete02Icon} size={14} />
                   </button>
                 </td>
               </tr>

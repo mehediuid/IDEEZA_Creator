@@ -29,7 +29,7 @@ import { ActivityLightbox, EntryProof } from "./entry";
 /** The type of an entry as a pill, at reading size (owner, 2026-10-13: "fonts far too small"). */
 export function TypePill({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex items-center whitespace-nowrap rounded-full border border-solid border-border-brand px-[10px] py-[1px] text-md leading-md text-text-brand">
+    <span className="inline-flex items-center whitespace-nowrap rounded-full border border-solid border-border-brand px-5 py-1 text-md leading-md text-text-brand">
       {children}
     </span>
   );

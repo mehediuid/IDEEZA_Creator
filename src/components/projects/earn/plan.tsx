@@ -60,7 +60,7 @@ export function EarnPlan({ project, view, viewer, announce }: SlotProps) {
         }
       >
         {writes && (
-          <Button type="button" hierarchy="primary" size="lg" className={cn("self-start max-sm:w-full", TAP)} onClick={() => setGenerateOpen(true)}>
+          <Button type="button" hierarchy="primary" size="lg" className={cn("self-start max-md:w-full", TAP)} onClick={() => setGenerateOpen(true)}>
             Generate business plan
           </Button>
         )}

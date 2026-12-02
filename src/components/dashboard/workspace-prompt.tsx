@@ -207,29 +207,29 @@ export function WorkspacePrompt() {
   );
 
   return (
-    <div className="relative flex min-h-full w-full flex-col pb-[64px]">
+    <div className="relative flex min-h-full w-full flex-col pb-32">
       <HeroGlow />
 
       {/* Hero — centered narrow column. */}
-      <div className="relative mx-auto w-full max-w-[760px] px-[var(--layout-page-inset)] pt-[64px]">
+      <div className="relative mx-auto w-full max-w-[760px] px-[var(--layout-page-inset)] pt-32">
         {/* After a skipped "where did you hear about us?" (lib/account/auth.ts). */}
-        <SourceNudge className="mb-[40px]" />
+        <SourceNudge className="mb-20" />
         <h1 className="text-center text-5xl font-bold tracking-close text-text-primary">
           What will you build today?
         </h1>
-        <p className="mx-auto mt-[16px] max-w-[560px] text-center text-md leading-relaxed text-text-secondary">
+        <p className="mx-auto mt-8 max-w-[560px] text-center text-md leading-relaxed text-text-secondary">
           Turn your electronics idea into a buildable design — with AI or on
           your own. No wallet or KYC to start.
         </p>
 
-        <div className="mt-[40px] flex justify-center">
+        <div className="mt-20 flex justify-center">
           <ModeToggle mode={mode} onChange={setMode} />
         </div>
 
-        <div data-tour="home-composer" className="mt-[24px]">
+        <div data-tour="home-composer" className="mt-12">
           {mode === "ai" && addTo && (
-            <div className="mb-[12px] flex justify-center">
-              <p className="inline-flex max-w-full items-center gap-[4px] rounded-full border border-solid border-border bg-bg-surface py-[2px] pl-[14px] pr-[2px] text-sm text-text-secondary">
+            <div className="mb-6 flex justify-center">
+              <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-solid border-border bg-bg-surface py-1 pl-7 pr-1 text-sm text-text-secondary">
                 <span className="min-w-0 truncate">
                   Adding to <strong className="font-semibold text-text-primary">{addTo.name}</strong>
                 </span>
@@ -263,12 +263,12 @@ export function WorkspacePrompt() {
             <BuildManuallyInfo onCreate={() => setProjectModalOpen(true)} />
           )}
           {/* Upgrade plan C1: out of credits, said under the prompt with both ways out. */}
-          {mode === "ai" && creditsHydrated && !canRender && <OutOfCreditsLine className="mt-[12px]" />}
+          {mode === "ai" && creditsHydrated && !canRender && <OutOfCreditsLine className="mt-6" />}
         </div>
 
         {/* Chips suggest prompts — only meaningful in AI mode. */}
         {mode === "ai" && (
-          <div data-tour="home-examples" className="mt-[16px]">
+          <div data-tour="home-examples" className="mt-8">
             <Chips
               items={chips}
               onPick={pickChip}
@@ -279,7 +279,7 @@ export function WorkspacePrompt() {
           </div>
         )}
 
-        <div className="mt-[48px] flex flex-col items-center">
+        <div className="mt-24 flex flex-col items-center">
           <WhatYouGet />
         </div>
       </div>
@@ -327,7 +327,7 @@ function ModeToggle({
       aria-label="How you want to start the project"
       data-tour="home-mode"
       onKeyDown={onKey}
-      className="inline-flex h-[48px] items-center gap-[4px] rounded-full border border-border bg-bg-surface p-[4px]"
+      className="inline-flex h-[48px] items-center gap-2 rounded-full border border-border bg-bg-surface p-2"
     >
       <ModeButton
         active={mode === "ai"}
@@ -360,7 +360,7 @@ function ModeButton({
       tabIndex={active ? 0 : -1}
       onClick={onClick}
       className={[
-        "inline-flex h-[40px] items-center rounded-full px-[20px] text-md font-semibold outline-none transition-colors duration-fast",
+        "inline-flex h-[40px] items-center rounded-full px-10 text-md font-semibold outline-none transition-colors duration-fast",
         "focus-visible:ring-2 focus-visible:ring-border-focus",
         active
           ? "bg-bg-surface-raised text-text-primary"
@@ -383,13 +383,13 @@ function Chips({
   onShuffle: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-[8px]">
+    <div className="flex flex-wrap items-center justify-center gap-4">
       {items.map((t) => (
         <button
           key={t}
           type="button"
           onClick={() => onPick(t)}
-          className="inline-flex h-[32px] items-center rounded-full bg-bg-subtle px-[14px] text-sm font-regular text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="inline-flex h-[32px] items-center rounded-full bg-bg-subtle px-7 text-sm font-regular text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           {t}
         </button>
@@ -412,7 +412,7 @@ function WhatYouGet() {
     <div
       data-tour="home-get"
       aria-label={`Each build delivers: ${ITEM_KINDS.map((k) => ITEM_LABELS[k]).join(", ")}`}
-      className="flex flex-wrap items-center justify-center gap-[6px]"
+      className="flex flex-wrap items-center justify-center gap-3"
     >
       <span className="text-sm text-text-tertiary">You&apos;ll get</span>
       {ITEM_KINDS.map((kind, i) => (
@@ -422,7 +422,7 @@ function WhatYouGet() {
               ·
             </span>
           )}
-          <span className="inline-flex items-center gap-[6px] text-sm font-regular text-text-secondary">
+          <span className="inline-flex items-center gap-3 text-sm font-regular text-text-secondary">
             <span aria-hidden className="text-text-tertiary">
               <Icon icon={DELIVERABLE_ICON[kind]} size={14} />
             </span>
@@ -442,10 +442,10 @@ function Examples({ items }: { items: Project[] }) {
       // content: the inset, filling the width. Its columns follow the strip's
       // own width, not the window's — beside the sidebar a 1024 window has a
       // 680 px strip, where four columns cut every title.
-      className="mt-[64px] w-full px-[var(--layout-page-inset)] [container-type:inline-size]"
+      className="mt-32 w-full px-[var(--layout-page-inset)] [container-type:inline-size]"
     >
       <div className="w-full">
-        <header className="mb-[20px] flex items-end justify-between gap-[16px]">
+        <header className="mb-10 flex items-end justify-between gap-8">
           <h2
             id="examples-heading"
             className="text-lg font-bold text-text-primary"
@@ -454,7 +454,7 @@ function Examples({ items }: { items: Project[] }) {
           </h2>
           <Link
             href="/innovations"
-            className="inline-flex h-[36px] items-center gap-[6px] rounded-lg px-[12px] text-md font-semibold text-text-brand outline-none transition-colors duration-fast hover:text-text-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex h-[36px] items-center gap-3 rounded-lg px-6 text-md font-semibold text-text-brand outline-none transition-colors duration-fast hover:text-text-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             Browse all
             <Icon icon={ArrowRight01Icon} />
@@ -463,7 +463,7 @@ function Examples({ items }: { items: Project[] }) {
 
         <ul
           role="list"
-          className="grid grid-cols-1 gap-[16px] [@container(min-width:560px)]:grid-cols-2 [@container(min-width:900px)]:grid-cols-4"
+          className="grid grid-cols-1 gap-8 [@container(min-width:560px)]:grid-cols-2 [@container(min-width:900px)]:grid-cols-4"
         >
           {items.map((p) => (
             <li key={p.id}>
@@ -505,33 +505,33 @@ function ExampleTile({ item }: { item: Project }) {
           />
         )}
         {item.minted && (
-          <span className="pointer-events-none absolute right-[10px] top-[10px]">
+          <span className="pointer-events-none absolute right-5 top-5">
             <MintedBadge />
           </span>
         )}
       </div>
 
       {/* Card body — project name, then the counts the project carries. */}
-      <div className="px-[16px] py-[14px]">
+      <div className="px-8 py-7">
         <p className="truncate text-md font-semibold text-text-primary">
           {item.title}
         </p>
-        <div className="mt-[6px] flex items-center gap-[10px] text-xs font-medium tabular-nums text-text-tertiary">
+        <div className="mt-3 flex items-center gap-5 text-xs font-medium tabular-nums text-text-tertiary">
           <span className="min-w-0 flex-1 truncate font-regular">
             {item.creator.name}
           </span>
           <span
-            className="inline-flex shrink-0 items-center gap-[4px]"
+            className="inline-flex shrink-0 items-center gap-2"
             title={`${item.views} views`}
           >
-            <Icon icon={ViewIcon} size={13} strokeWidth={1.6} />
+            <Icon icon={ViewIcon} size={12} strokeWidth={1.6} />
             {formatCount(item.views)}
           </span>
           <span
-            className="inline-flex shrink-0 items-center gap-[4px]"
+            className="inline-flex shrink-0 items-center gap-2"
             title={`${item.appreciations} appreciations`}
           >
-            <Icon icon={FavouriteIcon} size={13} strokeWidth={1.6} />
+            <Icon icon={FavouriteIcon} size={12} strokeWidth={1.6} />
             {formatCount(item.appreciations)}
           </span>
         </div>

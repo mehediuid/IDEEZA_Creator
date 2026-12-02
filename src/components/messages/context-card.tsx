@@ -189,7 +189,7 @@ export function ContextCard({ subject, context, teamMemberId }: SubjectProps) {
       )}
     </>
   );
-  const row = "flex min-h-[52px] items-center gap-6 px-6 py-4 md:px-12";
+  const row = "flex min-h-[48px] items-center gap-6 px-6 py-4 md:px-12";
   return (
     <section
       aria-label="About this conversation"

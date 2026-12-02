@@ -392,9 +392,9 @@ function ProductRow({ href, product }: { href: string; product: InnovationPost["
   return (
     <Link
       href={href}
-      className="group flex items-center gap-8 rounded-xl border border-solid border-border bg-bg-surface p-6 outline-none transition-colors duration-normal ease-out hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus max-md:gap-6 motion-reduce:transition-none"
+      className="group flex items-center gap-8 rounded-xl border border-solid border-border bg-bg-surface p-6 outline-none transition-colors duration-normal ease-decelerate hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus max-md:gap-6 motion-reduce:transition-none"
     >
-      <span className="relative flex aspect-[4/3] w-[120px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-bg-surface-raised text-text-tertiary max-md:w-[72px]">
+      <span className="relative flex aspect-[4/3] w-[120px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-bg-surface-raised text-text-tertiary max-md:w-[64px]">
         {product.image ? (
           <PostImg src={product.image} className="absolute inset-0 h-full w-full object-cover" fallback={<ImageGone />} />
         ) : (

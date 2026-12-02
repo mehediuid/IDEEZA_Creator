@@ -78,14 +78,14 @@ export function PaymentStep({
   const [connecting, setConnecting] = React.useState(false);
   const labelId = React.useId();
   return (
-    <div className="flex flex-col gap-[24px]">
-      <div className="flex flex-col gap-[12px]">
+    <div className="flex flex-col gap-12">
+      <div className="flex flex-col gap-6">
         <h2 id={labelId} className={cn(LABEL, "m-0")}>
           Payment method
         </h2>
         {way === "saved" ? (
           <>
-            <div className={cn(CARD, "flex items-center gap-[16px]")}>
+            <div className={cn(CARD, "flex items-center gap-8")}>
               <Badge tone="blue">{saved.brand}</Badge>
               <span className="flex min-w-0 flex-col">
                 <span className="text-md font-medium leading-md tabular-nums text-text-primary">{maskedOf(saved)}</span>
@@ -111,14 +111,14 @@ export function PaymentStep({
       {way === "card" && <CardForm card={card} onCard={onCard} errors={cardErrors} onBlur={onCardBlur} remember={remember} onRemember={onRemember} />}
 
       {way === "paypal" && (
-        <div className="flex flex-col gap-[8px]">
+        <div className="flex flex-col gap-4">
           <p className={cn(CARD, "m-0 text-md leading-md text-text-primary")}>You&apos;ll be redirected to PayPal to complete your payment securely.</p>
           <TestModeLine />
         </div>
       )}
 
       {way === "crypto" && (
-        <div className="flex flex-col gap-[16px]">
+        <div className="flex flex-col gap-8">
           <TokenChoice coin={coin} onCoin={onCoin} />
           {coinNote && (
             <p role="status" className="m-0 text-md leading-md text-text-warning">
@@ -126,14 +126,14 @@ export function PaymentStep({
             </p>
           )}
           {wallet.connected ? (
-            <div className="flex items-start gap-[12px] rounded-xl bg-bg-brand-subtle p-[16px]">
-              <span aria-hidden className="mt-[2px] text-text-brand">
+            <div className="flex items-start gap-6 rounded-xl bg-bg-brand-subtle p-8">
+              <span aria-hidden className="mt-1 text-text-brand">
                 <Icon icon={Wallet02Icon} size={24} />
               </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+              <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="text-md font-semibold leading-md text-text-brand">Wallet Connected</span>
                 <span className="font-mono text-md leading-md text-text-brand">{wallet.short}</span>
-                <span className="flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+                <span className="flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
                   IDEEZA Wallet · {wallet.detail} <TestnetDemoBadge />
                 </span>
               </span>
@@ -143,13 +143,13 @@ export function PaymentStep({
               Connect Wallet
             </Button>
           )}
-          <dl className="m-0 flex flex-col gap-[6px]">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-[16px]">
+          <dl className="m-0 flex flex-col gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-8">
               <dt className="text-md leading-md text-text-secondary">You pay</dt>
               <dd className="m-0 text-md font-semibold leading-md tabular-nums text-text-primary">{amountText(coinAmount, coin)}</dd>
             </div>
             {balance !== null && (
-              <div className="flex flex-wrap items-baseline justify-between gap-x-[16px]">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-8">
                 <dt className="text-md leading-md text-text-secondary">Your balance</dt>
                 <dd className={cn("m-0 text-md leading-md tabular-nums", balance < coinAmount ? "text-text-error" : "text-text-primary")}>{amountText(balance, coin)}</dd>
               </div>
@@ -174,7 +174,7 @@ export function PaymentStep({
 
 function TestModeLine() {
   return (
-    <p className="m-0 flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+    <p className="m-0 flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
       <TestnetDemoBadge /> {TEST_MODE_NOTE}
     </p>
   );
@@ -190,7 +190,7 @@ function WayChoice({ labelledBy, way, onWay }: { labelledBy: string; way: PayWay
     refs.current[next]?.focus();
   };
   return (
-    <div role="radiogroup" aria-labelledby={labelledBy} className="grid grid-cols-3 gap-[12px] max-sm:grid-cols-1">
+    <div role="radiogroup" aria-labelledby={labelledBy} className="grid grid-cols-3 gap-6 max-md:grid-cols-1">
       {WAYS.map((w, i) => {
         const on = w.id === way;
         return (
@@ -245,7 +245,7 @@ function CardForm({
 }) {
   const ids = { number: React.useId(), expiry: React.useId(), cvv: React.useId() };
   const field = (k: keyof CardFields, label: string, input: React.ReactElement) => (
-    <div className="flex min-w-0 flex-col gap-[6px]">
+    <div className="flex min-w-0 flex-col gap-3">
       <label htmlFor={ids[k]} className={LABEL}>
         {label}
       </label>
@@ -266,7 +266,7 @@ function CardForm({
     "aria-describedby": errors[k] ? `${ids[k]}-error` : undefined,
   });
   return (
-    <div className="flex flex-col gap-[16px] [container-type:inline-size]">
+    <div className="flex flex-col gap-8 [container-type:inline-size]">
       {field(
         "number",
         "Card Number",
@@ -280,7 +280,7 @@ function CardForm({
           onValueChange={(v) => onCard({ ...card, number: cardNumberText(v) })}
         />,
       )}
-      <div className="grid grid-cols-2 gap-[16px]">
+      <div className="grid grid-cols-2 gap-8">
         {field(
           "expiry",
           "Expire",
@@ -327,11 +327,11 @@ function TokenChoice({ coin, onCoin }: { coin: Coin; onCoin: (c: Coin) => void }
     refs.current[next]?.focus();
   };
   return (
-    <div className="flex flex-col gap-[10px]">
+    <div className="flex flex-col gap-5">
       <span id={labelId} className={LABEL}>
         Select Token
       </span>
-      <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-2 gap-[12px]">
+      <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-2 gap-6">
         {COINS.map((c, i) => {
           const on = coin === c;
           return (
@@ -373,14 +373,14 @@ function ConnectWalletDialog({ onClose, onIdeeza }: { onClose: () => void; onIde
   const [noWallet, setNoWallet] = React.useState(false);
   return (
     <ModalFrame open onClose={onClose} size="xs" sheet title="Connect Your Wallet" description="To continue, please connect a wallet. This allows us to securely verify your wallet and proceed.">
-      <div className="flex flex-col gap-[12px]">
+      <div className="flex flex-col gap-6">
         {WALLETS.map((w) =>
           w.off ? (
             <div
               key={w.id}
               aria-disabled
               title={`${w.name}: ${w.off}`}
-              className="flex min-h-[44px] items-center justify-between gap-[12px] rounded-xl bg-bg-subtle px-[16px] py-[10px] text-md leading-md text-text-disabled"
+              className="flex min-h-[44px] items-center justify-between gap-6 rounded-xl bg-bg-subtle px-8 py-5 text-md leading-md text-text-disabled"
             >
               <span>{w.name}</span>
               <span className="text-sm leading-sm text-text-tertiary">{w.off}</span>
@@ -395,7 +395,7 @@ function ConnectWalletDialog({ onClose, onIdeeza }: { onClose: () => void; onIde
           I don&apos;t have a wallet
         </Button>
         {noWallet && (
-          <p role="status" className="m-0 flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+          <p role="status" className="m-0 flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
             <TestnetDemoBadge /> Every IDEEZA account has the IDEEZA Wallet, with test USDT and IDZ. Pick it above, or pay by Card or PayPal.
           </p>
         )}

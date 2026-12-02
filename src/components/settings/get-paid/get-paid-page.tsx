@@ -220,9 +220,9 @@ function BalanceCard({
   const nothing = compareAmounts(centsFloor(available), "0") <= 0;
   return (
     <SettingsCard id="balance" title="Balance" action={<TestnetDemoBadge />}>
-      <div className="flex flex-col gap-[16px] pt-[4px]">
-        <div id="withdraw" className={cn("flex flex-wrap items-end justify-between gap-[12px] rounded-xl bg-bg-subtle p-[16px]") + ARRIVED}>
-          <div className="flex min-w-0 flex-col gap-[2px]">
+      <div className="flex flex-col gap-8 pt-2">
+        <div id="withdraw" className={cn("flex flex-wrap items-end justify-between gap-6 rounded-xl bg-bg-subtle p-8") + ARRIVED}>
+          <div className="flex min-w-0 flex-col gap-1">
             <span className="text-sm leading-sm text-text-secondary">Available to withdraw</span>
             <span className="text-2xl font-semibold leading-2xl tabular-nums text-text-primary">{formatUsd(available)}</span>
             <span className="text-sm leading-sm text-text-tertiary">In dollars at demo rates</span>
@@ -234,7 +234,7 @@ function BalanceCard({
             aria-haspopup="dialog"
             aria-disabled={nothing || undefined}
             aria-describedby={reasonId}
-            className={cn("aria-disabled:cursor-not-allowed aria-disabled:opacity-60 max-sm:w-full", TAP)}
+            className={cn("aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)] max-md:w-full", TAP)}
             onClick={() => {
               if (!nothing) onWithdraw();
             }}
@@ -251,14 +251,14 @@ function BalanceCard({
         </div>
 
         <div className="flex flex-col">
-          <h3 className="m-0 pb-[4px] text-sm font-medium leading-sm text-text-secondary">By project</h3>
+          <h3 className="m-0 pb-2 text-sm font-medium leading-sm text-text-secondary">By project</h3>
           {byProject.length === 0 ? (
-            <p className="m-0 py-[8px] text-md leading-md text-text-secondary">No sales yet.</p>
+            <p className="m-0 py-4 text-md leading-md text-text-secondary">No sales yet.</p>
           ) : (
             <dl className="m-0 flex flex-col">
               {byProject.map((p) => (
-                <div key={p.projectId} className="flex items-baseline justify-between gap-[16px] border-b border-solid border-border py-[10px]">
-                  <dt className="flex min-w-0 flex-col gap-[2px]">
+                <div key={p.projectId} className="flex items-baseline justify-between gap-8 border-b border-solid border-border py-5">
+                  <dt className="flex min-w-0 flex-col gap-1">
                     <Link
                       href={earnHref(p.projectId, "customers")}
                       className="w-fit rounded-sm text-md font-medium leading-md text-text-primary outline-none hover:text-text-brand hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
@@ -271,7 +271,7 @@ function BalanceCard({
                 </div>
               ))}
               {compareAmounts(withdrawn, "0") > 0 && (
-                <div className="flex items-baseline justify-between gap-[16px] py-[10px]">
+                <div className="flex items-baseline justify-between gap-8 py-5">
                   <dt className="text-md leading-md text-text-secondary">Withdrawn so far</dt>
                   <dd className="m-0 text-md leading-md tabular-nums text-text-secondary">−{formatUsd(withdrawn)}</dd>
                 </div>
@@ -311,7 +311,7 @@ function MethodsCard({
       description="Where withdrawals are sent. Adding one or changing the default is signed in your demo wallet, and the bell tells you."
     >
       {store.methods.length === 0 ? (
-        <p className="m-0 py-[8px] text-md leading-md text-text-secondary">None yet. Your first withdrawal asks where the money goes.</p>
+        <p className="m-0 py-4 text-md leading-md text-text-secondary">None yet. Your first withdrawal asks where the money goes.</p>
       ) : (
         <ul role="list" aria-label="Withdrawal methods" className="m-0 flex list-none flex-col p-0">
           {store.methods.map((m) => (
@@ -319,11 +319,11 @@ function MethodsCard({
           ))}
         </ul>
       )}
-      <Button type="button" hierarchy="secondary" size="sm" aria-haspopup="dialog" className={cn("mt-[4px] self-start", TAP)} onClick={onAdd}>
+      <Button type="button" hierarchy="secondary" size="sm" aria-haspopup="dialog" className={cn("mt-2 self-start", TAP)} onClick={onAdd}>
         Add method
       </Button>
       {error && (
-        <p role="alert" className="m-0 pt-[8px] text-sm leading-sm text-text-error">
+        <p role="alert" className="m-0 pt-4 text-sm leading-sm text-text-error">
           {error}
         </p>
       )}
@@ -333,12 +333,12 @@ function MethodsCard({
 
 function MethodRow({ method, isDefault, onDefault, onRemove }: { method: WithdrawalMethod; isDefault: boolean; onDefault: () => void; onRemove: () => void }) {
   return (
-    <li className="flex items-start gap-[12px] border-b border-solid border-border py-[12px] last:border-b-0">
-      <span aria-hidden className="mt-[2px] inline-flex size-[36px] shrink-0 items-center justify-center rounded-lg bg-bg-brand-subtle text-text-brand">
+    <li className="flex items-start gap-6 border-b border-solid border-border py-6 last:border-b-0">
+      <span aria-hidden className="mt-1 inline-flex size-[36px] shrink-0 items-center justify-center rounded-lg bg-bg-brand-subtle text-text-brand">
         <Icon icon={Wallet02Icon} size={20} />
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
-        <span className="flex flex-wrap items-center gap-[8px]">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex flex-wrap items-center gap-4">
           <span className="min-w-0 text-md font-medium leading-md text-text-primary [overflow-wrap:anywhere]">{method.label}</span>
           {isDefault && <Badge tone="success">Default</Badge>}
         </span>
@@ -392,7 +392,7 @@ function GetPaidInCard({ store, onSaved }: { store: PayoutStore; onSaved: (s: st
   const name = React.useId();
   return (
     <SettingsCard id="get-paid-in" title="Get paid in" description="The token your withdrawals are paid in. What you pay IDEEZA with is set in Plan & pricing.">
-      <div role="radiogroup" aria-label="Get paid in" className="flex flex-col gap-[2px]">
+      <div role="radiogroup" aria-label="Get paid in" className="flex flex-col gap-1">
         {TOKENS.map((t) => (
           <ChoiceRow
             key={t.value}
@@ -408,7 +408,7 @@ function GetPaidInCard({ store, onSaved }: { store: PayoutStore; onSaved: (s: st
         ))}
       </div>
       {refused && (
-        <p role="alert" className="m-0 pt-[8px] text-sm leading-sm text-text-error">
+        <p role="alert" className="m-0 pt-4 text-sm leading-sm text-text-error">
           {SAVE_FAILED}
         </p>
       )}
@@ -455,14 +455,14 @@ function IdentityCard({ kyc, salesUsd, onVerify, onSay }: { kyc: KycRecord | nul
         }
       />
       {higher && (
-        <p className="m-0 max-w-[62ch] pt-[8px] text-sm leading-sm text-text-secondary">
+        <p className="m-0 max-w-[62ch] pt-4 text-sm leading-sm text-text-secondary">
           {higher.passed
             ? `Your sales passed ${limit}, where a fuller check with ID documents would be asked. That check isn't in the app yet, so nothing is limited.`
             : `Your sales are ${formatUsd(salesUsd.toFixed(2))}. From ${limit}, a fuller check with ID documents will be asked; it isn't in the app yet.`}
         </p>
       )}
       {refused && (
-        <p role="alert" className="m-0 pt-[8px] text-sm leading-sm text-text-error">
+        <p role="alert" className="m-0 pt-4 text-sm leading-sm text-text-error">
           {SAVE_FAILED}
         </p>
       )}

@@ -437,7 +437,7 @@ function DescriptionTip() {
         onClick={() => open({ kind: "edit", ai: true })}
         className={cn("flex min-w-0 flex-1 items-start gap-4 rounded-xl py-6 pl-6 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus", PRESSED)}
       >
-        <span aria-hidden className="mt-[2px] shrink-0 text-[color:var(--color-icon-brand)]">
+        <span aria-hidden className="mt-1 shrink-0 text-[color:var(--color-icon-brand)]">
           <Icon icon={AiMagicIcon} size={20} />
         </span>
         <span className="flex min-w-0 flex-col gap-1">

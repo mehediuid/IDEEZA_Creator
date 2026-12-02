@@ -117,7 +117,7 @@ export function ProductCheckBlock({ confidence }: { confidence: ProductConfidenc
     <RailBlock title="Build check" meta={words.chip}>
       <span
         className={cn(
-          "inline-flex h-[24px] items-center self-start rounded-full px-[10px] text-sm font-semibold",
+          "inline-flex h-[24px] items-center self-start rounded-full px-5 text-sm font-semibold",
           words.tone === "ok"
             ? "bg-bg-success-subtle text-text-success"
             : words.tone === "warn"

@@ -276,13 +276,13 @@ function CurrentPlan() {
           {benefits.map((b) => (
             <li key={b.label} className="flex flex-col gap-2">
               <span className={cn(T.body, "flex items-start gap-4 text-text-primary")}>
-                <span aria-hidden className="mt-[2px] shrink-0 text-text-brand">
+                <span aria-hidden className="mt-1 shrink-0 text-text-brand">
                   <Icon icon={CheckmarkCircle02Icon} size={16} />
                 </span>
                 {b.label}
               </span>
               {b.meter && b.meter.amount > 0 && (
-                <span className="flex items-center gap-4 pl-[24px]">
+                <span className="flex items-center gap-4 pl-12">
                   <ProgressBar value={(b.meter.used / b.meter.amount) * 100} label={`${b.label}: ${b.meter.used} of ${b.meter.amount} ${b.meter.verb}`} className="flex-1" />
                   <span className={cn(T.meta, "shrink-0 tabular-nums", b.meter.used > b.meter.amount && "text-text-error")}>
                     {n(b.meter.used)}/{n(b.meter.amount)} {b.meter.verb}

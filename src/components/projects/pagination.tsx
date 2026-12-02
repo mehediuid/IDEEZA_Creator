@@ -27,24 +27,24 @@ export function Pagination({
   onChange: (p: number) => void;
 }) {
   const btn =
-    "inline-flex h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-solid px-[8px] text-md font-medium outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none [@container(max-width:559px)]:h-[44px] [@container(max-width:559px)]:min-w-[44px]";
+    "inline-flex h-[36px] min-w-[36px] items-center justify-center rounded-lg border border-solid px-4 text-md font-medium outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none [@container(max-width:559px)]:h-[44px] [@container(max-width:559px)]:min-w-[44px]";
   const idle =
     "border-border bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary";
   const numbersOnly = "[@container(max-width:479px)]:hidden";
 
   return (
-    <nav aria-label="Pagination" className="mt-[28px] flex items-center justify-end gap-[6px]">
+    <nav aria-label="Pagination" className="mt-12 flex items-center justify-end gap-3">
       <button
         type="button"
         aria-label="Previous page"
         disabled={page <= 1}
         onClick={() => onChange(page - 1)}
-        className={cn(btn, idle, "disabled:cursor-not-allowed disabled:opacity-40")}
+        className={cn(btn, idle, "disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]")}
       >
         <Icon icon={ArrowLeft01Icon} size={16} />
       </button>
 
-      <p className="px-[8px] text-md font-medium text-text-secondary [@container(min-width:480px)]:hidden">
+      <p className="px-4 text-md font-medium text-text-secondary [@container(min-width:480px)]:hidden">
         Page {page} of {pageCount}
       </p>
 
@@ -83,7 +83,7 @@ export function Pagination({
         aria-label="Next page"
         disabled={page >= pageCount}
         onClick={() => onChange(page + 1)}
-        className={cn(btn, idle, "disabled:cursor-not-allowed disabled:opacity-40")}
+        className={cn(btn, idle, "disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]")}
       >
         <Icon icon={ArrowRight01Icon} size={16} />
       </button>

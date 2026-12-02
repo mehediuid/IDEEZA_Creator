@@ -306,7 +306,7 @@ function ProductPageBody({ id, productId, context }: { id: string; productId: st
             <button
               type="button"
               onClick={() => setAddingAll(true)}
-              className="inline-flex min-h-[24px] items-center rounded-sm px-[2px] align-baseline font-semibold text-text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="inline-flex min-h-[24px] items-center rounded-sm px-1 align-baseline font-semibold text-text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               Add the rest
             </button>
@@ -343,7 +343,7 @@ function ProductPageBody({ id, productId, context }: { id: string; productId: st
                       key={image}
                       src={image}
                       alt={`${name} concept image, v${version?.shown ?? home}`}
-                      className="hidden size-[88px] shrink-0 [@container(min-width:480px)]:block"
+                      className="hidden size-[80px] shrink-0 [@container(min-width:480px)]:block"
                     />
                   )}
                   <div className="flex min-w-0 flex-1 flex-col gap-3">

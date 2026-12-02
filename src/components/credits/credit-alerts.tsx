@@ -37,7 +37,7 @@ const dollars = (v: number) => (Number.isInteger(v) ? `$${v}` : usd(v));
 const isPack = (v: string): v is CreditPack => (PACK_IDS as readonly string[]).includes(v);
 
 /** This page's card (as Custom amount). */
-const CARD = "flex flex-col gap-[16px] rounded-2xl border border-solid border-border bg-bg-surface p-[24px]";
+const CARD = "flex flex-col gap-8 rounded-2xl border border-solid border-border bg-bg-surface p-12";
 
 /** The arrival outline (use-arrival-highlight.ts) on the card's own radius. Not
  *  through cn(): tailwind-merge drops `data-[arrived]:outline` as a clash with `outline-2`. */
@@ -76,8 +76,8 @@ export function CreditAlertsCard() {
       aria-labelledby={titleId}
       className={`${CARD} ${ARRIVED}`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-[16px]">
-        <div className="flex max-w-[62ch] flex-col gap-[4px]">
+      <div className="flex flex-wrap items-start justify-between gap-8">
+        <div className="flex max-w-[62ch] flex-col gap-2">
           <h2 id={titleId} className="text-xl font-semibold leading-xl text-text-primary">
             Credit alerts and limits
           </h2>
@@ -180,7 +180,7 @@ function LimitsEditor({ packLine, onDone }: { packLine: (p: (typeof CREDIT_PACKS
   };
 
   const field = (k: keyof LimitsForm, label: string, help: string, suffix: string, inputMode: "numeric" | "decimal", placeholder?: string) => (
-    <div className="flex min-w-0 flex-col gap-[6px]">
+    <div className="flex min-w-0 flex-col gap-3">
       <label htmlFor={ids[k]} className="text-md font-medium leading-md text-text-primary">
         {label}
       </label>
@@ -204,16 +204,16 @@ function LimitsEditor({ packLine, onDone }: { packLine: (p: (typeof CREDIT_PACKS
   );
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-[20px]">
-      <div className="grid grid-cols-1 gap-[20px] [@container(min-width:720px)]:grid-cols-2">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-10">
+      <div className="grid grid-cols-1 gap-10 [@container(min-width:720px)]:grid-cols-2">
         {field("lowAt", "Running low at", "The account menu warns you at or under this balance.", "credits", "numeric")}
         {field("remindDays", "Remind me before credits expire", "How many days before a purchase or plan's credits run out.", "days", "numeric")}
         {field("cap", "Monthly spending limit", "Credits spent in a calendar month. Leave it empty for no limit.", "credits", "numeric", "No limit")}
         {field("confirmAbove", "Ask before a purchase over", "In US dollars. Leave it empty to never ask.", "USD", "decimal", "Never")}
       </div>
-      <div className="flex flex-col gap-[12px] rounded-xl bg-bg-subtle p-[16px]">
-        <div className="flex items-start justify-between gap-[16px]">
-          <span className="flex min-w-0 flex-col gap-[2px]">
+      <div className="flex flex-col gap-6 rounded-xl bg-bg-subtle p-8">
+        <div className="flex items-start justify-between gap-8">
+          <span className="flex min-w-0 flex-col gap-1">
             <span className="text-md font-medium leading-md text-text-primary">
               Auto top-up
             </span>
@@ -225,7 +225,7 @@ function LimitsEditor({ packLine, onDone }: { packLine: (p: (typeof CREDIT_PACKS
           </span>
           <Toggle checked={autoOn} onChange={() => setAutoOn((v) => !v)} aria-label="Auto top-up" />
         </div>
-        <div className="flex flex-col gap-[6px]">
+        <div className="flex flex-col gap-3">
           <span id={ids.pack} className="text-md font-medium leading-md text-text-primary">
             Pack to buy
           </span>

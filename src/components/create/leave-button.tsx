@@ -56,7 +56,7 @@ export function LeaveButton({
       aria-label={ariaLabel}
       aria-describedby={describedBy}
       data-tour={tour}
-      className={cn(base, paint, blocked ? (busy ? "cursor-wait opacity-80" : "opacity-60") : "", className)}
+      className={cn(base, paint, blocked ? (busy ? "cursor-wait opacity-[var(--opacity-overlay)]" : "opacity-[var(--opacity-muted)]") : "", className)}
     >
       <span aria-hidden className={busy ? "inline-flex motion-safe:animate-spin" : "inline-flex"}>
         <Icon icon={busy ? Refresh01Icon : icon} size={18} />

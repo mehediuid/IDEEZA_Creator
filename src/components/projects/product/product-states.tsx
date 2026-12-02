@@ -101,7 +101,7 @@ export function UnbuiltNote({ state }: { state: ProjectProduct["state"] }) {
 export function LockLine({ line, children }: { line: string; children?: React.ReactNode }) {
   return (
     <p className="flex min-w-0 items-start gap-3 text-md font-medium text-text-primary">
-      <span aria-hidden className="inline-flex pt-[2px] text-text-secondary">
+      <span aria-hidden className="inline-flex pt-1 text-text-secondary">
         <Icon icon={LockIcon} size={16} />
       </span>
       <span className="min-w-0">

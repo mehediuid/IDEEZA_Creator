@@ -118,7 +118,7 @@ function useClaim(video: Video, progress: TutorialProgress | undefined) {
 function ComingSoon() {
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-bg-overlay">
-      <img src={POSTER} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+      <img src={POSTER} alt="" className="absolute inset-0 h-full w-full object-cover opacity-[var(--opacity-disabled)]" />
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center text-text-on-brand">
         <Icon icon={Clock01Icon} size={24} />
         <p className="m-0 text-lg font-semibold leading-lg">Video coming soon</p>
@@ -200,8 +200,8 @@ function Player({ video, onTick, onDuration, onStop }: { video: Video; onTick: (
       />
       {!started && (
         <button type="button" onClick={play} aria-label={`Play ${video.title}`} className="group absolute inset-0 flex cursor-pointer items-center justify-center outline-none">
-          <span className="inline-flex size-[56px] items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-bg-overlay)_72%,transparent)] text-text-on-brand shadow-3 transition-transform duration-fast ease-decelerate group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-border-focus group-focus-visible:ring-offset-2 motion-reduce:transition-none">
-            <Icon icon={PlayIcon} size={26} />
+          <span className="inline-flex size-[48px] items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)] text-text-on-brand shadow-3 transition-transform duration-fast ease-decelerate group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-border-focus group-focus-visible:ring-offset-2 motion-reduce:transition-none">
+            <Icon icon={PlayIcon} size={24} />
           </span>
         </button>
       )}

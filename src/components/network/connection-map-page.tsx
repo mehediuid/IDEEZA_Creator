@@ -88,13 +88,13 @@ export function ConnectionMapPage({ id }: { id: string }) {
           My projects
         </Link>
         <span aria-hidden className="text-text-tertiary">
-          <Icon icon={ArrowRight01Icon} size={15} />
+          <Icon icon={ArrowRight01Icon} size={14} />
         </span>
         <Link href={`/projects/${project.id}?tab=network`} className="truncate rounded-sm font-medium text-text-secondary no-underline outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus">
           {project.name}
         </Link>
         <span aria-hidden className="text-text-tertiary">
-          <Icon icon={ArrowRight01Icon} size={15} />
+          <Icon icon={ArrowRight01Icon} size={14} />
         </span>
         <span aria-current="page" className="font-semibold text-text-primary">
           Network

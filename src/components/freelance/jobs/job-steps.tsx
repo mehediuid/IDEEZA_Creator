@@ -119,7 +119,7 @@ function Attachments({ form, edit }: { form: JobForm; edit: Edit }) {
           if (!full) void add(e.dataTransfer.files);
         }}
         className={cn(
-          "flex min-h-[96px] w-full flex-col items-center justify-center gap-[4px] rounded-xl border-[length:var(--border-width-1-5)] border-dashed px-[16px] py-[20px] text-center outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+          "flex min-h-[96px] w-full flex-col items-center justify-center gap-2 rounded-xl border-[length:var(--border-width-1-5)] border-dashed px-8 py-10 text-center outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
           full
             ? "cursor-not-allowed border-[var(--color-input-border-disabled)] bg-[var(--color-input-bg-disabled)]"
             : over
@@ -149,7 +149,7 @@ function Attachments({ form, edit }: { form: JobForm; edit: Edit }) {
         }}
       />
       {problems.length > 0 && (
-        <ul id={errorId} role="alert" className="m-0 flex list-none flex-col gap-[2px] p-0">
+        <ul id={errorId} role="alert" className="m-0 flex list-none flex-col gap-1 p-0">
           {problems.map((p) => (
             <li key={p} className="text-sm leading-sm text-[color:var(--color-input-error-text)]">
               {p}
@@ -158,7 +158,7 @@ function Attachments({ form, edit }: { form: JobForm; edit: Edit }) {
         </ul>
       )}
       {files.length > 0 && (
-        <div className="pt-[8px]">
+        <div className="pt-4">
           <AttachmentGrid
             files={files}
             onRemove={(fileId) => edit((f) => ({ ...f, input: { ...f.input, attachments: f.input.attachments.filter((a) => a.id !== fileId) } }))}
@@ -186,14 +186,14 @@ export function BudgetStep({ form, edit, now, payTypeLocked }: { form: JobForm; 
         onChange={(v) => edit((f) => setPayType(f, v))}
       />
       {payTypeLocked && (
-        <p id={`${id}-locked`} className="m-0 -mt-[8px] text-sm leading-sm text-text-secondary">
+        <p id={`${id}-locked`} className="m-0 -mt-4 text-sm leading-sm text-text-secondary">
           {payTypeLocked}
         </p>
       )}
       {pt === "milestone" ? (
         <Milestones form={form} edit={edit} now={now} />
       ) : (
-        <div className="grid grid-cols-1 gap-[16px] [@container(min-width:560px)]:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 [@container(min-width:560px)]:grid-cols-2">
           <Field label={pt === "hourly" ? "Min Rate ($/hr)" : "Min Budget ($)"} htmlFor={`${id}-min`}>
             <TextInput
               id={`${id}-min`}
@@ -237,8 +237,8 @@ function Milestones({ form, edit, now }: { form: JobForm; edit: Edit; now: numbe
   const full = rows.length >= MILESTONES_MAX;
   const today = dateInputOf(dayStart(now));
   return (
-    <section aria-labelledby={`${id}-h`} className="flex flex-col gap-[12px] rounded-xl bg-bg-subtle px-[16px] py-[16px]">
-      <div className="flex flex-wrap items-center justify-between gap-[8px]">
+    <section aria-labelledby={`${id}-h`} className="flex flex-col gap-6 rounded-xl bg-bg-subtle px-8 py-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h3 id={`${id}-h`} className="m-0 text-md font-semibold leading-md text-text-primary">
           Define Milestones
         </h3>
@@ -256,20 +256,20 @@ function Milestones({ form, edit, now }: { form: JobForm; edit: Edit; now: numbe
         </Button>
       </div>
       {/* Column heads over the fields from a 640 px container; below it each field keeps its own label. */}
-      <div aria-hidden className="hidden grid-cols-[24px_minmax(0,1fr)_140px_160px_36px] gap-[8px] text-sm leading-sm text-text-secondary [@container(min-width:640px)]:grid">
+      <div aria-hidden className="hidden grid-cols-[24px_minmax(0,1fr)_140px_160px_36px] gap-4 text-sm leading-sm text-text-secondary [@container(min-width:640px)]:grid">
         <span />
         <span>Deliverable</span>
         <span>Amount</span>
         <span>Target Date</span>
         <span />
       </div>
-      <ol className="m-0 flex list-none flex-col gap-[12px] p-0 [@container(min-width:640px)]:gap-[8px]">
+      <ol className="m-0 flex list-none flex-col gap-6 p-0 [@container(min-width:640px)]:gap-4">
         {rows.map((m, i) => {
           const n = i + 1;
           return (
             <li
               key={m.id}
-              className="grid grid-cols-[24px_minmax(0,1fr)_36px] items-center gap-[8px] [@container(min-width:640px)]:grid-cols-[24px_minmax(0,1fr)_140px_160px_36px]"
+              className="grid grid-cols-[24px_minmax(0,1fr)_36px] items-center gap-4 [@container(min-width:640px)]:grid-cols-[24px_minmax(0,1fr)_140px_160px_36px]"
             >
               <span aria-hidden className="inline-flex size-[24px] items-center justify-center rounded-full bg-bg-brand-subtle text-sm font-medium leading-sm text-text-brand">
                 {n}
@@ -289,7 +289,7 @@ function Milestones({ form, edit, now }: { form: JobForm; edit: Edit; now: numbe
                 className="col-start-3 row-start-1 [@container(min-width:640px)]:col-start-5 [@media(pointer:coarse)]:size-[var(--touch-min)]"
                 onClick={() => edit((f) => removeMilestoneRow(f, m.id))}
               />
-              <div className="col-span-2 col-start-2 grid grid-cols-2 gap-[8px] [@container(min-width:640px)]:col-span-2 [@container(min-width:640px)]:col-start-3 [@container(min-width:640px)]:row-start-1 [@container(min-width:640px)]:grid-cols-[140px_160px]">
+              <div className="col-span-2 col-start-2 grid grid-cols-2 gap-4 [@container(min-width:640px)]:col-span-2 [@container(min-width:640px)]:col-start-3 [@container(min-width:640px)]:row-start-1 [@container(min-width:640px)]:grid-cols-[140px_160px]">
                 <TextInput
                   aria-label={`Milestone ${n} amount in dollars`}
                   inputMode="decimal"
@@ -311,7 +311,7 @@ function Milestones({ form, edit, now }: { form: JobForm; edit: Edit; now: numbe
         })}
       </ol>
       {!rows.length && <p className="m-0 text-md leading-md text-text-secondary">Add the first milestone to split the work into paid steps.</p>}
-      <div className="flex items-center justify-between gap-[12px] border-t border-solid border-border pt-[12px]">
+      <div className="flex items-center justify-between gap-6 border-t border-solid border-border pt-6">
         <span className="text-md leading-md text-text-secondary">{footer.count}</span>
         <span className="text-md font-semibold leading-md tabular-nums text-text-primary">{footer.total}</span>
       </div>
@@ -343,7 +343,7 @@ export function SkillsStep({ form, edit }: { form: JobForm; edit: Edit }) {
           Required Skills
         </label>
         {input.skills.length > 0 && (
-          <ul role="list" aria-label="Required skills" className="m-0 flex list-none flex-wrap gap-[8px] p-0 pb-[4px]">
+          <ul role="list" aria-label="Required skills" className="m-0 flex list-none flex-wrap gap-4 p-0 pb-2">
             {input.skills.map((s) => (
               <li key={s}>
                 <Tag selected size="lg" onDismiss={() => edit(setInput({ skills: input.skills.filter((x) => x !== s) }))} dismissLabel={`Remove ${s}`}>
@@ -394,7 +394,7 @@ export function SkillsStep({ form, edit }: { form: JobForm; edit: Edit }) {
               id={listId}
               role="listbox"
               aria-label="Suggested skills"
-              className="absolute inset-x-0 top-[calc(100%+4px)] z-dropdown m-0 flex list-none flex-col gap-[2px] rounded-lg border border-solid border-border bg-bg-surface p-[4px] shadow-2"
+              className="absolute inset-x-0 top-[calc(100%+4px)] z-dropdown m-0 flex list-none flex-col gap-1 rounded-lg border border-solid border-border bg-bg-surface p-2 shadow-2"
             >
               {suggestions.map((s, i) => (
                 <li
@@ -406,7 +406,7 @@ export function SkillsStep({ form, edit }: { form: JobForm; edit: Edit }) {
                   onClick={() => commit(s)}
                   onMouseEnter={() => setActive(i)}
                   className={cn(
-                    "flex min-h-[32px] cursor-pointer items-center rounded-md px-[12px] py-[6px] text-md leading-md text-text-primary [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
+                    "flex min-h-[32px] cursor-pointer items-center rounded-md px-6 py-3 text-md leading-md text-text-primary [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
                     i === active && "bg-bg-subtle",
                   )}
                 >

@@ -212,7 +212,7 @@ export function BidCard({
                 type="button"
                 hierarchy="secondary"
                 size="lg"
-                className={cn("h-[44px] w-full", buyHeld && "cursor-not-allowed opacity-60")}
+                className={cn("h-[44px] w-full", buyHeld && "cursor-not-allowed opacity-[var(--opacity-disabled)]")}
                 // Not `disabled`, which would drop focus before the wallet dialog reads its opener.
                 aria-disabled={buyBusy || buyHeld || undefined}
                 aria-describedby={buyHeld ? heldId : undefined}

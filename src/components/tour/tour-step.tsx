@@ -489,7 +489,7 @@ export function TourStep({
         <path
           ref={scrimRef}
           fillRule="evenodd"
-          className={tips ? "fill-none" : "pointer-events-auto fill-[color-mix(in_srgb,var(--color-bg-overlay)_62%,transparent)]"}
+          className={tips ? "fill-none" : "pointer-events-auto fill-[var(--color-modal-scrim)]"}
         />
         <path ref={ringRef} className="fill-none stroke-[var(--color-border-focus)]" strokeWidth={2} />
       </svg>
@@ -498,7 +498,7 @@ export function TourStep({
         className={cn(
           "fixed z-toast",
           phone
-            ? "inset-x-[8px] bottom-[max(8px,env(safe-area-inset-bottom))]"
+            ? "inset-x-4 bottom-[max(8px,env(safe-area-inset-bottom))]"
             : "left-0 top-0 w-[320px] max-w-[calc(100vw-16px)]",
           !placed && "pointer-events-none opacity-0",
         )}

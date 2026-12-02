@@ -714,7 +714,7 @@ function AddNetwork({
     body = (
       <div className="flex flex-col items-center gap-6 py-12 text-center">
         <span className="inline-flex size-[48px] items-center justify-center rounded-full bg-bg-success-subtle text-text-success">
-          <Icon icon={CheckmarkCircle02Icon} size={26} />
+          <Icon icon={CheckmarkCircle02Icon} size={24} />
         </span>
         <h2 className={T.title}>Network created</h2>
         <p className={T.body}>

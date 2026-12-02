@@ -24,7 +24,7 @@ const SIZE: Record<TagSize, { box: string; dot: string; close: number }> = {
   // Caption/SM
   sm: { box: "gap-2 px-4 py-2 text-xs font-regular leading-xs tracking-normal", dot: "size-[6px]", close: 12 },
   // Caption/MD
-  md: { box: "gap-3 px-5 py-3 text-sm font-regular leading-xs tracking-normal", dot: "size-[7px]", close: 16 },
+  md: { box: "gap-3 px-5 py-3 text-sm font-regular leading-xs tracking-normal", dot: "size-[6px]", close: 16 },
   // Label/SM
   lg: { box: "gap-3 px-6 py-4 text-xs font-semibold leading-xs tracking-wider", dot: "size-[8px]", close: 16 },
 };
@@ -67,7 +67,7 @@ export function Tag(props: TagProps) {
     selected
       ? "bg-bg-brand-subtle text-text-brand ring-border-brand"
       : cn("bg-bg-surface-raised text-text-primary ring-border", interactive && "hover:bg-bg-subtle hover:ring-border-strong"),
-    disabled && "opacity-50",
+    disabled && "opacity-[var(--opacity-disabled)]",
     interactive ? "cursor-pointer" : disabled && props.onClick ? "cursor-not-allowed" : undefined,
     className,
   );

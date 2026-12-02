@@ -32,7 +32,7 @@ function Surface({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        "pointer-events-auto rounded-[var(--radius-lg)] bg-[var(--color-bg-surface)] shadow-[var(--elevation-2)]",
+        "pointer-events-auto rounded-[var(--radius-lg)] bg-[var(--color-bg-surface)] shadow-2",
         "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-normal motion-safe:ease-decelerate",
       )}
     >
@@ -80,13 +80,13 @@ export function ImportNotice({
       <Banner tone="info" title={notice.title}>
         {notice.lines.length > 0 && (
           // No role="list": reset.css strips the bullets from ul[role="list"].
-          <ul className="m-0 flex list-disc flex-col gap-[4px] pl-[20px]">
+          <ul className="m-0 flex list-disc flex-col gap-2 pl-10">
             {notice.lines.map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
         )}
-        <span className="mt-[8px] flex">
+        <span className="mt-4 flex">
           <GotIt onClick={gotIt} />
         </span>
       </Banner>
@@ -100,7 +100,7 @@ export function SeedFailedNotice({ message, onDismissed }: { message: string; on
     <Surface>
       <Banner tone="error">
         <span className="block">{message}</span>
-        <span className="mt-[8px] flex">
+        <span className="mt-4 flex">
           <GotIt onClick={onDismissed} />
         </span>
       </Banner>

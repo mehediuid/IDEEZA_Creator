@@ -1103,7 +1103,7 @@ function SpecialitiesSheet({
                 </label>
                 {picked && (
                   // PR-35b: the years are picked in this sheet (one sheet, one scrim), not in a second one.
-                  <div className="flex items-center gap-4 pl-[32px]">
+                  <div className="flex items-center gap-4 pl-16">
                     <Segmented
                       label={`Years of ${s}`}
                       size="md"

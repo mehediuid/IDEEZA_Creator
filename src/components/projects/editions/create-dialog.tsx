@@ -153,7 +153,7 @@ export function CheckRow({
         TAP,
       )}
     >
-      <Checkbox checked={checked} decorative className="mt-[2px]" />
+      <Checkbox checked={checked} decorative className="mt-1" />
       <span>{children}</span>
     </button>
   );

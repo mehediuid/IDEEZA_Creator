@@ -86,7 +86,7 @@ function SampleProductBody({ market, product }: { market: SampleMarket; product:
           <div className="flex flex-col gap-10">
             <header className="flex flex-col gap-6 [container-type:inline-size]">
               <div className="flex min-w-0 flex-1 items-start gap-6">
-                <span className="relative hidden size-[88px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-solid border-border bg-bg-surface-raised text-text-tertiary [@container(min-width:480px)]:flex">
+                <span className="relative hidden size-[80px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-solid border-border bg-bg-surface-raised text-text-tertiary [@container(min-width:480px)]:flex">
                   {product.image ? (
                     <PostImg src={product.image} className="absolute inset-0 h-full w-full object-cover" fallback={<ImageGone />} />
                   ) : (

@@ -54,7 +54,7 @@ export const SampleTag = () => <Badge tone="neutral">Sample manufacturer</Badge>
 /** "★ 4.9 · Shenzhen, CN". */
 export function MfrMeta({ m, reviews = false }: { m: Manufacturer; reviews?: boolean }) {
   return (
-    <span className="inline-flex flex-wrap items-center gap-[4px] text-sm leading-sm text-text-secondary">
+    <span className="inline-flex flex-wrap items-center gap-2 text-sm leading-sm text-text-secondary">
       <span aria-hidden className="inline-flex text-[color:var(--color-icon-warning)]">
         <Icon icon={StarIcon} size={14} />
       </span>
@@ -74,9 +74,9 @@ export const mfrFillOf = (tone: string): string => tone.replace(/--color-(green|
 
 export function MfrAvatar({ m, size = "sm", meta = true, className }: { m: Manufacturer; size?: AvatarSize; meta?: boolean; className?: string }) {
   return (
-    <span className={cn("flex min-w-0 items-center gap-[12px]", className)}>
+    <span className={cn("flex min-w-0 items-center gap-6", className)}>
       <Avatar initials={m.initials} color={mfrFillOf(m.tone)} size={size} />
-      <span className="flex min-w-0 flex-col gap-[2px]">
+      <span className="flex min-w-0 flex-col gap-1">
         <span className="truncate text-md font-semibold leading-md text-text-primary">{m.name}</span>
         {meta && <MfrMeta m={m} />}
       </span>
@@ -96,7 +96,7 @@ const TYPE: Record<TypeIcon, { icon: typeof CubeIcon; label: string }> = {
 export function TypeIcons({ types }: { types: readonly TypeIcon[] }) {
   if (!types.length) return <span className="text-md leading-md text-text-tertiary">—</span>;
   return (
-    <span className="inline-flex items-center gap-[6px] text-text-secondary">
+    <span className="inline-flex items-center gap-3 text-text-secondary">
       {types.map((t, i) => (
         <React.Fragment key={t}>
           {i > 0 && (
@@ -139,9 +139,9 @@ export function Money({ cents, two = false, className }: { cents: number; two?: 
 /** Label : value rows (a quote's What's Included, an order's facts, a PCB spec as accepted). */
 export function FactsList({ rows, className }: { rows: readonly (readonly [React.ReactNode, React.ReactNode])[]; className?: string }) {
   return (
-    <dl className={cn("m-0 flex flex-col gap-[10px]", className)}>
+    <dl className={cn("m-0 flex flex-col gap-5", className)}>
       {rows.map(([k, v], i) => (
-        <div key={i} className="flex items-baseline justify-between gap-[16px]">
+        <div key={i} className="flex items-baseline justify-between gap-8">
           <dt className="text-md leading-md text-text-secondary">{k}</dt>
           <dd className="m-0 text-right text-md font-medium leading-md text-text-primary">{v}</dd>
         </div>
@@ -152,11 +152,11 @@ export function FactsList({ rows, className }: { rows: readonly (readonly [React
 
 // ─────────────────────────── rails ───────────────────────────
 
-const RAIL = "flex min-w-0 flex-col gap-[16px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[16px] [@container(min-width:720px)]:px-[20px] [@container(min-width:720px)]:py-[20px]";
+const RAIL = "flex min-w-0 flex-col gap-8 rounded-xl border border-solid border-border bg-bg-surface px-8 py-8 [@container(min-width:720px)]:px-10 [@container(min-width:720px)]:py-10";
 
 function LineRow({ label, value, strong = false }: { label: React.ReactNode; value: React.ReactNode; strong?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-[12px]">
+    <div className="flex items-baseline justify-between gap-6">
       <dt className={cn("min-w-0 text-md leading-md", strong ? "font-semibold text-text-primary" : "text-text-secondary")}>{label}</dt>
       <dd className={cn("m-0 shrink-0 text-right text-md leading-md tabular-nums", strong ? "font-semibold text-text-primary" : "text-text-primary")}>{value}</dd>
     </div>
@@ -168,7 +168,7 @@ function SpecialCases() {
   const [open, setOpen] = React.useState(false);
   const id = React.useId();
   return (
-    <div className="flex flex-col gap-[8px]">
+    <div className="flex flex-col gap-4">
       <p className="m-0 text-sm leading-sm text-text-secondary">
         Additional charges may apply for{" "}
         <button
@@ -182,7 +182,7 @@ function SpecialCases() {
         </button>
       </p>
       {open && (
-        <p id={id} className="m-0 rounded-lg bg-bg-subtle px-[12px] py-[10px] text-sm leading-sm text-text-secondary">
+        <p id={id} className="m-0 rounded-lg bg-bg-subtle px-6 py-5 text-sm leading-sm text-text-secondary">
           {SPECIAL_CASES_NOTE}
         </p>
       )}
@@ -220,29 +220,29 @@ export function ChargeDetails({
   const value = (l: ChargeLine) => l.note ?? (l.cents === null ? "-" : usd2(l.cents));
   return (
     <section aria-label={title} className={cn(RAIL, className)}>
-      <div className="flex items-center justify-between gap-[8px]">
+      <div className="flex items-center justify-between gap-4">
         <h2 className="m-0 text-lg font-semibold leading-lg text-text-primary">{title}</h2>
         {estimate && <Badge tone="neutral">Estimate</Badge>}
       </div>
-      <dl className="m-0 flex flex-col gap-[10px]">
+      <dl className="m-0 flex flex-col gap-5">
         {top.map((l) => (
           <LineRow key={l.label} label={l.label} value={value(l)} />
         ))}
       </dl>
       {group.length > 0 && (
-        <div className="flex flex-col gap-[10px] border-t border-solid border-border pt-[12px]">
+        <div className="flex flex-col gap-5 border-t border-solid border-border pt-6">
           <button
             type="button"
             aria-expanded={open}
             aria-controls={groupId}
             onClick={() => setOpen(!open)}
-            className="flex min-h-[24px] items-center justify-between gap-[8px] rounded-sm text-left [@media(pointer:coarse)]:min-h-[var(--touch-min)] text-md font-semibold leading-md text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="flex min-h-[24px] items-center justify-between gap-4 rounded-sm text-left [@media(pointer:coarse)]:min-h-[var(--touch-min)] text-md font-semibold leading-md text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             {groupLabel}
             <Icon icon={open ? ArrowUp01Icon : ArrowDown01Icon} size={16} />
           </button>
           {open && (
-            <dl id={groupId} className="m-0 flex flex-col gap-[10px]">
+            <dl id={groupId} className="m-0 flex flex-col gap-5">
               {group.map((l) => (
                 <LineRow key={l.label} label={l.label} value={value(l)} />
               ))}
@@ -251,13 +251,13 @@ export function ChargeDetails({
         </div>
       )}
       {after.length > 0 && (
-        <dl className="m-0 flex flex-col gap-[10px] border-t border-solid border-border pt-[12px]">
+        <dl className="m-0 flex flex-col gap-5 border-t border-solid border-border pt-6">
           {after.map((l) => (
             <LineRow key={l.label} label={l.label} value={value(l)} />
           ))}
         </dl>
       )}
-      <div className="flex items-baseline justify-between gap-[12px] border-t border-solid border-border pt-[12px]">
+      <div className="flex items-baseline justify-between gap-6 border-t border-solid border-border pt-6">
         <span className="text-md font-semibold leading-md text-text-primary">Calculated Price</span>
         <span className="text-lg font-semibold leading-lg tabular-nums text-text-brand">{usd2(chargeTotalCents(lines))}</span>
       </div>
@@ -300,14 +300,14 @@ export function SummaryRail({
   return (
     <section aria-label={title} className={cn(RAIL, className)}>
       <h2 className="m-0 text-lg font-semibold leading-lg text-text-primary">{title}</h2>
-      <dl className="m-0 flex flex-col gap-[10px]">
+      <dl className="m-0 flex flex-col gap-5">
         {lines.map((l, i) => (
           <LineRow key={`${l.label}-${i}`} label={l.label} value={summaryAmount(l, i)} />
         ))}
       </dl>
       {children}
-      <div className="flex flex-col gap-[2px] border-t border-solid border-border pt-[12px]">
-        <div className="flex items-baseline justify-between gap-[12px]">
+      <div className="flex flex-col gap-1 border-t border-solid border-border pt-6">
+        <div className="flex items-baseline justify-between gap-6">
           <span className="text-md font-semibold leading-md text-text-primary">Total</span>
           <span className="text-2xl font-semibold leading-2xl tabular-nums text-text-brand">{usd(totalCents)}</span>
         </div>

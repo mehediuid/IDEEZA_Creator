@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 export function CheckoutStepper({ current, onGo }: { current: CheckoutStepId; onGo: (step: CheckoutStepId) => void }) {
   const at = CHECKOUT_STEPS.findIndex((s) => s.id === current);
   return (
-    <nav aria-label="Checkout steps" className="flex flex-col gap-[8px]">
+    <nav aria-label="Checkout steps" className="flex flex-col gap-4">
       <ol className="m-0 grid list-none grid-cols-3 p-0">
         {CHECKOUT_STEPS.map((step, i) => {
           const isCurrent = i === at;
@@ -22,7 +22,7 @@ export function CheckoutStepper({ current, onGo }: { current: CheckoutStepId; on
             <span
               aria-hidden
               className={cn(
-                "relative z-[1] inline-flex size-[28px] shrink-0 items-center justify-center rounded-full border-2 border-solid",
+                "relative z-sticky inline-flex size-[28px] shrink-0 items-center justify-center rounded-full border-2 border-solid",
                 done && "border-transparent bg-bg-brand text-text-on-brand",
                 isCurrent && "border-border-brand bg-bg-surface",
                 !done && !isCurrent && "border-border bg-bg-subtle",
@@ -50,7 +50,7 @@ export function CheckoutStepper({ current, onGo }: { current: CheckoutStepId; on
                 <button
                   type="button"
                   onClick={() => onGo(step.id)}
-                  className="group flex min-h-[44px] min-w-[44px] flex-col items-center justify-start gap-[8px] rounded-lg px-[4px] pt-[8px] outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                  className="group flex min-h-[44px] min-w-[44px] flex-col items-center justify-start gap-4 rounded-lg px-2 pt-4 outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                 >
                   <span className="rounded-full transition-shadow duration-fast group-hover:shadow-focus-brand">{node}</span>
                   {label}
@@ -59,7 +59,7 @@ export function CheckoutStepper({ current, onGo }: { current: CheckoutStepId; on
                   </span>
                 </button>
               ) : (
-                <span className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-start gap-[8px] px-[4px] pt-[8px]">
+                <span className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-start gap-4 px-2 pt-4">
                   {node}
                   {label}
                   <span className="sr-only">

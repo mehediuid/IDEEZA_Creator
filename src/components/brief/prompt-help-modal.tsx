@@ -133,7 +133,7 @@ function PromptHelpDialog({
   return createPortal(
     <div
       onClick={onClose}
-      className="fixed inset-0 z-modal flex items-center justify-center bg-[color-mix(in_srgb,var(--color-bg-overlay)_62%,transparent)] p-[24px] backdrop-blur-sm"
+      className="fixed inset-0 z-modal flex items-center justify-center bg-[var(--color-modal-scrim)] p-12"
     >
       <div
         role="dialog"
@@ -144,18 +144,18 @@ function PromptHelpDialog({
         className="flex w-full max-w-[560px] max-h-[calc(100dvh-48px)] flex-col overflow-hidden rounded-2xl border border-solid border-border bg-bg-surface shadow-6"
       >
         {/* Header */}
-        <div className="flex items-start gap-[12px] border-b border-solid border-border-subtle px-[24px] pb-[18px] pt-[22px]">
+        <div className="flex items-start gap-6 border-b border-solid border-border-subtle px-12 pb-[var(--spacing-9)] pt-10">
           <div className="min-w-0 flex-1">
             <p className="m-0 text-sm font-medium text-text-tertiary">
               Prompt help
             </p>
             <h2
               id="prompt-help-title"
-              className="mt-[6px] text-2xl font-bold text-text-primary"
+              className="mt-3 text-2xl font-bold text-text-primary"
             >
               Turn your idea into a video prompt
             </h2>
-            <p className="mt-[6px] text-sm leading-relaxed text-text-secondary">
+            <p className="mt-3 text-sm leading-relaxed text-text-secondary">
               Describe the product in your own words. We rewrite it into a
               scene the model can render.
             </p>
@@ -181,8 +181,8 @@ function PromptHelpDialog({
         </div>
 
         {/* Body */}
-        <div className="flex flex-1 flex-col gap-[18px] overflow-y-auto px-[24px] pb-[20px] pt-[18px]">
-          <div className="flex flex-col gap-[8px]">
+        <div className="flex flex-1 flex-col gap-[var(--spacing-9)] overflow-y-auto px-12 pb-10 pt-[var(--spacing-9)]">
+          <div className="flex flex-col gap-4">
             <label
               htmlFor="prompt-help-idea"
               className="text-md font-semibold text-text-primary"
@@ -227,15 +227,15 @@ function PromptHelpDialog({
           </button>
 
           {hasResult && (
-            <div className="flex flex-col gap-[8px]">
-              <div className="flex items-center justify-between gap-[8px]">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-4">
                 <label
                   htmlFor="prompt-help-refined"
                   className="text-md font-semibold text-text-primary"
                 >
                   Refined prompt
                 </label>
-                <span className="inline-flex items-center gap-[6px]">
+                <span className="inline-flex items-center gap-3">
                   <span aria-live="polite" className="text-sm text-text-tertiary">
                     {copied ? "Copied" : ""}
                   </span>
@@ -271,10 +271,10 @@ function PromptHelpDialog({
                 rows={5}
               />
 
-              <div className="flex gap-[10px] rounded-lg border border-solid border-[var(--color-border-blue)] bg-bg-info-subtle px-[14px] py-[12px]">
+              <div className="flex gap-5 rounded-lg border border-solid border-[var(--color-border-blue)] bg-bg-info-subtle px-7 py-6">
                 <span
                   aria-hidden
-                  className="mt-[1px] shrink-0 leading-none text-[var(--color-icon-info)]"
+                  className="mt-1 flex shrink-0 text-[var(--color-icon-info)]"
                 >
                   <svg
                     width="16"
@@ -294,7 +294,7 @@ function PromptHelpDialog({
                   <p className="m-0 text-sm font-semibold text-text-primary">
                     You can edit this before rendering
                   </p>
-                  <p className="mt-[2px] text-sm leading-relaxed text-text-secondary">
+                  <p className="mt-1 text-sm leading-relaxed text-text-secondary">
                     Copy it into the video prompt field, or tweak the wording
                     first.
                   </p>
@@ -305,7 +305,7 @@ function PromptHelpDialog({
         </div>
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-[12px] border-t border-solid border-border-subtle px-[24px] py-[14px]">
+        <div className="flex items-center justify-end gap-6 border-t border-solid border-border-subtle px-12 py-7">
           <button
             type="button"
             onClick={generate}
@@ -344,11 +344,11 @@ function PromptHelpDialog({
 // ───────────────────── parts ─────────────────────
 
 const FIELD_CLASS =
-  "w-full resize-y rounded-lg border border-solid border-border bg-[var(--color-input-bg)] px-[14px] py-[12px] text-md leading-relaxed text-text-primary outline-none";
+  "w-full resize-y rounded-lg border border-solid border-border bg-[var(--color-input-bg)] px-7 py-6 text-md leading-relaxed text-text-primary outline-none";
 
 function outlineButtonClass(enabled: boolean): string {
   return [
-    "inline-flex w-full items-center justify-center gap-[8px] rounded-lg border border-solid px-[20px] py-[12px] text-md font-semibold transition-colors duration-fast",
+    "inline-flex w-full items-center justify-center gap-4 rounded-lg border border-solid px-10 py-6 text-md font-semibold transition-colors duration-fast",
     enabled
       ? "cursor-pointer border-border bg-bg-surface text-text-primary"
       : "cursor-not-allowed border-border-subtle bg-bg-subtle text-text-disabled",
@@ -357,7 +357,7 @@ function outlineButtonClass(enabled: boolean): string {
 
 function secondaryButtonClass(enabled: boolean): string {
   return [
-    "rounded-lg border border-solid px-[20px] py-[11px] text-md font-semibold transition-colors duration-fast",
+    "rounded-lg border border-solid px-10 py-5 text-md font-semibold transition-colors duration-fast",
     enabled
       ? "cursor-pointer border-border bg-bg-surface text-text-primary"
       : "cursor-not-allowed border-border-subtle bg-bg-subtle text-text-disabled",
@@ -366,7 +366,7 @@ function secondaryButtonClass(enabled: boolean): string {
 
 function primaryButtonClass(enabled: boolean): string {
   return [
-    "rounded-lg px-[22px] py-[11px] text-md font-bold transition-colors duration-fast",
+    "rounded-lg px-10 py-5 text-md font-bold transition-colors duration-fast",
     enabled
       ? "cursor-pointer bg-bg-brand text-text-on-brand"
       : "cursor-not-allowed bg-bg-subtle text-text-disabled",

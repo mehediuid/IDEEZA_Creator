@@ -185,21 +185,21 @@ export function StepReview({
       descriptionClassName="text-md text-text-secondary"
       onBack={minting ? undefined : onBack}
     >
-      <div className="flex flex-col gap-[20px]">
-        <section aria-label="What is minted" className="flex flex-col gap-[14px]">
-          <div className="flex items-start gap-[14px]">
+      <div className="flex flex-col gap-10">
+        <section aria-label="What is minted" className="flex flex-col gap-7">
+          <div className="flex items-start gap-7">
             <Thumb src={imageUrl ?? null} />
             <div className="min-w-0 flex-1">
               <div className="truncate text-lg font-bold text-text-primary">{project.name}</div>
-              <p className="m-0 mt-[2px] line-clamp-3 max-w-[62ch] text-md leading-relaxed text-text-secondary">
+              <p className="m-0 mt-1 line-clamp-3 max-w-[62ch] text-md leading-relaxed text-text-secondary">
                 {project.description.trim() || "No description yet."}
               </p>
-              <div className="mt-[4px] text-sm text-text-tertiary">{project.detail}</div>
+              <div className="mt-2 text-sm text-text-tertiary">{project.detail}</div>
             </div>
           </div>
           <dl className="m-0 flex flex-col divide-y divide-solid divide-border-subtle border-y border-solid border-border-subtle">
             {termsOf(state, intent, type, input).map((r) => (
-              <div key={r.label} className="flex flex-wrap items-baseline justify-between gap-x-[16px] gap-y-[2px] py-[8px]">
+              <div key={r.label} className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-4">
                 <dt className="text-sm text-text-secondary">{r.label}</dt>
                 <dd className="m-0 min-w-0 text-right text-md font-medium tabular-nums text-text-primary">{r.value}</dd>
               </div>
@@ -208,8 +208,8 @@ export function StepReview({
           {intent === "sell" && <p className="m-0 max-w-[62ch] text-md leading-relaxed text-text-secondary">{SHARE_SALE_NOTE}</p>}
         </section>
 
-        <section aria-labelledby={headingId} className="flex flex-col gap-[10px]">
-          <div className="flex flex-wrap items-baseline justify-between gap-[8px]">
+        <section aria-labelledby={headingId} className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2 id={headingId} className="m-0 text-md font-semibold text-text-primary">
               Videos
             </h2>
@@ -282,7 +282,7 @@ export function StepReview({
 
         <LevelCheck check={ladder} what={selling ? "mint and list" : "mint"} id={stepsId} project={project} brief={null} />
 
-        <div className="flex flex-col gap-[8px]">
+        <div className="flex flex-col gap-4">
           <button
             type="button"
             onClick={() => {
@@ -337,7 +337,7 @@ export function StepReview({
 /** A group's name and its count or note, over its rows. */
 function GroupLabel({ label, meta }: { label: string; meta: string }) {
   return (
-    <div className="mt-[4px] flex flex-wrap items-baseline justify-between gap-[8px]">
+    <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
       <h3 className="m-0 text-sm font-semibold text-text-secondary">{label}</h3>
       <span className="text-sm tabular-nums text-text-tertiary">{meta}</span>
     </div>
@@ -349,12 +349,12 @@ function VideoRow({ row }: { row: ProductReadiness }) {
   const copy = statusCopy(row.video);
   const name = displayProductName(row.name);
   return (
-    <li className="flex flex-col gap-[8px] px-[14px] py-[10px]">
-      <div className="flex min-h-[44px] items-center gap-[12px]">
+    <li className="flex flex-col gap-4 px-7 py-5">
+      <div className="flex min-h-[44px] items-center gap-6">
         <RowThumb row={row} />
-        <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="truncate text-md font-semibold text-text-primary">{name}</span>
-          <span className="flex items-center gap-[6px] text-sm text-text-secondary">
+          <span className="flex items-center gap-3 text-sm text-text-secondary">
             <StatusGlyph icon={copy.icon} tone={copy.tone} size={14} />
             <span>{copy.text}</span>
           </span>
@@ -388,7 +388,7 @@ function Thumb({ src }: { src: string | null }) {
   const [broken, setBroken] = React.useState<string | null>(null);
   const shown = src && src !== broken ? src : null;
   return (
-    <span aria-hidden className="relative flex h-[54px] w-[72px] flex-none overflow-hidden rounded-md bg-[image:var(--gradient-brand)]">
+    <span aria-hidden className="relative flex h-[48px] w-[64px] flex-none overflow-hidden rounded-md bg-[image:var(--gradient-brand)]">
       {shown ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={shown} alt="" className="absolute inset-0 h-full w-full object-cover" onError={() => setBroken(shown)} />

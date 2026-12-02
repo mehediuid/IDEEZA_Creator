@@ -232,7 +232,7 @@ export function ModelPanel({
       return (
         <>
           PARTS INVENTORY · {assembly.parts.length} ·{" "}
-          <span className="text-xs font-normal leading-xs tracking-normal">
+          <span className="text-xs font-regular leading-xs tracking-normal">
             Every part separated · hover to identify
           </span>
         </>
@@ -284,7 +284,7 @@ export function ModelPanel({
     <div
       ref={panelRef}
       className={cn(
-        "flex gap-[14px] border border-solid border-card-border bg-bg-surface p-[14px]",
+        "flex gap-7 border border-solid border-card-border bg-bg-surface p-7",
         fullscreen
           ? cn("h-full w-full rounded-none", overlayActive && "fixed inset-0 z-modal")
           : "flex-col rounded-2xl [@container(min-width:880px)]:flex-row",
@@ -368,7 +368,7 @@ export function ModelPanel({
         {!failed && (
           <div
             className={cn(
-              "absolute bottom-[7px] flex flex-col items-center gap-[8px]",
+              "absolute bottom-[7px] flex flex-col items-center gap-4",
               fullscreen ? RIGHT_OF_RAIL : "inset-x-[15px]",
             )}
           >
@@ -384,18 +384,18 @@ export function ModelPanel({
         )}
 
         {loading && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-[20px] px-[16px]">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-10 px-8">
             <LoadingCard parts={assembly.parts.length} progress={mounted ? 70 : 20} />
             <Hint>{hint}</Hint>
           </div>
         )}
         {allHidden && !failed && (
-          <div className="absolute inset-0 flex items-center justify-center px-[16px]">
+          <div className="absolute inset-0 flex items-center justify-center px-8">
             <NothingToShow onShowAll={() => dispatch({ t: "showAll" })} />
           </div>
         )}
         {failed && (
-          <div className="absolute inset-0 flex items-center justify-center px-[16px]">
+          <div className="absolute inset-0 flex items-center justify-center px-8">
             <ViewerFailed
               onRetry={() => {
                 setFailed(false);

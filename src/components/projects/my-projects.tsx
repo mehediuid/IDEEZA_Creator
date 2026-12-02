@@ -367,7 +367,7 @@ export function MyProjects() {
 
               {/* Toolbar: search, then Showcase only and Sort. Below a 720 px page
                   search takes the row and the other two share the next (LST-57). */}
-              <div className="mt-[16px] grid grid-cols-2 gap-[12px] [@container(min-width:720px)]:flex [@container(min-width:720px)]:items-center">
+              <div className="mt-8 grid grid-cols-2 gap-6 [@container(min-width:720px)]:flex [@container(min-width:720px)]:items-center">
                 <form
                   role="search"
                   onSubmit={(e) => e.preventDefault()}
@@ -399,7 +399,7 @@ export function MyProjects() {
                   aria-pressed={view.showcase}
                   onClick={() => changeView({ showcase: !view.showcase })}
                   className={cn(
-                    "inline-flex min-h-[44px] items-center justify-center gap-[8px] rounded-[var(--radius-lg)] border border-solid px-[var(--spacing-6)] text-[length:var(--font-size-md)] font-semibold outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none [@container(min-width:720px)]:ml-auto [@container(min-width:720px)]:shrink-0",
+                    "inline-flex min-h-[44px] items-center justify-center gap-4 rounded-[var(--radius-lg)] border border-solid px-[var(--spacing-6)] text-[length:var(--font-size-md)] font-semibold outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none [@container(min-width:720px)]:ml-auto [@container(min-width:720px)]:shrink-0",
                     view.showcase
                       ? "border-transparent bg-bg-brand-subtle text-text-brand"
                       : "border-border bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary",
@@ -419,7 +419,7 @@ export function MyProjects() {
               </div>
 
               {/* The count line (LST-26). */}
-              <div ref={resultsRef} className="mt-[16px] scroll-mt-[16px]">
+              <div ref={resultsRef} className="mt-8 scroll-mt-8">
                 <p aria-live="polite" aria-atomic="true" className="text-md font-medium text-text-secondary">
                   {result ? countLine(result) : "—"}
                 </p>
@@ -511,7 +511,7 @@ export function ProjectsHeader() {
       actions={
         // Creation lives on Home (owner decision O11): a link, not a flow on this page.
         // Beside it, the plan's projects used (upgrade plan C5).
-        <div className="flex flex-wrap items-center justify-end gap-x-[16px] gap-y-[8px]">
+        <div className="flex flex-wrap items-center justify-end gap-x-8 gap-y-4">
           <ProjectsUsage />
           <Link
             href="/"
@@ -616,7 +616,7 @@ function ProjectTabs({
     <div
       role="tablist"
       aria-label="Projects by outcome"
-      className="flex flex-wrap items-center gap-[8px] border-b border-solid border-border pb-[16px]"
+      className="flex flex-wrap items-center gap-4 border-b border-solid border-border pb-8"
     >
       {all.map((t) => {
         // "—" until the projects and every brief draft have been read (LST-7).
@@ -638,7 +638,7 @@ function ProjectTabs({
             onClick={() => select(t.id)}
             onKeyDown={(e) => onKeyDown(e, t.id)}
             className={cn(
-              "inline-flex h-[36px] items-center gap-[8px] rounded-full border border-solid px-[14px] text-md font-semibold outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none [@container(max-width:559px)]:h-[44px]",
+              "inline-flex h-[36px] items-center gap-4 rounded-full border border-solid px-7 text-md font-semibold outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none [@container(max-width:559px)]:h-[44px]",
               active
                 ? "border-transparent bg-bg-brand-subtle text-text-brand"
                 : "border-border bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary",
@@ -648,7 +648,7 @@ function ProjectTabs({
             <span
               aria-hidden
               className={cn(
-                "inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-[6px] text-sm font-semibold tabular-nums",
+                "inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-3 text-sm font-semibold tabular-nums",
                 active ? "bg-bg-brand text-text-on-brand" : "bg-bg-subtle text-text-secondary",
               )}
             >

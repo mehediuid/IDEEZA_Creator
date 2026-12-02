@@ -85,7 +85,7 @@ export function useAnchoredPanel({
 /** The toolbar's field-shaped trigger (the DS SelectMenu's border and height), brand-tinted
  *  while its filter narrows the list — accent for the active state only. */
 export const TRIGGER =
-  "inline-flex min-h-[42px] min-w-0 cursor-pointer items-center justify-between gap-4 rounded-lg border border-solid px-6 py-5 text-md font-medium leading-md outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface motion-reduce:transition-none [@container(max-width:599px)]:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
+  "inline-flex min-h-[40px] min-w-0 cursor-pointer items-center justify-between gap-4 rounded-lg border border-solid px-6 py-5 text-md font-medium leading-md outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface motion-reduce:transition-none [@container(max-width:599px)]:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 export const TRIGGER_IDLE = "border-border bg-bg-surface text-text-primary hover:border-border-strong";
 export const TRIGGER_ON = "border-border-brand bg-bg-brand-subtle text-text-brand";
 

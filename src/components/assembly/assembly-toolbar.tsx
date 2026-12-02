@@ -56,11 +56,11 @@ function Tool({
       aria-disabled={why ? true : undefined}
       title={why ?? label}
       aria-label={label}
-      className={cn("shrink-0 px-3", why && "opacity-50")}
+      className={cn("shrink-0 px-3", why && "opacity-[var(--opacity-disabled)]")}
       onClick={() => (why ? flash(why) : onClick())}
       iconLeading={<Icon icon={icon} size={16} />}
     >
-      <span className="hidden 2xl:inline">{label}</span>
+      <span className="hidden xl:inline">{label}</span>
     </Button>
   );
 }
@@ -101,7 +101,7 @@ export function AssemblyToolbar({ onBringIn, onExport }: { onBringIn: () => void
     <div
       role="toolbar"
       aria-label={wiring ? "Wiring tools" : "Assembly tools"}
-      className="absolute inset-x-0 z-[16] flex items-center gap-1 overflow-x-auto border-b border-solid border-border-subtle bg-bg-surface px-4"
+      className="absolute inset-x-0 z-sticky flex items-center gap-1 overflow-x-auto border-b border-solid border-border-subtle bg-bg-surface px-4"
       style={{ top: 62, height: TOOLBAR_H }}
     >
       <Segmented
@@ -124,7 +124,7 @@ export function AssemblyToolbar({ onBringIn, onExport }: { onBringIn: () => void
             items={LIBRARY.map((it) => ({ id: it.kind, label: it.name, hint: `${it.dims} mm`, onSelect: () => a.insertLibrary(it.kind) }))}
             trigger={(props) => (
               <Button {...props} hierarchy="ghost" size="sm" className="shrink-0 px-3" title="Insert a part" aria-label="Insert a part" iconLeading={<Icon icon={Add01Icon} size={16} />}>
-                <span className="hidden 2xl:inline">Insert part</span>
+                <span className="hidden xl:inline">Insert part</span>
               </Button>
             )}
           />
@@ -170,7 +170,7 @@ export function AssemblyToolbar({ onBringIn, onExport }: { onBringIn: () => void
             ]}
             trigger={(props) => (
               <Button {...props} hierarchy="ghost" size="sm" className="shrink-0 px-3" title="Pattern" aria-label="Pattern" iconLeading={<Icon icon={Copy01Icon} size={16} />}>
-                <span className="hidden 2xl:inline">Pattern</span>
+                <span className="hidden xl:inline">Pattern</span>
               </Button>
             )}
           />

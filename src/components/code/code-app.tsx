@@ -130,7 +130,7 @@ export function CodeApp() {
           bottom: 56,
           display: "flex",
           gap: "var(--spacing-3)",
-          zIndex: 18,
+          zIndex: "calc(var(--z-sticky) + 3)",
         }}
       >
         <Pill
@@ -155,7 +155,7 @@ export function CodeApp() {
           height: 36,
           background: "var(--color-bg-surface)",
           borderTop: "var(--border-width-1) solid var(--color-border-subtle)",
-          zIndex: 12,
+          zIndex: "var(--z-sticky)",
         }}
       />
 
@@ -190,7 +190,7 @@ function ModeSwitcher({ mode, onPick, topOffset = 68 }: { mode: CodeMode; onPick
         position: "absolute",
         top: topOffset,
         right: 280,
-        zIndex: 20,
+        zIndex: "calc(var(--z-sticky) + 4)",
       }}
     >
       <button
@@ -220,7 +220,7 @@ function ModeSwitcher({ mode, onPick, topOffset = 68 }: { mode: CodeMode; onPick
             position: "absolute",
             top: "100%",
             right: 0,
-            marginTop: 4,
+            marginTop: "var(--spacing-2)",
             minWidth: 200,
             background: "var(--color-bg-surface)",
             border: "var(--border-width-1) solid var(--color-border-default)",

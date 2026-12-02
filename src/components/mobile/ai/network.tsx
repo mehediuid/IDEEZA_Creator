@@ -153,7 +153,7 @@ function LinkRow({
         <span className={T.rowTitle}>{ends}</span>
         {problem ? (
           <span className={cn(T.meta, "flex items-start gap-2 text-text-warning")}>
-            <span className="mt-[2px] shrink-0">
+            <span className="mt-1 shrink-0">
               <Icon icon={Alert02Icon} size={14} />
             </span>
             {problem}

@@ -85,7 +85,7 @@ export function BlogReuseSettings() {
                   <Link
                     href={phoneBlogHref(g.href)}
                     // A 44 px tap area that doesn't move the row: the padding grows it, the margin takes it back.
-                    className="-my-[12px] block rounded-sm py-[12px] text-text-primary outline-none [overflow-wrap:anywhere] hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+                    className="-my-6 block rounded-sm py-6 text-text-primary outline-none [overflow-wrap:anywhere] hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
                   >
                     {g.title}
                   </Link>
@@ -102,7 +102,7 @@ export function BlogReuseSettings() {
                     <Link
                       href={supportHref(g.title)}
                       aria-label={`Contact support about “${g.title}”`}
-                      className={cn(buttonVariants({ hierarchy: "ghost", size: "sm" }), "-my-[6px] h-[44px] shrink-0")}
+                      className={cn(buttonVariants({ hierarchy: "ghost", size: "sm" }), "-my-3 h-[44px] shrink-0")}
                     >
                       Contact support
                     </Link>

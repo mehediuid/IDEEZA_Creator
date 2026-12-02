@@ -160,7 +160,7 @@ function Thumb({ media, on, onPick }: { media: PostMedia; on: boolean; onPick: (
       aria-pressed={on}
       aria-label={`Show ${media.label}`}
       className={cn(
-        "relative aspect-[4/3] w-[96px] shrink-0 overflow-hidden rounded-lg bg-bg-surface-raised p-0 outline-none transition-shadow duration-fast ease-out focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page max-md:w-[64px] motion-reduce:transition-none",
+        "relative aspect-[4/3] w-[96px] shrink-0 overflow-hidden rounded-lg bg-bg-surface-raised p-0 outline-none transition-shadow duration-fast ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page max-md:w-[64px] motion-reduce:transition-none",
         on ? "ring-2 ring-border-brand ring-offset-2 ring-offset-bg-page" : "border border-solid border-border",
       )}
     >
@@ -188,9 +188,9 @@ function PlayBadge({ duration }: { duration: string | null }) {
   return (
     <span
       aria-hidden
-      className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-sm bg-[color-mix(in_srgb,var(--color-bg-overlay)_72%,transparent)] px-2 text-xs font-semibold leading-xs text-text-on-brand"
+      className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-sm bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)] px-2 text-xs font-semibold leading-xs text-text-on-brand"
     >
-      <Icon icon={PlayIcon} size={10} />
+      <Icon icon={PlayIcon} size={12} />
       {duration ?? "Video"}
     </span>
   );

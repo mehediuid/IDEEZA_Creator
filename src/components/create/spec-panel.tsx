@@ -74,7 +74,7 @@ export function SpecPanel({ card }: { card: SpecCard }) {
   // Not a named region: four cards made four landmarks named "… spec", one
   // of them the docked sheet's own name. Its heading says what it holds.
   return (
-    <section className="flex flex-col gap-[4px]">
+    <section className="flex flex-col gap-2">
       {/* Generic parts shown as this product's would be a claim nobody
           checked — the facts under this line are the stand-in's. Flowing
           text, not a flex row: the sentence wraps on a card, and as a flex
@@ -83,7 +83,7 @@ export function SpecPanel({ card }: { card: SpecCard }) {
           page load. A Read again that lands is said by the page's one
           announcer instead. */}
       {card.fallback && spec && (
-        <p className="pb-[4px] text-sm text-text-tertiary">
+        <p className="pb-2 text-sm text-text-tertiary">
           {card.rereading ? (
             <span className="motion-safe:animate-pulse">Reading again…</span>
           ) : (
@@ -98,7 +98,7 @@ export function SpecPanel({ card }: { card: SpecCard }) {
                     // button stays through it and whatever comes back.
                     focusSoon(buttonId);
                   }}
-                  className="inline-flex min-h-[24px] items-center rounded-sm px-[4px] align-baseline font-semibold text-text-secondary underline-offset-2 outline-none hover:text-text-primary hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+                  className="inline-flex min-h-[24px] items-center rounded-sm px-2 align-baseline font-semibold text-text-secondary underline-offset-2 outline-none hover:text-text-primary hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
                 >
                   Read again
                 </button>
@@ -110,7 +110,7 @@ export function SpecPanel({ card }: { card: SpecCard }) {
 
       {/* The section's title, with the way into the spec sheet beside it
           (owner, 2026-10-22: "Spec", Edit spec on its right). */}
-      <div className="flex items-center gap-[8px]">
+      <div className="flex items-center gap-4">
         <h4 className="min-w-0 flex-1 text-sm font-semibold text-text-secondary">Spec</h4>
         <EditSpecButton card={card} />
       </div>
@@ -122,7 +122,7 @@ export function SpecPanel({ card }: { card: SpecCard }) {
           {/* One line the height of a line of facts, so the card doesn't
               jump when the reading lands. */}
           <div aria-hidden className="flex h-[20px] items-center motion-safe:animate-pulse">
-            <div className="h-[12px] w-[72%] rounded bg-bg-subtle" />
+            <div className="h-[12px] w-[72%] rounded-sm bg-bg-subtle" />
           </div>
           <p role="status" className="sr-only">
             Working out size and battery…
@@ -192,9 +192,9 @@ export function SpecFacts({
     <div className="min-w-0 overflow-hidden">
       {/* A list, not a <dl>: "USB powered" and "No electronics" are facts
           with no term to hang them on. */}
-      <ul role="list" className="-ml-[14px] flex flex-wrap text-sm leading-[20px] tabular-nums">
+      <ul role="list" className="-ml-7 flex flex-wrap text-sm leading-md tabular-nums">
         {facts.map((f) => (
-          <li key={f.key} className="relative max-w-full truncate pl-[14px]">
+          <li key={f.key} className="relative max-w-full truncate pl-7">
             <span aria-hidden className="absolute left-0 w-[14px] text-center text-text-tertiary">
               ·
             </span>

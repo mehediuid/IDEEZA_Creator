@@ -236,7 +236,7 @@ export function ManageAccessDrawer({
               )}
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {choices.length > 1 ? (
                 <SelectMenu<AccessLevel> label="Starting Access" placeholder="Choose access" value={access} onChange={setAccess} options={ACCESS_OPTIONS} />
               ) : (
@@ -274,8 +274,8 @@ export function ManageAccessDrawer({
             <ol className="m-0 flex list-none flex-col p-0">
               {activity.map((a, i) => (
                 <li key={a.key} className="relative flex gap-4 pb-5 last:pb-0">
-                  {i < activity.length - 1 && <span aria-hidden className="absolute bottom-0 left-[3px] top-[14px] w-px bg-border" />}
-                  <span aria-hidden className={i === 0 ? "mt-[6px] size-[7px] shrink-0 rounded-full bg-bg-brand" : "mt-[6px] size-[7px] shrink-0 rounded-full bg-border-strong"} />
+                  {i < activity.length - 1 && <span aria-hidden className="absolute bottom-0 left-[2.5px] top-7 w-px bg-border" />}
+                  <span aria-hidden className={i === 0 ? "mt-3 size-[6px] shrink-0 rounded-full bg-bg-brand" : "mt-3 size-[6px] shrink-0 rounded-full bg-border-strong"} />
                   <span className="flex min-w-0 flex-col">
                     <span className="text-md leading-md text-text-primary">{a.text}</span>
                     <span className="text-sm leading-sm text-text-secondary">{a.when}</span>

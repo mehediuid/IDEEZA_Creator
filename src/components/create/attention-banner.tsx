@@ -171,7 +171,7 @@ export function BuildAttentionBanner() {
   // the Buy credits dialog, in place: the build starts once it's covered.
   const ctaHref = job.chatId ? `/chat/${job.chatId}` : `/build/${job.id}`;
   const ctaClass =
-    "inline-flex h-[36px] shrink-0 items-center gap-[8px] rounded-lg bg-bg-brand px-[14px] text-sm font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus";
+    "inline-flex h-[36px] shrink-0 items-center gap-4 rounded-lg bg-bg-brand px-7 text-sm font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus";
 
   return createPortal(
     <div
@@ -179,14 +179,14 @@ export function BuildAttentionBanner() {
       aria-live="polite"
       className={[
         "pointer-events-auto w-[540px] max-w-full",
-        "flex items-center gap-[12px] rounded-2xl border bg-bg-surface px-[16px] py-[12px] shadow-3",
+        "flex items-center gap-6 rounded-2xl border bg-bg-surface px-8 py-6 shadow-3",
         tone === "error"
           ? "border-[var(--color-border-error)]"
           : tone === "warning"
             ? "border-[var(--color-border-warning)]"
             : "border-border-brand",
-        "transition-[transform,opacity] duration-normal ease-out motion-reduce:transition-none",
-        entered ? "translate-y-0 opacity-100" : "translate-y-[8px] opacity-0 md:-translate-y-[8px]",
+        "transition-[transform,opacity] duration-normal ease-decelerate motion-reduce:transition-none",
+        entered ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 md:-translate-y-4",
       ].join(" ")}
     >
       <span
@@ -204,7 +204,7 @@ export function BuildAttentionBanner() {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm text-text-tertiary">{eyebrow}</p>
-        <p className="mt-[2px] line-clamp-2 text-md font-semibold text-text-primary">
+        <p className="mt-1 line-clamp-2 text-md font-semibold text-text-primary">
           {message}
         </p>
       </div>

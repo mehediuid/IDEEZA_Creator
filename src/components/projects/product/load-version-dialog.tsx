@@ -124,7 +124,7 @@ export function LoadVersionDialog({
       onCancel={onClose}
     >
       <p className="max-w-[62ch]">{offer.intro}</p>
-      <div role="group" aria-label={`Documents to replace with version ${offer.version}'s`} className="mt-[12px] flex flex-col gap-[4px]">
+      <div role="group" aria-label={`Documents to replace with version ${offer.version}'s`} className="mt-6 flex flex-col gap-2">
         {rows.map((r) => {
           const on = ticked.has(r.editor);
           const hintId = `${reasonId}-${r.editor}`;
@@ -137,7 +137,7 @@ export function LoadVersionDialog({
               aria-describedby={r.hint ? hintId : undefined}
               onClick={() => toggle(r.editor)}
               className={cn(
-                "flex min-h-[32px] items-start gap-[10px] rounded-md px-[4px] py-[4px] text-left outline-none transition-colors duration-normal ease-decelerate hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none",
+                "flex min-h-[32px] items-start gap-5 rounded-md px-2 py-2 text-left outline-none transition-colors duration-normal ease-decelerate hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none",
                 TAP,
               )}
             >
@@ -156,16 +156,16 @@ export function LoadVersionDialog({
           );
         })}
       </div>
-      <p aria-live="polite" className={cn("mt-[8px] font-medium text-text-primary", count > 0 && "sr-only")}>
+      <p aria-live="polite" className={cn("mt-4 font-medium text-text-primary", count > 0 && "sr-only")}>
         {count === 0 ? PICK_ONE_REASON : ""}
       </p>
       {noBackup && (
-        <Banner tone="error" className="mt-[12px]">
+        <Banner tone="error" className="mt-6">
           {BACKUP_REFUSED_MESSAGE}
         </Banner>
       )}
       {error && (
-        <Banner tone="error" className="mt-[12px]">
+        <Banner tone="error" className="mt-6">
           {error}
         </Banner>
       )}

@@ -268,8 +268,8 @@ const TILE_BTN =
 function FileTile({ file, onPreview }: { file: DisputeFileView; onPreview: (f: DisputeFileView) => void }) {
   const image = !!file.url && isImageFile(file);
   return (
-    <div className="flex w-[88px] flex-col gap-2">
-      <div className="relative size-[88px] overflow-hidden rounded-lg border border-solid border-border bg-bg-subtle">
+    <div className="flex w-[80px] flex-col gap-2">
+      <div className="relative size-[80px] overflow-hidden rounded-lg border border-solid border-border bg-bg-subtle">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={file.url} alt="" className="size-full object-cover" />
@@ -280,7 +280,7 @@ function FileTile({ file, onPreview }: { file: DisputeFileView; onPreview: (f: D
           </span>
         )}
         {file.url && (
-          <span className="absolute bottom-[4px] right-[4px] flex gap-1">
+          <span className="absolute bottom-2 right-2 flex gap-1">
             {image && (
               <button type="button" aria-label={`Preview ${file.name}`} onClick={() => onPreview(file)} className={TILE_BTN}>
                 <Icon icon={ViewIcon} size={14} />
@@ -472,7 +472,7 @@ function DisagreeForm({ order, onCancel, onSent }: { order: Order; onCancel: () 
           size="lg"
           aria-disabled={!!problem || undefined}
           aria-describedby={shown ? errorId : undefined}
-          className={cn("w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-60", TAP)}
+          className={cn("w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]", TAP)}
         >
           Submit
         </Button>

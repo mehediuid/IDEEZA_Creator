@@ -227,7 +227,7 @@ export function ReadinessDialog({
                 size="lg"
                 aria-disabled={blocker || extraBlocker ? true : undefined}
                 aria-describedby={blocker || extraBlocker ? hintId : undefined}
-                className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
+                className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")}
                 onClick={pressCta}
               >
                 {copy.cta}
@@ -296,7 +296,7 @@ export function ReadinessDialog({
 
           {waiting && !blocker ? (
             <p className="flex items-start gap-3 rounded-lg border border-solid border-[var(--color-border-brand)] bg-bg-brand-subtle px-6 py-4 text-md text-text-primary">
-              <span className="mt-[3px]">
+              <span className="mt-1">
                 <StatusGlyph icon="info" tone="brand" size={16} />
               </span>
               {heldNoteOf(where, count.total)}
@@ -304,7 +304,7 @@ export function ReadinessDialog({
           ) : (
             rendering && (
               <p className="flex items-start gap-3 rounded-lg bg-bg-surface-raised px-6 py-4 text-sm text-text-secondary">
-                <span className="mt-[2px]">
+                <span className="mt-1">
                   <StatusGlyph icon="info" tone="brand" size={16} />
                 </span>
                 Renders keep going if you close this. Their progress shows in Videos, in the corner.
@@ -323,7 +323,7 @@ export function ReadinessDialog({
                 if (!owned) setOwnerConfirmed(project.id, Date.now());
               }}
               className={cn(
-                "flex min-h-[32px] items-center gap-[10px] self-start rounded-md px-[4px] text-left text-md font-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus aria-disabled:cursor-default",
+                "flex min-h-[32px] items-center gap-5 self-start rounded-md px-2 text-left text-md font-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus aria-disabled:cursor-default",
                 TAP,
               )}
             >
@@ -392,7 +392,7 @@ function ReadinessRow({
           type="button"
           hierarchy="secondary"
           size="md"
-          className={cn("max-sm:w-full", TAP)}
+          className={cn("max-md:w-full", TAP)}
           onClick={(e) => {
             // Safari doesn't focus a clicked button; the gate returns focus here.
             e.currentTarget.focus();
@@ -410,7 +410,7 @@ function ReadinessRow({
           size="md"
           aria-haspopup="dialog"
           aria-label={`${REPLACE_LABEL} ${name} video`}
-          className={cn("max-sm:w-full", TAP)}
+          className={cn("max-md:w-full", TAP)}
           onClick={(e) => {
             // Safari doesn't focus a clicked button; the gate returns focus here.
             e.currentTarget.focus();

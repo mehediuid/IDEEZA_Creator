@@ -50,20 +50,20 @@ export function ReviewStep({
   const scopeId = React.useId();
   const itemsId = React.useId();
   return (
-    <div className="flex flex-col gap-[20px]">
-      <div className={cn(CARD, "flex flex-wrap items-center justify-between gap-x-[16px] gap-y-[8px]")}>
-        <span className="flex min-w-0 flex-wrap items-center gap-[12px]">
+    <div className="flex flex-col gap-10">
+      <div className={cn(CARD, "flex flex-wrap items-center justify-between gap-x-8 gap-y-4")}>
+        <span className="flex min-w-0 flex-wrap items-center gap-6">
           <MfrAvatar m={m} size="md" />
           <SampleTag />
         </span>
-        <span className="flex flex-col items-end gap-[2px]">
+        <span className="flex flex-col items-end gap-1">
           <span className="text-md leading-md text-text-secondary">Quote #{quote.id} · Accepted today</span>
           {lastLine && <span className="text-sm leading-sm text-text-secondary">{lastLine}</span>}
         </span>
       </div>
 
-      <section aria-labelledby={scopeId} className={cn(CARD, "flex flex-col gap-[16px]")}>
-        <div className="flex flex-col gap-[2px]">
+      <section aria-labelledby={scopeId} className={cn(CARD, "flex flex-col gap-8")}>
+        <div className="flex flex-col gap-1">
           <h2 id={scopeId} className={CARD_TITLE}>
             Production scope
           </h2>
@@ -75,9 +75,9 @@ export function ReviewStep({
             .
           </p>
         </div>
-        <ul className="m-0 flex list-none flex-col gap-[14px] p-0">
+        <ul className="m-0 flex list-none flex-col gap-7 p-0">
           {scope.map((row) => (
-            <li key={row.id} className="flex items-center gap-[12px]">
+            <li key={row.id} className="flex items-center gap-6">
               <span
                 aria-hidden
                 className={cn(
@@ -94,13 +94,13 @@ export function ReviewStep({
         </ul>
       </section>
 
-      <section aria-labelledby={itemsId} className={cn(CARD, "flex flex-col gap-[16px]")}>
+      <section aria-labelledby={itemsId} className={cn(CARD, "flex flex-col gap-8")}>
         <h2 id={itemsId} className={CARD_TITLE}>
           Order items
         </h2>
-        <ul className="m-0 flex list-none flex-col gap-[14px] p-0">
+        <ul className="m-0 flex list-none flex-col gap-7 p-0">
           {items.map((it) => (
-            <li key={it.id} className="flex flex-wrap items-center gap-x-[12px] gap-y-[8px]">
+            <li key={it.id} className="flex flex-wrap items-center gap-x-6 gap-y-4">
               <PartThumb src={it.image} kind={it.kind} size={40} />
               <span className="flex min-w-0 flex-1 basis-[160px] flex-col">
                 <span className="text-md font-medium leading-md text-text-primary">{it.name}</span>
@@ -127,11 +127,11 @@ function BuildTime({ leadDays, value, onChange }: { leadDays: number; value: Bui
     refs.current[next]?.focus();
   };
   return (
-    <div className="flex flex-col gap-[10px]">
+    <div className="flex flex-col gap-5">
       <span id={labelId} className={CARD_TITLE}>
         Build Time
       </span>
-      <div role="radiogroup" aria-labelledby={labelId} className="flex flex-col gap-[4px]">
+      <div role="radiogroup" aria-labelledby={labelId} className="flex flex-col gap-2">
         {BUILD_TIMES.map((b, i) => {
           const on = value === b.id;
           return (
@@ -154,7 +154,7 @@ function BuildTime({ leadDays, value, onChange }: { leadDays: number; value: Bui
                   move(i, -1);
                 }
               }}
-              className="flex min-h-[var(--touch-min)] items-center gap-[12px] rounded-lg px-[4px] text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="flex min-h-[var(--touch-min)] items-center gap-6 rounded-lg px-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               <Radio checked={on} decorative size="sm" />
               <span className="flex-1 text-md leading-md text-text-primary">

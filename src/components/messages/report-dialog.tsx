@@ -91,7 +91,7 @@ export function ReportDialog({
               hierarchy="primary"
               size="lg"
               aria-disabled={!reason || undefined}
-              className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
+              className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")}
               onClick={submit}
             >
               Report

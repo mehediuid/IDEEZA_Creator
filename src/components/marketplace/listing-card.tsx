@@ -4,7 +4,7 @@
 // Asset Card, M25 (owner, 2026-11-16: "the card's information isn't right;
 // the design system has its cut"). Top to bottom, as M25 draws it:
 // - Media: the cover in a 16 px-rounded frame inside the card's 12 px edge,
-//   the status badge on it, top right, in dark glass with white words in
+//   the status badge on it, top right, on a dark overlay fill with white words in
 //   either theme ("Buy now", "Auction · 2h left", "Copies", "Sold",
 //   "Purchased");
 // - the title (Heading/H4), then the creator (Body/MD) with the stats beside
@@ -42,8 +42,8 @@ import { listingCardFacts, type CardTagKind, type MarketItem, type MarketQuery }
 import { NFT_PARAM } from "./offer-tab";
 import { cn } from "@/lib/utils";
 
-/** One clock for every part of the hover, so the picture, the words and the button move as one. */
-const MOVE = "duration-normal ease-out motion-reduce:transition-none";
+/* One clock for every part of the hover (duration-normal, ease-decelerate), so the picture, the words and
+   the button move as one. Written into each class string so every transition names its DS duration. */
 
 export type CardStats = { views: number; appreciations: number };
 
@@ -78,9 +78,9 @@ export function ListingCard({
     <article
       className={cn(
         // overflow-hidden: the button waits below the card's edge until a hover brings it up.
-        "group relative flex h-full flex-col gap-[20px] overflow-hidden rounded-[var(--radius-2xl)] border border-solid bg-bg-surface px-[12px] pb-[20px] pt-[12px] [container-type:inline-size]",
-        // M25's border is the card-glow paint style; its hover is the brand lilac.
-        "border-[color-mix(in_srgb,var(--color-violet-200)_20%,transparent)] transition-colors duration-fast motion-reduce:transition-none [@media(hover:hover)]:hover:border-[color:var(--color-violet-300)]",
+        "group relative flex h-full flex-col gap-10 overflow-hidden rounded-[var(--radius-2xl)] border border-solid bg-bg-surface px-6 pb-10 pt-6 [container-type:inline-size]",
+        // M25's border is the card-glow paint style (brand border at the DS disabled opacity); its hover is the brand border.
+        "border-[color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)] transition-colors duration-fast motion-reduce:transition-none [@media(hover:hover)]:hover:border-border-brand",
       )}
     >
       {/* M25's media, 372 × 233 at a 372 px content width. Its box keeps that height; a hover clips 60 px off
@@ -88,10 +88,9 @@ export function ListingCard({
       <div
         className={cn(
           "relative h-[62.63cqw] w-full shrink-0 overflow-hidden rounded-[var(--radius-2xl)] bg-bg-surface-raised",
-          "[clip-path:inset(0_0_0_0_round_var(--radius-2xl))] transition-[clip-path]",
+          "[clip-path:inset(0_0_0_0_round_var(--radius-2xl))] transition-[clip-path] duration-normal ease-decelerate motion-reduce:transition-none",
           // Hover only where a pointer hovers: a tap never leaves a card half-open.
           "[@media(hover:hover)]:group-hover:[clip-path:inset(0_0_60px_0_round_var(--radius-2xl))]",
-          MOVE,
         )}
       >
         {hasCover && imgOk ? (
@@ -102,24 +101,24 @@ export function ListingCard({
             loading="lazy"
             decoding="async"
             onError={() => setImgOk(false)}
-            className={cn("absolute inset-0 h-full w-full object-cover transition-transform", "[@media(hover:hover)]:group-hover:-translate-y-[30px]", MOVE)}
+            className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-normal ease-decelerate motion-reduce:transition-none", "[@media(hover:hover)]:group-hover:-translate-y-[30px]")}
           />
         ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-[4px] text-text-tertiary">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-text-tertiary">
             <Icon icon={hasCover ? ImageNotFound01Icon : CpuIcon} size={20} strokeWidth={1.4} />
-            {hasCover && <span className="px-[6px] text-center text-sm leading-xs">Image didn&apos;t load</span>}
+            {hasCover && <span className="px-3 text-center text-sm leading-xs">Image didn&apos;t load</span>}
           </div>
         )}
-        {/* M25's status badge: dark glass and white words over any picture, in either theme. */}
-        <span className="pointer-events-none absolute right-[12px] top-[12px] inline-flex h-[30px] items-center rounded-[var(--radius-2xl)] bg-[color-mix(in_srgb,var(--color-bg-overlay)_32%,transparent)] px-[12px] text-md font-medium leading-md text-[color:var(--color-white)] backdrop-blur-[40px]">
+        {/* M25's status badge: a dark overlay fill and white words over any picture, in either theme. */}
+        <span className="pointer-events-none absolute right-6 top-6 inline-flex h-[28px] items-center rounded-[var(--radius-2xl)] bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] px-6 text-md font-medium leading-md text-text-on-brand">
           {f.badge}
         </span>
       </div>
 
       {/* The words: on hover they slide up the 60 px the picture gave (16 gap + the 44 px button). */}
-      <div className={cn("flex min-w-0 flex-1 flex-col px-[8px] transition-transform", "[@media(hover:hover)]:group-hover:-translate-y-[60px]", MOVE)}>
-        <div className="flex flex-col gap-[16px]">
-          <div className="flex flex-col gap-[8px]">
+      <div className={cn("flex min-w-0 flex-1 flex-col px-4 transition-transform duration-normal ease-decelerate motion-reduce:transition-none", "[@media(hover:hover)]:group-hover:-translate-y-[60px]")}>
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-4">
             <h3 className="truncate text-2xl font-semibold leading-2xl text-text-primary">
               <Link
                 href={href}
@@ -131,16 +130,16 @@ export function ListingCard({
                 {item.name}
               </Link>
             </h3>
-            <div className="flex min-w-0 items-center justify-between gap-[12px]">
+            <div className="flex min-w-0 items-center justify-between gap-6">
               <p className="m-0 min-w-0 truncate text-lg leading-lg text-text-secondary">{creator}</p>
               {stats && (
-                <p className="m-0 flex shrink-0 items-center gap-[16px] font-mono text-md leading-md text-text-secondary">
-                  <span className="inline-flex items-center gap-[6px]">
+                <p className="m-0 flex shrink-0 items-center gap-8 font-mono text-md leading-md text-text-secondary">
+                  <span className="inline-flex items-center gap-3">
                     <Icon icon={ViewIcon} size={16} />
                     <span className="sr-only">Views </span>
                     {formatCount(stats.views)}
                   </span>
-                  <span className="inline-flex items-center gap-[6px]">
+                  <span className="inline-flex items-center gap-3">
                     <Icon icon={FavouriteIcon} size={16} />
                     <span className="sr-only">Appreciations </span>
                     {formatCount(stats.appreciations)}
@@ -149,10 +148,10 @@ export function ListingCard({
               )}
             </div>
           </div>
-          <ul role="list" aria-label="On sale" className="m-0 flex list-none flex-wrap gap-[8px] p-0">
+          <ul role="list" aria-label="On sale" className="m-0 flex list-none flex-wrap gap-4 p-0">
             {f.tags.map((t) => (
               // Above the title link's cover (its ::after), so the tag takes the click.
-              <li key={t.kind} className="relative z-[1]">
+              <li key={t.kind} className="relative z-sticky">
                 {pickable ? (
                   <Tag size="md" selected={t.on} onClick={() => setPicked(t.kind)}>
                     {t.label}
@@ -167,12 +166,12 @@ export function ListingCard({
           </ul>
         </div>
 
-        <div className="mt-auto flex flex-col gap-[8px] pt-[12px]">
-          <div aria-hidden className="h-px w-full bg-border opacity-40" />
-          <div className="flex items-end justify-between gap-[12px]">
+        <div className="mt-auto flex flex-col gap-4 pt-6">
+          <div aria-hidden className="h-px w-full bg-border opacity-[var(--opacity-disabled)]" />
+          <div className="flex items-end justify-between gap-6">
             <div className="flex min-w-0 flex-col">
               <span className="text-lg leading-lg text-text-tertiary">{f.price.label}</span>
-              <span className="flex items-end gap-[4px]">
+              <span className="flex items-end gap-2">
                 <span className="text-2xl font-semibold leading-2xl tabular-nums text-text-primary">{f.price.amount}</span>
                 {f.price.token && <span className="font-mono text-md leading-md text-text-secondary">{f.price.token}</span>}
               </span>
@@ -198,9 +197,8 @@ export function ListingCard({
         className={cn(
           buttonVariants({ hierarchy: "primary", size: "lg" }),
           // The reset colours every a:hover as a link; the button keeps A01's ink.
-          "absolute inset-x-[20px] bottom-[20px] h-[44px] translate-y-[64px] transition-[transform,background-color] hover:text-[color:var(--color-button-primary-text)]",
+          "absolute inset-x-[20px] bottom-[20px] h-[44px] translate-y-[64px] transition-[transform,background-color] duration-normal ease-decelerate motion-reduce:transition-none hover:text-[color:var(--color-button-primary-text)]",
           "[@media(hover:hover)]:group-hover:translate-y-0",
-          MOVE,
         )}
       >
         {f.action}
@@ -214,14 +212,14 @@ export function ListingCardSkeleton() {
   return (
     <div
       aria-hidden
-      className="flex flex-col gap-[20px] rounded-[var(--radius-2xl)] border border-solid border-border bg-bg-surface px-[12px] pb-[20px] pt-[12px]"
+      className="flex flex-col gap-10 rounded-[var(--radius-2xl)] border border-solid border-border bg-bg-surface px-6 pb-10 pt-6"
     >
       <div className="aspect-[372/233] rounded-[var(--radius-2xl)] bg-bg-surface-raised motion-safe:animate-pulse" />
-      <div className="flex flex-col gap-[12px] px-[8px]">
-        <div className="h-[20px] w-3/4 rounded bg-bg-surface-raised motion-safe:animate-pulse" />
-        <div className="h-[16px] w-1/2 rounded bg-bg-surface-raised motion-safe:animate-pulse" />
+      <div className="flex flex-col gap-6 px-4">
+        <div className="h-[20px] w-3/4 rounded-sm bg-bg-surface-raised motion-safe:animate-pulse" />
+        <div className="h-[16px] w-1/2 rounded-sm bg-bg-surface-raised motion-safe:animate-pulse" />
         <div className="h-[28px] w-2/3 rounded-full bg-bg-surface-raised motion-safe:animate-pulse" />
-        <div className="h-[44px] w-2/5 rounded bg-bg-surface-raised motion-safe:animate-pulse" />
+        <div className="h-[44px] w-2/5 rounded-sm bg-bg-surface-raised motion-safe:animate-pulse" />
       </div>
     </div>
   );

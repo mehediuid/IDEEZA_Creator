@@ -48,16 +48,18 @@ const CARDS: Card[] = [
 ];
 
 // Figma 18532:51968 / 51978 / 51990 — the card frame: a 1px
-// rgba(210,197,252,0.2) stroke, radius 20, 32 padding, no fill. Figma's glass
+// light-violet stroke at 20 %, radius 20, 32 padding, no fill (drawn here in
+// DS colours, opacities and radius). Figma's glass
 // effect on it (it has no CSS export) lights the stroke from the left and
 // shades the inner edge dark at top-left, light at bottom-right. The ring
 // (::before, masked to 1px so it takes no layout room, like Figma's inside
-// stroke) and the two inset shadows rebuild that, measured off the render.
+// stroke) rebuilds the stroke; the DS inner elevation stands in for Figma's
+// inner shading.
 const CARD_GLASS = cn(
   "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:p-px before:content-['']",
-  "before:[background:linear-gradient(100deg,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0.31)_17%,rgba(255,255,255,0.13)_42%,rgba(255,255,255,0.07)_58%,rgba(255,255,255,0.2)_80%,rgba(255,255,255,0.19)_100%),linear-gradient(rgba(210,197,252,0.2),rgba(210,197,252,0.2))]",
-  "before:[mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]",
-  "shadow-[inset_6px_6px_12px_rgba(0,0,8,0.95),inset_-6px_-6px_12px_rgba(255,255,255,0.035)]",
+  "before:[background:linear-gradient(100deg,color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-disabled)*100%),transparent)_0%,color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-disabled)*100%),transparent)_17%,color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-pressed)*100%),transparent)_42%,color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-hover)*100%),transparent)_58%,color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-pressed)*100%),transparent)_80%,color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-pressed)*100%),transparent)_100%),linear-gradient(color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-pressed)*100%),transparent),color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-pressed)*100%),transparent))]",
+  "before:[mask:linear-gradient(var(--color-bg-page)_0_0)_content-box_exclude,linear-gradient(var(--color-bg-page)_0_0)]",
+  "shadow-inner",
 );
 
 function FeatureCard({ card, index }: { card: Card; index: number }) {
@@ -68,7 +70,7 @@ function FeatureCard({ card, index }: { card: Card; index: number }) {
       aria-label={`${index + 1} of ${CARDS.length}`}
       data-figma={card.node}
       className={cn(
-        "relative flex w-[min(404px,calc(100vw-72px))] shrink-0 snap-start items-center rounded-[20px] p-16",
+        "relative flex w-[min(404px,calc(100vw-72px))] shrink-0 snap-start items-center rounded-2xl p-16",
         CARD_GLASS,
       )}
     >
@@ -83,16 +85,16 @@ function FeatureCard({ card, index }: { card: Card; index: number }) {
           className="size-[64px] shrink-0"
         />
         {/* Figma 18532:51973 — title + rule, then the body 28 below. */}
-        <div className="flex w-full flex-col items-start gap-[28px]">
+        <div className="flex w-full flex-col items-start gap-12">
           {/* Figma 18532:51974 — Heading/H1 title, the rule 24 under it. */}
-          <div className="flex w-full flex-col items-start gap-[24px]">
+          <div className="flex w-full flex-col items-start gap-12">
             <h3 className="w-full font-display text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)]">
               {card.title[0]}
               <br />
               {card.title[1]}
             </h3>
-            {/* Figma "Rectangle 42456" — #d0d8f5 at 30%. */}
-            <div aria-hidden="true" className="h-px w-full shrink-0 bg-[#d0d8f5] opacity-30" />
+            {/* Figma "Rectangle 42456" — a light rule at 30%; the DS subtle border reads the same on the dark page. */}
+            <div aria-hidden="true" className="h-px w-full shrink-0 bg-[var(--color-border-subtle)]" />
           </div>
           {/* Body/LG Medium. */}
           <p className="w-full font-display text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
@@ -161,7 +163,7 @@ export function WhatYouCanDo() {
       />
 
       {/* Figma 18532:51959 — the header, then the card row 92 below it. */}
-      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-[92px] px-8 pt-[150px] xl:px-0">
+      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-48 px-8 pt-[150px] xl:px-0">
         {/* Figma 18532:51960 */}
         <LandingSectionHeader
           id="what-you-can-do-title"
@@ -183,7 +185,7 @@ export function WhatYouCanDo() {
           aria-roledescription="carousel"
           aria-label="What you can do"
           tabIndex={scrollable ? 0 : undefined}
-          className="flex snap-x snap-mandatory gap-[24px] overflow-x-auto [scrollbar-width:none] focus-visible:outline-none focus-visible:shadow-focus-brand [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory gap-12 overflow-x-auto [scrollbar-width:none] focus-visible:outline-none focus-visible:shadow-focus-brand [&::-webkit-scrollbar]:hidden"
         >
           {CARDS.map((card, i) => (
             <FeatureCard key={card.node} card={card} index={i} />
@@ -197,7 +199,7 @@ export function WhatYouCanDo() {
           (Rectangle 42475). */}
       <div
         aria-hidden={scrollable ? undefined : true}
-        className="relative mt-[80px] flex items-center justify-center gap-[8px] pb-[87px]"
+        className="relative mt-40 flex items-center justify-center gap-4 pb-40"
       >
         {PAGES.map((label, i) => {
           const active = page === i;
@@ -211,9 +213,9 @@ export function WhatYouCanDo() {
               tabIndex={scrollable ? 0 : -1}
               onClick={() => goTo(i)}
               className={cn(
-                "relative h-[3px] w-[92px] shrink-0 cursor-pointer rounded-sm bg-[var(--color-glass-border-subtle)] disabled:cursor-default",
+                "relative h-[var(--border-width-3)] w-[96px] shrink-0 cursor-pointer rounded-sm bg-[var(--color-glass-border-subtle)] disabled:cursor-default",
                 // A taller hit area than the 3px bar.
-                "before:absolute before:inset-x-0 before:-inset-y-[10px] before:content-['']",
+                "before:absolute before:inset-x-0 before:-inset-y-5 before:content-['']",
                 "focus-visible:outline-none focus-visible:shadow-focus-brand",
               )}
             >
@@ -224,7 +226,7 @@ export function WhatYouCanDo() {
                   active ? "opacity-100" : "opacity-0",
                 )}
               >
-                <span className="absolute inset-0 rounded-sm bg-[rgba(255,255,255,0.08)]" />
+                <span className="absolute inset-0 rounded-sm bg-[color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-hover)*100%),transparent)]" />
               </span>
             </button>
           );

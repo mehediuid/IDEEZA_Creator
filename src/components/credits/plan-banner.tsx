@@ -49,9 +49,9 @@ function PlanHead() {
   const billing = useBilling();
   const per = billing ? priceOf(sub.tier, sub.cycle).perMonth : 0;
   return (
-    <div className="flex flex-col gap-[4px]">
+    <div className="flex flex-col gap-2">
       <p className="text-xl leading-xl text-text-brand">{plan.name}</p>
-      <p className="flex items-baseline gap-[4px] text-text-brand">
+      <p className="flex items-baseline gap-2 text-text-brand">
         <span className="text-3xl font-bold leading-3xl tabular-nums">{billing ? (Number.isInteger(per) ? `$${per}` : usd(per)) : "Free"}</span>
         {billing && <span className="text-md leading-md">/ month</span>}
       </p>
@@ -78,13 +78,13 @@ export function PlanBanner({ onSeePlans }: { onSeePlans: () => void }) {
   return (
     <section
       aria-label="Your plan"
-      className="flex flex-wrap items-center justify-between gap-[16px] rounded-2xl bg-bg-brand-subtle px-[24px] py-[24px]"
+      className="flex flex-wrap items-center justify-between gap-8 rounded-2xl bg-bg-brand-subtle px-12 py-12"
     >
       {paid ? (
         <PlanHead />
       ) : (
-        <div className="flex flex-col gap-[4px]">
-          <p className="flex items-center gap-[8px] text-md leading-md text-text-secondary">
+        <div className="flex flex-col gap-2">
+          <p className="flex items-center gap-4 text-md leading-md text-text-secondary">
             Your plan
             <button
               type="button"
@@ -136,23 +136,23 @@ function PlanDetailsDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <ModalFrame open onClose={onClose} title="Plan details" size="md">
-      <div className="flex flex-col gap-[24px]">
-        <div className="flex items-start justify-between gap-[16px] rounded-2xl bg-bg-brand-subtle p-[24px]">
+      <div className="flex flex-col gap-12">
+        <div className="flex items-start justify-between gap-8 rounded-2xl bg-bg-brand-subtle p-12">
           <PlanHead />
-          <label className="flex shrink-0 items-center gap-[8px] text-md leading-md text-text-brand">
+          <label className="flex shrink-0 items-center gap-4 text-md leading-md text-text-brand">
             Auto renewal
             <Toggle checked={!cancelled} onChange={() => (cancelled ? keep() : cancel())} aria-label="Auto renewal" />
           </label>
         </div>
 
-        <section aria-labelledby="plan-benefits" className="flex flex-col gap-[16px]">
+        <section aria-labelledby="plan-benefits" className="flex flex-col gap-8">
           <h3 id="plan-benefits" className="text-md leading-md text-text-tertiary">
             Benefits
           </h3>
-          <ul role="list" className="flex flex-col gap-[14px]">
+          <ul role="list" className="flex flex-col gap-7">
             {benefits.map((b) => (
-              <li key={b.label} className="flex flex-wrap items-center justify-between gap-x-[16px] gap-y-[6px]">
-                <span className="flex items-center gap-[10px] text-lg leading-lg text-text-primary">
+              <li key={b.label} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+                <span className="flex items-center gap-5 text-lg leading-lg text-text-primary">
                   <span aria-hidden className="shrink-0 text-text-brand">
                     <Icon icon={CheckmarkCircle02Icon} size={20} />
                   </span>

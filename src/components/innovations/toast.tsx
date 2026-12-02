@@ -42,7 +42,7 @@ export function PostToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-0 z-toast flex justify-center px-8 pb-10 max-md:pb-[88px]">
+      <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-0 z-toast flex justify-center px-8 pb-10 max-md:pb-40">
         {toast && (
           <div
             key={toast.id}

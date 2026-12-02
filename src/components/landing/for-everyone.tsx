@@ -40,16 +40,16 @@ const AUDIENCES: Audience[] = [
     // Figma 18532:51843 breaks the line after "We".
     title: (
       <>
-        You have the idea. We <br className="hidden sm:inline" />
+        You have the idea. We <br className="hidden md:inline" />
         Handle the tech.
       </>
     ),
     // Figma 18532:51844 breaks the line after "handles the" — kept wherever
-    // the card is its 615 width (not in the narrower lg two-up). The file
+    // the card is its 615 width (from md; the cards stack below xl). The file
     // reads "Al" (a lower-case L) here and in the second check; it is "AI".
     lead: (
       <>
-        Just describe what you want. Our AI handles the <br className="hidden sm:inline lg:hidden xl:inline" />
+        Just describe what you want. Our AI handles the <br className="hidden md:inline" />
         technical complexity. No CAD skills needed. No coding required.
       </>
     ),
@@ -82,21 +82,21 @@ const AUDIENCES: Audience[] = [
 ];
 
 // Figma 18532:51840 / 18532:51901 — the tag's 1px inside stroke is two
-// gradient paints (raw colours, no variables): Stroke 2 (#dfd4fe band, 28%)
-// over Stroke 1 (violet→clear→plum, 80%). Under them, the bright ends the
+// gradient paints, drawn in DS colours at DS opacities: Stroke 2 (a light
+// violet band) over Stroke 1 (violet→clear→plum). Under them, the bright ends the
 // tag's GLASS effect paints on its left and right caps (approximated; CSS has
 // no glass effect). Drawn as a masked ring so the tag stays see-through.
 const TAG_RING = cn(
   "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:p-px",
-  "before:[background-image:linear-gradient(15deg,rgba(223,212,254,0)_22%,rgba(223,212,254,0.28)_47%,rgba(223,212,254,0)_76%),linear-gradient(90deg,rgba(73,73,154,0.24)_0%,rgba(69,62,112,0)_53.75%,rgba(66,53,76,0.64)_100%),linear-gradient(90deg,rgba(255,255,255,0.4)_0%,rgba(255,255,255,0)_15%,rgba(255,255,255,0)_85%,rgba(255,255,255,0.15)_100%)]",
-  "before:[mask-image:linear-gradient(#000_0_0),linear-gradient(#000_0_0)] before:[mask-clip:content-box,border-box] before:[mask-composite:exclude]",
+  "before:[background-image:linear-gradient(15deg,transparent_22%,color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)_47%,transparent_76%),linear-gradient(90deg,color-mix(in_srgb,var(--color-border-strong)_calc(var(--opacity-pressed)*100%),transparent)_0%,transparent_53.75%,color-mix(in_srgb,var(--color-border-subtle)_calc(var(--opacity-muted)*100%),transparent)_100%),linear-gradient(90deg,color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-disabled)*100%),transparent)_0%,transparent_15%,transparent_85%,color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-pressed)*100%),transparent)_100%)]",
+  "before:[mask-image:linear-gradient(var(--color-bg-page)_0_0),linear-gradient(var(--color-bg-page)_0_0)] before:[mask-clip:content-box,border-box] before:[mask-composite:exclude]",
 );
 
 function AudienceTag({ children }: { children: ReactNode }) {
   return (
     <span
       className={cn(
-        "relative flex h-[34px] items-center justify-center whitespace-nowrap rounded-[40px] px-7 py-4 font-display text-md font-medium leading-md tracking-normal text-[color:var(--color-text-primary)]",
+        "relative flex h-[32px] items-center justify-center whitespace-nowrap rounded-full px-7 py-4 font-display text-md font-medium leading-md tracking-normal text-[color:var(--color-text-primary)]",
         TAG_RING,
       )}
     >
@@ -110,12 +110,12 @@ function AudienceCard({ a }: { a: Audience }) {
   return (
     // Figma {a.node} — 615 x 782, radius 28, padding 48, clips; no fill. Its
     // GLASS effect is drawn as the lit 1px edge on top (see the last child).
-    <article className="relative flex w-full max-w-[615px] overflow-hidden rounded-[28px] p-12 sm:p-24 lg:flex-1">
+    <article className="relative flex w-full max-w-[615px] overflow-hidden rounded-3xl p-12 md:p-24 xl:flex-1">
       {/* Figma 18532:51836 / 18532:51897 — the wave picture, rotated 90° and
           mirrored, 69% under a 94 layer blur. */}
       <div aria-hidden className="pointer-events-none absolute left-0 top-0 flex h-[790px] w-[615px] items-center justify-center">
         <div className="flex-none -rotate-90 -scale-y-100">
-          <div className="relative h-[615px] w-[790px] opacity-[0.69] blur-[47px]">
+          <div className="relative h-[615px] w-[790px] opacity-[var(--opacity-muted)] blur-[47px]">
             <div className="absolute inset-0 overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -135,10 +135,10 @@ function AudienceCard({ a }: { a: Audience }) {
         {/* Figma 18532:51838 / 18532:51899 — copy then button, 32 apart. */}
         <div className="flex w-full flex-col items-start gap-16">
           {/* Figma 18532:51839 / 18532:51900 — tag over the title block, 36 apart. */}
-          <div className="flex w-full flex-col items-start gap-[36px]">
+          <div className="flex w-full flex-col items-start gap-16">
             <AudienceTag>{a.tag}</AudienceTag>
             {/* Figma 18532:51842 / 18532:51903 — 28 apart. */}
-            <div className="flex w-full flex-col gap-[28px]">
+            <div className="flex w-full flex-col gap-12">
               {/* Figma 18532:51843 / 18532:51904 — Heading/H1. */}
               <h3 className="font-display text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)]">
                 {a.title}
@@ -167,11 +167,11 @@ function AudienceCard({ a }: { a: Audience }) {
           {a.items.map((item, i) => (
             <li key={item} className="flex w-full flex-col gap-6">
               {i > 0 ? (
-                // Figma Rectangle 42456/42467/42466/42468 — 1px rule, a raw
-                // gradient at 12%.
+                // Figma Rectangle 42456/42467/42466/42468 — 1px rule, a light
+                // to dark gradient in DS colours at 12%.
                 <div
                   aria-hidden
-                  className="h-px w-full bg-[linear-gradient(90deg,rgba(208,216,245,0.5)_0%,#a3aac3_23.324%,#11131e_100%)] opacity-[0.12]"
+                  className="h-px w-full bg-[linear-gradient(90deg,color-mix(in_srgb,var(--color-text-secondary)_calc(var(--opacity-disabled)*100%),transparent)_0%,var(--color-text-tertiary)_23.324%,var(--color-bg-surface)_100%)] opacity-[var(--opacity-pressed)]"
                 />
               ) : null}
               <div className="flex w-full items-center gap-8">
@@ -184,7 +184,7 @@ function AudienceCard({ a }: { a: Audience }) {
                     alt=""
                     width={66}
                     height={59}
-                    className="absolute left-[-13px] top-0 block h-[59px] w-[66px] max-w-none"
+                    className="absolute left-[-13px] top-0 block h-auto w-[64px] max-w-none"
                   />
                 </span>
                 {/* Body/LG Medium, text/secondary. */}
@@ -217,7 +217,7 @@ export function ForEveryone() {
           {/* Figma 18532:51823 "2026-04-11_17-45-17 1" — rotated 90°, 16%, 54 layer blur. */}
           <div className="absolute left-0 top-0 flex h-[1350px] w-[1440px] items-center justify-center">
             <div className="flex-none -rotate-90">
-              <div className="relative h-[1440px] w-[1350px] opacity-[0.16] blur-[27px]">
+              <div className="relative h-[1440px] w-[1350px] opacity-[var(--opacity-pressed)] blur-[27px]">
                 <div className="absolute inset-0 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -256,7 +256,7 @@ export function ForEveryone() {
 
       {/* Figma 18532:51826 "Frame 2147225490" — 1260 wide at y=150, heading
           then cards, 92 apart. */}
-      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-32 px-8 pb-48 pt-48 md:gap-[92px] md:pb-[170px] md:pt-[150px] xl:px-0">
+      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-32 px-8 pb-48 pt-48 md:gap-48 md:pb-[170px] md:pt-[150px] xl:px-0">
         {/* Figma 18532:51827. */}
         <LandingSectionHeader
           id="for-everyone-title"
@@ -272,7 +272,7 @@ export function ForEveryone() {
         />
 
         {/* Figma 18532:51834 "Frame 2147225488" — the two cards, 30 apart. */}
-        <div className="flex w-full flex-col items-center gap-[30px] lg:flex-row lg:items-stretch">
+        <div className="flex w-full flex-col items-center gap-16 xl:flex-row xl:items-stretch">
           {AUDIENCES.map((a) => (
             <AudienceCard key={a.node} a={a} />
           ))}

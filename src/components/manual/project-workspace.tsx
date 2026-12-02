@@ -84,7 +84,7 @@ function EditorStateCard({
     titleRef.current?.focus({ preventScroll: true });
   }, [title]);
   return (
-    <main className="flex min-h-dvh w-full items-center justify-center bg-bg-page px-[16px] py-[48px]">
+    <main className="flex min-h-dvh w-full items-center justify-center bg-bg-page px-8 py-24">
       <StateCard
         tone="empty"
         titleAs="h1"

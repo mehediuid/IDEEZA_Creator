@@ -158,7 +158,7 @@ test("a sample copy is sold for Personal use and Business use, each with its own
 test("a card's tags are buttons: a click shows that kind's price, and the card's links open that tab", () => {
   const card = read("components/marketplace/listing-card.tsx");
   assert.match(card, /<Tag size="md" selected=\{t\.on\} onClick=\{\(\) => setPicked\(t\.kind\)\}>/);
-  assert.match(card, /<li key=\{t\.kind\} className="relative z-\[1\]">/, "above the title link's cover");
+  assert.match(card, /<li key=\{t\.kind\} className="relative z-sticky">/, "above the title link's cover");
   assert.match(card, /listingCardFacts\(item, now, tab, heldPct, picked\)/);
   assert.match(card, /`\/marketplace\/\$\{item\.projectId\}\$\{picked \? `\?\$\{NFT_PARAM\}=\$\{picked\}` : ""\}`/);
   assert.match(read("components/marketplace/buyer-rail.tsx"), /asked && tabs\.includes\(asked\)\s*\? asked/, "the details page opens on it");

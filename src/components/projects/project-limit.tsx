@@ -94,9 +94,9 @@ export function ProjectLimitCard({
   return (
     <section
       aria-labelledby={headingId}
-      className={cn("flex flex-col gap-[20px] rounded-2xl border border-solid border-border bg-bg-surface p-[20px]", className)}
+      className={cn("flex flex-col gap-10 rounded-2xl border border-solid border-border bg-bg-surface p-10", className)}
     >
-      <div className="flex flex-wrap items-center gap-[8px]">
+      <div className="flex flex-wrap items-center gap-4">
         {Array.from({ length: tiles }, (_, i) => (
           <span
             key={i}
@@ -110,7 +110,7 @@ export function ProjectLimitCard({
         {more > 0 && pitch && (
           <span
             aria-hidden
-            className="inline-flex h-[40px] items-center rounded-lg border border-dashed border-border-strong px-[12px] text-md font-medium leading-md text-text-tertiary"
+            className="inline-flex h-[40px] items-center rounded-lg border border-dashed border-border-strong px-6 text-md font-medium leading-md text-text-tertiary"
           >
             +{more.toLocaleString("en-US")} with {pitch.name}
           </span>
@@ -120,7 +120,7 @@ export function ProjectLimitCard({
         </span>
       </div>
 
-      <div className="flex flex-col gap-[4px]">
+      <div className="flex flex-col gap-2">
         <h3 id={headingId} className="text-lg font-semibold leading-lg text-text-primary">
           {room.allowed === 1 ? `Your ${plan.name} project is in use` : `All ${room.allowed} of your ${plan.name} projects are in use`}
         </h3>
@@ -131,11 +131,11 @@ export function ProjectLimitCard({
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-[12px]">
+      <div className="flex flex-wrap items-center gap-6">
         {pitch && room.upgradeHref && (
           <Link href={room.upgradeHref} className={buttonVariants({ hierarchy: "primary", size: "md" })}>
             Upgrade to {pitch.name}
-            {price && <span className="font-regular opacity-90">· {price}</span>}
+            {price && <span className="font-regular opacity-[var(--opacity-overlay)]">· {price}</span>}
           </Link>
         )}
         {onUseExisting && (

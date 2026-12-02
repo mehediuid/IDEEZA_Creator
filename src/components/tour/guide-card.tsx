@@ -30,9 +30,9 @@ const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var
 /** The card's corner: clear of the editors' status bar along their foot; along the foot of a phone. */
 const corner = (inEditor: boolean) =>
   cn(
-    "fixed right-[16px] z-dropdown",
-    "max-md:left-[8px] max-md:right-[8px] max-md:bottom-[max(8px,env(safe-area-inset-bottom))]",
-    inEditor ? "bottom-[48px]" : "bottom-[16px]",
+    "fixed right-8 z-dropdown",
+    "max-md:left-4 max-md:right-4 max-md:bottom-[max(8px,env(safe-area-inset-bottom))]",
+    inEditor ? "bottom-[48px]" : "bottom-8",
   );
 const SURFACE = "w-[340px] rounded-lg border border-solid border-border bg-bg-surface p-8 shadow-3 max-md:w-auto";
 

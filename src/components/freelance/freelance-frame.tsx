@@ -64,9 +64,9 @@ function FreelanceSkeleton() {
     <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-8">
       <Skeleton shape="text" size="lg" className="w-[240px]" />
       <div className="grid grid-cols-1 gap-6 [@container(min-width:720px)]:grid-cols-3">
-        <Skeleton className="h-[88px] w-full" />
-        <Skeleton className="h-[88px] w-full" />
-        <Skeleton className="h-[88px] w-full" />
+        <Skeleton className="h-[80px] w-full" />
+        <Skeleton className="h-[80px] w-full" />
+        <Skeleton className="h-[80px] w-full" />
       </div>
       <Skeleton className="h-[320px] w-full" />
     </div>

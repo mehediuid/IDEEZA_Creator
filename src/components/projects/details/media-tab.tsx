@@ -514,13 +514,13 @@ function VideosGroup({
         role="list"
         aria-labelledby={headingId}
         aria-busy={loading || undefined}
-        className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-[12px] [@container(max-width:439px)]:grid-cols-1"
+        className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-6 [@container(max-width:439px)]:grid-cols-1"
       >
         {shown.map((r) =>
           loading ? (
             <li key={r.product.id} className="flex flex-col gap-2">
               <span className="block aspect-video w-full rounded-lg bg-bg-subtle motion-safe:animate-pulse" />
-              <span className="block h-[12px] w-2/3 rounded bg-bg-subtle motion-safe:animate-pulse" />
+              <span className="block h-[12px] w-2/3 rounded-sm bg-bg-subtle motion-safe:animate-pulse" />
             </li>
           ) : (
             <VideoTileCard
@@ -651,7 +651,7 @@ function PosterButton({ take, name, onOpen }: { take: VideoTake; name: string; o
         <img
           src={clip.posterUrl}
           alt=""
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-105 motion-reduce:transition-none"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-normal ease-decelerate group-hover:scale-105 motion-reduce:transition-none"
         />
       ) : clip.state === "loading" ? (
         <span className="absolute inset-0 bg-bg-subtle motion-safe:animate-pulse" />
@@ -661,13 +661,13 @@ function PosterButton({ take, name, onOpen }: { take: VideoTake; name: string; o
         </span>
       )}
       <span aria-hidden className="absolute inset-0 flex items-center justify-center">
-        <span className="inline-flex size-[40px] items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-bg-overlay)_72%,transparent)] text-text-on-brand">
+        <span className="inline-flex size-[40px] items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)] text-text-on-brand">
           <Icon icon={PlayIcon} size={20} />
         </span>
       </span>
       <span
         aria-hidden
-        className="absolute bottom-2 right-2 rounded-md bg-[color-mix(in_srgb,var(--color-bg-overlay)_80%,transparent)] px-[6px] py-[1px] text-sm font-semibold tabular-nums text-text-on-brand"
+        className="absolute bottom-2 right-2 rounded-md bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)] px-3 py-1 text-sm font-semibold tabular-nums text-text-on-brand"
       >
         0:10
       </span>
@@ -731,7 +731,7 @@ export function MediaTileCard({
               loading="lazy"
               decoding="async"
               onError={() => setBroken(true)}
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-105 motion-reduce:transition-none"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-normal ease-decelerate group-hover:scale-105 motion-reduce:transition-none"
             />
           ) : (
             <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-text-tertiary">
@@ -769,7 +769,7 @@ export function MediaTileCard({
 // The lightbox's round controls sit on the dark scrim in both themes: white
 // glyphs (text-on-brand is white in both), a faint white wash on hover.
 const LIGHTBOX_BUTTON =
-  "z-10 inline-flex h-[var(--touch-min)] w-[var(--touch-min)] items-center justify-center rounded-lg text-text-on-brand outline-none transition-colors duration-normal ease-decelerate hover:bg-[color-mix(in_srgb,var(--color-text-on-brand)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none";
+  "z-sticky inline-flex h-[var(--touch-min)] w-[var(--touch-min)] items-center justify-center rounded-lg text-text-on-brand outline-none transition-colors duration-normal ease-decelerate hover:bg-[color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-hover)*100%),transparent)] focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none";
 
 /**
  * CNT-18: opened from a tile; `contain`-fit within ~90vw × 85vh; ←/→ within
@@ -821,7 +821,7 @@ export function MediaLightbox({
     >
       <div
         aria-hidden
-        className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_62%,transparent)] backdrop-blur-sm"
+        className="absolute inset-0 bg-[var(--color-modal-scrim)]"
       />
 
       <button
@@ -869,7 +869,7 @@ export function MediaLightbox({
         className="relative max-h-[85vh] max-w-[90vw] rounded-lg object-contain"
       />
 
-      <p onClick={(e) => e.stopPropagation()} className="relative z-10 text-sm text-text-on-brand">
+      <p onClick={(e) => e.stopPropagation()} className="relative z-sticky text-sm text-text-on-brand">
         {index + 1} of {tiles.length} · {caption}
       </p>
     </div>,

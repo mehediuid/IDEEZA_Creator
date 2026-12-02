@@ -44,12 +44,12 @@ export function WalletMenuEntry({
         openManage();
       }}
       className={cn(
-        "flex w-full items-center gap-[12px] text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus",
+        "flex w-full items-center gap-6 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus",
         // 44 px at phone width and on a coarse pointer; the two lines already clear it.
         "min-h-[var(--touch-min)]",
         variant === "sidebar"
-          ? "px-[20px] py-[12px] hover:bg-bg-brand-subtle focus-visible:bg-bg-brand-subtle"
-          : "rounded-md px-[12px] py-[10px] hover:bg-bg-surface-raised focus-visible:bg-bg-surface-raised",
+          ? "px-10 py-6 hover:bg-bg-brand-subtle focus-visible:bg-bg-brand-subtle"
+          : "rounded-md px-6 py-5 hover:bg-bg-surface-raised focus-visible:bg-bg-surface-raised",
       )}
     >
       {variant === "dropdown" && (
@@ -57,7 +57,7 @@ export function WalletMenuEntry({
           <Icon icon={Wallet01Icon} size={20} />
         </span>
       )}
-      <span className="flex min-w-0 flex-1 flex-col items-start gap-[2px]">
+      <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
         <span
           className={cn(
             "max-w-full truncate text-text-primary",
@@ -67,7 +67,7 @@ export function WalletMenuEntry({
           {text.title}
         </span>
         {(text.detail || text.demo) && (
-          <span className="flex max-w-full flex-wrap items-center gap-x-[6px] gap-y-[2px] text-xs font-regular text-text-tertiary">
+          <span className="flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs font-regular text-text-tertiary">
             {text.detail && <span className="min-w-0">{text.detail}</span>}
             {text.demo && <TestnetDemoBadge />}
           </span>

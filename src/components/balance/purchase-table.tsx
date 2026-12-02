@@ -36,7 +36,7 @@ import { IdzCoin } from "./idz-coin";
 const PER_PAGE = 10;
 const UNSET = "";
 const ALL = "all";
-const CELL = "px-[16px] py-[8px]";
+const CELL = "px-8 py-4";
 const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -70,7 +70,7 @@ function Status({
       <span
         role="timer"
         aria-label={`${left}, at ${formatWhen(p.buy.unlocksAt)}`}
-        className="inline-flex h-[28px] items-center whitespace-nowrap rounded-md bg-bg-brand-subtle px-[12px] text-sm font-semibold leading-xs tabular-nums text-text-brand"
+        className="inline-flex h-[28px] items-center whitespace-nowrap rounded-md bg-bg-brand-subtle px-6 text-sm font-semibold leading-xs tabular-nums text-text-brand"
       >
         {left}
       </span>
@@ -83,7 +83,7 @@ function Status({
         aria-label={`Claim ${formatAmount(p.buy.idz, "IDZ")}`}
         aria-disabled={busy || claim.claiming !== null || undefined}
         aria-busy={busy || undefined}
-        className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
+        className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")}
         onClick={claim.claiming === null ? () => onClaim(p) : undefined}
       >
         {busy ? "Claiming…" : "Claim"}
@@ -93,7 +93,7 @@ function Status({
   const note = claim.note?.id === p.id ? claim.note.text : null;
   return (
     // `data-claim`: where focus lands once this purchase's claim confirms (its button is gone then).
-    <span data-claim={p.id} tabIndex={-1} className="flex flex-col items-start gap-[4px] outline-none">
+    <span data-claim={p.id} tabIndex={-1} className="flex flex-col items-start gap-2 outline-none">
       {control}
       {note && <span className="max-w-[24ch] text-sm leading-xs text-text-error">{note}</span>}
     </span>
@@ -141,20 +141,20 @@ export function PurchaseTable({
 
   const paid = (p: Purchase) => formatAmount(p.buy.paid.amount, p.buy.paid.coin);
   const received = (p: Purchase) => (
-    <span className="inline-flex items-center gap-[4px] font-medium tabular-nums text-text-primary">
+    <span className="inline-flex items-center gap-2 font-medium tabular-nums text-text-primary">
       <IdzCoin height={20} />
       {formatAmount(p.buy.idz, "IDZ")}
     </span>
   );
 
   return (
-    <section aria-labelledby={PURCHASE_LOG_ID} className="flex flex-col gap-[24px] [container-type:inline-size]">
+    <section aria-labelledby={PURCHASE_LOG_ID} className="flex flex-col gap-12 [container-type:inline-size]">
       <Divider />
-      <div className="flex flex-wrap items-center justify-between gap-[12px]">
+      <div className="flex flex-wrap items-center justify-between gap-6">
         <h2 id={PURCHASE_LOG_ID} tabIndex={-1} className="text-lg font-semibold leading-lg text-text-primary outline-none">
           Transaction Activity
         </h2>
-        <div className="flex flex-wrap items-center gap-[12px]">
+        <div className="flex flex-wrap items-center gap-6">
           <Select
             aria-label="Chain Type"
             size="lg"
@@ -191,7 +191,7 @@ export function PurchaseTable({
       </div>
 
       {shown.length === 0 ? (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-[12px] rounded-xl border border-solid border-border p-[20px]">
+        <div role="status" className="flex flex-wrap items-center justify-between gap-6 rounded-xl border border-solid border-border p-10">
           <p className="text-md leading-md text-text-secondary">
             {filtered ? "No purchases match these filters." : "No purchases yet. Buy IDZ Token above to make your first."}
           </p>
@@ -221,7 +221,7 @@ export function PurchaseTable({
               <thead className="bg-bg-subtle text-text-primary">
                 <tr>
                   {["Transaction ID", "Chain", "Date & Time", "You Received", "You Paid", "Wallet Address", "Status"].map((h) => (
-                    <th key={h} scope="col" className={cn(CELL, "whitespace-nowrap py-[12px] font-medium")}>
+                    <th key={h} scope="col" className={cn(CELL, "whitespace-nowrap py-6 font-medium")}>
                       {h}
                     </th>
                   ))}
@@ -251,9 +251,9 @@ export function PurchaseTable({
 
           <ul aria-label="IDZ presale purchases, newest first" className="flex flex-col rounded-xl border border-solid border-border [@container(min-width:720px)]:hidden">
             {pageRows.map((p, i) => (
-              <li key={p.id} className={cn("flex flex-col gap-[8px] p-[16px]", i > 0 && "border-t border-solid border-border")}>
-                <div className="flex items-start justify-between gap-[12px]">
-                  <span className="flex flex-col gap-[2px]">
+              <li key={p.id} className={cn("flex flex-col gap-4 p-8", i > 0 && "border-t border-solid border-border")}>
+                <div className="flex items-start justify-between gap-6">
+                  <span className="flex flex-col gap-1">
                     <span className="text-md font-semibold leading-md">{received(p)}</span>
                     <span className="text-sm leading-xs text-text-secondary">You paid {paid(p)}</span>
                   </span>
@@ -262,7 +262,7 @@ export function PurchaseTable({
                 <p className="text-sm leading-xs text-text-secondary">
                   {formatWhen(p.at)} · {networkLabelOf(p.network)}
                 </p>
-                <div className="flex flex-wrap items-center justify-between gap-[8px] text-sm leading-xs text-text-secondary">
+                <div className="flex flex-wrap items-center justify-between gap-4 text-sm leading-xs text-text-secondary">
                   <AddressChip address={demoAddress(p.identity)} />
                   <TxHashCell id={p.id} hash={p.txHash} copied={copied} copy={copy} />
                 </div>
@@ -272,8 +272,8 @@ export function PurchaseTable({
         </>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-[12px]">
-        <p className="flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-6">
+        <p className="flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
           <TestnetDemoBadge /> Read from the demo wallet on testnet. No real money moved.
         </p>
         {pageCount > 1 && <Pagination page={current} pageCount={pageCount} onChange={setPage} />}

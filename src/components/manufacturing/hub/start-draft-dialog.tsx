@@ -123,12 +123,12 @@ export function StartDraftDialog({ open, onClose }: { open: boolean; onClose: ()
         }}
         style={{ borderWidth: "var(--border-width-1-5)" }}
         className={cn(
-          "flex w-full cursor-pointer items-center gap-[12px] rounded-xl border-solid bg-[var(--color-input-bg)] p-[12px] text-left outline-none transition-[border-color,box-shadow] duration-fast focus-visible:shadow-focus-brand motion-reduce:transition-none",
+          "flex w-full cursor-pointer items-center gap-6 rounded-xl border-solid bg-[var(--color-input-bg)] p-6 text-left outline-none transition-[border-color,box-shadow] duration-fast focus-visible:shadow-focus-brand motion-reduce:transition-none",
           on ? "border-[var(--color-border-brand)]" : "border-[var(--color-input-border)] hover:border-[var(--color-input-border-hover)]",
         )}
       >
         <PartThumb src={c.image} size={40} />
-        <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className={cn("text-md font-semibold leading-md [overflow-wrap:anywhere]", on ? "text-text-brand" : "text-text-primary")}>{c.name}</span>
           <span className="text-sm leading-sm text-text-secondary">{c.line}</span>
         </span>
@@ -138,7 +138,7 @@ export function StartDraftDialog({ open, onClose }: { open: boolean; onClose: ()
   };
   const group = (title: string, list: Choice[]) =>
     list.length > 0 && (
-      <div className="flex flex-col gap-[8px]">
+      <div className="flex flex-col gap-4">
         <h3 className="m-0 text-sm font-semibold leading-sm text-text-secondary">{title}</h3>
         {list.map(card)}
       </div>
@@ -154,7 +154,7 @@ export function StartDraftDialog({ open, onClose }: { open: boolean; onClose: ()
       description="Pick a built project or a Physical copy with units left. Its boards and 3D parts become a draft."
       footer={
         choice ? (
-          <div className="flex flex-col items-stretch gap-[8px]">
+          <div className="flex flex-col items-stretch gap-4">
             <Button type="button" hierarchy="primary" size="lg" onClick={go} aria-describedby={refused ? reasonId : undefined} className="[@media(pointer:coarse)]:min-h-[var(--touch-min)]">
               {choice.kind === "copy" ? "Open the copy" : "Make the draft"}
             </Button>
@@ -177,7 +177,7 @@ export function StartDraftDialog({ open, onClose }: { open: boolean; onClose: ()
       ) : choices.length === 0 ? (
         <p className="m-0 text-md leading-md text-text-secondary">Nothing is built yet. Build a project first, then send it from here or from its page.</p>
       ) : (
-        <div role="radiogroup" aria-label="What to manufacture" className="flex flex-col gap-[16px]">
+        <div role="radiogroup" aria-label="What to manufacture" className="flex flex-col gap-8">
           {group("Your projects", own)}
           {group("Your Physical copies", copies)}
         </div>

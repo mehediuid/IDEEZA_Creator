@@ -54,9 +54,9 @@ function CompareBody({ draftId }: { draftId: string }) {
 
 function Company({ m }: { m: Manufacturer }) {
   return (
-    <span className="flex min-w-0 items-center gap-[10px]">
+    <span className="flex min-w-0 items-center gap-5">
       <Avatar initials={m.initials} color={m.tone} size="sm" />
-      <span className="flex min-w-0 flex-col items-start gap-[2px]">
+      <span className="flex min-w-0 flex-col items-start gap-1">
         <span className="text-md font-semibold leading-md text-text-primary">{m.name}</span>
         <span className="text-sm leading-sm text-text-secondary">{placeOf(m)}</span>
       </span>
@@ -78,7 +78,7 @@ function CompareTable({ draft }: { draft: Draft }) {
       cell: (m) => {
         const cents = manufacturerEstimateCents(m, draft);
         return (
-          <span className="flex flex-col gap-[2px]">
+          <span className="flex flex-col gap-1">
             <span className="font-semibold tabular-nums">{usd(cents)}</span>
             <span className="text-sm leading-sm tabular-nums text-text-secondary">
               for {pcs(draft.quantity)} · {perUnitText(cents, draft.quantity)}
@@ -121,20 +121,20 @@ function CompareTable({ draft }: { draft: Draft }) {
           }
         />
       ) : (
-        <div className="flex flex-col gap-[24px]">
+        <div className="flex flex-col gap-12">
           {/* Wide: one table, a column per manufacturer. */}
           <div className="hidden overflow-x-auto rounded-xl border border-solid border-border [@container(min-width:720px)]:block">
             <table className="w-full border-collapse text-left">
               <caption className="sr-only">Capability of the {list.length} manufacturers you ticked</caption>
               <thead className="bg-bg-subtle">
                 <tr>
-                  <th scope="col" className="px-[20px] py-[14px] align-middle text-md font-semibold leading-md text-text-primary">
+                  <th scope="col" className="px-10 py-7 align-middle text-md font-semibold leading-md text-text-primary">
                     Capability
                   </th>
                   {list.map((m) => (
-                    <th key={m.id} scope="col" className="px-[20px] py-[14px] align-top font-regular">
-                      <span className="flex items-start justify-between gap-[8px]">
-                        <span className="flex flex-col items-start gap-[6px]">
+                    <th key={m.id} scope="col" className="px-10 py-7 align-top font-regular">
+                      <span className="flex items-start justify-between gap-4">
+                        <span className="flex flex-col items-start gap-3">
                           <Company m={m} />
                           <SampleTag />
                         </span>
@@ -147,11 +147,11 @@ function CompareTable({ draft }: { draft: Draft }) {
               <tbody>
                 {top.map((r) => (
                   <tr key={r.key} className="border-t border-solid border-border-subtle">
-                    <th scope="row" className="px-[20px] py-[12px] align-top text-md font-regular leading-md text-text-secondary">
+                    <th scope="row" className="px-10 py-6 align-top text-md font-regular leading-md text-text-secondary">
                       {r.label}
                     </th>
                     {list.map((m) => (
-                      <td key={m.id} className="px-[20px] py-[12px] align-top text-md leading-md text-text-primary">
+                      <td key={m.id} className="px-10 py-6 align-top text-md leading-md text-text-primary">
                         {r.cell(m)}
                       </td>
                     ))}
@@ -159,11 +159,11 @@ function CompareTable({ draft }: { draft: Draft }) {
                 ))}
                 {COMPARE_ROWS.map((r) => (
                   <tr key={r.key} className="border-t border-solid border-border-subtle">
-                    <th scope="row" className="px-[20px] py-[12px] text-md font-regular leading-md text-text-secondary">
+                    <th scope="row" className="px-10 py-6 text-md font-regular leading-md text-text-secondary">
                       {r.label}
                     </th>
                     {list.map((m) => (
-                      <td key={m.id} className="px-[20px] py-[12px] text-md leading-md text-text-primary">
+                      <td key={m.id} className="px-10 py-6 text-md leading-md text-text-primary">
                         {m.compare[r.key]}
                       </td>
                     ))}
@@ -173,11 +173,11 @@ function CompareTable({ draft }: { draft: Draft }) {
             </table>
           </div>
           {/* Narrow: a block per manufacturer. */}
-          <ul role="list" aria-label="Manufacturers compared" className="m-0 flex flex-col gap-[16px] p-0 [@container(min-width:720px)]:hidden">
+          <ul role="list" aria-label="Manufacturers compared" className="m-0 flex flex-col gap-8 p-0 [@container(min-width:720px)]:hidden">
             {list.map((m) => (
-              <li key={m.id} className="flex flex-col gap-[16px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[16px]">
-                <div className="flex items-start justify-between gap-[8px]">
-                  <span className="flex min-w-0 flex-col items-start gap-[6px]">
+              <li key={m.id} className="flex flex-col gap-8 rounded-xl border border-solid border-border bg-bg-surface px-8 py-8">
+                <div className="flex items-start justify-between gap-4">
+                  <span className="flex min-w-0 flex-col items-start gap-3">
                     <Company m={m} />
                     <SampleTag />
                   </span>

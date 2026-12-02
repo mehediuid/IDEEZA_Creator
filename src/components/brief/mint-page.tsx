@@ -60,7 +60,7 @@ function MintSkeleton() {
         className={cn(NARROW_COLUMN, "flex flex-col gap-6 motion-safe:animate-pulse")}
       >
         <span className="sr-only">Loading the mint flow</span>
-        <div className="h-[14px] w-full rounded bg-bg-subtle" />
+        <div className="h-[14px] w-full rounded-sm bg-bg-subtle" />
         <div className="h-[420px] w-full rounded-2xl bg-bg-subtle" />
       </div>
     </Page>
@@ -73,7 +73,7 @@ function NoBrief({ name, href }: { name: string; href: string }) {
     titleRef.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <div className="flex justify-center px-[16px] py-[48px] md:py-[80px]">
+    <div className="flex justify-center px-8 py-24 md:py-40">
       <StateCard
         tone="empty"
         titleAs="h1"

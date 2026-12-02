@@ -142,7 +142,7 @@ export function ReuseField({
               id={lockTipId}
               className={cn("absolute bottom-full left-0 z-popover mb-2 w-max max-w-[280px] flex-col items-start", lock.open ? "flex" : "hidden")}
             >
-              <span className="rounded-lg bg-bg-inverse px-[12px] py-[8px] text-sm font-medium leading-sm text-text-inverse">
+              <span className="rounded-lg bg-bg-inverse px-6 py-4 text-sm font-medium leading-sm text-text-inverse">
                 {LOCKED_SENTENCE.before}
                 <button
                   type="button"

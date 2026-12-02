@@ -74,9 +74,9 @@ export function PlanPitch({ className }: { className?: string }) {
   return (
     <section
       aria-label={`Or get ${pitch.plan.name}`}
-      className={cn("flex items-center gap-[16px] rounded-xl bg-bg-brand-subtle p-[16px] max-sm:flex-col max-sm:items-stretch", className)}
+      className={cn("flex items-center gap-8 rounded-xl bg-bg-brand-subtle p-8 max-md:flex-col max-md:items-stretch", className)}
     >
-      <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <p className="text-lg font-semibold leading-lg text-text-primary">
           Or get {pitch.plan.name} · {pitch.price}
         </p>

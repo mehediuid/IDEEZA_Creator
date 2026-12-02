@@ -346,7 +346,7 @@ function StepTable({ order, now, busy, funding, ...handlers }: { order: Order; n
             {order.steps.map((s, i) => (
               <tr key={s.id} className="border-t border-solid border-border-subtle">
                 {milestone && <td className={cn(td, "tabular-nums")}>{i + 1}</td>}
-                <th scope="row" className={cn(td, "font-normal")}>
+                <th scope="row" className={cn(td, "font-regular")}>
                   <span className="flex flex-col gap-1">
                     <span>{s.title}</span>
                     <ReleasedLine step={s} />
@@ -502,7 +502,7 @@ function RevisionDialog({
               size="lg"
               aria-disabled={blocked || undefined}
               aria-describedby={shown ? errorId : undefined}
-              className={cn("w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-60", TAP)}
+              className={cn("w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]", TAP)}
               onClick={send}
             >
               Request Revision

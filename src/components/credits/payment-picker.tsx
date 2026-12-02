@@ -26,7 +26,7 @@ const COINS: PayCoin[] = ["USDT", "IDZ"];
 
 /** A choice card: a payment method, a token, a pack. */
 export const CHOICE =
-  "flex min-h-[var(--touch-min)] items-center gap-[12px] rounded-xl border border-solid px-[16px] py-[12px] text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus";
+  "flex min-h-[var(--touch-min)] items-center gap-6 rounded-xl border border-solid px-8 py-6 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus";
 export const CHOICE_ON = "border-border-brand bg-bg-brand-subtle";
 export const CHOICE_OFF = "border-transparent bg-bg-subtle hover:bg-bg-surface-raised";
 
@@ -85,12 +85,12 @@ export function PaymentPicker({
   };
 
   return (
-    <div className="flex flex-col gap-[20px]">
-      <div className="flex flex-col gap-[16px]">
+    <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-8">
         <h2 id={ids.method} className="text-2xl font-semibold leading-2xl text-text-primary">
           Payment method
         </h2>
-        <div role="radiogroup" aria-labelledby={ids.method} className="grid grid-cols-3 gap-[16px] max-sm:grid-cols-1">
+        <div role="radiogroup" aria-labelledby={ids.method} className="grid grid-cols-3 gap-8 max-md:grid-cols-1">
           {(
             [
               ["Card", CreditCardIcon],
@@ -103,7 +103,7 @@ export function PaymentPicker({
               aria-checked={false}
               aria-disabled
               title={`${m} isn't available yet`}
-              className={cn(CHOICE, CHOICE_OFF, "min-h-[80px] cursor-not-allowed flex-col items-start justify-center gap-[6px] hover:bg-bg-subtle")}
+              className={cn(CHOICE, CHOICE_OFF, "min-h-[80px] cursor-not-allowed flex-col items-start justify-center gap-3 hover:bg-bg-subtle")}
             >
               <span aria-hidden className="text-text-disabled">
                 <Icon icon={icon} size={24} />
@@ -114,7 +114,7 @@ export function PaymentPicker({
               </span>
             </span>
           ))}
-          <span role="radio" aria-checked className={cn(CHOICE, CHOICE_ON, "min-h-[80px] flex-col items-start justify-center gap-[6px]")}>
+          <span role="radio" aria-checked className={cn(CHOICE, CHOICE_ON, "min-h-[80px] flex-col items-start justify-center gap-3")}>
             <span aria-hidden className="text-text-brand">
               <Icon icon={EthereumIcon} size={24} />
             </span>
@@ -126,11 +126,11 @@ export function PaymentPicker({
         </div>
       </div>
 
-      <div className="flex flex-col gap-[12px]">
+      <div className="flex flex-col gap-6">
         <span id={ids.coin} className="text-lg leading-lg text-text-primary">
           Select token
         </span>
-        <div role="radiogroup" aria-labelledby={ids.coin} className="grid grid-cols-2 gap-[16px]">
+        <div role="radiogroup" aria-labelledby={ids.coin} className="grid grid-cols-2 gap-8">
           {COINS.map((c, i) => {
             const on = coin === c;
             return (
@@ -171,14 +171,14 @@ export function PaymentPicker({
       </div>
 
       {wallet.connected ? (
-        <div className="flex items-start gap-[12px] rounded-xl bg-bg-brand-subtle p-[16px]">
-          <span aria-hidden className="mt-[2px] text-text-brand">
+        <div className="flex items-start gap-6 rounded-xl bg-bg-brand-subtle p-8">
+          <span aria-hidden className="mt-1 text-text-brand">
             <Icon icon={Wallet02Icon} size={24} />
           </span>
-          <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p className="text-lg font-semibold leading-lg text-text-brand">Wallet connected</p>
             <p className="font-mono text-md leading-md text-text-brand">{wallet.short}</p>
-            <p className="flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+            <p className="flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
               {wallet.detail} <TestnetDemoBadge />
             </p>
           </div>
@@ -192,11 +192,11 @@ export function PaymentPicker({
           </button>
         </div>
       ) : (
-        <div className="flex flex-col gap-[8px]">
+        <div className="flex flex-col gap-4">
           <Button hierarchy="primary" size="lg" className="w-full" aria-haspopup="dialog" onClick={openManage}>
             Connect wallet
           </Button>
-          <p className="flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+          <p className="flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
             <TestnetDemoBadge /> The demo wallet pays with test tokens. No real money moves.
           </p>
         </div>

@@ -52,7 +52,7 @@ export function QualityMenu({
             variant === "card"
               ? cn(OUTLINE_BUTTON_SM, open && "border-border-strong text-text-primary")
               : cn(
-                  "inline-flex h-[40px] items-center gap-[6px] rounded-lg px-[12px] text-md font-medium outline-none transition-colors duration-fast",
+                  "inline-flex h-[40px] items-center gap-3 rounded-lg px-6 text-md font-medium outline-none transition-colors duration-fast",
                   "focus-visible:ring-2 focus-visible:ring-border-focus",
                   open
                     ? "bg-bg-surface-raised text-text-primary"

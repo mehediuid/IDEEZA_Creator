@@ -142,7 +142,7 @@ export function StakeContractScreen({ contractId }: { contractId: string }) {
         }
       >
         <span aria-hidden className="inline-flex size-[48px] items-center justify-center self-center rounded-full bg-bg-success-subtle text-text-success">
-          <Icon icon={Tick02Icon} size={28} />
+          <Icon icon={Tick02Icon} size={24} />
         </span>
       </Sheet>
     </Screen>

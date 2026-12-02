@@ -291,7 +291,7 @@ export function stateRowFor(
 
 // ─────────────────────────── rendering ─────────────────────────────
 
-const CARD = "rounded-2xl border border-border bg-bg-surface p-[16px]";
+const CARD = "rounded-2xl border border-border bg-bg-surface p-8";
 
 const BADGE_TONE: Record<StateTone, string> = {
   neutral: "border border-solid border-border bg-bg-surface text-text-secondary",
@@ -364,7 +364,7 @@ export function BuildStatus({
   return (
     <section
       aria-label={row.sectionLabel}
-      className={[CARD, "flex flex-col gap-[12px]"].join(" ")}
+      className={[CARD, "flex flex-col gap-6"].join(" ")}
     >
       {!statesOnly && <ConceptHeader job={job} row={row} />}
 
@@ -375,12 +375,12 @@ export function BuildStatus({
           the simulator's own refund effect watches for exactly that, so
           there is one refund path rather than a second one here. */}
       {isOverrunning(job, now) && (
-        <div className="flex flex-col gap-[10px] rounded-xl border border-solid border-[var(--color-border-warning)] bg-bg-warning-subtle p-[14px]">
+        <div className="flex flex-col gap-5 rounded-xl border border-solid border-[var(--color-border-warning)] bg-bg-warning-subtle p-7">
           <div>
             <p className="text-md font-semibold text-text-primary">
               This build is taking much longer than expected
             </p>
-            <p className="mt-[2px] text-sm text-text-secondary">
+            <p className="mt-1 text-sm text-text-secondary">
               It has run past twice its estimate. You can stop it and get your{" "}
               {jobCost(job)} credits back.
             </p>
@@ -388,7 +388,7 @@ export function BuildStatus({
           <button
             type="button"
             onClick={() => failBuildSystem(job.id)}
-            className="inline-flex h-[36px] w-fit items-center gap-[8px] rounded-lg border border-solid border-border bg-bg-surface px-[14px] text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex h-[36px] w-fit items-center gap-4 rounded-lg border border-solid border-border bg-bg-surface px-7 text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <Icon icon={Cancel01Icon} size={16} />
             Stop and refund
@@ -407,7 +407,7 @@ export function BuildStatus({
           product above its own five artifacts, because §4.4.9 wants the
           user to see *where* a problem is, not just that there is one. */}
       {statesOnly ? null : products.length === 1 ? (
-        <ul role="list" className="flex flex-col gap-[10px]">
+        <ul role="list" className="flex flex-col gap-5">
           {job.items.map((item) => (
             <BuildItemRow
               key={item.kind}
@@ -418,13 +418,13 @@ export function BuildStatus({
           ))}
         </ul>
       ) : (
-        <div className="flex flex-col gap-[16px]">
+        <div className="flex flex-col gap-8">
           {products.map((product) => (
             <section
               key={product.id}
               aria-label={product.name}
               data-testid="build-product"
-              className="flex flex-col gap-[10px]"
+              className="flex flex-col gap-5"
             >
               {/* No glyph: PackageIcon already means the Parts artifact
                   two rows below, and one glyph may not carry two
@@ -432,7 +432,7 @@ export function BuildStatus({
               <h3 className="text-sm font-semibold text-text-primary">
                 {product.name}
               </h3>
-              <ul role="list" className="flex flex-col gap-[10px]">
+              <ul role="list" className="flex flex-col gap-5">
                 {product.items.map((item) => (
                   <BuildItemRow
                     key={item.kind}
@@ -449,7 +449,7 @@ export function BuildStatus({
         </div>
       )}
 
-      <p className="flex items-center gap-[8px] text-sm text-text-tertiary">
+      <p className="flex items-center gap-4 text-sm text-text-tertiary">
         <Icon icon={Clock01Icon} size={14} />
         {row.meta}
       </p>
@@ -459,14 +459,14 @@ export function BuildStatus({
           build starts), so the line says that instead of promising a
           refund there is no charge behind. */}
       {row.actions === "cancelQueued" && (
-        <div className="flex flex-col items-center gap-[6px]">
+        <div className="flex flex-col items-center gap-3">
           <button
             type="button"
             onClick={() => {
               cancelBuild(job.id);
               if (!inChat) router.push(`/chat/${job.chatId}`);
             }}
-            className="inline-flex h-[40px] items-center gap-[8px] rounded-lg border border-solid border-border bg-bg-surface px-[16px] text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex h-[40px] items-center gap-4 rounded-lg border border-solid border-border bg-bg-surface px-8 text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <Icon icon={Cancel01Icon} size={16} />
             Cancel this build
@@ -479,11 +479,11 @@ export function BuildStatus({
       )}
 
       {row.actions === "retryAll" && (
-        <div className="flex flex-wrap items-center justify-center gap-[12px]">
+        <div className="flex flex-wrap items-center justify-center gap-6">
           <button
             type="button"
             onClick={() => retryBuild(job.id)}
-            className="inline-flex h-[40px] items-center gap-[8px] rounded-lg bg-bg-brand px-[16px] text-sm font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex h-[40px] items-center gap-4 rounded-lg bg-bg-brand px-8 text-sm font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <Icon icon={Refresh01Icon} />
             Try this build again
@@ -491,7 +491,7 @@ export function BuildStatus({
           {!inChat && (
             <Link
               href={`/chat/${job.chatId}`}
-              className="inline-flex h-[40px] items-center rounded-lg border border-solid border-border bg-bg-surface px-[16px] text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="inline-flex h-[40px] items-center rounded-lg border border-solid border-border bg-bg-surface px-8 text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               Back to chat
             </Link>
@@ -501,7 +501,7 @@ export function BuildStatus({
           <button
             type="button"
             onClick={() => openReportProblem({ kind: "bug", details: `The build "${job.title}" stopped with a system error.` })}
-            className="inline-flex h-[40px] items-center rounded-lg px-[16px] text-sm font-semibold text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex h-[40px] items-center rounded-lg px-8 text-sm font-semibold text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             Report it
           </button>
@@ -513,7 +513,7 @@ export function BuildStatus({
         {row.footerLink.buyFor !== undefined ? (
           <BuyCreditsButton
             need={row.footerLink.buyFor}
-            className="mt-[4px] inline-block text-sm font-semibold text-text-link outline-none transition-colors duration-fast hover:text-text-link-hover focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="mt-2 inline-block text-sm font-semibold text-text-link outline-none transition-colors duration-fast hover:text-text-link-hover focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             {row.footerLink.label}
           </BuyCreditsButton>
@@ -521,7 +521,7 @@ export function BuildStatus({
           !(inChat && row.footerLink.href === HOME_LINK.href) && (
             <Link
               href={row.footerLink.href}
-              className="mt-[4px] inline-block text-sm font-semibold text-text-link no-underline outline-none transition-colors duration-fast hover:text-text-link-hover focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="mt-2 inline-block text-sm font-semibold text-text-link no-underline outline-none transition-colors duration-fast hover:text-text-link-hover focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               {row.footerLink.label}
             </Link>
@@ -549,25 +549,25 @@ export function BuildConceptCard({ job }: { job: BuildJob }) {
 function ConceptHeader({ job, row }: { job: BuildJob; row: StateRow }) {
   const done = statusOf(job) === "ready";
   return (
-    <div className="flex items-start gap-[12px] rounded-xl bg-bg-subtle p-[12px]">
+    <div className="flex items-start gap-6 rounded-xl bg-bg-subtle p-6">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={job.conceptImageUrl}
         alt={`Locked concept: ${job.title}`}
-        className="h-[56px] w-[56px] shrink-0 rounded-lg object-cover"
+        className="h-[48px] w-[48px] shrink-0 rounded-lg object-cover"
       />
       <div className="min-w-0 flex-1">
         <span className="text-sm text-text-tertiary">
           Concept {job.conceptNumber} · {done ? "Ready" : "In build"}
         </span>
-        <h2 className="mt-[4px] text-lg font-semibold text-text-primary">
+        <h2 className="mt-2 text-lg font-semibold text-text-primary">
           {job.title}
         </h2>
-        <p className="mt-[2px] text-sm text-text-tertiary">{job.summary}</p>
+        <p className="mt-1 text-sm text-text-tertiary">{job.summary}</p>
       </div>
       <span
         className={[
-          "inline-flex h-[26px] shrink-0 items-center rounded-full px-[10px] text-xs font-semibold",
+          "inline-flex h-[24px] shrink-0 items-center rounded-full px-5 text-xs font-semibold",
           BADGE_TONE[row.badge.tone],
         ].join(" ")}
       >
@@ -598,7 +598,7 @@ function BuildItemRow({
   const canRetry = item.status === "failed" && !systemFailure;
 
   return (
-    <li className="flex items-start gap-[12px] rounded-xl border border-border bg-bg-surface p-[12px]">
+    <li className="flex items-start gap-6 rounded-xl border border-border bg-bg-surface p-6">
       <span
         aria-hidden
         className="inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-lg bg-bg-subtle text-text-secondary"
@@ -606,7 +606,7 @@ function BuildItemRow({
         <Icon icon={KIND_ICON[item.kind]} />
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-[12px]">
+        <div className="flex items-start justify-between gap-6">
           <div className="min-w-0">
             <p className="text-md font-semibold text-text-primary">{label}</p>
             <p className="text-sm text-text-tertiary">
@@ -627,7 +627,7 @@ function BuildItemRow({
           <button
             type="button"
             onClick={onRetry}
-            className="mt-[8px] inline-flex h-[32px] items-center gap-[8px] rounded-lg border border-solid border-border bg-bg-surface px-[12px] text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="mt-4 inline-flex h-[32px] items-center gap-4 rounded-lg border border-solid border-border bg-bg-surface px-6 text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <Icon icon={Refresh01Icon} size={14} />
             Retry {label}
@@ -641,7 +641,7 @@ function BuildItemRow({
             aria-valuenow={item.progress}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="mt-[8px] h-[6px] w-full overflow-hidden rounded-full bg-bg-subtle"
+            className="mt-4 h-[6px] w-full overflow-hidden rounded-full bg-bg-subtle"
           >
             <div
               className="h-full w-full origin-left bg-bg-brand transition-transform duration-normal ease-decelerate"

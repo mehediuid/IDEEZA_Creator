@@ -22,10 +22,10 @@ import { SAVE_FAILED, SettingsCard, SettingsRow } from "./settings-card";
 import { SettingsFrame } from "./settings-frame";
 
 /** A 44 px touch target round the 24 px switch on phones (its hit area, not its look). */
-const TOGGLE_TAP = "max-md:after:absolute max-md:after:-inset-[10px] max-md:after:content-['']";
+const TOGGLE_TAP = "max-md:after:absolute max-md:after:-inset-5 max-md:after:content-['']";
 const SEG_TAP = "max-md:!h-[var(--touch-min)]";
 /** A row whose control is a segmented choice: the control goes under its label when the page is narrow. */
-const STACK = "[@container(max-width:639px)]:flex-col [@container(max-width:639px)]:items-stretch [@container(max-width:639px)]:gap-[8px]";
+const STACK = "[@container(max-width:639px)]:flex-col [@container(max-width:639px)]:items-stretch [@container(max-width:639px)]:gap-4";
 
 const THEMES = [
   { value: "light", label: "Light" },
@@ -185,9 +185,9 @@ export function AppearancePage() {
 /** The keys Single-key shortcuts turns on and off, per editor, from the tables the editors run. */
 function ShortcutList({ on }: { on: boolean }) {
   return (
-    <div className="flex flex-col gap-[12px] border-b border-solid border-border py-[12px]">
+    <div className="flex flex-col gap-6 border-b border-solid border-border py-6">
       {!on && <p className="m-0 text-sm leading-sm text-text-tertiary">Off: these keys do nothing now.</p>}
-      <div className="grid gap-[16px] [@container(min-width:640px)]:grid-cols-3">
+      <div className="grid gap-8 [@container(min-width:640px)]:grid-cols-3">
         {SHORTCUT_EDITORS.map((ed) => (
           <ShortcutGroup key={ed.name} name={ed.name} keys={ed.keys} />
         ))}
@@ -199,15 +199,15 @@ function ShortcutList({ on }: { on: boolean }) {
 function ShortcutGroup({ name, keys }: (typeof SHORTCUT_EDITORS)[number]) {
   const headingId = React.useId();
   return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-[8px]">
+    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-4">
       <h3 id={headingId} className="m-0 text-sm font-semibold leading-sm text-text-secondary">
         {name}
       </h3>
-      <dl className="m-0 flex flex-col gap-[6px]">
+      <dl className="m-0 flex flex-col gap-3">
         {keys.map((s) => (
-          <div key={s.id} className="flex items-start gap-[8px]">
+          <div key={s.id} className="flex items-start gap-4">
             <dt className="shrink-0">
-              <kbd className="inline-flex h-[24px] min-w-[24px] items-center justify-center gap-[4px] rounded-md border border-solid border-border bg-bg-subtle px-[6px] font-mono text-sm leading-sm font-medium text-text-primary">
+              <kbd className="inline-flex h-[24px] min-w-[24px] items-center justify-center gap-2 rounded-md border border-solid border-border bg-bg-subtle px-3 font-mono text-sm leading-sm font-medium text-text-primary">
                 {s.shift && <span>Shift</span>}
                 {s.key}
               </kbd>

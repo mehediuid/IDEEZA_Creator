@@ -39,8 +39,8 @@ export function ProjectSkeleton() {
             <Bone className="mt-3 h-6 w-4/5 max-w-[62ch]" />
             <div className="mt-16 flex items-end gap-2 border-b border-solid border-border">
               <Bone className="h-[36px] w-[96px] rounded-b-none" />
-              <Bone className="h-[36px] w-[72px] rounded-b-none" />
-              <Bone className="h-[36px] w-[88px] rounded-b-none" />
+              <Bone className="h-[36px] w-[64px] rounded-b-none" />
+              <Bone className="h-[36px] w-[80px] rounded-b-none" />
             </div>
             <div className="mt-10 grid grid-cols-1 gap-8 [@container(min-width:640px)]:grid-cols-2">
               {[0, 1].map((i) => (

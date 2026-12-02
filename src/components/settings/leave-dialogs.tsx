@@ -67,9 +67,9 @@ function useOnline(): boolean {
 /** The account's facts as label / value rows. */
 function FactRows({ rows }: { rows: LeaveFact[] }) {
   return (
-    <dl className="m-0 flex flex-col rounded-lg border border-solid border-border px-[12px]">
+    <dl className="m-0 flex flex-col rounded-lg border border-solid border-border px-6">
       {rows.map((r) => (
-        <div key={r.id} className="flex items-baseline justify-between gap-[16px] border-b border-solid border-border py-[10px] last:border-b-0">
+        <div key={r.id} className="flex items-baseline justify-between gap-8 border-b border-solid border-border py-5 last:border-b-0">
           <dt className="shrink-0 text-md leading-md text-text-secondary">{r.label}</dt>
           <dd className="m-0 min-w-0 text-right text-md leading-md text-text-primary [overflow-wrap:anywhere]">{r.value}</dd>
         </div>
@@ -80,7 +80,7 @@ function FactRows({ rows }: { rows: LeaveFact[] }) {
 
 function FactBones() {
   return (
-    <div aria-label="Loading" role="status" className="flex flex-col gap-[8px]">
+    <div aria-label="Loading" role="status" className="flex flex-col gap-4">
       {[0, 1, 2, 3].map((i) => (
         <Skeleton key={i} shape="text" size="md" className="w-full" />
       ))}
@@ -91,13 +91,13 @@ function FactBones() {
 /** What has to settle first, each row opening where it gets settled. */
 function Blocked({ words, rows }: { words: { title: string; body: string }; rows: LeaveBlock[] }) {
   return (
-    <div className="flex flex-col gap-[8px]">
+    <div className="flex flex-col gap-4">
       <Banner tone="error" title={words.title}>
         {words.body}
       </Banner>
       <ul className="m-0 flex list-none flex-col p-0">
         {rows.map((b) => (
-          <li key={b.id} className="flex items-baseline justify-between gap-[16px] border-b border-solid border-border py-[10px] last:border-b-0">
+          <li key={b.id} className="flex items-baseline justify-between gap-8 border-b border-solid border-border py-5 last:border-b-0">
             <span className="text-md leading-md text-text-secondary">{b.label}</span>
             <Link href={b.href.web} className={cn(TEXT_LINK, "text-right [overflow-wrap:anywhere]")}>
               {b.value}
@@ -137,7 +137,7 @@ function ConfirmItsYou({ email, proof, disabled, heading = true }: { email: stri
   const f = proof.field;
   const error = f.wrong ? "That’s not your password." : "";
   return (
-    <section className="flex flex-col gap-[12px]" aria-label="Confirm it’s you">
+    <section className="flex flex-col gap-6" aria-label="Confirm it’s you">
       {heading && <h3 className={SECTION}>Confirm it’s you</h3>}
       {proof.passwordless ? (
         f.vouched ? (
@@ -145,7 +145,7 @@ function ConfirmItsYou({ email, proof, disabled, heading = true }: { email: stri
         ) : f.sent ? (
           <DemoCodeStep email={email} onVerified={() => f.setVouched(true)} />
         ) : (
-          <div className="flex flex-col items-start gap-[8px]">
+          <div className="flex flex-col items-start gap-4">
             <p className={NOTE}>You joined with Google or Facebook, so we’ll send a code to {email}.</p>
             <Button type="button" hierarchy="secondary" size="md" className={TAP} disabled={disabled} onClick={() => f.setSent(true)}>
               Send code
@@ -229,9 +229,9 @@ export function DeactivateDialog({ onClose, onSwitch }: { onClose: () => void; o
       title="Deactivate account"
       description={leftHeadingOf("deactivated", "Sign in", "").line}
       footer={
-        <div className="flex w-full flex-col gap-[8px]">
+        <div className="flex w-full flex-col gap-4">
           <Failure text={confirm.failed ? "Couldn’t deactivate your account. Nothing changed. Try again." : !online ? OFFLINE : null} />
-          <div className="flex flex-wrap items-center justify-end gap-[8px]">
+          <div className="flex flex-wrap items-center justify-end gap-4">
             <Button type="button" hierarchy="secondary" size="md" className={TAP} disabled={confirm.busy} onClick={close}>
               Cancel
             </Button>
@@ -242,9 +242,9 @@ export function DeactivateDialog({ onClose, onSwitch }: { onClose: () => void; o
         </div>
       }
     >
-      <div className="flex flex-col gap-[20px]">
+      <div className="flex flex-col gap-10">
         {blocked && <Blocked words={BLOCKED_DEACTIVATE} rows={bids} />}
-        <section className="flex flex-col gap-[12px]" aria-label="What happens">
+        <section className="flex flex-col gap-6" aria-label="What happens">
           <h3 className={SECTION}>What happens</h3>
           {ready ? <FactRows rows={deactivateFactsOf(facts, "Sign in", ends)} /> : <FactBones />}
         </section>
@@ -288,7 +288,7 @@ export function DeleteDialog({ onClose, onSwitch }: { onClose: () => void; onSwi
 
   const footer =
     at < 2 ? (
-      <div className="flex w-full flex-wrap items-center justify-end gap-[8px]">
+      <div className="flex w-full flex-wrap items-center justify-end gap-4">
         {at > 0 && (
           <Button type="button" hierarchy="ghost" size="md" className={cn("mr-auto", TAP)} onClick={() => setAt(at - 1)}>
             Back
@@ -302,9 +302,9 @@ export function DeleteDialog({ onClose, onSwitch }: { onClose: () => void; onSwi
         </Button>
       </div>
     ) : (
-      <div className="flex w-full flex-col gap-[8px]">
+      <div className="flex w-full flex-col gap-4">
         <Failure text={confirm.failed ? "Couldn’t delete your account. Nothing changed. Try again." : !online ? OFFLINE : null} />
-        <div className="flex flex-wrap items-center justify-end gap-[8px]">
+        <div className="flex flex-wrap items-center justify-end gap-4">
           <Button type="button" hierarchy="ghost" size="md" className={cn("mr-auto", TAP)} disabled={confirm.busy} onClick={() => setAt(1)}>
             Back
           </Button>
@@ -340,7 +340,7 @@ export function DeleteDialog({ onClose, onSwitch }: { onClose: () => void; onSwi
       description={`Step ${at + 1} of ${STEPS.length}: ${STEPS[at]}`}
       footer={footer}
     >
-      <div className="flex flex-col gap-[20px]">
+      <div className="flex flex-col gap-10">
         {at === 0 && (
           <>
             <p className={NOTE}>Optional. It helps us make IDEEZA better.</p>
@@ -348,7 +348,7 @@ export function DeleteDialog({ onClose, onSwitch }: { onClose: () => void; onSwi
               {LEAVE_REASONS.map((r) => (
                 <label
                   key={r.id}
-                  className="flex min-h-[var(--touch-min)] cursor-pointer items-center gap-[12px] rounded-lg px-[12px] py-[8px] hover:bg-bg-subtle has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus"
+                  className="flex min-h-[var(--touch-min)] cursor-pointer items-center gap-6 rounded-lg px-6 py-4 hover:bg-bg-subtle has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus"
                 >
                   <input type="radio" name={name} checked={reason === r.id} onChange={() => setReason(r.id)} className="sr-only" />
                   <Radio checked={reason === r.id} decorative />
@@ -356,7 +356,7 @@ export function DeleteDialog({ onClose, onSwitch }: { onClose: () => void; onSwi
                 </label>
               ))}
             </div>
-            <div className="flex flex-col gap-[6px]">
+            <div className="flex flex-col gap-3">
               <label htmlFor={ids.note.id} className="sr-only">
                 Tell us more (optional)
               </label>

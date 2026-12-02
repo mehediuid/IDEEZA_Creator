@@ -112,9 +112,9 @@ function PublicProfileCard() {
       }
     >
       {hydrated && photo.hydrated ? (
-        <div className="flex items-center gap-[12px] py-[8px]">
+        <div className="flex items-center gap-6 py-4">
           <Avatar size="md" initials={initialsOf(name, fields.latinName || null)} src={photo.url ?? undefined} className="shrink-0" />
-          <div className="flex min-w-0 flex-col gap-[2px]">
+          <div className="flex min-w-0 flex-col gap-1">
             <Link href={href} className={cn(LINK, "w-fit text-text-primary")}>
               {name}
             </Link>
@@ -124,7 +124,7 @@ function PublicProfileCard() {
           </div>
         </div>
       ) : (
-        <div className="flex items-center gap-[12px] py-[8px]">
+        <div className="flex items-center gap-6 py-4">
           <Skeleton shape="block" className="size-[40px] shrink-0 rounded-full" />
           <Skeleton shape="text" size="md" className="w-[200px] max-w-full" />
         </div>
@@ -179,8 +179,8 @@ function HandleCard() {
       {editing ? (
         <HandleForm formRef={formRef} initial={fields.handle} host={host} onDone={stop} />
       ) : hydrated ? (
-        <div className="flex flex-col gap-[8px] py-[8px]">
-          <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[8px]">
+        <div className="flex flex-col gap-4 py-4">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
             <Link href={path} className={LINK}>
               {`${host}${path}`}
             </Link>
@@ -204,7 +204,7 @@ function HandleCard() {
           </p>
         </div>
       ) : (
-        <Skeleton shape="text" size="md" className="my-[8px] w-[240px] max-w-full" />
+        <Skeleton shape="text" size="md" className="my-4 w-[240px] max-w-full" />
       )}
     </SettingsCard>
   );
@@ -246,8 +246,8 @@ function HandleForm({
   };
 
   const note = problem ? null : h ? (
-    <span className="flex items-start gap-[6px] text-text-success">
-      <Icon icon={CheckmarkCircle02Icon} size={16} className="mt-[2px] shrink-0" />
+    <span className="flex items-start gap-3 text-text-success">
+      <Icon icon={CheckmarkCircle02Icon} size={16} className="mt-1 shrink-0" />
       <span className="[overflow-wrap:anywhere]">{`${h === initial ? "Your address" : "Available"}: ${host}/creators/${h}`}</span>
     </span>
   ) : (
@@ -255,7 +255,7 @@ function HandleForm({
   );
 
   return (
-    <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-[8px] pt-[8px]">
+    <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-4 pt-4">
       <label htmlFor={id} className={FIELD_LABEL}>
         Handle
       </label>
@@ -311,9 +311,9 @@ function LegalNameCard() {
       {editing ? (
         <LegalNameForm formRef={formRef} initial={identity.legalName} onDone={stop} />
       ) : hydrated ? (
-        <p className={cn(VALUE, "py-[8px]", !identity.legalName && "text-text-tertiary")}>{identity.legalName || "Not given yet"}</p>
+        <p className={cn(VALUE, "py-4", !identity.legalName && "text-text-tertiary")}>{identity.legalName || "Not given yet"}</p>
       ) : (
-        <Skeleton shape="text" size="md" className="my-[8px] w-[200px] max-w-full" />
+        <Skeleton shape="text" size="md" className="my-4 w-[200px] max-w-full" />
       )}
     </SettingsCard>
   );
@@ -332,7 +332,7 @@ function LegalNameForm({ formRef, initial, onDone }: { formRef: React.RefObject<
     onDone();
   };
   return (
-    <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-[8px] pt-[8px]">
+    <form ref={formRef} onSubmit={submit} noValidate className="flex flex-col gap-4 pt-4">
       <label htmlFor={id} className={FIELD_LABEL}>
         Legal name
       </label>
@@ -380,19 +380,19 @@ function WalletCard() {
       }
     >
       {wallet === undefined ? (
-        <Skeleton shape="text" size="md" className="my-[8px] w-[240px] max-w-full" />
+        <Skeleton shape="text" size="md" className="my-4 w-[240px] max-w-full" />
       ) : connected && id && state ? (
-        <div className="flex flex-col gap-[4px] py-[8px]">
+        <div className="flex flex-col gap-2 py-4">
           <p className={cn(VALUE, "font-mono")} title={demoAddress(id)}>
             {shortAddress(demoAddress(id))}
           </p>
-          <p className="m-0 flex flex-wrap items-center gap-x-[8px] gap-y-[4px] text-sm leading-sm text-text-secondary">
+          <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm leading-sm text-text-secondary">
             {`${identityLabelOf(id)} · ${networkLabelOf(state.network)}`}
             <TestnetDemoBadge />
           </p>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-[8px] py-[8px]">
+        <div className="flex flex-wrap items-center gap-4 py-4">
           <p className={cn(VALUE, "text-text-secondary")}>Not connected</p>
           <TestnetDemoBadge />
         </div>
@@ -428,20 +428,20 @@ function SignInCard() {
       title="Sign-in and security"
       description="Your account and your work live in this browser only, and clearing its data removes them. Keep a copy."
     >
-      <div className="flex flex-col items-start gap-[12px] py-[8px]">
+      <div className="flex flex-col items-start gap-6 py-4">
         {hydrated ? (
           <p className={VALUE}>
             Signed in as <strong className="font-semibold">{account?.email}</strong>
           </p>
         ) : (
-          <Skeleton shape="text" size="md" className="my-[2px] w-[240px] max-w-full" />
+          <Skeleton shape="text" size="md" className="my-1 w-[240px] max-w-full" />
         )}
         <Link href="/settings/data#download" className={buttonVariants({ hierarchy: "tonal", size: "md", className: TAP })}>
           <Icon icon={Download04Icon} size={16} />
           Download your information
         </Link>
       </div>
-      <div className="mt-[8px] flex flex-col border-t border-solid border-border">
+      <div className="mt-4 flex flex-col border-t border-solid border-border">
         <SettingsRow id="deactivate" label="Deactivate account" help={rows.deactivate} onClick={() => setLeave("deactivate")} disabled={!hydrated} />
         <SettingsRow
           id="delete-account"

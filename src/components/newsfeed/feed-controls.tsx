@@ -47,13 +47,13 @@ export function FeedControls({
   };
 
   return (
-    <div className="flex flex-col gap-[20px]">
+    <div className="flex flex-col gap-10">
       {/* Search — the narrow column on the frame's left edge: a field the
           full frame wide (2200 px at 2560) is too long to read as one box. */}
       <form onSubmit={submitSearch} role="search" className={`relative ${NARROW_COLUMN}`}>
         <span
           aria-hidden
-          className="pointer-events-none absolute left-[16px] top-1/2 -translate-y-1/2 text-text-tertiary"
+          className="pointer-events-none absolute left-8 top-1/2 -translate-y-1/2 text-text-tertiary"
         >
           <Icon icon={Search01Icon} size={18} />
         </span>
@@ -63,9 +63,9 @@ export function FeedControls({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="What do you want to build?"
           aria-label="Search projects and creators"
-          className="h-[48px] w-full rounded-full border border-border bg-bg-surface pl-[44px] pr-[108px] text-md text-text-primary outline-none transition-colors duration-fast hover:border-border-strong focus:border-border-focus placeholder:text-text-tertiary"
+          className="h-[48px] w-full rounded-full border border-border bg-bg-surface pl-20 pr-[108px] text-md text-text-primary outline-none transition-colors duration-fast hover:border-border-strong focus:border-border-focus placeholder:text-text-tertiary"
         />
-        <Button type="submit" hierarchy="primary" size="md" className="absolute right-[6px] top-1/2 -translate-y-1/2">
+        <Button type="submit" hierarchy="primary" size="md" className="absolute right-3 top-1/2 -translate-y-1/2">
           Search
         </Button>
       </form>
@@ -75,7 +75,7 @@ export function FeedControls({
         role="group"
         aria-label="Feed mode"
         data-tour="feed-modes"
-        className="inline-flex w-fit rounded-full border border-border bg-bg-surface p-[3px]"
+        className="inline-flex w-fit rounded-full border border-border bg-bg-surface p-1"
       >
         {MODES.map((m) => {
           const active = params.mode === m.id;
@@ -85,9 +85,9 @@ export function FeedControls({
               type="button"
               aria-pressed={active}
               onClick={() => onChange({ mode: m.id })}
-              className={`inline-flex h-[32px] items-center rounded-full px-[16px] text-sm font-semibold outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus ${
+              className={`inline-flex h-[32px] items-center rounded-full px-8 text-sm font-semibold outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus ${
                 active
-                  ? "bg-violet-600 text-text-on-brand"
+                  ? "bg-bg-brand text-text-on-brand"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
@@ -98,9 +98,9 @@ export function FeedControls({
       </div>
 
       {/* Category chips + sort */}
-      <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[10px]">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-5">
         <span className="text-sm font-semibold text-text-primary">Popular</span>
-        <div data-tour="feed-categories" className="flex flex-wrap items-center gap-[8px]">
+        <div data-tour="feed-categories" className="flex flex-wrap items-center gap-4">
           {CATEGORIES.map((c) => {
             const active = params.category === c.id;
             return (
@@ -109,7 +109,7 @@ export function FeedControls({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onChange({ category: c.id })}
-                className={`inline-flex h-[32px] items-center rounded-full border px-[14px] text-sm font-medium outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus ${
+                className={`inline-flex h-[32px] items-center rounded-full border px-7 text-sm font-medium outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus ${
                   active
                     ? "border-transparent bg-bg-brand-subtle text-text-brand"
                     : "border-border bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary"
@@ -148,7 +148,7 @@ function SortSelect({
         id="feed-sort"
         value={value}
         onChange={(e) => onChange(e.target.value as SortKey)}
-        className="h-[36px] appearance-none rounded-full border border-border bg-bg-surface pl-[14px] pr-[36px] text-sm font-medium text-text-primary outline-none transition-colors duration-fast hover:border-border-strong focus:border-border-focus"
+        className="h-[36px] appearance-none rounded-full border border-border bg-bg-surface pl-7 pr-16 text-sm font-medium text-text-primary outline-none transition-colors duration-fast hover:border-border-strong focus:border-border-focus"
       >
         {SORTS.map((s) => (
           <option key={s.id} value={s.id}>
@@ -158,7 +158,7 @@ function SortSelect({
       </select>
       <span
         aria-hidden
-        className="pointer-events-none absolute right-[12px] top-1/2 -translate-y-1/2 text-text-tertiary"
+        className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 text-text-tertiary"
       >
         <Icon icon={ArrowDown01Icon} size={16} />
       </span>

@@ -577,9 +577,9 @@ function CommentsSkeleton() {
       <div className="flex gap-6 p-4">
         <Skeleton shape="circle" className="size-[40px]" />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <Skeleton shape="block" className="h-[83px] w-full rounded-xl" />
-          <div className="flex h-[34px] items-center justify-end">
-            <Skeleton shape="block" className="h-[34px] w-[56px]" />
+          <Skeleton shape="block" className="h-[80px] w-full rounded-xl" />
+          <div className="flex h-[32px] items-center justify-end">
+            <Skeleton shape="block" className="h-[32px] w-[48px]" />
           </div>
         </div>
       </div>

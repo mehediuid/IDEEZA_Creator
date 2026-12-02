@@ -64,7 +64,7 @@ export default function BuildBriefPage({ params }: { params: Promise<{ jobId: st
     <div
       role="status"
       aria-live="polite"
-      className="flex min-h-full w-full items-center justify-center px-[16px] py-[48px] text-md text-text-tertiary"
+      className="flex min-h-full w-full items-center justify-center px-8 py-24 text-md text-text-tertiary"
     >
       {label}
     </div>

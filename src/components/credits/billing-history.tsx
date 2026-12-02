@@ -47,9 +47,9 @@ export function BillingHistory() {
 
   if (all.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-[12px] py-[64px] text-center">
+      <div className="flex flex-col items-center gap-6 py-32 text-center">
         <span aria-hidden className="text-text-tertiary">
-          <Icon icon={Download04Icon} size={28} />
+          <Icon icon={Download04Icon} size={24} />
         </span>
         <p className="text-lg leading-lg text-text-primary">No payments yet</p>
         <p className="max-w-[52ch] text-md leading-md text-text-secondary">
@@ -63,8 +63,8 @@ export function BillingHistory() {
   }
 
   return (
-    <div className="@container flex flex-col gap-[16px]">
-      <div className="flex flex-wrap items-center justify-between gap-[12px]">
+    <div className="@container flex flex-col gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-6">
         <SearchInput
           aria-label="Search by order ID"
           placeholder="Search by order ID"
@@ -92,7 +92,7 @@ export function BillingHistory() {
       </div>
 
       {shown.length === 0 ? (
-        <p role="status" className="rounded-xl border border-solid border-border p-[20px] text-lg leading-lg text-text-secondary">
+        <p role="status" className="rounded-xl border border-solid border-border p-10 text-lg leading-lg text-text-secondary">
           No payment matches “{query.trim()}”{year !== ALL ? ` in ${year}` : ""}.
         </p>
       ) : (
@@ -104,11 +104,11 @@ export function BillingHistory() {
             <thead className="bg-bg-subtle text-lg leading-lg text-text-primary">
               <tr>
                 {["Transaction ID", "Date & time", "Payment by", "Plan name", "Amount", "Status"].map((h) => (
-                  <th key={h} scope="col" className="px-[16px] py-[12px] font-medium">
+                  <th key={h} scope="col" className="px-8 py-6 font-medium">
                     {h}
                   </th>
                 ))}
-                <th scope="col" className="w-[56px] px-[16px] py-[12px]">
+                <th scope="col" className="w-[48px] px-8 py-6">
                   <span className="sr-only">Invoice</span>
                 </th>
               </tr>
@@ -118,18 +118,18 @@ export function BillingHistory() {
                 const coin = r.paidWith.startsWith("USDT") ? "USDT" : r.paidWith.startsWith("IDZ") ? "IDZ" : null;
                 return (
                   <tr key={r.id} className="border-t border-solid border-border">
-                    <th scope="row" className="whitespace-nowrap px-[16px] py-[12px] font-regular text-text-primary">
+                    <th scope="row" className="whitespace-nowrap px-8 py-6 font-regular text-text-primary">
                       {r.number}
                     </th>
-                    <td className="whitespace-nowrap px-[16px] py-[12px] tabular-nums text-text-primary">{stamp(r.ts)}</td>
-                    <td className="whitespace-nowrap px-[16px] py-[12px] text-text-primary">
-                      <span className="inline-flex items-center gap-[8px]">
+                    <td className="whitespace-nowrap px-8 py-6 tabular-nums text-text-primary">{stamp(r.ts)}</td>
+                    <td className="whitespace-nowrap px-8 py-6 text-text-primary">
+                      <span className="inline-flex items-center gap-4">
                         {coin && <CoinGlyph coin={coin} />}
                         {r.paidWith}
                       </span>
                     </td>
-                    <td className="px-[16px] py-[12px] text-text-primary">{r.item}</td>
-                    <td className="px-[16px] py-[12px] tabular-nums text-text-primary">
+                    <td className="px-8 py-6 text-text-primary">{r.item}</td>
+                    <td className="px-8 py-6 tabular-nums text-text-primary">
                       {usd(r.total)}
                       {r.coupon && (
                         <span className="block text-sm leading-sm text-text-secondary">
@@ -137,10 +137,10 @@ export function BillingHistory() {
                         </span>
                       )}
                     </td>
-                    <td className={cn("px-[16px] py-[12px]", r.status === "Paid" ? "text-text-success" : "text-text-secondary")}>
+                    <td className={cn("px-8 py-6", r.status === "Paid" ? "text-text-success" : "text-text-secondary")}>
                       {r.status === "Paid" ? "Successful" : r.status}
                     </td>
-                    <td className="px-[16px] py-[12px]">
+                    <td className="px-8 py-6">
                       <Link
                         href={invoiceHref(r.id)}
                         aria-label={`Invoice ${r.number}`}
@@ -157,8 +157,8 @@ export function BillingHistory() {
           </table>
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-[12px]">
-        <p className="flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+      <div className="flex flex-wrap items-center justify-between gap-6">
+        <p className="flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
           <TestnetDemoBadge /> Paid from the demo wallet on testnet. No real money moved.
         </p>
         {pageCount > 1 && <Pagination page={current} pageCount={pageCount} onChange={setPage} />}

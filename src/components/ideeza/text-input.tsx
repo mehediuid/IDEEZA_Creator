@@ -123,7 +123,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(func
           <span
             aria-hidden
             className={cn(
-              "inline-flex min-w-[60px] shrink-0 items-center justify-center bg-[var(--color-bg-subtle)] pr-[var(--spacing-5)] font-[family-name:var(--font-family-body)]",
+              "inline-flex min-w-[64px] shrink-0 items-center justify-center bg-[var(--color-bg-subtle)] pr-[var(--spacing-5)] font-[family-name:var(--font-family-body)]",
               disabled ? "text-[color:var(--color-input-placeholder)]" : "text-[color:var(--color-text-secondary)]",
               s.text,
               s.lh,

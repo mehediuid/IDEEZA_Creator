@@ -32,12 +32,12 @@ export function CostInfo({ note, label = "What this cost is" }: { note: string; 
             setShow(false);
           }
         }}
-        className="inline-flex size-[24px] shrink-0 items-center justify-center rounded-full text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:-my-[10px] [@media(pointer:coarse)]:size-[var(--touch-min)]"
+        className="inline-flex size-[24px] shrink-0 items-center justify-center rounded-full text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:-my-5 [@media(pointer:coarse)]:size-[var(--touch-min)]"
       >
         <Icon icon={InformationCircleIcon} size={16} />
       </button>
       {show && (
-        <span id={tipId} className="pointer-events-none absolute bottom-full left-1/2 z-popover mb-[4px] -translate-x-1/2">
+        <span id={tipId} className="pointer-events-none absolute bottom-full left-1/2 z-popover mb-2 -translate-x-1/2">
           <Tooltip label={note} wrap />
         </span>
       )}

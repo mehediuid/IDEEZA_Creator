@@ -99,7 +99,7 @@ function RequestBody({ draftId }: { draftId: string }) {
 /** A grey section bar, its heading and the action at its end (RQ02). */
 function SectionBar({ id, title, action }: { id: string; title: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-[8px] rounded-lg bg-bg-subtle px-[12px] py-[8px]">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-bg-subtle px-6 py-4">
       <h2 id={id} className="m-0 text-md font-semibold leading-md text-text-primary">
         {title}
       </h2>
@@ -257,10 +257,10 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
         title="Request Quote"
       />
       <div className={WITH_RAIL}>
-        <div className="flex min-w-0 flex-col gap-[24px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[16px] [container-type:inline-size] [@container(min-width:720px)]:px-[20px] [@container(min-width:720px)]:py-[20px]">
+        <div className="flex min-w-0 flex-col gap-12 rounded-xl border border-solid border-border bg-bg-surface px-8 py-8 [container-type:inline-size] [@container(min-width:720px)]:px-10 [@container(min-width:720px)]:py-10">
           {/* D11 */}
-          <section aria-labelledby={fid.received} className="flex flex-col gap-[16px] rounded-xl border border-solid border-border px-[16px] py-[16px]">
-            <div className="flex flex-wrap items-center justify-between gap-[8px]">
+          <section aria-labelledby={fid.received} className="flex flex-col gap-8 rounded-xl border border-solid border-border px-8 py-8">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <h2 id={fid.received} className="m-0 text-lg font-semibold leading-lg text-text-primary">
                 What the manufacturer will receive
               </h2>
@@ -269,16 +269,16 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
               </Badge>
             </div>
             {included.length ? (
-              <ul role="list" className="m-0 flex flex-col gap-[16px] p-0">
+              <ul role="list" className="m-0 flex flex-col gap-8 p-0">
                 {included.map((p) => (
-                  <li key={p.id} className="flex items-start gap-[12px]">
+                  <li key={p.id} className="flex items-start gap-6">
                     <PartThumb src={p.image} kind={p.kind} size={48} />
-                    <div className="flex min-w-0 flex-col gap-[6px]">
+                    <div className="flex min-w-0 flex-col gap-3">
                       <span className="text-md font-semibold leading-md text-text-primary">
                         {p.name}
                         {products.size > 1 && <span className="font-regular text-text-secondary"> · {p.productName}</span>}
                       </span>
-                      <ul role="list" aria-label={`${p.name} specification`} className="m-0 flex flex-wrap gap-[6px] p-0">
+                      <ul role="list" aria-label={`${p.name} specification`} className="m-0 flex flex-wrap gap-3 p-0">
                         {specChipsOf(p).map((c) => (
                           <li key={c}>
                             <Badge tone="brand">{c}</Badge>
@@ -301,9 +301,9 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
           </section>
 
           {/* D12, D13 */}
-          <section aria-labelledby={fid.services} className="flex flex-col gap-[12px]">
+          <section aria-labelledby={fid.services} className="flex flex-col gap-6">
             <SectionBar id={fid.services} title="What you need Quoted" />
-            <div className="grid grid-cols-1 gap-[12px] [@container(min-width:560px)]:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 [@container(min-width:560px)]:grid-cols-2">
               {SERVICES.map((s) => {
                 const on = form.services[s.id];
                 return (
@@ -314,12 +314,12 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
                     aria-checked={on}
                     onClick={() => set({ services: { ...form.services, [s.id]: !on } })}
                     className={cn(
-                      "flex items-start gap-[12px] rounded-xl border border-solid bg-bg-surface px-[16px] py-[12px] text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none",
+                      "flex items-start gap-6 rounded-xl border border-solid bg-bg-surface px-8 py-6 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none",
                       on ? "border-border-brand" : "border-border hover:bg-bg-subtle",
                     )}
                   >
-                    <Checkbox checked={on} decorative size="sm" className="mt-[2px] shrink-0" />
-                    <span className="flex min-w-0 flex-col gap-[2px]">
+                    <Checkbox checked={on} decorative size="sm" className="mt-1 shrink-0" />
+                    <span className="flex min-w-0 flex-col gap-1">
                       <span className="text-md font-semibold leading-md text-text-primary">{s.title}</span>
                       <span className="text-sm leading-sm text-text-secondary">{s.subtitle}</span>
                     </span>
@@ -328,7 +328,7 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
               })}
             </div>
             {form.services.assembly && (
-              <div className="flex flex-col gap-[12px] rounded-xl bg-bg-subtle px-[16px] py-[12px]">
+              <div className="flex flex-col gap-6 rounded-xl bg-bg-subtle px-8 py-6">
                 <p className="m-0 text-xs font-semibold uppercase leading-xs tracking-caps text-text-secondary">Assembly options</p>
                 <RadioChips label="Assembly process" options={ASSEMBLY_PROCESSES} value={form.process} onChange={(process) => set({ process })} />
                 <RadioChips label="Assembly sides" options={ASSEMBLY_SIDE_OPTIONS} value={form.sides} onChange={(sides) => set({ sides })} />
@@ -337,7 +337,7 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
           </section>
 
           {/* D14 */}
-          <section aria-labelledby={fid.sendTo} className="flex flex-col gap-[12px]">
+          <section aria-labelledby={fid.sendTo} className="flex flex-col gap-6">
             <SectionBar
               id={fid.sendTo}
               title="Send to"
@@ -348,10 +348,10 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
               }
             />
             {recipients.length ? (
-              <ul role="list" className="m-0 grid grid-cols-1 gap-[12px] p-0 [@container(min-width:560px)]:grid-cols-2">
+              <ul role="list" className="m-0 grid grid-cols-1 gap-6 p-0 [@container(min-width:560px)]:grid-cols-2">
                 {recipients.map((m) => (
-                  <li key={m.id} className="flex min-w-0 items-center gap-[8px] rounded-xl border border-solid border-border px-[12px] py-[12px]">
-                    <div className="flex min-w-0 flex-1 flex-col items-start gap-[8px]">
+                  <li key={m.id} className="flex min-w-0 items-center gap-4 rounded-xl border border-solid border-border px-6 py-6">
+                    <div className="flex min-w-0 flex-1 flex-col items-start gap-4">
                       <MfrAvatar m={m} size="md" className="max-w-full" />
                       <SampleTag />
                       <SendToFit m={m} draft={draft} services={form.services} volumes={volumes} />
@@ -373,10 +373,10 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
           </section>
 
           {/* D15 */}
-          <section aria-labelledby={fid.quantity} className="flex flex-col gap-[12px]">
+          <section aria-labelledby={fid.quantity} className="flex flex-col gap-6">
             <SectionBar id={fid.quantity} title="Quantity & Timeline" />
-            <div className="grid grid-cols-1 items-start gap-[16px] [@container(min-width:560px)]:grid-cols-2 [@container(min-width:880px)]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)]">
-              <div className="flex min-w-0 flex-col gap-[6px]">
+            <div className="grid grid-cols-1 items-start gap-8 [@container(min-width:560px)]:grid-cols-2 [@container(min-width:880px)]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.5fr)]">
+              <div className="flex min-w-0 flex-col gap-3">
                 <label htmlFor={fid.volume} className={LABEL}>
                   Quantity
                 </label>
@@ -396,13 +396,13 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
                   </span>
                 )}
                 {form.extra.length > 0 && (
-                  <ul role="list" aria-label="Also price for" className="m-0 mt-[6px] flex flex-col gap-[12px] p-0">
+                  <ul role="list" aria-label="Also price for" className="m-0 mt-3 flex flex-col gap-6 p-0">
                     {form.extra.map((x, i) => (
-                      <li key={x.key} className="flex flex-col gap-[6px]">
+                      <li key={x.key} className="flex flex-col gap-3">
                         <label htmlFor={`${fid.volume}-${x.key}`} className={LABEL}>
                           Also price for
                         </label>
-                        <div className="flex items-center gap-[8px]">
+                        <div className="flex items-center gap-4">
                           <NumberInput
                             id={`${fid.volume}-${x.key}`}
                             size="lg"
@@ -432,7 +432,7 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
                   <button
                     type="button"
                     onClick={() => set({ extra: [...form.extra, { key: nextKey.current++, text: "" }] })}
-                    className={cn(linkVariants({ size: "sm" }), "mt-[2px] inline-flex items-center gap-[6px] self-start [@media(pointer:coarse)]:min-h-[var(--touch-min)]")}
+                    className={cn(linkVariants({ size: "sm" }), "mt-1 inline-flex items-center gap-3 self-start [@media(pointer:coarse)]:min-h-[var(--touch-min)]")}
                   >
                     <Icon icon={Add01Icon} size={16} />
                     Also price another quantity
@@ -442,7 +442,7 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
                   <span className="text-sm leading-sm text-text-secondary">Manufacturers price each quantity. You order one of them when you accept.</span>
                 )}
               </div>
-              <div className="flex min-w-0 flex-col gap-[6px]">
+              <div className="flex min-w-0 flex-col gap-3">
                 <label htmlFor={fid.target} className={LABEL}>
                   Targeted Price (per unit) <span className="font-regular text-text-secondary">(optional)</span>
                 </label>
@@ -463,9 +463,9 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
                   </span>
                 )}
               </div>
-              <fieldset className="m-0 flex min-w-0 flex-col gap-[6px] border-0 p-0 [@container(min-width:560px)]:col-span-2 [@container(min-width:880px)]:col-span-1">
-                <legend className={cn(LABEL, "mb-[6px] p-0")}>Timeline</legend>
-                <div className="grid grid-cols-2 gap-[8px]">
+              <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0 [@container(min-width:560px)]:col-span-2 [@container(min-width:880px)]:col-span-1">
+                <legend className={cn(LABEL, "mb-3 p-0")}>Timeline</legend>
+                <div className="grid grid-cols-2 gap-4">
                   <TextInput
                     id={fid.from}
                     size="lg"
@@ -497,7 +497,7 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
           </section>
 
           {/* D16 */}
-          <section aria-labelledby={fid.requirement} className="flex flex-col gap-[12px]">
+          <section aria-labelledby={fid.requirement} className="flex flex-col gap-6">
             <SectionBar id={fid.requirement} title="Production Requirement" />
             <label htmlFor={`${fid.requirement}-field`} className={LABEL}>
               Requirement <span className="font-regular text-text-secondary">(optional)</span>
@@ -509,10 +509,10 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
         {/* D17–D19 */}
         <aside
           aria-label="Your Request"
-          className="flex min-w-0 flex-col gap-[16px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[16px] [@container(min-width:720px)]:px-[20px] [@container(min-width:720px)]:py-[20px] [@container(min-width:1024px)]:sticky [@container(min-width:1024px)]:top-[var(--layout-page-inset)]"
+          className="flex min-w-0 flex-col gap-8 rounded-xl border border-solid border-border bg-bg-surface px-8 py-8 [@container(min-width:720px)]:px-10 [@container(min-width:720px)]:py-10 [@container(min-width:1024px)]:sticky [@container(min-width:1024px)]:top-[var(--layout-page-inset)]"
         >
           <h2 className="m-0 text-lg font-semibold leading-lg text-text-primary">Your Request</h2>
-          <dl className="m-0 flex flex-col gap-[10px]">
+          <dl className="m-0 flex flex-col gap-5">
             {(
               [
                 ["Project", draft.projectName],
@@ -526,18 +526,18 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
                 ["Requirement", requirementText(form.requirement)],
               ] as const
             ).map(([k, v]) => (
-              <div key={k} className="flex items-baseline justify-between gap-[16px]">
+              <div key={k} className="flex items-baseline justify-between gap-8">
                 <dt className="shrink-0 text-md leading-md text-text-secondary">{k}</dt>
                 <dd className="m-0 text-right text-md font-medium leading-md text-text-primary">{v}</dd>
               </div>
             ))}
           </dl>
-          <div className="flex flex-col gap-[10px] border-t border-solid border-border pt-[12px]">
+          <div className="flex flex-col gap-5 border-t border-solid border-border pt-6">
             <p className="m-0 text-xs font-semibold uppercase leading-xs tracking-caps text-text-secondary">Ready to send</p>
-            <ul role="list" className="m-0 flex flex-col gap-[8px] p-0">
+            <ul role="list" className="m-0 flex flex-col gap-4 p-0">
               {ready.map((l) => (
-                <li key={l.id} className="flex items-start gap-[8px] text-md leading-md">
-                  <span aria-hidden className={cn("mt-[2px] inline-flex shrink-0", l.ok ? "text-[color:var(--color-icon-success)]" : "text-[color:var(--color-icon-warning)]")}>
+                <li key={l.id} className="flex items-start gap-4 text-md leading-md">
+                  <span aria-hidden className={cn("mt-1 inline-flex shrink-0", l.ok ? "text-[color:var(--color-icon-success)]" : "text-[color:var(--color-icon-warning)]")}>
                     <Icon icon={l.ok ? CheckmarkCircle02Icon : Alert02Icon} size={18} />
                   </span>
                   <span className="sr-only">{l.ok ? "Done: " : "Not yet: "}</span>
@@ -551,8 +551,8 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
                 </li>
               ))}
               {bareBoards && (
-                <li className="flex items-start gap-[8px] text-md leading-md">
-                  <span aria-hidden className="mt-[2px] inline-flex shrink-0 text-[color:var(--color-icon-secondary)]">
+                <li className="flex items-start gap-4 text-md leading-md">
+                  <span aria-hidden className="mt-1 inline-flex shrink-0 text-[color:var(--color-icon-secondary)]">
                     <Icon icon={InformationCircleIcon} size={18} />
                   </span>
                   <span className="sr-only">Note: </span>
@@ -561,7 +561,7 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
               )}
             </ul>
           </div>
-          <div className="flex flex-col gap-[8px] border-t border-solid border-border pt-[12px]">
+          <div className="flex flex-col gap-4 border-t border-solid border-border pt-6">
             <Button hierarchy="primary" size="lg" className={cn("w-full", TAP)} disabled={!!reason} loading={sending} aria-describedby={reason ? fid.reason : undefined} onClick={send}>
               Send quote request
             </Button>
@@ -579,7 +579,7 @@ function RequestForm({ data, draft, now }: { data: ManufacturingData; draft: Dra
         ref={barRef}
         role="region"
         aria-label="Send your request"
-        className="sticky bottom-[16px] z-10 mt-[16px] flex flex-wrap items-center justify-between gap-[12px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[12px] shadow-2 [@container(min-width:1024px)]:hidden"
+        className="sticky bottom-8 z-sticky mt-8 flex flex-wrap items-center justify-between gap-6 rounded-xl border border-solid border-border bg-bg-surface px-8 py-6 shadow-2 [@container(min-width:1024px)]:hidden"
       >
         <p className="m-0 text-md font-semibold leading-md text-text-primary">
           {readyCount} of {ready.length} ready

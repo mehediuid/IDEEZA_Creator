@@ -21,7 +21,7 @@ export interface ChoiceOption<T extends string> {
 }
 
 const ROW =
-  "flex min-h-[44px] items-start gap-[12px] rounded-lg px-[12px] py-[10px] transition-colors duration-fast has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus";
+  "flex min-h-[44px] items-start gap-6 rounded-lg px-6 py-5 transition-colors duration-fast has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus";
 
 export function ChoiceRow<T extends string>({
   name,
@@ -46,7 +46,7 @@ export function ChoiceRow<T extends string>({
         onChange={() => onChange(option.value)}
         className="sr-only"
       />
-      <Radio checked={checked} decorative disabled={off} className="mt-[2px]" />
+      <Radio checked={checked} decorative disabled={off} className="mt-1" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={cn("text-md font-medium leading-md", off ? "text-text-disabled" : "text-text-primary")}>{option.label}</span>
         {option.hint && <span className="text-md leading-md text-text-secondary">{option.hint}</span>}
@@ -97,13 +97,13 @@ export function SettingsChoiceDialog<T extends string>({
       title={title}
       description={description}
       footer={
-        <div className="flex w-full flex-col gap-[8px]">
+        <div className="flex w-full flex-col gap-4">
           {failed && (
             <p role="alert" className="m-0 text-md leading-md text-text-error">
               This browser couldn&apos;t save it (storage is full or blocked). Nothing changed.
             </p>
           )}
-          <div className="flex justify-end gap-[8px]">
+          <div className="flex justify-end gap-4">
             <Button type="button" hierarchy="secondary" size="lg" onClick={onClose}>
               Cancel
             </Button>
@@ -122,7 +122,7 @@ export function SettingsChoiceDialog<T extends string>({
         </div>
       }
     >
-      <div role="radiogroup" aria-label={title} className="flex flex-col gap-[2px]">
+      <div role="radiogroup" aria-label={title} className="flex flex-col gap-1">
         {options.map((o) => (
           <ChoiceRow key={o.value} name={name} option={o} checked={draft === o.value} onChange={setDraft} />
         ))}

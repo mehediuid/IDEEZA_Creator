@@ -51,24 +51,24 @@ export function SettingsCard({
     <section
       id={id}
       aria-labelledby={titleId}
-      className={cn("flex flex-col rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[16px]", className) + ARRIVED}
+      className={cn("flex flex-col rounded-xl border border-solid border-border bg-bg-surface px-8 py-8", className) + ARRIVED}
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-[16px] gap-y-[8px]">
-        <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id={titleId} className="m-0 text-lg font-semibold leading-lg text-text-primary">
             {title}
           </h2>
           {description != null && <p className="m-0 max-w-[62ch] text-md leading-md text-text-secondary">{description}</p>}
         </div>
-        {action != null && <div className="flex shrink-0 items-center gap-[8px]">{action}</div>}
+        {action != null && <div className="flex shrink-0 items-center gap-4">{action}</div>}
       </div>
-      {children != null && <div className="mt-[8px] flex flex-col">{children}</div>}
-      {footer != null && <div className="mt-auto flex flex-wrap items-center gap-[8px] pt-[16px]">{footer}</div>}
+      {children != null && <div className="mt-4 flex flex-col">{children}</div>}
+      {footer != null && <div className="mt-auto flex flex-wrap items-center gap-4 pt-8">{footer}</div>}
     </section>
   );
 }
 
-const ROW_BOX = "flex items-center justify-between gap-[16px] border-b border-solid border-border py-[12px] last:border-b-0";
+const ROW_BOX = "flex items-center justify-between gap-8 border-b border-solid border-border py-6 last:border-b-0";
 
 export function SettingsRow({
   id,
@@ -94,7 +94,7 @@ export function SettingsRow({
 }) {
   const labelId = React.useId();
   const text = (
-    <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+    <span className="flex min-w-0 flex-1 flex-col gap-1">
       <span id={labelId} className={cn("text-md font-medium leading-md", disabled ? "text-text-disabled" : "text-text-primary")}>
         {label}
       </span>
@@ -109,7 +109,7 @@ export function SettingsRow({
   );
   const linkClass = cn(
     ROW_BOX,
-    "-mx-[8px] rounded-lg px-[8px] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus",
+    "-mx-4 rounded-lg px-4 outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus",
     className,
   ) + ARRIVED;
   if (!control && href && !disabled) {
@@ -131,7 +131,7 @@ export function SettingsRow({
   return (
     <div id={id} role="group" aria-labelledby={labelId} className={cn(ROW_BOX, className) + ARRIVED}>
       {text}
-      {control != null && <div className="flex shrink-0 items-center gap-[8px]">{control}</div>}
+      {control != null && <div className="flex shrink-0 items-center gap-4">{control}</div>}
     </div>
   );
 }
@@ -139,7 +139,7 @@ export function SettingsRow({
 export function SettingsField({ label, children, className }: { label: React.ReactNode; children?: React.ReactNode; className?: string }) {
   const empty = children == null || children === "" || (Array.isArray(children) && children.length === 0);
   return (
-    <div className={cn("flex min-w-0 flex-col gap-[6px] py-[8px]", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-3 py-4", className)}>
       <span className="text-sm leading-sm text-text-tertiary">{label}</span>
       {empty ? (
         <span className="text-md leading-md text-text-tertiary">No information</span>
@@ -173,13 +173,13 @@ export function CardFormActions({
   error?: string | null;
 }) {
   return (
-    <div className="mt-[16px] flex flex-col gap-[8px]">
+    <div className="mt-8 flex flex-col gap-4">
       {error && (
         <p role="alert" className="m-0 text-md leading-md text-text-error">
           {error}
         </p>
       )}
-      <div className="flex flex-wrap justify-end gap-[8px]">
+      <div className="flex flex-wrap justify-end gap-4">
         <Button type="button" hierarchy="secondary" size="md" onClick={onCancel}>
           Cancel
         </Button>

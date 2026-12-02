@@ -61,7 +61,7 @@ const NO_RENDER = `Not enough credits — a concept render costs ${CONCEPT_COST}
  *  is aimed at this product. */
 function cardRoot(focused: boolean): string {
   return [
-    "scroll-mt-[16px] outline-none transition-[border-color,box-shadow] duration-normal ease-decelerate motion-reduce:transition-none",
+    "scroll-mt-8 outline-none transition-[border-color,box-shadow] duration-normal ease-decelerate motion-reduce:transition-none",
     ARRIVAL_RING,
     focused ? "border-border-brand" : "border-border",
   ].join(" ");
@@ -128,7 +128,7 @@ export function ImageTurn({
   // next build, and out of the project. The name keeps the rest of the line.
   const choices =
     buildChoice || onRemove ? (
-      <div className="flex shrink-0 items-center gap-[4px]">
+      <div className="flex shrink-0 items-center gap-2">
         {buildChoice && <BuildToggle what={what} choice={buildChoice} />}
         {onRemove && <RemoveButton what={what} onRemove={onRemove} />}
       </div>
@@ -139,7 +139,7 @@ export function ImageTurn({
   // failed remote can be left out or removed rather than holding up the
   // whole build, and the grid reads as one set of cards.
   const titleLine = choices ? (
-    <div className="flex min-h-[32px] items-center gap-[12px]">
+    <div className="flex min-h-[32px] items-center gap-6">
       <span className="min-w-0 flex-1 truncate text-md font-semibold text-text-primary">
         {productName ?? `Concept ${conceptLabel}`}
       </span>
@@ -182,7 +182,7 @@ export function ImageTurn({
       data-tour="chat-concept"
       tabIndex={-1}
       aria-label={name}
-      className={`flex w-full max-w-[640px] flex-col gap-[12px] rounded-2xl border bg-bg-surface p-[16px] ${cardRoot(focused)}`}
+      className={`flex w-full max-w-[640px] flex-col gap-6 rounded-2xl border bg-bg-surface p-8 ${cardRoot(focused)}`}
     >
       <ConceptHeader
         conceptLabel={conceptLabel}
@@ -202,18 +202,18 @@ export function ImageTurn({
           onError={() => setImgOk(false)}
           className={[
             "aspect-[16/10] w-full rounded-xl object-cover transition-[opacity,filter] duration-normal ease-decelerate",
-            leftOut ? "opacity-40 grayscale" : "",
+            leftOut ? "opacity-[var(--opacity-disabled)] grayscale" : "",
           ].join(" ")}
         />
       ) : turn.imageUrl ? (
-        <div className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-[8px] rounded-xl bg-bg-surface-raised px-[16px] text-center">
+        <div className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-4 rounded-xl bg-bg-surface-raised px-8 text-center">
           <p className="text-sm text-text-tertiary">
             Couldn&apos;t load this image.
           </p>
         </div>
       ) : null}
 
-      <div className="flex items-center gap-[8px]">
+      <div className="flex items-center gap-4">
         <p className="min-w-0 flex-1 truncate text-sm text-text-tertiary">
           <span className="font-semibold text-text-secondary">Prompt: </span>
           {turn.prompt}
@@ -231,7 +231,7 @@ export function ImageTurn({
           the free way to change the product, Edit spec, which sits on the
           Spec title marked Free: a maker who types "add a buzzer" into
           Refine pays for what Edit spec does free. */}
-      <div className={`flex flex-wrap items-center gap-[8px] ${CARD_ACTION_ROW}`}>
+      <div className={`flex flex-wrap items-center gap-4 ${CARD_ACTION_ROW}`}>
         <button
           type="button"
           onClick={onRefine}
@@ -266,7 +266,7 @@ export function ImageTurn({
             shortForRender
               ? OUTLINE_BUTTON_OFF
               : regenerating
-                ? "inline-flex h-[36px] items-center gap-[8px] rounded-lg border border-solid border-border-strong bg-bg-subtle px-[12px] text-sm font-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                ? "inline-flex h-[36px] items-center gap-4 rounded-lg border border-solid border-border-strong bg-bg-subtle px-6 text-sm font-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                 : OUTLINE_BUTTON
           }
         >
@@ -298,7 +298,7 @@ function BuildToggle({
     return (
       <span
         title="The concept this project started from is always built"
-        className="inline-flex h-[32px] items-center gap-[6px] px-[8px] text-sm font-medium text-text-tertiary"
+        className="inline-flex h-[32px] items-center gap-3 px-4 text-sm font-medium text-text-tertiary"
       >
         <Icon icon={LockIcon} size={14} />
         Always built
@@ -314,7 +314,7 @@ function BuildToggle({
       aria-label={`Include ${what} in the next build`}
       onClick={choice.onToggle}
       className={[
-        "inline-flex h-[32px] items-center gap-[8px] rounded-lg border border-solid px-[10px] text-sm font-medium outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+        "inline-flex h-[32px] items-center gap-4 rounded-lg border border-solid px-5 text-sm font-medium outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
         // The tick carries the selection colour; the chip around it stays
         // neutral, so four products in a build are four ticks, not four
         // violet slabs competing with the build button.
@@ -352,7 +352,7 @@ function RemoveButton({ what, onRemove }: { what: string; onRemove: () => void }
 // to a page of its own.
 function BuiltChip() {
   return (
-    <span className="ml-auto inline-flex h-[28px] items-center gap-[6px] rounded-lg bg-bg-success-subtle px-[10px] text-sm font-medium text-text-success">
+    <span className="ml-auto inline-flex h-[28px] items-center gap-3 rounded-lg bg-bg-success-subtle px-5 text-sm font-medium text-text-success">
       <Icon icon={CheckmarkBadge01Icon} size={14} />
       In this build
     </span>
@@ -380,8 +380,8 @@ function ConceptHeader({
   const now = useMinuteClock();
   const time = ts ? relativeLabel(ts, now) : "";
   return (
-    <header className="flex items-start justify-between gap-[12px]">
-      <div className="flex min-w-0 flex-col gap-[2px]">
+    <header className="flex items-start justify-between gap-6">
+      <div className="flex min-w-0 flex-col gap-1">
         <h3 className="truncate text-md font-semibold text-text-primary">
           {productName ?? `Concept ${conceptLabel}`}
         </h3>
@@ -451,9 +451,9 @@ function CopyPromptButton({ prompt }: { prompt: string }) {
             ? "Copied"
             : "Copy prompt"
       }
-      className="inline-flex h-[28px] shrink-0 items-center gap-[4px] rounded-lg px-[6px] text-sm font-medium text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-secondary focus-visible:ring-2 focus-visible:ring-border-focus"
+      className="inline-flex h-[28px] shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-secondary focus-visible:ring-2 focus-visible:ring-border-focus"
     >
-      <Icon icon={copied ? Tick02Icon : Copy01Icon} size={15} />
+      <Icon icon={copied ? Tick02Icon : Copy01Icon} size={14} />
       {copied && "Copied"}
     </button>
   );
@@ -497,26 +497,26 @@ function PendingImageTurn({
     <div
       id={productCardId(productId)}
       tabIndex={-1}
-      className={`relative flex aspect-[64/53] w-full max-w-[640px] flex-col items-center justify-center gap-[10px] overflow-hidden rounded-2xl border border-solid bg-bg-subtle ${cardRoot(focused)}`}
+      className={`relative flex aspect-[64/53] w-full max-w-[640px] flex-col items-center justify-center gap-5 overflow-hidden rounded-2xl border border-solid bg-bg-subtle ${cardRoot(focused)}`}
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-60"
+        className="pointer-events-none absolute inset-0 opacity-[var(--opacity-muted)]"
         style={{
           backgroundImage:
             "radial-gradient(var(--color-border-default) var(--border-width-1), transparent var(--border-width-1))",
           backgroundSize: "8px 8px",
         }}
       />
-      {header && <div className="absolute inset-x-0 top-0 p-[16px]">{header}</div>}
+      {header && <div className="absolute inset-x-0 top-0 p-8">{header}</div>}
       <div
         role="img"
         aria-label={`Drawing ${what}`}
-        className="relative flex flex-col items-center gap-[10px]"
+        className="relative flex flex-col items-center gap-5"
       >
         <span
           data-testid="turn-progress"
-          className="inline-flex items-center gap-[8px] rounded-full border border-solid border-border bg-bg-surface px-[16px] py-[8px] text-md font-medium tabular-nums text-text-secondary"
+          className="inline-flex items-center gap-4 rounded-full border border-solid border-border bg-bg-surface px-8 py-4 text-md font-medium tabular-nums text-text-secondary"
         >
           <span aria-hidden className="inline-flex motion-safe:animate-spin text-text-tertiary">
             <Icon icon={Refresh01Icon} size={14} />
@@ -578,11 +578,11 @@ function FailedImageTurn({
   const body = (
     // No role="alert" — the page-root RailAnnouncer already says this turn
     // failed the moment it lands, so a live region here spoke it twice.
-    <div className="flex gap-[12px]">
-      <span className="mt-[2px] inline-flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full bg-bg-error-subtle text-[var(--color-icon-error)]">
+    <div className="flex gap-6">
+      <span className="mt-1 inline-flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-full bg-bg-error-subtle text-[var(--color-icon-error)]">
         <Icon icon={Alert02Icon} size={16} />
       </span>
-      <div className="flex min-w-0 flex-col gap-[6px]">
+      <div className="flex min-w-0 flex-col gap-3">
         <p className="text-md font-semibold text-text-primary">
           Couldn&apos;t draft that concept
         </p>
@@ -605,8 +605,8 @@ function FailedImageTurn({
           title={disabled ? NO_RENDER : undefined}
           className={
             disabled
-              ? "mt-[4px] inline-flex h-[36px] w-fit items-center gap-[8px] rounded-lg border border-solid border-border bg-bg-subtle px-[14px] text-sm font-semibold text-text-disabled outline-none"
-              : "mt-[4px] inline-flex h-[36px] w-fit items-center gap-[8px] rounded-lg border border-solid border-border bg-bg-surface px-[14px] text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+              ? "mt-2 inline-flex h-[36px] w-fit items-center gap-4 rounded-lg border border-solid border-border bg-bg-subtle px-7 text-sm font-semibold text-text-disabled outline-none"
+              : "mt-2 inline-flex h-[36px] w-fit items-center gap-4 rounded-lg border border-solid border-border bg-bg-surface px-7 text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
           }
         >
           <Icon icon={Refresh01Icon} />
@@ -619,10 +619,10 @@ function FailedImageTurn({
     <div
       id={productCardId(productId)}
       tabIndex={-1}
-      className={`flex w-full max-w-[640px] flex-col gap-[16px] rounded-2xl border bg-bg-surface p-[16px] ${cardRoot(focused)}`}
+      className={`flex w-full max-w-[640px] flex-col gap-8 rounded-2xl border bg-bg-surface p-8 ${cardRoot(focused)}`}
     >
       {header}
-      <div className={header ? "px-[4px] pb-[4px]" : "p-[4px]"}>{body}</div>
+      <div className={header ? "px-2 pb-2" : "p-2"}>{body}</div>
     </div>
   );
 }
