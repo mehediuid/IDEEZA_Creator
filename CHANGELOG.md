@@ -296,15 +296,15 @@ The mobile app was never built (no ticket in development), so there is no before
 
 **In the prototype:** 2 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
-**Screen:** Sidebar › **Messages** (`/messages`, a conversation at `/messages/<id>`). Web. The phone's Messages shares only the clock rule below.
+**Screen:** Sidebar › **Messages** (`/messages`, a conversation at `/messages/<id>`). Web. The phone's Messages shares only the clock rule and the + choices below.
 
-Web Messages has been in the prototype since October and never had an entry, so this one describes the whole page as it looks now. The list and the open conversation are two columns the full height of the page, like the AI chat page: no box around them and no page title above. People, tabs, filters and bubbles are the panel's own design-system parts, and the bubbles look like the phone's chat (CL-070). Sending, photos and PDFs, Edit within 15 minutes, Mute, Archive, Block, Report, hidden words and quiet mode work as before and are not part of this entry.
+Web Messages has been in the prototype since October and never had an entry, so this one describes the whole page as it looks now. The list and the open conversation are two columns the full height of the page, like the AI chat page: no box around them and no page title above. People, tabs, filters and bubbles are the panel's own design-system parts, and the bubbles look like the phone's chat (CL-070). Sending, the file rules (up to 5 files a message, 10 MB each), Edit within 15 minutes, Mute, Archive, Block, Report, hidden words and quiet mode work as before and are not part of this entry.
 
 ### What to build
 
 **Layout**
 
-- [ ] From a 768 px content width: the list is a column 360 px wide on the surface colour, with a hairline on its right. The open conversation fills the rest, on the page colour. Each column scrolls on its own.
+- [ ] From a 768 px content width: the list is a column 360 px wide on the surface colour, with a hairline on its right. The open conversation fills the rest, on the page colour. Each column scrolls on its own; the page itself never scrolls.
 - [ ] No frame, no rounded box, no page title above the columns.
 - [ ] The list column's head is 64 px tall, the same as the sidebar's logo row, with a hairline under it: **Messages** (semibold) on the left and a plain settings icon on the right. The settings icon opens Settings › Privacy & safety at "Who can message you". The conversation's header is also 64 px tall, so the line under the sidebar's logo, the list's head and the conversation's header runs as one line across the page.
 - [ ] Below 768 px, one column shows at a time, edge to edge: the list on `/messages`, a conversation on its own page with a plain chevron Back at its left.
@@ -359,7 +359,8 @@ Web Messages has been in the prototype since October and never had an entry, so 
 - [ ] The clock in Messages uses 12-hour time without a leading zero: *3:16 pm*, not *03:16 pm*. A 24-hour clock keeps its zero (*03:16*). The phone's Messages uses the same rule; other places (Settings) are unchanged.
 - [ ] The composer:
   - [ ] No line above it. It sits in the same centred 720 px column.
-  - [ ] A round **+** (44 px) and a field in the input fill: "Write a message…", with an outline only while it is focused.
+  - [ ] A round **+** (44 px). It opens a small menu above it with two rows, each with its icon: **Photo** (picks JPEG, PNG, WebP or GIF) and **PDF** (picks PDFs). The + stays highlighted while the menu is open. There is no Project to add: a conversation is already about one project. Project cards already sent in older messages still show. The phone's + (Add to message) offers the same two: Photo · PDF.
+  - [ ] A field in the input fill: "Write a message…", with an outline only while it is focused.
   - [ ] A round **Send**: a quiet icon while there is nothing to send (it can't be pressed, and screen readers hear it as unavailable), the brand button once there is text, and a spinner while sending.
 - [ ] No conversation open: in the conversation column, with no card around it, a chat icon, "Choose a conversation" and "Pick one from the list to read it and reply."
 
@@ -379,6 +380,10 @@ Web Messages was never built (no ticket in development), so there is no before.
 | --- | --- |
 | ![Messages, dark: the list column with its head, Inbox 4 · Requests 1, Filters open with Show and Project, two-line rows with Waiting for you and unread badges, and "Choose a conversation" in the open page beside it](docs/changelog/2026-12-02-messages-web-filters-after.png) | ![A conversation with Diego Alvarez, dark: the open row in the brand tint with its avatar filled, the header "Their post", the slim subject row, your bubble on the right with 3:16 pm and ✓✓, Diego's on the left with his avatar beside it](docs/changelog/2026-12-02-messages-web-conversation-after.png) |
 | ![A manufacturer's conversation, light: PrecisionCircuit Co. with View Quote, the subject row "Heart Rate Band · RFQ-1042 · Sample manufacturer", the Revised Quote Requested and Revised Quote cards with Accept, Reject, Request Revise, Ask question and View substitute](docs/changelog/2026-12-02-messages-web-manufacturer-light-after.png) | ![The Requests tab, dark: Naim Rahman's request open, the bar "Naim Rahman wants to message you about Hexapod walking robot." with Accept and Delete, and the demo line at the list's foot](docs/changelog/2026-12-02-messages-web-request-after.png) |
+
+| The + menu |
+| --- |
+| ![The + menu open above the field in Diego Alvarez's conversation, dark: two rows, Photo with its image icon and PDF with its PDF icon; the + highlighted while open](docs/changelog/2026-12-02-messages-web-add-menu-after.png) |
 
 | Phone width (375): the list | Phone width (375): a conversation |
 | --- | --- |
