@@ -150,7 +150,7 @@ export function MenuButton({
             aria-label={label}
             onKeyDown={onMenuKey}
             style={{ position: "fixed", top: pos?.top ?? -9999, left: pos?.left ?? -9999, visibility: pos?.ready ? "visible" : "hidden" }}
-            className="z-popover flex w-max min-w-[180px] max-w-[calc(100vw-16px)] flex-col rounded-xl border border-solid border-border bg-bg-surface py-2 shadow-3 motion-safe:animate-in motion-safe:fade-in"
+            className="z-popover flex w-max min-w-[180px] max-w-[calc(100vw-16px)] flex-col rounded-xl border border-solid border-border bg-bg-surface py-2 shadow-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-normal motion-safe:ease-decelerate"
           >
             {items.map((item) => (
               <button

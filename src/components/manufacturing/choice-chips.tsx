@@ -52,7 +52,7 @@ export function Hint({ text, children, className }: { text?: string; children: R
     <span className={cn("relative inline-flex max-w-full", className)} onMouseEnter={() => setShow(true)} onMouseLeave={hide} onFocus={() => setShow(true)} onBlur={hide}>
       {children}
       {show && (
-        <span ref={tipRef} aria-hidden className="pointer-events-none absolute bottom-full left-1/2 z-popover mb-[4px]" style={{ transform: `translateX(calc(-50% + ${dx}px))` }}>
+        <span ref={tipRef} aria-hidden className="pointer-events-none absolute bottom-full left-1/2 z-popover mb-2" style={{ transform: `translateX(calc(-50% + ${dx}px))` }}>
           <Tooltip label={text} wrap />
         </span>
       )}
@@ -103,9 +103,9 @@ export function ChoiceChips({
       aria-labelledby={labelledBy}
       aria-label={labelledBy ? undefined : label}
       className={cn(
-        layout === "wrap" && "flex flex-wrap gap-[8px]",
-        layout === "grid" && "grid grid-cols-[repeat(auto-fill,minmax(min(100%,136px),1fr))] gap-[8px]",
-        layout === "pair" && "grid grid-cols-2 gap-[8px]",
+        layout === "wrap" && "flex flex-wrap gap-4",
+        layout === "grid" && "grid grid-cols-[repeat(auto-fill,minmax(min(100%,136px),1fr))] gap-4",
+        layout === "pair" && "grid grid-cols-2 gap-4",
       )}
     >
       {options.map((o, i) => {
@@ -136,7 +136,7 @@ export function ChoiceChips({
             }}
             style={{ borderWidth: "var(--border-width-1-5)", paddingLeft: "var(--spacing-5)", paddingRight: "var(--spacing-5)" }}
             className={cn(
-              "flex min-h-[36px] min-w-0 max-w-full items-center gap-[8px] rounded-lg border-solid py-[6px] text-left text-md leading-md outline-none transition-[border-color,box-shadow] duration-fast focus-visible:shadow-focus-brand motion-reduce:transition-none",
+              "flex min-h-[36px] min-w-0 max-w-full items-center gap-4 rounded-lg border-solid py-3 text-left text-md leading-md outline-none transition-[border-color,box-shadow] duration-fast focus-visible:shadow-focus-brand motion-reduce:transition-none",
               TAP,
               layout !== "wrap" && "w-full",
               off
@@ -168,10 +168,10 @@ export function ChoiceChips({
   );
   if (!reasons.size) return group;
   return (
-    <div className="flex min-w-0 flex-col gap-[8px]">
+    <div className="flex min-w-0 flex-col gap-4">
       {group}
       {/* Screen readers already hear each reason on its chip; this is for eyes on a touch screen. */}
-      <div aria-hidden className="hidden flex-col gap-[2px] [@media(pointer:coarse)]:flex">
+      <div aria-hidden className="hidden flex-col gap-1 [@media(pointer:coarse)]:flex">
         {[...reasons].map(([why, names]) => (
           <p key={why} className="m-0 text-sm leading-sm text-[color:var(--color-input-helper)]">
             {names.join(", ")}: {why}

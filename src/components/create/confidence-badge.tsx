@@ -94,7 +94,7 @@ export function ConfidenceBadge({
     <span
       data-testid="confidence-badge"
       className={[
-        "inline-flex h-[24px] items-center gap-[6px] rounded-full px-[10px] text-sm font-semibold",
+        "inline-flex h-[24px] items-center gap-3 rounded-full px-5 text-sm font-semibold",
         !draft
           ? "bg-bg-success-subtle text-text-success"
           : unchecked
@@ -104,7 +104,7 @@ export function ConfidenceBadge({
     >
       <Icon
         icon={draft ? (unchecked ? InformationCircleIcon : Alert02Icon) : CheckmarkCircle02Icon}
-        size={13}
+        size={12}
       />
       {TIER_LABEL[confidence.tier]}
     </span>
@@ -127,7 +127,7 @@ export function ConfidenceBadge({
         // with this same id only while `open` is true, so pointing at it
         // sooner would name an element that isn't in the DOM yet.
         aria-controls={isOpen ? issuesPanelId(confidence.productId) : undefined}
-        className="inline-flex w-fit flex-wrap items-center gap-[8px] rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
+        className="inline-flex w-fit flex-wrap items-center gap-4 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
       >
         {badge}
         <span className="whitespace-nowrap text-sm text-text-secondary">
@@ -188,7 +188,7 @@ export function ConfidenceIssuesPanel({
     <div
       id={issuesPanelId(confidence.productId)}
       data-testid="confidence-issues"
-      className="flex flex-col gap-[12px] rounded-xl border border-solid border-border bg-bg-subtle p-[14px]"
+      className="flex flex-col gap-6 rounded-xl border border-solid border-border bg-bg-subtle p-7"
     >
       <p className="text-sm text-text-secondary">
         {unchecked
@@ -198,11 +198,11 @@ export function ConfidenceIssuesPanel({
           : TIER_MEANING.draft}
       </p>
       {groups.map(({ group, issues, passes }) => (
-        <section key={group} className="flex flex-col gap-[6px]">
+        <section key={group} className="flex flex-col gap-3">
           <h3 className="text-sm font-semibold text-text-primary">
             {GROUP_LABEL[group]}
           </h3>
-          <ul role="list" className="flex flex-col gap-[6px]">
+          <ul role="list" className="flex flex-col gap-3">
             {issues.map((issue) => (
               <IssueRow key={issue.text} issue={issue} />
             ))}
@@ -212,8 +212,8 @@ export function ConfidenceIssuesPanel({
           </ul>
         </section>
       ))}
-      <p className="flex items-start gap-[8px] border-t border-solid border-border pt-[12px] text-sm leading-relaxed text-text-tertiary">
-        <span aria-hidden className="mt-[2px] shrink-0">
+      <p className="flex items-start gap-4 border-t border-solid border-border pt-6 text-sm leading-relaxed text-text-tertiary">
+        <span aria-hidden className="mt-1 shrink-0">
           <Icon icon={InformationCircleIcon} size={14} />
         </span>
         {DRAFT_CREDIT_NOTE}
@@ -224,12 +224,12 @@ export function ConfidenceIssuesPanel({
 
 function IssueRow({ issue }: { issue: Issue }) {
   return (
-    <li className="flex items-start gap-[8px] text-sm leading-relaxed text-text-secondary">
+    <li className="flex items-start gap-4 text-sm leading-relaxed text-text-secondary">
       {/* A check that never ran and a check that failed are different
           things, and the row says which before it says what. */}
       <span
         className={[
-          "mt-[1px] inline-flex h-[20px] shrink-0 items-center rounded-full px-[8px] text-xs font-semibold",
+          "mt-1 inline-flex h-[20px] shrink-0 items-center rounded-full px-4 text-xs font-semibold",
           issue.notRun
             ? "bg-bg-surface-raised text-text-tertiary"
             : "bg-bg-warning-subtle text-[color:var(--color-text-warning)]",
@@ -244,8 +244,8 @@ function IssueRow({ issue }: { issue: Issue }) {
 
 function PassRow({ text }: { text: string }) {
   return (
-    <li className="flex items-start gap-[8px] text-sm leading-relaxed text-text-secondary">
-      <span className="mt-[1px] inline-flex h-[20px] shrink-0 items-center rounded-full bg-bg-success-subtle px-[8px] text-xs font-semibold text-text-success">
+    <li className="flex items-start gap-4 text-sm leading-relaxed text-text-secondary">
+      <span className="mt-1 inline-flex h-[20px] shrink-0 items-center rounded-full bg-bg-success-subtle px-4 text-xs font-semibold text-text-success">
         Passed
       </span>
       <span className="min-w-0">{text}</span>

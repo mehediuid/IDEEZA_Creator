@@ -61,11 +61,11 @@ export function ContributorsTable({
           <thead className="bg-bg-subtle">
             <tr>
               {HEADS.map((h) => (
-                <th key={h} scope="col" className="px-[16px] py-[12px] text-sm font-semibold leading-sm text-text-secondary">
+                <th key={h} scope="col" className="px-8 py-6 text-sm font-semibold leading-sm text-text-secondary">
                   {h}
                 </th>
               ))}
-              <th scope="col" className="w-[48px] px-[8px]">
+              <th scope="col" className="w-[48px] px-4">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -73,19 +73,19 @@ export function ContributorsTable({
           <tbody>
             {rows.map((c) => (
               <tr key={c.id} className="border-t border-solid border-border-subtle align-middle">
-                <th scope="row" className="px-[16px] py-[10px] font-normal">
-                  <span className="flex min-w-0 items-center gap-[8px]">
+                <th scope="row" className="px-8 py-5 font-regular">
+                  <span className="flex min-w-0 items-center gap-4">
                     <PersonAvatar c={c} />
                     <span className="truncate text-text-primary">{c.name}</span>
                   </span>
                 </th>
-                <td className="px-[16px] py-[10px] text-text-secondary">{ROLE_WORD[c.role]}</td>
-                <td className="px-[16px] py-[10px] text-text-secondary">{accessCellOf(c, now)}</td>
-                <td className="px-[16px] py-[10px] tabular-nums text-text-secondary">{ownershipCellOf(c)}</td>
-                <td className="px-[16px] py-[10px]">
+                <td className="px-8 py-5 text-text-secondary">{ROLE_WORD[c.role]}</td>
+                <td className="px-8 py-5 text-text-secondary">{accessCellOf(c, now)}</td>
+                <td className="px-8 py-5 tabular-nums text-text-secondary">{ownershipCellOf(c)}</td>
+                <td className="px-8 py-5">
                   <StatusChip status={statusOf(c, now)} />
                 </td>
-                <td className="px-[8px] py-[10px] text-right">
+                <td className="px-4 py-5 text-right">
                   <RowMenu c={c} items={menuOf(c)} />
                 </td>
               </tr>
@@ -94,16 +94,16 @@ export function ContributorsTable({
         </table>
       </div>
 
-      <ul aria-label={caption} className="m-0 flex list-none flex-col gap-[12px] p-0 [@container(min-width:560px)]:hidden">
+      <ul aria-label={caption} className="m-0 flex list-none flex-col gap-6 p-0 [@container(min-width:560px)]:hidden">
         {rows.map((c) => (
-          <li key={c.id} className="flex flex-col gap-[8px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[12px]">
-            <div className="flex items-center gap-[8px]">
+          <li key={c.id} className="flex flex-col gap-4 rounded-xl border border-solid border-border bg-bg-surface px-8 py-6">
+            <div className="flex items-center gap-4">
               <PersonAvatar c={c} size="sm" />
               <span className="min-w-0 flex-1 truncate text-md font-medium leading-md text-text-primary">{c.name}</span>
               <StatusChip status={statusOf(c, now)} />
               <RowMenu c={c} items={menuOf(c)} />
             </div>
-            <dl className="m-0 flex flex-col gap-[6px]">
+            <dl className="m-0 flex flex-col gap-3">
               {(
                 [
                   ["Role", ROLE_WORD[c.role]],
@@ -111,7 +111,7 @@ export function ContributorsTable({
                   ["Ownership", ownershipCellOf(c)],
                 ] as const
               ).map(([k, v]) => (
-                <div key={k} className="flex items-center justify-between gap-[12px]">
+                <div key={k} className="flex items-center justify-between gap-6">
                   <dt className="text-sm leading-sm text-text-secondary">{k}</dt>
                   <dd className="m-0 text-right text-md leading-md text-text-primary">{v}</dd>
                 </div>

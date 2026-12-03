@@ -96,23 +96,57 @@ export function firstNameOf(name: string): string {
 
 // ─────────────────────────── the thread ───────────────────────────
 
+/** Who else in the conversation has read a message you sent at `at` (owner 2026-12-01: your message
+ *  says Sent or Seen). Seen = their last read is at or after it; a message in the store has reached
+ *  them (there is no device apart from the store), so until then it reads Sent. */
+export function seenByOf(c: Conversation, at: number, me: PersonId): PersonId[] {
+  return Object.entries(c.state)
+    .filter(([id, s]) => id !== me && s.lastReadAt >= at)
+    .map(([id]) => id);
+}
+
+/** "Seen", or in a team "Seen by Mira" · "Seen by Mira and Leo" · "Seen by 3 people". */
+export function seenWordsOf(firstNames: readonly string[], team: boolean): string {
+  if (!team || firstNames.length === 0) return "Seen";
+  if (firstNames.length === 1) return `Seen by ${firstNames[0]}`;
+  if (firstNames.length === 2) return `Seen by ${firstNames[0]} and ${firstNames[1]}`;
+  return `Seen by ${firstNames.length} people`;
+}
+
 export const RUN_GAP_MS = 5 * 60 * 1000;
 
 export type ThreadRow =
   | { kind: "day"; key: string; at: number }
   | { kind: "context"; key: string; entry: Extract<Entry, { kind: "context" }> }
-  | { kind: "run"; key: string; from: PersonId; items: MessageEntry[] };
+  | { kind: "run"; key: string; from: PersonId; items: MessageEntry[] }
+  | { kind: "extra"; key: string; at: number };
 
-/** A day break before each new day, context lines as they are, and messages in runs (one sender, minutes apart). */
-export function threadRowsOf(entries: readonly Entry[], gapMs = RUN_GAP_MS): ThreadRow[] {
+/** Something drawn in the thread that isn't a message (a manufacturer's quote card): its key and time. */
+export type ThreadExtra = { key: string; at: number };
+
+/** A day break before each new day, context lines as they are, and messages in runs (one sender,
+ *  minutes apart). `extras` take their place by time between them and end a run. */
+export function threadRowsOf(entries: readonly Entry[], gapMs = RUN_GAP_MS, extras: readonly ThreadExtra[] = []): ThreadRow[] {
   const rows: ThreadRow[] = [];
   let day = "";
-  for (const e of entries) {
-    const d = new Date(e.at).toDateString();
+  const items: ({ extra: ThreadExtra } | { entry: Entry })[] = [
+    ...entries.map((entry) => ({ entry })),
+    ...extras.map((extra) => ({ extra })),
+  ];
+  // Stable: entries keep their order, an extra goes after what came at the same time.
+  const at = (x: (typeof items)[number]) => ("extra" in x ? x.extra.at : x.entry.at);
+  items.sort((a, b) => at(a) - at(b));
+  for (const item of items) {
+    const d = new Date(at(item)).toDateString();
     if (d !== day) {
       day = d;
-      rows.push({ kind: "day", key: `day-${e.id}`, at: e.at });
+      rows.push({ kind: "day", key: `day-${"extra" in item ? item.extra.key : item.entry.id}`, at: at(item) });
     }
+    if ("extra" in item) {
+      rows.push({ kind: "extra", key: item.extra.key, at: item.extra.at });
+      continue;
+    }
+    const e = item.entry;
     if (e.kind === "context") {
       rows.push({ kind: "context", key: e.id, entry: e });
       continue;

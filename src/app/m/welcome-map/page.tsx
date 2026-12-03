@@ -106,7 +106,7 @@ export default function WelcomeMapPage() {
               <li key={s.title} className="relative flex gap-6">
                 {/* The line that joins one stage to the next. */}
                 {i < STAGES.length - 1 && (
-                  <span aria-hidden className="absolute -bottom-[12px] left-[15px] top-[36px] border-l-[length:var(--border-width-1)] border-solid border-border" />
+                  <span aria-hidden className="absolute -bottom-6 left-[calc(var(--spacing-8)_-_var(--border-width-1))] top-[calc(32px_+_var(--spacing-2))] border-l-[length:var(--border-width-1)] border-solid border-border" />
                 )}
                 <span
                   aria-hidden

@@ -60,13 +60,13 @@ export function EditorToolbar<T extends string>({
             title={t.label}
             onClick={() => onPick(t.id)}
             className={[
-              "flex w-[56px] cursor-pointer flex-col items-center gap-[var(--spacing-1)] rounded-[var(--radius-lg)] px-[var(--spacing-2)] py-[var(--spacing-3)] outline-none",
+              "flex w-[64px] cursor-pointer flex-col items-center gap-[var(--spacing-1)] rounded-[var(--radius-lg)] px-[var(--spacing-2)] py-[var(--spacing-3)] outline-none",
               "transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
               on ? "bg-bg-brand-subtle text-text-brand" : "text-text-secondary hover:bg-bg-surface-raised hover:text-text-primary",
             ].join(" ")}
           >
-            <DsIcon name={t.icon} size={17} strokeWidth={1.7} />
-            <span className="font-display text-xs font-medium leading-none">{t.label}</span>
+            <DsIcon name={t.icon} size={16} strokeWidth={1.7} />
+            <span className="font-display text-xs font-medium leading-xs">{t.label}</span>
           </button>
         );
       })}
@@ -106,13 +106,13 @@ export function ToolbarToggle({
       title={`${label} — ${on ? "on" : "off"}`}
       onClick={onToggle}
       className={[
-        "flex w-[56px] cursor-pointer flex-col items-center gap-[var(--spacing-1)] rounded-[var(--radius-lg)] px-[var(--spacing-2)] py-[var(--spacing-3)] outline-none",
+        "flex w-[64px] cursor-pointer flex-col items-center gap-[var(--spacing-1)] rounded-[var(--radius-lg)] px-[var(--spacing-2)] py-[var(--spacing-3)] outline-none",
         "transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
         on ? "bg-bg-brand-subtle text-text-brand" : "text-text-secondary hover:bg-bg-surface-raised hover:text-text-primary",
       ].join(" ")}
     >
-      <DsIcon name={icon} size={17} strokeWidth={1.7} />
-      <span className="font-display text-xs font-medium leading-none">{label}</span>
+      <DsIcon name={icon} size={16} strokeWidth={1.7} />
+      <span className="font-display text-xs font-medium leading-xs">{label}</span>
     </button>
   );
 }
@@ -139,14 +139,14 @@ export function ToolbarAction({
       disabled={disabled}
       title={title ?? label}
       className={[
-        "flex w-[56px] cursor-pointer flex-col items-center gap-[var(--spacing-1)] rounded-[var(--radius-lg)] px-[var(--spacing-2)] py-[var(--spacing-3)] outline-none",
+        "flex w-[64px] cursor-pointer flex-col items-center gap-[var(--spacing-1)] rounded-[var(--radius-lg)] px-[var(--spacing-2)] py-[var(--spacing-3)] outline-none",
         "transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
         "text-text-secondary hover:bg-bg-surface-raised hover:text-text-primary",
         "disabled:cursor-not-allowed disabled:text-text-disabled disabled:hover:bg-transparent",
       ].join(" ")}
     >
-      <DsIcon name={icon} size={17} strokeWidth={1.7} />
-      <span className="font-display text-xs font-medium leading-none">{label}</span>
+      <DsIcon name={icon} size={16} strokeWidth={1.7} />
+      <span className="font-display text-xs font-medium leading-xs">{label}</span>
     </button>
   );
 }
@@ -183,7 +183,7 @@ export function ToolbarSelect({
 /** Canvas + side panel: the fixed two-column body of both editors. */
 export function EditorBody({ canvas, panel }: { canvas: React.ReactNode; panel: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-1 gap-[var(--spacing-6)] lg:grid-cols-[minmax(0,1fr)_260px]">
+    <div className="grid grid-cols-1 gap-[var(--spacing-6)] xl:grid-cols-[minmax(0,1fr)_260px]">
       {canvas}
       {panel}
     </div>

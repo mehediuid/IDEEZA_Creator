@@ -53,7 +53,7 @@ export function StepFinalize() {
         already built.
       </StepHeading>
 
-      <div className="grid grid-cols-1 gap-[var(--spacing-8)] lg:grid-cols-[minmax(0,1fr)_260px]">
+      <div className="grid grid-cols-1 gap-[var(--spacing-8)] xl:grid-cols-[minmax(0,1fr)_260px]">
         <div className="flex flex-col gap-[var(--spacing-7)]">
           <Field label="Package name" htmlFor="pkg-name" hint="e.g. SOIC-8_3.9x4.9mm_P1.27mm">
             <TextInput
@@ -119,7 +119,7 @@ export function StepFinalize() {
                     ].join(" ")}
                     style={{ borderWidth: "var(--border-width-1)" }}
                   >
-                    <span className="mt-[2px]">
+                    <span className="mt-1">
                       <Radio decorative checked={on} />
                     </span>
                     <span className="flex min-w-0 flex-col gap-[var(--spacing-1)]">

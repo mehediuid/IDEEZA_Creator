@@ -79,9 +79,9 @@ export function ProjectCard({
   const chip = waiting ? <HeldChip /> : <StatusChip status={summary.status} word={text.chip.word} showcased={text.chip.badge !== null} />;
 
   return (
-    <article className="relative flex h-full flex-col gap-[10px] overflow-hidden rounded-[12px] border border-solid border-border bg-bg-surface p-[10px] transition-colors duration-normal ease-decelerate hover:border-border-strong has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-bg-page motion-reduce:transition-none [@container(min-width:560px)]:gap-0 [@container(min-width:560px)]:p-0">
-      <div className="flex gap-[12px] [@container(min-width:560px)]:block">
-        <div className="relative h-[60px] w-[96px] shrink-0 overflow-hidden rounded-[8px] bg-bg-surface-raised [@container(min-width:560px)]:aspect-[16/10] [@container(min-width:560px)]:h-auto [@container(min-width:560px)]:w-full [@container(min-width:560px)]:rounded-none">
+    <article className="relative flex h-full flex-col gap-5 overflow-hidden rounded-xl border border-solid border-border bg-bg-surface p-5 transition-colors duration-normal ease-decelerate hover:border-border-strong has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-bg-page motion-reduce:transition-none [@container(min-width:560px)]:gap-0 [@container(min-width:560px)]:p-0">
+      <div className="flex gap-6 [@container(min-width:560px)]:block">
+        <div className="relative h-[64px] w-[96px] shrink-0 overflow-hidden rounded-lg bg-bg-surface-raised [@container(min-width:560px)]:aspect-[16/10] [@container(min-width:560px)]:h-auto [@container(min-width:560px)]:w-full [@container(min-width:560px)]:rounded-none">
           {hasCover && imgOk ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -93,22 +93,22 @@ export function ProjectCard({
               className="absolute inset-0 h-full w-full object-cover"
             />
           ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-[4px] text-text-tertiary">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-text-tertiary">
               <Icon icon={hasCover ? ImageNotFound01Icon : CpuIcon} size={18} strokeWidth={1.4} />
               {hasCover && (
-                <span className="px-[6px] text-center text-sm leading-tight">Image didn&apos;t load</span>
+                <span className="px-3 text-center text-sm leading-sm">Image didn&apos;t load</span>
               )}
             </div>
           )}
 
           {/* Grid mode only: the chip floats over the cover (LST-35). */}
-          <span className="pointer-events-none absolute right-[10px] top-[10px] hidden [@container(min-width:560px)]:inline-flex">
+          <span className="pointer-events-none absolute right-5 top-5 hidden [@container(min-width:560px)]:inline-flex">
             {chip}
           </span>
         </div>
 
-        <div className="min-w-0 flex-1 [@container(min-width:560px)]:px-[14px] [@container(min-width:560px)]:pt-[12px]">
-          <div className="flex flex-wrap items-start justify-between gap-[6px]">
+        <div className="min-w-0 flex-1 [@container(min-width:560px)]:px-7 [@container(min-width:560px)]:pt-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <h3 className="line-clamp-2 min-w-0 text-lg font-medium text-text-primary">
               {/* The card's one link: its ::after covers the whole <article>. */}
               <Link
@@ -124,7 +124,7 @@ export function ProjectCard({
             <span className="flex shrink-0 items-center [@container(min-width:560px)]:hidden">{chip}</span>
           </div>
 
-          <p className="mt-[4px] truncate text-md text-text-tertiary">
+          <p className="mt-2 truncate text-md text-text-tertiary">
             {text.count} ·{" "}
             <time dateTime={text.time.dateTime} title={text.time.title}>
               {text.time.text}
@@ -136,7 +136,7 @@ export function ProjectCard({
       </div>
 
       {/* The hint: text, not a control. mt-auto keeps it on the card's floor, so a row's hints line up. */}
-      <p className="mt-auto flex min-w-0 items-center gap-[6px] text-md font-medium text-text-secondary [@container(max-width:559px)]:pl-[108px] [@container(min-width:560px)]:px-[14px] [@container(min-width:560px)]:pb-[14px] [@container(min-width:560px)]:pt-[12px]">
+      <p className="mt-auto flex min-w-0 items-center gap-3 text-md font-medium text-text-secondary [@container(max-width:559px)]:pl-[108px] [@container(min-width:560px)]:px-7 [@container(min-width:560px)]:pb-7 [@container(min-width:560px)]:pt-6">
         <span className={cn("truncate", renderHint && "tabular-nums", waitingHint && !renderHint && "text-text-warning")}>
           {renderHint ?? waitingHint ?? text.hint}
         </span>
@@ -156,12 +156,12 @@ export function ProjectCardSkeleton() {
   return (
     <div
       aria-hidden
-      className="flex h-full flex-col gap-[10px] overflow-hidden rounded-[12px] border border-border bg-bg-surface p-[14px]"
+      className="flex h-full flex-col gap-5 overflow-hidden rounded-xl border border-border bg-bg-surface p-7"
     >
-      <div className="aspect-[16/10] rounded-[8px] bg-bg-surface-raised motion-safe:animate-pulse" />
-      <div className="h-[16px] w-3/4 rounded bg-bg-surface-raised motion-safe:animate-pulse" />
-      <div className="h-[13px] w-1/2 rounded bg-bg-surface-raised motion-safe:animate-pulse" />
-      <div className="mt-auto h-[13px] w-1/3 rounded bg-bg-surface-raised motion-safe:animate-pulse" />
+      <div className="aspect-[16/10] rounded-lg bg-bg-surface-raised motion-safe:animate-pulse" />
+      <div className="h-[16px] w-3/4 rounded-sm bg-bg-surface-raised motion-safe:animate-pulse" />
+      <div className="h-[12px] w-1/2 rounded-sm bg-bg-surface-raised motion-safe:animate-pulse" />
+      <div className="mt-auto h-[12px] w-1/3 rounded-sm bg-bg-surface-raised motion-safe:animate-pulse" />
     </div>
   );
 }
@@ -183,7 +183,7 @@ export function NoProjectsState({ onGoHome }: { onGoHome: () => void }) {
           Go to Home
         </Button>
       }
-      className="mt-[24px]"
+      className="mt-12"
     />
   );
 }
@@ -208,7 +208,7 @@ export function NoMatchState({
       title={`No matches for "${query}"`}
       body={`Nothing in ${scopeLabel} has that in a project or product name or description.`}
       action={
-        <div className="flex flex-wrap items-center justify-center gap-[10px]">
+        <div className="flex flex-wrap items-center justify-center gap-5">
           <Button type="button" hierarchy="secondary" size="md" onClick={onClearSearch}>
             Clear search
           </Button>
@@ -219,7 +219,7 @@ export function NoMatchState({
           )}
         </div>
       }
-      className="mt-[24px]"
+      className="mt-12"
     />
   );
 }
@@ -240,7 +240,7 @@ export function EmptyTabState({ tab }: { tab: Exclude<ListQuery["tab"], "all"> }
       icon={<Icon icon={ICONS[copy.icon]} size={32} />}
       title={copy.title}
       body={copy.body}
-      className="mt-[24px]"
+      className="mt-12"
     />
   );
 }
@@ -253,7 +253,7 @@ export function NoShowcaseState({ tabLabel }: { tabLabel: string | null }) {
       tone="empty"
       icon={<Icon icon={ICONS.eye} size={32} />}
       title={tabLabel ? `Nothing shared in ${tabLabel}` : "Nothing shared to Innovations yet"}
-      className="mt-[24px]"
+      className="mt-12"
     />
   );
 }

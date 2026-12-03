@@ -60,7 +60,7 @@ export function EditorBannerOutlet({ top }: { top: number }) {
       role="region"
       aria-label="Editor notices"
       tabIndex={-1}
-      className="pointer-events-none absolute left-1/2 flex w-[min(560px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-[8px] outline-none"
+      className="pointer-events-none absolute left-1/2 flex w-[min(560px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-4 outline-none"
       style={{ top }}
     >
       {banners}
@@ -134,16 +134,16 @@ export function BringInBanner({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex flex-col gap-[8px]",
+        "pointer-events-auto flex flex-col gap-4",
         "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-normal motion-safe:ease-decelerate",
       )}
     >
-      <div className="rounded-[var(--radius-lg)] bg-[var(--color-bg-surface)] shadow-[var(--elevation-2)]">
+      <div className="rounded-[var(--radius-lg)] bg-[var(--color-bg-surface)] shadow-2">
         {/* The actions sit under the message, not beside it, so the line
             keeps its measure at any width. */}
         <Banner tone="info">
           <span className="block">{BRING_IN_COPY[editor]}</span>
-          <span className="mt-[8px] flex flex-wrap items-center gap-[8px]">
+          <span className="mt-4 flex flex-wrap items-center gap-4">
             <Button hierarchy="secondary" size="sm" className={TAP} onClick={bring}>
               {bringInLabel(productName)}
             </Button>
@@ -154,7 +154,7 @@ export function BringInBanner({
         </Banner>
       </div>
       {offer.error && (
-        <div className="rounded-[var(--radius-lg)] bg-[var(--color-bg-surface)] shadow-[var(--elevation-2)]">
+        <div className="rounded-[var(--radius-lg)] bg-[var(--color-bg-surface)] shadow-2">
           <Banner tone="error">{offer.error}</Banner>
         </div>
       )}

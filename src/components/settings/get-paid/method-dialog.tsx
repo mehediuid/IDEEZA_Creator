@@ -41,7 +41,7 @@ const PROBLEM: Record<"address" | "duplicate" | "full", string> = {
 };
 
 const ROW =
-  "flex min-h-[var(--touch-min)] cursor-pointer items-start gap-[12px] rounded-xl border border-solid px-[16px] py-[12px] transition-colors duration-fast has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus";
+  "flex min-h-[var(--touch-min)] cursor-pointer items-start gap-6 rounded-xl border border-solid px-8 py-6 transition-colors duration-fast has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus";
 
 /** A new form: your own demo wallet first, unless it's a method already. */
 export function useMethodForm(store: PayoutStore) {
@@ -75,14 +75,14 @@ export function MethodFields({ form, problem, onEdit, addressRef }: { form: Form
   };
   const paste = state.source === "paste";
   return (
-    <div className="flex flex-col gap-[16px]">
-      <fieldset className="m-0 flex flex-col gap-[8px] border-0 p-0">
-        <legend className={cn(FIELD_LABEL, "mb-[6px] p-0")}>Wallet</legend>
+    <div className="flex flex-col gap-8">
+      <fieldset className="m-0 flex flex-col gap-4 border-0 p-0">
+        <legend className={cn(FIELD_LABEL, "mb-3 p-0")}>Wallet</legend>
         {!mineTaken && (
           <label className={cn(ROW, !paste ? "border-border-brand bg-bg-brand-subtle" : "border-border")}>
             <input type="radio" name={name} checked={!paste} onChange={() => set({ source: "mine" })} className="sr-only" />
-            <Radio checked={!paste} decorative className="mt-[2px]" />
-            <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+            <Radio checked={!paste} decorative className="mt-1" />
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="text-md font-medium leading-md text-text-primary">Your demo wallet</span>
               <span className="text-sm leading-sm text-text-secondary">
                 {wallet.label} · <FullAddress address={wallet.address} />
@@ -92,8 +92,8 @@ export function MethodFields({ form, problem, onEdit, addressRef }: { form: Form
         )}
         <label className={cn(ROW, paste ? "border-border-brand bg-bg-brand-subtle" : "border-border")}>
           <input type="radio" name={name} checked={paste} onChange={() => set({ source: "paste" })} className="sr-only" />
-          <Radio checked={paste} decorative className="mt-[2px]" />
-          <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+          <Radio checked={paste} decorative className="mt-1" />
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="text-md font-medium leading-md text-text-primary">Another wallet address</span>
             <span className="text-sm leading-sm text-text-secondary">Any wallet you own, a receive-only one too.</span>
           </span>
@@ -101,7 +101,7 @@ export function MethodFields({ form, problem, onEdit, addressRef }: { form: Form
       </fieldset>
 
       {paste && (
-        <div className="flex flex-col gap-[6px]">
+        <div className="flex flex-col gap-3">
           <label htmlFor={ids.address} className={FIELD_LABEL}>
             Wallet address
           </label>
@@ -139,7 +139,7 @@ export function MethodFields({ form, problem, onEdit, addressRef }: { form: Form
         hint="Withdrawals to this address are sent on this network. Money sent on the wrong network can be lost."
       />
 
-      <div className="flex flex-col gap-[6px]">
+      <div className="flex flex-col gap-3">
         <label htmlFor={ids.label} className={FIELD_LABEL}>
           Name it (optional)
         </label>
@@ -238,13 +238,13 @@ function MethodDialogBody({ store, onClose, onDone }: { store: PayoutStore; onCl
       title="Add a withdrawal method"
       description="A crypto wallet address and its network. Bank and PayPal payouts aren't in the app yet."
       footer={
-        <div className="flex w-full flex-col gap-[8px]">
+        <div className="flex w-full flex-col gap-4">
           {failure && (
             <p role="alert" className={FIELD_ERROR}>
               {failure}
             </p>
           )}
-          <div className="flex flex-wrap justify-end gap-[8px]">
+          <div className="flex flex-wrap justify-end gap-4">
             <Button type="button" hierarchy="secondary" size="lg" className={TAP} onClick={onClose}>
               Cancel
             </Button>

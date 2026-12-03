@@ -118,9 +118,9 @@ function PrintForm({ draft, part }: { draft: Draft; part: DraftPart }) {
         }
       />
       <div className={WITH_RAIL}>
-        <section aria-label="3D specification" className="flex min-w-0 flex-col gap-[24px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[16px] [@container(min-width:720px)]:px-[24px] [@container(min-width:720px)]:py-[20px]">
+        <section aria-label="3D specification" className="flex min-w-0 flex-col gap-12 rounded-xl border border-solid border-border bg-bg-surface px-8 py-8 [@container(min-width:720px)]:px-12 [@container(min-width:720px)]:py-10">
           <Banner tone="info">Every field already has a standard setting that works for most enclosures. Change only what you need.</Banner>
-          <div className="flex items-center gap-[16px] rounded-xl border border-solid border-border px-[12px] py-[12px]">
+          <div className="flex items-center gap-8 rounded-xl border border-solid border-border px-6 py-6">
             <PartThumb src={part.image} kind="3d" size={64} />
             <span className="min-w-0 flex-1 text-md font-medium leading-md text-text-primary">3D Layout Viewer</span>
             <IconButton hierarchy="ghost" size="lg" aria-label={`Open ${part.name} in the 3D viewer`} icon={<Icon icon={ViewIcon} />} onClick={() => setViewing(true)} className="[@media(pointer:coarse)]:size-[var(--touch-min)]" />
@@ -136,7 +136,7 @@ function PrintForm({ draft, part }: { draft: Draft; part: DraftPart }) {
             onChange={(v) => set({ surfaceFinish: v === "Yes" })}
           />
           <FieldRow label="Qty" labelId={`${qtyId}-label`} htmlFor={qtyId}>
-            <div className="flex max-w-[360px] flex-col gap-[4px]">
+            <div className="flex max-w-[360px] flex-col gap-2">
               <NumberInput
                 id={qtyId}
                 size="lg"
@@ -164,9 +164,9 @@ function PrintForm({ draft, part }: { draft: Draft; part: DraftPart }) {
               onChange={(productDesc) => set({ productDesc })}
               error={spec.productDesc && "other" in spec.productDesc && !spec.productDesc.other.trim() ? "Describe the Product Desc to save it." : null}
             />
-            <p className="m-0 mt-[8px] text-sm leading-sm text-text-secondary">Used on the customs form when the parts ship to you. The default fits an enclosure.</p>
+            <p className="m-0 mt-4 text-sm leading-sm text-text-secondary">Used on the customs form when the parts ship to you. The default fits an enclosure.</p>
           </FieldRow>
-          <div className="flex flex-col gap-[8px]">
+          <div className="flex flex-col gap-4">
             <label htmlFor={remarkId} className="text-md font-medium leading-md text-text-primary">
               Remark 3D <span className="font-regular text-text-secondary">(optional)</span>
             </label>

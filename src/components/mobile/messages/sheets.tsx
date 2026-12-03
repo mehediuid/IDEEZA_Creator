@@ -2,9 +2,7 @@
 
 // The Message tab's own layers: Members (MS-31, the team thread's header —
 // read-only, a row opens the profile, the sheet's action Open Team goes to the
-// project's Team tab), Share a
-// project (MS-15, the composer's + › Project; one already on the message reads
-// Added) and the photo viewer (MS-22: n of N, the photo, its name, ← → and
+// project's Team tab) and the photo viewer (MS-22: n of N, the photo, its name, ← → and
 // Save photo; a PDF opens the phone's own preview instead).
 
 import * as React from "react";
@@ -12,20 +10,14 @@ import Link from "next/link";
 import { Avatar } from "@/components/ideeza/avatar";
 import { Badge } from "@/components/ideeza/badge";
 import { buttonVariants } from "@/components/ideeza/button";
-import { useCreateHistory } from "@/lib/create/history";
-import { buildsOf, coverOf } from "@/lib/manual/project-read";
-import { useManualProjects } from "@/lib/manual/projects";
 import { useMessageFileUrl } from "@/lib/messages/files";
 import { initialsOfName } from "@/lib/messages/people";
 import type { PhotoRef } from "@/lib/messages/phone";
-import type { CardRef } from "@/lib/messages/types";
 import { cn } from "@/lib/utils";
-import { Chevron } from "../kit/list";
 import { PRESSED } from "../kit/press";
 import { ImageViewer } from "../kit/image-viewer";
 import { Sheet } from "../kit/sheet";
 import { T } from "../type";
-import { CoverTile } from "./kit";
 
 // ── Members ─────────────────────────────────────────────────────────────
 
@@ -89,58 +81,6 @@ export function MembersSheet({
           );
         })}
       </ul>
-    </Sheet>
-  );
-}
-
-// ── Share a project ─────────────────────────────────────────────────────
-
-export function ShareProjectSheet({
-  open,
-  onClose,
-  attached,
-  onPick,
-}: {
-  open: boolean;
-  onClose: () => void;
-  /** Project ids already on this message: each goes on once. */
-  attached: readonly string[];
-  onPick: (card: CardRef) => void;
-}) {
-  const { projects } = useManualProjects();
-  const { builds } = useCreateHistory();
-  return (
-    <Sheet open={open} onClose={onClose} title="Share a project">
-      {projects.length === 0 ? (
-        <p className={cn(T.body, "pb-4")}>You have no projects yet.</p>
-      ) : (
-        <ul role="list" className="-mx-8 flex flex-col">
-          {projects.map((p) => {
-            const name = p.name.trim() || "Untitled project";
-            const added = attached.includes(p.id);
-            const n = p.products?.length ?? 0;
-            const line = added ? "Added" : n > 0 ? `${n} product${n === 1 ? "" : "s"}` : p.status === "draft" ? "Draft" : "Completed";
-            return (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  disabled={added}
-                  aria-label={added ? `${name}, added` : `Share ${name}`}
-                  onClick={() => onPick({ kind: "project", projectId: p.id, name })}
-                  className={cn("flex w-full items-center gap-8 px-8 py-4 text-left outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:hover:bg-transparent", PRESSED)}
-                >
-                  <CoverTile access={{ name, cover: coverOf(p, buildsOf(p, builds)), gradient: null }} size={56} />
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className={cn(T.bodyStrong, "truncate")}>{name}</span>
-                    <span className={cn(T.body, "truncate")}>{line}</span>
-                  </span>
-                  {!added && <Chevron />}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
     </Sheet>
   );
 }

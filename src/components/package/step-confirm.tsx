@@ -27,7 +27,7 @@ export function StepConfirm({ saved }: { saved: SavedPackage }) {
     <div className="flex flex-col gap-[var(--spacing-10)]">
       <div className="flex flex-col gap-[var(--spacing-5)]">
         <span className="text-text-success">
-          <Icon icon={CheckmarkCircle02Icon} size={30} strokeWidth={1.8} />
+          <Icon icon={CheckmarkCircle02Icon} size={32} strokeWidth={1.8} />
         </span>
         <h2 className="font-display text-2xl font-semibold leading-2xl text-text-primary">
           {published ? `${saved.name} is published` : `${saved.name} is saved`}
@@ -39,7 +39,7 @@ export function StepConfirm({ saved }: { saved: SavedPackage }) {
         </p>
       </div>
 
-      <dl className="grid max-w-[560px] grid-cols-2 gap-[var(--spacing-6)] rounded-[var(--radius-xl)] border border-border bg-bg-surface p-[var(--spacing-8)] sm:grid-cols-4">
+      <dl className="grid max-w-[560px] grid-cols-2 gap-[var(--spacing-6)] rounded-[var(--radius-xl)] border border-border bg-bg-surface p-[var(--spacing-8)] md:grid-cols-4">
         {[
           ["Pins", String(saved.pins)],
           ["Mount", saved.mounting],

@@ -74,7 +74,7 @@ function TiersEditor({ tiers, onChange }: { tiers: PricingTier[]; onChange: (nex
     <div className="flex flex-col gap-4">
       {tiers.map((t, i) => (
         <div key={i} className="rounded-xl border border-solid border-border p-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             <TextInput value={t.name} onValueChange={(v) => set(i, { name: v })} placeholder="Tier name" aria-label="Tier name" />
             <TextInput value={t.price} onValueChange={(v) => set(i, { price: v })} placeholder="Price" aria-label="Tier price" />
             <TextInput value={t.cadence} onValueChange={(v) => set(i, { cadence: v })} placeholder="Cadence (e.g. /mo)" aria-label="Tier cadence" />
@@ -342,7 +342,7 @@ function AddSectionSlot({ planPrompt, precedingDone, onAdd }: { planPrompt: stri
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="rounded-full px-3 py-1 text-sm font-semibold text-text-tertiary opacity-0 transition-opacity hover:bg-bg-subtle focus-visible:opacity-100 group-hover:opacity-100"
+          className="rounded-full px-3 py-1 text-sm font-semibold text-text-tertiary opacity-0 transition-opacity duration-normal ease-decelerate hover:bg-bg-subtle focus-visible:opacity-100 group-hover:opacity-100"
         >
           <Icon icon={PlusSignIcon} size={12} /> Add section here
         </button>
@@ -490,7 +490,7 @@ export function PlanEditView({
 
   return (
     <div>
-      <div className="sticky top-0 z-10 -mx-8 flex items-center justify-between gap-4 border-b border-solid border-border bg-bg-page/95 px-8 py-4 backdrop-blur">
+      <div className="sticky top-0 z-sticky -mx-8 flex items-center justify-between gap-4 border-b border-solid border-border bg-bg-page px-8 py-4">
         <span className="text-sm text-text-secondary">{dirty ? "Unsaved changes" : "Editing the plan"}</span>
         <div className="flex items-center gap-3">
           <Button type="button" hierarchy="secondary" onClick={cancel}>
@@ -502,7 +502,7 @@ export function PlanEditView({
             onClick={save}
             aria-disabled={saveBlocked ? true : undefined}
             aria-describedby={saveBlocked ? blockedId : undefined}
-            className={saveBlocked ? "cursor-not-allowed opacity-60" : undefined}
+            className={saveBlocked ? "cursor-not-allowed opacity-[var(--opacity-disabled)]" : undefined}
           >
             Save changes
           </Button>

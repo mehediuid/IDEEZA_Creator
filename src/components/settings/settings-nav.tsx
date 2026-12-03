@@ -13,11 +13,11 @@ import { cn } from "@/lib/utils";
 import { PAGE_ICON } from "./nav-icons";
 
 const ITEM =
-  "flex h-[32px] w-full items-center gap-[12px] rounded-md px-[10px] text-left text-md leading-md text-text-primary outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:h-[var(--touch-min)]";
+  "flex h-[32px] w-full items-center gap-6 rounded-md px-5 text-left text-md leading-md text-text-primary outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:h-[var(--touch-min)]";
 
 export function SettingsNav({ current, onNavigate }: { current: SettingsPageId; onNavigate?: () => void }) {
   return (
-    <ul role="list" className="flex flex-col gap-[2px]">
+    <ul role="list" className="flex flex-col gap-1">
       {NAV_PAGES.map((p) => {
         const here = p.id === current;
         return (

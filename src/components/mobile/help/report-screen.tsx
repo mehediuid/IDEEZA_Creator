@@ -376,7 +376,7 @@ export function ReportScreen() {
             id={ids.images.id}
             disabled={shots.length + preparing >= IMAGES_MAX}
             onClick={() => fileRef.current?.click()}
-            className="flex flex-col items-center gap-3 rounded-xl bg-bg-subtle px-8 py-10 text-center outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-60"
+            className="flex flex-col items-center gap-3 rounded-xl bg-bg-subtle px-8 py-10 text-center outline-none focus-visible:ring-2 focus-visible:ring-border-focus disabled:opacity-[var(--opacity-muted)]"
           >
             <span aria-hidden className="text-[color:var(--color-icon-default)]">
               <Icon icon={Upload04Icon} size={22} />
@@ -432,7 +432,7 @@ export function ReportScreen() {
         }
       >
         <span aria-hidden className="self-center text-text-success">
-          <Icon icon={CheckmarkCircle02Icon} size={40} />
+          <Icon icon={CheckmarkCircle02Icon} size={32} />
         </span>
         {/* The web's no-reply line (support/report-problem.tsx), and Your reports as a link. */}
         <p role="status" className={cn(T.body, "text-center text-text-primary")}>

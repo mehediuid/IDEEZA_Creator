@@ -189,7 +189,7 @@ export function MarketActivity() {
                     <path d={line} fill="none" className="stroke-[var(--color-icon-brand)]" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
                   </svg>
                 </div>
-                <div aria-hidden className={cn(T.micro, "flex justify-between pl-[28px] text-text-tertiary")}>
+                <div aria-hidden className={cn(T.micro, "flex justify-between pl-12 text-text-tertiary")}>
                   {ticks.map((t) => (
                     <span key={t.day}>{tick(t.day)}</span>
                   ))}

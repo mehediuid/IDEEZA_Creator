@@ -332,11 +332,11 @@ function RadioMark({ checked }: { checked: boolean }) {
     <span
       aria-hidden
       className={cn(
-        "inline-flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-solid",
+        "inline-flex size-[18px] shrink-0 items-center justify-center rounded-full border-1-5 border-solid",
         checked ? "border-border-brand" : "border-border-strong",
       )}
     >
-      {checked && <span className="size-[9px] rounded-full bg-bg-brand" />}
+      {checked && <span className="size-[8px] rounded-full bg-bg-brand" />}
     </span>
   );
 }
@@ -397,7 +397,7 @@ function PromptBox({
           aria-describedby={describedBy}
           aria-invalid={invalid || undefined}
           className={cn(
-            "min-h-[88px] w-full resize-none rounded-t-xl bg-transparent px-6 pt-4 text-md leading-relaxed text-text-primary outline-none placeholder:text-text-tertiary",
+            "min-h-[80px] w-full resize-none rounded-t-xl bg-transparent px-6 pt-4 text-md leading-relaxed text-text-primary outline-none placeholder:text-text-tertiary",
             auto && "cursor-default",
           )}
         />
@@ -544,7 +544,7 @@ export function QualityField({
       <p id={`${noteId}-label`} className="text-md font-semibold text-text-primary">
         Select video quality <span className="font-medium text-text-tertiary">· {seconds ?? VIDEO_QUALITY.low.seconds} seconds</span>
       </p>
-      <div role="radiogroup" aria-labelledby={`${noteId}-label`} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div role="radiogroup" aria-labelledby={`${noteId}-label`} className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {QUALITIES.map((q) => {
           const tier = VIDEO_QUALITY[q];
           const checked = value === q;
@@ -585,11 +585,11 @@ export function QualityField({
                 <span
                   aria-hidden
                   className={cn(
-                    "inline-flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-solid",
+                    "inline-flex size-[18px] shrink-0 items-center justify-center rounded-full border-1-5 border-solid",
                     checked ? "border-border-brand" : "border-border-strong",
                   )}
                 >
-                  {checked && <span className="size-[9px] rounded-full bg-bg-brand" />}
+                  {checked && <span className="size-[8px] rounded-full bg-bg-brand" />}
                 </span>
                 <span className="flex flex-col gap-1">
                   <span className={cn("text-md font-semibold", checked ? "text-text-brand" : locked ? "text-text-secondary" : "text-text-primary")}>
@@ -601,7 +601,7 @@ export function QualityField({
                   </span>
                 </span>
               </span>
-              <span className="self-start rounded-md bg-bg-brand-subtle px-[8px] py-[2px] text-xs font-semibold text-text-brand">
+              <span className="self-start rounded-md bg-bg-brand-subtle px-4 py-1 text-xs font-semibold text-text-brand">
                 {tier.resolution}
               </span>
             </div>
@@ -643,7 +643,7 @@ function ReviewChoice({ title, text, onClick }: { title: string; text: string; o
       className="h-auto min-h-[var(--touch-min)] flex-col items-start justify-center gap-1 whitespace-normal py-4 text-left"
     >
       <span className="text-md font-semibold text-text-primary">{title}</span>
-      <span className="text-sm font-normal text-text-secondary">{text}</span>
+      <span className="text-sm font-regular text-text-secondary">{text}</span>
     </Button>
   );
 }
@@ -951,7 +951,7 @@ function GenerateVideoDialogOpen({
               size="lg"
               aria-disabled={blocker ? true : undefined}
               aria-describedby={blocker ? blockId : undefined}
-              className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
+              className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")}
               onClick={() => void draftStoryboardNow()}
             >
               Generate video storyboard
@@ -1046,7 +1046,7 @@ function GenerateVideoDialogOpen({
             if (!on && job.browserNotify) setBrowserNotify(job.id, false);
           }}
           className={cn(
-            "flex min-h-[32px] items-center gap-[10px] self-start rounded-md px-[4px] text-left text-sm font-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+            "flex min-h-[32px] items-center gap-5 self-start rounded-md px-2 text-left text-sm font-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
             TAP,
           )}
         >

@@ -126,7 +126,7 @@ export function Drawer({
         style={{ ["--drawer-w" as string]: `${width}px` }}
         className={cn(
           "fixed inset-y-0 right-0 flex h-full w-full flex-col overflow-hidden border-l border-solid border-border bg-bg-surface shadow-modal outline-none",
-          "sm:w-[var(--drawer-w)]",
+          "md:w-[var(--drawer-w)]",
           ENTER,
         )}
       >

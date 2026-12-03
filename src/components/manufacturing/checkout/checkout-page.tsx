@@ -30,7 +30,7 @@ import { Breadcrumb } from "@/components/projects/details/breadcrumb";
 import { appendUnits } from "@/components/projects/purchased/units-store";
 import { useWalletRequest } from "@/components/wallet/wallet-provider";
 import { useDefaultToken } from "@/lib/account/payment";
-import type { BuildTimeId } from "@/lib/manufacturing/catalog";
+import { QUOTE_VALID_DAYS, type BuildTimeId } from "@/lib/manufacturing/catalog";
 import { arrivesByOf, cardBrandOf, cardErrorsOf, checkoutStepOf, coinPickOf, coinShortLine, manufacturingPayRequest, shipDateOf, type CardFields, type CheckoutStepId } from "@/lib/manufacturing/checkout";
 import { manufacturerOf, type Manufacturer } from "@/lib/manufacturing/manufacturers";
 import { coinAmountOf, weightKgOf } from "@/lib/manufacturing/price";
@@ -100,7 +100,7 @@ function targetOf(data: ManufacturingData, quoteId: string, volumeParam: string 
     return { ok: false, tone: "empty", title: "This quote is paid", body: `Its order is ${quote.orderId}.`, action: { label: "Go to Order", href: orderHref(quote.orderId) }, draftId: request.draftId };
   }
   if (status !== "received") {
-    const body = status === "expired" ? "Quotes are valid for 7 days. Re-Request it on the Quotes page to get a fresh one." : `It reads ${QUOTE_STATUS_LABEL[status]}, so it can't be paid.`;
+    const body = status === "expired" ? `Quotes are valid for ${QUOTE_VALID_DAYS} days. Re-Request it on the Quotes page to get a fresh one.` : `It reads ${QUOTE_STATUS_LABEL[status]}, so it can't be paid.`;
     return { ok: false, tone: "empty", title: `This quote is ${QUOTE_STATUS_LABEL[status]}`, body, action: back, draftId: request.draftId };
   }
   if (quote.revise) {
@@ -355,7 +355,7 @@ function CheckoutForm({
     <>
       <PageHeader breadcrumb={<Breadcrumb trail={crumbs(request.draftId)} />} title="Secure Checkout" />
       <div className={NARROW_WITH_RAIL}>
-        <div className={cn(NARROW_COLUMN, "flex flex-col gap-[24px]")}>
+        <div className={cn(NARROW_COLUMN, "flex flex-col gap-12")}>
           <CheckoutStepper current={step} onGo={go} />
           {step === "review" && (
             <ReviewStep

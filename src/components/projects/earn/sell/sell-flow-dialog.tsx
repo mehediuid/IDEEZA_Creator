@@ -450,7 +450,7 @@ export function SellFlowDialog({
           aria-busy={busy || undefined}
           aria-disabled={blocked || undefined}
           aria-describedby={reason || blocked ? reasonId : undefined}
-          className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
+          className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")}
           onClick={() => (atReview ? void sign() : next())}
         >
           {busy && <Spinner size={16} />}

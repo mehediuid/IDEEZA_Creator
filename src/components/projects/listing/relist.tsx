@@ -210,7 +210,7 @@ export function RelistPanel({
           aria-describedby={[!ready && hintId, !ladder.ok && stepsId].filter(Boolean).join(" ") || undefined}
           aria-busy={busy || undefined}
           onClick={() => (!ladder.ok ? undefined : ready ? void relist(true) : setGate(true))}
-          className={cn(buttonClass, primaryClass, (!ready || !ladder.ok) && "cursor-not-allowed opacity-60")}
+          className={cn(buttonClass, primaryClass, (!ready || !ladder.ok) && "cursor-not-allowed opacity-[var(--opacity-disabled)]")}
         >
           {busy ? "Relisting…" : "Relist"}
         </button>

@@ -437,7 +437,7 @@ export function ListingFields({
             TAP,
           )}
         >
-          <Checkbox checked={value.confirmOwner} decorative className="mt-[2px]" />
+          <Checkbox checked={value.confirmOwner} decorative className="mt-1" />
           <span>
             I confirm I&apos;m the rightful owner of this project, virtually and physically, and I take responsibility
             for any legal or intellectual-property issue it raises.
@@ -503,7 +503,7 @@ function BenefitRow({
           size="xl"
           aria-label={`Remove ${name || `benefit ${n}`}`}
           onClick={onRemove}
-          className="mt-[28px]"
+          className="mt-12"
           icon={<Icon icon={Cancel01Icon} size={18} />}
         />
       </div>

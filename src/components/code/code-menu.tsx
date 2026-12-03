@@ -138,7 +138,7 @@ function MenuLabel({
             "transparent";
         }}
         style={{
-          fontSize: 13,
+          fontSize: "var(--font-size-md)",
           fontWeight: 500,
           color: open ? C.primary : C.text,
           cursor: "pointer",
@@ -147,7 +147,7 @@ function MenuLabel({
           background: open ? "var(--color-bg-brand-subtle)" : "transparent",
           border: "none",
           fontFamily: "inherit",
-          transition: "background .14s, color .14s",
+          transition: "background var(--motion-duration-interaction) var(--motion-easing-standard), color var(--motion-duration-interaction) var(--motion-easing-standard)",
         }}
       >
         {label}
@@ -163,8 +163,8 @@ function MenuLabel({
             background: "var(--color-bg-surface)",
             border: "var(--border-width-1) solid var(--color-border-default)",
             borderRadius: "var(--radius-md)",
-            boxShadow: "var(--elevation-3, 0 16px 40px -8px rgba(0,0,0,.22))",
-            zIndex: 60,
+            boxShadow: "var(--elevation-3)",
+            zIndex: "var(--z-dropdown)",
             padding: "var(--spacing-2) 0",
           }}
         >
@@ -198,7 +198,7 @@ function MenuLabel({
                   fontSize: "var(--font-size-sm)",
                   cursor: it.note ? "default" : "pointer",
                   color: it.note ? "var(--color-text-tertiary)" : C.text,
-                  opacity: it.note ? 0.45 : 1,
+                  opacity: it.note ? "var(--opacity-disabled)" : 1,
                 }}
               >
                 <span>{it.label}</span>

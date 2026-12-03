@@ -82,7 +82,7 @@ export function BusinessPlanPanel({
             </p>
             {lockReason && (
               <p id={lockId} className="mt-3 flex max-w-[62ch] items-start gap-2 text-md text-text-secondary">
-                <span aria-hidden className="mt-[2px] inline-flex shrink-0 text-text-tertiary">
+                <span aria-hidden className="mt-1 inline-flex shrink-0 text-text-tertiary">
                   <Icon icon={LockIcon} size={14} />
                 </span>
                 {lockReason}

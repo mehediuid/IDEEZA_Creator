@@ -276,7 +276,7 @@ export function MissingSteps({ steps, ...fix }: Omit<FixProps, "step" | "describ
         const reasonId = `${base}-${s.id}`;
         return (
           <li key={s.id} className="flex items-start gap-4 border-b-[length:var(--border-width-1)] border-solid border-border py-6 first:pt-0 last:border-b-0 last:pb-0">
-            <span aria-hidden className={cn("mt-px inline-flex shrink-0", done ? "text-text-success" : "text-text-tertiary")}>
+            <span aria-hidden className={cn("mt-1 inline-flex shrink-0", done ? "text-text-success" : "text-text-tertiary")}>
               <Icon icon={done ? CheckmarkCircle02Icon : CircleIcon} size={20} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-3">

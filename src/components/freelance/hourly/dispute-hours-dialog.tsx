@@ -126,7 +126,7 @@ function DisputeForm({ order, onClose, preselected }: { order: Order; onClose: (
                       <li key={b.start}>
                         <label className={cn(CARD, on ? "border-border-brand" : "border-border")}>
                           <input type="checkbox" checked={on} onChange={() => toggleSession(b.start)} className="sr-only" />
-                          <Checkbox checked={on} decorative size="sm" className="mt-[2px]" />
+                          <Checkbox checked={on} decorative size="sm" className="mt-1" />
                           <span className="flex min-w-0 flex-1 flex-col gap-1">
                             <span className="flex items-baseline justify-between gap-6 text-md leading-md text-text-primary">
                               <span className="tabular-nums">{span}</span>
@@ -169,7 +169,7 @@ function DisputeForm({ order, onClose, preselected }: { order: Order; onClose: (
                 <li key={r.id}>
                   <label className={cn(CARD, on ? "border-border-brand" : "border-border")}>
                     <input type="checkbox" checked={on} onChange={() => toggle(r.id)} className="sr-only" />
-                    <Checkbox checked={on} decorative size="sm" className="mt-[2px]" />
+                    <Checkbox checked={on} decorative size="sm" className="mt-1" />
                     <span className="text-md leading-md text-text-primary">
                       {r.label} <span className="text-text-secondary">— {r.line}</span>
                     </span>
@@ -195,7 +195,7 @@ function DisputeForm({ order, onClose, preselected }: { order: Order; onClose: (
 
         <label className="flex cursor-pointer items-start gap-5 rounded-lg has-[:focus-visible]:shadow-focus-brand">
           <input type="checkbox" checked={certified} onChange={() => setCertified(!certified)} className="sr-only" />
-          <Checkbox checked={certified} decorative size="sm" className="mt-[2px]" />
+          <Checkbox checked={certified} decorative size="sm" className="mt-1" />
           <span className="text-md leading-md text-text-secondary">
             I certify that I have reviewed the Work Diary and believe these hours do not comply with IDEEZA{" "}
             <span className="font-medium text-text-primary">Terms of Service</span>.

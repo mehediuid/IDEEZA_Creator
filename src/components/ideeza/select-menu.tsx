@@ -355,7 +355,7 @@ export function SelectMenu<V extends string = string>({
               : "cursor-pointer text-[color:var(--color-text-primary)]",
           isSelected && "bg-[var(--color-bg-brand-subtle)]",
           isActive && !o.disabled && !isSelected && "bg-[var(--color-bg-subtle)]",
-          isActive && isSelected && "shadow-[inset_2px_0_0_0_var(--color-border-brand)]",
+          isActive && isSelected && "border-l-2 border-solid border-[color:var(--color-border-brand)] pl-[calc(var(--spacing-6)_-_var(--border-width-2))]",
         )}
       >
         <span className="min-w-0 flex-1">
@@ -510,7 +510,7 @@ export function SelectMenu<V extends string = string>({
                 borderRadius: "var(--radius-md)",
                 padding: "var(--spacing-3) var(--spacing-5)",
                 fontSize: "var(--font-size-sm)",
-                lineHeight: 1.4,
+                lineHeight: "var(--line-height-sm)",
                 boxShadow: "var(--elevation-4)",
                 pointerEvents: "none",
                 // Portalled after the panel, so the same layer paints above it.

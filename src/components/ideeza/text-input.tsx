@@ -8,7 +8,8 @@
 // radius/lg · px 10 │ md 36 · radius/lg · px 10 │ lg 40 · radius/xl · px 12 │
 // xl 44 · radius/xl · px 12, value type 14/20 up to lg and 16/24 at xl — the
 // same heights A06 Select, A07 Search and A12 Number Input use for the same
-// names. The border is 1.5 px; focus is the focus border plus the 3 px halo,
+// names. 2xl 48 · radius/2xl · px 16 · 16/24 is A01's 2XL step (the button the
+// phone's Log In and Sign up forms end on), so a form's fields can match it. The border is 1.5 px; focus is the focus border plus the 3 px halo,
 // and an error keeps its border and takes the danger halo.
 //
 // `suffix` carries a unit adornment inside the field (mm · mil · USD), which
@@ -28,6 +29,7 @@ const SIZES = {
   md: { h: 36, radius: "var(--radius-lg)", px: "var(--spacing-5)", text: "text-[length:var(--font-size-md)]", lh: "leading-md" },
   lg: { h: 40, radius: "var(--radius-xl)", px: "var(--spacing-6)", text: "text-[length:var(--font-size-md)]", lh: "leading-md" },
   xl: { h: 44, radius: "var(--radius-xl)", px: "var(--spacing-6)", text: "text-[length:var(--font-size-lg)]", lh: "leading-lg" },
+  "2xl": { h: 48, radius: "var(--radius-2xl)", px: "var(--spacing-8)", text: "text-[length:var(--font-size-lg)]", lh: "leading-lg" },
 } as const;
 
 type Size = keyof typeof SIZES;
@@ -121,7 +123,7 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(func
           <span
             aria-hidden
             className={cn(
-              "inline-flex min-w-[60px] shrink-0 items-center justify-center bg-[var(--color-bg-subtle)] pr-[var(--spacing-5)] font-[family-name:var(--font-family-body)]",
+              "inline-flex min-w-[64px] shrink-0 items-center justify-center bg-[var(--color-bg-subtle)] pr-[var(--spacing-5)] font-[family-name:var(--font-family-body)]",
               disabled ? "text-[color:var(--color-input-placeholder)]" : "text-[color:var(--color-text-secondary)]",
               s.text,
               s.lh,

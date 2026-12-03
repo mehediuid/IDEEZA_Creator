@@ -128,7 +128,7 @@ const DEBIT_UNREADABLE =
 const RESET = "Reset the demo wallet";
 // 44 px at phone width and on a coarse pointer (P2-MINT-2 "Size").
 const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
-const FADE = "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-normal motion-safe:ease-out";
+const FADE = "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-normal motion-safe:ease-decelerate";
 const SECTION = "text-xs font-bold uppercase tracking-caps text-text-tertiary";
 
 const MINUTE = 60_000;
@@ -251,11 +251,11 @@ export function CopyButton({
 /** A label and its value on one line, wrapping at 400 px rather than scrolling. */
 function Row({ label, value, note, strong }: { label: string; value: React.ReactNode; note?: string; strong?: boolean }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-[12px] gap-y-[2px]">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
       <dt className={cn("min-w-0", strong ? "font-bold text-text-primary" : "text-sm text-text-secondary")}>{label}</dt>
       <dd className={cn("ml-auto min-w-0 text-right tabular-nums [overflow-wrap:anywhere]", strong ? "font-bold text-text-primary" : "font-medium text-text-primary")}>
         {value}
-        {note && <span className="ml-[6px] font-regular text-text-tertiary">{note}</span>}
+        {note && <span className="ml-3 font-regular text-text-tertiary">{note}</span>}
       </dd>
     </div>
   );
@@ -280,7 +280,7 @@ function RadioRows<T extends string | number>({
     refs.current[next]?.focus();
   };
   return (
-    <div role="radiogroup" aria-labelledby={labelId} className="flex flex-col gap-[6px]">
+    <div role="radiogroup" aria-labelledby={labelId} className="flex flex-col gap-3">
       {options.map((o, i) => {
         const on = o.value === value;
         return (
@@ -304,7 +304,7 @@ function RadioRows<T extends string | number>({
               }
             }}
             className={cn(
-              "flex min-h-[36px] w-full items-center gap-[10px] rounded-lg border border-solid px-[12px] py-[6px] text-left text-md outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+              "flex min-h-[36px] w-full items-center gap-5 rounded-lg border border-solid px-6 py-3 text-left text-md outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
               TAP,
               on ? "border-border-brand bg-bg-brand-subtle text-text-primary" : "border-border bg-bg-surface text-text-primary hover:bg-bg-subtle",
             )}
@@ -405,7 +405,7 @@ function ManageDialog({ wallet, market, write, onClose }: WalletDialogProps) {
       size="sm"
       initialFocus={target}
       title={
-        <span className="flex flex-wrap items-center gap-[8px]">
+        <span className="flex flex-wrap items-center gap-4">
           <span>Demo wallet</span>
           <TestnetDemoBadge />
         </span>
@@ -413,9 +413,9 @@ function ManageDialog({ wallet, market, write, onClose }: WalletDialogProps) {
       description="Test funds only. Nothing here is real money or on a real blockchain."
       footer={footer}
     >
-      <div className="flex flex-col gap-[16px] text-md text-text-secondary">
+      <div className="flex flex-col gap-8 text-md text-text-secondary">
         {unreadable ? (
-          <div role="alert" className="flex flex-col items-start gap-[8px]">
+          <div role="alert" className="flex flex-col items-start gap-4">
             <Banner tone="error">{WALLET_UNREADABLE}</Banner>
             <Button
               ref={setTarget}
@@ -437,7 +437,7 @@ function ManageDialog({ wallet, market, write, onClose }: WalletDialogProps) {
         )}
 
         {!wallet ? (
-          <div aria-busy="true" className="flex flex-col gap-[8px]">
+          <div aria-busy="true" className="flex flex-col gap-4">
             <span className="sr-only">Reading the demo wallet…</span>
             <div aria-hidden className="h-[20px] w-2/3 rounded-md bg-bg-subtle" />
             <div aria-hidden className="h-[20px] w-1/2 rounded-md bg-bg-subtle" />
@@ -449,14 +449,14 @@ function ManageDialog({ wallet, market, write, onClose }: WalletDialogProps) {
             demo accounts.
           </p>
         ) : (
-          <div key="on" className={cn("flex flex-col gap-[16px]", FADE)}>
-            <p className="flex flex-wrap items-center gap-[6px] text-text-primary">
+          <div key="on" className={cn("flex flex-col gap-8", FADE)}>
+            <p className="flex flex-wrap items-center gap-3 text-text-primary">
               <span aria-hidden className="inline-block size-[8px] rounded-full bg-bg-success" />
               <span className="font-semibold">Connected</span>
               <span>· {identityLabelOf(id)}</span>
             </p>
 
-            <div className="flex items-center justify-between gap-[8px] rounded-lg bg-bg-surface-raised px-[12px] py-[6px]">
+            <div className="flex items-center justify-between gap-4 rounded-lg bg-bg-surface-raised px-6 py-3">
               <span className="min-w-0 text-text-secondary">
                 Address{" "}
                 <span title={address} className="font-medium text-text-primary tabular-nums">
@@ -472,7 +472,7 @@ function ManageDialog({ wallet, market, write, onClose }: WalletDialogProps) {
               />
             </div>
 
-            <section className="flex flex-col gap-[6px]">
+            <section className="flex flex-col gap-3">
               <h3 id={accountLabelId} className={SECTION}>
                 Account
               </h3>
@@ -484,7 +484,7 @@ function ManageDialog({ wallet, market, write, onClose }: WalletDialogProps) {
               />
             </section>
 
-            <section className="flex flex-col gap-[6px]">
+            <section className="flex flex-col gap-3">
               <h3 id={networkLabelId} className={SECTION}>
                 Network
               </h3>
@@ -496,12 +496,12 @@ function ManageDialog({ wallet, market, write, onClose }: WalletDialogProps) {
               />
             </section>
 
-            <section className="flex flex-col gap-[4px]">
+            <section className="flex flex-col gap-2">
               <h3 className={SECTION}>Balance</h3>
               <p className="font-semibold text-text-primary tabular-nums">{balanceLineOf(id, network, ctx)}</p>
             </section>
 
-            <section className="flex flex-col gap-[4px]">
+            <section className="flex flex-col gap-2">
               <h3 className={SECTION}>Recent</h3>
               <RecentList wallet={wallet} id={id} />
             </section>
@@ -509,19 +509,19 @@ function ManageDialog({ wallet, market, write, onClose }: WalletDialogProps) {
         )}
 
         {wallet && (
-          <section aria-labelledby={buyersLabelId} className="flex flex-col gap-[8px] border-t border-solid border-border pt-[16px]">
+          <section aria-labelledby={buyersLabelId} className="flex flex-col gap-4 border-t border-solid border-border pt-8">
             <h3 id={buyersLabelId} className="text-md font-semibold text-text-primary">
               Demo creators (for Explore marketplace)
             </h3>
-            <ul className="flex flex-col gap-[6px]">
+            <ul className="flex flex-col gap-3">
               {DEMO_BUYERS.map((b) => {
                 const on = wallet.identities[b.id]?.connected === true;
                 const rowBusy = busy === b.id;
                 return (
-                  <li key={b.id} className="flex flex-wrap items-center justify-between gap-[8px]">
+                  <li key={b.id} className="flex flex-wrap items-center justify-between gap-4">
                     <span className="min-w-0 flex-1 text-text-primary tabular-nums">
                       {buyerRowOf(b.id, b.name, wallet, ctx)}
-                      <span className="ml-[6px] text-sm text-text-tertiary">{on ? "· Connected" : "· Not connected"}</span>
+                      <span className="ml-3 text-sm text-text-tertiary">{on ? "· Connected" : "· Not connected"}</span>
                     </span>
                     <Button
                       type="button"
@@ -561,7 +561,7 @@ function RecentList({ wallet, id }: { wallet: DemoWallet; id: IdentityId }) {
   const recent = recentOf(wallet, id);
   if (!recent.length) return <p>Nothing signed or paid yet.</p>;
   return (
-    <ul className="flex flex-col gap-[4px]">
+    <ul className="flex flex-col gap-2">
       {recent.map((a) => {
         const line = activityLineOf(a);
         return (
@@ -619,7 +619,7 @@ function RequestDialog({ wallet, market, actions, view }: WalletDialogProps & { 
       aria-disabled={o.busy || o.unavailable || undefined}
       aria-busy={o.busy || undefined}
       aria-describedby={o.unavailable ? alertId : undefined}
-      className={cn(TAP, o.unavailable && "aria-disabled:cursor-not-allowed aria-disabled:opacity-60", o.busy && "aria-disabled:cursor-progress")}
+      className={cn(TAP, o.unavailable && "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]", o.busy && "aria-disabled:cursor-progress")}
       onClick={o.busy || o.unavailable ? undefined : onPress}
     >
       {o.busy && <BusyMark />}
@@ -680,7 +680,7 @@ function RequestDialog({ wallet, market, actions, view }: WalletDialogProps & { 
           <h3 id={headingId} className="sr-only">
             Review
           </h3>
-          <dl className="flex flex-col gap-[6px] rounded-lg bg-bg-surface-raised p-[12px]">
+          <dl className="flex flex-col gap-3 rounded-lg bg-bg-surface-raised p-6">
             {req.summary.map((r) => (
               <Row key={r.label} label={r.label} value={r.value} />
             ))}
@@ -695,11 +695,11 @@ function RequestDialog({ wallet, market, actions, view }: WalletDialogProps & { 
           ) : (
             <>
               {charge && (
-                <dl className="flex flex-col gap-[6px]">
+                <dl className="flex flex-col gap-3">
                   {charge.rows.map((r, i) => (
                     <Row key={`${r.label}-${i}`} label={r.label} value={r.value} note={r.note} />
                   ))}
-                  <div aria-hidden className="h-[1px] bg-[var(--color-border-strong)]" />
+                  <div aria-hidden className="h-[var(--border-width-1)] bg-[var(--color-border-strong)]" />
                   <Row label="Total to pay now" value={charge.total} strong />
                 </dl>
               )}
@@ -731,7 +731,7 @@ function RequestDialog({ wallet, market, actions, view }: WalletDialogProps & { 
       break;
     case "signing":
       body = (
-        <div className="flex items-center gap-[8px]">
+        <div className="flex items-center gap-4">
           <span className="text-text-brand">
             <BusyMark />
           </span>
@@ -810,7 +810,7 @@ function RequestDialog({ wallet, market, actions, view }: WalletDialogProps & { 
       const corrupt = reason === "storageFailed" && !view.message && unreadable;
       if (corrupt) line = WALLET_UNREADABLE;
       body = (
-        <div role="alert" className="flex flex-col gap-[8px]">
+        <div role="alert" className="flex flex-col gap-4">
           {heading(copyText.title)}
           <p className="text-text-primary">{line}</p>
           <p>Nothing was charged.</p>
@@ -845,13 +845,13 @@ function RequestDialog({ wallet, market, actions, view }: WalletDialogProps & { 
       title={req.title}
       footer={footer ? <div className="ml-auto flex flex-wrap items-center justify-end gap-6">{footer}</div> : undefined}
     >
-      <div className="flex flex-col gap-[12px] text-md text-text-secondary">
-        <div className="flex flex-wrap items-center gap-[8px] rounded-lg bg-bg-surface-raised px-[12px] py-[8px]">
+      <div className="flex flex-col gap-6 text-md text-text-secondary">
+        <div className="flex flex-wrap items-center gap-4 rounded-lg bg-bg-surface-raised px-6 py-4">
           <TestnetDemoBadge />
           <span className="min-w-0 break-words text-text-primary">{connectionLineOf(identity, wallet)}</span>
         </div>
         <div aria-live="polite" aria-labelledby={headingId}>
-          <div key={phase} className={cn("flex flex-col gap-[12px]", FADE)}>
+          <div key={phase} className={cn("flex flex-col gap-6", FADE)}>
             {body}
           </div>
         </div>
@@ -865,7 +865,7 @@ function RequestDialog({ wallet, market, actions, view }: WalletDialogProps & { 
 
 function HashLine({ label, hash, copied, onCopy }: { label: string; hash: string; copied: boolean; onCopy: () => void }) {
   return (
-    <p className="flex items-center justify-between gap-[8px] rounded-lg bg-bg-surface-raised px-[12px] py-[4px] text-text-primary">
+    <p className="flex items-center justify-between gap-4 rounded-lg bg-bg-surface-raised px-6 py-2 text-text-primary">
       <span className="min-w-0">
         {label}{" "}
         <span title={hash} className="font-medium tabular-nums">

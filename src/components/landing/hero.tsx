@@ -96,7 +96,7 @@ function LightBeam() {
         <Glow
           key={`a${i}`}
           flip={flip}
-          className={flip ? "left-[850px] top-[42px] h-0 w-[420px]" : "left-[-10px] top-[42px] h-0 w-[420px]"}
+          className={flip ? "left-[850px] top-[42px] h-0 w-[420px]" : "-left-5 top-[42px] h-0 w-[420px]"}
           bleed="inset-[-15px_-3.1%]"
           src="beam-line-a.svg"
           w={446}
@@ -105,7 +105,7 @@ function LightBeam() {
       ))}
       <Glow
         flip={flip}
-        className={flip ? "left-[850px] top-[42px] h-0 w-[420px]" : "left-[-10px] top-[42px] h-0 w-[420px]"}
+        className={flip ? "left-[850px] top-[42px] h-0 w-[420px]" : "-left-5 top-[42px] h-0 w-[420px]"}
         bleed="inset-[-15px_-3.1%]"
         src="beam-line-b.svg"
         w={446}
@@ -113,7 +113,7 @@ function LightBeam() {
       />
       <Glow
         flip={flip}
-        className={flip ? "left-[850px] top-[42px] h-0 w-[420px]" : "left-[-10px] top-[42px] h-0 w-[420px]"}
+        className={flip ? "left-[850px] top-[42px] h-0 w-[420px]" : "-left-5 top-[42px] h-0 w-[420px]"}
         bleed="inset-[-5px_-0.71%]"
         src="beam-line-c.svg"
         w={426}
@@ -129,7 +129,7 @@ function LightBeam() {
           width={564}
           height={21}
           className={cn(
-            "absolute top-[32px] h-[21px] w-[564px] max-w-none object-cover opacity-30 blur-[15px] mix-blend-plus-lighter",
+            "absolute top-[32px] h-[20px] w-[564px] max-w-none object-cover opacity-[var(--opacity-disabled)] blur-[15px] mix-blend-plus-lighter",
             flip ? "left-[797px] -scale-x-100" : "left-[-101px]",
           )}
         />
@@ -138,7 +138,7 @@ function LightBeam() {
         <div
           key={`g${i}`}
           className={cn(
-            "absolute top-[32px] h-[21px] w-[564px] bg-[linear-gradient(90deg,#040713_8.654%,#7c2db9)] opacity-30 blur-[15px] mix-blend-plus-lighter",
+            "absolute top-[32px] h-[20px] w-[564px] bg-[linear-gradient(90deg,var(--color-bg-page)_8.654%,var(--color-bg-brand))] opacity-[var(--opacity-disabled)] blur-[15px] mix-blend-plus-lighter",
             flip ? "left-[797px] -scale-x-100" : "left-[-101px]",
           )}
         />
@@ -149,35 +149,35 @@ function LightBeam() {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute left-[calc(50%-630px)] top-0 h-[84px] w-[1260px] max-sm:hidden"
+      className="pointer-events-none absolute left-[calc(50%-630px)] top-0 h-[80px] w-[1260px] max-md:hidden"
     >
       {streak(false)}
       {streak(true)}
       {/* Figma 18532:50431 "Rec 2" — the halo behind the bar (Rectangle 42380–42386) */}
-      <div className="absolute left-[326px] top-[3px] h-[80px] w-[611px] rounded-[40px] bg-[#b680f8] opacity-30 blur-[10px] mix-blend-plus-lighter" />
-      <div className="absolute left-[326px] top-[3px] h-[80px] w-[611px] rounded-[40px] bg-[#b680f8] opacity-30 blur-[10px] mix-blend-plus-lighter" />
-      <div className="absolute left-[326px] top-[3px] h-[80px] w-[611px] rounded-[40px] bg-[linear-gradient(78.966deg,rgb(176,220,252)_0.591%,rgb(72,171,246)_95.409%)] opacity-30 blur-[20px]" />
-      <div className="absolute left-[326px] top-[3px] h-[80px] w-[611px] rounded-[40px] bg-[#53a6f8] opacity-30 blur-[10px] mix-blend-plus-lighter" />
+      <div className="absolute left-[326px] top-[3px] h-[80px] w-[611px] rounded-full bg-[var(--color-icon-brand)] opacity-[var(--opacity-disabled)] blur-[10px] mix-blend-plus-lighter" />
+      <div className="absolute left-[326px] top-[3px] h-[80px] w-[611px] rounded-full bg-[var(--color-icon-brand)] opacity-[var(--opacity-disabled)] blur-[10px] mix-blend-plus-lighter" />
+      <div className="absolute left-[326px] top-[3px] h-[80px] w-[611px] rounded-full bg-[linear-gradient(78.966deg,var(--color-text-blue)_0.591%,var(--color-bg-info)_95.409%)] opacity-[var(--opacity-disabled)] blur-[20px]" />
+      <div className="absolute left-[326px] top-[3px] h-[80px] w-[611px] rounded-full bg-[var(--color-bg-info)] opacity-[var(--opacity-disabled)] blur-[10px] mix-blend-plus-lighter" />
       {/* Figma 18532:50436 Rectangle 42384 */}
-      <Glow className="left-[326px] top-0 h-[84px] w-[611px]" bleed="inset-[-11.9%_-1.64%]" src="beam-ring.svg" w={631} h={104} />
-      <div className="absolute left-[326px] top-[3px] h-[78px] w-[611px] rounded-[40px] bg-[#b680f8] opacity-30 blur-[5px] mix-blend-plus-lighter" />
-      <div className="absolute left-[326px] top-[3px] h-[78px] w-[611px] rounded-[40px] bg-[#5a32fa] blur-[5px] mix-blend-plus-lighter" />
+      <Glow className="left-[326px] top-0 h-[80px] w-[611px]" bleed="inset-[-11.9%_-1.64%]" src="beam-ring.svg" w={631} h={104} />
+      <div className="absolute left-[326px] top-[3px] h-[80px] w-[611px] rounded-full bg-[var(--color-icon-brand)] opacity-[var(--opacity-disabled)] blur-[5px] mix-blend-plus-lighter" />
+      <div className="absolute left-[326px] top-[3px] h-[80px] w-[611px] rounded-full bg-[var(--color-bg-brand)] blur-[5px] mix-blend-plus-lighter" />
       {/* Figma 18532:50439 "Oval" — the left end of the halo (Ellipse 1646–1654) */}
-      <Glow className="left-[306.54px] top-[23.88px] h-[38.638px] w-[43.907px]" bleed="inset-[-409.09%_-360%]" src="beam-oval-1646.svg" w={360} h={355} />
-      <Glow className="left-[306.54px] top-[24.76px] h-[36.882px] w-[40.394px]" bleed="inset-[-428.57%_-391.3%]" src="beam-oval-1647.svg" w={357} h={353} />
-      <Glow className="left-[296px] top-[29.15px] h-[28.101px] w-[50.932px]" bleed="inset-[-562.5%_-310.34%]" src="beam-oval-1649.svg" w={367} h={344} />
-      <Glow className="left-[299.18px] top-[27px] h-[31.092px] w-[56.354px]" bleed="inset-[-562.5%_-310.34%]" src="beam-oval-1654.svg" w={406} h={381} />
-      <Glow className="left-[303.9px] top-[23.88px] h-[38.638px] w-[50.932px]" bleed="inset-[-409.09%_-310.34%]" src="beam-oval-1652.svg" w={367} h={355} />
-      <Glow className="left-[304.36px] top-[26px] h-[34px] w-[43px]" bleed="inset-[-51.66%_-40.84%]" src="beam-oval-1653.svg" w={78} h={69} />
-      <Glow className="left-[315.32px] top-[23px] h-[41.273px] w-[40.394px]" bleed="inset-[-42.55%_-43.48%]" src="beam-oval-1651.svg" w={76} h={76} />
+      <Glow className="left-[306.54px] top-[23.88px] h-[40px] w-[44px]" bleed="inset-[-409.09%_-360%]" src="beam-oval-1646.svg" w={360} h={355} />
+      <Glow className="left-[306.54px] top-[24.76px] h-[36px] w-[40px]" bleed="inset-[-428.57%_-391.3%]" src="beam-oval-1647.svg" w={357} h={353} />
+      <Glow className="left-[296px] top-[29.15px] h-[28px] w-[48px]" bleed="inset-[-562.5%_-310.34%]" src="beam-oval-1649.svg" w={367} h={344} />
+      <Glow className="left-[299.18px] top-[27px] h-[32px] w-[48px]" bleed="inset-[-562.5%_-310.34%]" src="beam-oval-1654.svg" w={406} h={381} />
+      <Glow className="left-[303.9px] top-[23.88px] h-[40px] w-[48px]" bleed="inset-[-409.09%_-310.34%]" src="beam-oval-1652.svg" w={367} h={355} />
+      <Glow className="left-[304.36px] top-[26px] h-[32px] w-[44px]" bleed="inset-[-51.66%_-40.84%]" src="beam-oval-1653.svg" w={78} h={69} />
+      <Glow className="left-[315.32px] top-[23px] h-[40px] w-[40px]" bleed="inset-[-42.55%_-43.48%]" src="beam-oval-1651.svg" w={76} h={76} />
       {/* Figma 18532:50447 "Oval" — the right end, mirrored */}
-      <Glow flip className="left-[909.27px] top-[23.88px] h-[38.638px] w-[43.907px]" bleed="inset-[-409.09%_-360%]" src="beam-oval-1646.svg" w={360} h={355} />
-      <Glow flip className="left-[912.78px] top-[24.76px] h-[36.882px] w-[40.394px]" bleed="inset-[-428.57%_-391.3%]" src="beam-oval-1647.svg" w={357} h={353} />
-      <Glow flip className="left-[912.78px] top-[29.15px] h-[28.101px] w-[50.932px]" bleed="inset-[-562.5%_-310.34%]" src="beam-oval-1649.svg" w={367} h={344} />
-      <Glow flip className="left-[904.18px] top-[27px] h-[31.092px] w-[56.354px]" bleed="inset-[-562.5%_-310.34%]" src="beam-oval-1654.svg" w={406} h={381} />
-      <Glow flip className="left-[904.88px] top-[23.88px] h-[38.638px] w-[50.932px]" bleed="inset-[-409.09%_-310.34%]" src="beam-oval-1652.svg" w={367} h={355} />
-      <Glow flip className="left-[912.36px] top-[26px] h-[34px] w-[43px]" bleed="inset-[-51.66%_-40.84%]" src="beam-oval-1653.svg" w={78} h={69} />
-      <Glow flip className="left-[904px] top-[23px] h-[41.273px] w-[40.394px]" bleed="inset-[-42.55%_-43.48%]" src="beam-oval-1651.svg" w={76} h={76} />
+      <Glow flip className="left-[909.27px] top-[23.88px] h-[40px] w-[44px]" bleed="inset-[-409.09%_-360%]" src="beam-oval-1646.svg" w={360} h={355} />
+      <Glow flip className="left-[912.78px] top-[24.76px] h-[36px] w-[40px]" bleed="inset-[-428.57%_-391.3%]" src="beam-oval-1647.svg" w={357} h={353} />
+      <Glow flip className="left-[912.78px] top-[29.15px] h-[28px] w-[48px]" bleed="inset-[-562.5%_-310.34%]" src="beam-oval-1649.svg" w={367} h={344} />
+      <Glow flip className="left-[904.18px] top-[27px] h-[32px] w-[48px]" bleed="inset-[-562.5%_-310.34%]" src="beam-oval-1654.svg" w={406} h={381} />
+      <Glow flip className="left-[904.88px] top-[23.88px] h-[40px] w-[48px]" bleed="inset-[-409.09%_-310.34%]" src="beam-oval-1652.svg" w={367} h={355} />
+      <Glow flip className="left-[912.36px] top-[26px] h-[32px] w-[44px]" bleed="inset-[-51.66%_-40.84%]" src="beam-oval-1653.svg" w={78} h={69} />
+      <Glow flip className="left-[904px] top-[23px] h-[40px] w-[40px]" bleed="inset-[-42.55%_-43.48%]" src="beam-oval-1651.svg" w={76} h={76} />
     </div>
   );
 }
@@ -210,7 +210,7 @@ function HeroPromptBar() {
       aria-label="Describe your hardware idea"
       onSubmit={onSubmit}
       className={cn(
-        "absolute left-1/2 top-[8px] flex h-[68px] w-[602px] max-w-full -translate-x-1/2 items-center gap-4 rounded-[100px] border-2 border-solid border-[#42354c] bg-[#0e0515] py-4 pl-16 pr-6 shadow-[inset_0px_4px_12px_0px_rgba(160,124,197,0.32),inset_-1px_0px_5px_0px_rgba(66,45,98,0.23),inset_0px_-3px_12px_0px_rgba(178,141,235,0.32)]",
+        "absolute left-1/2 top-4 flex h-[64px] w-[602px] max-w-full -translate-x-1/2 items-center gap-4 rounded-full border-2 border-solid border-[color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)] bg-[var(--color-bg-page)] py-4 pl-16 pr-6 shadow-[inset_0px_4px_12px_0px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent),inset_0px_-3px_12px_0px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)]",
         FOCUS_RING,
       )}
     >
@@ -247,7 +247,7 @@ function WindowPromptBar() {
       aria-label="Describe your hardware idea"
       onSubmit={onSubmit}
       className={cn(
-        "absolute left-1/2 top-1/2 flex h-[72px] w-[574px] max-w-[calc(100%-32px)] -translate-x-1/2 -translate-y-1/2 items-center gap-6 rounded-[16.941px] bg-[#010926] py-7 pl-[26px] pr-12",
+        "absolute left-1/2 top-1/2 flex h-[64px] w-[574px] max-w-[calc(100%-32px)] -translate-x-1/2 -translate-y-1/2 items-center gap-6 rounded-2xl bg-[var(--color-bg-page)] py-7 pl-12 pr-12",
         FOCUS_RING,
       )}
     >
@@ -266,7 +266,7 @@ function WindowPromptBar() {
       <button
         type="submit"
         aria-label="Generate"
-        className="flex size-[29.647px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity duration-fast hover:opacity-80 focus-visible:shadow-focus-brand focus-visible:outline-none"
+        className="flex size-[28px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity duration-fast hover:opacity-[var(--opacity-overlay)] focus-visible:shadow-focus-brand focus-visible:outline-none"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${ASSET}prompt-sparkle.svg`} alt="" width={29.647} height={29.647} className="block size-full max-w-none" />
@@ -283,14 +283,14 @@ export function LandingHero() {
         {/* Layers under the headline, in Figma coordinates */}
         <div aria-hidden className="pointer-events-none absolute left-[calc(50%-720px)] top-0 h-full w-[1440px]">
           {/* Figma 18532:49420 "Glow Light" (group, 70%, rotated 57.39°) — exported, clipped to the frame.
-              Wider than 1440 the frame's left edge is on screen, so the cut-off ray fades out there. */}
+              From xl the frame's left edge is near or on screen, so the cut-off ray fades out there. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={`${ASSET}glow-light.png`}
             alt=""
             width={1081}
             height={880.5}
-            className="absolute left-0 top-0 h-[880.5px] w-[1081px] max-w-none mix-blend-plus-lighter min-[1441px]:[mask-image:linear-gradient(90deg,transparent,#000_160px)]"
+            className="absolute left-0 top-0 h-[880.5px] w-[1081px] max-w-none mix-blend-plus-lighter xl:[mask-image:linear-gradient(90deg,transparent,var(--color-bg-page)_160px)]"
           />
           {/* Figma 18532:50391 "Chip" (right) — Linear dodge 80%, blur 12, rotated −9.32°, image adjustments; exported */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -306,7 +306,7 @@ export function LandingHero() {
         {/* Figma 18532:50392 "Frame 2147225495" — headline, lead and the first prompt bar */}
         <div className="relative mx-auto w-full max-w-[1260px] px-8 pt-[136px] md:pt-[180px] xl:px-0 xl:pt-[227px]">
           {/* Figma 18532:50394 */}
-          <div className="flex flex-col items-center gap-[28px] text-center">
+          <div className="flex flex-col items-center gap-12 text-center">
             {/* Figma 18532:50395 — Display/XL */}
             <h1
               id="landing-hero-title"
@@ -316,14 +316,14 @@ export function LandingHero() {
               Speed of Software
             </h1>
             {/* Figma 18532:50396 — Body/XL Medium */}
-            <p className="w-full max-w-[708px] font-display text-2xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)] md:leading-[30px]">
+            <p className="w-full max-w-[708px] font-display text-2xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
               Describe your idea in plain language. IDEEZA AI generates a full 3D<FigmaBreak />
               hardware prototype, PCB, and the code that runs it, all from<FigmaBreak />
               one prompt. No engineering background needed.
             </p>
           </div>
           {/* Figma 18532:50397 "Frame 2147224624" — 80 under the copy */}
-          <div className="relative mt-[80px] h-[84px] w-full">
+          <div className="relative mt-40 h-[80px] w-full">
             <LightBeam />
             <HeroPromptBar />
           </div>
@@ -356,14 +356,14 @@ export function LandingHero() {
       <div className="relative pb-[229px] pt-[576px]">
         <div aria-hidden className="pointer-events-none absolute left-[calc(50%-720px)] top-0 h-full w-[1440px]">
           {/* Figma 18532:46270 "Frame 2147224629" / Layer_1 — the globe line art (70%), exported.
-              The frame's bottom layer, so it sits under everything (z −1 in the section). */}
+              The frame's bottom layer, so it sits under everything (below z 0 in the section). */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={`${ASSET}globe-art.png`}
             alt=""
             width={1440}
             height={598}
-            className="absolute left-0 top-[52px] z-[-1] h-[598px] w-[1440px] max-w-none mix-blend-plus-lighter"
+            className="absolute left-0 top-[52px] -z-sticky h-[598px] w-[1440px] max-w-none mix-blend-plus-lighter"
           />
           {/* Figma 18532:50462 "Ellipse 1655" — #063883, blur 270 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -393,7 +393,7 @@ export function LandingHero() {
             className="absolute left-[497.455px] top-[9px] size-[482px] max-w-none origin-top-left rotate-[6.367deg]"
           />
           {/* Figma 18532:50465 "image 302" — 842 × 1440 laid on its side (Figma matrix), blur 64, 30% */}
-          <div className="absolute left-0 top-0 h-[1440px] w-[842px] origin-top-left overflow-hidden opacity-30 blur-[32px] [transform:matrix(0,1,1,0,0,514)]">
+          <div className="absolute left-0 top-0 h-[1440px] w-[842px] origin-top-left overflow-hidden opacity-[var(--opacity-disabled)] blur-[32px] [transform:matrix(0,1,1,0,0,514)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`${ASSET}image-302.jpg`}
@@ -413,7 +413,7 @@ export function LandingHero() {
             className="absolute left-[-34px] top-[523.5px] h-[456.5px] w-[1508px] max-w-none"
           />
           {/* Figma 18532:50467 "image 297" — lavender 40% and black 50% over the photo, blur 164, 30% */}
-          <div className="absolute left-[372px] top-[743px] h-[412px] w-[686px] opacity-30 blur-[82px]">
+          <div className="absolute left-[372px] top-[743px] h-[412px] w-[686px] opacity-[var(--opacity-disabled)] blur-[82px]">
             <div className="absolute inset-0 overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -424,16 +424,15 @@ export function LandingHero() {
                 className="absolute left-[-9.93%] top-[-11.97%] h-[111.97%] w-[119.86%] max-w-none"
               />
             </div>
-            <div className="absolute inset-0 bg-[rgba(227,191,254,0.4)]" />
-            <div className="absolute inset-0 bg-[rgba(0,0,0,0.5)]" />
+            <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)]" />
+            <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-disabled)*100%),transparent)]" />
           </div>
         </div>
 
         {/* Figma 18532:50469 "Frame 2147224631" — the glass window: white 2%, radius 36, Glass (frost 74).
-            The frost sits on its own layer so the window itself does not isolate the plus-lighter
-            layers inside it from what shows through the glass. */}
-        <div className="relative mx-auto h-[720px] w-[1058px] max-w-[calc(100%-32px)] overflow-hidden rounded-[36px] max-sm:h-[480px]">
-          <div aria-hidden className="absolute inset-0 rounded-[inherit] bg-[rgba(255,255,255,0.02)] backdrop-blur-[37px]" />
+            Drawn without the frost and the 2% fill (the DS has no blur), at the DS 3xl radius; what
+            shows through is already blurred art. */}
+        <div className="relative mx-auto h-[720px] w-[1058px] max-w-[calc(100%-32px)] overflow-hidden rounded-3xl max-md:h-[480px]">
           <div aria-hidden className="pointer-events-none absolute left-[calc(50%-529px)] top-[calc(50%-360px)] h-[720px] w-[1058px]">
             {/* Figma 18532:50470 "Star texture" — exported */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -449,11 +448,11 @@ export function LandingHero() {
             <Glow flip className="left-[549px] top-[258px] h-[231px] w-[293px]" bleed="inset-[-96.97%_-76.45%]" src="colorball-1666.svg" w={741} h={679} />
             {/* Figma 18532:51724 / 18532:51734 — the glowing ends of the bar: 5 visible strokes each
                 (the 4 rectangles at 0% opacity in each group are not drawn) */}
-            <div className="max-sm:hidden">
+            <div className="max-md:hidden">
               {[0, 1, 2, 3, 4].map((i) => (
                 <Glow
                   key={`l${i}`}
-                  className="left-[245.29px] top-[327px] h-[63.529px] w-[187.412px]"
+                  className="left-[245.29px] top-[327px] h-[64px] w-[187.412px]"
                   bleed="inset-[-29.8%_-10.17%]"
                   src="edge-left-b.svg"
                   w={226}
@@ -464,7 +463,7 @@ export function LandingHero() {
                 <Glow
                   key={`r${i}`}
                   flip
-                  className="left-[624.35px] top-[327px] h-[63.529px] w-[187.412px]"
+                  className="left-[624.35px] top-[327px] h-[64px] w-[187.412px]"
                   bleed="inset-[-29.8%_-10.17%]"
                   src="edge-right-b.svg"
                   w={226}
@@ -474,10 +473,10 @@ export function LandingHero() {
             </div>
           </div>
           <WindowPromptBar />
-          {/* The Glass effect's lit rim (light from the top left) */}
+          {/* The Glass effect's lit rim (light from the top left), a 1px DS glass border */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_1px_0_0_rgba(255,255,255,0.4),inset_-1px_0_0_rgba(255,255,255,0.28),inset_0_1px_0_rgba(255,255,255,0.19),inset_0_-1px_0_rgba(255,255,255,0.17)]"
+            className="pointer-events-none absolute inset-0 rounded-[inherit] border border-solid border-b-[color:var(--color-glass-border-default)] border-l-[color:var(--color-glass-border-strong)] border-r-[color:var(--color-glass-highlight)] border-t-[color:var(--color-glass-border-default)]"
           />
         </div>
       </div>

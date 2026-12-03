@@ -345,7 +345,7 @@ function GenerateVideo({ target, reviewId, fromId }: { target: VideoTarget; revi
         {value.method === "ai" ? (
           <Button
             size="xl"
-            className={cn("w-full", blocker && "cursor-not-allowed opacity-60")}
+            className={cn("w-full", blocker && "cursor-not-allowed opacity-[var(--opacity-muted)]")}
             aria-disabled={!!blocker || undefined}
             aria-describedby={shownBlocker ? blockId : undefined}
             onClick={() => {

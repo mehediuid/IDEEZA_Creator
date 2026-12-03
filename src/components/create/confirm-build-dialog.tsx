@@ -255,11 +255,11 @@ export function ConfirmBuildDialog({
   return (
     <div
       onClick={onCancel}
-      className="fixed inset-0 z-modal flex items-center justify-center px-[16px] py-[24px]"
+      className="fixed inset-0 z-modal flex items-center justify-center px-8 py-12"
     >
       <div
         aria-hidden
-        className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_62%,transparent)] backdrop-blur-sm"
+        className="absolute inset-0 bg-[var(--color-modal-scrim)]"
       />
 
       <div
@@ -269,18 +269,18 @@ export function ConfirmBuildDialog({
         aria-labelledby="confirm-build-title"
         data-testid="generate-modal"
         onClick={(e) => e.stopPropagation()}
-        className="relative flex w-full max-w-[440px] flex-col gap-[16px] rounded-2xl border border-solid border-border bg-bg-surface p-[24px] shadow-3"
+        className="relative flex w-full max-w-[440px] flex-col gap-8 rounded-2xl border border-solid border-border bg-bg-surface p-12 shadow-3"
       >
         <button
           type="button"
           onClick={onCancel}
           aria-label="Close"
-          className="absolute right-[14px] top-[14px] inline-flex h-[28px] w-[28px] items-center justify-center rounded-lg text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="absolute right-7 top-7 inline-flex h-[28px] w-[28px] items-center justify-center rounded-lg text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <Icon icon={Cancel01Icon} size={16} />
         </button>
 
-        <div className="flex flex-col gap-[6px] pr-[32px]">
+        <div className="flex flex-col gap-3 pr-16">
           <h2
             id="confirm-build-title"
             className="text-lg font-semibold text-text-primary"
@@ -305,7 +305,7 @@ export function ConfirmBuildDialog({
             build's place — never a warning under a Build that only says no. */}
         {projectLimit &&
           (picking ? (
-            <div ref={pickerRef} className="flex flex-col gap-[6px]">
+            <div ref={pickerRef} className="flex flex-col gap-3">
               <span className="text-sm font-medium text-text-primary">Build it into</span>
               <SelectMenu
                 placeholder="Choose a project"
@@ -334,7 +334,7 @@ export function ConfirmBuildDialog({
           ))}
 
         {!limited && specLines.length > 0 && (
-          <ul role="list" aria-label="What each product will be" className="flex flex-col gap-[6px]">
+          <ul role="list" aria-label="What each product will be" className="flex flex-col gap-3">
             {/* By position: two products can read the same line. */}
             {specLines.map((line, i) => (
               <li key={i} className="text-sm leading-relaxed text-text-primary">
@@ -348,17 +348,17 @@ export function ConfirmBuildDialog({
             way back to that panel — the one surface every maker passes
             through before paying (owner, 2026-10-22). */}
         {!limited && pieces.length > 0 && (
-          <ul role="list" aria-label="What each product gets" className="flex flex-col gap-[8px]">
+          <ul role="list" aria-label="What each product gets" className="flex flex-col gap-4">
             {pieces.map((p) => (
-              <li key={p.productId} className="flex flex-col gap-[4px] rounded-xl bg-bg-surface-raised px-[14px] py-[12px]">
-                <div className="flex items-baseline gap-[12px]">
+              <li key={p.productId} className="flex flex-col gap-2 rounded-xl bg-bg-surface-raised px-7 py-6">
+                <div className="flex items-baseline gap-6">
                   <span className="min-w-0 flex-1 text-md font-semibold text-text-primary">{p.name}</span>
-                  <span className="inline-flex shrink-0 items-center gap-[6px] self-center text-sm tabular-nums text-text-secondary">
+                  <span className="inline-flex shrink-0 items-center gap-3 self-center text-sm tabular-nums text-text-secondary">
                     <CreditBadge credits={p.credits} />
                     {p.time}
                   </span>
                 </div>
-                <div className="flex items-baseline gap-[8px]">
+                <div className="flex items-baseline gap-4">
                   <span className="min-w-0 flex-1 text-sm text-text-secondary">
                     {p.summary} — {p.detail}
                   </span>
@@ -367,7 +367,7 @@ export function ConfirmBuildDialog({
                       type="button"
                       onClick={p.onEdit}
                       aria-label={`Edit what to build for ${p.name}`}
-                      className="inline-flex min-h-[24px] shrink-0 items-center rounded-sm px-[2px] text-sm font-semibold text-text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+                      className="inline-flex min-h-[24px] shrink-0 items-center rounded-sm px-1 text-sm font-semibold text-text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
                     >
                       Edit
                     </button>
@@ -382,7 +382,7 @@ export function ConfirmBuildDialog({
             are what stops a Draft result becoming a refund dispute. */}
         {!limited && (
           <>
-            <div className="flex flex-col gap-[8px] rounded-xl bg-bg-subtle p-[14px]">
+            <div className="flex flex-col gap-4 rounded-xl bg-bg-subtle p-7">
               <p className="text-sm leading-relaxed text-text-secondary">
                 Your concept images are a visual reference. The engineered output
                 may differ from them.
@@ -395,7 +395,7 @@ export function ConfirmBuildDialog({
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-[8px]">
+            <div className="flex flex-wrap gap-4">
               {/* The balance on both sides of the spend, so the maker sees what
                   they have and what they will have. The price itself is on Build. */}
               <Chip icon={Coins01Icon}>
@@ -410,11 +410,11 @@ export function ConfirmBuildDialog({
               </Chip>
             </div>
 
-            <div className="flex items-center gap-[12px] border-t border-solid border-border pt-[16px]">
+            <div className="flex items-center gap-6 border-t border-solid border-border pt-8">
               <button
                 type="button"
                 onClick={onCancel}
-                className="ml-auto inline-flex h-[40px] items-center rounded-lg border border-solid border-border bg-bg-surface px-[14px] text-md font-semibold text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="ml-auto inline-flex h-[40px] items-center rounded-lg border border-solid border-border bg-bg-surface px-7 text-md font-semibold text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 Cancel
               </button>
@@ -424,7 +424,7 @@ export function ConfirmBuildDialog({
               {shortOnCredits && (
                 <BuyCreditsButton
                   need={cost}
-                  className="inline-flex h-[40px] items-center rounded-lg border border-solid border-border-brand bg-bg-surface px-[14px] text-md font-semibold text-text-brand outline-none transition-colors duration-fast hover:bg-bg-brand-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+                  className="inline-flex h-[40px] items-center rounded-lg border border-solid border-border-brand bg-bg-surface px-7 text-md font-semibold text-text-brand outline-none transition-colors duration-fast hover:bg-bg-brand-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
                 >
                   Buy credits
                 </BuyCreditsButton>
@@ -451,10 +451,10 @@ export function ConfirmBuildDialog({
                 onClick={() => onConfirm(concept)}
                 className={
                   shortOnCredits
-                    ? "inline-flex h-[40px] cursor-not-allowed items-center gap-[8px] rounded-lg bg-bg-subtle px-[16px] text-md font-semibold text-text-disabled"
+                    ? "inline-flex h-[40px] cursor-not-allowed items-center gap-4 rounded-lg bg-bg-subtle px-8 text-md font-semibold text-text-disabled"
                     : submitting
-                      ? "inline-flex h-[40px] cursor-wait items-center gap-[8px] rounded-lg bg-bg-brand px-[16px] text-md font-semibold text-text-on-brand opacity-80"
-                      : "inline-flex h-[40px] items-center gap-[8px] rounded-lg bg-bg-brand px-[16px] text-md font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
+                      ? "inline-flex h-[40px] cursor-wait items-center gap-4 rounded-lg bg-bg-brand px-8 text-md font-semibold text-text-on-brand opacity-[var(--opacity-overlay)]"
+                      : "inline-flex h-[40px] items-center gap-4 rounded-lg bg-bg-brand px-8 text-md font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
                 }
               >
                 <span
@@ -483,7 +483,7 @@ function Chip({
   children: React.ReactNode;
 }) {
   return (
-    <span className="inline-flex items-center gap-[6px] rounded-full border border-solid border-border px-[10px] py-[5px] text-sm text-text-secondary">
+    <span className="inline-flex items-center gap-3 rounded-full border border-solid border-border px-5 py-2 text-sm text-text-secondary">
       <span aria-hidden className="text-text-tertiary">
         <Icon icon={icon} size={14} />
       </span>

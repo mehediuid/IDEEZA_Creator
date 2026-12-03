@@ -1279,7 +1279,7 @@ function BodyLoaded({ Body, ...props }: BodyEditorProps & { Body: React.Componen
 // ─────────────────────────── the bar ───────────────────────────
 
 const CRUMB_LINK =
-  "inline-flex min-h-[24px] items-center rounded-sm font-medium text-text-secondary outline-none transition-colors duration-normal ease-out hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
+  "inline-flex min-h-[24px] items-center rounded-sm font-medium text-text-secondary outline-none transition-colors duration-normal ease-decelerate hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 
 const Crumbs = React.memo(function Crumbs({ current }: { current: string }) {
   return (

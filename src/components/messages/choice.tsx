@@ -25,7 +25,7 @@ export function RadioRow({
   return (
     <label className={ROW}>
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
-      <Radio checked={checked} decorative className="mt-[1px]" />
+      <Radio checked={checked} decorative className="mt-1" />
       <span className="min-w-0 flex-1">
         <span className="block text-md font-medium leading-md text-text-primary">{label}</span>
         {hint && <span className="block text-md leading-md text-text-secondary">{hint}</span>}
@@ -38,7 +38,7 @@ export function CheckRow({ checked, onChange, label }: { checked: boolean; onCha
   return (
     <label className={ROW}>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
-      <Checkbox checked={checked} decorative className="mt-[1px]" />
+      <Checkbox checked={checked} decorative className="mt-1" />
       <span className="min-w-0 flex-1 text-md font-medium leading-md text-text-primary">{label}</span>
     </label>
   );

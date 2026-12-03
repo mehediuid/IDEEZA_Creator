@@ -67,11 +67,11 @@ export function BillingAddressFields({ form, action }: { form: BillingForm; acti
       </span>
     ) : null;
   return (
-    <section aria-labelledby={ids.title} className="flex flex-col gap-[16px]">
+    <section aria-labelledby={ids.title} className="flex flex-col gap-8">
       <h2 id={ids.title} className="m-0 text-xl font-semibold leading-xl text-text-primary">
         Billing Address
       </h2>
-      <div className="flex min-w-0 flex-col gap-[6px]">
+      <div className="flex min-w-0 flex-col gap-3">
         <label htmlFor={ids.email} className="text-md font-medium leading-md text-text-primary">
           Email Address
         </label>
@@ -88,14 +88,14 @@ export function BillingAddressFields({ form, action }: { form: BillingForm; acti
         />
         {help(ids.email, errors.email)}
       </div>
-      <div className="grid grid-cols-1 gap-[16px] [@container(min-width:560px)]:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-[6px]">
+      <div className="grid grid-cols-1 gap-8 [@container(min-width:560px)]:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-3">
           <label htmlFor={ids.country} className="text-md font-medium leading-md text-text-primary">
             Country
           </label>
           <SelectMenu id={ids.country} ariaLabel="Country" placeholder="Choose a country" value={value.country || null} onChange={set("country")} options={COUNTRY_OPTIONS} />
         </div>
-        <div className="flex min-w-0 flex-col gap-[6px]">
+        <div className="flex min-w-0 flex-col gap-3">
           <label htmlFor={ids.postal} className="text-md font-medium leading-md text-text-primary">
             Postal Code
           </label>
@@ -112,7 +112,7 @@ export function BillingAddressFields({ form, action }: { form: BillingForm; acti
           {help(ids.postal, errors.postalCode)}
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-[12px]">
+      <div className="flex flex-wrap items-center gap-6">
         {action}
         {status === "saved" && (
           <p role="status" className="m-0 text-sm leading-sm text-text-success">

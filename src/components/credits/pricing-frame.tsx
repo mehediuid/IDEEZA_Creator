@@ -29,13 +29,13 @@ export function PricingFrame({ crumbs, children }: { crumbs: Crumb[]; children: 
   return (
     <Page className="max-md:p-0">
       {/* At least as tall as main less the frame's top and bottom. */}
-      <div className="flex min-h-[calc(100dvh-var(--layout-page-inset)-var(--spacing-24))] flex-col gap-[32px] rounded-2xl bg-bg-surface p-[24px] max-md:min-h-0 max-md:rounded-none max-md:p-[16px]">
+      <div className="flex min-h-[calc(100dvh-var(--layout-page-inset)-var(--spacing-24))] flex-col gap-16 rounded-2xl bg-bg-surface p-12 max-md:min-h-0 max-md:rounded-none max-md:p-8">
         <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-[8px] text-lg leading-lg">
+          <ol className="flex flex-wrap items-center gap-4 text-lg leading-lg">
             {crumbs.map((c, i) => {
               const last = i === crumbs.length - 1;
               return (
-                <li key={c.label} className="flex items-center gap-[8px]">
+                <li key={c.label} className="flex items-center gap-4">
                   {c.href && !last ? (
                     <Link
                       href={c.href}
@@ -83,12 +83,12 @@ export function PricingTabs<T extends string>({
 }) {
   const ids = tabs.map((t) => t.id);
   return (
-    <div className="border-b border-solid border-border pb-[20px]">
+    <div className="border-b border-solid border-border pb-10">
       <div
         role="tablist"
         aria-label={label}
         onKeyDown={(e) => moveTab(e, ids, active, onSelect)}
-        className="flex flex-wrap justify-center gap-[8px] max-md:flex-nowrap max-md:justify-start max-md:overflow-x-auto [scrollbar-width:none]"
+        className="flex flex-wrap justify-center gap-4 max-md:flex-nowrap max-md:justify-start max-md:overflow-x-auto [scrollbar-width:none]"
       >
         {tabs.map((t) => {
           const on = t.id === active;
@@ -105,7 +105,7 @@ export function PricingTabs<T extends string>({
               tabIndex={on ? 0 : -1}
               onClick={() => onSelect(t.id)}
               className={cn(
-                "inline-flex h-[44px] shrink-0 items-center whitespace-nowrap rounded-lg px-[20px] text-lg font-semibold leading-lg outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+                "inline-flex h-[44px] shrink-0 items-center whitespace-nowrap rounded-lg px-10 text-lg font-semibold leading-lg outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
                 on ? "bg-bg-brand-subtle text-text-brand" : "text-text-secondary hover:bg-bg-subtle hover:text-text-primary",
               )}
             >

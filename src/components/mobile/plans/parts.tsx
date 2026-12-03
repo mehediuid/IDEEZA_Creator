@@ -283,7 +283,7 @@ export function RowsCard({ children, className }: { children: React.ReactNode; c
 /** A tick, cross or other glyph (Upgrade to unlock, Cancel subscription lists). */
 export function Bullet({ icon = Tick02Icon, tone = "brand" }: { icon?: IconValue; tone?: "brand" | "error" }) {
   return (
-    <span aria-hidden className={cn("mt-[2px] shrink-0", tone === "brand" ? "text-text-brand" : "text-[color:var(--color-icon-error)]")}>
+    <span aria-hidden className={cn("mt-1 shrink-0", tone === "brand" ? "text-text-brand" : "text-[color:var(--color-icon-error)]")}>
       <Icon icon={icon} size={16} />
     </span>
   );
@@ -370,7 +370,7 @@ export function ResultView({
         <span
           aria-hidden
           className={cn(
-            "inline-flex size-[64px] items-center justify-center rounded-full text-[color:var(--color-white)]",
+            "inline-flex size-[64px] items-center justify-center rounded-full text-[color:var(--color-icon-on-brand)]",
             tone === "success" ? "bg-[var(--color-icon-success)]" : "bg-[var(--color-icon-error)]",
           )}
         >

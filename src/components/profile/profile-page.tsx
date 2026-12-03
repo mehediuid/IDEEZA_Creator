@@ -70,11 +70,11 @@ const PHONE_BAR =
 // Two columns once the page is 1000 px wide: identity at 300 px, the work beside it. Narrower,
 // one column in reading order: who they are, their work, then what they build with.
 const GRID =
-  "grid grid-cols-1 gap-x-[48px] gap-y-[32px] [@container(min-width:1000px)]:grid-cols-[300px_minmax(0,1fr)] [@container(min-width:1000px)]:grid-rows-[auto_1fr]";
-const ID_TOP = "flex min-w-0 flex-col gap-[24px] [@container(min-width:1000px)]:col-start-1 [@container(min-width:1000px)]:row-start-1";
-const ID_MORE = "flex min-w-0 flex-col gap-[24px] self-start [@container(min-width:1000px)]:col-start-1 [@container(min-width:1000px)]:row-start-2";
+  "grid grid-cols-1 gap-x-24 gap-y-16 [@container(min-width:1000px)]:grid-cols-[300px_minmax(0,1fr)] [@container(min-width:1000px)]:grid-rows-[auto_1fr]";
+const ID_TOP = "flex min-w-0 flex-col gap-12 [@container(min-width:1000px)]:col-start-1 [@container(min-width:1000px)]:row-start-1";
+const ID_MORE = "flex min-w-0 flex-col gap-12 self-start [@container(min-width:1000px)]:col-start-1 [@container(min-width:1000px)]:row-start-2";
 const WORK =
-  "flex min-w-0 flex-col gap-[40px] [container-type:inline-size] [@container(min-width:1000px)]:col-start-2 [@container(min-width:1000px)]:row-span-2 [@container(min-width:1000px)]:row-start-1";
+  "flex min-w-0 flex-col gap-20 [container-type:inline-size] [@container(min-width:1000px)]:col-start-2 [@container(min-width:1000px)]:row-span-2 [@container(min-width:1000px)]:row-start-1";
 
 const PROMPT =
   "text-left text-lg font-semibold leading-lg text-text-link underline-offset-[3px] outline-none hover:underline focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-border-focus";
@@ -106,7 +106,7 @@ export function ProfileSkeleton() {
         <div className={GRID}>
           <div className={ID_TOP}>
             <Skeleton shape="block" className="-mt-[48px] size-[64px] rounded-full ring-4 ring-bg-page" />
-            <div className="flex flex-col gap-[10px]">
+            <div className="flex flex-col gap-5">
               <Skeleton shape="text" size="lg" className="w-[220px] max-w-full" />
               <Skeleton shape="text" size="md" className="w-[280px] max-w-full" />
               <Skeleton shape="text" size="sm" className="w-[200px] max-w-full" />
@@ -116,7 +116,7 @@ export function ProfileSkeleton() {
           </div>
           <div className={WORK}>
             <Skeleton shape="block" className="aspect-[16/9] w-full rounded-2xl" />
-            <div className="grid grid-cols-2 gap-[12px] [@container(min-width:560px)]:grid-cols-3 [@container(min-width:560px)]:gap-[20px]">
+            <div className="grid grid-cols-2 gap-6 [@container(min-width:560px)]:grid-cols-3 [@container(min-width:560px)]:gap-10">
               {[0, 1, 2].map((i) => (
                 <Skeleton key={i} shape="block" className="aspect-[4/3] w-full rounded-xl" />
               ))}
@@ -137,7 +137,7 @@ function NotHere() {
           tone="empty"
           titleAs="h1"
           titleRef={ref}
-          icon={<Icon icon={UserIcon} size={36} />}
+          icon={<Icon icon={UserIcon} size={32} />}
           title="This creator isn't here"
           body="The link may be old, or the name may have changed."
           action={
@@ -393,7 +393,7 @@ function OwnProfile({
             <div className={WORK}>
               <StateCard
                 tone="empty"
-                icon={<Icon icon={SquareLock02Icon} size={36} />}
+                icon={<Icon icon={SquareLock02Icon} size={32} />}
                 title="This profile is locked"
                 body={`Only people who work with ${fields.name.trim() ? firstNameOf(person.name) : "this creator"} on a project can see their projects.`}
               />
@@ -660,11 +660,11 @@ function OtherProfile({ person }: { person: Person }) {
               relation={blocked ? null : tie}
               phoneMenu={menu}
             />
-            <div className="flex flex-col gap-[8px] max-md:hidden">
+            <div className="flex flex-col gap-4 max-md:hidden">
               {blocked ? (
                 <div className="flex justify-end">{menu}</div>
               ) : (
-                <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_40px] gap-[8px]">
+                <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_40px] gap-4">
                   <FollowButton person={person} className="w-full" />
                   <MessageButton person={person} start={start} reasonId={reasonId} className="w-full" />
                   {menu}

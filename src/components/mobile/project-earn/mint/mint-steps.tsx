@@ -854,7 +854,7 @@ export function WalletLine({ type, network, badge, ruled }: { type: MintType; ne
   return (
     <div className={cn("flex flex-col gap-2", ruled && "border-[length:var(--border-width-1)] border-x-0 border-b-0 border-solid border-border pt-6")}>
       <p className={cn(T.rowTitle, "flex items-start gap-3", warn && "text-text-warning")}>
-        <span aria-hidden className={cn("mt-[2px] shrink-0", warn ? "text-[color:var(--color-icon-warning)]" : "text-[color:var(--color-icon-secondary)]")}>
+        <span aria-hidden className={cn("mt-1 shrink-0", warn ? "text-[color:var(--color-icon-warning)]" : "text-[color:var(--color-icon-secondary)]")}>
           <Icon icon={warn ? AlertCircleIcon : Wallet01Icon} size={16} />
         </span>
         {fact.heading}
@@ -925,8 +925,8 @@ export function MintDone({
     <div className="flex flex-col gap-8">
       {warning && <Banner tone="attention">{warning}</Banner>}
       <div className="flex flex-col items-center gap-3 pt-4 text-center">
-        <span aria-hidden className="inline-flex size-[56px] items-center justify-center rounded-full bg-bg-success-subtle text-text-success">
-          <Icon icon={Tick02Icon} size={28} />
+        <span aria-hidden className="inline-flex size-[48px] items-center justify-center rounded-full bg-bg-success-subtle text-text-success">
+          <Icon icon={Tick02Icon} size={24} />
         </span>
         <h2 className={T.title}>{title}</h2>
         {badge && <Badge tone="success">{badge}</Badge>}

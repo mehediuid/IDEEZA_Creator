@@ -101,10 +101,10 @@ export function PlansPanel() {
   };
 
   return (
-    <div className="flex flex-col gap-[56px]">
-      <section aria-labelledby="choose-plan" className="flex flex-col items-center gap-[32px]">
+    <div className="flex flex-col gap-24">
+      <section aria-labelledby="choose-plan" className="flex flex-col items-center gap-16">
         <OfferBanner />
-        <div className="flex flex-col items-center gap-[12px] text-center">
+        <div className="flex flex-col items-center gap-6 text-center">
           <h2 id="choose-plan" className="text-5xl font-semibold leading-5xl text-text-primary">
             Choose a plan
           </h2>
@@ -199,15 +199,15 @@ function PriceLine({ plan: p, cycle, big = true, offer = false }: { plan: Plan; 
   const offered = offer && p.monthly > 0;
   const shown = offered ? offerPrice(per).final : per;
   return (
-    <div className="flex flex-col gap-[4px]">
-      <p className="flex flex-wrap items-baseline gap-x-[6px]">
+    <div className="flex flex-col gap-2">
+      <p className="flex flex-wrap items-baseline gap-x-3">
         <span className={cn("font-bold tabular-nums text-text-primary", big ? "text-5xl leading-5xl" : "text-3xl leading-3xl")}>
           {price(shown)}/
         </span>
         <span className="text-lg leading-lg text-text-secondary">{p.monthly > 0 && cycle === "yearly" ? "mo, billed yearly" : "month"}</span>
       </p>
       {offered ? (
-        <p className="flex flex-wrap items-center gap-x-[10px] gap-y-[4px] text-md leading-md">
+        <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-md leading-md">
           <OfferSticker size="md" />
           <span className="tabular-nums text-text-tertiary line-through">{price(per)}</span>
           <span className="font-semibold text-text-success">
@@ -230,8 +230,8 @@ function Features({ plan: p, className }: { plan: Plan; className?: string }) {
     ...(p.tier === HIGH_VIDEO_TIER ? ["720p AI video"] : []),
   ];
   return (
-    <ul role="list" className={cn("flex flex-col gap-[16px] text-lg leading-lg text-text-secondary", className)}>
-      <li className="flex items-center gap-[12px]">
+    <ul role="list" className={cn("flex flex-col gap-8 text-lg leading-lg text-text-secondary", className)}>
+      <li className="flex items-center gap-6">
         <span aria-hidden className="shrink-0 text-text-brand">
           <Icon icon={AiMagicIcon} size={20} />
         </span>
@@ -240,7 +240,7 @@ function Features({ plan: p, className }: { plan: Plan; className?: string }) {
         </span>
       </li>
       {rows.map((r) => (
-        <li key={r} className="flex items-center gap-[12px]">
+        <li key={r} className="flex items-center gap-6">
           <span aria-hidden className="shrink-0 text-text-brand">
             <Icon icon={CheckmarkCircle02Icon} size={20} />
           </span>
@@ -253,7 +253,7 @@ function Features({ plan: p, className }: { plan: Plan; className?: string }) {
 
 function CreditChip({ value }: { value: number }) {
   return (
-    <span className="mx-[4px] inline-flex rounded-md bg-bg-brand-subtle px-[8px] font-semibold tabular-nums text-text-brand">
+    <span className="mx-2 inline-flex rounded-md bg-bg-brand-subtle px-4 font-semibold tabular-nums text-text-brand">
       {n(value)}
     </span>
   );
@@ -281,19 +281,19 @@ function PlanCard({
   return (
     <li
       className={cn(
-        "relative flex flex-col gap-[24px] rounded-2xl border border-solid p-[24px]",
+        "relative flex flex-col gap-12 rounded-2xl border border-solid p-12",
         p.popular
           ? "border-border-brand bg-[linear-gradient(180deg,var(--color-bg-brand-subtle),var(--color-bg-surface)_60%)]"
           : "border-border bg-bg-surface",
       )}
     >
       {(p.popular || fits) && (
-        <span className="absolute right-[24px] top-[24px] flex items-center gap-[8px]">
+        <span className="absolute right-[24px] top-[24px] flex items-center gap-4">
           {fits && <Badge tone="success">Fits you</Badge>}
           {p.popular && <Badge tone="brand-solid">Most popular</Badge>}
         </span>
       )}
-      <div className="flex flex-col gap-[12px] pt-[24px]">
+      <div className="flex flex-col gap-6 pt-12">
         <h3 className="text-3xl font-semibold leading-3xl text-text-primary">{p.name}</h3>
         <PriceLine plan={p} cycle={cycle} offer={offer} />
         <p className="text-lg leading-lg text-text-secondary">{p.tagline}</p>
@@ -301,7 +301,7 @@ function PlanCard({
       <Button hierarchy={cta.hierarchy} size="lg" className="w-full" disabled={!cta.enabled} onClick={onAct}>
         {cta.label}
       </Button>
-      <div className="flex flex-col gap-[16px]">
+      <div className="flex flex-col gap-8">
         <p className="text-lg leading-lg text-text-tertiary">Everything in {below.name}</p>
         <Features plan={p} />
       </div>
@@ -314,16 +314,16 @@ function FreeCard({ hydrated, onAct }: { hydrated: boolean; onAct: () => void })
   return (
     <section
       aria-labelledby="free-plan"
-      className="grid w-full grid-cols-1 items-center gap-[20px] rounded-2xl border border-solid border-border bg-bg-surface p-[24px] [@container(min-width:1024px)]:grid-cols-[minmax(180px,1fr)_minmax(0,2fr)_auto] [@container(min-width:1024px)]:gap-[32px]"
+      className="grid w-full grid-cols-1 items-center gap-10 rounded-2xl border border-solid border-border bg-bg-surface p-12 [@container(min-width:1024px)]:grid-cols-[minmax(180px,1fr)_minmax(0,2fr)_auto] [@container(min-width:1024px)]:gap-16"
     >
-      <div className="flex flex-col gap-[8px]">
+      <div className="flex flex-col gap-4">
         <h3 id="free-plan" className="text-2xl font-semibold leading-2xl text-text-primary">
           Free plan
         </h3>
         <PriceLine plan={FREE} cycle="monthly" big={false} />
         <p className="text-lg leading-lg text-text-secondary">{FREE.tagline}</p>
       </div>
-      <Features plan={FREE} className="grid grid-cols-2 gap-x-[24px] max-md:grid-cols-1" />
+      <Features plan={FREE} className="grid grid-cols-2 gap-x-12 max-md:grid-cols-1" />
       <Button hierarchy="secondary" size="lg" disabled={!cta.enabled} onClick={onAct} className="min-w-[200px]">
         {cta.label}
       </Button>
@@ -417,14 +417,14 @@ function CompareTable({
         <caption className="sr-only">Plans compared, feature by feature</caption>
         <thead>
           <tr className="align-top">
-            <th scope="col" className="w-[30%] pb-[20px] pr-[16px] font-regular">
+            <th scope="col" className="w-[30%] pb-10 pr-8 font-regular">
               <h2 id="compare-plans" className="text-3xl font-semibold leading-3xl text-text-primary">
                 Compare plans
               </h2>
-              <p className="mt-[8px] text-xl font-semibold leading-xl text-text-secondary">Features</p>
+              <p className="mt-4 text-xl font-semibold leading-xl text-text-secondary">Features</p>
             </th>
             {PLANS.map((p) => (
-              <th key={p.tier} scope="col" className="px-[8px] pb-[20px] text-center font-regular">
+              <th key={p.tier} scope="col" className="px-4 pb-10 text-center font-regular">
                 <CompareHead plan={p} cycle={cycle} hydrated={hydrated} offer={offer} onAct={() => onAct(p, p.tier === "free" ? "monthly" : cycle)} />
               </th>
             ))}
@@ -433,17 +433,17 @@ function CompareTable({
         {COMPARE.map((g) => (
           <tbody key={g.group}>
             <tr className="border-t border-solid border-border">
-              <th colSpan={5} scope="colgroup" className="pb-[8px] pt-[20px] text-lg font-semibold leading-lg text-text-primary">
+              <th colSpan={5} scope="colgroup" className="pb-4 pt-10 text-lg font-semibold leading-lg text-text-primary">
                 {g.group}
               </th>
             </tr>
             {g.rows.map((r) => (
               <tr key={r.label} className="even:bg-bg-subtle">
-                <th scope="row" className="py-[12px] pl-[8px] pr-[16px] font-regular text-text-secondary">
+                <th scope="row" className="py-6 pl-4 pr-8 font-regular text-text-secondary">
                   {r.label}
                 </th>
                 {r.values.map((v, i) => (
-                  <td key={i} className="px-[8px] py-[12px] text-center tabular-nums text-text-primary">
+                  <td key={i} className="px-4 py-6 text-center tabular-nums text-text-primary">
                     <CellValue value={v} chip={r.chip} />
                   </td>
                 ))}
@@ -463,13 +463,13 @@ function CompareHead({ plan: p, cycle, hydrated, offer, onAct }: { plan: Plan; c
   const offered = offer && p.monthly > 0;
   const per = offered ? offerPrice(list).final : list;
   return (
-    <div className="flex flex-col items-center gap-[8px]">
+    <div className="flex flex-col items-center gap-4">
       <span className="text-lg font-semibold leading-lg text-text-primary">{p.name}</span>
       <span className="text-md leading-md text-text-secondary">
         {p.monthly === 0 ? "$0" : `${price(per)} mo${c === "yearly" ? ", billed yearly" : ""}`}
       </span>
       {offered ? (
-        <span className="flex items-center gap-[8px] text-sm leading-sm">
+        <span className="flex items-center gap-4 text-sm leading-sm">
           <span className="tabular-nums text-text-tertiary line-through">{price(list)}</span>
           <OfferSticker />
         </span>
@@ -565,7 +565,7 @@ function Faq() {
   return (
     <section
       aria-labelledby="plans-faq"
-      className="flex flex-col items-center gap-[24px] rounded-2xl bg-bg-subtle px-[24px] py-[48px] max-md:px-[12px] max-md:py-[32px]"
+      className="flex flex-col items-center gap-12 rounded-2xl bg-bg-subtle px-12 py-24 max-md:px-6 max-md:py-16"
     >
       <h2 id="plans-faq" className="text-4xl font-semibold leading-4xl text-text-primary">
         Pricing FAQs
@@ -583,7 +583,7 @@ function Faq() {
           setOpen(FAQ[id][0]?.q ?? null);
           (e.currentTarget.querySelector(`[data-faq="${id}"]`) as HTMLElement | null)?.focus();
         }}
-        className="flex flex-wrap justify-center gap-[8px]"
+        className="flex flex-wrap justify-center gap-4"
       >
         {FAQ_TABS.map((t) => {
           const on = tab === t.id;
@@ -600,7 +600,7 @@ function Faq() {
                 setOpen(FAQ[t.id][0]?.q ?? null);
               }}
               className={cn(
-                "inline-flex h-[44px] items-center rounded-lg px-[20px] text-md font-semibold leading-md outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+                "inline-flex h-[44px] items-center rounded-lg px-10 text-md font-semibold leading-md outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
                 on ? "bg-bg-brand-subtle text-text-brand" : "text-text-secondary hover:bg-bg-surface hover:text-text-primary",
               )}
             >
@@ -609,7 +609,7 @@ function Faq() {
           );
         })}
       </div>
-      <ul role="list" className="flex w-full max-w-[880px] flex-col gap-[12px]">
+      <ul role="list" className="flex w-full max-w-[880px] flex-col gap-6">
         {FAQ[tab].map((f, i) => {
           const on = open === f.q;
           const id = `faq-${tab}-${i}`;
@@ -621,7 +621,7 @@ function Faq() {
                   aria-expanded={on}
                   aria-controls={id}
                   onClick={() => setOpen(on ? null : f.q)}
-                  className="flex w-full items-center justify-between gap-[12px] rounded-xl px-[20px] py-[16px] text-left text-lg font-semibold leading-lg text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus"
+                  className="flex w-full items-center justify-between gap-6 rounded-xl px-10 py-8 text-left text-lg font-semibold leading-lg text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus"
                 >
                   {f.q}
                   <span aria-hidden className="shrink-0 text-text-tertiary">
@@ -630,7 +630,7 @@ function Faq() {
                 </button>
               </h3>
               {on && (
-                <div id={id} className="flex flex-col items-start gap-[16px] px-[20px] pb-[20px]">
+                <div id={id} className="flex flex-col items-start gap-8 px-10 pb-10">
                   <p className="max-w-[80ch] text-md leading-md text-text-secondary">{f.a}</p>
                   <Helpful vote={votes[f.q]} onVote={(v) => vote(f.q, v)} />
                 </div>
@@ -646,12 +646,12 @@ function Faq() {
 function Helpful({ vote, onVote }: { vote: "up" | "down" | undefined; onVote: (v: "up" | "down") => void }) {
   if (vote)
     return (
-      <p role="status" className="rounded-full bg-bg-subtle px-[12px] py-[6px] text-sm leading-sm text-text-secondary">
+      <p role="status" className="rounded-full bg-bg-subtle px-6 py-3 text-sm leading-sm text-text-secondary">
         Thanks for telling us.
       </p>
     );
   return (
-    <div className="flex items-center gap-[4px] rounded-full bg-bg-subtle py-[2px] pl-[12px] pr-[4px]">
+    <div className="flex items-center gap-2 rounded-full bg-bg-subtle py-1 pl-6 pr-2">
       <span className="text-sm leading-sm text-text-secondary">Was this helpful?</span>
       {(["down", "up"] as const).map((v) => (
         <button
@@ -684,9 +684,9 @@ export function usePlanUsage(): { projects: number; mostContributors: number } {
 export function Meter({ used, amount, verb, label }: { used: number; amount: number; verb: string; label: string }) {
   const over = used > amount;
   return (
-    <span className="flex items-center gap-[10px]">
+    <span className="flex items-center gap-5">
       <ProgressBar value={(used / amount) * 100} label={`${label}: ${used} of ${amount} ${verb}`} className="w-[120px]" />
-      <span className={cn("min-w-[88px] text-sm leading-sm tabular-nums", over ? "text-text-error" : "text-text-secondary")}>
+      <span className={cn("min-w-[80px] text-sm leading-sm tabular-nums", over ? "text-text-error" : "text-text-secondary")}>
         {n(used)}/{n(amount)} {verb}
       </span>
     </span>
@@ -716,10 +716,10 @@ function UsagePreview({ to }: { to: Plan }) {
     },
   ];
   return (
-    <section aria-label={`What you have against ${to.name}`} className="flex flex-col gap-[12px]">
-      <ul role="list" className="flex flex-col gap-[12px]">
+    <section aria-label={`What you have against ${to.name}`} className="flex flex-col gap-6">
+      <ul role="list" className="flex flex-col gap-6">
         {rows.map((r) => (
-          <li key={r.label} className="flex flex-wrap items-center justify-between gap-x-[16px] gap-y-[6px]">
+          <li key={r.label} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
             <span className="flex min-w-0 flex-col">
               <span className="text-md font-semibold leading-md text-text-primary">{r.label}</span>
               <span className="text-md leading-md text-text-secondary">{r.line}</span>
@@ -740,10 +740,10 @@ function Losses({ from, to }: { from: Plan; to: Plan }) {
   const losses = lossesOf(from, to);
   if (losses.length === 0) return null;
   return (
-    <ul role="list" className="flex flex-col gap-[10px] text-md leading-md text-text-primary">
+    <ul role="list" className="flex flex-col gap-5 text-md leading-md text-text-primary">
       {losses.map((l) => (
-        <li key={l} className="flex items-start gap-[10px]">
-          <span aria-hidden className="mt-[2px] shrink-0 text-text-brand">
+        <li key={l} className="flex items-start gap-5">
+          <span aria-hidden className="mt-1 shrink-0 text-text-brand">
             <Icon icon={CheckmarkCircle02Icon} size={18} />
           </span>
           {l}
@@ -770,10 +770,10 @@ export function DowngradeDialog({ tier, cycle, onClose }: { tier: PlanTier; cycl
       size="lg"
       initialFocus={keepRef}
     >
-      <div className="flex flex-col gap-[24px]">
+      <div className="flex flex-col gap-12">
         <Banner tone="attention">The limits below apply from {when}, when your current period ends.</Banner>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,400px)] gap-[32px] max-md:grid-cols-1">
-          <section aria-labelledby="dg-changes" className="flex flex-col gap-[16px]">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,400px)] gap-16 max-md:grid-cols-1">
+          <section aria-labelledby="dg-changes" className="flex flex-col gap-8">
             <h3 id="dg-changes" className="text-xl font-semibold leading-xl text-text-primary">
               What changes
             </h3>
@@ -784,26 +784,26 @@ export function DowngradeDialog({ tier, cycle, onClose }: { tier: PlanTier; cycl
             )}
             {!sameTier && <UsagePreview to={target} />}
           </section>
-          <section aria-labelledby="dg-billing" className="flex flex-col gap-[16px]">
+          <section aria-labelledby="dg-billing" className="flex flex-col gap-8">
             <h3 id="dg-billing" className="text-xl font-semibold leading-xl text-text-primary">
               Billing option
             </h3>
-            <div className="flex flex-col gap-[4px] rounded-xl bg-bg-subtle p-[16px]">
+            <div className="flex flex-col gap-2 rounded-xl bg-bg-subtle p-8">
               <p className="text-lg font-semibold leading-lg text-text-primary">{cycle === "yearly" ? "Pay annually" : "Pay monthly"}</p>
               <p className="text-md leading-md text-text-secondary">
                 {usd(per.perMonth)} / month{cycle === "yearly" ? `, ${usd(per.period)} a year` : ""}
               </p>
             </div>
-            <dl className="flex flex-col gap-[10px] text-md leading-md">
-              <div className="flex justify-between gap-[12px]">
+            <dl className="flex flex-col gap-5 text-md leading-md">
+              <div className="flex justify-between gap-6">
                 <dt className="text-text-secondary">{target.name} plan</dt>
                 <dd className="tabular-nums text-text-primary">{usd(per.period)}</dd>
               </div>
-              <div className="flex justify-between gap-[12px]">
+              <div className="flex justify-between gap-6">
                 <dt className="text-text-secondary">Starts on</dt>
                 <dd className="text-text-primary">{when}</dd>
               </div>
-              <div className="flex justify-between gap-[12px] border-t border-solid border-border pt-[10px] font-semibold">
+              <div className="flex justify-between gap-6 border-t border-solid border-border pt-5 font-semibold">
                 <dt className="text-text-primary">Due today</dt>
                 <dd className="tabular-nums text-text-primary">{usd(0)}</dd>
               </div>
@@ -842,22 +842,22 @@ export function CancelDialog({ onClose }: { onClose: () => void }) {
   const offerSmaller = current.monthly > smaller.monthly;
   return (
     <ModalFrame open onClose={onClose} title="Cancel subscription" size="md" initialFocus={firstRef}>
-      <div className="grid grid-cols-2 items-center gap-[32px] max-md:grid-cols-1">
-        <div className="flex flex-col items-center gap-[12px] text-center">
+      <div className="grid grid-cols-2 items-center gap-16 max-md:grid-cols-1">
+        <div className="flex flex-col items-center gap-6 text-center">
           <p className="text-3xl font-semibold leading-3xl text-text-primary">Back to Free?</p>
           <p className="max-w-[36ch] text-lg leading-lg text-text-secondary">
             Your IDEEZA plan won&apos;t be the same. Credits you bought stay until they expire, and nothing you made is deleted.
           </p>
-          <span className="mt-[8px] inline-flex items-center gap-[10px] rounded-xl border border-solid border-border bg-bg-subtle px-[16px] py-[10px] text-md leading-md text-text-primary">
+          <span className="mt-4 inline-flex items-center gap-5 rounded-xl border border-solid border-border bg-bg-subtle px-8 py-5 text-md leading-md text-text-primary">
             <Avatar initials={me.initials} src={me.photo} size="sm" />
             {me.name} · {current.name} plan
           </span>
         </div>
-        <div className="flex flex-col gap-[16px] rounded-xl bg-bg-subtle p-[20px]">
+        <div className="flex flex-col gap-8 rounded-xl bg-bg-subtle p-10">
           <p className="text-lg leading-lg text-text-primary">Your subscription stays active until {when}. After that you lose:</p>
           <Losses from={current} to={planOf("free")} />
           <UsagePreview to={planOf("free")} />
-          <div className="mt-[8px] flex flex-col gap-[8px]">
+          <div className="mt-4 flex flex-col gap-4">
             {offerSmaller ? (
               <Button
                 ref={firstRef}

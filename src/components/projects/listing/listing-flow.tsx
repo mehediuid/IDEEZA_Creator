@@ -109,7 +109,7 @@ export function ListingFlow({
           onClick={() => {
             if (!blocked) setOpen(firstStep());
           }}
-          className={cn(BASE, violet && !blocked ? PRIMARY : QUIET, blocked && "cursor-not-allowed opacity-60", className)}
+          className={cn(BASE, violet && !blocked ? PRIMARY : QUIET, blocked && "cursor-not-allowed opacity-[var(--opacity-disabled)]", className)}
         >
           <Icon icon={Tag01Icon} size={18} />
           {label ?? action.label}

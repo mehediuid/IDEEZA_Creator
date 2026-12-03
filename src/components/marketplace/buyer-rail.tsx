@@ -343,7 +343,7 @@ function BuyerBody({
                 type="button"
                 hierarchy="primary"
                 size="lg"
-                className={cn("h-[44px] w-full", held && "cursor-not-allowed opacity-60")}
+                className={cn("h-[44px] w-full", held && "cursor-not-allowed opacity-[var(--opacity-disabled)]")}
                 // Not `disabled`: that drops its focus before the wallet dialog reads its opener,
                 // so Reject or Close would hand focus to <body> (the dialog covers it meanwhile).
                 aria-disabled={busy || held || undefined}

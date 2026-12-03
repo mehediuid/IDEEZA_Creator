@@ -15,7 +15,7 @@
 
 export type EventPhoto = { src: string; alt: string };
 
-export type EventStop = { id: string; name: string; /** The tab label below lg, where the full name would be cut. */ short: string; photos: EventPhoto[] };
+export type EventStop = { id: string; name: string; /** The tab label below xl, where the full name would be cut. */ short: string; photos: EventPhoto[] };
 
 export type IdeezaEvent = {
   slug: string;

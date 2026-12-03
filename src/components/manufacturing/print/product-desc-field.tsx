@@ -41,7 +41,7 @@ const isPicked = (value: ProductDesc | null, category: number, row: Row): boolea
 };
 
 const ROW =
-  "flex w-full shrink-0 items-center gap-[8px] rounded-md px-[12px] py-[10px] text-left text-md font-medium leading-md tracking-normal outline-none transition-colors duration-fast motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
+  "flex w-full shrink-0 items-center gap-4 rounded-md px-6 py-5 text-left text-md font-medium leading-md tracking-normal outline-none transition-colors duration-fast motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 
 export function ProductDescField({
   labelId,
@@ -161,7 +161,7 @@ export function ProductDescField({
   const showItems = wide || inItems;
 
   return (
-    <div className={cn("grid gap-[8px]", isOther && "[@container(min-width:560px)]:grid-cols-2")}>
+    <div className={cn("grid gap-4", isOther && "[@container(min-width:560px)]:grid-cols-2")}>
       <button
         ref={triggerRef}
         id={triggerId}
@@ -177,7 +177,7 @@ export function ProductDescField({
           openMenu();
         }}
         className={cn(
-          "flex h-[40px] w-full min-w-0 items-center justify-between gap-[var(--spacing-4)] rounded-[var(--radius-xl)] border-[length:var(--border-width-1-5)] border-solid bg-[var(--color-input-bg)] px-[var(--spacing-6)] text-left text-[length:var(--font-size-md)] leading-md text-[color:var(--color-input-text)] outline-none transition-[border-color,box-shadow] [transition-duration:var(--motion-duration-fast)] focus-visible:border-[var(--color-input-border-focus)] focus-visible:shadow-focus-brand [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
+          "flex h-[40px] w-full min-w-0 items-center justify-between gap-[var(--spacing-4)] rounded-[var(--radius-xl)] border-[length:var(--border-width-1-5)] border-solid bg-[var(--color-input-bg)] px-[var(--spacing-6)] text-left text-[length:var(--font-size-md)] leading-md text-[color:var(--color-input-text)] outline-none transition-[border-color,box-shadow] duration-fast focus-visible:border-[var(--color-input-border-focus)] focus-visible:shadow-focus-brand [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
           open ? "border-[var(--color-input-border-focus)]" : "border-[var(--color-input-border)] hover:border-[var(--color-input-border-hover)]",
         )}
       >
@@ -187,7 +187,7 @@ export function ProductDescField({
         </span>
       </button>
       {isOther && value && "other" in value && (
-        <div className="flex min-w-0 flex-col gap-[4px]">
+        <div className="flex min-w-0 flex-col gap-2">
           <TextInput
             id={describeId}
             size="lg"
@@ -210,7 +210,7 @@ export function ProductDescField({
             <div
               ref={panelRef}
               onKeyDown={onPanelKey}
-              className="fixed left-0 top-0 z-popover flex max-w-[calc(100vw-16px)] gap-[4px] overflow-y-auto rounded-xl border border-solid border-border-subtle bg-bg-surface p-2 shadow-2 outline-none transition-none motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-fast"
+              className="fixed left-0 top-0 z-popover flex max-w-[calc(100vw-16px)] gap-2 overflow-y-auto rounded-xl border border-solid border-border-subtle bg-bg-surface p-2 shadow-2 outline-none transition-none motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-fast"
             >
               {showCats && (
                 <div id={menuId} role="menu" aria-label="Product Desc categories" className="flex w-[min(320px,calc(100vw-32px))] flex-col gap-1">
@@ -249,7 +249,7 @@ export function ProductDescField({
                   id={itemsId}
                   role="menu"
                   aria-label={PRODUCT_DESC[cat].category}
-                  className={cn("flex w-[min(360px,calc(100vw-32px))] flex-col gap-1", wide && "border-l border-solid border-border-subtle pl-[4px]")}
+                  className={cn("flex w-[min(360px,calc(100vw-32px))] flex-col gap-1", wide && "border-l border-solid border-border-subtle pl-2")}
                 >
                   {!wide && (
                     <button

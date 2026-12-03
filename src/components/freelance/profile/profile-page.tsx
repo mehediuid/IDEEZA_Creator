@@ -141,7 +141,7 @@ function Profile({
             <span className="relative -mt-[48px] inline-flex self-start rounded-full ring-4 ring-bg-page">
               <Avatar size="xl" initials={f.initials} color={f.tone} />
               {f.online && (
-                <span aria-hidden className="absolute bottom-[2px] right-[2px] size-[14px] rounded-full border-2 border-solid border-bg-page bg-[var(--color-icon-success)]" />
+                <span aria-hidden className="absolute bottom-1 right-1 size-[14px] rounded-full border-2 border-solid border-bg-page bg-[var(--color-icon-success)]" />
               )}
               {f.online && <span className="sr-only">Online now</span>}
             </span>
@@ -151,7 +151,7 @@ function Profile({
                 {p.topRated && <Badge tone="brand">Top Rated</Badge>}
                 {p.available && (
                   <Badge tone="success">
-                    <span aria-hidden className="size-[7px] rounded-full bg-[var(--color-icon-success)]" />
+                    <span aria-hidden className="size-[6px] rounded-full bg-[var(--color-icon-success)]" />
                     Available now
                   </Badge>
                 )}
@@ -212,7 +212,7 @@ function Profile({
             <ul role="list" className="m-0 flex flex-col gap-3 p-0">
               {p.highlights.map((h) => (
                 <li key={h} className="flex items-start gap-4 text-md leading-md text-text-primary">
-                  <Icon icon={Tick02Icon} size={16} className="mt-[3px] shrink-0 text-[color:var(--color-icon-brand)]" />
+                  <Icon icon={Tick02Icon} size={16} className="mt-1 shrink-0 text-[color:var(--color-icon-brand)]" />
                   <span>{h}</span>
                 </li>
               ))}
@@ -334,7 +334,7 @@ function Profile({
 function Row({ initials, title, meta, body, badge }: { initials: string; title: string; meta: string; body?: string; badge?: React.ReactNode }) {
   return (
     <div className="flex items-start gap-6">
-      <Avatar initials={initials} size="md" color="var(--color-gray-700)" />
+      <Avatar initials={initials} size="md" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-md font-semibold leading-md text-text-primary">{title}</span>
         {meta && <span className="text-sm leading-sm text-text-secondary">{meta}</span>}

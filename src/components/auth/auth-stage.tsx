@@ -33,11 +33,11 @@ class SceneBoundary extends React.Component<{ children: React.ReactNode }, { fai
   }
 }
 
-const GLASS = "border border-solid border-[color:color-mix(in_srgb,var(--color-white)_16%,transparent)] bg-[color:color-mix(in_srgb,var(--color-white)_8%,transparent)]";
-const INK_SOFT = "text-[color:color-mix(in_srgb,var(--color-white)_74%,transparent)]";
+const GLASS = "border border-solid border-[color:var(--color-glass-border-default)] bg-[color:color-mix(in_srgb,var(--color-white)_calc(var(--opacity-hover)*100%),transparent)]";
+const INK_SOFT = "text-[color:color-mix(in_srgb,var(--color-white)_calc(var(--opacity-overlay)*100%),transparent)]";
 
-/** Below `lg` the stage is a band above the form: fewer words, no labels. */
-const WIDE = "(min-width: 1024px)";
+/** Below the DS's 1280 (`xl`) the stage is a band above the form: fewer words, no labels. */
+const WIDE = "(min-width: 1280px)";
 
 function subscribeWide(onChange: () => void) {
   const q = window.matchMedia(WIDE);
@@ -57,30 +57,30 @@ export function AuthStage() {
   const still = React.useSyncExternalStore(subscribeMotion, motionReduced, () => true);
 
   return (
-    <div className="ix-auth-stage relative isolate h-full overflow-hidden rounded-[var(--radius-3xl)] text-[color:var(--color-white)]">
-      <div className="absolute inset-0 -z-10">
+    <div data-theme="dark" className="ix-auth-stage relative isolate h-full overflow-hidden rounded-[var(--radius-3xl)] text-[color:var(--color-white)]">
+      <div className="absolute inset-0 -z-sticky">
         <SceneBoundary>
           <Stage3D still={still} labels={!compact} />
         </SceneBoundary>
       </div>
       {/* Keeps the words readable over the scene: dark at the foot, clear at the board. */}
-      <div aria-hidden className="ix-auth-stage-veil pointer-events-none absolute inset-0 -z-10" />
+      <div aria-hidden className="ix-auth-stage-veil pointer-events-none absolute inset-0 -z-sticky" />
 
-      <div className={cn("pointer-events-none flex h-full flex-col justify-between", compact ? "p-[20px]" : "p-[40px]")}>
-        <div className="flex items-start justify-between gap-[16px]">
+      <div className={cn("pointer-events-none flex h-full flex-col justify-between", compact ? "p-10" : "p-20")}>
+        <div className="flex items-start justify-between gap-8">
           <span className="text-[color:var(--color-white)]">
             <IdeezaLogo height={compact ? 28 : 34} />
           </span>
           {!compact ? (
-            <span className={cn("inline-flex items-center gap-[8px] rounded-full px-[12px] py-[6px] text-sm font-medium leading-sm", GLASS)}>
+            <span className={cn("inline-flex items-center gap-4 rounded-full px-6 py-3 text-sm font-medium leading-sm", GLASS)}>
               <Icon icon={Rotate360Icon} size={14} />
               Drag to turn it
             </span>
           ) : null}
         </div>
 
-        <div className={cn("flex flex-col", compact ? "gap-[10px]" : "gap-[20px]")}>
-          <div className={cn("inline-flex max-w-full items-center gap-[10px] self-start rounded-[var(--radius-xl)] py-[8px] pl-[8px] pr-[14px]", GLASS)}>
+        <div className={cn("flex flex-col", compact ? "gap-5" : "gap-10")}>
+          <div className={cn("inline-flex max-w-full items-center gap-5 self-start rounded-[var(--radius-xl)] py-4 pl-4 pr-7", GLASS)}>
             <span className="inline-flex size-[28px] shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[image:var(--gradient-button-ai)]">
               <Icon icon={AiMagicIcon} size={16} />
             </span>
@@ -92,16 +92,16 @@ export function AuthStage() {
               compact ? "text-4xl leading-4xl tracking-close" : "max-w-[14ch] text-7xl leading-7xl tracking-tight",
             )}
           >
-            Describe it. <span className="text-[color:var(--color-violet-300)]">We engineer it.</span>
+            Describe it. <span className="text-text-brand">We engineer it.</span>
           </h2>
           {!compact ? (
             <>
               <p className={cn("m-0 max-w-[50ch] text-lg leading-lg", INK_SOFT)}>
                 One sentence becomes a schematic, a routed PCB, firmware and a printable enclosure, checked and ready to build, mint and sell.
               </p>
-              <ul aria-label="Every build delivers" className="m-0 flex list-none flex-wrap gap-[8px] p-0">
+              <ul aria-label="Every build delivers" className="m-0 flex list-none flex-wrap gap-4 p-0">
                 {ITEM_KINDS.map((kind) => (
-                  <li key={kind} className={cn("inline-flex items-center gap-[6px] rounded-full px-[12px] py-[6px] text-sm font-medium leading-sm", GLASS)}>
+                  <li key={kind} className={cn("inline-flex items-center gap-3 rounded-full px-6 py-3 text-sm font-medium leading-sm", GLASS)}>
                     <Icon icon={DELIVERABLE_ICON[kind]} size={14} />
                     {ITEM_LABELS[kind]}
                   </li>

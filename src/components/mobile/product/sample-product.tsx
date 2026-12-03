@@ -97,7 +97,7 @@ export function SampleProduct({ post, product, id }: { post: InnovationPost; pro
         <YouOwnRow projectId={id} />
         <ActivityCardBlock name={product.name} entries={entries} />
       </header>
-      <div className={cn("sticky top-0 z-10 bg-bg-page", TABS_SCROLL)}>
+      <div className={cn("sticky top-0 z-sticky bg-bg-page", TABS_SCROLL)}>
         <MobileTabs label="Product" idBase="pd" tabs={tabs.map((t) => ({ value: t.id, label: t.label }))} value={tab} onChange={setTab} className={TABS_FIT} />
       </div>
       <div {...tabPanelProps("pd", tab)} className="px-8 pb-12 pt-8 outline-none">

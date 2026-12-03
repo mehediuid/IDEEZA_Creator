@@ -23,6 +23,7 @@ import {
   ArrowTurnBackwardIcon,
   Copy01Icon,
   Delete02Icon,
+  Globe02Icon,
   InboxIcon,
   LockIcon,
   MoreHorizontalIcon,
@@ -37,6 +38,8 @@ import {
 import { useContextInfo } from "@/components/messages/context-card";
 import { useMessagesView } from "@/components/messages/messages-context";
 import { PROJECTS } from "@/lib/feed";
+import { freelancerIdOfPerson } from "@/lib/freelance/people";
+import { freelancerProfileHref } from "@/lib/freelance/routes";
 import { useManualProjects } from "@/lib/manual/projects";
 import {
   blockPerson,
@@ -106,6 +109,7 @@ import { Composer, type ComposerMode, type Draft } from "./composer";
 import { ComposerNotice, RequestBar, SubjectBar, ThreadBones } from "./kit";
 import { MembersSheet, PhotoViewer, type Member } from "./sheets";
 import { Timeline, type SendingItem } from "./timeline";
+import { usePhoneRfqCards } from "./rfq-cards";
 import { ActingLine, PhoneMessages, useAfter, useProfileHref, useSubjectAccess } from "./view";
 
 // The web's reasons, in its order (components/messages/report-dialog).
@@ -148,9 +152,9 @@ function Loading({ title }: { title?: string }) {
   const show = useAfter(300);
   return (
     <Screen
-      top={<TopBar back={M_MESSAGES_HREF} title={title} />}
+      top={<TopBar back={M_MESSAGES_HREF} align="start" plain title={title} />}
       className="flex flex-col justify-end px-8 pb-6"
-      footer={<Composer recipientName="this conversation" mode={null} onCloseMode={noSave} contextLine={null} canAddProject={false} disabled onSend={noSend} onSaveEdit={noSave} />}
+      footer={<Composer recipientName="this conversation" mode={null} onCloseMode={noSave} contextLine={null} disabled onSend={noSend} onSaveEdit={noSave} />}
     >
       {show && <ThreadBones />}
     </Screen>
@@ -289,7 +293,7 @@ function StartRoute() {
 
 // ── The thread ──────────────────────────────────────────────────────────
 
-type Menu = null | { kind: "thread" } | { kind: "message"; entry: MessageEntry; at: number } | { kind: "unsent"; item: OutboxItem };
+type Menu = null | { kind: "thread" } | { kind: "web" } | { kind: "message"; entry: MessageEntry; at: number } | { kind: "unsent"; item: OutboxItem };
 type Layer = null | { kind: "members" } | { kind: "report"; entryId?: string; blockName?: string } | { kind: "block" } | { kind: "delete"; entry: MessageEntry } | { kind: "photo"; index: number };
 type Mode = { kind: "reply"; entryId: string } | { kind: "edit"; entryId: string } | null;
 
@@ -364,6 +368,8 @@ function ThreadView({
   const entries = React.useMemo(() => (conversationId ? entriesOf(data, conversationId) : EMPTY), [data, conversationId]);
   const unsent = React.useMemo(() => (conversationId ? outboxOf(outbox, conversationId) : EMPTY), [outbox, conversationId]);
   const photos = React.useMemo(() => photosOf(entries), [entries]);
+  // A manufacturer conversation: its quote and order cards between the messages (rfq-cards.tsx).
+  const rfqCards = usePhoneRfqCards(subject);
   const latest = conversationId ? latestContextOf(data, conversationId) : null;
   const pendingShown = pending && !sameContext(latest, pending) ? pending : null;
   const cardContext = latest ?? pending;
@@ -397,6 +403,10 @@ function ThreadView({
   const inRequests = !!conversation && !team && state?.folder === "requests";
   const projectGone = projectId !== null && !projects.some((p) => p.id === projectId);
   const otherHref = other ? profileHref(other.id) : null;
+  // A freelancer has no profile on the phone (freelance is web only): their name opens a menu with
+  // View profile on the web, the profile the website shows for this job.
+  const freelancerId = other ? freelancerIdOfPerson(other.id) : null;
+  const freelancerWebHref = !otherHref && freelancerId && subject.kind === "job" ? freelancerProfileHref(subject.jobId, freelancerId) : null;
   // Also block, for a person you haven't blocked: fixed when the report opens, so "You blocked … too" can name them.
   const alsoBlockName = otherPerson && block !== "byMe" ? first : undefined;
 
@@ -585,17 +595,28 @@ function ThreadView({
   const shownMenu =
     menu?.kind === "thread"
       ? { title: team ? `${subjectName} team` : (otherPerson?.name ?? ""), items: threadItems }
-      : menu?.kind === "message"
-        ? messageMenu(menu.entry, menu.at)
-        : menu?.kind === "unsent"
-          ? {
-              title: "Message not sent",
-              items: [
-                { label: "Retry", icon: RefreshIcon, onSelect: () => void retry(menu.item) },
-                { label: "Delete", icon: Delete02Icon, destructive: true, onSelect: () => void forgetUnsent(menu.item) },
-              ],
-            }
-          : null;
+      : menu?.kind === "web" && freelancerWebHref
+        ? {
+            title: otherPerson?.name ?? "Freelancer",
+            items: [
+              {
+                label: "View profile on the web",
+                icon: Globe02Icon,
+                onSelect: () => window.open(new URL(freelancerWebHref, window.location.origin).toString(), "_blank", "noopener,noreferrer"),
+              },
+            ],
+          }
+        : menu?.kind === "message"
+          ? messageMenu(menu.entry, menu.at)
+          : menu?.kind === "unsent"
+            ? {
+                title: "Message not sent",
+                items: [
+                  { label: "Retry", icon: RefreshIcon, onSelect: () => void retry(menu.item) },
+                  { label: "Delete", icon: Delete02Icon, destructive: true, onSelect: () => void forgetUnsent(menu.item) },
+                ],
+              }
+            : null;
 
   // ── the composer's mode ──
 
@@ -631,7 +652,6 @@ function ThreadView({
         mode={composerMode}
         onCloseMode={() => setMode(null)}
         contextLine={pendingShown ? phoneContextSentenceOf(pendingShown, infoOf(pendingShown)) : null}
-        canAddProject={me === ME}
         disabled={unreadable}
         autoFocus={!conversation}
         onSend={onSend}
@@ -641,11 +661,11 @@ function ThreadView({
   })();
 
   const titleNode =
-    team || otherHref ? (
+    team || otherHref || freelancerWebHref ? (
       <button
         type="button"
-        onClick={() => (team ? setLayer({ kind: "members" }) : otherHref && router.push(otherHref))}
-        aria-label={team ? `${title}. Show members` : `${title}. View profile`}
+        onClick={() => (team ? setLayer({ kind: "members" }) : otherHref ? router.push(otherHref) : setMenu({ kind: "web" }))}
+        aria-label={team ? `${title}. Show members` : otherHref ? `${title}. View profile` : `${title}. View profile on the web`}
         className={cn("inline-flex max-w-full rounded-md px-2 py-1 outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus", PRESSED)}
       >
         {titleShown}
@@ -659,6 +679,8 @@ function ThreadView({
       top={
         <TopBar
           back={M_MESSAGES_HREF}
+          align="start"
+          plain
           title={titleNode}
           actions={threadItems.length ? [{ icon: MoreHorizontalIcon, label: "Conversation actions", onClick: () => setMenu({ kind: "thread" }) }] : []}
         />
@@ -715,6 +737,7 @@ function ThreadView({
         sending={sending}
         unsent={unsent}
         onAway={setAway}
+        cards={rfqCards}
         handlers={{
           onHold: (e) => setMenu({ kind: "message", entry: e, at: Date.now() }),
           onReply: (e) => setMode({ kind: "reply", entryId: e.id }),

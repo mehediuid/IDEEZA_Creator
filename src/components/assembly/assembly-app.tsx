@@ -168,12 +168,12 @@ function AssemblyBody() {
           />
         )}
         {a.hydrated && (!doc.brought || bringOpen) && (
-          <div className={cn("absolute inset-0 z-[5] flex items-center justify-center p-8", bringOpen && doc.brought && "items-start justify-start")}>
+          <div className={cn("absolute inset-0 z-sticky flex items-center justify-center p-8", bringOpen && doc.brought && "items-start justify-start")}>
             <BringInCard onClose={doc.brought ? () => setBringOpen(false) : undefined} />
           </div>
         )}
         {hint && (
-          <div className="pointer-events-none absolute left-4 top-4 z-[4] max-w-[440px] rounded-lg border border-solid border-border-default bg-bg-surface px-4 py-2 text-sm font-medium leading-xs text-text-primary shadow-2">{hint}</div>
+          <div className="pointer-events-none absolute left-4 top-4 z-base max-w-[440px] rounded-lg border border-solid border-border-default bg-bg-surface px-4 py-2 text-sm font-medium leading-xs text-text-primary shadow-2">{hint}</div>
         )}
         <FlowPills onBack={() => go("three")} onNext={() => go("preview")} />
       </div>
@@ -182,7 +182,7 @@ function AssemblyBody() {
         {a.hydrated && <AssemblyProps />}
       </aside>
 
-      <div className="absolute inset-x-0 bottom-0 z-[12] flex items-center gap-4 border-t border-solid border-border-subtle bg-bg-surface px-6" style={{ height: STATUS }}>
+      <div className="absolute inset-x-0 bottom-0 z-sticky flex items-center gap-4 border-t border-solid border-border-subtle bg-bg-surface px-6" style={{ height: STATUS }}>
         <button
           type="button"
           disabled={!scene.fit.problems.length}
@@ -211,7 +211,7 @@ function AssemblyBody() {
 
 function FlowPills({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
   const pill =
-    "absolute bottom-5 z-[6] inline-flex items-center gap-3 rounded-3xl border-1-5 border-solid border-border-brand bg-bg-surface px-8 py-3 text-md font-semibold leading-md text-text-brand shadow-2 hover:bg-bg-brand-subtle";
+    "absolute bottom-5 z-sticky inline-flex items-center gap-3 rounded-3xl border-1-5 border-solid border-border-brand bg-bg-surface px-8 py-3 text-md font-semibold leading-md text-text-brand shadow-2 hover:bg-bg-brand-subtle";
   return (
     <>
       <button type="button" className={cn(pill, "left-5")} onClick={onBack}>

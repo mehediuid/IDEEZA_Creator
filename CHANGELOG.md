@@ -6,13 +6,32 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
-| [CL-060](#cl-060-dialogs-and-drawers-the-title-sits-beside--when-there-is-no-icon) | Dialogs and drawers: the title sits beside ✕ when there is no icon | 29 Nov 2026 | [PR-9845](https://ideeza.atlassian.net/browse/PR-9845) | Not started |
-| [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules) | Project Contributors: who has access, with which role and modules | 29 Nov 2026 | [PR-9844](https://ideeza.atlassian.net/browse/PR-9844) | Not started |
-| [CL-058](#cl-058-hourly-contracts-the-work-diary-and-reviewing-hours-by-session) | Hourly contracts: the work diary and reviewing hours by session | 29 Nov 2026 | [PR-9843](https://ideeza.atlassian.net/browse/PR-9843) | Not started |
-| [CL-057](#cl-057-freelance-orders-milestones-delivery-requests-and-payments) | Freelance orders: milestones, delivery, requests and Payments | 29 Nov 2026 | [PR-9842](https://ideeza.atlassian.net/browse/PR-9842) | Not started |
-| [CL-056](#cl-056-pay-for-a-hire-escrow-with-ideezas-10-fee-on-top) | Pay for a hire: escrow, with IDEEZA's 10% fee on top | 29 Nov 2026 | [PR-9841](https://ideeza.atlassian.net/browse/PR-9841) | Not started |
-| [CL-055](#cl-055-freelancer-profile-and-a-short-profile-in-a-drawer) | Freelancer profile, and a short profile in a drawer | 29 Nov 2026 | [PR-9840](https://ideeza.atlassian.net/browse/PR-9840) | Not started |
-| [CL-054](#cl-054-freelance-post-a-job-and-hire-from-the-proposals) | Freelance: post a job and hire from the proposals | 29 Nov 2026 | [PR-9839](https://ideeza.atlassian.net/browse/PR-9839) | Not started |
+| [CL-079](#cl-079-website-styles-that-did-nothing-now-work) | Website: styles that did nothing now work | 2 Dec 2026 | Not created yet | Not started |
+| [CL-078](#cl-078-mobile-app-design-system-colours-layers-motion-and-sizes-on-every-screen) | Mobile app: design-system colours, layers, motion and sizes on every screen | 2 Dec 2026 | Not created yet | Not started |
+| [CL-077](#cl-077-mobile-app-popups-every-sheet-and-menu-in-one-quieter-style) | Mobile app popups: every sheet and menu in one quieter style | 2 Dec 2026 | [PR-9945](https://ideeza.atlassian.net/browse/PR-9945) | Ready for development |
+| [CL-076](#cl-076-mobile-app-log-in-and-sign-up-the-way-in-opens-on-log-in-with-a-larger-form) | Mobile app Log In and Sign up: the way in opens on Log In, with a larger form | 2 Dec 2026 | [PR-9944](https://ideeza.atlassian.net/browse/PR-9944) | Ready for development |
+| [CL-075](#cl-075-web-messages-laid-out-like-the-ai-chat-page-drawn-from-the-design-system) | Web Messages: laid out like the AI chat page, drawn from the design system | 2 Dec 2026 | Not created yet | Not started |
+| [CL-074](#cl-074-mobile-app-a-plain-chevron-back-on-every-screen-appearance-without-default-units) | Mobile app: a plain chevron Back on every screen; Appearance without Default units | 1 Dec 2026 | Not created yet | Not started |
+| [CL-073](#cl-073-mobile-app-messages-manufacturer-conversations-with-their-quote-and-order-cards) | Mobile app Messages: manufacturer conversations with their quote and order cards | 1 Dec 2026 | Not created yet | Not started |
+| [CL-072](#cl-072-every-text-box-a-thin-round-scroll-bar) | Every text box: a thin round scroll bar | 1 Dec 2026 | Not created yet | Not started |
+| [CL-071](#cl-071-mobile-app-tab-bar-the-tab-youre-on-in-the-brand-colour-a-smaller-ai-orb) | Mobile app tab bar: the tab you're on in the brand colour, a smaller AI orb | 1 Dec 2026 | [PR-9905](https://ideeza.atlassian.net/browse/PR-9905) (one Story with CL-070) | Ready for development |
+| [CL-070](#cl-070-mobile-app-chat-plain-top-bar-icons-a-quiet-text-box-bubbles-with-the-time-inside-sent-and-seen) | Mobile app chat: plain top-bar icons, a quiet text box, bubbles with the time inside, Sent and Seen | 1 Dec 2026 | [PR-9905](https://ideeza.atlassian.net/browse/PR-9905) (one Story with CL-071) | Ready for development |
+| [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web) | Mobile app Messages: the name beside Back, how they stand in the subject line, a freelancer's profile on the web | 30 Nov 2026 | [PR-9901](https://ideeza.atlassian.net/browse/PR-9901) | Ready for development |
+| [CL-068](#cl-068-manufacturing-sample-work-on-your-own-projects) | Manufacturing sample work on your own projects | 30 Nov 2026 | None: prototype only | Nothing to build |
+| [CL-067](#cl-067-design-system-link-buttons-on-hover-greyed-text-the-toggles-off-track-toasts-that-wait-and-pick-one-chips) | Design system: link buttons on hover, greyed text, the Toggle's off track, toasts that wait and pick-one chips | 30 Nov 2026 | [PR-9862](https://ideeza.atlassian.net/browse/PR-9862) | Not started |
+| [CL-066](#cl-066-manufacturing-the-dispute-center-in-turns) | Manufacturing: the Dispute Center, in turns | 30 Nov 2026 | [PR-9861](https://ideeza.atlassian.net/browse/PR-9861) | Not started |
+| [CL-065](#cl-065-manufacturing-orders-from-paid-to-delivered) | Manufacturing: orders, from paid to delivered | 30 Nov 2026 | [PR-9860](https://ideeza.atlassian.net/browse/PR-9860) | Not started |
+| [CL-064](#cl-064-manufacturing-secure-checkout-and-payment) | Manufacturing: secure checkout and payment | 30 Nov 2026 | [PR-9859](https://ideeza.atlassian.net/browse/PR-9859) | Not started |
+| [CL-063](#cl-063-manufacturing-the-quotes-review-parts-and-a-conversation-with-each-manufacturer) | Manufacturing: the quotes, Review Parts and a conversation with each manufacturer | 30 Nov 2026 | [PR-9858](https://ideeza.atlassian.net/browse/PR-9858) | Not started |
+| [CL-062](#cl-062-manufacturing-choose-manufacturers-and-ask-them-for-quotes) | Manufacturing: choose manufacturers and ask them for quotes | 30 Nov 2026 | [PR-9857](https://ideeza.atlassian.net/browse/PR-9857) | Not started |
+| [CL-061](#cl-061-manufacturing-send-a-project-to-manufacturing-and-set-its-specifications) | Manufacturing: send a project to manufacturing and set its specifications | 30 Nov 2026 | [PR-9856](https://ideeza.atlassian.net/browse/PR-9856) | Not started |
+| [CL-060](#cl-060-dialogs-and-drawers-the-title-sits-beside--when-there-is-no-icon) | Dialogs and drawers: the title sits beside ✕ when there is no icon | 29 Nov 2026 | [PR-9845](https://ideeza.atlassian.net/browse/PR-9845) | Ready for development |
+| [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules) | Project Contributors: who has access, with which role and modules | 29 Nov 2026 | [PR-9844](https://ideeza.atlassian.net/browse/PR-9844) | Ready for development |
+| [CL-058](#cl-058-hourly-contracts-the-work-diary-and-reviewing-hours-by-session) | Hourly contracts: the work diary and reviewing hours by session | 29 Nov 2026 | [PR-9843](https://ideeza.atlassian.net/browse/PR-9843) | Ready for development |
+| [CL-057](#cl-057-freelance-orders-milestones-delivery-requests-and-payments) | Freelance orders: milestones, delivery, requests and Payments | 29 Nov 2026 | [PR-9842](https://ideeza.atlassian.net/browse/PR-9842) | Ready for development |
+| [CL-056](#cl-056-pay-for-a-hire-escrow-with-ideezas-10-fee-on-top) | Pay for a hire: escrow, with IDEEZA's 10% fee on top | 29 Nov 2026 | [PR-9841](https://ideeza.atlassian.net/browse/PR-9841) | Ready for development |
+| [CL-055](#cl-055-freelancer-profile-and-a-short-profile-in-a-drawer) | Freelancer profile, and a short profile in a drawer | 29 Nov 2026 | [PR-9840](https://ideeza.atlassian.net/browse/PR-9840) | Ready for development |
+| [CL-054](#cl-054-freelance-post-a-job-and-hire-from-the-proposals) | Freelance: post a job and hire from the proposals | 29 Nov 2026 | [PR-9839](https://ideeza.atlassian.net/browse/PR-9839) | Ready for development |
 | [CL-053](#cl-053-download-a-bought-copys-files-one-unit-at-a-time) | Download a bought copy's files, one unit at a time | 25 Nov 2026 | Not created yet | Not started |
 | [CL-052](#cl-052-a-physical-copys-units-said-where-you-pick-the-use) | A Physical copy's units, said where you pick the use | 25 Nov 2026 | Not created yet | Not started |
 | [CL-051](#cl-051-report-a-project-or-product-on-the-marketplace) | Report a project or product on the marketplace | 25 Nov 2026 | Not created yet | Not started |
@@ -93,9 +112,1534 @@ docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 
 ---
 
+## CL-079 Website: styles that did nothing now work
+
+**In the prototype:** 2 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** on the website: Sign up and Log In (the password rules, the 3D stage), the email code boxes, *Where did you hear about IDEEZA?*, the welcome offer's plan choice, the hackathon page's planet video, a project's **Media** tab, the business plan's edit view, the AI chat while a picture is being made, and the PCB editor's **Text** dialog and library preview. Web.
+
+A check of every value against the design system (the same check as [CL-078](#cl-078-mobile-app-design-system-colours-layers-motion-and-sizes-on-every-screen)) found a few styles on the website that never applied, because they named a timing, a see-through colour or a token the design system doesn't have. They now apply, from the design system.
+
+### What to build
+
+- [ ] These change over the design system's normal duration (200 ms) instead of at once: the password strength bars and the rules under **Create password**, the 3D stage fading in beside Sign up and Log In, the email code boxes' border on focus, the hover lift on the *Where did you hear about IDEEZA?* tiles, and the welcome offer's plan rows when you pick one.
+- [ ] The hackathon page's planet video fades in over the design system's slowest duration (500 ms) once it can play.
+- [ ] A project's **Media** tab: the **Use as cover** button on a picture has a see-through backing, the surface colour at the overlay opacity (0.8), so it reads on any picture.
+- [ ] The business plan's edit view: the sticky *Editing the plan* bar has a solid page-colour backing (no blur), so the plan doesn't show through it, and it sits on the sticky layer.
+- [ ] The AI chat: while a picture is being made, its frame shows a fine dot pattern in the default border colour, one border width per dot.
+- [ ] PCB editor: the **Text** dialog's **Cancel** has the same padding as the other dialogs' Cancel; the library's board preview draws its pads in the pad copper colour.
+
+### Design
+
+- Design-system values only: durations normal (200 ms) and slower (500 ms), opacity overlay, the page and surface colours, border default and border width 1, spacing 12, pad copper, the sticky layer.
+
+### Screenshots
+
+Most of these are motion, and the rest are small fills, so there is no screenshot.
+
+---
+
+## CL-078 Mobile app: design-system colours, layers, motion and sizes on every screen
+
+**In the prototype:** 2 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** every screen of the mobile app at `/m`, except the splash and onboarding art and the drawn status bar and home indicator (the owner's design, [CL-009](#cl-009-mobile-app-splash-onboarding-welcome-and-log-in)). Mobile app only. This changes the bar and row heights in [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
+
+Every value in the mobile app was checked against the design system. Colours, see-through values, layers, shadows, animation timings and box sizes that weren't the design system's own are now taken from it. Most changes are small; the ones you'll notice are the bar and row heights.
+
+### What to build
+
+**Sizes**
+
+- [ ] Every top bar, the tab bar and the search bars are 48 tall (they were 56).
+- [ ] List rows and thumbnails that were 56 are 48. Menu rows, search rows and the payout choices that were 52 are 48.
+- [ ] Every other box up to 96 px takes a size the design system uses, the nearest one, the smaller when two are as near:
+  - [ ] 40: the small AI build and concept thumbnails (were 38).
+  - [ ] 64: Earn Coin's action tiles, the presale date box, the AR camera's record button, covers and rows that were 60 to 72.
+  - [ ] 80: the Stake card, Search's posters and the inbox's swipe action (were 76 to 88).
+  - [ ] 96: loading blocks that were 100.
+- [ ] Small round tiles: the play badge on a thumbnail is 24; the spec sheet's remove button, the round icon in the Feed's offer pill and the support avatar are 32. Tags and chips stay 28.
+- [ ] Dividers one pixel thick (such as the lines beside *Or login with*) are the design system's border width 1.
+- [ ] Pictures, charts and loading blocks wider than 96 px keep their sizes.
+
+**Colours and see-through values**
+
+- [ ] Every colour is a design-system meaning colour: no other palette, no colour typed by hand.
+- [ ] Every see-through value is a design-system opacity: muted 0.6, disabled 0.4, overlay 0.8, pressed 0.12. A see-through colour is the design-system colour at one of those opacities.
+- [ ] Over a video or the camera, dark backings are the overlay colour at the overlay (0.8) or muted (0.6) opacity.
+- [ ] AR/VR and the 3D light stage use the surface and subtle fills.
+- [ ] No glass blur: the Feed's offer pill and the *can't play* note keep their scrim fill without blur.
+
+**Layers, shadows and motion**
+
+- [ ] Layers are the design system's: what sits above its neighbours uses the sticky layer, and what sits behind them the layer just under it.
+- [ ] Shadows are design-system elevations (elevation 1 for a small lift).
+- [ ] Every animation uses a design-system duration (fast, normal, slow, slower) and easing (decelerate).
+- [ ] A product's *Part of* link keeps its 44 px tap area without moving the line around it.
+
+### Design
+
+- Box sizes the design system uses: its spacing scale (2 to 24, 32, 40, 48, 64, 80, 96), the A01 button heights 36, 44 and 48, Tag 24, 28 and 32, Avatar 20 to 64, and the 22 px icon slot.
+- Tokens: the meaning colours (text, icon, bg, border), the overlay and inverse colours over media, opacity muted, disabled, overlay and pressed, the sticky layer, elevation 1, durations fast, normal, slow and slower, easing decelerate, border width 1.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After |
+| --- | --- |
+| ![Messages inbox: the 48 px top bar, Inbox and Requests, Search messages, the filter chips, the conversation rows and the 48 px tab bar](docs/changelog/2026-12-02-m-ds-inbox-after.png) | ![The Feed: Aiko Tanaka's Smart plant watering hub clip with the You shared chip, the offer pill with its 32 px round icon, and the 48 px tab bar](docs/changelog/2026-12-02-m-ds-feed-after.png) |
+
+---
+
+## CL-077 Mobile app popups: every sheet and menu in one quieter style
+
+**In the prototype:** 2 December 2026 · **Jira:** [PR-9945](https://ideeza.atlassian.net/browse/PR-9945) · **Production:** Ready for development
+
+**Screen:** every popup in the mobile app: the sheets (a title, a few lines and buttons, such as *Sign out of IDEEZA?*), the confirm sheets, the menus (⋯ on a conversation, a project, a clip) and the 3D part panel on a product's 3D model. Mobile app only. This changes the sheet and the menu in [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
+
+Every popup is drawn from one place, so all of them look the same. The panel is the page's own dark colour with a thin edge, a title is the size of a screen's title, and a menu's rows are the size of the app's list rows.
+
+### What to build
+
+**Every popup**
+
+- [ ] It rises from the bottom and sits on the foot of the screen. Its top corners are rounded (radius 3xl). A thin edge runs along the top and sides: the modal border at the muted opacity (0.6). Inside is the page colour. It has the modal shadow, and the scrim dims the screen behind.
+- [ ] A handle at the top: 40 × 4, round, in the strong border colour, 8 px from the top.
+- [ ] Tapping the scrim, swiping down or pressing Escape closes it. A menu has no **Cancel** button.
+
+**Sheet**
+
+- [ ] Header: the title (16, semibold) and a plain ✕ (a 22 px icon, 44 to tap, no box) on one line. The description sits under them (14). 24 px to the sides.
+- [ ] The content scrolls inside the sheet. A hairline shows under the header once it has scrolled.
+- [ ] Actions: stacked and full width (XL), the main action on top, with no line above them. A sheet where you pick one thing has no actions.
+
+**Menu**
+
+- [ ] The title on the left (16, semibold), such as *Kurt Bates*.
+- [ ] Rows are 48 tall: a plain 20 px icon in the secondary icon colour, then the label (14, main text colour), like a Settings row. The destructive row (*Block Kurt*, *Delete*) is red, icon and label.
+- [ ] A row shows the pressed layer when tapped.
+
+**The same parts elsewhere**
+
+- [ ] The 3D part panel on a product's 3D model uses the same panel, handle and header.
+- [ ] Edit profile's ✕ in its top bar is the same plain icon.
+
+### Design
+
+- M09 Bottom Sheet and M12 Action Sheet, on one panel. A02 Icon Button, Ghost, XL (44) for ✕, icon 22.
+- Tokens: bg page; modal border at opacity muted, mixed the way the design system mixes its modal scrim; radius 3xl; modal shadow; border strong for the handle; Heading/H6 (16 semibold) for titles; Body/SM (14) for the description and the menu rows; icon secondary; text error for the destructive row.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After |
+| --- | --- |
+| ![Settings › Sign out: the sheet on the page colour with its thin edge and handle, the title Sign out of IDEEZA? beside a plain ✕, the line under it and the Sign out button](docs/changelog/2026-12-02-m-sheet-after.png) | ![A conversation with Kurt Bates, ⋯ open: the menu titled Kurt Bates on the left, rows Mute, Archive, Block Kurt in red and Report conversation, each with a plain icon](docs/changelog/2026-12-02-m-menu-after.png) |
+
+---
+
+## CL-076 Mobile app Log In and Sign up: the way in opens on Log In, with a larger form
+
+**In the prototype:** 2 December 2026 · **Jira:** [PR-9944](https://ideeza.atlassian.net/browse/PR-9944) · **Production:** Ready for development
+
+**Screen:** Log In (`/m/sign-in`), Sign up (`/m/sign-up`), and every way into the app that opened Welcome (`/m/welcome`). Mobile app only. This changes [CL-009](#cl-009-mobile-app-splash-onboarding-welcome-and-log-in): there is no Welcome screen any more, and Log In and Sign up are laid out again.
+
+The way in opens on Log In. Welcome (the logo with **Sign up** and **Log In**) is gone, since Log In already links to Sign up. Log In and Sign up have the logo on top, a larger title with a line under it, and a bigger form, on the same glow as the website's Home.
+
+### What to build
+
+**No Welcome**
+
+- [ ] The onboarding's **Continue** on its last screen, and **Skip**, open Log In.
+- [ ] Opening the app signed out (once the onboarding has been seen) opens Log In.
+- [ ] Every place that opened Welcome opens Log In: signing out, a session that expired (Log In says *Your session expired*), the reset password, link and add email screens, erasing this phone's data, and the screen after deactivating or deleting the account.
+- [ ] An old link to `/m/welcome` opens Log In with what it carried: where the person was going, *Your session expired*, or a Google or Facebook error (*Couldn't log in with Google*).
+
+**Log In**
+
+- [ ] The head, centred: the IDEEZA logo (36 tall), the title *Enter your Email to Log In* in the display size, and under it *Log in to pick up where you left off.*
+- [ ] The form sits in the middle of the screen when it fits, its fields 16 px apart.
+- [ ] **Email** and **Password** are 48 tall, with 16 px text (the Text Input's 2XL).
+- [ ] **Log In** is the primary button, 2XL (48), full width. **Google** and **Facebook** are secondary buttons, XL (44), side by side under *Or login with*.
+- [ ] Remember me, Forgot password, the errors under each field, too many tries, offline and *Don't Have an Account? Sign Up* at the foot work as before. Account suspended: the title is *Welcome to IDEEZA*, with no line under it.
+
+**Sign up**
+
+- [ ] The same head: the logo, *Create your IDEEZA account*, and *Build electronics with AI or on your own. No wallet or KYC to start.*
+- [ ] **First name**, **Last name**, **Email**, **Create password** (with its rules) and **Re-type password** are 48 tall, 16 px apart. The **Date of birth** selects (Day, Month, Year) are 48 tall too.
+- [ ] **Create account** is the primary button, 2XL.
+
+**The glow**
+
+- [ ] Log In and Sign up sit on the website Home's glow: a soft violet wash, with a light moving along the top. It starts at the very top of the screen, behind the status bar, so there is no dark band under the bar. It stays in place while the form scrolls. With reduced motion the light doesn't move and only the wash shows.
+
+### Design
+
+- A05 Text Input, 2XL: a new step, 48 tall, radius 2xl, 16 px sides, 16/24 type (the same height as the A01 2XL button). A06 Select 2XL for the date of birth.
+- A01 Primary 2XL (Log In, Create account), A01 Secondary XL (Google, Facebook).
+- Type: display for the title, Body/LG for the line under it.
+- The Home's glow as it is on the website. No gradient text, glass or glowing buttons.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After |
+| --- | --- |
+| ![Log In: the IDEEZA logo, Enter your Email to Log In with Log in to pick up where you left off. under it, the 48 px Email and Password fields, Remember me and Forgot password, the Log In button, Google and Facebook, on the violet glow](docs/changelog/2026-12-02-m-log-in-after.png) | ![Sign up: the logo, Create your IDEEZA account and its line, the 48 px name, email and password fields with the password rules, and the Day, Month and Year selects](docs/changelog/2026-12-02-m-sign-up-after.png) |
+
+---
+
+## CL-075 Web Messages: laid out like the AI chat page, drawn from the design system
+
+**In the prototype:** 2 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Sidebar › **Messages** (`/messages`, a conversation at `/messages/<id>`). Web. The phone's Messages shares only the clock rule and the + choices below.
+
+Web Messages has been in the prototype since October and never had an entry, so this one describes the whole page as it looks now. The list and the open conversation are two columns the full height of the page, like the AI chat page: no box around them and no page title above. People, tabs, filters and bubbles are the panel's own design-system parts, and the bubbles look like the phone's chat (CL-070). Sending, the file rules (up to 5 files a message, 10 MB each), Edit within 15 minutes, Mute, Archive, Block, Report, hidden words and quiet mode work as before and are not part of this entry.
+
+### What to build
+
+**Layout**
+
+- [ ] From a 768 px content width: the list is a column 360 px wide on the surface colour, with a hairline on its right. The open conversation fills the rest, on the page colour. Each column scrolls on its own; the page itself never scrolls.
+- [ ] No frame, no rounded box, no page title above the columns.
+- [ ] The list column's head is 64 px tall, the same as the sidebar's logo row, with a hairline under it: **Messages** (semibold) on the left and a plain settings icon on the right. The settings icon opens Settings › Privacy & safety at "Who can message you". The conversation's header is also 64 px tall, so the line under the sidebar's logo, the list's head and the conversation's header runs as one line across the page.
+- [ ] Below 768 px, one column shows at a time, edge to edge: the list on `/messages`, a conversation on its own page with a plain chevron Back at its left.
+
+**The list**
+
+- [ ] **Inbox** · **Requests** are pill tabs. The current tab has the brand tint and brand text.
+- [ ] Each tab shows a count in a small round badge while there is something: Inbox counts unread conversations, Requests counts requests.
+- [ ] The tabs are 36 px tall, 44 px on a phone-width page. ← → Home End move between them.
+- [ ] At the end of the tabs row is a plain **Filters** icon.
+  - [ ] Pressing it opens a row under the search with two selects. **Show**: All · Unread · Archived. **Project**: All projects, then Your projects / Others' projects when you have both kinds, then each project. The Project select shows only when there are 2 or more projects.
+  - [ ] While the row is open, the icon is filled.
+  - [ ] When the row is closed with a filter on, a small brand dot sits on the icon and its name says which filters are on: "Filters: Unread, Gesture LED Lamp".
+- [ ] **Search messages** sits on its own row, full width, under the tabs.
+- [ ] One row per conversation, two lines, with a 32 px avatar on the left. Rows are rounded and sit inside the column's edges.
+  - [ ] Line 1: the name, then what the conversation is about in small grey type, then the time at the end in small grey type. Examples: "Diego Alvarez · Desk occupancy tracker · their post"; for a manufacturer, the project first and then the RFQ number: "PrecisionCircuit Co. · Gesture LED Lamp · RFQ-1041"; for a team: "Smart Lamp team · Team · 3 people".
+  - [ ] Line 2: the last message, then on the right one of three things: the unread count as a brand badge; **Waiting for you** (small, brand colour) when the conversation is read and the last word is theirs, or when a manufacturer's quote is still open for you to accept; or nothing. A muted conversation also shows a bell-off icon.
+  - [ ] Unread rows and the open row carry the weight: the name is semibold and the last line is the main text colour. Read rows have a medium-weight name and the last line in grey.
+  - [ ] A manufacturer's row: when its newest card is newer than the last message, line 2 shows that card instead. The card lines are: *Quote received*, *Revised quote received*, *Order created*, *You sent a quote request*, *You sent the request again*, *You asked for a revised quote*, *You accepted the quote*, or the card's own line (a decline, a withdrawal and so on).
+  - [ ] The open conversation's row has the brand tint, and its avatar fills in the brand colour, so the row reads as the conversation beside it.
+- [ ] Empty states:
+  - [ ] No match: "No conversations match" / "Try another search, or show All."
+  - [ ] Empty Inbox: "No messages yet" / "Conversations start from a project: people ask from your listing, and you can write to someone who bought from you (Earn › Money) or to a teammate (Team tab)."
+  - [ ] Empty Requests: "No requests" / "Messages from people you haven't worked with land here first."
+- [ ] While loading: skeleton rows (circle, name, two lines).
+
+**The conversation**
+
+- [ ] The header is 64 px tall, with a hairline under it.
+  - [ ] On the left: a 40 px avatar and the name (semibold; opens their profile).
+  - [ ] Under the name, how you stand with them, in one short line: "Their post", "Asked about your listing". A team shows "3 people". A manufacturer shows no line.
+  - [ ] On the right: a manufacturer's **View Quote**, then ⋯ (Mute · Archive · Block · Report…).
+- [ ] What the conversation is about, said once:
+  - [ ] From a 1024 px content width, a small chip at the header's end: a 24 px cover, "Desk occupancy tracker · Innovations post", and a chevron. The chip opens the subject.
+  - [ ] Narrower than 1024 px, a slim row under the header: a 32 px cover, the same words and a chevron. The whole row is the link.
+  - [ ] When the subject can't be opened, the reason shows in place of the chevron.
+- [ ] A request (Requests tab): a bar under the header.
+  - [ ] It says "Naim Rahman wants to message you about Hexapod walking robot." / "Replying keeps it here. Accept moves it to your Inbox."
+  - [ ] Two buttons: **Accept** (primary) and **Delete** (secondary).
+  - [ ] **Delete** goes back to the list and shows a toast "Request deleted" with **Undo**. Undo brings the request back and opens it.
+  - [ ] **Block** is not in this bar; it stays in ⋯.
+- [ ] The timeline is a centred column up to 720 px wide.
+  - [ ] It starts with a quiet line (shield icon, no box): "IDEEZA never asks you to pay or share your wallet phrase in Messages."
+  - [ ] Days are plain centred labels ("Mon, 30 Nov", "Yesterday"), with no lines beside them.
+  - [ ] The opening context line is left out when it says the same as the subject. Later context lines still show.
+- [ ] Bubbles:
+  - [ ] Yours on the right, theirs on the left, both on the same subtle fill with the main text colour.
+  - [ ] Corners are radius 2xl. The last bubble of a run (one person, minutes apart) has a small corner on its sender's side.
+  - [ ] A bubble is at most 520 px wide, and no wider than 75 % of the column (85 % on a phone-width page).
+  - [ ] Their runs have their 32 px avatar beside the run's last bubble. In a team conversation their name is also above the run.
+- [ ] Inside every bubble, under the text at the right: *Edited* when edited, then the time, then on yours ✓ (grey) once sent or ✓✓ (brand) once seen. Screen readers hear "Seen by Diego". There is no separate time under a run.
+- [ ] The clock in Messages uses 12-hour time without a leading zero: *3:16 pm*, not *03:16 pm*. A 24-hour clock keeps its zero (*03:16*). The phone's Messages uses the same rule; other places (Settings) are unchanged.
+- [ ] The composer:
+  - [ ] No line above it. It sits in the same centred 720 px column.
+  - [ ] A round **+** (44 px). It opens a small menu above it with two rows, each with its icon: **Photo** (picks JPEG, PNG, WebP or GIF) and **PDF** (picks PDFs). The + stays highlighted while the menu is open. There is no Project to add: a conversation is already about one project. Project cards already sent in older messages still show. The phone's + (Add to message) offers the same two: Photo · PDF.
+  - [ ] A field in the input fill: "Write a message…", with an outline only while it is focused.
+  - [ ] A round **Send**: a quiet icon while there is nothing to send (it can't be pressed, and screen readers hear it as unavailable), the brand button once there is text, and a spinner while sending.
+- [ ] No conversation open: in the conversation column, with no card around it, a chat icon, "Choose a conversation" and "Pick one from the list to read it and reply."
+
+**Prototype only (nothing to build):** the line "Demo · messages stay in this browser." at the foot of the list.
+
+### Design
+
+- Design-system parts only: A02 pill tabs with count badges (the same look as the tabs on My projects and Manufacturing), A07 Search Input, Select menu, ghost Icon Button for Filters and the settings icon, A16 Avatar (sm 32 in rows and beside their runs, md 40 in the header), A17 Badge brand-solid for the unread count, A01 Buttons (Accept primary, Delete secondary, View Quote), Skeleton, the shared toast, and M48 Empty State without its card.
+- Tokens: layout rail (360 px), surface colour for the list column and page colour for the conversation, default border for the hairlines, brand subtle for the current tab and the open row, brand fill for the open row's avatar, tertiary text for the meta line and read rows, the subtle fill for every bubble, radius 2xl with radius sm for the pointing corner, icon brand for Seen, icon secondary for Sent.
+- No gradients, glass or glow, and no colours outside the design system.
+
+### Screenshots
+
+Web Messages was never built (no ticket in development), so there is no before.
+
+| After | After |
+| --- | --- |
+| ![Messages, dark: the list column with its head, Inbox 4 · Requests 1, Filters open with Show and Project, two-line rows with Waiting for you and unread badges, and "Choose a conversation" in the open page beside it](docs/changelog/2026-12-02-messages-web-filters-after.png) | ![A conversation with Diego Alvarez, dark: the open row in the brand tint with its avatar filled, the header "Their post", the slim subject row, your bubble on the right with 3:16 pm and ✓✓, Diego's on the left with his avatar beside it](docs/changelog/2026-12-02-messages-web-conversation-after.png) |
+| ![A manufacturer's conversation, light: PrecisionCircuit Co. with View Quote, the subject row "Heart Rate Band · RFQ-1042 · Sample manufacturer", the Revised Quote Requested and Revised Quote cards with Accept, Reject, Request Revise, Ask question and View substitute](docs/changelog/2026-12-02-messages-web-manufacturer-light-after.png) | ![The Requests tab, dark: Naim Rahman's request open, the bar "Naim Rahman wants to message you about Hexapod walking robot." with Accept and Delete, and the demo line at the list's foot](docs/changelog/2026-12-02-messages-web-request-after.png) |
+
+| The + menu |
+| --- |
+| ![The + menu open above the field in Diego Alvarez's conversation, dark: two rows, Photo with its image icon and PDF with its PDF icon; the + highlighted while open](docs/changelog/2026-12-02-messages-web-add-menu-after.png) |
+
+| Phone width (375): the list | Phone width (375): a conversation |
+| --- | --- |
+| ![At 375 px: the Messages head with the settings icon, the pill tabs with the Filters icon, search, and two-line rows](docs/changelog/2026-12-02-messages-web-375-list-after.png) | ![At 375 px: the conversation alone, a plain chevron Back, Diego's header and subject row, both bubbles with the time inside, the round + and Send around the field](docs/changelog/2026-12-02-messages-web-375-conversation-after.png) |
+
+---
+
+## CL-074 Mobile app: a plain chevron Back on every screen; Appearance without Default units
+
+**In the prototype:** 1 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** every screen of the mobile app with a top bar, the Feed's and a profile's search, a clip page, and Settings › Appearance & accessibility (`/m/settings/appearance`). Mobile app only. This changes [CL-070](#cl-070-mobile-app-chat-plain-top-bar-icons-a-quiet-text-box-bubbles-with-the-time-inside-sent-and-seen) (which did it for a conversation and the Messages inbox) and [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
+
+Back looks the same everywhere: the plain chevron a conversation got in CL-070. And Appearance no longer offers the editors' default units, since the editors are on the website.
+
+### What to build
+
+**Top bar, every screen**
+
+- [ ] Back is a chevron as a plain icon (no box, no fill), 44 px to tap, at the screen's left edge, so the chevron lines up with the 16 px gutter.
+- [ ] The buttons on the right (⋯, settings, search, filters) are plain icons too, at the right edge.
+- [ ] The title stays centred, as before.
+- [ ] The Feed's search and a profile's search: the same chevron Back at the edge, the search field right after it.
+- [ ] A clip page (a video under the bar): Back is the chevron, on its small glass backing, so it stays visible on a bright video.
+
+**Settings › Appearance & accessibility**
+
+- [ ] Display (Theme, Text size, High contrast, Reduce motion) and Videos › Data saver, as before.
+- [ ] No Editors › Default units on the phone, and the phone's search doesn't find it. The website keeps it.
+
+### Design
+
+- Mobile design system only. Back and the bar's buttons: A02 Icon Button, Ghost, XL (44 px), icon 22, Back arrow-left-01.
+- Over a video: the media glass fill (`glass-fill-sm`), white icon.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After |
+| --- | --- |
+| ![Appearance & accessibility: a plain chevron Back; Display and Data saver, no Default units](docs/changelog/2026-12-01-m-appearance-after.png) | ![A conversation's bar as on every screen: the chevron Back at the edge](docs/changelog/2026-12-01-m-rfq-order-card-after.png) |
+
+---
+
+## CL-073 Mobile app Messages: manufacturer conversations with their quote and order cards
+
+**In the prototype:** 1 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the mobile app's Messages (`/m/messages`) and a conversation with a manufacturer (`/m/messages/<id>`). Mobile app only. This changes [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web).
+
+The phone's Messages now lists the conversations with manufacturers, as the website's Messages does, and opening one shows what happened on the request: the quotes, the revision asked for, the accepted quote, the order and the manufacturer's question. Manufacturing itself stays on the website, so these cards are to read; their buttons open the website.
+
+### What to build
+
+**The inbox**
+
+- [ ] A conversation with a manufacturer shows in the phone's inbox as soon as there is one on the website, with the request in the subject line: *PrecisionCircuit Co. · RFQ-1042 · Heart Rate Band*. It moves up and reads unread when the manufacturer adds something (a quote, an order step).
+
+**Inside the conversation**, the cards sit between the messages by their time, yours on the right, theirs on the left:
+
+- [ ] **Quote Request Sent** (*Sent Again* for a repeat): *Quote request RFQ-1042 · Heart Rate Band*, then Services, Volume, Need by, Files.
+- [ ] **Quote Received** / **Revised Quote**: *QT-1042-1 · PrecisionCircuit Co.*, then Item, Qty, Unit price, Total, Lead time, Substitute (in the warning colour while there are parts to review), Valid until, and *Also quoted: …* when it prices more quantities. While it's open: *Accept it, reject it or ask for a revised quote on the website.* and **Open on the web** (the project's Quotes page, in a new tab). Once it isn't open, its status chip (Accepted, Rejected, Expired…). An older quote reads *Replaced by the revised quote below.*
+- [ ] **Revised Quote Requested**: what you asked.
+- [ ] **Quote Accepted**: Qty, Total, Lead time.
+- [ ] **Order Created**: *ORD-102392 · Smart Plant Pot* with its status chip, then Qty, Paid, Delivery (*Arrives by 2 Dec* or *Delivered …*), the line about the money (*Held by IDEEZA · released when you confirm delivery or on 16 Dec*), the manufacturer's question with *Answer it on the website.* while it waits (or *Your answer: …*), and **View order on the web** (the order's page, in a new tab).
+- [ ] A decline, a withdrawal, an expiry or *not chosen* is one centred line.
+- [ ] The message box works as in any conversation.
+
+**Prototype only** (nothing to build): so Messages is never empty, every account also gets three conversations with the sample freelancers about the sample hires: Kurt Bates (Smart Home Hub PCB, milestone 2 delivered, unread), Klaus Brenner (the enclosure, a question about the wall, unread) and Samir Patel (the soil sensor firmware), and the conversations about its sample manufacturing work.
+
+### Design
+
+- Mobile design system only. A card: `bg-surface`, a 1 px `border` line, radius `xl`, 280 px wide; caption Body/XS `text-tertiary`, title `rowTitle`; facts in two columns, labels `text-tertiary`, values `text-primary`. The question on `bg-subtle`. Chips: the website's quote and order chips (A17 Badge).
+- **Open on the web** / **View order on the web**: A01 Secondary MD, full width, globe icon.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After | After |
+| --- | --- | --- |
+| ![Messages: freelancers and manufacturers in the inbox, each with its subject line](docs/changelog/2026-12-01-m-messages-demo-inbox-after.png) | ![A manufacturer conversation: the request, the first quote, the revision asked for and the open revised quote with Open on the web](docs/changelog/2026-12-01-m-rfq-quote-card-after.png) | ![The order card: Needs your answer, Qty, Paid, Delivery, the money line, the manufacturer's question and View order on the web](docs/changelog/2026-12-01-m-rfq-order-card-after.png) |
+
+---
+
+## CL-072 Every text box: a thin round scroll bar
+
+**In the prototype:** 1 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** every text box that can scroll, on the website and in the mobile app: a conversation's message box, the AI prompt, comments, descriptions and the rest.
+
+When the text grows past the box's height, the box scrolls with a thin, round bar inside it, not the browser's grey bar.
+
+### What to build
+
+- [ ] The bar shows only while the text is longer than the box.
+- [ ] A thin round thumb (4 px wide in an 8 px gutter) in the strong border colour, on a clear track, kept 8 px off the box's top and bottom so it never touches the rounded corners.
+- [ ] The same in every text box, light and dark.
+- [ ] Browsers that don't allow styling a scroll bar (Firefox) keep their own.
+
+### Design
+
+- Thumb `border-strong`, radius `full`; track transparent; inset `spacing-4` (8 px).
+
+### Screenshots
+
+A small change to the browser's own bar, so no before.
+
+| After |
+| --- |
+| ![The mobile app's message box with a long message: the thin round scroll bar inside it](docs/changelog/2026-12-01-text-box-scroll-bar-after.png) |
+
+---
+
+## CL-071 Mobile app tab bar: the tab you're on in the brand colour, a smaller AI orb
+
+**In the prototype:** 1 December 2026 · **Jira:** [PR-9905](https://ideeza.atlassian.net/browse/PR-9905) (CL-070 and CL-071 in one Story) · **Production:** Ready for development
+
+**Screen:** the tab bar at the foot of every main screen of the mobile app (Home, Earn Coin, the AI orb, Message, Profile). Mobile app only. This changes [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
+
+The tab you're on is the one that stands out, and the AI orb no longer outweighs the other tabs.
+
+### What to build
+
+- [ ] The tab you're on: its icon and its label in the brand colour, with the 2 px brand line above it (as before).
+- [ ] The other tabs: icon and label in the same quiet grey. In dark mode the tab you were on used to read dimmer than the rest; it must not.
+- [ ] Icons stay 24 px, labels 11 px, 4 px apart.
+- [ ] The AI orb in the middle is 40 px (was 48), centred in the bar, still with no label. Its red dot (a build needs you) sits at its top-right edge.
+- [ ] The unread count on Message stays as it was.
+- [ ] Light and dark.
+
+### Design
+
+- Mobile design system only. Current tab: `icon-brand` and `text-brand`, line `border-focus`. Other tabs: `icon-default` and `text-tertiary`. Labels Caption/SM (11/16).
+- AI orb: the brand orb art at 40 × 40.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After (dark) | After (light) |
+| --- | --- |
+| ![The tab bar in dark mode: Message, the tab you're on, in violet; the others grey; the AI orb smaller](docs/changelog/2026-12-01-m-tab-bar-dark-after.png) | ![The tab bar in light mode: Message in violet, the others grey](docs/changelog/2026-12-01-m-tab-bar-light-after.png) |
+
+---
+
+## CL-070 Mobile app chat: plain top-bar icons, a quiet text box, bubbles with the time inside, Sent and Seen
+
+**In the prototype:** 1 December 2026 · **Jira:** [PR-9905](https://ideeza.atlassian.net/browse/PR-9905) (CL-070 and CL-071 in one Story) · **Production:** Ready for development
+
+**Screen:** a conversation in the mobile app (`/m/messages/<id>`) and the Messages inbox's top bar (`/m/messages`). Mobile app only. This changes [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web).
+
+A conversation reads like a chat app: plain icons in the top bar, a quiet text box, everyone's messages in round bubbles of one colour with each message's time inside it, and your messages say whether they've been sent or seen.
+
+### What to build
+
+**Top bar**
+
+- [ ] A conversation's bar: Back as a chevron and ⋯ as plain icons (no box, no fill), 44 px to tap, at the screen's edges. The avatar follows Back with no extra gap, then the name and its line under it (as CL-069).
+- [ ] While the conversation loads, the bar looks the same.
+- [ ] The Messages inbox: the settings button right of *Messages* is a plain icon too.
+
+**Text box**
+
+- [ ] The bar under the conversation has no top border and no fill of its own: it sits on the page.
+- [ ] One row: **+** at the left, the field, **Send** at the right; 8 px from each edge, 4 px apart. **+** and **Send** are round, 44 px.
+- [ ] The field is filled with the input colour (the same colour as the bubbles) and has no outline until it is focused, then the focus outline. Placeholder *Write a message…*. It grows with the text, as before.
+- [ ] **Send** is a plain icon in the disabled colour while there is nothing to send, and can't be pressed. It becomes the primary button once there is text or an attachment.
+
+**Bubbles**
+
+- [ ] Your messages on the right, theirs on the left, both on the same fill (the surface colour: dark grey in dark mode, white in light mode) with the primary text colour. Left or right tells whose message it is.
+- [ ] Round corners. The last bubble of a run (messages from one person within 5 minutes) has a small corner on the sender's side: bottom-right for yours, bottom-left for theirs.
+- [ ] A reply's quote inside a bubble stays as it was: a line on its left, the name, two lines of the message.
+
+**The time inside each bubble**
+
+- [ ] Every bubble has its own time inside it, on a line of its own under the text, at the right: *10:19 am*. It sits in the same place in a short message and a long one. The time line under a run of messages is gone.
+- [ ] An edited message reads *Edited 10:19 am* there.
+- [ ] A message with no text bubble (only photos or a PDF, or *Message deleted*) keeps its time under it.
+
+**Sent and Seen**
+
+- [ ] Each of your messages has a tick after its time: ✓ (grey) once it is sent; ✓✓ (brand colour) once the other person has opened the conversation after it (Seen). A message on its way shows a small clock in place of the tick. A message that couldn't go keeps *Not sent* · *Retry* under it, as before.
+- [ ] Seen comes from the other person's last read of that conversation: everything you sent before they last opened it is Seen.
+- [ ] There is no separate *Delivered*: a sent message is already in their inbox.
+- [ ] A screen reader hears *Sent*, *Seen* or *Sending…*; in a team conversation *Seen by Mira*, *Seen by Mira and Leo*, *Seen by 3 people*.
+
+### Design
+
+- Mobile design system only. Top bar icons: A02 Icon Button, Ghost, XL (44 px), icon 22 (chevron-left, ⋯, settings).
+- Text box: DS Textarea on `input-bg`, focus border on focus; **+** A02 Ghost XL; **Send** A02 Ghost XL in `icon-disabled`, then A02 Primary XL; both radius `full`.
+- Bubbles: `bg-surface`, `text-primary`, Body/SM (14/20), padding 8 × 12 (6 at the foot), radius `2xl`, the sender's last corner radius `sm`.
+- Time: DS xs (11/16) in `text-tertiary`; ticks 14 px, Sent `icon-secondary`, Seen `icon-brand`.
+- Light and dark.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After | After |
+| --- | --- | --- |
+| ![A conversation: plain chevron and ⋯, round bubbles of one colour, each time inside its bubble, Seen ✓✓ on the first message and Sent ✓ on the last, the quiet text box](docs/changelog/2026-12-01-m-chat-thread-after.png) | ![Another conversation: your message Seen, their reply, both times inside the bubbles](docs/changelog/2026-12-01-m-chat-seen-after.png) | ![The Messages inbox: the settings button a plain icon (and the tab bar of CL-071)](docs/changelog/2026-12-01-m-chat-inbox-after.png) |
+
+---
+
+## CL-069 Mobile app Messages: the name beside Back, how they stand in the subject line, a freelancer's profile on the web
+
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9901](https://ideeza.atlassian.net/browse/PR-9901) · **Production:** Ready for development
+
+**Changed by [CL-070](#cl-070-mobile-app-chat-plain-top-bar-icons-a-quiet-text-box-bubbles-with-the-time-inside-sent-and-seen)** (1 December 2026): a conversation's Back and ⋯, and the inbox's settings button, are plain icons, not boxed buttons. Build the bar from CL-070.
+
+**Screen:** the mobile app's Messages (`/m/messages`) and a conversation (`/m/messages/<id>`). Mobile app only. This changes [CL-010](#cl-010-mobile-app-native-mobile-ux-everywhere).
+
+In the mobile app, an inbox row and a conversation's header keep the person's name whole and say in words, under it, how that person stands to the conversation. Freelance hiring is on the website only, so a freelancer's name in a conversation opens their profile on the website.
+
+### What to build
+
+**Inbox rows**
+
+- [ ] A row: the avatar; the name and the time on the first line, with nothing else beside the name; the subject line; the last message with the unread count.
+- [ ] The subject line says how they stand to it, in the website's words, after a dot: *Smart Home Hub PCB · freelancer*, *Desk occupancy tracker · their post*, *BLE Data Logger · asked about your listing*, *Air quality room sensor · holds 40%*, *… · owns a copy*. With nothing to add, the subject alone (*RFQ-1041 · Gesture LED Lamp*). A team conversation: *Team · 3 people*.
+- [ ] No chip or badge beside a name.
+- [ ] The search field (A07 Search at 44 px) and the filter chips under it keep their full height while the long list scrolls: nothing above the list is squeezed. The search field never shrinks anywhere it is used.
+
+**A conversation's header**
+
+- [ ] Back, then right beside it the avatar, the name and under it how they stand (*Freelancer*, *Their post*), and ⋯ at the right end. The name is not centred in the bar.
+- [ ] While the conversation loads, the name sits in the same place.
+- [ ] Tapping the name: a creator opens their profile; a team conversation shows its members; a manufacturer's name opens nothing.
+- [ ] A freelancer's name opens the phone's action sheet: their name as its title and one row, **View profile on the web** (globe icon). It opens the website's profile of that freelancer for the job the conversation is about, `/freelance/jobs/<job>/freelancers/<freelancer>`.
+
+**Freelancer conversations on the phone**
+
+- [ ] A conversation with a freelancer is started on the website (a job's, a proposal's or an order's **Message**). It shows in the phone's inbox, opens, and the phone can reply in it.
+- [ ] The phone doesn't start one: a link that would start it says *Open it on the web* · *Freelance jobs are on the IDEEZA website for now.*
+
+### Design
+
+- Mobile design system only, as CL-010: the top bar (Back and ⋯ as XL secondary icon buttons), avatar SM beside the name, the M12 action sheet with Cancel.
+- Search: A07 Search, size xl (44 px, radius `xl`).
+- Name `screenTitle`, its line under it `meta`; the inbox subject line `meta` in `text-tertiary`. No new colours or tokens; light and dark.
+
+### Screenshots
+
+The mobile app was never built (no ticket in development), so there is no before.
+
+| After | After | After |
+| --- | --- | --- |
+| ![The inbox: the full-height search, each name whole, how they stand in the subject line, Smart Home Hub PCB · freelancer](docs/changelog/2026-11-30-m-messages-inbox-after.png) | ![A conversation with a freelancer: avatar, name and Freelancer beside Back](docs/changelog/2026-11-30-m-messages-header-after.png) | ![Tapping the freelancer's name: View profile on the web](docs/changelog/2026-11-30-m-messages-web-profile-after.png) |
+
+---
+
+## CL-068 Manufacturing sample work on your own projects
+
+**In the prototype:** 30 November 2026 · **Jira:** None: prototype only · **Production:** Nothing to build
+
+**Prototype only.** No manufacturer signs in to the prototype yet, and everything is kept in the browser. So that every screen and every state of Manufacturing (CL-061 to CL-066) can be tried from the first sign-in, each account gets sample manufacturing work on its four demo projects ([CL-023](#cl-023-sample-listings-and-demo-projects-that-are-always-there)). Each sample draft is made from the project's own build, the way **Send to manufacturing** makes one (its boards, parts list, enclosure, files and picture), so My projects and Manufacturing name the same projects. Nothing here is built in production.
+
+- **BLE Data Logger**: the Draft tab's draft (not sent yet); an order with a cancel requested (Formosa Boardworks); a cancelled order (PrecisionCircuit Co.).
+- **Heart Rate Band**: the quote request RFQ-1042, sent to five manufacturers, in every quote state: PrecisionCircuit Co. *Quote Received* (revised once, with 2 suggested parts to review), Pearl River Manufacturing *Quote Received*, Mekong Electronics *Declined* with its reason, Lone Star Proto *Expired*, Isar Elektronik GmbH *Pending* (it quotes a day later). Also an order with a refund requested (Deccan PCB Works, *Defective units*) and a refunded order (Pearl River Manufacturing, *Damaged in shipping*).
+- **Gesture LED Lamp**: an Accepted order (PrecisionCircuit Co.; the other quote *Not chosen*); a Shipped order (Lone Star Proto); a Disputed order (Penang Precision Assembly, case *ID#567648*, *Doesn't match the specification*: the manufacturer has disagreed with a photo and a QC report, and it is the maker's turn in round 1); and a quote accepted yesterday whose checkout is left unpaid (50 pcs).
+- **Smart Plant Pot**: an order in production where Pearl River Manufacturing asked its question two hours ago (*Needs your answer*); a Delivered order (PrecisionCircuit Co., paid with the coupon IDEEZA10, a target of $15.00 per unit); a Completed order with a 5-star review (Isar Elektronik GmbH: *Clean boards, careful packing, and they flagged a silkscreen overlap before making anything.*).
+- A bought copy's draft on the Draft tab: **Air quality room sensor**, *Copy #7 of 50 · Business use*, 40 units left: the copy the account holds in My projects › Purchased.
+- Two saved addresses: *4517 Washington Ave, Manchester, KY 39495, United States* (the default) and *House 12, Road 7, Dhanmondi, Dhaka 1205, Bangladesh*.
+- The conversations about these requests show in Messages, with their quote and order cards.
+- Eight sample manufacturers, each marked **Sample manufacturer**, answer on their own:
+  - a quote request 5, 10, 15 and 20 seconds after it is sent: a quote for every quantity, valid 30 days, or a decline with the reason;
+  - a Request Revise 8 seconds later, 5% lower;
+  - a paid order moves one step every 30 seconds (Shipped with a sample tracking number at 150 seconds, Delivered at 180);
+  - a cancel and an address change are agreed after 6 seconds;
+  - a refund is answered after 10 seconds: agreed when it asks for at most half of what was paid or has files attached, otherwise refused, and a dispute opens;
+  - a dispute turn is answered after 6 seconds (CL-066);
+  - on the account's first own order, the manufacturer asks one question when the order reaches its second step.
+- The sample orders' later steps are planned days ahead, so the samples hold still while you look.
+- A browser that already had sample work gets it moved onto these projects once: sample work on made-up projects is taken out, the maker's own drafts, requests, quotes and orders stay, and Messages drops the conversations about drafts that are gone. If one of the demo projects isn't there, its sample work keeps a made-up project of its own.
+
+### Screenshots
+
+No screenshots: nothing to build.
+
+---
+
+## CL-067 Design system: link buttons on hover, greyed text, the Toggle's off track, toasts that wait and pick-one chips
+
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9862](https://ideeza.atlassian.net/browse/PR-9862) · **Production:** Not started
+
+**Screen:** Every link drawn as a button, every greyed (disabled) text, every Toggle (A10) and the shared toast across the website; the pick-one chips on Manufacturing's **PCB Details** (`/manufacturing/drafts/<draft>/pcb/<part>`), **3D Details** (`/manufacturing/drafts/<draft>/3d/<part>`) and **Request Quote** (`/manufacturing/drafts/<draft>/request`). Web.
+
+Five design-system rules that ship with Send to Manufacture. The first four apply everywhere on the website; the pick-one chips are a reusable pattern, used first on Manufacturing's forms (CL-061, CL-062).
+
+### What to build
+
+**A link drawn as a button keeps its colour on hover**
+
+- [ ] Every A01 hierarchy (primary, secondary, ghost, danger, tonal, outline brand, inverse, AI) keeps its own text colour on hover; only the fill and the stroke change, as A01's states draw them.
+- [ ] A link drawn as a button never takes the page's link hover colour (link blue), in light or dark. It looks and behaves exactly like a button of the same hierarchy, for example Manufacturing's **Select Manufacturer**, **View**, **Answer** and **Open Dispute Center**, and Settings › Account › **Edit profile**.
+- [ ] No screen sets its own hover colour for this.
+
+**Disabled text**
+
+- [ ] Greyed text is Gray 400 in light and Gray 500 in dark, so a greyed label still reads on the page, on a card and on the subtle fill.
+- [ ] It is the one ink for everything greyed: a disabled button's words and icon, a greyed link, a disabled field and its value, a greyed menu item or select option, a greyed segment, a greyed chip.
+- [ ] High contrast keeps its own disabled ink (Gray 700 in light, Gray 300 in dark).
+
+**The Toggle's off track**
+
+- [ ] The Toggle's off track has its own colour: in light the input edge (its hover: the input edge's hover colour); in dark Gray 500 (hover Gray 400).
+- [ ] In dark mode the whole off track shows on a card and on the subtle grey fill, not only its knob.
+- [ ] On (brand fill) and disabled (the input's disabled fill) are as A10 draws them.
+
+**Toasts wait while you are on them**
+
+- [ ] The shared toast (Innovations, the marketplace pages, Freelance, Blog, Messages and Manufacturing): one at a time, bottom centre, above a phone's bottom bar; it never takes focus and is read out politely. A toast with an action (**Undo**, or a named one such as *View*) stays 6 seconds, the rest 4.
+- [ ] While the pointer is over the toast, or focus is inside it (Tab to **Undo**), it stays. When the pointer or the focus leaves, it stays 3 seconds more, so a keyboard user can reach its action in time.
+- [ ] Pressing its action closes it at once.
+
+**Pick-one chips**
+
+- [ ] A choice of one value from a short list (PCB Details' Layers, PCB Thickness, Surface Finish and the rest; 3D Details' technology, material and colour; Request Quote's options) is a row of chips that is one radio group, named by its field's label.
+- [ ] Each chip is a real radio button. Picking a chip never scrolls the page.
+- [ ] A chip: the DS input's shell at md (36 px tall, radius lg, the 1.5 px input edge, the input fill), its words in the input's text colour, and an A08 Radio sm at its end: an empty ring on every chip, the filled mark on the picked one. A colour choice has a 16 px swatch before its words.
+- [ ] Hover: the input edge's hover colour. Picked: the brand edge and brand words (medium). Focus: the DS 3 px focus halo.
+- [ ] A greyed chip: the input's disabled fill, edge and text, and the disabled Radio; it can't be picked. Its reason shows in an A19 Tooltip above it on hover or focus (kept inside the window when the chip is at the screen's edge), and a screen reader reads it with the chip (*Heavy copper isn't offered yet*).
+- [ ] Keyboard: one Tab stop for the group's pick, plus one for each greyed chip so its reason can be reached. ← ↑ and → ↓ move the pick, skip greyed chips and wrap around.
+- [ ] Touch screens, where there is no hover: the reasons are written under the group, one line per reason with the chips it covers: *2.5 oz, 3.5 oz, 4.5 oz: Heavy copper isn't offered yet*. Chips are 44 px tall.
+- [ ] Three layouts: chips as wide as their words, wrapping (PCB Details, Request Quote); equal cells at least 136 px wide; two equal halves (3D Details).
+
+### Design
+
+- A01 Button: each hierarchy's hover text colour is its rest text colour; fill and stroke follow A01's hover and pressed states.
+- `--color-text-disabled`: Gray 400 light, Gray 500 dark (also the disabled button's text). High contrast: Gray 700 light, Gray 300 dark.
+- A10 Toggle off track: `--color-toggle-track-off` (light: the input border; dark: Gray 500) and `--color-toggle-track-off-hover` (light: the input border hover; dark: Gray 400).
+- The app toast: inverse surface, shadow 3, max 480 px wide; 6 s with an action, 4 s without, paused on hover and focus, 3 s more after leaving.
+- Pick-one chips: A06 input tokens (border, border hover, fill, text, disabled fill, border and text), A08 Radio sm, A19 Tooltip, the brand focus halo, the input helper ink for the reasons on touch screens.
+
+### Screenshots
+
+Shown on a form that is new in this release, so there is no before.
+
+| After |
+| --- |
+| ![PCB Details in dark mode: High-spec Options as pick-one chips, the greyed heavy-copper and copper-paste chips with their reasons written under the group](docs/changelog/2026-11-30-mfg-ds-after.png) |
+
+---
+
+## CL-066 Manufacturing: the Dispute Center, in turns
+
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9861](https://ideeza.atlassian.net/browse/PR-9861) · **Production:** Not started
+
+**Screen:** Manufacturing › a Disputed order › **Open Dispute Center** (the order's banner) or ⋯ › **Manage Dispute** (`/manufacturing/orders/<order>/dispute`). Web.
+
+When a manufacturer doesn't agree to a refund request (CL-065), a case opens in the Dispute Center. IDEEZA keeps the money while the two sides answer in turns: the manufacturer first, then the maker, at most 3 rounds. Either side agreeing ends the case. If they still disagree after 3 rounds, IDEEZA proposes a lawyer and an international court, with the lawyer's fee shared.
+
+### What to build
+
+**A case opens**
+
+- [ ] When the manufacturer doesn't agree to a refund request, the order reads **Disputed** and a case opens at once, with its number (*Case ID#567648*), the refund's reason and its amount. IDEEZA holds the money until the case ends.
+- [ ] The case's thread opens with two messages:
+  - the maker's claim: the refund request's description and files, under the reason as the case's heading (*Doesn't match the specification*);
+  - IDEEZA's case manager writing to both by first name: *Hello Maya and Aisha,* · *I'm Domale Bell from the IDEEZA Dispute Center, and I'm looking after this case. Maya asked for a refund of $480 for "Doesn't match the specification" and Penang Precision Assembly didn't agree, so the $480 stays with IDEEZA until the case ends. This is how it works:*
+    - *Aisha, you get this claim and this note. Agree, and the refund goes to Maya. Disagree, and tell us why, with your evidence.*
+    - *Then IDEEZA brings your answer to Maya, to agree or disagree, again with evidence.*
+    - *It goes back and forth at most 3 times, and either of you agreeing ends the case at once.*
+    - *If you still don't agree after 3 rounds, the case can go to a lawyer and an international court. You share the lawyer's fee; if either of you says no to that, the dispute is dismissed.*
+    - and last, *Aisha, please agree or disagree.*
+- [ ] The maker is named by their first name; an account with no name reads *you* / *You* in every sentence (*Hello you and Aisha,*, *You asked for a refund …*). The manufacturer is named by its contact's first name (*Aisha*) and its company (*Penang Precision Assembly*).
+
+**The manufacturer's turn**
+
+- [ ] **Agree**: its answer, then IDEEZA closes the case: *Hello Maya and Aisha,* · *Penang Precision Assembly agreed. The case is closed and $480 is refunded to Maya.* The order reads **Refunded** and moves to Order History.
+- [ ] **Disagree**: its side, with its files, then IDEEZA asks the maker: *Hello Maya,* · *Aisha disagrees and says:* · *“We made 60 pcs to the accepted specification …” (2 files attached)* · *Do you agree? If you agree, the case closes and the $480 goes to Penang Precision Assembly. If you don't, tell us why and add your evidence. Round 1 of 3.* IDEEZA quotes up to 200 characters, a longer answer is cut with …, and counts the files.
+
+**The maker's turn**
+
+- [ ] Under the thread: *Do you agree with Aisha's answer?* with **Agree** and **Disagree** side by side, and under them *Round 1 of 3. IDEEZA holds $480 until the case ends.*
+- [ ] **Agree** asks first: *Agree and close the case?* · *The case closes: no refund, and the $480 goes to Penang Precision Assembly. You can't undo this.* · **Cancel** · **Agree**. Then the maker's message *I agree with Aisha's answer.* and IDEEZA's *Hello Maya and Aisha,* · *Maya agreed. The case is closed: no refund, and the payment goes to Penang Precision Assembly.* Toast *You agreed. The case is closed*. The order reads **Completed** and the money goes to the manufacturer.
+- [ ] **Disagree** opens a form in place of the two buttons:
+  - **Describe** (*Why don't you agree? Add your evidence below.*, up to 4,000 characters);
+  - **Attachment** *(File type: jpg, png, csv, docx)*: up to 6 files as tiles (a picture shows itself, another file its icon and name) with ✕ to remove, and an **Add file** slot (*Adding…* while it reads);
+  - **Cancel** (back to the two buttons) · **Submit** (greyed until Describe has words).
+  - Errors when **Submit** is pressed: *Describe your reply.*, *Up to 6 files.*, *spec.pdf: only jpg, png, csv, docx files.*, *photo.png couldn't be read as a picture.*
+  - Sent: toast *Sent. IDEEZA takes it to the manufacturer*. IDEEZA takes it back: *Hello Aisha,* · *No agreement yet. Maya wrote:* · *“…” (1 file attached)* · *Please agree or disagree. Round 2 of 3.* It is the manufacturer's turn again, in the next round.
+- [ ] If the case has moved on meanwhile, the answer is refused with the reason: *This case is closed.*, *It isn't your turn yet.*
+
+**After 3 rounds: the lawyer**
+
+- [ ] When the maker disagrees in round 3, IDEEZA writes to both: *Hello Maya and Aisha,* · *We've heard you both over 3 rounds and you still don't agree, so this has to go to a lawyer and an international court. The lawyer costs $500, shared equally: $250 each.*
+  - *If you both agree to share the fee, the case goes to an international court and the $480 stays with IDEEZA until the court decides.*
+  - *If either of you says no, the dispute is dismissed: no refund, and the payment goes to Penang Precision Assembly.*
+  - *Do you agree to share the lawyer's fee?*
+- [ ] Both answer, in any order. The maker sees **Share the lawyer's fee?** · *$500 in all, $250 for you. If you both agree, the case goes to an international court. If either of you says no, the dispute is dismissed: no refund, and the payment goes to Penang Precision Assembly.* · **Don't agree** · **Agree to share**. Each asks first:
+  - *Agree to share the lawyer's fee?* · *You pay $250 once Penang Precision Assembly agrees too, and the case goes to an international court.* · **Agree to share** → message *I agree to share the lawyer's fee.*, toast *You agreed to share the lawyer's fee*.
+  - *Say no to the lawyer?* · *The dispute is dismissed: no refund, and the payment goes to Penang Precision Assembly. You can't undo this.* · **Don't agree** → message *I don't agree to the lawyer.*, toast *You said no to the lawyer*.
+- [ ] Either says no: dismissed at once. *Hello Maya and Aisha,* · *Maya said no to the lawyer, so the dispute is dismissed: no refund, and the payment goes to Penang Precision Assembly.* (or *Aisha said no …*). The order reads **Completed**.
+- [ ] Both agree: *Hello Maya and Aisha,* · *You both agreed. The case goes to an international court, and IDEEZA sends each of you the lawyer's invoice for $250. The $480 stays with IDEEZA until the court decides.* The order stays **Disputed**, its money line *Held by IDEEZA while the case is in court*.
+- [ ] After the maker answers and before the manufacturer does: *You answered. Waiting for Aisha on the lawyer's fee.*
+
+**The page**
+
+- [ ] Breadcrumb *Active Orders › ORD-102388 › Dispute*, the title *Dispute Center Case ID#567648*, and a chip for where the case stands:
+  - *Waiting for Penang Precision Assembly · Round 2 of 3* (warning)
+  - *Your answer needed · Round 1 of 3* (brand)
+  - *Lawyer's fee: your answer needed*, or after your answer *Waiting for Penang Precision Assembly on the lawyer* (warning)
+  - *Resolved: refunded* or *Resolved: no refund* (success)
+  - *In an international court* (info)
+  - *Dismissed* (neutral)
+- [ ] The thread, oldest first. Each message: the avatar, the name and role (*Maya Karim (You)*, or *You* with no name; *Aisha Rahman (Penang Precision Assembly)*; *Domale Bell (IDEEZA)* with the initials *DB*), the date and time (*23 Nov 2026, 3:32 PM*), **Agreed** or **Disagreed** on an answer, the words (IDEEZA's with its list and closing line), and its files as links: a picture opens a preview (the picture large, **Download**), another file downloads.
+- [ ] Under the thread, by stage: the maker's turn (above), the lawyer's fee (above), or a quiet line: *Waiting for Aisha to agree or disagree. Round 2 of 3.*; a closed case: *This case is closed:* and where it stands in small letters (*This case is closed: dismissed.*).
+- [ ] The case facts beside the thread: **Order** (*ORD-102388 · Gesture LED Lamp*, a link to the order), **Manufacturer** (avatar and name), **Dispute ID** (*ID#567648*), **Date & Time** (when it opened), **Dispute Reason**, **Dispute Amount** (*$480*), **Round** (*1 of 3*), **Where it stands** (the chip's words). Then **Attachment**: every file of the thread as an 88 px tile (a picture's thumbnail, else its kind, *CSV*) with preview (pictures) and download buttons and its name under it; none yet: *No files yet.*
+- [ ] A closed case stays readable at its address; its notices open it.
+- [ ] Not there: *This order has no dispute* · *A dispute opens when a refund request isn't agreed.* · **Go to the order**; an unknown order: *This order isn't here* · *It may have been made in another browser, or with another account.* · **Go to Manufacturing**.
+- [ ] Below 1024 px the case facts go under the thread; the answer buttons stay two equal columns; the picture preview opens as a bottom sheet on a phone. Touch targets 44 px.
+
+**Where it shows elsewhere**
+
+- [ ] The order's banner (CL-065): *In dispute since 23 Nov 2026: $480 for "Doesn't match the specification". Your answer needed · Round 1 of 3. IDEEZA holds the money.* · **Open Dispute Center**.
+- [ ] The order's row line on Active Order: *Your answer needed*, *Waiting for the manufacturer · Round 2 of 3*, *Lawyer's fee: your answer*, *Waiting on the lawyer*, *In court*.
+- [ ] Bell notices, each opening the Dispute Center:
+  - *Dispute Opened* · *Case CASE-567648 for ORD-102388: $480 for "Doesn't match the specification". IDEEZA's case manager has written to you both.*
+  - *Your Answer Needed*, each time it is the maker's turn · *Case CASE-567648: Penang Precision Assembly disagrees. Do you agree?*; for the lawyer: *Case CASE-567648: do you agree to share the lawyer's fee?*
+  - *Dispute Closed* · *Case CASE-567648: Penang Precision Assembly agreed: $480 is refunded to you.* (or *You agreed: the case is closed.*, or *The dispute was dismissed.*)
+  - *Dispute Goes to Court* · *Case CASE-567648: The case goes to an international court.*
+
+**Prototype only (nothing to build):** nobody signs in as a manufacturer or for IDEEZA, so the manufacturer's turns and IDEEZA's messages are written by the prototype, in the name of the case manager the design draws (Domale Bell). The sample manufacturer answers 6 seconds after its turn comes. It agrees when the maker's latest word has files attached; otherwise it disagrees with a written side (round 1: *We made 60 pcs to the accepted specification and checked every unit before shipping. We can't refund $480 for "Doesn't match the specification" without evidence of the problem. Please share photos or test results. — Aisha Rahman, Penang Precision Assembly*; later rounds: *We have read this again. Without photos or test results we can't see a problem with what we made, so we still can't agree to the refund.*). It always agrees to share the lawyer's fee. Nobody is invoiced and no court is involved. There is no file server: a picture is kept as a small copy with the case, a csv or docx only up to 1 MB (*qc-report.docx is over 1 MB, too big to keep in this browser.*); a file with no kept copy shows its name and size and can't be opened. A sample case waits on Gesture LED Lamp (CL-068).
+
+### Design
+
+- O02 Page Header with the breadcrumb and an A17 Badge for where the case stands (tones above).
+- The thread in a panel (radius xl, border, surface), messages divided by hairlines: A16 Avatar md, the name semibold, the date in `text-sm` secondary; **Agreed** A17 Badge success, **Disagreed** A17 Badge error; the reason as the first message's heading (`text-lg` semibold); files as the DS Link with the attachment icon.
+- The maker's turn: the question as a `text-lg` heading, **Agree** and **Disagree** as two equal A01 secondary lg buttons; the round line in `text-sm` secondary. The lawyer's fee: A01 secondary lg **Don't agree**, A01 primary lg **Agree to share**. Waiting and closed lines on the subtle fill.
+- M11 Confirm Dialog: danger for *Agree and close the case?* and *Say no to the lawyer?*, primary for *Agree to share the lawyer's fee?*.
+- The Disagree form: Textarea, the attachment tiles (96 px, ✕ in the corner, a dashed **Add file** slot), the error in `text-error`, A01 secondary lg **Cancel** and primary lg **Submit** as two equal columns.
+- The case facts: label/value rows (label `text-sm` secondary), the order as a DS Link; the Attachment box with 88 px tiles, preview and download as small icon buttons on the tile (44 px on touch).
+- The picture preview: M07 Modal md, a bottom sheet on a phone, with an A01 secondary **Download**. M48 state card for a missing case or order.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![The Dispute Center: the maker's claim under the case's reason, then IDEEZA's case manager writing to both sides with the rules](docs/changelog/2026-11-30-mfg-dispute-after.png) |
+| ![The maker's turn in round 2: Agree or Disagree with the manufacturer's answer](docs/changelog/2026-11-30-mfg-dispute-turn-after.png) |
+
+---
+
+## CL-065 Manufacturing: orders, from paid to delivered
+
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9860](https://ideeza.atlassian.net/browse/PR-9860) · **Production:** Not started
+
+**Screen:** Sidebar › **Manage Works** › **Manufacturing** (`/manufacturing`): the **Active Order** tab (`/manufacturing?tab=active`) and the **Order History** tab (`/manufacturing?tab=history`); an order (`/manufacturing/orders/<order>`, its tabs `?tab=overview`, `?tab=products`, `?tab=progress`). Web.
+
+A paid quote becomes an order (checkout is CL-064). IDEEZA holds the money until the maker confirms delivery, or until 14 days after delivery, and then pays the manufacturer; there is no IDEEZA fee. The maker follows production step by step, answers the manufacturer's questions, and can change the address, cancel, ask for a refund, confirm delivery, leave a review and re-order. A refund the manufacturer doesn't agree to opens a case in the Dispute Center (CL-066). Drafts and specifications are CL-061, choosing manufacturers and requesting quotes CL-062, quotes CL-063.
+
+### What to build
+
+**Active Order and Order History**
+
+- [ ] **Active Order** lists every order that isn't finished; **Order History** lists Completed, Refunded and Cancelled orders. Each tab's two-digit count (*03*) is the number of its rows. Newest first, by the day paid.
+- [ ] Each row is the Manufacturing page's row card (as on Draft and Quotes, CL-061): the picture and the project's name (both open the order), a bought copy's label under the name (*Copy #7 of 50 · Business use*), **Show Files (4)**, **Type Included** (PCB · Code · 3D, only what the order holds), **Cost** ⓘ with the amount paid, then the status and the order's ⋯ menu.
+  - Cost ⓘ: *What you paid, with shipping and tax.* (refunded: *What you paid. It came back to you as a refund.*; cancelled: *What you paid. It came back when the order was cancelled.*)
+- [ ] The status is a chip with one small line under it, saying what needs you or when it lands:
+  - Accepted, In Progress: *Arrives by 12 Dec*
+  - Needs your answer: *Production waits for you*, and an **Answer** button beside the chip.
+  - Shipped: *Arrives by 12 Dec*; once that day has passed, *Was due 12 Dec*.
+  - Delivered: *Confirm by 24 Dec* (14 days after delivery).
+  - Cancel Requested, Refund Requested: *Waiting for the manufacturer*
+  - Disputed: where the case stands (CL-066), e.g. *Your answer needed* or *Waiting for the manufacturer · Round 2 of 3*.
+  - Refunded: *$312.50 refunded*; Cancelled: *$1,248.45 refunded*; Completed: *Completed 24 Dec*.
+  - While an address change waits for the manufacturer (Accepted, In Progress, Needs your answer): *Address change requested*.
+- [ ] Empty: **Active Order** *No active orders* · *Accept a quote and pay for it. The order stays here until it's delivered and you confirm it.* · **Go to Quotes** (only when Quotes has rows). **Order History** *No finished orders yet* · *Completed, refunded and cancelled orders show here.* · **Go to Active Order** (only when there are active orders).
+- [ ] Phone (under 720 px): the row stacks: the picture and name with ⋯, then Type Included and Cost side by side, then the status across the full width.
+
+**What an order's status follows**
+
+- [ ] Production has 7 steps, and the status follows the step reached: step 1 *Order confirmed* = **Accepted**, steps 2 to 5 = **In Progress**, step 6 = **Shipped**, step 7 = **Delivered**. **Completed** when the maker confirms delivery, or on its own 14 days after delivery; the money then goes to the manufacturer.
+- [ ] On top of the steps: **Needs your answer** (the manufacturer asked a question), **Cancel Requested** → **Cancelled**, **Refund Requested** → **Refunded**, and **Disputed** (CL-066).
+- [ ] While a question, a cancel request or a refund request waits, or a dispute is open, production stays at the step it reached. Answering a question moves every step still to come later by the time it waited.
+
+**The order page**
+
+- [ ] Breadcrumb *Active Orders › Order Details* (a finished order: *Order History › Order Details*). The title is the picture (64 px) and the project's name, with the status chip.
+- [ ] Under the title: *Ordered 29 Nov*, *Est. ship 5 Dec* (once reached: *Shipped 5 Dec*) and *Arrives by 12 Dec* (once reached: *Delivered 10 Dec*) as chips, the order number *ORD-102394*, and for a bought copy *From Copy #7 of 50 · Business use*. A cancel requested or cancelled order shows only *Ordered*. Est. ship and Arrives by are the dates checkout promised, counted from the day paid.
+- [ ] The order's ⋯ menu at the header's end (as on the row, without View Details).
+- [ ] One banner above the tabs says what waits, with the status's one action in it, on every tab:
+  - Accepted (info): *You can cancel until production starts (est. 30 Nov). You get the full $1,248.45 back.* Production starts the day after paying, the same day with the 24 Hours build time.
+  - Needs your answer (attention): *Pearl River Manufacturing asked a question on 29 Nov 2026. Production waits for your answer.* · **Answer**.
+  - Shipped past its Arrives by date (attention): *It should have arrived by 12 Dec 2026. If it hasn't, you can request a refund for not or late delivery.* · **Request Refund**.
+  - Delivered (attention): *Delivered on 10 Dec 2026. Confirm Delivery to release $1,248.45 to Pearl River Manufacturing; if you don't, it goes to them on 24 Dec 2026.* · **Confirm Delivery**.
+  - Cancel Requested (info): *You asked to cancel on 29 Nov 2026 (Wrong file). Production is paused until Pearl River Manufacturing answers.*
+  - Cancelled (info): *Cancelled on 29 Nov 2026. The $1,248.45 you paid came back.*
+  - Refund Requested (info): *You asked for a $312.50 refund on 29 Nov 2026 (Defective units). Waiting for Pearl River Manufacturing's answer.*
+  - Refunded (good): *$312.50 was refunded to you on 30 Nov 2026.*
+  - Disputed (error): *In dispute since 23 Nov 2026: $480 for "Doesn't match the specification". Your answer needed · Round 1 of 3. IDEEZA holds the money.* · **Open Dispute Center**.
+  - Completed (good): *Completed 24 Dec · $1,248.45 paid to Pearl River Manufacturing*
+  - While an address change waits, this comes first (info, no action): *Address change requested on 29 Nov 2026. Pearl River Manufacturing answers soon; until then it ships to the address below.*
+  - In Progress, and Shipped on time: no banner.
+- [ ] Tabs **Production Overview** · **Product Details** · **Production Progress**, each with its own address; the open tab's name is the panel's heading.
+- [ ] Not there: *This order isn't here* · *It may have been made in another browser, or with another account.* · **Go to Manufacturing**.
+
+**Production Overview**
+
+- [ ] While the order is being made (Accepted, In Progress, Needs your answer), an info line *Step 3 of 7 · PCB fabrication* with **See Production Progress**, which opens that tab.
+- [ ] **Production scope** · *Locked from the accepted quote — to change, request a new quote.*: each service the accepted quote covers, ticked, with *Included*: Fabrication, Parts sourcing, Assembly with its process and sides (*Assembly (SMT, single-side)*), 3D printing, Stencil, Testing.
+- [ ] **Items in this order**: each board and 3D part the order makes, boards first, with its picture, name, one spec line (*4-layer · 80 × 60 mm · ENIG*) and the chip *100 pcs · as quoted*.
+- [ ] **Shipping**: **Shipping Method** (*DHL Standard · Delivery in 5-7 days*); **Address**, with **Change address** beside the label until the order ships (hidden while a change waits, which shows a line under the address: *Address change requested: House 12, Road 7, Dhanmondi, Dhaka 1205, Bangladesh*); **Tracking**: the carrier and number once shipped, *Available once shipped* before, *Not shipped* on a cancelled order.
+- [ ] The rail: the manufacturer (avatar and name) with **Message**; the **Order Summary** exactly as paid (CL-064), with no terms line, and *Your target was $15.00 per unit* under the Total when the request had a Targeted Price; under the Total, where the money is (below); **Track Shipment** (primary once shipped; before that greyed, with *Available once shipped.* under it); **Report a Problem**.
+- [ ] Below 1024 px the rail goes under the cards.
+
+**Where the money is**
+
+- [ ] One line under the Total, and on the order's card in Messages:
+  - Accepted to Delivered: *Held by IDEEZA · released when you confirm delivery or on 24 Dec* (14 days after delivery; before delivery, 14 days after the Arrives by date).
+  - Cancel Requested: *Held by IDEEZA while Pearl River Manufacturing answers your cancel request* (a refund: *… answers your refund request*).
+  - Disputed: *Held by IDEEZA until the dispute ends*; in court: *Held by IDEEZA while the case is in court*.
+  - Completed: *Released to Pearl River Manufacturing on 24 Dec*. Cancelled: *Refunded to you in full on 29 Nov*. Refunded: *$312.50 refunded to you on 30 Nov*.
+
+**Product Details**
+
+- [ ] **PCB Items (2 items)** and **3D Module (1 item)**, each with its **Grand Total** and *Before credits, shipping and tax*. A row: the picture, the name, the product's name when the order has several products, the spec line, **Per Unit** (two decimals), for a board **Assembly** *On* / *Off*, and **View Details**.
+- [ ] Each item's price is its share of the accepted quote for the order's quantity, split by IDEEZA's estimate of each item. The Grand Totals add up to the Order Summary's first line; Per Unit is the item's total ÷ the quantity.
+- [ ] **View Details** opens the specification as accepted, read only, each value under its own label (a value the order doesn't hold isn't shown):
+  - **PCB Details (1 Item)**, the part's name, then Gerber file, Build Time, Base Material, Layers, Dimension, PCB Qty, Product Type, Different Design, Delivery Format, PCB Thickness, PCB Color, Silkscreen, Material Type, Via Covering, Surface Finish, Outer Copper Weight, Gold Fingers, Electrical Test, Castellated Holes, Edge Plating, Mark on PCB, Blind Slot, Min via hole size/diameter, Via Plating Method, Confirm Production file, Board Outline Tolerance, UL Marking, Humidity Indicator Card, Gross Weight, PCB Assembly, Stencil. Then **Assembly** (Assembly Side, PCBA Type, Tooling holes, Confirm Parts Placement, Stencil Storage, Fixture Storage, Parts Selection, the advanced options, PCBA remark) and **Stencil** (Framework, Step Stencil, Stencil Side, Dimensions, Stencil Qty, Thickness, Process Type, Fiducials, Confirm Production file, Engrave Text, Package Box, Remark) when they are on. Two label/value pairs a row from 768 px, one below.
+  - **3D Details**: 3D file, Dimensions, 3D Technology, Material, Colors, Surface Finish, Build Time, Gross Weight, Qty, Product Desc, Remark 3D.
+- [ ] Phone: Per Unit and Assembly go under the name, **View Details** under them.
+
+**Production Progress**
+
+- [ ] Seven numbered steps with their lines: 1 **Order confirmed** *Payment received, sent to manufacturer* · 2 **Parts sourcing & DFM** *Components ordered, design checked* · 3 **PCB fabrication** *Bare boards manufactured* · 4 **Assembly** *SMT + through-hole population* · 5 **QA & testing** *AOI + X-ray inspection* · 6 **Shipped** *DHL, tracked* (the shipping method's carrier) · 7 **Delivered** *To your address*.
+- [ ] A done step is a filled circle with a tick and a filled line to the next one; the current step a filled circle with its number; a step to come an outlined number in grey. A step reached shows when (*29 Nov 2026, 3:32 PM*); a step not reached shows no time. Once delivered, every step is done.
+
+**The ⋯ menu, by status**
+
+- [ ] Accepted: **View Details** · **Message Manufacturer** · **Change address** · **Cancel Order** (red).
+- [ ] In Progress: **View Details** · **Message Manufacturer** · **Change address** · **Request Refund**.
+- [ ] Needs your answer: **View Details** · **Answer** · **Message Manufacturer** · **Change address**.
+- [ ] Shipped: **View Details** · **Message Manufacturer** · **Track Shipment**, and **Request Refund** once its Arrives by date has passed.
+- [ ] Delivered: **View Details** · **Message Manufacturer** · **Confirm Delivery** · **Leave a review** · **Request Refund**.
+- [ ] Cancel Requested, Refund Requested: **View Details** · **Message Manufacturer**.
+- [ ] Disputed: **View Details** · **Message Manufacturer** · **Manage Dispute** (the Dispute Center, CL-066).
+- [ ] Completed, Refunded: **View Details** · **Re-order from Pearl River Manufacturing** · **Leave a review**. Cancelled: **View Details** · **Re-order from Pearl River Manufacturing**.
+- [ ] Greyed, with the reason as the item's second line: **Change address** while a change waits (*You asked to change the address. Waiting for the manufacturer.*); **Leave a review** once reviewed (*You've reviewed this order.*) or on an order refunded before delivery (*Reviews open once an order is delivered.*).
+- [ ] **Message Manufacturer** and **Answer** open the conversation with that manufacturer about this project in Messages.
+
+**Answer the manufacturer**
+
+- [ ] The manufacturer can ask a question on an order. The order reads **Needs your answer**, production waits, and **Answer** shows on the row, in the banner and in the menu.
+- [ ] In the conversation, the order's *Order Created* card (*ORD-102394 · Smart Plant Pot*: Status, Qty, Paid, Delivery *Arrives by 12 Dec* or *Delivered 10 Dec*, where the money is, **View Order**) holds the question: *Question · 29 Nov*, its words, a **Your answer** field and **Send answer**. Empty: *Write your answer.* Sent: toast *Answer sent. Production goes on.*; the card then shows *Your answer: …* and the order goes on from its step.
+
+**Change address** (Accepted, In Progress, Needs your answer)
+
+- [ ] **Change address** opens checkout's **Add new Address** dialog (CL-064). **Save** asks the manufacturer to ship there: toast *Address change sent to Pearl River Manufacturing. They answer soon.*
+- [ ] Refused, with the reason in the toast: *The order already ships to this address.*, *You already asked to change the address. Wait for the manufacturer's answer.*, *The address can change only until the order ships.*
+- [ ] Until the manufacturer answers, the order ships to the old address (the row line, the banner and the Shipping card say a change is asked). Once they agree, it ships to the new one.
+
+**Cancel Order** (Accepted only)
+
+- [ ] **Order Cancel Request**, with the rule under the title (*You can cancel until production starts (est. 30 Nov). You get the full $1,248.45 back.*): **Select Reason** (Wrong file · Wrong Requirement · Others) and **Description** (*Describe your reason*, needed for Others). **Cancel** · **Request**.
+- [ ] Errors when **Request** is pressed: *Select a reason.*, *Describe your reason.*; once production has started: *Only an order that hasn't started can be cancelled. Request a refund instead.*
+- [ ] Sent: toast *Cancel requested. If Pearl River Manufacturing agrees, the $1,248.45 you paid comes back.* The order reads **Cancel Requested** and production pauses. When the manufacturer agrees: **Cancelled**, the full amount back, and the order moves to Order History.
+
+**Request Refund** (In Progress, Delivered, or Shipped once its Arrives by date has passed)
+
+- [ ] **Request Refund**: **Select Reason** (Defective units · Doesn't match the specification · Wrong quantity · Damaged in shipping · Not delivered · Late delivery · Other; a late shipped order offers only Not delivered · Late delivery), **Amount** in $ (*0.00*, hint *Up to $1,248.45, what you paid.*), **Description** (*Describe your reason*, needed for Other), **Photos or files** *(File type: jpg, png, csv, docx)*, up to 6, as tiles with ✕ and an **Add file** slot. **Cancel** · **Request**, and under them *If they don't agree, IDEEZA decides and holds the money until then.*
+- [ ] Errors: *Select a reason.*, *Enter an amount in dollars, like 120 or 120.50.*, *Enter the amount to refund.*, *You can ask for up to $1,248.45, what you paid.*, *Describe your reason.*, *Up to 6 files.*, *spec.pdf: only jpg, png, csv, docx files.*; asked at the wrong time: *A refund can be asked while the order is in progress or once it's delivered.* or *A shipped order can ask for a refund once its Arrives by date (12 Dec) has passed.*
+- [ ] Sent: toast *Refund of $312.50 requested. Pearl River Manufacturing answers soon.* The order reads **Refund Requested** and production pauses. The manufacturer agrees (**Refunded**, the amount back, Order History) or doesn't, and a case opens in the Dispute Center (**Disputed**, CL-066).
+
+**Confirm Delivery** (Delivered)
+
+- [ ] It asks first: *Release $1,248.45 to Pearl River Manufacturing?* · *Confirm that Smart Plant Pot arrived as agreed. IDEEZA pays Pearl River Manufacturing what it holds for this order, and the order is Completed and moves to Order History. After this you can't ask for a refund or open a dispute for this order. Check the units first.* · **Cancel** · **Confirm Delivery** → toast *Delivery confirmed. $1,248.45 released to Pearl River Manufacturing.*
+- [ ] Not confirmed: the order completes on its own 14 days after delivery and the money goes to the manufacturer. Three days before, the bell reminds the maker (*Confirm Delivery*, below).
+
+**Leave a review** (once per order, after delivery)
+
+- [ ] **Leave a review** · *Your review helps other founders make informed choices*: **Rate Your Experience** (1 to 5 stars as one radio group: one Tab stop, arrow keys, Home and End), **Share your experience** (*What stood out about working with them?*), **Post anonymously**. **Skip for now** · **Submit Feedback** → toast *Thanks. Your review is posted.*
+- [ ] Errors: *Pick 1 to 5 stars.*, *You've reviewed this order.*, *You can review an order once it's delivered.*
+
+**Track Shipment**
+
+- [ ] Once shipped: **Carrier**, **Tracking number** with a copy button (toast *Tracking number copied*), **Shipping Method**, **Shipped** (the date), **Arrives by** (once delivered: **Delivered**), **Address**. Before: *Tracking is available once Smart Plant Pot ships.* (cancelled: *Tracking is available once Smart Plant Pot ships. This order was cancelled before it shipped.*)
+
+**Report a Problem**
+
+- [ ] **Report a Problem** · *What's wrong with ORD-102394?*, three choices:
+  - **Message Pearl River Manufacturing** · *A question or a problem with the units: ask them in the order's conversation.*
+  - **Request a refund** · *For units that are faulty, wrong, damaged, late or not delivered.* It opens Request Refund; greyed with the reason under it when this order can't ask now (cancelled: *This order was cancelled; what you paid came back.*).
+  - **Report a bug** · *Something on IDEEZA doesn't work as it should. This goes to IDEEZA's team, not to the manufacturer.* It opens the app's Report a problem form, starting with *Manufacturing order ORD-102394 (Smart Plant Pot, Pearl River Manufacturing):*
+
+**Re-order** (Completed, Refunded, Cancelled)
+
+- [ ] **Re-order from Pearl River Manufacturing** makes a new draft with the same parts, specification, files and quantity, and opens Request Quote (CL-062) with that manufacturer ticked and the last request's answers filled in. Toast *New draft of Smart Plant Pot made from ORD-102394. Check the request and send it.* At checkout, Review shows *Last order: $12.48 per unit* when the new price differs.
+- [ ] A draft of the same project not sent yet: *Smart Plant Pot already has a draft waiting. Open it from the Draft tab.*
+- [ ] An order from a bought copy re-orders at most the copy's units.
+
+**A bought copy's units**
+
+- [ ] Paying for an order from a bought Physical copy uses that many of the copy's units (CL-052). When the manufacturer agrees to cancel the order, the units come back to the copy.
+
+**Notices**
+
+- [ ] The bell, and Notifications under **Manufacturing**, get a notice for each moment of an order, each opening its place:
+  - *Order Confirmed* · *ORD-102394 for Smart Plant Pot is paid and sent to Pearl River Manufacturing.*
+  - *Production Started* · *Pearl River Manufacturing started making Smart Plant Pot.* (opens Production Progress)
+  - *Needs your answer* · *Pearl River Manufacturing asked a question about Smart Plant Pot (ORD-102394). Production waits for your answer.* (opens the conversation)
+  - *Shipped* · *Smart Plant Pot (ORD-102394) shipped with DHL. Tracking number …*
+  - *Delivered* · *Smart Plant Pot was delivered. Confirm the delivery to release the payment.*
+  - *Confirm Delivery*, 3 days before the money goes on its own · *Confirm or report a problem by 24 Dec. After that, $1,248.45 goes to Pearl River Manufacturing.*
+  - *Payment Released* · *$1,248.45 for ORD-102394 went to Pearl River Manufacturing. The order is Completed.*
+  - *Address Changed* · *Pearl River Manufacturing agreed. ORD-102394 now ships to House 12, Road 7, Dhanmondi, Dhaka 1205, Bangladesh.*
+  - *Order Cancelled* · *Pearl River Manufacturing agreed to cancel ORD-102394. The $1,248.45 you paid comes back to you.*
+  - *Refund Approved* · *Pearl River Manufacturing agreed. $312.50 for ORD-102394 comes back to you.*
+  - *Refund Refused* · *Pearl River Manufacturing didn't agree to refund $312.50 for ORD-102394. IDEEZA holds the money until the dispute is decided.* (The case's own notices are in CL-066.)
+
+**Prototype only (nothing to build):** nobody signs in as a manufacturer, so the sample manufacturers (each marked **Sample manufacturer**) move orders on their own. A paid order moves one step every 30 seconds: Shipped at 150 seconds with a sample tracking number (**Sample tracking number · Prototype only** in Track Shipment), Delivered at 180. A cancel request and an address change are agreed 6 seconds later. A refund request is answered 10 seconds later: agreed when it asks for at most half of what was paid or has files attached, otherwise refused, which opens a dispute. On the account's first own order, the manufacturer asks one question when the order reaches its second step: *Before we order parts: if a part on your list is out of stock, may we fit an equivalent from another maker with the same value and footprint? Or should we wait for yours?* Sample orders in every status are planted on the account's own projects (CL-068).
+
+### Design
+
+- O02 Page Header with the breadcrumb. Chips: A17 Badge. Orders: Accepted brand, In Progress neutral, Needs your answer warning, Shipped neutral, Delivered success, Completed success, Cancel Requested warning, Cancelled neutral, Refund Requested warning, Refunded neutral, Disputed error. The header's date chips brand; *100 pcs · as quoted* brand.
+- M01 Banner in the tones above; its action A01 sm, primary for **Answer** and **Confirm Delivery**, secondary for **Request Refund** and **Open Dispute Center**. The step line on the Overview: M01 Banner info with a DS Link.
+- The order's tabs: the project page's tab strip. Cards: panels (radius xl, border, surface); scope ticks in a success-subtle circle, *Included* in `text-success`.
+- Rail: the manufacturer with A16 Avatar and A01 secondary sm **Message**; the Order Summary rail (CL-064); **Track Shipment** A01 lg (primary once shipped, else secondary and greyed with the reason); **Report a Problem** A01 secondary lg.
+- Product Details: **View Details** A01 tonal sm. The spec dialogs: M07 Modal (lg for PCB, md for 3D), label cells on the subtle fill, value cells on the surface.
+- Production Progress: 28 px step circles (brand fill done and current, an outlined grey number to come), a 2 px line between them, brand once done.
+- The ⋯ Menu on an A02 Icon Button ghost; greyed items with their reason as the second line; **Cancel Order** in the danger colour.
+- Dialogs: M07 Modal sm, a bottom sheet on a phone. SelectMenu for reasons, Text Input with the $ prefix, Textarea, the attachment tiles (96 px, ✕, a dashed **Add file** slot), the error above two equal A01 lg buttons (secondary, primary). Stars 36 px (44 on touch) in brand ink; A08 Checkbox sm for **Post anonymously**. **Confirm Delivery**: M11 Confirm Dialog, primary.
+- Report a Problem: three choice cards (icon, title, line), the brand edge and subtle brand fill on hover, greyed with the reason under.
+- M48 Empty State for empty tabs and a missing order. Touch targets 44 px on a touch screen.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Active Order: each order with its status chip and the line under it that says what it waits on](docs/changelog/2026-11-30-mfg-orders-after.png) |
+| ![An order that needs your answer: the banner with Answer, the three tabs, Step 3 of 7 with See Production Progress, and Production scope](docs/changelog/2026-11-30-mfg-order-after.png) |
+
+---
+
+## CL-064 Manufacturing: secure checkout and payment
+
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9859](https://ideeza.atlassian.net/browse/PR-9859) · **Production:** Not started
+
+**Screen:** **Accept & Continue** in a quote's Quote Details, or **Continue to checkout** on its card (`/manufacturing/checkout/<quote>?volume=<n>`, with `&step=shipping` and `&step=payment` for the later steps). Web.
+
+A maker pays for one quote, at one of its quantities, in three steps on one page, with the Order Summary beside every step. Paying makes the order, and IDEEZA holds the money until the maker confirms the delivery. The quotes are CL-063; the order and what happens after it are CL-065.
+
+### What to build
+
+**Opening checkout**
+
+- [ ] **Accept & Continue** (Quote Details, at the quantity picked there) keeps the quote Accepted at that quantity and opens checkout. Until it is paid, the quote's card shows **Accepted** with **Continue to checkout**, so leaving checkout never loses the way back. Paying is what accepts it for good.
+- [ ] The address names the quote and the quantity; a quantity the quote doesn't price opens on the quote's first quantity.
+- [ ] Breadcrumb *Manufacturing › Quote Details › Checkout* (Quote Details opens the project's Quotes page), title **Secure Checkout**.
+- [ ] When the quote can't be paid here, a state card with one way back takes the form's place:
+  - *This quote isn't here* · *It may have been deleted with its draft.* · **Back to Manufacturing**;
+  - *This quote is paid* · *Its order is ORD-102394.* · **Go to Order**;
+  - *This quote is Expired* · *Re-Request it on the Quotes page to get a fresh one.* · **Back to Quotes**;
+  - any other status: *This quote is Rejected* · *It reads Rejected, so it can't be paid.* (the same for Pending, Declined, Withdrawn, Not chosen) · **Back to Quotes**;
+  - *A revised quote is on its way* · *Pearl River Manufacturing is revising this quote. The checkout opens again when it arrives.* · **Back to Quotes**;
+  - suggested parts not accepted (waiting or declined): *Review the suggested parts first* · *Pearl River Manufacturing suggested other parts for some of yours. Review them on the Quotes page, then accept the quote again.* · **Back to Quotes**.
+
+**The page**
+
+- [ ] The stepper **Review · Shipping · Make Payment**: a passed step shows a tick and can be clicked to go back; the current one is a ring; a step not reached yet is grey and can't be clicked (**Continue** takes you there). Each step has its own address, so Back goes a step back. Below 640 px the labels give way to *Step 2 of 3 · Shipping*.
+- [ ] The step on the left and the **Order Summary** on the right, on every step; below a 1024 px page the summary sits under the step.
+- [ ] A later step can't open before the one it needs: Make Payment with no shipping address (or an unfinished billing address) opens Shipping.
+
+**Review**
+
+- [ ] The manufacturer strip: avatar, name, *★ 4.7 · Guangzhou, CN*, and at the right *Quote #QT-1042-1 · Accepted today*. A Re-order (CL-065) whose price per unit differs from the last order adds *Last order: $41.20 per unit* under it.
+- [ ] **Production scope**: *Locked from the accepted quote. To change it, request a new quote.* **request a new quote** opens Request Revise (CL-063); sent, the toast *Asked Pearl River Manufacturing for a revised quote*, and the page shows *A revised quote is on its way*. A row per service the request asked for, in this order and these words: *Fabrication*, *Parts sourcing*, *Assembly (SMT, double-side)*, *3D printing*, *Stencil*, *Testing*; each with a tick and *Included* (green), or a dash and *Not Included* (amber), as the quote has it.
+- [ ] **Order items**: every part the request sent: its picture, its name, the spec line (*2-layer · 1.6mm · ENIG* for a board, *SLA · 9600 Resin · Black* for a printed part; with several products, the product's name first), and the badge *100 pcs · as quoted*.
+- [ ] **Build Time**: two radio rows, the quote's lead time *9 Days* at *$0.00* (picked first) and *24 Hours · Expedite* at *$20.00*; arrow keys move between them. 24 Hours adds *Expedite (24 Hours)* to the summary and moves the dates.
+- [ ] **Continue** to Shipping. A bought copy's draft that asks more than the copy's units left: greyed, *This copy can make 40 more units.*
+
+**Shipping**
+
+- [ ] **Shipping Method**: a menu of three, each with its delivery time, price and arrival date: **FedEx Express** *Delivery in 3-4 days · $40 · Arrives by 16 Dec* (picked first), **DHL Standard** *Delivery in 5-7 days · $25 · …*, **Economy Shipping** *Delivery in 10-15 days · $15 · …*. Under it *Product Weight: 1.23 kg* (the boards with their parts and the printed parts, for the whole quantity, packing included) and *Shipping Estimate: $40*. The menu is greyed until there is a shipping address.
+- [ ] **Shipping Address**: the order ships to the default saved address, shown as a card with the chips *Shipping* (and *Billing* while it bills there too), the rows Country, City and Address, and **Change Address**: with one address it opens **Edit Address**, with several the chooser. None saved: **+ Add Shipping Address**.
+- [ ] *Use shipping address as default billing address* (ticked). Unticked, a **Billing Address** card with Country, City and Address.
+- [ ] **Estimate Shipping Date**: the day the build ends (today plus the quote's lead time, or plus one day at 24 Hours), *12 Dec 2026*, and *Arrives by 16 Dec* under it (that day plus the method's longest delivery time).
+- [ ] **Continue** to Make Payment, greyed with *Add a shipping address to continue.* or *Fill in the Billing Address: country, city and address.*
+
+**Saved addresses**
+
+- [ ] Addresses are kept on the account for the next order.
+- [ ] **Add new Address** / **Edit Address**: **Country** (*Choose a country*), **City**, **Address**, and *Set as default address* (ticked; the first address is always the default, so it can't be unticked) · **Cancel** · **Save** (editing: **Update**). Empty fields say *Enter the country.*, *Enter the city.*, *Enter the address.*
+- [ ] The chooser, **Shipping Address**: **Set Default** (greyed when the address picked is already the default, *This address is the default*) and **+ Add Another Address**; then a radio card per address (arrow keys move) with a *Default* badge on the default, the *Shipping* / *Billing* chips on the one picked, and edit and delete on each; **Cancel** · **Save**. **Save** ships to the address picked by making it the default. **Set Default** does it at once, keeps the list open and says *Default address set*.
+- [ ] Delete asks: *Delete this address?* · *4517 Washington Ave, Manchester, KY 39495 will be removed from your saved addresses.* · **Cancel** · **Delete** → toast *Address deleted* with **Undo**. Deleting the default makes the next address the default.
+
+**Make Payment**
+
+- [ ] **Payment method** opens on the saved card: a *VISA* badge, *\*\*\*\*\*\*\*\* 5436*, *Expire Date: 09/29*, and **+ Choose another way to pay**.
+- [ ] Another way: radio cards **Card** · **PayPal** · **Crypto** (one column on a phone; arrow keys move), and **Use VISA ••5436** back to the saved card.
+- [ ] **Card**: **Card Number** (*Type your number*, spaced in fours as it is typed, up to 19 digits), **Expire** (*MM / YY*), **CVV** (3 or 4 digits), and *Remember me* (ticked). Once a field is left: *Please fill out a card number* / *This card number is not valid* (it fails the card-number check), *Fill out an expiration date* / *Expiration date is not valid* (a real month, this month or later), *Please fill out a CVV* / *Security code is not valid*. Paid with *Remember me* ticked, that card becomes the saved card: only its brand (VISA, Mastercard, Amex), last four digits and expiry are kept, never the number or the CVV.
+- [ ] **PayPal**: *You'll be redirected to PayPal to complete your payment securely.*
+- [ ] **Crypto**: **Select Token**, **USDT** · **IDZ** as radio cards. It opens on the default token from Settings when the wallet holds enough of it, else on the other token if that covers the total; when neither does, on the one that comes closest, with *Neither token covers the total. USDT comes closest: 312.40 USDT more is needed.* (amber). The maker's pick wins after that.
+  - Not connected: **Connect Wallet** opens **Connect Your Wallet** (*To continue, please connect a wallet. This allows us to securely verify your wallet and proceed.*): **IDEEZA Wallet**, then MetaMask, Wallet Connect and Coinbase Wallet greyed with *Not available yet*, and **I don't have a wallet**, which explains *Every IDEEZA account has the IDEEZA Wallet, with test USDT and IDZ. Pick it above, or pay by Card or PayPal.*
+  - Connected: *Wallet Connected* with the address and *IDEEZA Wallet ·* the account and network.
+  - *You pay* *4,512.32 USDT* (USDT one for one with the dollar Total; IDZ at the IDZ price, in whole IDZ) and *Your balance* *10,000 USDT* (red when it falls short). IDZ adds *Demo rate: 1 IDZ = $0.025065*.
+
+**The Order Summary**
+
+- [ ] **Order Summary**, the same on every step:
+  - the services and the quantity, *PCB fabrication + assembly + 3D printing (100 pcs)*, with the quote's base amount;
+  - only when they apply: *Parts not supplied (credit)* *−$x*, *Substitute parts* *+$x*, *Counter Price* (what a revision took off), *Expedite (24 Hours)* *+$20*;
+  - *Shipping (FedEx Express)* *$40*;
+  - *Tax (8.75%)*, on everything above it;
+  - **Have a Coupon?**, which opens a field *Enter promo code* with **Apply** (greyed while empty; Enter applies too). A code that isn't valid: *Sorry, this voucher is not valid.* under the field. Applied: a pill with ✓, the code and ✕ (removes it and opens the field again, with the keyboard in it), and the line *Coupon Applied* *−$10.00*, which lowers the Total (never below zero). Codes are not case-sensitive;
+  - **Total** *$4,512.32*, and under it *Your target was $40.00 per unit* when the request gave a target price.
+- [ ] Under the Total: *Arrives by 16 Dec* for the method picked; *IDEEZA holds your payment until you confirm delivery. If you don't, it goes to the manufacturer 14 days after delivery.*; *Import duty: the total covers the goods, shipping and the estimated tax. Your country may charge import duty or carrier fees when the parcel arrives; you pay those to the carrier.* (each with an info icon); the step's button, **Continue** or, on Make Payment, **Pay & Confirm**, greyed with its reason under it; and *By continuing, you agree to the IDEEZA Terms & Conditions and IDEEZA AI Product Specific terms.*
+- [ ] No IDEEZA fee is added to a manufacturing order.
+
+**Pay & Confirm**
+
+- [ ] Greyed, with the reason under it, until it can go:
+  - Card: *Fill in your card details.* or *Check your card details.* Here the button stays pressable: pressing it marks every card field with its message and puts the keyboard in the first one;
+  - Crypto: *Connect a wallet first.*; not enough in the token picked: *Not enough test USDT — you have 120 USDT, this needs 4,512.32 USDT.* (IDZ: *Not enough IDZ — you have …, this needs ….*);
+  - the quote's own checks: *A revised quote is on its way. Wait for it before paying.*, *Pick a shipping method.*, *Add a shipping address.*, *Choose how to pay.*, *Select a token.*
+- [ ] Card and PayPal: the button shows it is working while the payment goes through, and can't be pressed twice.
+- [ ] Crypto: the wallet opens one transaction, *Pay Pearl River Manufacturing for Smart Plant Watering Hub*, with the rows *Project*, *Manufacturer*, *Quote* (*#QT-1042-1 · 100 pcs*) and *You pay* (*$4,512.32*), the note *IDEEZA holds the payment until you confirm delivery.*, and after paying *$4,512.32 is held by IDEEZA until you confirm delivery.* The wallet's activity line: *Paid for manufacturing · Smart Plant Watering Hub*.
+- [ ] The order is made only together with the payment. With Crypto it is saved in the same step as the wallet's debit; if it can't be saved, nothing is charged. While the payment runs the page keeps showing the checkout as it was.
+- [ ] **Payment Failed**: an error icon, the reason (*Transaction rejected. Nothing was charged.*, *The order couldn't be saved. Nothing was charged.*, the wallet's own message followed by *Nothing was charged.*, or the quote's reason), **Cancel** · **Retry** (focused).
+- [ ] **Payment Successful**: a large tick, *Order #ORD-102394*, *$4,512.32 paid · Arrives by 16 Dec*, *IDEEZA holds your payment until you confirm delivery. If you don't, it goes to the manufacturer 14 days after delivery.*, and **View Order** (focused). Closing it leaves the page on *This quote is paid* · **Go to Order**.
+
+**What paying does**
+
+- [ ] The order is made (the next number, *ORD-102394*), **Accepted**, with its production steps ahead of it (CL-065). It keeps what was paid: the summary lines and Total, the quantity, the build time, the shipping method, the ship-to and billing addresses, the coupon, the target price and how it was paid.
+- [ ] The quote reads **Accepted** with its order (its card: **Go to Order**; it moves to Accepted Quotes). Every other quote of the project still Pending or Quote Received reads **Not chosen**, and its manufacturer's conversation says *You chose another manufacturer's quote, so Isar Elektronik GmbH was told this one wasn't chosen.*
+- [ ] The project moves from Manufacturing's **Quotes** tab to **Active Order**. The manufacturer's conversation gets **Quote Accepted** and **Order Created**. The bell gets **Order Confirmed** · *ORD-102394 for Smart Plant Watering Hub is paid and sent to Pearl River Manufacturing.*
+- [ ] A draft made from a bought Physical copy uses the copy's units: the order's quantity is taken from the copy's units left when it is paid, and given back if the order is cancelled (CL-065).
+
+**Prototype only (nothing to build):** no real money moves. Card and PayPal run in test mode (the **Testnet demo** badge with *Test mode · nothing is charged*; PayPal doesn't redirect; a payment takes about a second), and the saved card starts as a sample *VISA \*\*\*\*\*\*\*\* 5436*, expiry *09/29*, until a card is paid with *Remember me*. Crypto pays from the demo wallet on a test network (the **Testnet demo** badge on *Wallet Connected*, *test USDT* in its messages, *Paid from your demo wallet. No real money moved.* in the success dialog), and only the IDEEZA Wallet connects. The one coupon code that works is *IDEEZA10* ($10 off). The shipping methods and their prices, the 8.75% tax and the $20 Expedite are fixed figures in the prototype. A checkout left unpaid is planted once per account on a demo project.
+
+### Design
+
+- O02 Page Header with the breadcrumb; the stepper (28 px nodes, a brand ring for the current step, brand ticks and track for the passed ones); the step and the Order Summary side by side from 1024 px.
+- Surface cards with a hairline border for the manufacturer strip, Production scope, Order items, the address and the saved card; scope rows with a small tick (success) or dash (warning) disc.
+- A08 Radio rows for Build Time; radio cards with the A08 Radio for Card · PayPal · Crypto, USDT · IDZ and the address chooser, brand stroke on the one picked.
+- A06 Select menus (Shipping Method with a second line per option, Country), A06 text fields (City, Address, the card fields with leading icons, the coupon code), A08 Checkbox rows.
+- A17 Badge: *Shipping* and *Billing* (brand), *Default* (neutral), the card brand (blue), *100 pcs · as quoted* (brand).
+- A01 Link for **Change Address**, **+ Add Shipping Address**, **+ Add Another Address**, **Have a Coupon?**, **+ Choose another way to pay**, **Use VISA ••5436** and **request a new quote**; A01 outline-brand **Apply**; A01 secondary SM **Set Default**; ghost A02 Icon Buttons for edit, delete and removing the coupon.
+- The Order Summary: the feature's one summary rail (the same as on the order page): the lines, the coupon block, the Total in brand ink, the two info lines, the primary A01 LG full width with its loading state, the reason under it, the terms line.
+- M07 Modal for the address dialogs, the chooser and Connect Your Wallet, each a bottom sheet (M09) under 768 px; M11 Confirm Dialog for deleting an address; M07 for **Payment Successful** (large success tick) and **Payment Failed** (an alert dialog with a large error icon); M48 / M49 state cards when the quote can't be paid; the app's toast with **Undo**.
+- Touch targets 44 px on a touch screen.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Secure Checkout on Shipping: the stepper, Shipping Method with the weight and estimate, the address card with Change Address, and the shipping date with Arrives by](docs/changelog/2026-11-30-mfg-checkout-after.png) |
+| ![Make Payment: the saved VISA card, Choose another way to pay, and the Order Summary with the parts credit, substitute parts, shipping and tax](docs/changelog/2026-11-30-mfg-checkout-pay-after.png) |
+
+---
+
+## CL-063 Manufacturing: the quotes, Review Parts and a conversation with each manufacturer
+
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9858](https://ideeza.atlassian.net/browse/PR-9858) · **Production:** Not started
+
+**Screen:** Sidebar › **Manage Works** › **Manufacturing** › **Quotes** › **View** on a project (`/manufacturing/quotes/<draft>`, with `?tab=requests`, `?tab=accepted` and `?tab=activity`); the conversation with a manufacturer in **Messages** (`/messages/new?to=<manufacturer>&rfq=<draft>` opens it, or starts it with the first message); the bell and **Notifications** (`/notifications`). Web.
+
+After sending a quote request, a maker sees every manufacturer's answer for the project on one page. The quotes compare in the list itself, a manufacturer's suggested parts are accepted or declined in one dialog, and each quote can be talked over with its manufacturer in Messages. Drafts and specifications are CL-061, choosing manufacturers and sending the request is CL-062, paying for a quote is CL-064, orders are CL-065 and the Dispute Center is CL-066.
+
+### What to build
+
+**The Quotes page**
+
+- [ ] Breadcrumb *Manufacturing › Quotes* (Manufacturing opens its Quotes tab), the project's name as the title, and under it the requests sent for it: *Quote request RFQ-1042*, or with several, newest first, *Quote requests RFQ-1043 · RFQ-1042*.
+- [ ] Tabs **All** · **Quote requests** · **Accepted Quotes** · **Quotes Activity**, each a link with its own address, so Back walks them. The first three carry a two-digit count of the cards under them (*05*, *01*, *00*), filled violet on the current tab; Quotes Activity has no count. **Quote requests** holds the requests still waiting for a quote; **Accepted Quotes** holds the quotes that were paid for. On a narrow screen the tabs scroll sideways.
+- [ ] Above the cards: **Requested Quotes** (on Accepted Quotes: **Accepted Quotes**) and, once a request was sent, **+ Send another request**, which opens Select Manufacturer for the project (CL-062).
+- [ ] One card per manufacturer asked: the newest request first, each request's manufacturers in the order they were asked.
+- [ ] Arriving from **Send quote request**, the keyboard focus lands on the page title.
+- [ ] While the page is open, each quote, decline or revised quote that comes in is said once in the toast, a polite live region: *Pearl River Manufacturing sent a quote*, *Isar Elektronik GmbH declined your request*, *Pearl River Manufacturing sent a revised quote*. Several at once are joined with ·.
+- [ ] An empty tab is drawn as the Manufacturing page's own empty tabs: one state card centred in the tab, with the tab's own icon and the one way on, and no heading over it that repeats the tab's name:
+  - no request sent yet (every tab): factory icon, *No quote requests yet* · *Choose manufacturers for this project and send them a quote request. Their quotes come in here.* · **Select Manufacturer** (primary);
+  - Quote requests with none waiting: task icon, *No requests waiting* · *Every manufacturer you asked has answered.* · **See all quotes** (secondary, opens All);
+  - Accepted Quotes with none: box icon, *No accepted quote yet* · *Accept a quote and pay for it at checkout. It shows here with its order.* · **See all quotes**.
+- [ ] When every quote of the project has ended (declined, expired, rejected, withdrawn or not chosen), All opens on a state card above the cards: *No quote is open* · *Every manufacturer you asked has declined, or the quote has ended. Ask another manufacturer to quote this project.* · **Find another manufacturer**.
+- [ ] A project that isn't there: *We couldn't find these quotes* · *This project may have been deleted from Manufacturing, or the link is wrong.* · **Back to Manufacturing**.
+
+**A quote card**
+
+- [ ] Top row: the manufacturer's initials avatar, its name and *★ 4.7 · Guangzhou, CN*; at the right, the badges that apply, the status chip and ⋯ with **View Details**.
+- [ ] The status chip: **Quote Received**, **Pending**, **Declined**, **Expired**, **Accepted**, **Rejected**, **Withdrawn** or **Not chosen**. The badges beside it: *Parts review needed* (suggested parts not answered yet), *Parts declined*, *Revised quote on its way*.
+- [ ] Under a hairline, **Quote Total**:
+  - a quote with a price: the amount (*$4,154*) and under it *100 pcs · $41.54 per unit · Lead time 9 days · Valid until 29 Dec* (*Valid until* only while it is Quote Received). Rejected and Not chosen keep their amount;
+  - Pending: *Waiting for a quote*; Declined: *No quote*; Withdrawn: *Request withdrawn*; Expired: *Quote expired on 27 Nov 2026* with *was $4,154 for 100 pcs* under it (*Request expired* when it never had a price).
+- [ ] The buttons, by status (the primary last, at the right):
+  - Quote Received: **Message** · **Reject** · **Request Revise** · **View & Accept** (primary; opens Quote Details at the quantity the card shows). While suggested parts wait for an answer, the primary is **Review Parts**. **Request Revise** is greyed while a revised quote is on its way.
+  - Quote Received with the suggested parts declined: **Reject** · **Request Revise** · **Message** (primary), with the line *You declined the suggested parts. Talk to Pearl River Manufacturing in Messages: they can update this quote.* (while the update is on its way: *Pearl River Manufacturing is updating this quote.*).
+  - Accepted at checkout but not paid yet: the chip reads **Accepted**, with **Message** · **Continue to checkout** (primary; back to checkout at the quantity accepted). It stays so until the checkout is paid (CL-064).
+  - Pending: **Message** · **Withdraw**. Declined: **Message** · **View Reason**. Expired: **Re-Request**. Withdrawn: **Message** · **Re-Request**. Accepted and paid: **Go to Order**. Rejected, Not chosen: **Message**.
+- [ ] **Message** opens the conversation with that manufacturer about this project, the same one every time (see Messages below).
+- [ ] Phone: the top row and the buttons wrap onto more lines; nothing overflows.
+
+**Comparing the quotes in the list**
+
+- [ ] There is no separate compare table: the received quotes compare in their own cards. Beside the total:
+  - **Lowest cost**: the lowest price per unit at the quantity the card shows;
+  - **Shortest lead time**: the fewest days for the request.
+  - Both count only received quotes that include every service asked, and only when two or more of them price that quantity (lead time: two or more such quotes). A tie marks each. A quote that leaves a service out never gets a mark (cheaper without assembly is not a better buy) and says *Not included: PCB Assembly (PCBA)* under its total.
+  - The marks show only while the quote can still be chosen: not on an Expired, Rejected or Accepted card, nor on one waiting at checkout.
+- [ ] One money format for the whole list: when any amount on the page has cents, every amount shows two decimals (*$6,442.00 · $14,377.50*); otherwise every amount is whole dollars (*$6,442 · $14,377*).
+- [ ] **Quantities you asked for**, only on a received quote and only when the request asked for more than one quantity: radio cards, one per quantity, *100 pcs* *$4,154 · $41.54 per unit*. Picking one switches the card's total, price per unit, lead time line and marks to that quantity.
+- [ ] *Quoted at our minimum of 25 pcs* (amber) when the manufacturer priced its minimum order quantity in place of a quantity asked.
+- [ ] On a received quote: *Your target $40.00 per unit · IDEEZA estimate $38.12 per unit*, or the estimate alone when the request gave no target price. IDEEZA's estimate is the same price model as the draft's estimate (CL-061), for what the request asked, at that quantity.
+
+**Quote Details (drawer)**
+
+- [ ] Opens from ⋯ **View Details** on a quote with a price (Quote Received, Expired, Accepted, Rejected, Not chosen), from **View & Accept**, from **View Quote** in a Messages conversation's header and from **Accept** on a Messages quote card. Title **Quote Details**.
+- [ ] The manufacturer: avatar, name, its one-line description and place; three boxes *4.7 ★* *168 Reviews*, *2,210* *Orders done*, *95%* *On time*; **Message with Wei Chen** (full width; the manufacturer's contact).
+- [ ] **Manufacturer's Quote** with the status chip, and *QT-1042-1 · revised once · lead time 9 days · valid until 29 Dec 2026* (*revised 2 times*; Expired: *expired 27 Nov 2026*).
+- [ ] Banners on a received quote:
+  - suggested parts waiting: **Parts Review Required** · *The manufacturer can't get some of your parts and suggests others. Accept them, or decline and talk it over in Messages.* · **Review Parts**;
+  - parts declined: **Suggested parts declined** · *Talk to the manufacturer in Messages: they can update this quote with your own parts.* · **Review Parts**;
+  - parts accepted (success): *You accepted 2 suggested parts.* · **View Parts**;
+  - a revision asked: *You asked for a revised quote. It's on its way; this quote stays as it is until then.*
+- [ ] **Quantities you asked for** (as on the card), the minimum note and the target line.
+- [ ] **What's Included**: one row per service the request asked for, *Included* (green) or *Not Included* (amber).
+- [ ] **Price Breakdown** for the quantity picked: *Base Amount*, *Parts it can't get (credited)*, *Suggested parts (added)*, *Counter Price* (what a revision took off), and **Grand Total**; under it *100 pcs · $41.54 per unit* and *Shipping and tax are added at checkout.*
+- [ ] **Your Request**: Project Name, Quantity (the one picked), Need by (*30 Dec 2026*).
+- [ ] The foot on a received quote: **Reject** · **Request Revise** (greyed while one is on its way), then **Accept & Continue** full width. **Accept & Continue** keeps the quote Accepted at the quantity picked and opens checkout at it (CL-064). It is greyed with the reason under it: *Review the suggested parts first.* (also after they were declined) or *A revised quote is on its way. Wait for it before accepting.* On a paid quote: **Go to Order**. Any other state: **Close**.
+- [ ] Below the `sm` breakpoint the drawer fills the screen.
+
+**My Quote Details (drawer)**
+
+- [ ] What was sent, for a request without a price (Pending, Declined, Withdrawn): from ⋯ **View Details**, and from **View Request** in Messages. Title **My Quote Details**.
+- [ ] The manufacturer as above (no Message button), then the chip with *RFQ-1042 · sent 29 Nov 2026*, **Production Requirement** (the words sent, or *None given.*), and the rows Services (*PCB fabrication + assembly*), Assembly (*SMT · Double-side*, or *No assembly*), Files (*4 files*), Quantity, *Also priced* (the other quantities, when asked), Timeline (*14 Dec - 30 Dec*), Targeted Price (*$40.00 per unit*, or —).
+- [ ] Pending: **Cancel** · **Withdraw Request**. Otherwise **Close**, with *You can withdraw a request only before the manufacturer responds.*
+
+**Withdraw, Reject, View Reason, Re-Request**
+
+- [ ] **Withdraw** (Pending only) asks: *Withdraw this request?* · *Pearl River Manufacturing won't quote it. Your other requests stay as they are, and you can send another request at any time.* · **Cancel** · **Withdraw Request** → Withdrawn, toast *Request to Pearl River Manufacturing withdrawn*. If the manufacturer answered first: *The manufacturer has already answered, so this request can't be withdrawn.*
+- [ ] **Reject** asks: *Reject this quote?* · *You can't undo this. Pearl River Manufacturing is told you rejected its quote.* · **No** (focused) · **Yes** → Rejected, toast *Pearl River Manufacturing's quote rejected*.
+- [ ] **View Reason** opens **Decline Reason**: the manufacturer's reason, a title and its words (*Manufacturing capability mismatch* · *We can't take this request as sent. …*), and **Find another manufacturer**: Select Manufacturer for the project with the request's other manufacturers still ticked, less the ones that declined or were rejected.
+- [ ] **Re-Request** opens Request Quote (CL-062) with that manufacturer ticked and the old request's answers filled in (services, assembly, quantities, target price, requirement; a timeline that has already started keeps its length from tomorrow), to check before sending. Sending it makes a new request (*RFQ-1043*).
+
+**Request Revise**
+
+- [ ] From a received card, Quote Details, a Messages quote card and checkout. **Request Revise Quote**: **Message** (*Write your message here...*, up to 1,000 characters) · **Cancel** · **Request Revise**. Sent empty: *Write what you'd like the manufacturer to change.* under the field.
+- [ ] Sent: toast *Revised quote asked from Pearl River Manufacturing*; the card shows *Revised quote on its way*; **Request Revise** and **Accept & Continue** are greyed until the revised quote comes. One at a time: *A revised quote is already on its way.*
+- [ ] The revised quote takes the quote's place (*revised once*, valid 30 more days); the earlier one stays in Messages.
+
+**Review Parts**
+
+- [ ] A manufacturer that can't get some of the maker's parts quotes with suggested parts. Until the maker answers, the card says *Parts review needed* and its primary is **Review Parts**, Quote Details shows **Parts Review Required**, and **Accept & Continue** is greyed.
+- [ ] **Review Parts** (a dialog): *Pearl River Manufacturing can't get 2 of your parts and suggests these instead.* (one part: *can't get one of your parts and suggests this one instead.*), and *Your units are built with the parts you accept: check they suit your product and any certification.*
+- [ ] One list, a row per suggested part: *U1 · ESP32-C3 module → KC-ESP32C-30 (Nordvale Semiconductor)*, and at the right the difference per unit: *+$0.12 per unit* (dearer, amber), *−$0.40 per unit*, or *Same price*.
+- [ ] **Details** under each row, folded (**Hide details** when open):
+  - **Your part** and **Suggested part** side by side (stacked in a narrow dialog): Part, MFR Part #, Manufacturer, Package, Price per unit (yours from IDEEZA's price at the quantity; — when unknown);
+  - the rest of the suggested part's record: its picture, Part #, Description, PCB Footprint (**PCB Footprint or Symbol**), Datasheet (**Download**), Source, ECCN, Assembly Type, PCBA Type (— where the record has nothing);
+  - **Technical Justification**: the manufacturer's words.
+- [ ] The foot: *Accept and the quote can be accepted ($4,154 for 100 pcs). Decline and talk to Pearl River Manufacturing in Messages.* · **Decline** · **Accept suggested parts** (one part: **Accept suggested part**).
+- [ ] **Accept suggested parts** → toast *Suggested parts accepted*; the quote can be accepted. Opened again, the dialog only reads: *You accepted the suggested parts.*, no buttons (Quote Details: *You accepted 2 suggested parts.* · **View Parts**).
+- [ ] **Decline** asks first: *Decline the suggested parts?* · *Pearl River Manufacturing is told why, and you can talk it over in Messages. You can still accept the parts later.* · one reason to tick, **I need my original parts** (nothing to type) · **Cancel** (back to Review Parts) · **Decline**. **Decline** looks unavailable until the reason is ticked; pressing it then says *Tick the reason to decline.*
+- [ ] Declined: toast *Suggested parts declined. Talk to Pearl River Manufacturing in Messages*; the card shows *Parts declined* with **Message** as its primary; Quotes Activity and Messages get *You declined Pearl River Manufacturing's suggested parts for U1, U2: I need my original parts.*; the quote can't be accepted or paid as it is.
+- [ ] Review Parts opened after a Decline: *You declined. Talk to Pearl River Manufacturing in Messages: they can update this quote.* with **Accept suggested parts** only, so the maker can still change their mind.
+- [ ] After talking it over, the manufacturer updates the quote: the update arrives as a revised quote without the suggested parts (a **Revised Quote** card in Messages and the **Quote Revised** notice), and it can be accepted. While it is on its way the card says *Pearl River Manufacturing is updating this quote.*
+
+**Quotes Activity**
+
+- [ ] Every event of the project's quotes, newest first, on a timeline (a violet dot each, joined by a line): the date and time (*29 Nov 2026, 3:32 PM*), the kind, then the sentence and the quote's id as a link that opens its drawer (an accepted one: **View Order**):
+  - *Quote request sent* · *Quote request RFQ-1042 sent to Pearl River Manufacturing* (*… sent again to …* after a Re-Request);
+  - *Quote received* · *Pearl River Manufacturing sent a quote: $4,154 for 100 pcs*;
+  - *Revised quote asked for* · *You asked Pearl River Manufacturing to revise its quote*;
+  - *Revised quote received* · *Pearl River Manufacturing sent a revised quote: $3,946*;
+  - *Request declined* · *Isar Elektronik GmbH declined: Manufacturing capability mismatch*;
+  - *Quote expired* · *Pearl River Manufacturing's quote expired*;
+  - *Request withdrawn* · *You withdrew the request to Pearl River Manufacturing*;
+  - *Quote rejected* · *You rejected Pearl River Manufacturing's quote*;
+  - *Suggested parts declined* · *You declined Pearl River Manufacturing's suggested parts for U1, U2: I need my original parts*;
+  - *Quote accepted* · *You accepted Pearl River Manufacturing's quote (Order ID ORD-102394)*;
+  - *Not chosen* · *Isar Elektronik GmbH's quote was not chosen*.
+- [ ] Nothing yet: the centred state card with a clock icon, *No activity yet* · *What happens to your quote requests shows here, newest first.*
+
+**Messages: one conversation with each manufacturer**
+
+- [ ] A conversation per project and manufacturer, made when the request goes out, in the Inbox (the maker asked them, so it is never a message request). Its name is the newest request to that manufacturer and the project: *RFQ-1042 · Smart Plant Watering Hub*. It turns unread only when the manufacturer sends something: a quote, a revised quote or a decline.
+- [ ] Every **Message** on the Quotes page and in the drawers opens it (`/messages/new?to=<manufacturer>&rfq=<draft>`), the same conversation each time.
+- [ ] Under the header, the context card: the project's picture and name, the request's id (*RFQ-1042*), and **Open** (the Quotes page; for the maker only). A project no longer in Manufacturing: *No longer in Manufacturing*, no Open. The thread marks it *About the manufacturing quote*. The header has **View Quote**, which opens the newest quote's drawer.
+- [ ] The manufacturing cards sit in the thread with the messages, oldest first, drawn from the quotes as they stand:
+  - **Quote Request Sent** (*Quote Request Sent Again* after a Re-Request), titled *Quote request RFQ-1042 · Smart Plant Watering Hub*: Services, Volume (*100 pcs · 250 pcs*), Need by, Files, and **View Request** (My Quote Details). On the maker's side.
+  - **Quote Received** / **Revised Quote**, titled *QT-1042-1 · Pearl River Manufacturing*: Item, Qty, Unit price, Total, Lead time, Substitute (*2 Parts*, amber until answered, or *None*), Valid until; and *Also quoted: 250 pcs for $2,640* when more quantities were priced. While it is Quote Received: **Accept** (primary; opens Quote Details) · **Reject** · **Request Revise** (greyed while one is on its way) · **Ask question** (puts the cursor in the message box) · **View substitute** (Review Parts; greyed with *This quote suggests no other parts.*). Otherwise its status chip in place of the buttons. A quote a revision replaced keeps its own price from then: *$4,154 for 100 pcs. Replaced by the revised quote below.*
+  - With the suggested parts declined: *You declined the suggested parts. Write to them here: they can update this quote with your own parts.*, and **Ask question** is the primary, **Accept** secondary. While a revised quote is on its way: *You asked for a revised quote; it's on its way.* (after a Decline: *Pearl River Manufacturing is updating this quote.*).
+  - **Revised Quote Requested** with the maker's words, on the maker's side.
+  - Once paid, **Quote Accepted** (Qty, Total, Lead time) and **Order Created** (the order's chip, Qty, Paid, Delivery, where the money is, **View Order**; CL-065).
+  - One centred line for each of: *Isar Elektronik GmbH declined the request: Manufacturing capability mismatch.* · *You withdrew the request to Pearl River Manufacturing.* · *You rejected Pearl River Manufacturing's quote.* · *Pearl River Manufacturing's quote expired.* · *You declined Pearl River Manufacturing's suggested parts for U1, U2: I need my original parts.* · *You chose another manufacturer's quote, so Isar Elektronik GmbH was told this one wasn't chosen.*
+- [ ] The buttons in Messages open the same dialogs and drawers as the Quotes page; what happened is said in the conversation's own toast.
+
+**Validity and notices**
+
+- [ ] A quote is valid for 30 days from the day it arrives (*Valid until*). After that it reads **Expired** everywhere and can't be accepted or paid; **Re-Request** asks again.
+- [ ] The bell and Notifications (tagged *Manufacturing*) get these, each opening the project's Quotes page:
+  - **Quote Received** · *Pearl River Manufacturing sent a quote for Smart Plant Watering Hub: $4,154 for 100 pcs.*
+  - **Quote Revised** · *Pearl River Manufacturing sent a revised quote for Smart Plant Watering Hub: $3,946.*
+  - **Parts Review Required** · *Pearl River Manufacturing can't get some parts for Smart Plant Watering Hub and suggests others. Accept or decline them to continue.* (gone once the maker answers)
+  - **Quote Declined** · *Isar Elektronik GmbH declined your quote request for Smart Plant Watering Hub. You can see why and ask another manufacturer.*
+  - **Quote Request Expired** · *Pearl River Manufacturing's quote for Smart Plant Watering Hub has expired. Re-Request it to get a fresh one.*
+
+**Prototype only (nothing to build):** no manufacturer signs in yet, so eight sample manufacturers answer by themselves, each marked with a *Sample manufacturer* chip (on the cards, in the drawers, and in the Messages context line *RFQ-1042 · Sample manufacturer*). After a request they answer 5 seconds apart: one that can't build the request, or only partly fits it, declines with *Manufacturing capability mismatch* and what fails; the others quote every quantity asked (below their minimum, at the minimum). The first one quoting a request with assembly and parts sourcing suggests two substitute parts. A Request Revise is answered 8 seconds later, 5% lower. After the suggested parts are declined, the maker's next message in that conversation makes the sample manufacturer send a revised quote without them, 8 seconds later. Sample requests and quotes in every state are planted once per account on the demo projects.
+
+### Design
+
+- O02 Page Header with the breadcrumb; the project page's tab strip with A17 Badge counts (brand-solid on the current tab, neutral on the others).
+- Quote cards: a surface card with a hairline border, the manufacturer row on top and the total under a hairline; Avatar with initials and the ★ line; A01 Buttons MD (secondary, primary last); **+ Send another request** as A01 tonal with a plus icon; ⋯ as the Menu on a ghost A02 Icon Button.
+- A17 Badge: Quote Received (success), Pending (warning), Declined (error), Accepted (brand), Expired, Rejected, Withdrawn and Not chosen (neutral); *Parts review needed* and *Parts declined* (warning); *Revised quote on its way* (info); *Lowest cost* (success); *Shortest lead time* (info); *Sample manufacturer* (neutral, prototype only).
+- Quantities you asked for: radio cards with the A08 Radio (SM), brand stroke on the one picked.
+- M08 Drawer for Quote Details and My Quote Details (full screen below `sm`), its foot fixed; M01 Alert (Banner) for the parts and revision messages (attention, good, info) with an A01 secondary action.
+- M07 Modal for Decline Reason, Request Revise (A06 Textarea with its error) and Review Parts (large); A01 Link with a chevron for **Details** / **Hide details**, and for the quote ids in Quotes Activity.
+- M11 Confirm Dialog: Reject (danger badge, **No** first and focused, **Yes** danger), Withdraw (danger), Decline the suggested parts (info badge, an A08 Checkbox row, **Decline** shown unavailable until ticked).
+- M48 Empty State for empty tabs (centred, 48 px above and below, icon 28 px; A01 secondary **See all quotes**), *No quote is open* and *No activity yet*; a state card for a project that isn't there.
+- Quotes Activity: a timeline of violet dots on a brand line.
+- Messages cards: up to 360 px wide, facts on a subtle fill, A01 MD buttons in a two-column grid.
+- The app's toast (a polite live region). Touch targets 44 px on a touch screen.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![The Quotes page: tabs with counts, and two received quotes compared in the list, with Lowest cost and Shortest lead time beside their totals](docs/changelog/2026-11-30-mfg-quotes-after.png) |
+| ![Review Parts: the suggested parts in one list, each with what replaces what and the difference per unit, and Decline and Accept suggested parts at the foot](docs/changelog/2026-11-30-mfg-review-parts-after.png) |
+| ![Decline the suggested parts? with one reason to tick, I need my original parts, and Cancel and Decline](docs/changelog/2026-11-30-mfg-parts-declined-after.png) |
+| ![Messages: the conversation with a manufacturer about RFQ-1042 · Heart Rate Band, its project card with Open, and the Quote Received card with Accept, Reject, Request Revise, Ask question and View substitute](docs/changelog/2026-11-30-mfg-messages-after.png) |
+
+---
+
+## CL-062 Manufacturing: choose manufacturers and ask them for quotes
+
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9857](https://ideeza.atlassian.net/browse/PR-9857) · **Production:** Not started
+
+**Screen:** Manufacturing Details › **Select Manufacturer** (`/manufacturing/drafts/<draft>/manufacturers`), Compare manufacturers (`/manufacturing/drafts/<draft>/compare?ids=<a>,<b>`) and Request Quote (`/manufacturing/drafts/<draft>/request?ids=<a>,<b>`). Web.
+
+With a draft ready (CL-061), the maker picks who should make it. Each manufacturer's card says how well it fits this draft and what it would cost, the maker can compare a few side by side, then sends one quote request to all of them: what to make, which services, the quantity, a target price and a timeline. The answers arrive on the Quotes page (CL-063).
+
+### What to build
+
+**Select Manufacturer**
+
+- [ ] Breadcrumb *Manufacturing Details › Select Manufacturer*, title **Select Manufacturer**.
+- [ ] **Search by name...** (matches the company name; ✕ clears it) and four filter chips: **Capability**, **Lead Time**, **Region**, **Certification**. From 900 px they share one row; below it the filters go under the search.
+  - **Capability** (pick any number; a manufacturer must have every one picked): PCB Fabrication · PCB Assembly · Parts Sourcing · 3D Printing · Stencil · Testing · Impedance control · ENIG finish · 6+ layers.
+  - **Lead Time** (pick one): Any lead time · Up to 5 days · Up to 7 days · Up to 10 days · Up to 14 days. The chip then reads the pick.
+  - **Region** (any number, any of them matches): China · Taiwan · Vietnam · Malaysia · India · Europe · United States.
+  - **Certification** (any number, any of them matches): ISO 9001 · ISO 13485 · IATF 16949 · UL · IPC-A-600 Class 3 · RoHS.
+  - A chip that narrows the list is tinted and counts its picks (*Capability · 2*). A multi-pick panel stays open while you tick, with **Clear** at its foot. Keyboard: Enter, Space or ↓ opens; ↑ ↓ Home End move; Space or Enter ticks; Escape closes back to the chip.
+- [ ] One card per manufacturer, two columns from 900 px, one below:
+  - a header box: the initials avatar, the name, *★ 4.9 · Shenzhen, CN*, and a checkbox to tick it;
+  - the fit for this draft, worked out from its specification and quantity: **Meets Board Spec** (green), **Partial fit** (amber) or **Can't build this** (red), each with a dot, and what fails under it joined by · :
+    - Can't build this (in the error colour): *Doesn't make boards*, *Needs 6 layers, makes up to 4*, *Doesn't 3D print*;
+    - Partial fit: *No ENIG finish*, *No SLA printing*, *No PCB assembly*, *No stencils*, *No parts sourcing*, *No testing*;
+    - the minimum order: when the quantity is under the manufacturer's MOQ the fit is Partial with *Minimum order 25: you asked for 20* (it quotes at its minimum);
+    - a Partial fit over something it can't make on the board or part (a finish, a 3D technology) adds *Likely to decline: No ENIG finish* in the warning colour;
+  - capability chips: *≤ 12 layers*, *4 mil trace*, *50 Ω*, *IPC Class 3* and the draft's finishes (*ENIG*); a ✓ only on the chips the fit checks (layers, finish) when they match;
+  - **Services** chips: Fabrication · Parts sourcing · Assembly · 3D / Enclosure · Stencil · Testing (what it offers);
+  - four figures, **Lead time** *6 days*, **MOQ** *5 pcs*, **Est. cost** *$412* with *for 20 pcs* and *$20.60 per unit* under it, **On-time** *98%* (in green); two columns in a card under 360 px;
+  - its certifications in one line (*ISO 9001 · IPC-A-600 Class 3 · RoHS*), then **View Details** (secondary) and **Request Quote** (primary), which opens Request Quote for this one manufacturer.
+- [ ] Ticking: a ticked card takes the brand edge and keeps only **View Details**. While another card is ticked, an unticked card's **Request Quote** reads **Add to request** and ticks it, so the others are never dropped.
+- [ ] **Can't build this**: its checkbox and **Request Quote** are greyed and point to the fails line as the reason.
+- [ ] With one or more ticked, a bar sticks to the bottom: *2 manufacturers selected* · **Compare** · **Continue to quotes** (Request Quote with every tick). The page leaves room under the last card so the bar never covers it.
+- [ ] The ticks live in the address (`?ids=`), so Back, Compare and Request Quote's **Add Another** find the same picks. Unknown ids and manufacturers that can't build the draft are dropped from it.
+- [ ] Nothing matches: *No manufacturer matches* · *Try another name, or take a filter off.* · **Clear search and filters**.
+- [ ] Phone: under a 480 px card the name gets its own row, the tick goes to the next one.
+- [ ] The draft gone: *We couldn't find this draft* · *It may have been removed from Draft, or the link is wrong.* · **Back to Manufacturing**.
+
+**View Details**
+
+- [ ] A side drawer (560 px; full screen on a phone): the name as its title, *★ 4.9 (214 reviews) · Shenzhen, CN* under it; the avatar; what the company says about itself; the fit line; the chips; the four figures; **Orders done** and **Certifications**; then **Capability** with the 14 rows of Compare (below).
+- [ ] Its foot: **Select** / **Selected** (ticks it) and the second button: **Request Quote** (this one alone) while nothing is ticked; **Add to request** (ticks it and closes) while others are ticked; **Continue to quotes** (every tick) once it is among them. Both are greyed with the fails line as the reason when it can't build the draft.
+
+**Compare manufacturers**
+
+- [ ] Breadcrumb *Manufacturing Details › Select Manufacturer › Compare manufacturers*, title **Compare manufacturers**, from **Compare** on the bar.
+- [ ] From a 720 px page, one table: the first column **Capability**, then a column per ticked manufacturer (avatar, name, *Shenzhen, CN*, and ⊗ to take it off the comparison and off the ticks). Rows:
+  - for this draft first: **Fit for your project** (the fit line), **Est. cost** (*$412* · *for 20 pcs · $20.60 per unit*), **Rating** (*4.9 (214 reviews)*), **On-time**, **Certifications**;
+  - then the 14: Min. Order Quantity · Standard Lead Time · ISO 9001 Certified · CE / RoHS Compliant · Prototyping Support · Custom Packaging · IP Protection · Engineering Support · Surface Finish Options · Quality Inspection · Sample Production · Export Regions · Monthly Capacity · After-sales Support.
+- [ ] Under 720 px: one block per manufacturer with every row as label : value.
+- [ ] At the foot **Continue to quotes** (Request Quote with the ticks).
+- [ ] Nothing ticked: *Nothing to compare yet* · *Tick the manufacturers you want to compare on Select Manufacturer.* · **Select Manufacturer**.
+
+**Request Quote**
+
+- [ ] Breadcrumb *Manufacturing Details › Select Manufacturer › Request Quote*, title **Request Quote**. The form on the left, the **Your Request** rail on the right (under the form below 1024 px).
+- [ ] **What the manufacturer will receive** with a chip *6 Files*: each ticked part with its picture, its name (*· Hub* after it when the draft has several products) and its spec as chips, *4-layer · 92 × 64 mm · 1.6 mm · FR-4 · ENIG · Assembly · Stencil* for a board, *SLA · 9600 Resin · White · 110 × 80 × 24 mm · Surface finish* for a 3D part. Nothing ticked: *Nothing is ticked to manufacture. Tick boards or 3D parts on Manufacturing Details.* (the last words a link).
+- [ ] **What you need Quoted**: six checkbox cards (two columns from 560 px), each with its line: **PCB Fabrication** *Bare board manufacturing* · **Parts Sourcing** *Manufacturer buys the components* · **PCB Assembly (PCBA)** *Populate the board with parts* · **3D Printing / Enclosure** *Box build, case, mechanical parts* · **Stencil** *Solder paste stencil* · **Testing** *AOI, X-ray, functional test*.
+  - They start ticked to match the draft: Fabrication and Testing when it has boards; Parts Sourcing when a board's Parts Selection is By Manufacturer; PCB Assembly when a board has assembly on; 3D Printing when it has 3D parts; Stencil when a board orders one.
+  - While **PCB Assembly** is ticked, a box **Assembly options**: **Assembly process** SMT · Through-hole (THT) · Mixed (SMT first) and **Assembly sides** Single-side · Double-side (Double-side when a board assembles both sides), as radio chips.
+- [ ] **Send to**, with **Add Another** (outline) at the bar's end, which goes back to Select Manufacturer with the ticks kept. A card per manufacturer (two columns from 560 px): avatar, name, *★ 4.9 · Shenzhen, CN*, and ⊗ to take it off. A fit that isn't full repeats its line here, worked out with every quantity asked: *Partial fit* · *Minimum order 25: you asked for 20*, *Likely to decline: …*. None: *No manufacturer picked yet. Add Another opens the list.*
+- [ ] **Quantity & Timeline** (one column, two from 560 px, three from 880 px):
+  - **Quantity**: a number field with − and +. It is the draft's one quantity: a valid number is saved at once and PCB Qty and Qty follow. Errors as on Manufacturing Details.
+  - Under it a quiet link **+ Also price another quantity**. Each press adds a row **Also price for** (a number field, *e.g. 250*, and a remove button), up to two. An empty row is ignored; a typed one that isn't a whole number: *Enter each extra quantity as a whole number, or remove it.* With a row there: *Manufacturers price each quantity. You order one of them when you accept.*
+  - **Targeted Price (per unit) (optional)**: *$* in front, *e.g. 100*. Error: *Enter an amount such as 100, or leave it empty.*
+  - **Timeline**: two date fields, from tomorrow to 16 days after it to start with; neither can be before today and the end not before the start. Error: *Pick the first and the last day.*
+- [ ] **Production Requirement**: **Requirement (optional)**, a text box (*Write your message here...*).
+- [ ] **Your Request** (sticky from 1024 px), read from the form as it is filled:
+  - **Project** (the draft's name), **Service** (*Fabrication, Parts sourcing, Assembly, Testing*, or *None ticked*), **Assembly** (*SMT, Single-side*, or *Not asked*), **Recipients** (*3 Manufacturers*), **Quantity** (*100 pcs*), **Also priced** (*250, 500 pcs*, only with extra quantities), **Duration** (the timeline), **Targeted Price** (*$12.00 per unit*, or —), **Requirement** (*Added* or *None*).
+  - **READY TO SEND**, live, each line with a green check or an amber warning: *6 files attached* / *No files attached*; *Board spec complete* (no boards: *Spec complete*) / *Smart Plant Pot PCB: Enter the board's width and height.* as a link to that part's form / *Nothing ticked to manufacture*; *3 recipients selected* / *No recipients selected*; a copy's draft adds *Within your copy's 40 units* / *Over your copy's 40 units: lower the volume to 40 or less*.
+  - When PCB Assembly isn't ticked for boards that have a parts list, a neutral info line *Boards come without parts* (it doesn't count and never blocks).
+  - **Send quote request** (primary, full width), greyed until it can go with the reason under it. Then *You can withdraw any request before a manufacturer responds.*
+- [ ] The reasons **Send quote request** waits, in this order, the first one shown: a field's own error (Quantity, Also price for, Targeted Price, Timeline); *There are no files to send.*; the spec line above; *Pick at least one manufacturer.*; *Tick at least one service to quote.*; *Price up to three quantities.*; a quantity a copy can't make; *Each quantity once.*; *Enter a targeted price above $0, or leave it empty.*; *Pick a timeline that ends after it starts.*; *Pick a timeline that hasn't passed.*; a manufacturer that can't build the draft (*… can't build this: Needs 6 layers, makes up to 4.*); and for a copy's draft, a manufacturer whose minimum is above the units left: *Penang Precision Assembly's minimum order is 50 pcs, more than your copy can make (40 units left). Pick a manufacturer with a lower minimum.*
+- [ ] Below a 1024 px page, a bar sticks to the bottom with *2 of 3 ready* and **Send quote request**.
+- [ ] **Send quote request** (it shows busy while sending):
+  - makes request *RFQ-1043* to every manufacturer in Send to, each with its own quote waiting as **Pending**;
+  - the ticks become the boards' own settings, so the quote, checkout and order price and show what was asked: PCB Assembly ticked turns a board's assembly on (its saved settings, else the standard ones) and unticked turns it off; Parts Sourcing ticked sets Parts Selection to By Manufacturer, unticked to By Customer; Stencil ticked adds a stencil (saved, else standard), unticked takes it off;
+  - shows the toast *Quote request sent to 3 manufacturers* and opens the draft's Quotes page with the focus on its heading (CL-063); the draft moves from the Draft tab to the Quotes tab; each manufacturer's conversation in Messages starts with the request (CL-063).
+- [ ] Once sent, the draft can't be removed from Draft (*This draft has gone to manufacturers. Delete it from the Quotes tab instead.*) or updated from the project.
+- [ ] Opened from **Re-Request** on the Quotes page (CL-063), the form starts with that request's answers: services, assembly options, quantities, targeted price, timeline and requirement. A timeline that has already started keeps its length from tomorrow.
+
+**Prototype only (nothing to build):** eight sample manufacturers stand in for real ones, each marked with the **Sample manufacturer** chip (on cards, the drawer, Compare and Send to). Their facts differ on purpose so every fit and filter shows (one makes only 1–2 layers, one has no ENIG, one no 3D printing, one no assembly…), and their 14 Compare answers are written for the prototype. **Est. cost** is IDEEZA's sample estimate times each manufacturer's price factor. After a request they answer on their own, 5 seconds apart: one that can't build the draft, or is likely to decline, declines with its reason; the others quote every quantity asked; the first one asked for assembly and parts sourcing suggests two substitute parts. The real product sends the request to real manufacturers, who answer from their own panel.
+
+### Design
+
+- O02 Page Header with the breadcrumb on all three pages; M48 Empty State cards for no match, nothing to compare and a missing draft.
+- Select Manufacturer: A07 Search; the filter chips and floating panel of the Blog toolbar (the DS Menu surface, A08 Checkbox rows for many, A08 Radio rows for one); cards on the surface with a 1 px border (brand border when ticked) and the header in an inner box; A16 Avatar with initials; A17 Badge for the fit (with its dot) and for **Sample manufacturer**; A18 Tag chips, with a ✓ icon when matching; the figures' labels in small capitals; A08 Checkbox for the tick; A01 secondary and primary SM buttons; the sticky bar (surface, border, shadow 2, 16 px from the bottom).
+- View Details: M08 Drawer, 560 px, full screen on a phone, with the label : value rows.
+- Compare: a table with a subtle header row and hairlines (blocks below 720 px); A02 Icon Button (ghost) with the ⊗ icon to remove; A01 primary LG **Continue to quotes**.
+- Request Quote: the form in one card with grey section bars; checkbox cards with the A08 Checkbox; the shared choice chips for the Assembly options; A12 Number Input for the quantities; A06 text field with a *$* prefix; date fields; the DS Textarea; A17 brand Badges for the spec chips and a neutral one for *6 Files*; A01 outline-brand SM **Add Another**; A03 Link with a + icon for **Also price another quantity**; A02 Icon Button to remove a row; the rail card with success and warning icons; A01 primary LG **Send quote request** with its loading state; the app's toast.
+- Touch targets 44 px on a touch screen.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![Select Manufacturer: search and the four filters, then manufacturer cards with the fit badge and what fails, capability and service chips, lead time, MOQ, estimated cost for the quantity with its price per unit, on-time rate, View Details and Request Quote](docs/changelog/2026-11-30-mfg-select-after.png) |
+| ![Compare manufacturers: the ticked manufacturers side by side, with fit for your project, estimated cost, rating, on-time and certifications above the 14 capability rows](docs/changelog/2026-11-30-mfg-compare-after.png) |
+| ![Request Quote: what the manufacturer will receive with each part's spec, the services ticked to match the draft, and the bar with 3 of 3 ready and Send quote request](docs/changelog/2026-11-30-mfg-request-after.png) |
+
+---
+
+## CL-061 Manufacturing: send a project to manufacturing and set its specifications
+
+**In the prototype:** 30 November 2026 · **Jira:** [PR-9856](https://ideeza.atlassian.net/browse/PR-9856) · **Production:** Not started
+
+**Screen:** Sidebar › **Manage Works** › **Manufacturing** (`/manufacturing`, tabs `?tab=draft|quotes|active|history`); a project's or a product's ⋯ › **Send to manufacturing** (`/projects/<project>`, `/projects/<project>/products/<product>`); a bought Physical copy's row (`/projects/purchased/<project>?tab=physical`); Manufacturing Details (`/manufacturing/drafts/<draft>`), PCB Details (`/manufacturing/drafts/<draft>/pcb/<part>`) and 3D Details (`/manufacturing/drafts/<draft>/3d/<part>`); the Manufacturing block on the project page and the product page, and the Manufacturing line on My projects cards. Web.
+
+A maker can have their own project, one of its products, or a Physical copy they bought made by a manufacturer. **Send to manufacturing** turns what the build made into a draft: its boards and 3D parts with their specifications, the files a manufacturer needs, and one quantity. The maker checks or changes the specifications, sees IDEEZA's estimate, and goes on to pick manufacturers. Choosing manufacturers and asking for quotes is CL-062; the quotes are CL-063, checkout is CL-064, orders are CL-065 and the Dispute Center is CL-066.
+
+### What to build
+
+**Where it lives**
+
+- [ ] **Manufacturing** in the sidebar's **Manage Works** group (CL-054) is a link to `/manufacturing`, with its factory icon. It is not greyed and has no *Soon*.
+- [ ] ⌘K lists *Manufacturing: Drafts* (the Draft tab) and *Manufacturing: Active orders* (the Active Order tab) under Pages.
+
+**The Manufacturing page**
+
+- [ ] Title **Manufacturing**, then the tabs **Draft · Quotes · Active Order · Order History**. Each tab is a pill with its count in two digits (*02*, *00*); the open tab is the tinted pill with a solid count, as on My projects. Each count is the number of rows under that tab.
+  - Draft: drafts not sent to any manufacturer. Quotes: drafts sent, with no order yet. Active Order: orders that aren't Completed, Refunded or Cancelled. Order History: those three.
+  - The tab is in the address (`?tab=quotes`), so Back and a link land on it. One Tab stop for the strip; ← → Home End move and open a tab. Centred from 720 px; they wrap on a phone.
+- [ ] One card per row, newest first (a draft by its last change, a Quotes row by its latest request, an order by when it was paid):
+  - the picture (48 px) and the name, both opening the row's place (a draft: Manufacturing Details; a Quotes row: its Quotes page, CL-063; an order: the order, CL-065); a draft from a bought copy names the copy under the name (*Copy #7 of 50 · Business use*);
+  - **Show Files (6)** under the name (below);
+  - **Type Included**: icons for **PCB**, **Code** and **3D**, only the kinds the row holds (PCB and 3D only while their group is ticked; Code when firmware goes with it); none: —;
+  - **Cost** with an ⓘ, then the amount (*$1,248.45*), and on a draft its quantity beside it (*5 pcs*). Nothing to price: —. The ⓘ is a tooltip on hover, focus or tap (Escape closes it) saying what the number is:
+    - a draft: *IDEEZA's estimate for 5 pcs of everything ticked. Manufacturers' quotes give the real price.*;
+    - a Quotes row: *The lowest quote received so far.*, or with no quote yet *No quote yet: this is IDEEZA's estimate. Quotes give the real price.*;
+    - an order: *What you paid, with shipping and tax.* (refunded: *What you paid. It came back to you as a refund.*; cancelled: *What you paid. It came back when the order was cancelled.*);
+  - the action: a draft **Select Manufacturer** (opens Select Manufacturer, CL-062); a Quotes row **View** (its Quotes page); an order its status chip with the line under it (CL-065);
+  - ⋯ at the row's end (beside the name on a phone): a draft **View Details** · **Remove from Draft**; a Quotes row **Delete**; an order the order's own menu (CL-065).
+- [ ] **Remove from Draft** asks first: *Remove from Draft?* · *Smart Plant Pot leaves Draft with its specifications. You can undo this right after.* · **Cancel** · **Remove from Draft** → toast *Removed from Draft* with **Undo**, which puts the draft back where it was.
+- [ ] **Delete** on a Quotes row asks first: *Delete Smart Plant Pot?* · *Its quote request is withdrawn from the 2 manufacturers still quoting, and the project leaves Manufacturing with its quotes. You can't undo this.* (none still quoting: *The project leaves Manufacturing with its quote requests and quotes. You can't undo this.*) · **Cancel** · **Delete** → toast *Smart Plant Pot deleted*. A project with an order can't be deleted (*This project has an order, so it can't be deleted.*).
+- [ ] **Show Files (6)** opens *Files for Smart Plant Pot* · *What the manufacturer receives with your quote request.* One row per file in the draft's order: an icon, the file name (*smart-plant-pot-board-files.zip*), its kind (*Board files*, *Parts list*, *Component placement*, *3D model*, *Firmware*) and its size (*48 KB*, *1.4 MB*); under the list *6 files · 1.6 MB in all*. No files: *No files yet: the build made nothing a manufacturer needs.* Only ✕ closes it. An order row shows the files its request sent.
+- [ ] Empty tabs, each a state card:
+  - Draft: *Nothing to manufacture yet* · *Pick a built project or a Physical copy. It waits here as a draft until you pick manufacturers.* · **Choose what to manufacture** (below).
+  - Quotes: *No quote requests yet* · *Pick manufacturers for a draft and request quotes. The project waits here for their answers.* · **Go to Draft** when there are drafts, else **Go to My projects**.
+  - Active Order: *No active orders* · *Accept a quote and pay for it. The order stays here until it's delivered and you confirm it.* · **Go to Quotes** when there are quote rows (else no button).
+  - Order History: *No finished orders yet* · *Completed, refunded and cancelled orders show here.* · **Go to Active Order** when there are active orders.
+- [ ] Phone (a row under 720 px wide): picture and name with ⋯ on the first line, Type Included and Cost side by side, the action full width under them.
+- [ ] While the record loads, a quiet skeleton (title bar, tab bar, three rows), never an empty flash.
+
+**Choose what to manufacture (the empty Draft tab)**
+
+- [ ] A dialog (a bottom sheet on a phone): *What do you want to manufacture?* · *Pick a built project or a Physical copy with units left. Its boards and 3D parts become a draft.*
+- [ ] Radio cards (one Tab stop, arrow keys move the pick), in two groups:
+  - **Your projects**: each of your projects that has something built to make, with its picture and *Your project · 2 products built*;
+  - **Your Physical copies**: each bought Physical copy with units left that isn't for sale, with *Copy #7 of 50 · Business use · 40 units left*.
+- [ ] The first card is picked. The button names what happens: a project **Make the draft** (makes it, or opens the one already waiting, as Send to manufacturing does); a copy **Open the copy** (its page, where its own **Send to manufacturing** makes the draft), with *Its Send to manufacturing makes the draft, up to the units left.* under it. A refusal shows in the error colour under the button.
+- [ ] Nothing to pick: *Nothing is built yet. Build a project first, then send it from here or from its page.* · **Go to My projects**. While reading: *Reading your projects…*.
+
+**Send to manufacturing (the ways in)**
+
+- [ ] The project page's ⋯ (owner only, not in a preview) has **Send to manufacturing** with *Pick manufacturers and get quotes* under it and the factory icon, in the first group after **Edit name and description** and **Share to Innovations**. There is no button for it in the header.
+- [ ] The product page's ⋯ (owner only) has the same item, after **Edit name and description** and **Open chat “…”**. In a project of several products it makes that product's own draft, named *Smart Home Kit · Hub* (project · product), kept apart from the whole project's draft. In a project of one product it is the project's draft.
+- [ ] Nothing built: the item stays in the menu, greyed, with *Build the project first: there's nothing to manufacture yet.* in place of its sub-line. A refusal on pressing shows the same way.
+- [ ] My projects › Purchased › a project, **Physical NFT** tab: each copy row in **Your copies** has **Send to manufacturing** (secondary) before **Sell this copy** and **Download files** (CL-053). It makes a draft of the products the copy covers, named after the project, its quantity capped by the units left. It is greyed with the reason under the row:
+  - for sale: *Take the copy off sale first: a copy for sale can't be manufactured.*
+  - no units left: *No units left on this copy to manufacture.*
+  - Under the list: *Send to manufacturing makes a draft of what a copy covers, up to its units left; the units are used once the order is paid. No units are made with a copy while it's for sale.*
+- [ ] One waiting draft per source: per project, per product of a project of several, per bought copy. Pressing **Send to manufacturing** again opens the draft already waiting. Once a draft is sent to manufacturers, the next press makes a new draft.
+- [ ] A new draft opens its Manufacturing Details with the toast *Draft made from Smart Plant Pot*; an existing one just opens.
+
+**What a draft holds**
+
+- [ ] A draft is a copy of what the build made at the moment **Send to manufacturing** was pressed; later changes to the project don't move it. For each built product:
+  - a board, *Smart Plant Pot PCB*, when the product's spec has a board and its PCB is built: the layers and size the build detected, its parts list, and the parts' placement;
+  - an enclosure, *Smart Plant Pot enclosure*, when its 3D piece is built: its outer size, and its 3D model when the build has one;
+  - the files a manufacturer receives, named after the product: board files (*smart-plant-pot-board-files.zip*), parts list (.csv), placement (.csv), the 3D model (.glb) when there is one, and the firmware when the code is built (under its own file name, with the product's name in front when the draft has several products).
+- [ ] Data the build doesn't have stays empty; nothing is made up.
+- [ ] Every setting starts at its standard value, with two exceptions: **PCB Assembly** starts on (Parts Selection **By Manufacturer**) when the board has a parts list, and a copy bought for **Business use** starts its boards on **LeadFree HASL**.
+- [ ] The quantity starts at 5; a copy's at 5 or its units left, whichever is lower. Both groups (boards, 3D parts) start ticked when the draft has them.
+
+**Manufacturing Details**
+
+- [ ] Breadcrumb *Manufacturing › Manufacturing Details*, the draft's name as the title. Under it: a copy's draft names the copy as a link to its page (*Copy #7 of 50 · Business use*), and the build it was made from, *Made from Smart Plant Pot's build of 29 Nov 2026* (the newest build when its products differ).
+- [ ] Right of the title: *Estimate **$84.15** for 5 of everything ticked · before shipping · quotes give the real price* and **Select Manufacturer** (primary). On a phone the estimate line goes under the header.
+  - Both groups unticked: **Select Manufacturer** is greyed with *Tick PCB Items or 3D Module to choose what gets made.* under it, and the estimate line goes.
+- [ ] **Quantity** under the header: a number field with − and + (any whole number from 1 up to 100,000), with *of each part* beside it (a copy: *40 units left on your copy*). A valid number is saved at once and every price follows. Errors under it: *Enter a whole number of 1 or more.*, *Up to 100,000 at a time.*, *This copy can make 40 more units (Copy #7 of 50 · Business use).* Leaving the field with an error puts back the saved number.
+- [ ] A copy's draft adds the line *Files go to the manufacturer with your request. You don't need to download them.*
+- [ ] Your own project changed after the draft was made (its products, boards, sizes, parts lists or files differ): an info banner *The project has changed since this draft was made* with **Update from project** → toast *Draft updated from the project*. Each part still in the project keeps the specification you saved; a board's layers and size follow the new build unless you changed them by hand; a new kind of part comes in ticked; the quantity and the copy stay. Refused once sent: *This draft has gone to manufacturers, so it can't change any more.*; nothing built any more: *The project has nothing built to manufacture now.* A copy's draft never shows this banner.
+- [ ] One group per kind the draft holds: **PCB Items (2 items)** and **3D Module (1 item)**. Each head has a checkbox (the whole head is the control), the kind's icon, the title, a **Left out** chip while unticked, and on the right **Grand Total** (*$62.75*) with *For 5 pcs of each part* under it (unticked: the total greyed and *Not in the request*). A group left out leaves the request and the estimate.
+- [ ] A board row: picture, name, a product chip when the draft has several products, and its spec in one line, *4 Layer · 92 × 64 mm · ENIG* (finishes written *HASL (with lead)*, *Lead-free HASL*, *ENIG*); **Per Unit** (*$12.55*); **Assembly**, a switch with its meaning under it, *Parts soldered on, ready to use* or *Bare boards: no parts soldered on*; **Edit Specification** (opens PCB Details).
+  - The switch is the same setting as **PCB Assembly** on PCB Details and is saved at once; the row's Per Unit follows (e.g. *$1.29* bare, *$12.55* assembled).
+- [ ] A 3D row: picture, name, *PETG · Surface finish · 110 × 80 × 24 mm* (or *No surface finish*), **Per Unit**, the Assembly column empty, **Edit Specification** (opens 3D Details).
+- [ ] The numbers add up everywhere: Per Unit × quantity = a row's share of Grand Total = its Calculated Price on the form; the estimate = the ticked groups' Grand Totals.
+- [ ] Phone (a row under 720 px): the part on top, Per Unit and Assembly side by side, **Edit Specification** full width.
+- [ ] Not there: *This draft isn't here any more* · *It may have been removed from Draft or deleted from Quotes.* · **Go to Manufacturing**.
+
+**PCB Details**
+
+- [ ] Breadcrumb *Manufacturing › Manufacturing Details › PCB Details*, the board's name as the title, *Part 1 of 2* under it when the request sends more than one part.
+- [ ] **Save change** (secondary) and **Next: Smart Plant Pot enclosure** (primary).
+  - **Save change** is greyed until something changed (tooltip *Nothing changed yet*); it saves, says *Smart Plant Pot PCB saved* and goes back to Manufacturing Details.
+  - **Next** names the next part of the draft not looked at yet (saved, or passed with Next), else **Next: Select Manufacturer**. It saves first. While the form has a problem it is greyed with the tooltip *Fix the form first: Enter the board's width and height.*, and pressing it says the problem in a toast.
+- [ ] At the top: an info banner *Every field already has a standard setting that works for most boards. Change only what you need.*, the line *Detected 2 layer board of 50.2x56.17mm (1.98x2.21 inches).*, and the board's top and bottom drawn side by side from the draft and the form (its size, the colour and finish picked, its parts on the side they sit on).
+- [ ] Every pick-one field is a row of radio chips with the field name on the left (over them in a form under 560 px). A chip shows its words and a radio mark at its end; the picked chip has the brand edge. One Tab stop per group, arrow keys move the pick and skip greyed chips.
+- [ ] A greyed chip can't be picked. It says why in a tooltip on hover or focus, it is its own Tab stop so a keyboard can reach the reason, and on a touch screen the reasons are written under the group, one line per reason: *2.5 oz, 3.5 oz, 4.5 oz: Heavy copper isn't offered yet*.
+- [ ] The fields, top to bottom:
+  - **Base Material**: FR-4 · Flex · Aluminum · Rogers · PTFE Teflon, with an ⓘ that opens the picked material's card: its name (*Recommended* on FR-4), what it is (*Flame-retardant fiberglass laminate*), Glass transition (Tg), Dielectric constant (Dk), Rigidity, Typical use, Relative cost, Lead time impact, and one line of advice.
+  - **Layers**: 1 · 2 · 4 · 6. The build's own count reads *2 · your design*. Another count shows a quiet warning line under the chips (warning icon and ink, no box): *Your design has 2 layers. A different value makes a different board.*
+  - **Dimensions**: width × height in two boxes and a locked *mm* unit. Errors: *Enter the board's width and height in mm.*, *Boards go up to 500 × 500 mm.* Another size than the build's: *Your design is 50.2 × 56.17 mm. A different size makes a different board.*
+  - **PCB Qty**: a select of the usual runs (5, 10, 15, 20, 25, 30, 40, 50, 75, 100 … 10,000) plus the draft's own number. Help under it: *Same quantity for every part · change it on Manufacturing Details* (a copy adds *40 units left on your copy* after a · and lists only what the copy can make). It is the draft's one quantity and is saved with the form.
+  - **Product type**: Industrial/Consumer electronics · Aerospace · Medical.
+  - **PCB Specifications**: **Different Design** 1 · 2 · 3 · 4; **Delivery Format** Single PCB · Panel by customer · Panel by Manufacturer; **PCB Thickness** 0.4mm · 0.6mm (greyed: *Not offered with the standard process*) · 0.8mm · 1.0mm · 1.2mm · 1.6mm · 2.0mm; **PCB Color** with swatches Green · Purple · Black · White · Yellow · Red; **Silkscreen** White; **Material Type** FR4 TG135 · KB6164 - TG135 · Nan Ya NP-140F · S1141 TG140 · S1000H TG155; **Surface Finish** HASL(with lead) · LeadFree HASL · ENIG.
+  - **High-spec Options**: **Outer Copper Weight** 1 oz · 2 oz · 2.5 oz · 3.5 oz · 4.5 oz (the last three greyed: *Heavy copper isn't offered yet*); **Via Covering** Tented · Untented · Plugged · Epoxy Filled & Capped · Copper paste Filled & Capped (greyed: *Not offered yet*); **Via Plating Method** Not Specified · Conductive Adhesive · Horizontal Electroless Copper Plating; **Min via hole size/diameter** 0.3mm/(0.4/0.45mm) · 0.25mm/(0.35/0.4mm) · 0.2mm/(0.3/0.35mm) · 0.15mm/(0.25/0.3mm); **Board Outline Tolerance** ±0.2mm(Regular) · ±0.1mm(Precision); **Confirm Production file** No · Yes; **Mark on PCB** Remove Mark · Order Number(Specify Position) · 2D barcode (Serial Number) · Order Number; **Electrical Test** Flying Probe Fully Test; **Gold Fingers**, **Castellated Holes**, **Blind Slots** No · Yes; **Edge Plating** No · Yes (greyed: *Not offered for these boards yet*); **UL Marking** No · Yes (Any Position) · Yes (Specify Position) (both greyed: *UL marking isn't offered yet*); **Humidity Indicator Card** No · Yes.
+- [ ] The defaults are the first value of each list above, except PCB Thickness 1.6mm, Layers (the build's count, or the nearest of 1 · 2 · 4 · 6) and Dimensions (the build's size).
+- [ ] An ⓘ beside a factory word gives one plain sentence (hover, focus or tap): Material Type, Surface Finish (*The coating on the copper pads. With lead is cheapest; LeadFree HASL or ENIG for products you'll sell.*), Outer Copper Weight, Via Covering, Min via hole size, Gold Fingers, Castellated Holes, Edge Plating, Blind Slots and Stencil.
+- [ ] A bought copy's board is the creator's design: Layers other than the design's are greyed with *Set by the creator's design*, the Dimensions boxes are locked with the same words under them, and saving a changed layer count or size is refused (*Layers and size are set by the creator's design.*).
+- [ ] Sections start with a divider and their heading; a section's switch and buttons sit at the heading's right end.
+
+**PCB Assembly**
+
+- [ ] The **PCB Assembly** heading has a switch; while it is on, **Assembly Details** (tonal) sits beside it and the fields show. Turning it off and on again brings back what was picked.
+  - **Assembly Side** as two picture cards, *Assemble top side* and *Assemble bottom side* (the board drawn with its parts on that side, a radio mark on each), and below as chips **Assembly Side (same as above)** Top Side · Bottom Side · Both Sides (greyed: *Assembly on both sides isn't offered yet*). Cards and chips are one setting.
+  - **PCBA Type** Economic · Standard, with the link **What's the difference?** that opens two lines in place: *Economic: for prototypes and small runs. …* and *Standard: for production runs. …*.
+  - **Tooling holes** Added by Manufacturer · Added by Customer; **Confirm Parts Placement**, **Stencil Storage**, **Fixture Storage** No · Yes.
+  - **Parts Selection** By Customer · By Manufacturer, with its meaning under it: *The manufacturer buys every part on the parts list* or *You send the parts to the manufacturer*.
+  - **Advanced Options**, each a select: Bake Components, Photo Confirmation, Board Cleaning, Conformal Coating (cleaning included), Special stencil, Packaging, Depanel boards & edge rail before delivery, Solder Paste, Flying Probe Test, Nitrogen reflow soldering, Function test.
+  - **PCBA remark**, a text box (*Describe your Request*).
+- [ ] Defaults when switched on: Top Side, Economic, Added by Manufacturer, No for the three storage/confirm rows, By Manufacturer.
+- [ ] **Assembly Details** opens a large dialog (a bottom sheet on a phone) of the board as the form has it, saved or not, in three tabs:
+  - **PCB**: Top · Bottom and the board drawn on that side, beside the card *PCB Specification* (PCBA Type, Assembly side, Quantity).
+  - **Bill of Materials**: Ref · Component Name · MPN · Package · Qty · Manufacturer from the board's parts list (a column the build doesn't know stays empty), *Parts detected 12*, and *Part numbers the build didn't choose are left blank. The manufacturer suggests matching parts in their quote, and you approve them.* No parts list: *No parts list yet* · *The project's build made no parts list for this board. A manufacturer can still quote the bare board.* In a narrow dialog the table turns into stacked rows.
+  - **Component Placement**: a toolbar (Download, Undo, Redo, Zoom In, Zoom Out, View details greyed with *Part details aren't available in this view yet*, Fit all in window, Alignment Indicator, Rotate Right, Flip Up and Down, Rotate Left, Flip Left and Right, an angle of 90 ° · 45 ° · 15 °, 2D · 3D with 3D greyed *3D view isn't available yet*, then Top · Bottom), the board, and the table Top Designator (or Bottom Designator) · Part Name · Comment · Footprint. Hovering a row rings its part on the board. **Download** saves that side's placement as a CSV (*smart-plant-pot-pcb-placement-top.csv*; greyed with *No parts on this side to download*). None: *No placement yet* · *This board's build has no parts list, so there is nothing to place.*; one side empty: *No parts on the bottom side*. Nothing here changes the draft; it is a way to look before it goes out.
+
+**Stencil**
+
+- [ ] The **Stencil** heading with *Order together with PCB*, an ⓘ and a switch. While it is on:
+  - **Framework**, **Step Stencil** No · Yes; **Stencil Side** Top only · Bottom only · Top + Bottom(On Single Stencil) · Top + Bottom(On Separate Stencils);
+  - **Dimensions** Standard Size · Custom Size: standard is a select of sizes (*380\*280(Valid Area 360mm\*200mm, $7.11 ,0.8kg)* and three more); custom is width × height in mm, up to 736 × 736 (*Enter the stencil's width and height in mm, up to 736 × 736.*);
+  - **Stencil Qty** (*Stencil Qty is 1 or more.*); **Thickness** Select by Manufacturer · Select by Customer, the second opening **Stencil thickness** 0.08mm … 0.20mm (*Pick a stencil thickness.*);
+  - **Stencil Process Type** Solder paste stencil · Red glue stencil; **Fiducials** No Fiducial · Etched Through · Etched Half into board; **Confirm Production file** No · Yes; **Engrave Text** No · Yes, Yes opening a text box of up to 40 characters (*Type the text to engrave.*); **Package Box** With Manufacturer logo · Blank box;
+  - **Remark Stencil (optional)** and the two-line **Note:** about aperture openings and paste layers.
+
+**Charge Details (PCB and 3D)**
+
+- [ ] Beside the form (under it below 1024 px; sticky from 1024 px): **Charge Details** with an **Estimate** chip.
+  - A line for each priced choice that adds money, for the whole quantity (*Bare board (2 layers)*, *Surface Finish*, *PCB Color* …). Choices at their standard setting fold into one line *Standard options $0.00*.
+  - While PCB Assembly is on, the group **Economic PCBA Price** (or **Standard PCBA Price**), which opens and closes: Components (*You send the parts* with By Customer), Extended components fee, SMT Assembly, Hand-soldering labor fee, Manual Assembly, and any storage, placement check or advanced option that costs. A line with nothing to charge shows *-*.
+  - While the stencil is on, a **Stencil** line after the group.
+  - **Calculated Price** (*$62.75*), the sum of the lines; then *Additional charges may apply for special cases*, whose link opens a short note on what can cost more.
+- [ ] Every line follows every choice and the quantity as you pick, before saving.
+- [ ] Phone (under 720 px): a bar sticks to the bottom with *Calculated Price* and its amount, and **Next** (3D Details: **Save change**).
+
+**3D Details**
+
+- [ ] Breadcrumb *Manufacturing › Manufacturing Details › 3D Details*, the part's name as the title, and **Save change** (primary). It is off until something changed or while the form has a problem, with the reason given to screen readers (*Change something to save it.*, or the problem); it saves, says *Smart Plant Pot enclosure saved* and goes back to Manufacturing Details.
+- [ ] An info banner *Every field already has a standard setting that works for most enclosures. Change only what you need.*
+- [ ] **3D Layout Viewer**: the part's picture and an eye button that opens a viewer with the part's own model (drag to turn, Zoom in, Zoom out, Reset the view). No model: *No 3D model yet* · *This part's build made no 3D model, so there is nothing to turn here.* with its size; a model that fails: *This model couldn't be loaded* · *Close the viewer and open it again.*
+- [ ] Radio chips in equal cells (field name on the left from 720 px):
+  - **3D Technology** SLA (Resin) · MJF (Nylon) · SLM (Metal) · FDM (Plastic) · SLS (Nylon) · WJP (Resin) · BJ (Metal), with *Not sure? Keep the default — it suits most enclosures.* under it;
+  - **Material**, the list of the picked technology (SLA: 9600 Resin · Black Resin · Image Black · 8228 Resin · 8001 Resin · CBY Resin · X Resin · Grey Resin · LEDO 60600 Resin · 9000 HE Resin; FDM: PLA · PETG · ABS · ASA · TPU; …). A new technology keeps the material when it offers it, else picks its first;
+  - **Color** with swatches White · Purple · Black;
+  - **Surface Finish** Yes · No, as two halves.
+- [ ] **Qty**: a number field, the draft's one quantity, with *Same quantity for every part · change it on Manufacturing Details* and the same errors as Manufacturing Details.
+- [ ] **Product Desc**: a field that opens a two-level menu, five categories (Enclosure, Block, Plate, Cylinder · Connectors, Brackets, Fasteners · Irregular shape · Office Appliance and Accessories · Toy and Entertainment), each opening its items with their HS code (*Plastic Enclosure – HS Code 392690*) and **Other**. The field shows the item picked. **Other** adds a **Describe Product Desc** box that must be filled (*Describe the Product Desc to save it.*). Under it: *Used on the customs form when the parts ship to you. The default fits an enclosure.* On a narrow screen a category opens its items in place, with a row back. Keyboard: ↓ opens, → opens a category, ← goes back, Enter picks, Escape closes.
+- [ ] **Remark 3D (optional)**, a text box (*Describe your Request*).
+- [ ] Defaults: SLA (Resin), 9600 Resin, White, Surface Finish Yes, *Plastic Enclosure – HS Code 392690*.
+- [ ] Charge Details as above, with **Material** and **Surface Finish** lines.
+- [ ] Not there: *We couldn't find this 3D part* · *It isn't in this draft any more, or the link is wrong.* · **Back to Manufacturing Details**; the draft gone: *We couldn't find this draft* · *It may have been removed from Draft, or the link is wrong.* · **Back to Manufacturing**.
+
+**Leaving a form with changes not saved**
+
+- [ ] A link anywhere in the app, the browser's or the phone's Back, and closing or reloading the tab ask first. Nothing is written until **Save change** or **Next**.
+  - PCB Details: *Leave without saving?* · *Your changes to this board aren't saved. Press Save change to keep them.* · **Keep editing** · **Leave without saving** (danger).
+  - 3D Details: *Leave without saving?* · *Your changes to Smart Plant Pot enclosure won't be kept.* · **Cancel** · **Leave**.
+- [ ] PCB Details' missing states: *This draft isn't here any more* · **Go to Manufacturing**; *This board isn't in the draft any more* · **Back to Manufacturing Details**; a 3D part's address: *This part isn't a board* · **Open its 3D Details**.
+
+**Manufacturing on the project and product pages**
+
+- [ ] For the owner only, the project page's header shows one Manufacturing block under the description, and the product page under its description, when the project (or that product) has work in Manufacturing. No work: nothing is drawn.
+- [ ] The block says plainly where the work stands: a factory icon in a tinted square; a head in plain words with the order's chip beside it; one line under it; a button at the right. It shows the one thing that needs the maker most:
+  - an open order, the most urgent first (Needs your answer, Delivered, Disputed, Refund Requested, Cancel Requested, Shipped, In Progress, Accepted): **In manufacturing** with its status chip, *ORD-102394 · 20 pcs · Arrives by 10 Dec* (the order's own line, CL-065), **View order**;
+  - else a quote accepted but not paid: **Manufacturing quote accepted**, *Not paid yet. Production starts once you pay.*, **Continue to checkout**;
+  - else quotes: **Getting manufacturing quotes**, *2 quotes received · 1 manufacturer still quoting*, **View quotes** (the Quotes tab when several drafts are quoting);
+  - else a draft not sent: **Manufacturing draft**, *Not sent to manufacturers yet*, **Open draft**;
+  - else the last completed order: **Manufactured before** with its chip, *ORD-102380 · 50 pcs*, **View order**.
+- [ ] Anything else open is named, never "+1 more": a third line *Also in Manufacturing:* with a link for each kind, *1 more order*, *1 quote request*, *1 draft* (or *1 more draft* beside a draft). One opens that order, that draft's Quotes page or that draft; several open the Manufacturing page's Active Order, Quotes or Draft tab.
+- [ ] A product counts the drafts made from it alone and the project's drafts that hold its parts, and only orders that include its parts.
+- [ ] In a narrow column the button goes under the words, lined up with them. The way in stays the ⋯ menu.
+
+**Manufacturing on My projects cards**
+
+- [ ] A project card in My projects (any tab) with work in Manufacturing adds a line under its count and date: the factory icon and the block's head with the few words after it: *In manufacturing · Refund Requested*, *Manufacturing quote accepted · not paid*, *Getting manufacturing quotes · 2 in*, *Manufacturing draft*, *Manufactured before*; then what else is open, *· +1 quote request*, *· +1 more order*, *· +1 draft*. It is plain text cut to one line; the card stays one link.
+- [ ] A Purchased card shows only the work sent from that purchase's copies, never the creator's project's own.
+
+**Prototype only (nothing to build):** each account gets sample work planted once on its demo projects in My projects, so every tab and state shows from the first visit: a draft on BLE Data Logger, a quote request in every state on Heart Rate Band, orders in every status on Gesture LED Lamp and Smart Plant Pot, and a bought copy's draft (*Air Quality Room Sensor*, *Copy #7 of 50 · Business use*). IDEEZA's estimate (Per Unit, Grand Total, Charge Details, the Cost of a draft) is worked out from a small sample price table, and the file sizes in Show Files are made up.
+
+### Design
+
+- Sidebar: the Manage Works group row as in CL-054.
+- O02 Page Header with the breadcrumb on every page but the Manufacturing page; the hub tabs as My projects' pills (a real tablist, 36 px, 44 px on a phone); row cards on the surface with a 1 px border; the ⋯ Menu on an A02 Icon Button; A03 Link for **Show Files**; A19 Tooltip for Cost ⓘ; A17 Badge chips; M48 Empty State cards; M11 Confirm Dialog for **Remove from Draft** and **Delete**; the app's toast with **Undo**; A21 Skeleton while loading.
+- M07 Modal for Show Files and *What do you want to manufacture?* (an M09 bottom sheet under 768 px), radio cards with the A08 Radio.
+- Manufacturing Details: the A08 Checkbox on each group head, A10 Toggle for Assembly, A12 Number Input for Quantity, A01 tonal **Edit Specification**, A01 primary **Select Manufacturer**, M01 Alert (info) for the project-changed banner, A17 Badge for **Left out** and the product chip.
+- The forms: one choice chip everywhere (the DS input shell, 36 px, radius lg, the 1.5 px input edge and fill; the A08 Radio sm at its end; brand edge and ink when picked; the input's disabled fill and the A19 Tooltip when greyed; the 3 px brand focus halo); A06 text fields and Select menus; the DS Textarea; A24 Divider before each section heading; A10 Toggle in the heading row; M10 Popover for the Base Material card; the shared InfoTip for ⓘ; M01 Alert (info) at the top; the warning line under Layers and Dimensions in the DS warning icon and text colour with no box.
+- Charge Details: a card with an A17 neutral **Estimate** chip, the total in the brand colour. The phone bar: surface, border, shadow 2, sticky 16 px from the bottom.
+- Assembly Details: M07 Modal size xl (M09 under 768 px) with the project page's tab strip and the Segmented control; the toolbar as A02 Icon Buttons with tooltips.
+- The leave question: M07 alert dialog on PCB Details, M11 Confirm Dialog on 3D Details.
+- The Manufacturing block: a surface card with a 1 px border, radius lg, 16 px inside; the factory icon (20 px) in a 40 px brand-subtle square; the head `text-md` semibold with the A17 order Badge; the lines `text-sm` secondary, the *Also in Manufacturing* names as A03 Links sm; the button A01 secondary md. The My projects line: the factory icon 14 px, `text-sm` secondary, one line.
+- Touch targets 44 px on a touch screen.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| After |
+| --- |
+| ![The Manufacturing page on its Draft tab: the tabs Draft, Quotes, Active Order and Order History with their counts, and a draft row with Show Files, Type Included, Cost with its info icon and quantity, Select Manufacturer and the ⋯ menu](docs/changelog/2026-11-30-mfg-hub-after.png) |
+| ![Manufacturing Details: the draft's Quantity, the estimate beside Select Manufacturer, and the PCB Items and 3D Module groups with Grand Total, each row's Per Unit, Assembly switch and Edit Specification](docs/changelog/2026-11-30-mfg-details-after.png) |
+| ![PCB Details: the note that every field already has a standard setting, the board's top and bottom drawn, and Base Material and Layers as pick-one chips, the build's own layer count marked “your design”](docs/changelog/2026-11-30-mfg-pcb-after.png) |
+| ![A project page whose header shows the Manufacturing block: In manufacturing with the Needs your answer chip, the order's number, quantity and Production waits for you, Also in Manufacturing: 1 more order, and View order](docs/changelog/2026-11-30-mfg-project-line-after.png) |
+| ![My projects: cards with a Manufacturing line under the count and date, such as In manufacturing · Refund Requested and In manufacturing · Cancel Requested, and Manufacturing draft on a bought copy](docs/changelog/2026-11-30-mfg-myprojects-after.png) |
+
+---
+
 ## CL-060 Dialogs and drawers: the title sits beside ✕ when there is no icon
 
-**In the prototype:** 29 November 2026 · **Jira:** [PR-9845](https://ideeza.atlassian.net/browse/PR-9845) · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9845](https://ideeza.atlassian.net/browse/PR-9845) · **Production:** Ready for development
 
 **Screen:** Every dialog and drawer drawn with the design system's modal (M07, and its bottom-sheet form on phones) or drawer (M08), across the website. Web.
 
@@ -138,7 +1682,7 @@ Shown on a dialog that is new in this release, so there is no before.
 
 ## CL-059 Project Contributors: who has access, with which role and modules
 
-**In the prototype:** 29 November 2026 · **Jira:** [PR-9844](https://ideeza.atlassian.net/browse/PR-9844) · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9844](https://ideeza.atlassian.net/browse/PR-9844) · **Production:** Ready for development
 
 **Screen:** A project page's **Contributors** tab (`/projects/<project>?tab=contributors`; `?tab=team` opens it too). The owner manages people here. Everyone else sees a read-only list. Web.
 
@@ -247,7 +1791,7 @@ A new feature, so there is no before.
 
 ## CL-058 Hourly contracts: the work diary and reviewing hours by session
 
-**In the prototype:** 29 November 2026 · **Jira:** [PR-9843](https://ideeza.atlassian.net/browse/PR-9843) · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9843](https://ideeza.atlassian.net/browse/PR-9843) · **Production:** Ready for development
 
 **Screen:** Freelance › Orders › an hourly order (`/freelance/orders/<order>`), its Order Details (`/freelance/orders/<order>/details`), and its weekly rows in Freelance › Payments (`/freelance/payments`). Web.
 
@@ -358,7 +1902,7 @@ A new feature, so there is no before.
 
 ## CL-057 Freelance orders: milestones, delivery, requests and Payments
 
-**In the prototype:** 29 November 2026 · **Jira:** [PR-9842](https://ideeza.atlassian.net/browse/PR-9842) · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9842](https://ideeza.atlassian.net/browse/PR-9842) · **Production:** Ready for development
 
 **Screen:** Freelance › **Orders** (`/freelance/orders`), an order (`/freelance/orders/<order>`), its **Order Details** (`/freelance/orders/<order>/details`), and Freelance › **Payments** (`/freelance/payments`). Web.
 
@@ -482,7 +2026,7 @@ A new feature, so there is no before.
 
 ## CL-056 Pay for a hire: escrow, with IDEEZA's 10% fee on top
 
-**In the prototype:** 29 November 2026 · **Jira:** [PR-9841](https://ideeza.atlassian.net/browse/PR-9841) · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9841](https://ideeza.atlassian.net/browse/PR-9841) · **Production:** Ready for development
 
 **Screen:** Freelance › a job › **Hire Now** on a proposal (`/freelance/jobs/<job>/hire/<proposal>`), or **Fund Escrow** on an accepted direct offer (`/freelance/jobs/<job>/offer`). Web.
 
@@ -569,7 +2113,7 @@ A new feature, so there is no before.
 
 ## CL-055 Freelancer profile, and a short profile in a drawer
 
-**In the prototype:** 29 November 2026 · **Jira:** [PR-9840](https://ideeza.atlassian.net/browse/PR-9840) · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9840](https://ideeza.atlassian.net/browse/PR-9840) · **Production:** Ready for development
 
 **Screen:** Freelance › a job › Browse Freelancers › a freelancer (`/freelance/jobs/<job>/freelancers/<freelancer>`); the short profile on Browse Freelancers and on the job page (`?freelancer=<freelancer>` on either). Web.
 
@@ -644,7 +2188,7 @@ A new feature, so there is no before.
 
 ## CL-054 Freelance: post a job and hire from the proposals
 
-**In the prototype:** 29 November 2026 · **Jira:** [PR-9839](https://ideeza.atlassian.net/browse/PR-9839) · **Production:** Not started
+**In the prototype:** 29 November 2026 · **Jira:** [PR-9839](https://ideeza.atlassian.net/browse/PR-9839) · **Production:** Ready for development
 
 **Screen:** Sidebar › **Manage Works** › **Freelance** (`/freelance`): Job Posts; Post a Job (`/freelance/jobs/new`); a job (`/freelance/jobs/<job>`), its edit (`/freelance/jobs/<job>/edit`), a proposal (`/freelance/jobs/<job>/proposals/<proposal>`) and Browse Freelancers (`/freelance/jobs/<job>/freelancers`). Web.
 
@@ -3304,6 +4848,10 @@ Demo stand-ins (prototype only): the codes IDEEZA100 (100 credits), WELCOME50 (5
 
 **In the prototype:** 15 November 2026 · **Jira:** none (the owner asked for no ticket) · **Production:** Not started
 
+**Changed by [CL-077](#cl-077-mobile-app-popups-every-sheet-and-menu-in-one-quieter-style) and [CL-078](#cl-078-mobile-app-design-system-colours-layers-motion-and-sizes-on-every-screen)** (2 December 2026): every sheet and menu is drawn on the page colour with 16 px titles and 48 px rows, and no menu has a Cancel (CL-077); top bars, the tab bar and rows are 48 tall, and every colour, layer, timing and box size comes from the design system (CL-078). Build those parts from CL-077 and CL-078.
+
+**Changed by [CL-069](#cl-069-mobile-app-messages-the-name-beside-back-how-they-stand-in-the-subject-line-a-freelancers-profile-on-the-web)** (30 November 2026): inbox rows say how they stand in the subject line (no chip beside the name), a conversation's name sits beside Back, and a freelancer's name opens View profile on the web. Build those parts from CL-069.
+
 **Changed by [CL-040](#cl-040-mobile-app-the-same-as-the-website-a-to-z)** (24 November 2026): the buy page's box (a tab per NFT, the bar names the pick), My projects with what you bought, the profile (Timeline, Projects), the mint's Review step and the other places listed there now follow the website. Build those parts from CL-040.
 
 **Screen:** the whole mobile app at `/m`. The owner reviewed it and asked that it work the way a phone app works, not like the website made smaller. Every screen was reworked by area. Nothing was removed: things moved, were grouped, or went one tap deeper.
@@ -3399,6 +4947,8 @@ Demo stand-ins (prototype only): testnet money, demo buyers (Mira, Leo, Sam), sa
 ## CL-009 Mobile app: splash, onboarding, Welcome and Log In
 
 **In the prototype:** 9 November 2026 · **Jira:** not created yet (a Story under PR-9007 once Jira is connected) · **Production:** Not started
+
+**Changed by [CL-076](#cl-076-mobile-app-log-in-and-sign-up-the-way-in-opens-on-log-in-with-a-larger-form)** (2 December 2026): there is no Welcome screen; the way in opens on Log In, and Log In and Sign up have the logo, a larger title and a 48 px form on the Home's glow. Build the way in from CL-076; the splash and the onboarding stay as here.
 
 **Screen:** the mobile app's way in, in the phone prototype at `/m`: the splash
 on opening, the onboarding (`/m/onboarding`), Welcome (`/m/welcome`), Log In

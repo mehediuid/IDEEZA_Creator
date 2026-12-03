@@ -455,7 +455,7 @@ export function BriefApp({ projectId }: { projectId: string }) {
     below:
       step !== "success" ? (
         // Under the card, at reading contrast.
-        <p role="status" className="m-0 inline-flex items-center gap-[6px] text-sm text-text-tertiary">
+        <p role="status" className="m-0 inline-flex items-center gap-3 text-sm text-text-tertiary">
           <span aria-hidden className="h-[6px] w-[6px] rounded-full bg-bg-success" />
           Saved as you go
         </p>

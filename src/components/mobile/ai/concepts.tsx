@@ -194,11 +194,11 @@ export function ConceptStage({
                 aria-selected={on}
                 onClick={() => onSelect(r.productId)}
                 className={cn(
-                  "flex min-h-[56px] min-w-[156px] flex-1 items-center gap-4 rounded-xl bg-bg-surface px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+                  "flex min-h-[48px] min-w-[156px] flex-1 items-center gap-4 rounded-xl bg-bg-surface px-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
                   on ? "border-[length:var(--border-width-2)] border-solid border-border-brand" : "border-[length:var(--border-width-1)] border-solid border-border-subtle",
                 )}
               >
-                <span className={cn("relative size-[38px] shrink-0 overflow-hidden rounded-lg bg-bg-subtle", r.leftOut && "opacity-50")}>
+                <span className={cn("relative size-[40px] shrink-0 overflow-hidden rounded-lg bg-bg-subtle", r.leftOut && "opacity-[var(--opacity-disabled)]")}>
                   {r.imageUrl && <Image src={r.imageUrl} alt="" fill sizes="38px" className="object-cover" unoptimized />}
                 </span>
                 <span className="flex min-w-0 flex-col">
@@ -277,7 +277,7 @@ function ConceptHero({
     return (
       <div className={cn(LIST_CARD, "flex flex-col gap-4 p-4")}>
         <div className={cn(frame, "flex flex-col items-center justify-center gap-4 bg-bg-brand-subtle")}>
-          <span aria-hidden className="absolute inset-0 bg-[image:var(--gradient-ai)] opacity-20 motion-safe:animate-pulse" />
+          <span aria-hidden className="absolute inset-0 bg-[image:var(--gradient-ai)] opacity-[var(--opacity-pressed)] motion-safe:animate-pulse" />
           <DrawingRing since={row.since ?? now} now={now} label={`Drawing ${row.name}`} />
           <span className="relative flex flex-col items-center">
             <span className={T.rowTitle}>Drawing {row.name}</span>
@@ -338,7 +338,7 @@ function ConceptHero({
   const facts = factsLine(flow, turn);
   return (
     <div className={cn(LIST_CARD, "flex flex-col gap-4 p-4")}>
-      <div className={cn(frame, "bg-bg-subtle", row.leftOut && "opacity-60")}>
+      <div className={cn(frame, "bg-bg-subtle", row.leftOut && "opacity-[var(--opacity-muted)]")}>
         {row.imageUrl && <Image src={row.imageUrl} alt={`${row.name}, concept ${flow.labels.get(row.turnId) ?? "1"}`} fill sizes="343px" className="object-cover" unoptimized />}
         <span className="absolute left-4 top-4">
           <Badge tone={row.phase === "conflict" ? "warning" : row.phase === "reading" ? "neutral" : "success"}>{status}</Badge>
@@ -348,7 +348,7 @@ function ConceptHero({
             type="button"
             onClick={onImage}
             aria-label={`Open ${row.name} full screen`}
-            className="absolute bottom-4 right-4 inline-flex size-[44px] items-center justify-center rounded-lg border-[length:var(--border-width-1)] border-solid border-border-subtle bg-bg-surface text-[color:var(--color-icon-default)] shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="absolute bottom-4 right-4 inline-flex size-[44px] items-center justify-center rounded-lg border-[length:var(--border-width-1)] border-solid border-border-subtle bg-bg-surface text-[color:var(--color-icon-default)] shadow-1 outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <Icon icon={FullScreenIcon} size={18} />
           </button>
@@ -559,7 +559,7 @@ export function BuildOptionsSheet({ flow, open, onClose }: { flow: ConceptFlow; 
                   <span className={cn(T.meta, "shrink-0 tabular-nums")}>{inBuild ? `${pickCost(pick)} credits` : "—"}</span>
                 </div>
                 {inBuild && (
-                  <span className="ml-[64px] flex">
+                  <span className="ml-32 flex">
                     <Tag disabled={flow.held} onClick={() => setQualityFor(r.productId)}>
                       Quality · {QUALITY_INFO[qualityOf(pick)].label}
                     </Tag>
@@ -615,7 +615,7 @@ function SheetRow({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="flex min-h-[64px] w-full items-center gap-5 px-6 text-left outline-none hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-60"
+      className="flex min-h-[64px] w-full items-center gap-5 px-6 text-left outline-none hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-[var(--opacity-muted)]"
     >
       <span className={cn("shrink-0", danger ? "text-[color:var(--color-icon-error)]" : "text-[color:var(--color-icon-brand)]")}>
         <Icon icon={icon} size={20} />
@@ -813,7 +813,7 @@ export function ConceptImageViewer({ flow, productId, onClose }: { flow: Concept
       className="fixed inset-0 z-sheet flex flex-col bg-bg-page font-sans text-text-primary motion-safe:animate-in motion-safe:fade-in motion-safe:duration-normal"
     >
       <StatusBar tone="media" />
-      <header className="flex h-[56px] shrink-0 items-center justify-between gap-4 px-8">
+      <header className="flex h-[48px] shrink-0 items-center justify-between gap-4 px-8">
         <span data-theme="light">
           <IconButton hierarchy="secondary" size="xl" aria-label="Close" icon={<Icon icon={Cancel01Icon} size={22} />} onClick={onClose} />
         </span>

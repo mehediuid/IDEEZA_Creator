@@ -148,7 +148,7 @@ const focusHeading = (s: string) => headingId(s);
 // 24 px tall to the eye; the press reaches 10 px above and below, so a
 // thumb finds it (44 px) without the header row growing on a phone.
 export const QUIET_BUTTON =
-  "relative inline-flex min-h-[24px] items-center rounded-sm px-[4px] font-medium text-text-secondary underline-offset-2 outline-none after:absolute after:inset-x-0 after:-inset-y-[10px] after:content-[''] hover:text-text-primary hover:underline focus-visible:ring-2 focus-visible:ring-border-focus";
+  "relative inline-flex min-h-[24px] items-center rounded-sm px-2 font-medium text-text-secondary underline-offset-2 outline-none after:absolute after:inset-x-0 after:-inset-y-5 after:content-[''] hover:text-text-primary hover:underline focus-visible:ring-2 focus-visible:ring-border-focus";
 
 export function Section({
   id,
@@ -170,9 +170,9 @@ export function Section({
   return (
     <section
       aria-labelledby={headingId(id)}
-      className="flex flex-col gap-[10px] border-t border-solid border-border py-[20px] first:border-t-0"
+      className="flex flex-col gap-5 border-t border-solid border-border py-10 first:border-t-0"
     >
-      <div className="flex items-baseline justify-between gap-[12px]">
+      <div className="flex items-baseline justify-between gap-6">
         <h3
           id={headingId(id)}
           tabIndex={-1}
@@ -180,7 +180,7 @@ export function Section({
         >
           {title}
         </h3>
-        <div className="flex shrink-0 items-baseline gap-[6px] text-xs text-text-tertiary">
+        <div className="flex shrink-0 items-baseline gap-3 text-xs text-text-tertiary">
           {tag && <span>{tag}</span>}
           {tag && reset && <span aria-hidden>·</span>}
           {reset && (
@@ -188,7 +188,7 @@ export function Section({
               type="button"
               onClick={reset.onReset}
               aria-label={`${reset.label ?? "Reset"}: ${reset.name}`}
-              className={`-mr-[4px] ${QUIET_BUTTON}`}
+              className={`-mr-2 ${QUIET_BUTTON}`}
             >
               {reset.label ?? "Reset"}
             </button>
@@ -214,7 +214,7 @@ function Field({
   className?: string;
 }) {
   return (
-    <div className={`flex min-w-0 flex-col gap-[4px] ${className}`}>
+    <div className={`flex min-w-0 flex-col gap-2 ${className}`}>
       <label htmlFor={id} className="w-fit text-sm text-text-secondary">
         {label}
       </label>
@@ -227,7 +227,7 @@ function Field({
  *  words above it are for the eye only. */
 function Choice({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-[4px]">
+    <div className="flex min-w-0 flex-col gap-2">
       <span aria-hidden className="text-sm text-text-secondary">
         {label}
       </span>
@@ -249,7 +249,7 @@ function Note({ children, tone = "plain" }: { children: React.ReactNode; tone?: 
   return (
     <p className={`text-sm ${ink}`}>
       {tone !== "plain" && (
-        <span aria-hidden className="mr-[6px] inline-flex translate-y-[2px]">
+        <span aria-hidden className="mr-3 inline-flex translate-y-1">
           <Icon icon={Alert02Icon} size={14} />
         </span>
       )}
@@ -267,7 +267,7 @@ function Rows({ rows }: { rows: [string, React.ReactNode][] }) {
         <React.Fragment key={label}>
           <dt
             className={[
-              "py-[6px] pr-[16px] text-text-tertiary",
+              "py-3 pr-8 text-text-tertiary",
               i > 0 ? "border-t border-solid border-border" : "",
             ].join(" ")}
           >
@@ -275,7 +275,7 @@ function Rows({ rows }: { rows: [string, React.ReactNode][] }) {
           </dt>
           <dd
             className={[
-              "min-w-0 py-[6px] text-text-primary",
+              "min-w-0 py-3 text-text-primary",
               i > 0 ? "border-t border-solid border-border" : "",
             ].join(" ")}
           >
@@ -308,12 +308,12 @@ function LinkNotes({
   return (
     <>
       {links.map((l) => (
-        <div key={`${l.about}-${l.otherId}`} className="flex flex-col items-start gap-[2px]">
+        <div key={`${l.about}-${l.otherId}`} className="flex flex-col items-start gap-1">
           <Note tone={l.ok ? "plain" : "error"}>
             {plain ? l.fact : [l.text, wayOut?.(l)].filter(Boolean).join(" ")}
           </Note>
           {onOpen && (
-            <button type="button" onClick={() => onOpen(l.otherId)} className={`-ml-[4px] text-sm ${QUIET_BUTTON}`}>
+            <button type="button" onClick={() => onOpen(l.otherId)} className={`-ml-2 text-sm ${QUIET_BUTTON}`}>
               Open {l.otherName}
             </button>
           )}
@@ -636,8 +636,8 @@ export function PowerSection({ product, edit, onOpen }: Props) {
           <div
             className={
               mode === "battery"
-                ? "grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-[8px]"
-                : "grid grid-cols-[minmax(0,1fr)] gap-[8px]"
+                ? "grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-4"
+                : "grid grid-cols-[minmax(0,1fr)] gap-4"
             }
           >
             {mode === "battery" && (
@@ -929,7 +929,7 @@ export function BrainSection({ product, edit }: Props) {
         <ReadOnly>{readableName(chip)}</ReadOnly>
       )}
       {givenElectronics && edit && (
-        <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[8px]">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <button
             type="button"
             className={OUTLINE_BUTTON}
@@ -949,7 +949,7 @@ export function BrainSection({ product, edit }: Props) {
         </div>
       )}
       {givenChip && edit && (
-        <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[8px]">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <button
             type="button"
             className={OUTLINE_BUTTON}
@@ -1011,9 +1011,9 @@ export function WirelessSection({ product, edit, onOpen }: Props) {
       }
     >
       {network ? (
-        <div className="flex flex-col items-start gap-[4px]">
+        <div className="flex flex-col items-start gap-2">
           <ReadOnly>{current}</ReadOnly>
-          <button type="button" onClick={network.onJump} className={`-ml-[4px] gap-[4px] text-sm ${QUIET_BUTTON}`}>
+          <button type="button" onClick={network.onJump} className={`-ml-2 gap-2 text-sm ${QUIET_BUTTON}`}>
             Change it in Network
             <Icon icon={ArrowRight01Icon} size={14} />
           </button>
@@ -1100,7 +1100,7 @@ export function MovesSection({ product, edit }: Props) {
       {motors &&
         (edit ? (
           <>
-            <div className="grid grid-cols-[minmax(0,1fr)_128px] items-end gap-[8px]">
+            <div className="grid grid-cols-[minmax(0,1fr)_128px] items-end gap-4">
               <Field id={motorSelectId} label="Motor">
                 <SelectMenu<MotorKey>
                   id={motorSelectId}
@@ -1156,7 +1156,7 @@ export function MovesSection({ product, edit }: Props) {
 
       {servos ? (
         edit ? (
-          <div className="grid grid-cols-[minmax(0,1fr)_128px] items-end gap-[8px]">
+          <div className="grid grid-cols-[minmax(0,1fr)_128px] items-end gap-4">
             <Field id={servoSelectId} label="Servo">
               <SelectMenu<ServoKey>
                 id={servoSelectId}
@@ -1199,7 +1199,7 @@ export function MovesSection({ product, edit }: Props) {
           <div>
             <button
               type="button"
-              className={`-ml-[4px] gap-[4px] text-sm ${QUIET_BUTTON}`}
+              className={`-ml-2 gap-2 text-sm ${QUIET_BUTTON}`}
               onClick={() =>
                 edit({ ...edits, servos: { kind: "sg90", count: 1 } }, {
                   say: "Added SG90 servo.",
@@ -1273,13 +1273,13 @@ export function ChipSections({ product, edit }: Props) {
           >
             {own.length && !edit ? (
               // Built, a list of what is in it: a chip is a thing to take out.
-              <ul role="list" className="flex flex-col gap-[4px] text-md text-text-primary">
+              <ul role="list" className="flex flex-col gap-2 text-md text-text-primary">
                 {own.map((p) => (
                   <li key={p.name}>{counted(p)}</li>
                 ))}
               </ul>
             ) : own.length ? (
-              <ul role="list" className="flex flex-wrap gap-[8px]">
+              <ul role="list" className="flex flex-wrap gap-4">
                 {own.map((p, i) => {
                   // The keyboard goes to the chip that takes this one's
                   // place, or to the add menu when it was the last.
@@ -1287,7 +1287,7 @@ export function ChipSections({ product, edit }: Props) {
                   return (
                     <li
                       key={p.name}
-                      className="inline-flex h-[32px] max-w-full items-center gap-[2px] rounded-full border border-solid border-border bg-bg-surface pl-[12px] pr-[4px] text-sm text-text-primary"
+                      className="inline-flex h-[32px] max-w-full items-center gap-1 rounded-full border border-solid border-border bg-bg-surface pl-6 pr-2 text-sm text-text-primary"
                     >
                       <span className="min-w-0 truncate">{counted(p)}</span>
                       {edit && (
@@ -1304,7 +1304,7 @@ export function ChipSections({ product, edit }: Props) {
                           }
                           // The press reaches past the circle to 32 × 44 — not
                           // so far sideways that it lands on the next chip.
-                          className="relative inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full text-text-tertiary outline-none transition-colors duration-fast after:absolute after:-inset-x-[4px] after:-inset-y-[10px] after:content-[''] hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+                          className="relative inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full text-text-tertiary outline-none transition-colors duration-fast after:absolute after:-inset-x-2 after:-inset-y-5 after:content-[''] hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
                         >
                           <Icon icon={Cancel01Icon} size={12} />
                         </button>
@@ -1590,7 +1590,7 @@ export function InsideSection({ product }: Props) {
   if (inside.on.length) {
     rows.push([
       "On the board",
-      <ul key="on" role="list" className="flex flex-col gap-[4px]">
+      <ul key="on" role="list" className="flex flex-col gap-2">
         {inside.on.map((r, i) => (
           <li key={`${r.name}-${i}`}>
             {r.name} <span className="text-text-tertiary">— {r.does}</span>

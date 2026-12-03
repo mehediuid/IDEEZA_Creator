@@ -41,20 +41,20 @@ export function VoiceListening({
   return (
     <div
       className={cn(
-        "flex flex-col gap-[14px] rounded-2xl border-[1.5px] border-solid border-border-brand bg-bg-surface p-[16px]",
+        "flex flex-col gap-7 rounded-2xl border-1-5 border-solid border-border-brand bg-bg-surface p-8",
         className,
       )}
     >
       <div
         role="status"
         aria-live="polite"
-        className="flex items-center gap-[8px]"
+        className="flex items-center gap-4"
       >
         <span
           aria-hidden="true"
           className="h-[10px] w-[10px] shrink-0 rounded-full bg-bg-brand"
         />
-        <span className="text-[15px] font-semibold text-text-primary">
+        <span className="text-md font-semibold text-text-primary">
           Listening…
         </span>
       </div>
@@ -63,7 +63,7 @@ export function VoiceListening({
           picture of it, so they stay out of the accessibility tree. */}
       <div
         aria-hidden="true"
-        className="flex h-[48px] items-center gap-[3px] overflow-hidden"
+        className="flex h-[48px] items-center gap-1 overflow-hidden"
       >
         {Array.from({ length: BARS }, (_, i) => {
           const level = recorded[i];
@@ -79,9 +79,9 @@ export function VoiceListening({
               // compositor where 78 animated heights re-laid the row out.
               style={{ transform: `scaleY(${height / (BAR_MIN + BAR_SPAN)})` }}
               className={cn(
-                "h-[36px] w-[3px] shrink-0 rounded-[2px] bg-bg-brand",
+                "h-[36px] w-[var(--border-width-3)] shrink-0 rounded-xs bg-bg-brand",
                 "transition-transform duration-normal ease-decelerate motion-reduce:transition-none",
-                !heard && "opacity-20",
+                !heard && "opacity-[var(--opacity-disabled)]",
               )}
             />
           );
@@ -90,22 +90,22 @@ export function VoiceListening({
 
       {said && <p className="truncate text-sm text-text-secondary">{said}</p>}
 
-      <div className="flex items-center justify-between gap-[12px]">
+      <div className="flex items-center justify-between gap-6">
         <span className="text-sm text-text-tertiary">
           Tap Stop when you&apos;re done
         </span>
-        <div className="flex shrink-0 items-center gap-[8px]">
+        <div className="flex shrink-0 items-center gap-4">
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex h-[36px] items-center rounded-lg px-[14px] text-md font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex h-[36px] items-center rounded-lg px-7 text-md font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onStop}
-            className="inline-flex h-[36px] items-center rounded-lg bg-bg-brand px-[16px] text-md font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex h-[36px] items-center rounded-lg bg-bg-brand px-8 text-md font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             Stop &amp; review
           </button>

@@ -48,7 +48,7 @@ async function finish(a: ProviderAnswer): Promise<string> {
     // Past the 30 days after Delete account: gone for good, as Log In says.
     saveProviderAnswer(null);
     toastAfterReload(DELETED_WORDS.title);
-    return "/m/welcome";
+    return "/m/sign-in";
   }
   linkProvider(a.email, a.provider, result === "new");
   afterPhoneSignIn();
@@ -61,7 +61,7 @@ export default function SigningInPage() {
   React.useEffect(() => {
     const answer = readProviderAnswer();
     if (!answer) {
-      router.replace("/m/welcome");
+      router.replace("/m/sign-in");
       return;
     }
     const id = window.setTimeout(() => {

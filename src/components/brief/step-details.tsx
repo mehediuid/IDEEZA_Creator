@@ -160,9 +160,9 @@ export function StepDetails({
       descriptionClassName="text-md text-text-secondary"
       onBack={onBack}
     >
-      <div ref={bodyRef} className="flex flex-col gap-[20px]">
+      <div ref={bodyRef} className="flex flex-col gap-10">
         {intent === "sell" && (
-          <div className="flex flex-col gap-[16px]">
+          <div className="flex flex-col gap-8">
             <ListingFields
               mode="brief"
               value={input}
@@ -196,7 +196,7 @@ export function StepDetails({
         )}
 
         {intent === "give" && (
-          <div className="flex flex-col gap-[16px]">
+          <div className="flex flex-col gap-8">
             <SelectMenu
               label="Blockchain Mint"
               placeholder={BLOCKCHAIN_PLACEHOLDER}
@@ -220,7 +220,7 @@ export function StepDetails({
               onChange={(v) => onChange({ license: v })}
               options={LICENSE_OPTIONS}
             />
-            <div className="flex flex-col gap-[10px]">
+            <div className="flex flex-col gap-5">
               <OwnerAndShare state={state} onChange={onChange} />
             </div>
             {state.shareToNewsfeed && <StoryPanel state={state} onChange={onChange} />}
@@ -228,7 +228,7 @@ export function StepDetails({
         )}
 
         {intent === "save" && (
-          <div className="flex flex-col gap-[16px]">
+          <div className="flex flex-col gap-8">
             <SelectMenu
               label="Blockchain Mint"
               placeholder={BLOCKCHAIN_PLACEHOLDER}
@@ -236,11 +236,11 @@ export function StepDetails({
               onChange={pickNetwork}
               options={NETWORK_OPTIONS}
             />
-            <div className="flex flex-col gap-[8px]">
+            <div className="flex flex-col gap-4">
               {collectionField}
               <p className="m-0 text-md text-text-secondary">{SAVE_SIGNATURE_LINE}</p>
             </div>
-            <div className="flex flex-col gap-[10px]">
+            <div className="flex flex-col gap-5">
               <OwnerAndShare state={state} onChange={onChange} />
             </div>
             {state.shareToNewsfeed && (
@@ -249,7 +249,7 @@ export function StepDetails({
           </div>
         )}
 
-        <div className="flex flex-col gap-[8px]">
+        <div className="flex flex-col gap-4">
           <button
             type="button"
             onClick={press}
@@ -307,20 +307,20 @@ function StoryPanel({
 }) {
   const storyId = React.useId();
   return (
-    <div className="flex flex-col gap-[8px] rounded-xl bg-bg-subtle p-[14px]">
+    <div className="flex flex-col gap-4 rounded-xl bg-bg-subtle p-7">
       <label htmlFor={storyId} className="text-md font-semibold text-text-primary">
         Write your story
       </label>
       <textarea
         id={storyId}
-        className={`${FIELD_BASE} h-[76px] resize-y px-[14px] py-[10px] leading-relaxed`}
+        className={`${FIELD_BASE} h-[80px] resize-y px-7 py-5 leading-relaxed`}
         value={state.story}
         maxLength={MAX_STORY}
         onChange={(e) => onChange({ story: e.target.value.slice(0, MAX_STORY) })}
         placeholder="Why did you build this? What should others do with it?"
         rows={3}
       />
-      <div className="flex justify-between gap-[12px] text-sm text-[var(--color-input-helper)]">
+      <div className="flex justify-between gap-6 text-sm text-[var(--color-input-helper)]">
         <span>Shown with your post in Innovations.</span>
         <span className="tabular-nums">
           {state.story.length}/{MAX_STORY}
@@ -384,7 +384,7 @@ function CollectionField({
   };
 
   return (
-    <div className="flex flex-col gap-[8px]">
+    <div className="flex flex-col gap-4">
       <SelectMenu
         label="Choose collection"
         placeholder="Select collection"
@@ -400,9 +400,9 @@ function CollectionField({
         options={options}
       />
       {naming && (
-        <div className="flex flex-wrap items-center gap-[8px]">
+        <div className="flex flex-wrap items-center gap-4">
           <input
-            className={`${FIELD_BASE} h-[44px] min-w-0 flex-1 basis-[180px] px-[14px]`}
+            className={`${FIELD_BASE} h-[44px] min-w-0 flex-1 basis-[180px] px-7`}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => {
@@ -423,7 +423,7 @@ function CollectionField({
             onClick={create}
             disabled={!newName.trim()}
             className={[
-              "h-[44px] flex-none rounded-lg border border-solid border-border bg-bg-surface px-[16px] text-md font-semibold",
+              "h-[44px] flex-none rounded-lg border border-solid border-border bg-bg-surface px-8 text-md font-semibold",
               newName.trim() ? "cursor-pointer text-text-primary" : "cursor-not-allowed text-text-disabled",
             ].join(" ")}
           >
@@ -432,7 +432,7 @@ function CollectionField({
           <button
             type="button"
             onClick={cancel}
-            className="h-[44px] flex-none cursor-pointer rounded-lg border-0 bg-transparent px-[12px] text-md font-semibold text-text-secondary"
+            className="h-[44px] flex-none cursor-pointer rounded-lg border-0 bg-transparent px-6 text-md font-semibold text-text-secondary"
           >
             Cancel
           </button>
@@ -451,13 +451,13 @@ function CollectionField({
 function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label
-      className={`ix-s3-check relative inline-flex cursor-pointer items-center gap-[10px] text-md font-medium text-text-primary ${TAP}`}
+      className={`ix-s3-check relative inline-flex cursor-pointer items-center gap-5 text-md font-medium text-text-primary ${TAP}`}
     >
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="absolute m-0 h-[1px] w-[1px] p-0 opacity-0"
+        className="absolute m-0 h-[var(--border-width-1)] w-[var(--border-width-1)] p-0 opacity-0"
       />
       <Checkbox checked={checked} decorative />
       {label}

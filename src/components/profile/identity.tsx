@@ -20,7 +20,7 @@ function monthYearLong(at: number): string {
   return new Date(at).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
 
-const META = "flex items-start gap-[8px] text-md leading-md text-text-secondary";
+const META = "flex items-start gap-4 text-md leading-md text-text-secondary";
 
 /** The band across the top: the creator's cover, else their featured project's picture, else a
  *  quiet brand tint, so it is never an empty frame. `action` (your own profile) sits on it. */
@@ -31,7 +31,7 @@ export function CoverBand({ src, action }: { src: string | null; action?: React.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />
       )}
-      {action && <div className="absolute bottom-[12px] right-[12px]">{action}</div>}
+      {action && <div className="absolute bottom-6 right-6">{action}</div>}
     </div>
   );
 }
@@ -67,10 +67,10 @@ export function IdentityHead({
   phoneMenu?: React.ReactNode;
 }) {
   return (
-    <div data-tour="profile-head" className="flex flex-col gap-[16px]">
+    <div data-tour="profile-head" className="flex flex-col gap-8">
       {/* The photo rises over the cover's lower edge, ringed in the page colour; at phone width ⋯
           sits beside it, just under the cover. */}
-      <div className="flex items-start gap-[16px]">
+      <div className="flex items-start gap-8">
         <Avatar
           size="xl"
           initials={avatar.initials}
@@ -80,8 +80,8 @@ export function IdentityHead({
         />
         {phoneMenu && <div className="ml-auto md:hidden">{phoneMenu}</div>}
       </div>
-      <div className="flex flex-col gap-[4px]">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-[8px] gap-y-[4px]">
+      <div className="flex flex-col gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
           <h1
             ref={titleRef}
             tabIndex={-1}
@@ -92,13 +92,13 @@ export function IdentityHead({
           {demo && <Badge tone="neutral">Demo creator</Badge>}
         </div>
         {latinName && <p className="text-sm leading-sm text-text-tertiary">{latinName}</p>}
-        {headline && <div className="mt-[4px] text-lg leading-lg text-text-secondary [text-wrap:pretty]">{headline}</div>}
+        {headline && <div className="mt-2 text-lg leading-lg text-text-secondary [text-wrap:pretty]">{headline}</div>}
       </div>
       {(location || since !== null || relation) && (
-        <div className="flex flex-col gap-[8px]">
+        <div className="flex flex-col gap-4">
           {location && (
             <p className={META}>
-              <Icon icon={Location01Icon} size={16} className="mt-[2px] shrink-0 text-text-tertiary" />
+              <Icon icon={Location01Icon} size={16} className="mt-1 shrink-0 text-text-tertiary" />
               <span>
                 {location}
                 {localTime && <span className="tabular-nums">{` · ${localTime} there`}</span>}
@@ -107,12 +107,12 @@ export function IdentityHead({
           )}
           {since !== null && (
             <p className={META}>
-              <Icon icon={Calendar03Icon} size={16} className="mt-[2px] shrink-0 text-text-tertiary" />
+              <Icon icon={Calendar03Icon} size={16} className="mt-1 shrink-0 text-text-tertiary" />
               {`Building on IDEEZA since ${monthYearLong(since)}`}
             </p>
           )}
           {relation && (
-            <p className="flex items-center gap-[8px] text-md font-semibold leading-md text-text-primary">
+            <p className="flex items-center gap-4 text-md font-semibold leading-md text-text-primary">
               <span aria-hidden className="size-[8px] shrink-0 rounded-full bg-bg-brand" />
               {relation}
             </p>
@@ -126,7 +126,7 @@ export function IdentityHead({
 /** "Open to collaboration and questions": a statement, not a control. */
 export function OpenToLine({ words }: { words: string }) {
   return (
-    <p className="flex items-center gap-[8px] rounded-lg bg-bg-success-subtle px-[12px] py-[10px] text-md font-semibold leading-md text-text-success">
+    <p className="flex items-center gap-4 rounded-lg bg-bg-success-subtle px-6 py-5 text-md font-semibold leading-md text-text-success">
       <span aria-hidden className="size-[8px] shrink-0 rounded-full bg-bg-success" />
       {words}
     </p>
@@ -143,9 +143,9 @@ export function compact(n: number): string {
 export function StatList({ stats }: { stats: readonly { label: string; value: number }[] }) {
   if (!stats.length) return null;
   return (
-    <dl className="m-0 grid grid-cols-2 gap-x-[12px] gap-y-[16px] border-y border-solid border-border py-[16px] [@container(min-width:520px)_and_(max-width:999.98px)]:grid-cols-4">
+    <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-8 border-y border-solid border-border py-8 [@container(min-width:520px)_and_(max-width:999.98px)]:grid-cols-4">
       {stats.map((s) => (
-        <div key={s.label} className="flex flex-col-reverse gap-[2px]">
+        <div key={s.label} className="flex flex-col-reverse gap-1">
           <dt className="text-sm leading-sm text-text-tertiary">{s.label}</dt>
           <dd className="m-0 text-xl font-bold leading-xl tabular-nums text-text-primary">{compact(s.value)}</dd>
         </div>
@@ -166,8 +166,8 @@ export function SideSection({
 }) {
   const id = React.useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-[12px]">
-      <div className="flex flex-col gap-[2px]">
+    <section aria-labelledby={id} className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
         <h2 id={id} className="text-lg font-semibold leading-lg text-text-primary">
           {title}
         </h2>
@@ -180,7 +180,7 @@ export function SideSection({
 
 export function ChipRow({ chips, mono = false }: { chips: readonly string[]; mono?: boolean }) {
   return (
-    <ul role="list" className="m-0 flex list-none flex-wrap gap-[8px] p-0">
+    <ul role="list" className="m-0 flex list-none flex-wrap gap-4 p-0">
       {chips.map((c) => (
         <li key={c}>
           <Tag size="md" className={cn(mono && "font-mono")}>
@@ -205,14 +205,14 @@ function hostPathOf(url: string): string {
 
 export function LinkList({ links }: { links: readonly string[] }) {
   return (
-    <ul role="list" className="m-0 flex list-none flex-col gap-[8px] p-0">
+    <ul role="list" className="m-0 flex list-none flex-col gap-4 p-0">
       {links.map((href) => (
         <li key={href} className="min-w-0">
           <a
             href={href}
             target="_blank"
             rel="noopener noreferrer nofollow ugc"
-            className="inline-flex max-w-full items-center gap-[4px] text-md font-semibold leading-md text-text-link underline-offset-[3px] outline-none hover:underline focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex max-w-full items-center gap-2 text-md font-semibold leading-md text-text-link underline-offset-[3px] outline-none hover:underline focus-visible:rounded-xs focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <span className="truncate">{hostPathOf(href)}</span>
             <Icon icon={ArrowUpRight01Icon} size={16} className="shrink-0" />

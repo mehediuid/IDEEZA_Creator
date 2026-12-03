@@ -16,7 +16,7 @@
 
 import * as React from "react";
 
-const VIOLET = "var(--color-violet-600)";
+const VIOLET = "var(--color-bg-brand)";
 const GLYPH = "var(--color-text-on-brand)";
 
 export function IdeezaLogo({

@@ -118,7 +118,7 @@ export function ListingBody({ project, view, viewer, brief, now, announce }: Slo
             onClick={() => {
               if (card.closeReady) setDialog("close");
             }}
-            className={cn(button, card.closeReady ? PRIMARY : cn(QUIET, "cursor-not-allowed opacity-60"))}
+            className={cn(button, card.closeReady ? PRIMARY : cn(QUIET, "cursor-not-allowed opacity-[var(--opacity-disabled)]"))}
           >
             Close auction
           </button>

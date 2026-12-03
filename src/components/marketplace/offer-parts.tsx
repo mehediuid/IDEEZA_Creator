@@ -49,7 +49,7 @@ export const OFFER_TAB_LABEL: Record<OfferTab, string> = {
 };
 
 const TAB =
-  "inline-flex min-h-[40px] min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-t-lg border-b-2 border-solid px-3 text-md font-semibold outline-none transition-colors duration-normal ease-out motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)] max-md:min-h-[var(--touch-min)]";
+  "inline-flex min-h-[40px] min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-t-lg border-b-2 border-solid px-3 text-md font-semibold outline-none transition-colors duration-normal ease-decelerate motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)] max-md:min-h-[var(--touch-min)]";
 const TAB_ON = "border-text-primary bg-bg-subtle text-text-primary";
 const TAB_OFF = "border-transparent text-text-secondary hover:bg-bg-subtle hover:text-text-primary";
 const QUIET_LINK =
@@ -199,7 +199,7 @@ export function WalletLine({
   return (
     <div className="flex flex-col gap-3 text-md text-text-secondary">
       <div className="flex items-start gap-3">
-        <span aria-hidden className="mt-[2px] inline-flex shrink-0 text-text-tertiary">
+        <span aria-hidden className="mt-1 inline-flex shrink-0 text-text-tertiary">
           <Icon icon={Wallet01Icon} size={14} />
         </span>
         <p className="m-0 min-w-0 break-words">
@@ -357,7 +357,7 @@ export function ChoiceRows({
             className={cn(
               "relative flex min-h-[44px] items-center gap-4 rounded-lg border border-solid px-5 py-3 transition-colors duration-fast motion-reduce:transition-none",
               o.disabled
-                ? "cursor-not-allowed border-border bg-bg-surface opacity-60"
+                ? "cursor-not-allowed border-border bg-bg-surface opacity-[var(--opacity-disabled)]"
                 : on
                   ? "cursor-pointer border-border-brand bg-bg-brand-subtle"
                   : "cursor-pointer border-border bg-bg-surface hover:bg-bg-subtle",

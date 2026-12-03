@@ -56,7 +56,7 @@ export function InvoiceView({ orderId }: { orderId: string }) {
   if (!invoice) {
     return (
       <Shell>
-        <div className="flex flex-col items-start gap-[8px] rounded-xl border border-solid border-border bg-bg-surface p-[24px]">
+        <div className="flex flex-col items-start gap-4 rounded-xl border border-solid border-border bg-bg-surface p-12">
           <h1 className="text-xl font-semibold leading-xl text-text-primary">No invoice here</h1>
           <p className="text-md leading-md text-text-secondary">
             There&apos;s no payment with this number in this browser. Payments are kept in the browser they were made in.
@@ -71,7 +71,7 @@ export function InvoiceView({ orderId }: { orderId: string }) {
   const to = billedTo(billing, invoiceNameOf({ billingName: billing.name, legalName: identity.legalName, profileName: me.name }));
   return (
     <Shell>
-      <div className="flex flex-wrap items-center justify-between gap-[12px] print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-6 print:hidden">
         {back}
         <Button hierarchy="secondary" size="lg" onClick={() => window.print()}>
           Print or save as PDF
@@ -80,25 +80,25 @@ export function InvoiceView({ orderId }: { orderId: string }) {
 
       <article
         aria-labelledby="invoice-title"
-        className="flex flex-col gap-[28px] rounded-xl border border-solid border-border bg-bg-surface p-[40px] max-md:p-[20px] print:border-0 print:p-0"
+        className="flex flex-col gap-12 rounded-xl border border-solid border-border bg-bg-surface p-20 max-md:p-10 print:border-0 print:p-0"
       >
-        <header className="flex flex-wrap items-start justify-between gap-[16px] border-b border-solid border-border-subtle pb-[20px]">
+        <header className="flex flex-wrap items-start justify-between gap-8 border-b border-solid border-border-subtle pb-10">
           <IdeezaLogo height={32} decorative={false} />
-          <div className="flex flex-col items-end gap-[4px] text-right max-md:items-start max-md:text-left">
+          <div className="flex flex-col items-end gap-2 text-right max-md:items-start max-md:text-left">
             <h1 id="invoice-title" className="text-3xl font-semibold leading-3xl text-text-primary">
               Invoice
             </h1>
             <p className="font-mono text-md leading-md text-text-secondary">{invoice.number}</p>
             <p className="text-md leading-md text-text-secondary">Issued {date(invoice.ts)}</p>
-            <div className="flex flex-wrap items-center gap-[8px]">
+            <div className="flex flex-wrap items-center gap-4">
               <Badge tone={renewal ? "neutral" : "success"}>{invoice.status}</Badge>
               <TestnetDemoBadge />
             </div>
           </div>
         </header>
 
-        <div className="grid grid-cols-2 gap-[24px] max-md:grid-cols-1">
-          <section aria-labelledby="billed-to" className="flex flex-col gap-[4px] text-md leading-md">
+        <div className="grid grid-cols-2 gap-12 max-md:grid-cols-1">
+          <section aria-labelledby="billed-to" className="flex flex-col gap-2 text-md leading-md">
             <h2 id="billed-to" className="text-sm font-medium leading-sm text-text-tertiary">
               Billed to
             </h2>
@@ -110,7 +110,7 @@ export function InvoiceView({ orderId }: { orderId: string }) {
             ))}
             {invoice.payer && <p className="font-mono text-text-secondary">{shortAddress(invoice.payer)}</p>}
           </section>
-          <section aria-labelledby="order-details" className="flex flex-col gap-[4px] text-md leading-md">
+          <section aria-labelledby="order-details" className="flex flex-col gap-2 text-md leading-md">
             <h2 id="order-details" className="text-sm font-medium leading-sm text-text-tertiary">
               {invoice.period ? "Plan details" : "Order"}
             </h2>
@@ -130,16 +130,16 @@ export function InvoiceView({ orderId }: { orderId: string }) {
           <caption className="sr-only">What this invoice is for</caption>
           <thead className="text-sm leading-sm text-text-secondary">
             <tr className="border-b border-solid border-border-subtle">
-              <th scope="col" className="py-[10px] pr-[16px] font-semibold">
+              <th scope="col" className="py-5 pr-8 font-semibold">
                 Description
               </th>
-              <th scope="col" className="py-[10px] pr-[16px] text-right font-semibold">
+              <th scope="col" className="py-5 pr-8 text-right font-semibold">
                 Qty
               </th>
-              <th scope="col" className="py-[10px] pr-[16px] text-right font-semibold">
+              <th scope="col" className="py-5 pr-8 text-right font-semibold">
                 Unit price
               </th>
-              <th scope="col" className="py-[10px] text-right font-semibold">
+              <th scope="col" className="py-5 text-right font-semibold">
                 Total
               </th>
             </tr>
@@ -147,19 +147,19 @@ export function InvoiceView({ orderId }: { orderId: string }) {
           <tbody>
             {invoice.lines.map((l) => (
               <tr key={l.description} className="border-b border-solid border-border-subtle">
-                <td className="py-[12px] pr-[16px] text-text-primary">
+                <td className="py-6 pr-8 text-text-primary">
                   {l.description}
                   {l.detail && <span className="block text-sm leading-sm text-text-secondary">{l.detail}</span>}
                 </td>
-                <td className="py-[12px] pr-[16px] text-right tabular-nums text-text-secondary">{l.qty}</td>
-                <td className="py-[12px] pr-[16px] text-right tabular-nums text-text-secondary">{usd(l.unit)}</td>
-                <td className="py-[12px] text-right tabular-nums text-text-primary">{usd(l.total)}</td>
+                <td className="py-6 pr-8 text-right tabular-nums text-text-secondary">{l.qty}</td>
+                <td className="py-6 pr-8 text-right tabular-nums text-text-secondary">{usd(l.unit)}</td>
+                <td className="py-6 text-right tabular-nums text-text-primary">{usd(l.total)}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
-        <dl className="ml-auto grid w-full max-w-[360px] grid-cols-[1fr_auto] gap-x-[24px] gap-y-[8px] text-md leading-md">
+        <dl className="ml-auto grid w-full max-w-[360px] grid-cols-[1fr_auto] gap-x-12 gap-y-4 text-md leading-md">
           <dt className="text-text-secondary">Subtotal</dt>
           <dd className="text-right tabular-nums text-text-primary">{usd(invoice.subtotal)}</dd>
           {invoice.adjustments.map((a) => (
@@ -170,22 +170,22 @@ export function InvoiceView({ orderId }: { orderId: string }) {
           ))}
           <dt className="text-text-secondary">Tax (0%)</dt>
           <dd className="text-right tabular-nums text-text-primary">{usd(invoice.tax)}</dd>
-          <dt className="border-t border-solid border-border-subtle pt-[12px] text-lg font-semibold leading-lg text-text-primary">Total</dt>
-          <dd className="border-t border-solid border-border-subtle pt-[12px] text-right text-lg font-semibold leading-lg tabular-nums text-text-brand">
+          <dt className="border-t border-solid border-border-subtle pt-6 text-lg font-semibold leading-lg text-text-primary">Total</dt>
+          <dd className="border-t border-solid border-border-subtle pt-6 text-right text-lg font-semibold leading-lg tabular-nums text-text-brand">
             {usd(invoice.total)}
           </dd>
           <dt className="text-text-secondary">Amount paid</dt>
           <dd className="text-right tabular-nums text-text-primary">{usd(invoice.paid)}</dd>
         </dl>
 
-        <div className="grid grid-cols-2 gap-[24px] border-t border-solid border-border-subtle pt-[20px] text-md leading-md max-md:grid-cols-1">
-          <section aria-labelledby="paid-with" className="flex flex-col gap-[4px]">
+        <div className="grid grid-cols-2 gap-12 border-t border-solid border-border-subtle pt-10 text-md leading-md max-md:grid-cols-1">
+          <section aria-labelledby="paid-with" className="flex flex-col gap-2">
             <h2 id="paid-with" className="text-sm font-medium leading-sm text-text-tertiary">
               Payment method
             </h2>
             <p className="text-text-primary">{invoice.paidWith}</p>
           </section>
-          <section aria-labelledby="transaction" className="flex min-w-0 flex-col gap-[4px]">
+          <section aria-labelledby="transaction" className="flex min-w-0 flex-col gap-2">
             <h2 id="transaction" className="text-sm font-medium leading-sm text-text-tertiary">
               Transaction
             </h2>
@@ -195,7 +195,7 @@ export function InvoiceView({ orderId }: { orderId: string }) {
           </section>
         </div>
 
-        <footer className="flex flex-col items-center gap-[4px] text-center text-sm leading-sm text-text-secondary">
+        <footer className="flex flex-col items-center gap-2 text-center text-sm leading-sm text-text-secondary">
           <p>Testnet demo: paid with test tokens from the demo wallet. No real money moved.</p>
           <p>
             Questions? Contact support@ideeza.com · ideeza.com
@@ -211,7 +211,7 @@ export function InvoiceView({ orderId }: { orderId: string }) {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <Page className="print:bg-bg-surface print:p-0">
-      <div className={cn(NARROW_COLUMN, "flex flex-col gap-[20px] print:max-w-none")}>{children}</div>
+      <div className={cn(NARROW_COLUMN, "flex flex-col gap-10 print:max-w-none")}>{children}</div>
     </Page>
   );
 }

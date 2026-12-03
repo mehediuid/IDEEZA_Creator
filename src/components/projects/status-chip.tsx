@@ -47,7 +47,7 @@ export function StatusChip({ status, word, showcased = false }: { status: Projec
     <Badge
       tone={neutral ? "neutral" : "success"}
       icon={<Icon icon={ICONS[STATUS_ICON[status]]} size={12} />}
-      className="h-[22px] items-center gap-[4px] px-[8px] py-0 text-sm font-semibold leading-none"
+      className="h-[22px] items-center gap-2 px-4 py-0 text-sm font-semibold leading-sm"
     >
       {word}
       {showcased && (
@@ -55,7 +55,7 @@ export function StatusChip({ status, word, showcased = false }: { status: Projec
           role="img"
           aria-label={SHOWCASE_BADGE.ariaLabel}
           title={SHOWCASE_BADGE.ariaLabel}
-          className="pointer-events-auto relative z-[1] ml-[2px] inline-flex size-[12px] items-center justify-center"
+          className="pointer-events-auto relative z-sticky ml-1 inline-flex size-[12px] items-center justify-center"
         >
           <Icon icon={ICONS[SHOWCASE_BADGE.icon]} size={12} />
         </span>
@@ -72,7 +72,7 @@ export function ShowcaseChip() {
       <Badge
         tone="info"
         icon={<Icon icon={ICONS[SHOWCASE_BADGE.icon]} size={12} />}
-        className="h-[22px] items-center gap-[4px] px-[8px] py-0 text-sm font-semibold leading-none"
+        className="h-[22px] items-center gap-2 px-4 py-0 text-sm font-semibold leading-sm"
       >
         {SHOWCASE_BADGE.word}
       </Badge>

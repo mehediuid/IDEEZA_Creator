@@ -48,8 +48,8 @@ const PANEL_ID = "resale-item-panel";
 
 
 const BACK =
-  "inline-flex min-h-[24px] max-w-full items-center gap-2 self-start rounded-sm text-md font-medium text-text-secondary outline-none transition-colors duration-normal ease-out hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none max-md:min-h-[var(--touch-min)]";
-const PRIMARY = cn(buttonVariants({ hierarchy: "primary", size: "lg" }), "h-[44px] self-start gap-2 hover:text-[color:var(--color-button-primary-text)] max-sm:w-full");
+  "inline-flex min-h-[24px] max-w-full items-center gap-2 self-start rounded-sm text-md font-medium text-text-secondary outline-none transition-colors duration-normal ease-decelerate hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none max-md:min-h-[var(--touch-min)]";
+const PRIMARY = cn(buttonVariants({ hierarchy: "primary", size: "lg" }), "h-[44px] self-start gap-2 hover:text-[color:var(--color-button-primary-text)] max-md:w-full");
 
 export function PurchasedEarn({ id, section }: { id: string; section: PurchasedEarnSection }) {
   const { ready, buyer, purchases } = usePurchased();
@@ -85,7 +85,7 @@ function EarnBody({ p, buyer, section }: { p: PurchasedProject; buyer: DemoBuyer
                 <h1 ref={titleRef} tabIndex={-1} className="m-0 text-3xl font-semibold leading-3xl tracking-slight text-text-primary outline-none">
                   Earn
                 </h1>
-                <Badge tone={status.tone} className="h-[24px] px-[10px] py-0 text-sm font-semibold leading-sm">
+                <Badge tone={status.tone} className="h-[24px] px-5 py-0 text-sm font-semibold leading-sm">
                   {status.word}
                 </Badge>
               </div>
@@ -340,7 +340,7 @@ function Board({
                 {g.id !== "sold" && <KindDot kind={g.id as "physical" | "virtual"} />}
                 {g.title}
               </h3>
-              <Badge tone="neutral" className="h-[22px] bg-bg-surface px-[8px] py-0 text-sm font-semibold leading-sm">
+              <Badge tone="neutral" className="h-[22px] bg-bg-surface px-4 py-0 text-sm font-semibold leading-sm">
                 {g.tiles.length}
               </Badge>
               <span className="text-sm leading-sm text-text-secondary">{g.lead}</span>
@@ -373,7 +373,7 @@ function Tile({ tile: t, selected, onSelect, opens }: { tile: ResaleTile; select
       )}
     >
       <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-        <Badge tone={chip.tone} className="h-[24px] shrink-0 px-[10px] py-0 text-sm font-semibold leading-sm">
+        <Badge tone={chip.tone} className="h-[24px] shrink-0 px-5 py-0 text-sm font-semibold leading-sm">
           {chip.label}
         </Badge>
         <span className="text-sm leading-sm text-text-tertiary">{[t.use, t.product].filter(Boolean).join(" · ")}</span>

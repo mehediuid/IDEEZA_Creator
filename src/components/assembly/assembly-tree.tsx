@@ -48,7 +48,7 @@ function Row({
         onClick={onClick}
         className="flex min-h-9 min-w-0 flex-1 items-center gap-3 border-0 bg-transparent px-3 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
       >
-        {dot && <span aria-hidden className="size-[9px] shrink-0 rounded-full border border-solid border-border-strong" style={{ background: dot }} />}
+        {dot && <span aria-hidden className="size-[8px] shrink-0 rounded-full border border-solid border-border-strong" style={{ background: dot }} />}
         <span className="min-w-0 flex-1">
           <span className={cn("block truncate text-sm leading-xs", selected ? "font-semibold text-text-brand" : "text-text-primary")}>{title}</span>
           {sub && <span className="block truncate text-xs leading-xs text-text-tertiary">{sub}</span>}
@@ -251,7 +251,7 @@ function WiringTree() {
       )}
       {suggestions.map((s) => (
         <div key={`${s.from.inst}|${s.from.pin}`} className="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-bg-subtle">
-          <span aria-hidden className="size-[9px] shrink-0 rounded-full border border-solid border-border-strong" style={{ background: s.color }} />
+          <span aria-hidden className="size-[8px] shrink-0 rounded-full border border-solid border-border-strong" style={{ background: s.color }} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm leading-xs text-text-primary">{s.label}</span>
             <span className="block text-xs leading-xs text-text-tertiary">net {s.net}</span>

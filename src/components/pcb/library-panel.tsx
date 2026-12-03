@@ -983,7 +983,7 @@ function PreviewGlyph({ label, kind, size = 96, board = false, emptyText }: {
           borderRadius: "var(--radius-md)",
           border: "var(--border-width-1) solid var(--color-border-default)",
           background: board ? "var(--color-pcb-substrate, #14532d)" : "var(--color-bg-page)",
-          color: board ? "var(--color-pcb-pad, #d8a838)" : "var(--color-violet-600)",
+          color: board ? "var(--color-pad-copper)" : "var(--color-violet-600)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

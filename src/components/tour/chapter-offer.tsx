@@ -55,9 +55,9 @@ export function CornerCard({
         onSecondary();
       }}
       className={cn(
-        "fixed right-[16px] z-popover flex w-[340px] gap-6 rounded-lg border border-solid border-border bg-bg-surface p-8 shadow-3",
-        "max-md:left-[8px] max-md:right-[8px] max-md:bottom-[max(8px,env(safe-area-inset-bottom))] max-md:w-auto",
-        inEditor ? "bottom-[48px]" : "bottom-[16px]",
+        "fixed right-8 z-popover flex w-[340px] gap-6 rounded-lg border border-solid border-border bg-bg-surface p-8 shadow-3",
+        "max-md:left-4 max-md:right-4 max-md:bottom-[max(8px,env(safe-area-inset-bottom))] max-md:w-auto",
+        inEditor ? "bottom-[48px]" : "bottom-8",
         ARRIVE,
       )}
     >

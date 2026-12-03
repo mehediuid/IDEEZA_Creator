@@ -147,7 +147,7 @@ export function ProductForm({
                 disabled={settings.interfaces.length === 1}
                 title={settings.interfaces.length === 1 ? "A product needs at least one interface" : undefined}
                 onClick={() => set("interfaces", settings.interfaces.filter((_, j) => j !== i))}
-                className="mb-2 inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-lg text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40"
+                className="mb-2 inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-lg text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]"
               >
                 <Icon icon={Cancel01Icon} size={16} />
               </button>

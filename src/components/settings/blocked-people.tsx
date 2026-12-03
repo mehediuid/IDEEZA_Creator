@@ -29,7 +29,7 @@ const WHERE: Record<MetWhere, string> = { messages: "Messages", comments: "Comme
 const TAP = "max-md:min-h-[var(--touch-min)]";
 const TEXT_ACTION = cn(linkVariants({ color: "brand", size: "md" }), "shrink-0", TAP);
 const LIST = "m-0 flex flex-col p-0";
-const ROW = "flex items-center gap-[12px] border-b border-solid border-border py-[12px] last:border-b-0";
+const ROW = "flex items-center gap-6 border-b border-solid border-border py-6 last:border-b-0";
 const NOTE = "m-0 max-w-[62ch] text-md leading-md text-text-secondary";
 /** A search box once the list is longer than this. */
 const SEARCH_FROM = 6;
@@ -38,7 +38,7 @@ const matches = (text: string, q: string) => text.toLowerCase().includes(q.trim(
 
 function Person({ p, line }: { p: BlockablePerson; line?: string }) {
   return (
-    <span className="flex min-w-0 flex-1 items-center gap-[12px]">
+    <span className="flex min-w-0 flex-1 items-center gap-6">
       <Avatar initials={p.initials} color={p.color ?? undefined} size="sm" />
       <span className="flex min-w-0 flex-col">
         <span className="truncate text-md font-medium leading-md text-text-primary">{p.name}</span>
@@ -94,16 +94,16 @@ export function BlockedPeopleCard() {
         {rows.length === 1 ? "1 person blocked" : `${rows.length} people blocked`}
       </p>
       {error && (
-        <p role="alert" className="m-0 pt-[8px] text-md leading-md text-text-error">
+        <p role="alert" className="m-0 pt-4 text-md leading-md text-text-error">
           {error}
         </p>
       )}
       {!hydrated ? null : rows.length === 0 ? (
-        <p className={cn(NOTE, "pt-[8px]")}>
+        <p className={cn(NOTE, "pt-4")}>
           You haven&apos;t blocked anyone. You can block someone from their profile, from a conversation, or with Block someone.
         </p>
       ) : (
-        <div className="flex flex-col gap-[8px] pt-[8px]">
+        <div className="flex flex-col gap-4 pt-4">
           {rows.length > SEARCH_FROM && (
             <SearchInput value={q} onValueChange={setQ} placeholder="Search blocked people" aria-label="Search the people you blocked" />
           )}
@@ -157,10 +157,10 @@ function BlockSomeoneDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <ModalFrame open onClose={onClose} size="sm" title="Block someone" initialFocus={inputRef}>
-      <div className="flex flex-col gap-[16px]">
+      <div className="flex flex-col gap-8">
         <form
           role="search"
-          className="flex gap-[8px]"
+          className="flex gap-4"
           onSubmit={(e) => {
             e.preventDefault();
             setSearched(q.trim());
@@ -188,8 +188,8 @@ function BlockSomeoneDialog({ onClose }: { onClose: () => void }) {
             Search the people you&apos;ve met in Messages, in comments and on the marketplace. Search with nothing typed to see them all.
           </p>
         ) : (
-          <section aria-label="Search results" className="flex flex-col gap-[12px]">
-            <div className="flex items-center justify-between gap-[8px]">
+          <section aria-label="Search results" className="flex flex-col gap-6">
+            <div className="flex items-center justify-between gap-4">
               <p role="status" className="m-0 text-md font-medium leading-md text-text-primary">
                 {searched ? `Search result for “${searched}”` : "Everyone you've met"}
               </p>
@@ -213,7 +213,7 @@ function BlockSomeoneDialog({ onClose }: { onClose: () => void }) {
                 {results.map((p) => {
                   const isBlocked = blockedIds.has(p.id);
                   return (
-                    <li key={p.id} className="flex items-center gap-[12px] border-b border-solid border-border px-[12px] py-[10px] last:border-b-0">
+                    <li key={p.id} className="flex items-center gap-6 border-b border-solid border-border px-6 py-5 last:border-b-0">
                       <Person p={p} line={`Met in ${p.where.map((w) => WHERE[w]).join(" · ")}`} />
                       <Button
                         type="button"

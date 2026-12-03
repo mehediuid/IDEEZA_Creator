@@ -38,8 +38,8 @@ export function SwitchModal({
         style={{
           position: "absolute",
           inset: 0,
-          background: "rgba(0,0,0,.32)",
-          zIndex: 60,
+          background: "var(--color-modal-scrim)",
+          zIndex: "var(--z-modal)",
         }}
       />
       <div
@@ -55,7 +55,7 @@ export function SwitchModal({
           background: "var(--color-bg-surface)",
           borderRadius: "var(--radius-lg)",
           boxShadow: "var(--elevation-5)",
-          zIndex: 61,
+          zIndex: "var(--z-modal)",
         }}
       >
         <div
@@ -63,14 +63,14 @@ export function SwitchModal({
             width: 36,
             height: 36,
             borderRadius: "var(--radius-md)",
-            background: "var(--color-orange-100)",
+            background: "var(--color-bg-warning-subtle)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             marginBottom: "var(--spacing-5)",
           }}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-orange-500)" strokeWidth="2" strokeLinecap="round">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-icon-warning)" strokeWidth="2" strokeLinecap="round">
             <circle cx="12" cy="12" r="10" />
             <path d="M12 8v4 M12 16h.01" />
           </svg>
@@ -78,7 +78,7 @@ export function SwitchModal({
         <div style={{ fontSize: "var(--font-size-xl)", fontWeight: 700, color: C.text, marginBottom: "var(--spacing-3)" }}>
           {copy.title}
         </div>
-        <div style={{ fontSize: "var(--font-size-md)", color: C.body, lineHeight: 1.5, marginBottom: "var(--spacing-7)" }}>
+        <div style={{ fontSize: "var(--font-size-md)", color: C.body, lineHeight: "var(--line-height-md)", marginBottom: "var(--spacing-7)" }}>
           {copy.body}
         </div>
         <div style={{ display: "flex", gap: "var(--spacing-4)", justifyContent: "flex-end" }}>

@@ -214,23 +214,23 @@ export function DeleteProductDialog({ slot, onClose }: { slot: ProductSlotProps;
       }}
     >
       {/* Always on the page, so a block that arrives while it is open is read. */}
-      <div aria-live="polite">{block && <Banner tone="attention" title={block.reason} className="mb-[16px]" />}</div>
+      <div aria-live="polite">{block && <Banner tone="attention" title={block.reason} className="mb-8" />}</div>
       <h3 className="font-semibold text-text-primary">What goes</h3>
       {/* No role="list" on these: reset.css strips the bullets and the indent
           from ul[role="list"], and a bulleted list keeps its semantics. */}
-      <ul className="mt-[4px] flex list-disc flex-col gap-[2px] pl-[20px]">
+      <ul className="mt-2 flex list-disc flex-col gap-1 pl-10">
         {plan.goes.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
-      <h3 className="mt-[16px] font-semibold text-text-primary">What stays</h3>
-      <ul className="mt-[4px] flex list-disc flex-col gap-[2px] pl-[20px]">
+      <h3 className="mt-8 font-semibold text-text-primary">What stays</h3>
+      <ul className="mt-2 flex list-disc flex-col gap-1 pl-10">
         {plan.stays.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
       {plan.typed && (
-        <div className="mt-[16px]">
+        <div className="mt-8">
           <label htmlFor={fieldId} className="block font-medium text-text-primary">
             Type the product name to confirm
           </label>
@@ -255,10 +255,10 @@ export function DeleteProductDialog({ slot, onClose }: { slot: ProductSlotProps;
             invalid={mismatch}
             aria-invalid={mismatch || undefined}
             aria-describedby={errorId}
-            containerClassName="mt-[6px]"
+            containerClassName="mt-3"
           />
           {/* Always on the page, so the polite region speaks when it fills. */}
-          <p id={errorId} aria-live="polite" className="mt-[6px] min-h-[20px] text-text-error">
+          <p id={errorId} aria-live="polite" className="mt-3 min-h-[20px] text-text-error">
             {mismatch ? `That doesn't match "${name}".` : ""}
           </p>
         </div>

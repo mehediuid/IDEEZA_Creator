@@ -55,7 +55,7 @@ function Tool({ label, icon, onClick, off, why, pressed }: { label: string; icon
   return <Hint text={why ?? label}>{button}</Hint>;
 }
 
-const Divider = () => <span aria-hidden className="mx-[2px] h-[20px] w-px bg-border" />;
+const Divider = () => <span aria-hidden className="mx-1 h-[20px] w-px bg-border" />;
 
 export function PlacementView({ part, spec }: { part: Pick<DraftPart, "name" | "placement" | "detected">; spec: PcbSpec }) {
   const [side, setSide] = React.useState<BoardSide>(spec.assembly?.side === "Bottom Side" ? "bottom" : "top");
@@ -105,10 +105,10 @@ export function PlacementView({ part, spec }: { part: Pick<DraftPart, "name" | "
   const empty = all.length === 0;
 
   return (
-    <div className="flex flex-col gap-[16px] [@container(min-width:720px)]:flex-row [@container(min-width:720px)]:items-start">
-      <div className="flex min-w-0 flex-col gap-[12px] [@container(min-width:720px)]:basis-[60%]">
-        <div className="flex flex-wrap items-center justify-between gap-[8px]">
-          <div role="toolbar" aria-label="Placement view" className="flex flex-wrap items-center gap-[2px]">
+    <div className="flex flex-col gap-8 [@container(min-width:720px)]:flex-row [@container(min-width:720px)]:items-start">
+      <div className="flex min-w-0 flex-col gap-6 [@container(min-width:720px)]:basis-[60%]">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div role="toolbar" aria-label="Placement view" className="flex flex-wrap items-center gap-1">
             <Tool label="Download" icon={Download04Icon} onClick={download} off={!lines.length} why={lines.length ? "Download the placement (CSV)" : "No parts on this side to download"} />
             <Tool label="Undo" icon={Undo02Icon} onClick={undo} off={!past.length} why={past.length ? "Undo" : "Nothing to undo"} />
             <Tool label="Redo" icon={Redo02Icon} onClick={redo} off={!future.length} why={future.length ? "Redo" : "Nothing to redo"} />
@@ -129,7 +129,7 @@ export function PlacementView({ part, spec }: { part: Pick<DraftPart, "name" | "
               value={String(angle)}
               onChange={(v) => setAngle(Number(v))}
               options={ANGLES.map((a) => ({ value: String(a), label: `${a} °` }))}
-              className="w-[92px]"
+              className="w-[96px]"
             />
             <Hint text="3D view isn't available yet">
               <Segmented
@@ -141,7 +141,7 @@ export function PlacementView({ part, spec }: { part: Pick<DraftPart, "name" | "
                   { value: "2d", label: "2D" },
                   { value: "3d", label: "3D", disabled: true },
                 ]}
-                className="ml-[4px]"
+                className="ml-2"
               />
             </Hint>
           </div>
@@ -159,7 +159,7 @@ export function PlacementView({ part, spec }: { part: Pick<DraftPart, "name" | "
             ]}
           />
         </div>
-        <div className="flex aspect-[4/3] max-h-[420px] items-center justify-center overflow-hidden rounded-xl border border-solid border-border bg-bg-subtle p-[16px]">
+        <div className="flex aspect-[4/3] max-h-[420px] items-center justify-center overflow-hidden rounded-xl border border-solid border-border bg-bg-subtle p-8">
           <BoardView
             part={part}
             spec={spec}
@@ -189,7 +189,7 @@ export function PlacementView({ part, spec }: { part: Pick<DraftPart, "name" | "
               <thead className="bg-bg-subtle">
                 <tr>
                   {[designatorHead, "Part Name", "Comment", "Footprint"].map((h) => (
-                    <th key={h} scope="col" className="px-[12px] py-[10px] text-sm font-medium leading-sm text-text-secondary">
+                    <th key={h} scope="col" className="px-6 py-5 text-sm font-medium leading-sm text-text-secondary">
                       {h}
                     </th>
                   ))}
@@ -203,17 +203,17 @@ export function PlacementView({ part, spec }: { part: Pick<DraftPart, "name" | "
                     onMouseLeave={() => setHover(null)}
                     className={cn("border-t border-solid border-border-subtle", hover === i && "bg-bg-subtle")}
                   >
-                    <td className="max-w-[160px] px-[12px] py-[10px] text-md leading-md text-text-primary [overflow-wrap:anywhere]">{l.designators}</td>
-                    <td className="px-[12px] py-[10px] text-md leading-md text-text-primary">{l.partName}</td>
-                    <td className="px-[12px] py-[10px] text-md leading-md text-text-secondary">{l.comment ?? ""}</td>
-                    <td className="px-[12px] py-[10px] text-md leading-md text-text-secondary">{l.footprint ?? ""}</td>
+                    <td className="max-w-[160px] px-6 py-5 text-md leading-md text-text-primary [overflow-wrap:anywhere]">{l.designators}</td>
+                    <td className="px-6 py-5 text-md leading-md text-text-primary">{l.partName}</td>
+                    <td className="px-6 py-5 text-md leading-md text-text-secondary">{l.comment ?? ""}</td>
+                    <td className="px-6 py-5 text-md leading-md text-text-secondary">{l.footprint ?? ""}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <ul className="m-0 flex list-none flex-col divide-y divide-border-subtle p-0 [@container(min-width:480px)]:hidden">
               {lines.map((l, i) => (
-                <li key={`${l.designators}-${i}`} className="flex flex-col gap-[2px] px-[12px] py-[10px]">
+                <li key={`${l.designators}-${i}`} className="flex flex-col gap-1 px-6 py-5">
                   <span className="text-md font-medium leading-md text-text-primary">{l.partName}</span>
                   <span className="text-sm leading-sm text-text-secondary [overflow-wrap:anywhere]">
                     {designatorHead}: {l.designators}

@@ -35,7 +35,7 @@ const TAP = "[@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 export function FitLine({ fit, id }: { fit: Fit; id?: string }) {
   const declines = fit.level === "partial" ? (fit.declines ?? []) : [];
   return (
-    <div className="flex flex-col items-start gap-[4px]">
+    <div className="flex flex-col items-start gap-2">
       <FitBadge fit={fit} />
       {fit.fails.length > 0 && (
         <p id={id} className={cn("m-0 text-sm leading-sm", fit.level === "cant" ? "text-text-error" : "text-text-secondary")}>
@@ -50,8 +50,8 @@ export function FitLine({ fit, id }: { fit: Fit; id?: string }) {
 /** Capability chips (✓ where it matches the boards) and the SERVICES chips. */
 export function CapabilityChips({ m, parts }: { m: Manufacturer; parts: Parameters<typeof chipsOf>[1] }) {
   return (
-    <div className="flex flex-col gap-[12px]">
-      <ul role="list" aria-label="Capability" className="m-0 flex flex-wrap gap-[6px] p-0">
+    <div className="flex flex-col gap-6">
+      <ul role="list" aria-label="Capability" className="m-0 flex flex-wrap gap-3 p-0">
         {chipsOf(m, parts).map((c) => (
           <li key={c.label}>
             <Tag size="md" icon={c.ok === true ? <Icon icon={Tick02Icon} size={14} /> : undefined}>
@@ -61,9 +61,9 @@ export function CapabilityChips({ m, parts }: { m: Manufacturer; parts: Paramete
           </li>
         ))}
       </ul>
-      <div className="flex flex-col gap-[6px]">
+      <div className="flex flex-col gap-3">
         <p className={CAPS}>Services</p>
-        <ul role="list" aria-label="Services" className="m-0 flex flex-wrap gap-[6px] p-0">
+        <ul role="list" aria-label="Services" className="m-0 flex flex-wrap gap-3 p-0">
           {m.services.map((s) => (
             <li key={s}>
               <Tag size="md">{SERVICE_CHIP[s]}</Tag>
@@ -84,9 +84,9 @@ export function MfrStats({ m, estimateCents, quantity }: { m: Manufacturer; esti
     ["On-time", `${m.onTimePct}%`, "text-text-success"],
   ];
   return (
-    <dl className="m-0 grid grid-cols-2 gap-[12px] [@container(min-width:360px)]:grid-cols-4">
+    <dl className="m-0 grid grid-cols-2 gap-6 [@container(min-width:360px)]:grid-cols-4">
       {stats.map(([k, v, tone, under]) => (
-        <div key={k} className="flex min-w-0 flex-col gap-[2px]">
+        <div key={k} className="flex min-w-0 flex-col gap-1">
           <dt className={CAPS}>{k}</dt>
           <dd className={cn("m-0 text-md font-semibold leading-md tabular-nums text-text-primary", tone)}>{v}</dd>
           {under?.map((line) => (
@@ -132,11 +132,11 @@ export function ManufacturerCard({
     <article
       aria-label={m.name}
       className={cn(
-        "flex h-full min-w-0 flex-col gap-[16px] rounded-xl border border-solid bg-bg-surface px-[16px] py-[16px]",
+        "flex h-full min-w-0 flex-col gap-8 rounded-xl border border-solid bg-bg-surface px-8 py-8",
         ticked ? "border-border-brand" : "border-border",
       )}
     >
-      <div className="flex flex-wrap items-center gap-[12px] rounded-lg border border-solid border-border-subtle px-[12px] py-[12px]">
+      <div className="flex flex-wrap items-center gap-6 rounded-lg border border-solid border-border-subtle px-6 py-6">
         <MfrAvatar m={m} size="md" className="min-w-0 basis-full [@container(min-width:480px)]:basis-0 [@container(min-width:480px)]:flex-1" />
         <SampleTag />
         <button
@@ -159,12 +159,12 @@ export function ManufacturerCard({
       </div>
       <FitLine fit={fit} id={reasonId} />
       <CapabilityChips m={m} parts={parts} />
-      <div className="border-t border-solid border-border-subtle pt-[12px]">
+      <div className="border-t border-solid border-border-subtle pt-6">
         <MfrStats m={m} estimateCents={estimateCents} quantity={quantity} />
       </div>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-[12px]">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-6">
         <p className="m-0 min-w-0 text-sm leading-sm text-text-secondary">{m.certifications.join(" · ")}</p>
-        <div className="flex flex-wrap items-center gap-[8px]">
+        <div className="flex flex-wrap items-center gap-4">
           <Button hierarchy="secondary" size="sm" onClick={onDetails} className={TAP}>
             View Details
           </Button>

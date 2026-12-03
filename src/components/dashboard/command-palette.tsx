@@ -247,18 +247,18 @@ export function CommandPalette({
       aria-modal="true"
       aria-label="Search commands, pages, and settings"
       onClick={onClose}
-      className="fixed inset-0 z-modal flex items-start justify-center px-[16px] pt-[15vh]"
+      className="fixed inset-0 z-modal flex items-start justify-center px-8 pt-[15vh]"
     >
       <div
         aria-hidden
-        className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_62%,transparent)] backdrop-blur-sm"
+        className="absolute inset-0 bg-[var(--color-modal-scrim)]"
       />
 
       <div
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-[640px] overflow-hidden rounded-xl border border-border bg-bg-surface shadow-3"
       >
-        <div className="flex h-[56px] items-center gap-[12px] px-[20px]">
+        <div className="flex h-[48px] items-center gap-6 px-10">
           <span aria-hidden className="text-text-tertiary">
             <Icon icon={Search01Icon} size={20} />
           </span>
@@ -271,7 +271,7 @@ export function CommandPalette({
             aria-label="Search"
             className="flex-1 bg-transparent text-md text-text-primary outline-none placeholder:text-text-tertiary"
           />
-          <kbd className="inline-flex h-[24px] items-center rounded-md border border-border px-[8px] font-mono text-2xs font-medium text-text-tertiary">
+          <kbd className="inline-flex h-[24px] items-center rounded-md border border-border px-4 font-mono text-2xs font-medium text-text-tertiary">
             ESC
           </kbd>
         </div>
@@ -282,10 +282,10 @@ export function CommandPalette({
           ref={listRef}
           role="listbox"
           aria-label="Commands"
-          className="max-h-[420px] overflow-y-auto p-[8px]"
+          className="max-h-[420px] overflow-y-auto p-4"
         >
           {filtered.length === 0 ? (
-            <div className="px-[20px] py-[40px] text-center text-md text-text-tertiary">
+            <div className="px-10 py-20 text-center text-md text-text-tertiary">
               No results for &ldquo;{query}&rdquo;
             </div>
           ) : (
@@ -325,7 +325,7 @@ function CommandRow({
       onClick={cmd.onActivate}
       onMouseEnter={onHover}
       className={[
-        "flex h-[48px] w-full items-center gap-[12px] rounded-md px-[12px] text-left outline-none transition-colors duration-fast",
+        "flex h-[48px] w-full items-center gap-6 rounded-md px-6 text-left outline-none transition-colors duration-fast",
         selected ? "bg-bg-surface-raised" : "",
       ].join(" ")}
     >
@@ -349,7 +349,7 @@ function CommandRow({
         {cmd.label}
       </span>
       {cmd.shortcut ? (
-        <kbd className="inline-flex h-[22px] items-center rounded border border-border px-[6px] font-mono text-2xs font-medium text-text-tertiary">
+        <kbd className="inline-flex h-[22px] items-center rounded-sm border border-border px-3 font-mono text-2xs font-medium text-text-tertiary">
           {cmd.shortcut}
         </kbd>
       ) : (

@@ -30,8 +30,8 @@ export function PaymentMethodPanel() {
   const choose = (coin: PayToken) => setRefused(!setDefaultToken(coin));
 
   return (
-    <div className="flex w-full flex-col gap-[24px]">
-      <div className="flex flex-wrap items-center justify-between gap-[16px]">
+    <div className="flex w-full flex-col gap-12">
+      <div className="flex flex-wrap items-center justify-between gap-8">
         <h2 className="text-2xl font-semibold leading-2xl text-text-primary">Payment method</h2>
         <Button hierarchy="primary" size="lg" aria-haspopup="dialog" onClick={() => setAdding(true)}>
           Add new payment
@@ -39,18 +39,18 @@ export function PaymentMethodPanel() {
       </div>
 
       {wallet.connected ? (
-        <ul role="list" className="flex flex-col gap-[16px]">
-          <li className="flex flex-wrap items-center gap-[16px] rounded-xl bg-bg-subtle p-[16px]">
+        <ul role="list" className="flex flex-col gap-8">
+          <li className="flex flex-wrap items-center gap-8 rounded-xl bg-bg-subtle p-8">
             <span aria-hidden className="inline-flex h-[40px] w-[64px] items-center justify-center rounded-lg bg-bg-brand-subtle text-text-brand">
               <Icon icon={Wallet02Icon} size={24} />
             </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
               <p className="text-lg leading-lg text-text-primary">
                 Demo wallet <span className="font-mono">{wallet.short}</span>
               </p>
-              <p className="flex flex-wrap items-center gap-[8px] text-md leading-md text-text-secondary">
+              <p className="flex flex-wrap items-center gap-4 text-md leading-md text-text-secondary">
                 {wallet.detail} · Pay with
-                <span className="inline-flex items-center gap-[4px] text-text-primary">
+                <span className="inline-flex items-center gap-2 text-text-primary">
                   <CoinGlyph coin={token} /> {token}
                 </span>
                 <TestnetDemoBadge />
@@ -79,9 +79,9 @@ export function PaymentMethodPanel() {
           </li>
         </ul>
       ) : (
-        <div className="flex flex-col items-center gap-[12px] py-[80px] text-center">
+        <div className="flex flex-col items-center gap-6 py-40 text-center">
           <span aria-hidden className="text-text-tertiary">
-            <Icon icon={Wallet02Icon} size={28} />
+            <Icon icon={Wallet02Icon} size={24} />
           </span>
           <p className="text-lg leading-lg text-text-primary">No saved payment method</p>
           <Button hierarchy="primary" size="lg" aria-haspopup="dialog" onClick={() => setAdding(true)}>
@@ -118,7 +118,7 @@ function AddPaymentDialog({ connected, onClose, onConnect }: { connected: boolea
   const ref = React.useRef<HTMLButtonElement>(null);
   return (
     <ModalFrame open onClose={onClose} title="Add payment method" size="sm" initialFocus={ref}>
-      <ul role="list" className="flex flex-col gap-[12px]">
+      <ul role="list" className="flex flex-col gap-6">
         {(
           [
             ["Card", CreditCardIcon],

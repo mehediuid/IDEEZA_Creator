@@ -33,7 +33,7 @@ export type LightboxVideo = {
 
 // Round controls on the dark scrim in both themes: white glyphs, a faint wash on hover.
 const ROUND =
-  "z-10 inline-flex h-[var(--touch-min)] w-[var(--touch-min)] items-center justify-center rounded-lg text-text-on-brand outline-none transition-colors duration-normal ease-decelerate hover:bg-[color-mix(in_srgb,var(--color-text-on-brand)_10%,transparent)] focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none";
+  "z-sticky inline-flex h-[var(--touch-min)] w-[var(--touch-min)] items-center justify-center rounded-lg text-text-on-brand outline-none transition-colors duration-normal ease-decelerate hover:bg-[color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-hover)*100%),transparent)] focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none";
 
 export function VideoLightbox({
   items,
@@ -81,7 +81,7 @@ export function VideoLightbox({
       onClick={onClose}
       className="fixed inset-0 z-modal flex flex-col items-center justify-center gap-4 px-4 py-6"
     >
-      <div aria-hidden className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_62%,transparent)] backdrop-blur-sm" />
+      <div aria-hidden className="absolute inset-0 bg-[var(--color-modal-scrim)]" />
 
       <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className={`absolute right-4 top-4 ${ROUND}`}>
         <Icon icon={Cancel01Icon} size={22} />
@@ -121,7 +121,7 @@ export function VideoLightbox({
         <VideoPlayer key={item.take.id} take={item.take} productName={item.productName} projectId={projectId} />
       </div>
 
-      <div onClick={(e) => e.stopPropagation()} className="relative z-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+      <div onClick={(e) => e.stopPropagation()} className="relative z-sticky flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
         <p className="text-sm text-text-on-brand">{caption}</p>
         {item.productHref && (
           <Link

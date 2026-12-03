@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { FeeBox, FreelancerAvatar } from "../kit";
 
 /** A group inside the summary (the Figma's boxes): a hairline, no fill, no shadow. */
-const GROUP = "flex flex-col gap-[12px] rounded-xl border border-solid border-border-subtle px-[12px] py-[12px]";
+const GROUP = "flex flex-col gap-6 rounded-xl border border-solid border-border-subtle px-6 py-6";
 
 /** The primary: `reason` greys it and says why; `message` says what just happened (a payment
  *  cancelled in the wallet) without greying it. */
@@ -43,9 +43,9 @@ export function PaySummaryCard({
   return (
     <section
       aria-label="Summary"
-      className="flex flex-col gap-[16px] rounded-2xl border border-solid border-border bg-bg-surface p-[16px] [container-type:inline-size] [@container(min-width:720px)]:p-[24px]"
+      className="flex flex-col gap-8 rounded-2xl border border-solid border-border bg-bg-surface p-8 [container-type:inline-size] [@container(min-width:720px)]:p-12"
     >
-      <dl className="m-0 grid grid-cols-2 gap-[12px] rounded-xl bg-bg-subtle px-[16px] py-[12px]">
+      <dl className="m-0 grid grid-cols-2 gap-6 rounded-xl bg-bg-subtle px-8 py-6">
         <div className="flex min-w-0 flex-col-reverse">
           <dt className="text-sm leading-sm text-text-secondary">{summary.amountLabel}</dt>
           <dd className="m-0 text-xl font-semibold leading-xl tabular-nums text-text-brand">{summary.amount}</dd>
@@ -69,9 +69,9 @@ export function PaySummaryCard({
       {summary.schedule.length > 0 && (
         <div className={GROUP}>
           <h3 className="m-0 text-sm font-regular leading-sm text-text-secondary">Milestone schedule</h3>
-          <ol className="m-0 flex list-none flex-col gap-[8px] p-0">
+          <ol className="m-0 flex list-none flex-col gap-4 p-0">
             {summary.schedule.map((m) => (
-              <li key={m.title} className="flex items-baseline justify-between gap-[12px] text-md leading-md">
+              <li key={m.title} className="flex items-baseline justify-between gap-6 text-md leading-md">
                 <span className="min-w-0 truncate text-text-primary" title={m.title}>
                   {m.title}
                 </span>
@@ -84,16 +84,16 @@ export function PaySummaryCard({
 
       {limits}
 
-      <dl className="m-0 flex flex-col gap-[8px]">
+      <dl className="m-0 flex flex-col gap-4">
         {summary.lines.map((l) => (
-          <div key={l.label} className="flex items-baseline justify-between gap-[12px]">
+          <div key={l.label} className="flex items-baseline justify-between gap-6">
             <dt className="text-md leading-md text-text-primary">{l.label}</dt>
             <dd className="m-0 text-md font-semibold leading-md tabular-nums text-text-primary">{l.value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="flex flex-col gap-[8px]">
+      <div className="flex flex-col gap-4">
         <Button
           hierarchy="primary"
           size="xl"
@@ -112,8 +112,8 @@ export function PaySummaryCard({
         )}
       </div>
 
-      <p id={noteId} className="m-0 flex items-start gap-[8px] rounded-lg border border-solid border-border-subtle px-[12px] py-[10px] text-sm leading-sm text-text-secondary">
-        <span aria-hidden className="mt-[1px] shrink-0 text-[color:var(--color-icon-default)]">
+      <p id={noteId} className="m-0 flex items-start gap-4 rounded-lg border border-solid border-border-subtle px-6 py-5 text-sm leading-sm text-text-secondary">
+        <span aria-hidden className="mt-1 shrink-0 text-[color:var(--color-icon-default)]">
           <Icon icon={InformationCircleIcon} size={16} />
         </span>
         {summary.note}
@@ -131,7 +131,7 @@ export function PaySummaryCard({
 export type WeeklyPick = number | "custom";
 
 const CARD =
-  "flex min-h-[40px] items-center gap-[8px] rounded-lg border border-solid px-[10px] py-[8px] text-left text-md leading-md text-text-primary outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
+  "flex min-h-[40px] items-center gap-4 rounded-lg border border-solid px-5 py-4 text-left text-md leading-md text-text-primary outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 
 /** Weekly Limit as radio cards (20 / 40 / 60 / Custom with its own number), then Monthly cap
  *  (optional): "+ Set limit" opens a $ field with × to take it off. */
@@ -189,7 +189,7 @@ export function WeeklyLimit({
       <span id={ids.title} className="text-md font-medium leading-md text-text-primary">
         Weekly Limit
       </span>
-      <div role="radiogroup" aria-labelledby={ids.title} className="grid grid-cols-2 gap-[8px] [@container(min-width:480px)]:grid-cols-4">
+      <div role="radiogroup" aria-labelledby={ids.title} className="grid grid-cols-2 gap-4 [@container(min-width:480px)]:grid-cols-4">
         {options.map((p, i) => {
           const on = pick === p;
           return (
@@ -218,7 +218,7 @@ export function WeeklyLimit({
         })}
       </div>
       {pick === "custom" && (
-        <div className="flex flex-col gap-[4px]">
+        <div className="flex flex-col gap-2">
           <TextInput
             ref={customRef}
             id={ids.custom}
@@ -241,12 +241,12 @@ export function WeeklyLimit({
           )}
         </div>
       )}
-      <div className="flex min-h-[36px] flex-wrap items-center justify-between gap-[8px]">
+      <div className="flex min-h-[36px] flex-wrap items-center justify-between gap-4">
         <span id={ids.mLabel} className="text-sm leading-sm text-text-secondary">
           Monthly cap (optional)
         </span>
         {monthlyOpen ? (
-          <span className="flex items-center gap-[4px]">
+          <span className="flex items-center gap-2">
             <TextInput
               ref={monthlyRef}
               id={ids.monthly}
@@ -326,13 +326,13 @@ export function ManualTime({ on, onChange }: { on: boolean; onChange: (on: boole
   }, [open]);
 
   return (
-    <div ref={wrap} className="relative flex flex-col items-start gap-[2px]">
+    <div ref={wrap} className="relative flex flex-col items-start gap-1">
       <button
         type="button"
         role="checkbox"
         aria-checked={on}
         onClick={() => onChange(!on)}
-        className="flex items-start gap-[8px] rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
+        className="flex items-start gap-4 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
       >
         <Checkbox checked={on} decorative size="sm" />
         <span className="text-md leading-md text-text-primary">Allow freelancer to log time manually if needed</span>
@@ -343,7 +343,7 @@ export function ManualTime({ on, onChange }: { on: boolean; onChange: (on: boole
         aria-expanded={open}
         aria-controls={open ? ids.pop : undefined}
         onClick={() => setOpen((v) => !v)}
-        className={cn(linkVariants({ size: "sm" }), "ml-[28px] [@media(pointer:coarse)]:min-h-[var(--touch-min)]")}
+        className={cn(linkVariants({ size: "sm" }), "ml-12 [@media(pointer:coarse)]:min-h-[var(--touch-min)]")}
       >
         Learn More
       </button>
@@ -356,7 +356,7 @@ export function ManualTime({ on, onChange }: { on: boolean; onChange: (on: boole
           placement="bottom"
           arrowOffset={40}
           title="Manual time"
-          className="absolute left-[16px] top-full z-popover mt-[8px]"
+          className="absolute left-8 top-full z-popover mt-4"
         >
           If the tracker can&apos;t record some work, like a call or bench testing, the freelancer can add that time by hand with a
           memo. It shows in the work diary as manual time, without screenshots, and you approve it with the week&apos;s other hours.

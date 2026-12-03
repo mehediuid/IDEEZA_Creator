@@ -294,7 +294,7 @@ export function ListingFields({
         />
         <Hint id={`${ids.hint}-pct`} text="How much of the project's ownership this sale passes to whoever buys it." error={errors.percentSelling} />
         <p className={cn(HINT, "flex items-start gap-2")}>
-          <span aria-hidden className="mt-[2px] shrink-0 text-[color:var(--color-icon-secondary)]">
+          <span aria-hidden className="mt-1 shrink-0 text-[color:var(--color-icon-secondary)]">
             <Icon icon={InformationCircleIcon} size={14} />
           </span>
           <span className="min-w-0 flex-1">{SHARE_SALE_NOTE}</span>

@@ -238,7 +238,7 @@ export function MarketplacePage() {
 
         {/* Search, then Type and Sort (For sale and Sold only). Below a 720 px page search takes the row and
             the two menus share the next. */}
-        <div className="mt-[16px] grid grid-cols-2 gap-[12px] [@container(min-width:720px)]:flex [@container(min-width:720px)]:items-center">
+        <div className="mt-8 grid grid-cols-2 gap-6 [@container(min-width:720px)]:flex [@container(min-width:720px)]:items-center">
           <form
             role="search"
             onSubmit={(e) => e.preventDefault()}
@@ -284,7 +284,7 @@ export function MarketplacePage() {
           )}
         </div>
 
-        <div ref={resultsRef} className="scroll-mt-[16px]" />
+        <div ref={resultsRef} className="scroll-mt-8" />
 
         {!ready ? (
           <ListingsSkeleton className="mt-8" />
@@ -300,7 +300,7 @@ export function MarketplacePage() {
                   Clear search
                 </Button>
               }
-              className="mt-[24px]"
+              className="mt-12"
             />
           ) : counts[view.tab] > 0 ? (
             // The Type filter alone emptied the tab.
@@ -314,7 +314,7 @@ export function MarketplacePage() {
                   Show every type
                 </Button>
               }
-              className="mt-[24px]"
+              className="mt-12"
             />
           ) : (
             <EmptyTab tab={view.tab} buyerName={buyer.name} onForSale={() => changeView({ tab: "forSale" })} />
@@ -411,7 +411,7 @@ function MarketTabs({
     <div
       role="tablist"
       aria-label="Explore marketplace"
-      className="flex flex-wrap items-center gap-[8px] border-b border-solid border-border pb-[16px]"
+      className="flex flex-wrap items-center gap-4 border-b border-solid border-border pb-8"
     >
       {TABS.map((t) => {
         const active = t.id === tab;
@@ -433,7 +433,7 @@ function MarketTabs({
             onClick={() => onChange(t.id)}
             onKeyDown={(e) => onKeyDown(e, t.id)}
             className={cn(
-              "inline-flex h-[36px] items-center gap-[8px] rounded-full border border-solid px-[14px] text-md font-semibold outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none [@container(max-width:559px)]:h-[44px]",
+              "inline-flex h-[36px] items-center gap-4 rounded-full border border-solid px-7 text-md font-semibold outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none [@container(max-width:559px)]:h-[44px]",
               active
                 ? "border-transparent bg-bg-brand-subtle text-text-brand"
                 : "border-border bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary",
@@ -443,7 +443,7 @@ function MarketTabs({
             <span
               aria-hidden
               className={cn(
-                "inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-[6px] text-sm font-semibold tabular-nums",
+                "inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-3 text-sm font-semibold tabular-nums",
                 active ? "bg-bg-brand text-text-on-brand" : "bg-bg-subtle text-text-secondary",
               )}
             >
@@ -466,7 +466,7 @@ function EmptyTab({ tab, buyerName, onForSale }: { tab: Tab; buyerName: string; 
         icon={<Icon icon={Tag01Icon} size={32} />}
         title="Nothing sold yet"
         body="A sale shows here once a demo creator buys a listing."
-        className="mt-[24px]"
+        className="mt-12"
       />
     );
   }
@@ -482,7 +482,7 @@ function EmptyTab({ tab, buyerName, onForSale }: { tab: Tab; buyerName: string; 
             See what&apos;s for sale
           </Button>
         }
-        className="mt-[24px]"
+        className="mt-12"
       />
     );
   }
@@ -497,7 +497,7 @@ function EmptyTab({ tab, buyerName, onForSale }: { tab: Tab; buyerName: string; 
           Go to My projects
         </Link>
       }
-      className="mt-[24px]"
+      className="mt-12"
     />
   );
 }

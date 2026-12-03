@@ -142,7 +142,7 @@ function Milestones({ milestones }: { milestones: MilestonePlan[] }) {
           <tbody>
             {milestones.map((m, i) => (
               <tr key={m.id} className="border-t border-solid border-border-subtle">
-                <th scope="row" className={`${cell} font-normal`}>{i + 1}</th>
+                <th scope="row" className={`${cell} font-regular`}>{i + 1}</th>
                 <td className={cell}>{m.title}</td>
                 <td className={`${cell} text-right tabular-nums`}>{usd(m.amount)}</td>
                 <td className={cell}>{m.due ? dateText(m.due) : "—"}</td>

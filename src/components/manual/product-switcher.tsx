@@ -143,7 +143,7 @@ export function ProductSwitcher() {
         <span
           aria-hidden
           className={cn(
-            "inline-flex motion-safe:transition-transform motion-safe:duration-fast motion-safe:ease-out",
+            "inline-flex motion-safe:transition-transform motion-safe:duration-fast motion-safe:ease-decelerate",
             open && "rotate-180",
           )}
         >
@@ -156,17 +156,17 @@ export function ProductSwitcher() {
           id={panelId}
           style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999, visibility: pos?.ready ? "visible" : "hidden" }}
           className={cn(
-            "fixed z-[var(--z-dropdown)] transition-none w-[280px] max-w-[calc(100vw-32px)] rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-[6px] shadow-[var(--elevation-4)]",
+            "fixed z-dropdown transition-none w-[280px] max-w-[calc(100vw-32px)] rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] p-3 shadow-4",
             "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-normal motion-safe:ease-decelerate",
           )}
         >
           <p
             id={titleId}
-            className="m-0 px-[10px] pb-[6px] pt-[4px] text-[length:var(--font-size-xs)] font-semibold text-[color:var(--color-text-secondary)]"
+            className="m-0 px-5 pb-3 pt-2 text-[length:var(--font-size-xs)] font-semibold text-[color:var(--color-text-secondary)]"
           >
             Products in {activeProject.name}
           </p>
-          <ul aria-labelledby={titleId} className="m-0 flex list-none flex-col gap-[2px] p-0">
+          <ul aria-labelledby={titleId} className="m-0 flex list-none flex-col gap-1 p-0">
             {products.map((p) => {
               const current = p.id === activeProductId;
               const suffix = suffixOf(p);
@@ -177,7 +177,7 @@ export function ProductSwitcher() {
                     aria-current={current ? "page" : undefined}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "flex min-h-[36px] flex-col justify-center rounded-[var(--radius-md)] px-[10px] py-[6px] no-underline outline-none",
+                      "flex min-h-[36px] flex-col justify-center rounded-[var(--radius-md)] px-5 py-3 no-underline outline-none",
                       "hover:bg-[var(--color-bg-subtle)] focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)]",
                       current && "bg-[var(--color-bg-brand-subtle)]",
                       "[@media(pointer:coarse)]:min-h-[var(--touch-min)]",

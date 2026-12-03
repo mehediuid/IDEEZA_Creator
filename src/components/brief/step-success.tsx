@@ -125,7 +125,7 @@ export function StepSuccess({
   const tick = (
     <div
       className={[
-        "mb-[24px] flex h-[64px] w-[64px] items-center justify-center rounded-full shadow-2",
+        "mb-12 flex h-[64px] w-[64px] items-center justify-center rounded-full shadow-2",
         isLive ? "bg-bg-success-subtle" : "bg-bg-brand-subtle",
       ].join(" ")}
     >
@@ -152,7 +152,7 @@ export function StepSuccess({
       description={subline}
       descriptionClassName="max-w-[460px] text-md text-text-secondary"
     >
-      <div className="flex w-full flex-col gap-[24px]">
+      <div className="flex w-full flex-col gap-12">
         {project?.mint ? (
           <MintProofCard record={project.mint} owner intent={intent} className="w-full text-left" />
         ) : null}
@@ -160,9 +160,9 @@ export function StepSuccess({
         {listed ? (
           <section
             aria-label="Listing"
-            className="flex w-full flex-col gap-[6px] rounded-lg border border-solid border-border bg-bg-surface p-[16px] text-left"
+            className="flex w-full flex-col gap-3 rounded-lg border border-solid border-border bg-bg-surface p-8 text-left"
           >
-            <div className="flex flex-wrap items-center gap-[8px]">
+            <div className="flex flex-wrap items-center gap-4">
               <h2 className="m-0 text-md font-semibold text-text-primary">Listing</h2>
               <TestnetDemoBadge />
             </div>
@@ -172,7 +172,7 @@ export function StepSuccess({
             {onMarket && (
               <Link
                 href={`/marketplace/${projectId}`}
-                className={`mt-[4px] inline-flex min-h-[32px] items-center self-start rounded-md text-md font-semibold text-text-brand underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${TAP}`}
+                className={`mt-2 inline-flex min-h-[32px] items-center self-start rounded-md text-md font-semibold text-text-brand underline underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${TAP}`}
               >
                 {VIEW_ON_MARKETPLACE}
               </Link>
@@ -185,9 +185,9 @@ export function StepSuccess({
         {!isLive && <PendingCard rows={rows} rendering={rendering} />}
 
         {(projectTake || ready.length > 0) && (
-          <section aria-label="Videos" className="flex w-full flex-col gap-[10px] text-left">
+          <section aria-label="Videos" className="flex w-full flex-col gap-5 text-left">
             <div className="text-md font-medium text-text-tertiary">{projectName || "Videos"}</div>
-            <ul role="list" className="m-0 grid list-none grid-cols-2 gap-[8px] p-0 sm:grid-cols-3">
+            <ul role="list" className="m-0 grid list-none grid-cols-2 gap-4 p-0 md:grid-cols-3">
               {projectTake && (
                 <li key={PROJECT_VIDEO_KEY}>
                   <PosterTile
@@ -210,11 +210,11 @@ export function StepSuccess({
           </section>
         )}
 
-        <div className="flex w-full flex-col items-stretch gap-[10px] text-center">
+        <div className="flex w-full flex-col items-stretch gap-5 text-center">
           <button
             type="button"
             onClick={() => onBrowse("/projects")}
-            className="inline-flex items-center justify-center gap-[8px] rounded-3xl border-none bg-bg-brand px-[24px] py-[14px] text-md font-bold text-text-on-brand outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2"
+            className="inline-flex items-center justify-center gap-4 rounded-3xl border-none bg-bg-brand px-12 py-7 text-md font-bold text-text-on-brand outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2"
           >
             <svg
               width="16"
@@ -237,7 +237,7 @@ export function StepSuccess({
           <div className="flex items-center justify-center">
             <Link
               href="/"
-              className={`inline-flex items-center rounded-full bg-bg-brand-subtle px-[12px] py-[6px] text-md font-bold text-text-brand no-underline outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${TAP}`}
+              className={`inline-flex items-center rounded-full bg-bg-brand-subtle px-6 py-3 text-md font-bold text-text-brand no-underline outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${TAP}`}
             >
               Back to home
             </Link>
@@ -276,7 +276,7 @@ function PosterTile({ take, name, onOpen }: { take: VideoTake; name: string; onO
       <span className="relative inline-flex h-[32px] w-[32px] items-center justify-center rounded-full bg-bg-surface text-text-brand shadow-2">
         <Icon icon={PlayIcon} size={14} />
       </span>
-      <span className="absolute inset-x-0 bottom-0 truncate bg-[color-mix(in_srgb,var(--color-bg-overlay)_70%,transparent)] px-[6px] py-[3px] text-left text-sm font-semibold text-[var(--color-white)]">
+      <span className="absolute inset-x-0 bottom-0 truncate bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)] px-3 py-1 text-left text-sm font-semibold text-text-on-brand">
         {name}
       </span>
     </button>
@@ -412,7 +412,7 @@ function SuccessHeld({ projectId }: { projectId: string }) {
   const items = heldOf(store, projectId);
   if (data.state !== "ready" || items.length === 0) return null;
   return (
-    <section aria-label="Waiting for videos" className="flex w-full flex-col gap-[10px] text-left">
+    <section aria-label="Waiting for videos" className="flex w-full flex-col gap-5 text-left">
       {items.map((item) => (
         <HeldBlock key={item.id} item={item} projectId={projectId} products={data.view.products} />
       ))}
@@ -431,13 +431,13 @@ function PendingCard({
   rendering: number;
 }) {
   return (
-    <div className="flex w-full flex-col gap-[10px] rounded-lg border border-solid border-border-brand bg-bg-brand-subtle p-[16px] text-left">
+    <div className="flex w-full flex-col gap-5 rounded-lg border border-solid border-border-brand bg-bg-brand-subtle p-8 text-left">
       <div className="text-md font-bold text-text-brand">{pendingCardLine(rendering)}</div>
-      <ul role="list" className="m-0 flex list-none flex-col gap-[8px] p-0">
+      <ul role="list" className="m-0 flex list-none flex-col gap-4 p-0">
         {rows.map(({ product, status }) =>
           status.state === "rendering" ? (
-            <li key={product.id} className="flex flex-col gap-[4px]">
-              <div className="flex items-center justify-between gap-[8px] text-md font-semibold text-text-brand">
+            <li key={product.id} className="flex flex-col gap-2">
+              <div className="flex items-center justify-between gap-4 text-md font-semibold text-text-brand">
                 <span className="truncate">{displayProductName(product.name)}</span>
                 <span className="tabular-nums">{status.eta} left</span>
               </div>

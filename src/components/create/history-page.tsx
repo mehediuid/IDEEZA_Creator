@@ -209,7 +209,7 @@ export function HistoryListPage() {
         />
       ) : (
         <>
-          <div role="tablist" aria-label="History sections" className="flex items-center gap-[8px] border-b border-solid border-border">
+          <div role="tablist" aria-label="History sections" className="flex items-center gap-4 border-b border-solid border-border">
             {TABS.map((t) => {
               const on = tab === t.id;
               const n = t.id === "builds" ? buildRows.length : prompts.length;
@@ -223,9 +223,9 @@ export function HistoryListPage() {
                   aria-label={dot ? `${t.label}, ${counts.attention} need${counts.attention === 1 ? "s" : ""} attention` : undefined}
                   onClick={() => setTab(t.id)}
                   className={cn(
-                    "relative inline-flex h-[44px] items-center gap-[8px] border-b-2 border-solid px-[8px] text-md outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+                    "relative inline-flex h-[44px] items-center gap-4 border-b-2 border-solid px-4 text-md outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
                     on
-                      ? "border-violet-600 font-semibold text-text-primary"
+                      ? "border-border-brand font-semibold text-text-primary"
                       : "border-transparent font-regular text-text-secondary hover:text-text-primary",
                   )}
                 >
@@ -237,7 +237,7 @@ export function HistoryListPage() {
             })}
           </div>
 
-          <div className="mt-[16px] flex flex-col gap-[12px] [@container(min-width:880px)]:flex-row [@container(min-width:880px)]:items-center">
+          <div className="mt-8 flex flex-col gap-6 [@container(min-width:880px)]:flex-row [@container(min-width:880px)]:items-center">
             <form
               role="search"
               onSubmit={(e) => e.preventDefault()}
@@ -262,7 +262,7 @@ export function HistoryListPage() {
               />
             </form>
             {tab === "builds" && (
-              <div role="group" aria-label="Show" className="flex flex-wrap gap-[8px]">
+              <div role="group" aria-label="Show" className="flex flex-wrap gap-4">
                 {HISTORY_FILTERS.map((f) => {
                   const on = filter === f.id;
                   const dot = f.id === "attention" && counts.attention > 0;
@@ -273,7 +273,7 @@ export function HistoryListPage() {
                       aria-pressed={on}
                       onClick={() => setFilter(f.id)}
                       className={cn(
-                        "inline-flex min-h-[44px] items-center gap-[8px] rounded-[var(--radius-lg)] border border-solid px-[var(--spacing-6)] text-md font-semibold outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none",
+                        "inline-flex min-h-[44px] items-center gap-4 rounded-[var(--radius-lg)] border border-solid px-[var(--spacing-6)] text-md font-semibold outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none",
                         on
                           ? "border-transparent bg-bg-brand-subtle text-text-brand"
                           : "border-border bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary",
@@ -295,7 +295,7 @@ export function HistoryListPage() {
             ) : shownPrompts.length === 0 ? (
               <NoMatch label={`No results for “${text.trim()}”`} action="Clear search" onClick={() => { setQuery(""); searchRef.current?.focus(); }} />
             ) : (
-              <ul role="list" className="mt-[16px] flex flex-col gap-[8px]">
+              <ul role="list" className="mt-8 flex flex-col gap-4">
                 {slice(shownPrompts).map((e) => (
                   <PromptRow
                     key={e.chatId}
@@ -329,7 +329,7 @@ export function HistoryListPage() {
             />
           )}
 
-          <div className="mt-[16px]">
+          <div className="mt-8">
             <Pagination page={page} pageCount={pageCount} onPage={(p) => setUrl({ page: p > 1 ? String(p) : null, row: null })} />
           </div>
         </>
@@ -355,10 +355,10 @@ export function HistoryListPage() {
 function PromptRow({ entry: e, onDelete }: { entry: PromptEntry; onDelete: () => void }) {
   const dates = useDates();
   return (
-    <li className="relative grid grid-cols-[64px_minmax(0,1fr)_36px] items-center gap-x-[12px] gap-y-[6px] rounded-xl border border-solid border-border bg-bg-surface p-[12px] transition-colors duration-fast hover:border-border-strong [@container(min-width:640px)]:grid-cols-[84px_minmax(0,1fr)_auto_36px] [@container(min-width:640px)]:gap-x-[16px] [@container(min-width:640px)]:p-[16px]">
+    <li className="relative isolate grid grid-cols-[64px_minmax(0,1fr)_36px] items-center gap-x-6 gap-y-3 rounded-xl border border-solid border-border bg-bg-surface p-6 transition-colors duration-fast hover:border-border-strong [@container(min-width:640px)]:grid-cols-[80px_minmax(0,1fr)_auto_36px] [@container(min-width:640px)]:gap-x-8 [@container(min-width:640px)]:p-8">
       <div
         aria-hidden
-        className="row-span-2 h-[48px] w-[64px] self-start overflow-hidden rounded-lg bg-bg-surface-raised [@container(min-width:640px)]:row-span-1 [@container(min-width:640px)]:h-[64px] [@container(min-width:640px)]:w-[84px] [@container(min-width:640px)]:self-center"
+        className="row-span-2 h-[48px] w-[64px] self-start overflow-hidden rounded-lg bg-bg-surface-raised [@container(min-width:640px)]:row-span-1 [@container(min-width:640px)]:h-[64px] [@container(min-width:640px)]:w-[80px] [@container(min-width:640px)]:self-center"
       >
         {e.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -373,13 +373,13 @@ function PromptRow({ entry: e, onDelete }: { entry: PromptEntry; onDelete: () =>
         >
           {e.name}
         </Link>
-        <p className="mt-[2px] truncate text-sm text-text-tertiary" title={e.prompt}>
+        <p className="mt-1 truncate text-sm text-text-tertiary" title={e.prompt}>
           {e.projectId && e.projectName ? (
             <>
               In{" "}
               <Link
                 href={`/projects/${e.projectId}`}
-                className="relative z-[1] rounded-sm font-semibold text-text-brand no-underline outline-none hover:text-text-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="relative z-sticky rounded-sm font-semibold text-text-brand no-underline outline-none hover:text-text-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 {e.projectName}
               </Link>
@@ -390,7 +390,7 @@ function PromptRow({ entry: e, onDelete }: { entry: PromptEntry; onDelete: () =>
         </p>
       </div>
 
-      <p className="col-start-2 row-start-2 flex gap-[12px] text-sm tabular-nums text-text-tertiary [@container(min-width:640px)]:col-start-3 [@container(min-width:640px)]:row-start-1">
+      <p className="col-start-2 row-start-2 flex gap-6 text-sm tabular-nums text-text-tertiary [@container(min-width:640px)]:col-start-3 [@container(min-width:640px)]:row-start-1">
         <span>{e.builds ? `${e.builds} build${e.builds === 1 ? "" : "s"}` : "No build yet"}</span>
         <span>{dates.stamp(e.ts)}</span>
       </p>
@@ -400,7 +400,7 @@ function PromptRow({ entry: e, onDelete }: { entry: PromptEntry; onDelete: () =>
         aria-label={`Delete “${e.name}”`}
         icon={<Icon icon={Delete02Icon} size={18} />}
         onClick={onDelete}
-        className="relative z-[1] col-start-3 row-span-2 row-start-1 [@container(min-width:640px)]:col-start-4 [@container(min-width:640px)]:row-span-1 [@media(pointer:coarse)]:size-[var(--touch-min)]"
+        className="relative z-sticky col-start-3 row-span-2 row-start-1 [@container(min-width:640px)]:col-start-4 [@container(min-width:640px)]:row-span-1 [@media(pointer:coarse)]:size-[var(--touch-min)]"
       />
     </li>
   );
@@ -449,16 +449,16 @@ function DeleteChatDialog({
 
 // ───────────────────────── empty states ────────────────────────────
 
-const EMPTY_BOX = "mt-[16px] rounded-2xl border border-solid border-border bg-bg-surface px-[24px] py-[48px] text-center";
+const EMPTY_BOX = "mt-8 rounded-2xl border border-solid border-border bg-bg-surface px-12 py-24 text-center";
 
 function EmptyState({ title, body }: { title: string; body: string }) {
   return (
     <div className={EMPTY_BOX}>
       <p className="text-md font-semibold text-text-primary">{title}</p>
-      <p className="mx-auto mt-[8px] max-w-[420px] text-sm text-text-secondary">{body}</p>
+      <p className="mx-auto mt-4 max-w-[420px] text-sm text-text-secondary">{body}</p>
       <Link
         href="/"
-        className={buttonVariants({ hierarchy: "primary", size: "md", className: "mt-[16px]" })}
+        className={buttonVariants({ hierarchy: "primary", size: "md", className: "mt-8" })}
       >
         Open Home
       </Link>
@@ -480,7 +480,7 @@ function NoMatch({ label, action, onClick }: { label: string; action: string; on
       <button
         type="button"
         onClick={onClick}
-        className="mt-[16px] inline-flex h-[36px] items-center rounded-lg border border-solid border-border bg-bg-surface px-[16px] text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="mt-8 inline-flex h-[36px] items-center rounded-lg border border-solid border-border bg-bg-surface px-8 text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         {action}
       </button>

@@ -59,11 +59,11 @@ export function HiddenWordsCard() {
       title="Hidden words"
       description="Someone else's comment on your shared projects, or a message request, that uses one of these words is hidden. The person who wrote it still sees it."
     >
-      <form onSubmit={save} className="flex flex-col gap-[6px] pt-[8px]">
+      <form onSubmit={save} className="flex flex-col gap-3 pt-4">
         <label htmlFor={inputId} className="text-sm leading-sm text-text-secondary">
           Words to hide
         </label>
-        <div className="flex min-h-[88px] flex-wrap content-start items-center gap-[8px] rounded-lg border border-solid border-border bg-bg-surface p-[8px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus">
+        <div className="flex min-h-[80px] flex-wrap content-start items-center gap-4 rounded-lg border border-solid border-border bg-bg-surface p-4 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus">
           {draft.length > 0 && (
             <ul role="list" aria-label="Hidden words" className="m-0 contents p-0">
               {draft.map((w) => (
@@ -102,7 +102,7 @@ export function HiddenWordsCard() {
                 setEdited(draft.slice(0, -1));
               }
             }}
-            className="min-h-[32px] min-w-[160px] flex-1 border-0 bg-transparent px-[4px] text-md leading-md text-text-primary outline-none placeholder:text-text-tertiary max-md:min-h-[var(--touch-min)]"
+            className="min-h-[32px] min-w-[160px] flex-1 border-0 bg-transparent px-2 text-md leading-md text-text-primary outline-none placeholder:text-text-tertiary max-md:min-h-[var(--touch-min)]"
           />
         </div>
         <p id={helpId} className="m-0 text-sm leading-sm text-text-tertiary">

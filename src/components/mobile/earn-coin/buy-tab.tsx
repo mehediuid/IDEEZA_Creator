@@ -116,7 +116,7 @@ export function BuyTab() {
         <EarnTabs />
         <div {...tabPanelProps(EARN_TABS_ID, "buy")} className="flex flex-col gap-10 outline-none">
           {!wallet ? (
-            <Skeleton shape="block" className="h-[76px] w-full" />
+            <Skeleton shape="block" className="h-[80px] w-full" />
           ) : (
             holdings && (
               <BalanceStrip
@@ -373,8 +373,8 @@ function PurchaseSuccess({ purchase, now, onClose }: { purchase: Purchase; now: 
       }
     >
       <div className="flex flex-col items-center gap-6 text-center">
-        <span aria-hidden className="inline-flex size-[56px] items-center justify-center rounded-full bg-bg-success-subtle text-text-success">
-          <Icon icon={Tick02Icon} size={28} />
+        <span aria-hidden className="inline-flex size-[48px] items-center justify-center rounded-full bg-bg-success-subtle text-text-success">
+          <Icon icon={Tick02Icon} size={24} />
         </span>
         {left > 0 ? (
           <>

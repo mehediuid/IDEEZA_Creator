@@ -95,12 +95,12 @@ export function ProjectVideoRow({
       className={cn(
         "transition-colors duration-normal ease-decelerate motion-reduce:transition-none",
         cue && "motion-safe:bg-bg-brand-subtle",
-        review ? "flex flex-col gap-[8px] px-[14px] py-[10px]" : "flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-5",
+        review ? "flex flex-col gap-4 px-7 py-5" : "flex flex-wrap items-center gap-x-6 gap-y-4 px-6 py-5",
       )}
     >
-      <div className={cn("flex min-w-0 flex-1 items-center", review ? "min-h-[44px] gap-[12px]" : "gap-x-6")}>
+      <div className={cn("flex min-w-0 flex-1 items-center", review ? "min-h-[44px] gap-6" : "gap-x-6")}>
         <Mosaic products={products} dim={dim} />
-        <span className={cn("flex min-w-0 flex-1 flex-col", review ? "gap-[2px]" : "gap-1")}>
+        <span className={cn("flex min-w-0 flex-1 flex-col", review ? "gap-1" : "gap-1")}>
           <span className="truncate text-md font-semibold text-text-primary">{projectName}</span>
           <span className={cn("flex items-center gap-2 text-text-secondary", review ? "text-sm" : "text-md")}>
             <StatusGlyph icon={copy.icon} tone={copy.tone} size={14} />
@@ -123,7 +123,7 @@ export function ProjectVideoRow({
           hierarchy="secondary"
           size="md"
           aria-haspopup="dialog"
-          className={cn("max-sm:w-full motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-normal", TAP)}
+          className={cn("max-md:w-full motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-normal", TAP)}
           onClick={(e) => {
             // Safari doesn't focus a clicked button; the dialog on top returns focus here.
             e.currentTarget.focus();
@@ -161,7 +161,7 @@ function Mosaic({ products, dim }: { products: ProjectRowProduct[]; dim: boolean
 
 function Cell({ product, faded }: { product: ProjectRowProduct; faded: boolean }) {
   return (
-    <span className={cn("relative block h-full w-full overflow-hidden bg-bg-surface-raised", faded && "opacity-40")}>
+    <span className={cn("relative block h-full w-full overflow-hidden bg-bg-surface-raised", faded && "opacity-[var(--opacity-disabled)]")}>
       <VideoThumb takeId={product.video.state === "ready" ? product.video.take.id : null} image={product.thumb} />
     </span>
   );

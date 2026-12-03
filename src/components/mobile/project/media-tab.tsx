@@ -182,7 +182,7 @@ function ProjectVideoSection() {
       {owner && showRow && (
         // Its state; its action is the screen's bar.
         <div className={cn(LIST_CARD, !inUse && "border-dashed", "flex-row items-start gap-6 p-6")}>
-          <span className="grid size-[56px] shrink-0 grid-cols-2 grid-rows-2 gap-[1px] overflow-hidden rounded-md bg-bg-surface-raised">
+          <span className="grid size-[48px] shrink-0 grid-cols-2 grid-rows-2 gap-[var(--border-width-1)] overflow-hidden rounded-md bg-bg-surface-raised">
             {current.slice(0, 4).map((p) => (
               <Thumb key={p.id} url={p.built?.product.conceptImageUrl} className="size-full rounded-none" />
             ))}
@@ -190,7 +190,7 @@ function ProjectVideoSection() {
           <span className="flex min-w-0 flex-1 flex-col gap-2">
             <span className={cn(T.name, "truncate")}>{project.name}</span>
             <span className={cn(T.meta, "flex items-start gap-2", TONE_INK[copy.tone])}>
-              <span aria-hidden className="mt-[2px]">
+              <span aria-hidden className="mt-1">
                 <Icon icon={TONE_ICON[copy.icon] ?? LockIcon} size={14} />
               </span>
               <span className="text-text-secondary">{copy.text}</span>
@@ -348,7 +348,7 @@ function ProductVideosSection() {
             <>
               <Thumb url={product.built?.product.conceptImageUrl}>
                 {plays && (
-                  <span aria-hidden className={cn(MEDIA_GROUND, MEDIA_INK, "absolute inline-flex size-[28px] items-center justify-center rounded-full")}>
+                  <span aria-hidden className={cn(MEDIA_GROUND, MEDIA_INK, "absolute inline-flex size-[24px] items-center justify-center rounded-full")}>
                     <Icon icon={PlayIcon} size={16} />
                   </span>
                 )}

@@ -62,9 +62,9 @@ export function useBuyBoxAway(enabled: boolean): boolean {
         if (tries++ < 40) timer = window.setTimeout(attach, 100);
         return;
       }
-      // Leave out the top bar (~56 px) and the bottom bar (~150 px): a box hidden under them is not in view.
+      // Leave out the top bar (~48 px) and the bottom bar (~150 px): a box hidden under them is not in view.
       io = new IntersectionObserver(([e]) => setAway(!e || e.intersectionRatio < 0.25), {
-        rootMargin: "-56px 0px -150px 0px",
+        rootMargin: "-48px 0px -150px 0px",
         threshold: [0, 0.25, 0.5, 1],
       });
       io.observe(box);
@@ -131,8 +131,8 @@ export function Choice({
       )}
     >
       <input type="radio" name={name} className="peer sr-only" checked={checked} disabled={disabled} onChange={onSelect} />
-      <Radio checked={checked} decorative size="sm" className="mt-[2px] shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-border-focus" />
-      <span className={cn("flex min-w-0 flex-1 flex-col gap-1", disabled && "opacity-60")}>
+      <Radio checked={checked} decorative size="sm" className="mt-1 shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-border-focus" />
+      <span className={cn("flex min-w-0 flex-1 flex-col gap-1", disabled && "opacity-[var(--opacity-muted)]")}>
         <span className="flex items-baseline gap-4">
           <span className={cn(T.rowTitle, "min-w-0 flex-1 break-words tabular-nums")}>{title}</span>
           <span className={cn(T.rowTitle, "shrink-0 tabular-nums", disabled && "font-regular text-text-secondary")}>{disabled && aside ? aside : price}</span>
@@ -213,7 +213,7 @@ export function PickBar({
         ) : (
           <Button
             size="xl"
-            className={cn("min-w-0 flex-1", off && "cursor-not-allowed opacity-60")}
+            className={cn("min-w-0 flex-1", off && "cursor-not-allowed opacity-[var(--opacity-muted)]")}
             loading={action.busy}
             // Not `disabled`: that drops its focus before the wallet sheet reads its opener.
             aria-disabled={action.busy || off || undefined}

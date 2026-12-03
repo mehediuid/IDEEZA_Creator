@@ -1,23 +1,36 @@
 "use client";
 
-// One line on a project's or a product's own page saying where it stands in Manufacturing (owner,
-// 2026-11-30: "the product or project that is in manufacturing — some info about it should be
-// visible on the first page"; the way in stays the ⋯ menu's Send to manufacturing). Owner only:
-// the caller shows it where the owner's facts show. Nothing in Manufacturing → nothing drawn.
+// Where a project or a product stands in Manufacturing, on its own page (owner, 2026-11-30: "the
+// product or project that is in manufacturing — some info about it should be visible on the first
+// page"; then: "it's in manufacturing, and there's no way to tell"). Owner only: the caller shows
+// it where the owner's facts show. Nothing in Manufacturing → nothing drawn. The way in stays the
+// ⋯ menu's Send to manufacturing.
 //
-//   🏭 Manufacturing  [In Progress]  ORD-102394 · 20 pcs · Arrives by 10 Dec   View order   +1 more
+//   ┌──────────────────────────────────────────────────────────────────────────┐
+//   │ [🏭]  In manufacturing  [Refund Requested]                  [View order] │
+//   │       ORD-102389 · 200 pcs · Waiting for the manufacturer                │
+//   │       Also in Manufacturing: 1 quote request                             │
+//   └──────────────────────────────────────────────────────────────────────────┘
 //
+// The head says the stage in plain words (manufacturingHeadOf), the order's own chip and row line
+// say what it waits on, and one button opens it. In a narrow column the button goes under the words.
 // The status, its words and its link come from lib/manufacturing/project-status.ts (the one that
-// needs the person most); the order chip and the row line are the Manufacturing page's own.
+// needs the person most).
 
 import * as React from "react";
 import Link from "next/link";
 import { FactoryIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { Badge, linkVariants } from "@/components/ideeza";
+import { linkVariants } from "@/components/ideeza";
+import { LinkButton } from "@/components/freelance/job/parts";
 import { pcs } from "@/lib/manufacturing/money";
-import { manufacturingStatusOf, manufacturingWordsOf, type ManufacturingStatus, type ManufacturingTarget } from "@/lib/manufacturing/project-status";
-import { hubHref } from "@/lib/manufacturing/routes";
+import {
+  manufacturingHeadOf,
+  manufacturingStatusOf,
+  manufacturingWordsOf,
+  type ManufacturingStatus,
+  type ManufacturingTarget,
+} from "@/lib/manufacturing/project-status";
 import { useManufacturing } from "@/lib/manufacturing/store";
 import { cn } from "@/lib/utils";
 import { OrderChip } from "../kit";
@@ -29,19 +42,19 @@ function partsOf(s: ManufacturingStatus): { chip: React.ReactNode; text: string;
     case "order":
       return { chip: <OrderChip status={s.status} />, text: [s.order.id, pcs(s.order.volume), s.line].filter(Boolean).join(" · "), link: "View order" };
     case "checkout":
-      return { chip: <Badge tone="brand">Quote accepted</Badge>, text: "Not paid yet", link: "Continue to checkout" };
+      return { chip: null, text: "Not paid yet. Production starts once you pay.", link: "Continue to checkout" };
     case "quotes": {
       const words = [s.received ? count(s.received, "quote received", "quotes received") : null, s.waiting ? count(s.waiting, "manufacturer", "manufacturers") + " still quoting" : null];
-      return { chip: <Badge tone="neutral">Quotes</Badge>, text: words.filter(Boolean).join(" · "), link: "View quotes" };
+      return { chip: null, text: words.filter(Boolean).join(" · "), link: "View quotes" };
     }
     case "draft":
-      return { chip: <Badge tone="neutral">Draft</Badge>, text: "Not sent to manufacturers yet", link: "Open draft" };
+      return { chip: null, text: "Not sent to manufacturers yet", link: "Open draft" };
     case "made":
-      return { chip: <OrderChip status={s.status} />, text: `Last made: ${s.order.id} · ${pcs(s.order.volume)}`, link: "View order" };
+      return { chip: <OrderChip status={s.status} />, text: `${s.order.id} · ${pcs(s.order.volume)}`, link: "View order" };
   }
 }
 
-/** "Manufacturing · In Progress · +1 more" for a My projects card, when it has work in
+/** "In manufacturing · In Progress · +1 quote request" for a My projects card, when it has work in
  *  Manufacturing; else nothing (owner 2026-11-30: My projects says which ones are). Plain text: the
  *  card's one link is the card itself. */
 export function ManufacturingCardLine({ target }: { target: ManufacturingTarget }) {
@@ -49,9 +62,9 @@ export function ManufacturingCardLine({ target }: { target: ManufacturingTarget 
   const s = hydrated ? manufacturingStatusOf(data, target, now) : null;
   if (!s) return null;
   return (
-    <p className="mt-[2px] flex min-w-0 items-center gap-[6px] text-sm leading-sm text-text-secondary">
+    <p className="mt-1 flex min-w-0 items-center gap-3 text-sm leading-sm text-text-secondary">
       <Icon icon={FactoryIcon} size={14} className="shrink-0" />
-      <span className="truncate">Manufacturing · {manufacturingWordsOf(s)}</span>
+      <span className="truncate">{manufacturingWordsOf(s)}</span>
     </p>
   );
 }
@@ -62,21 +75,37 @@ export function ManufacturingNow({ target, className }: { target: ManufacturingT
   if (!s) return null;
   const { chip, text, link } = partsOf(s);
   return (
-    <div role="group" aria-label="Manufacturing" className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-sm text-text-secondary", className)}>
-      <span className="inline-flex items-center gap-[6px] font-medium text-text-primary">
-        <Icon icon={FactoryIcon} size={16} />
-        Manufacturing
+    <section aria-label="Manufacturing" className={cn("flex items-start gap-4 rounded-lg border border-solid border-border bg-bg-surface p-4", className)}>
+      <span aria-hidden className="inline-flex size-[40px] shrink-0 items-center justify-center rounded-md bg-bg-brand-subtle text-text-brand">
+        <Icon icon={FactoryIcon} size={20} />
       </span>
-      {chip}
-      {text && <span className="[overflow-wrap:anywhere]">{text}</span>}
-      <Link href={s.href} className={linkVariants({ size: "sm" })}>
-        {link}
-      </Link>
-      {s.more > 0 && (
-        <Link href={hubHref(s.kind === "order" ? "active" : s.kind === "draft" ? "draft" : "quotes")} className={linkVariants({ color: "neutral", size: "sm" })}>
-          +{s.more} more
-        </Link>
-      )}
-    </div>
+      {/* The words, then the button: beside them while there is room, else under them (lined up with the words). */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="flex min-w-0 flex-1 basis-[240px] flex-col gap-1">
+          <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-md font-semibold leading-md text-text-primary">
+            {manufacturingHeadOf(s)}
+            {chip}
+          </p>
+          {text && <p className="m-0 text-sm leading-sm text-text-secondary [overflow-wrap:anywhere]">{text}</p>}
+          {/* What else is open, by name, each opening its own place (owner, on "+1 more": "what is this?"). */}
+          {s.others.length > 0 && (
+            <p className="m-0 text-sm leading-sm text-text-secondary">
+              Also in Manufacturing:{" "}
+              {s.others.map((o, i) => (
+                <React.Fragment key={o.label}>
+                  {i > 0 && " · "}
+                  <Link href={o.href} className={linkVariants({ size: "sm" })}>
+                    {o.label}
+                  </Link>
+                </React.Fragment>
+              ))}
+            </p>
+          )}
+        </div>
+        <LinkButton href={s.href} hierarchy="secondary" className="shrink-0">
+          {link}
+        </LinkButton>
+      </div>
+    </section>
   );
 }

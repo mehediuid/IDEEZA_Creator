@@ -517,7 +517,7 @@ function Groups({
                       type="button"
                       aria-label={`Take out ${readableName(p)}`}
                       onClick={() => edit(removePart(edits, p, conceptParts))}
-                      className="relative inline-flex size-[28px] items-center justify-center rounded-full text-[color:var(--color-icon-default)] after:absolute after:-inset-4 after:content-[''] hover:bg-bg-subtle active:bg-bg-subtle"
+                      className="relative inline-flex size-[32px] items-center justify-center rounded-full text-[color:var(--color-icon-default)] after:absolute after:-inset-4 after:content-[''] hover:bg-bg-subtle active:bg-bg-subtle"
                     >
                       <Icon icon={Cancel01Icon} size={12} />
                     </button>

@@ -11,7 +11,7 @@
 //   "Not saved · Retry" while any editor's last write was refused.
 //
 // The bar is short of room on smaller screens, and the names come first:
-// below 1536 px the status chip and a calm state's words (Saved, Saving…)
+// below 1280 px (the DS desktop width) the status chip and a calm state's words (Saved, Saving…)
 // fold into the dot. They stay in the tooltip, for screen readers and in the
 // panel. Not saved · Retry is always spelled out.
 //
@@ -105,7 +105,7 @@ export function EditorSaveStatus({ project }: { project: ManualProject }) {
   const href = `/projects/${encodeURIComponent(project.id)}`;
   return (
     <div ref={rootRef} data-tour="editor-saved" className="relative flex shrink-0 items-center gap-3">
-      <span className="max-2xl:hidden">
+      <span className="max-xl:hidden">
         <StatusChip status={status} word={STATUS_WORD[status]} />
       </span>
       <button
@@ -127,8 +127,8 @@ export function EditorSaveStatus({ project }: { project: ManualProject }) {
           )}
         />
         {/* The chip's word, for screen readers, while the chip is folded away. */}
-        <span className="sr-only 2xl:hidden">{STATUS_WORD[status]}, </span>
-        <span className={cn(shown !== "failed" && "max-2xl:sr-only")}>{label}</span>
+        <span className="sr-only xl:hidden">{STATUS_WORD[status]}, </span>
+        <span className={cn(shown !== "failed" && "max-xl:sr-only")}>{label}</span>
         {shown === "failed" && <span className="underline underline-offset-2">Retry</span>}
       </button>
       <span role="status" aria-live="polite" className="sr-only">

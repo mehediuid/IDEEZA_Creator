@@ -74,14 +74,14 @@ export function ProjectGrid({
 
   if (status === "error") {
     return (
-      <div className="flex flex-col items-center gap-[12px] rounded-2xl border border-border bg-bg-surface px-[24px] py-[48px] text-center">
+      <div className="flex flex-col items-center gap-6 rounded-2xl border border-border bg-bg-surface px-12 py-24 text-center">
         <p className="text-md font-semibold text-text-primary">
           Couldn&apos;t load the feed
         </p>
         <p className="max-w-[420px] text-sm text-text-secondary">
           Something went wrong. Try again.
         </p>
-        <Button type="button" hierarchy="primary" size="md" onClick={() => setReloadToken((t) => t + 1)} className="mt-[8px]">
+        <Button type="button" hierarchy="primary" size="md" onClick={() => setReloadToken((t) => t + 1)} className="mt-4">
           Retry
         </Button>
       </div>
@@ -108,13 +108,13 @@ export function ProjectGrid({
       </div>
 
       {cursor && (
-        <div className="mt-[28px] flex justify-center">
+        <div className="mt-12 flex justify-center">
           <button
             type="button"
             onClick={loadMore}
             disabled={loadingMore}
             aria-busy={loadingMore}
-            className="inline-flex h-[40px] items-center rounded-lg border border-border bg-bg-surface px-[20px] text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:border-border-strong focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-[40px] items-center rounded-lg border border-border bg-bg-surface px-10 text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:border-border-strong focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]"
           >
             {loadingMore ? "Loading…" : "Load more"}
           </button>
@@ -128,14 +128,14 @@ function SkeletonGrid() {
   return (
     <div className={PAGE_GRID} aria-hidden>
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="flex flex-col gap-[10px]">
-          <div className="aspect-[4/3] animate-pulse rounded-[12px] bg-bg-surface-raised motion-reduce:animate-none" />
-          <div className="flex items-center justify-between gap-[10px]">
-            <div className="flex items-center gap-[8px]">
+        <div key={i} className="flex flex-col gap-5">
+          <div className="aspect-[4/3] animate-pulse rounded-xl bg-bg-surface-raised motion-reduce:animate-none" />
+          <div className="flex items-center justify-between gap-5">
+            <div className="flex items-center gap-4">
               <div className="h-[22px] w-[22px] animate-pulse rounded-full bg-bg-surface-raised motion-reduce:animate-none" />
-              <div className="h-[10px] w-[92px] animate-pulse rounded-full bg-bg-surface-raised motion-reduce:animate-none" />
+              <div className="h-[10px] w-[96px] animate-pulse rounded-full bg-bg-surface-raised motion-reduce:animate-none" />
             </div>
-            <div className="h-[10px] w-[56px] animate-pulse rounded-full bg-bg-surface-raised motion-reduce:animate-none" />
+            <div className="h-[10px] w-[48px] animate-pulse rounded-full bg-bg-surface-raised motion-reduce:animate-none" />
           </div>
         </div>
       ))}

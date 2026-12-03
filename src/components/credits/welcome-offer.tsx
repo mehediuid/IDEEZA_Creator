@@ -98,24 +98,26 @@ function firstPayment(tier: PlanTier, cycle: BillingCycle) {
 
 // On the brand stage (.ix-offer-stage) words are white; these are its three strengths.
 const ON_STAGE = "text-[color:var(--color-white)]";
-const ON_STAGE_SOFT = "text-[color:color-mix(in_srgb,var(--color-white)_80%,transparent)]";
+const ON_STAGE_SOFT = "text-[color:color-mix(in_srgb,var(--color-white)_calc(var(--opacity-overlay)*100%),transparent)]";
 const GLASS =
-  "bg-[color:color-mix(in_srgb,var(--color-white)_12%,transparent)] ring-[length:var(--border-width-1)] ring-inset ring-[color:color-mix(in_srgb,var(--color-white)_20%,transparent)]";
+  "bg-[color:color-mix(in_srgb,var(--color-white)_calc(var(--opacity-pressed)*100%),transparent)] ring-[length:var(--border-width-1)] ring-inset ring-[color:var(--color-glass-border-default)]";
 const DISPLAY = "font-[family-name:var(--font-family-display)] font-extrabold";
 
 const STICKER = {
-  xl: "rounded-[8px] px-[10px] py-[5px] text-3xl leading-none",
-  lg: "rounded-[7px] px-[8px] py-[4px] text-2xl leading-none",
-  md: "rounded-[5px] px-[6px] py-[3px] text-md leading-none",
-  sm: "rounded-[4px] px-[5px] py-[3px] text-xs leading-none",
+  xl: "rounded-lg px-5 py-2 text-3xl leading-lg",
+  lg: "rounded-md px-4 py-2 text-2xl leading-md",
+  md: "rounded-sm px-3 py-1 text-md leading-2xs",
+  sm: "rounded-sm px-2 py-1 text-xs leading-2xs",
 } as const;
 
-/** The yellow sale sticker: "OFF" beside the mark, or "50% OFF" on its own (a plan card's price). */
+/** The yellow sale sticker: "OFF" beside the mark, or "50% OFF" on its own (a plan card's price).
+ *  Drawn in the dark theme on every surface, so it is the same yellow with near-black ink everywhere. */
 export function OfferSticker({ size = "sm", children = `${OFF} OFF`, className }: { size?: keyof typeof STICKER; children?: React.ReactNode; className?: string }) {
   return (
     <span
+      data-theme="dark"
       className={cn(
-        "inline-block shrink-0 -rotate-6 whitespace-nowrap bg-[var(--color-yellow-400)] tracking-[0.02em] text-[color:var(--color-violet-950)] shadow-depth",
+        "inline-block shrink-0 -rotate-6 whitespace-nowrap bg-bg-warning tracking-wider text-text-inverse shadow-depth",
         DISPLAY,
         STICKER[size],
         className,
@@ -127,17 +129,17 @@ export function OfferSticker({ size = "sm", children = `${OFF} OFF`, className }
 }
 
 const MARK = {
-  xl: ["text-8xl", "gap-[10px]"],
-  lg: ["text-6xl", "gap-[8px]"],
-  md: ["text-4xl", "gap-[6px]"],
-  sm: ["text-2xl", "gap-[5px]"],
+  xl: ["text-8xl leading-7xl tracking-tight", "gap-5"],
+  lg: ["text-6xl leading-5xl tracking-snug", "gap-4"],
+  md: ["text-4xl leading-2xl tracking-close", "gap-3"],
+  sm: ["text-2xl leading-md tracking-near", "gap-2"],
 } as const;
 
 /** The offer's mark: the percentage, big, with the OFF sticker. Its colour is the parent's. */
 export function OfferMark({ size = "xl", className }: { size?: keyof typeof MARK; className?: string }) {
   return (
     <span className={cn("inline-flex items-center", MARK[size][1], className)}>
-      <span className={cn("leading-none tabular-nums tracking-[-0.03em]", DISPLAY, MARK[size][0])}>{OFF}</span>{" "}
+      <span className={cn("tabular-nums", DISPLAY, MARK[size][0])}>{OFF}</span>{" "}
       <OfferSticker size={size}>OFF</OfferSticker>
     </span>
   );
@@ -148,7 +150,7 @@ function Countdown({ ms, size = "lg" }: { ms: number; size?: "lg" | "sm" }) {
   const p = countdownParts(ms);
   if (size === "sm") return <span className="tabular-nums">{countdown(ms)}</span>;
   return (
-    <div role="timer" aria-label={`Ends in ${Number(p.hours)} hours ${Number(p.minutes)} minutes`} className="flex items-center gap-[6px]">
+    <div role="timer" aria-label={`Ends in ${Number(p.hours)} hours ${Number(p.minutes)} minutes`} className="flex items-center gap-3">
       {(
         [
           [p.hours, "h"],
@@ -162,7 +164,7 @@ function Countdown({ ms, size = "lg" }: { ms: number; size?: "lg" | "sm" }) {
               :
             </span>
           ) : null}
-          <span aria-hidden className={cn("inline-flex h-[40px] min-w-[54px] items-baseline justify-center gap-[2px] rounded-[10px] px-[8px] pt-[7px]", GLASS)}>
+          <span aria-hidden className={cn("inline-flex h-[40px] min-w-[48px] items-baseline justify-center gap-1 rounded-lg px-4 pt-3", GLASS)}>
             <span className={cn("text-2xl font-bold leading-2xl tabular-nums", ON_STAGE)}>{v}</span>
             <span className={cn("text-sm leading-sm", ON_STAGE_SOFT)}>{unit}</span>
           </span>
@@ -178,15 +180,16 @@ function PriceTag({ name, span, was, now }: { name: string; span: string; was: n
   return (
     <div
       aria-hidden
-      className="relative hidden w-[132px] shrink-0 rotate-[5deg] [@container(min-width:320px)]:block rounded-[12px] bg-[var(--color-white)] px-[14px] pb-[12px] pt-[22px] shadow-modal motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-normal motion-safe:ease-decelerate"
+      data-theme="light"
+      className="relative hidden w-[132px] shrink-0 rotate-[5deg] [@container(min-width:320px)]:block rounded-xl bg-bg-surface px-7 pb-6 pt-10 shadow-modal motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-normal motion-safe:ease-decelerate"
     >
-      <span className="absolute left-1/2 top-[9px] size-[8px] -translate-x-1/2 rounded-full bg-[var(--color-violet-950)]" />
-      <p className="m-0 truncate text-md font-semibold leading-md text-[color:var(--color-gray-900)]">{name}</p>
-      <p className="m-0 text-lg leading-lg tabular-nums text-[color:var(--color-gray-500)] line-through decoration-[var(--color-red-500)] decoration-2">
+      <span className="absolute left-1/2 top-[9px] size-[8px] -translate-x-1/2 rounded-full bg-bg-inverse" />
+      <p className="m-0 truncate text-md font-semibold leading-md text-text-primary">{name}</p>
+      <p className="m-0 text-lg leading-lg tabular-nums text-text-tertiary line-through decoration-[var(--color-border-error)] decoration-2">
         {usd(was)}
       </p>
-      <p className={cn("m-0 text-4xl leading-4xl tabular-nums text-[color:var(--color-violet-700)]", DISPLAY)}>{usd(now)}</p>
-      <p className="m-0 text-sm leading-sm text-[color:var(--color-gray-600)]">{span}</p>
+      <p className={cn("m-0 text-4xl leading-4xl tabular-nums text-text-brand", DISPLAY)}>{usd(now)}</p>
+      <p className="m-0 text-sm leading-sm text-text-tertiary">{span}</p>
     </div>
   );
 }
@@ -207,18 +210,18 @@ function OfferDialog({ offer, onClose }: { offer: WelcomeOffer; onClose: () => v
   };
 
   const hero = (
-    <div className={cn("ix-offer-stage px-[24px] pb-[24px] pt-[20px] [container-type:inline-size]", ON_STAGE)}>
-      <p className={cn("m-0 inline-flex items-center gap-[6px] rounded-full px-[10px] py-[4px] text-sm font-semibold leading-sm", GLASS)}>
+    <div className={cn("ix-offer-stage px-12 pb-12 pt-10 [container-type:inline-size]", ON_STAGE)}>
+      <p className={cn("m-0 inline-flex items-center gap-3 rounded-full px-5 py-2 text-sm font-semibold leading-sm", GLASS)}>
         <Icon icon={GiftIcon} size={16} />A welcome gift, just for you
       </p>
-      <div className="mt-[20px] flex items-center justify-between gap-[16px]">
-        <h2 id={titleId} className="m-0 flex min-w-0 flex-col items-start gap-[12px]">
+      <div className="mt-10 flex items-center justify-between gap-8">
+        <h2 id={titleId} className="m-0 flex min-w-0 flex-col items-start gap-6">
           <OfferMark size="xl" />{" "}
           <span className="text-balance text-lg font-semibold leading-lg">your first {unit} of any plan</span>
         </h2>
         <PriceTag key={`${tier}-${cycle}`} name={picked.name} span={`first ${unit}`} was={pay.period} now={pay.final} />
       </div>
-      <div className="mt-[20px] flex flex-wrap items-center gap-x-[12px] gap-y-[8px]">
+      <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
         <span className={cn("text-md font-semibold leading-md", ON_STAGE_SOFT)}>Ends in</span>
         <Countdown ms={offer.left} />
       </div>
@@ -227,7 +230,7 @@ function OfferDialog({ offer, onClose }: { offer: WelcomeOffer; onClose: () => v
 
   return (
     <ModalFrame open onClose={onClose} size="sm" sheet initialFocus={ctaRef} labelledBy={titleId} title={`Welcome gift: ${OFF} off any plan`} hero={hero}>
-      <div className="flex flex-col gap-[16px]">
+      <div className="flex flex-col gap-8">
         <Segmented
           label="Billing"
           className="self-center"
@@ -238,7 +241,7 @@ function OfferDialog({ offer, onClose }: { offer: WelcomeOffer; onClose: () => v
             { value: "yearly", label: "Annual" },
           ]}
         />
-        <div role="radiogroup" aria-label="Plan" className="flex flex-col gap-[8px]">
+        <div role="radiogroup" aria-label="Plan" className="flex flex-col gap-4">
           {PAID.map((p) => {
             const on = p.tier === tier;
             const f = firstPayment(p.tier, cycle);
@@ -250,7 +253,7 @@ function OfferDialog({ offer, onClose }: { offer: WelcomeOffer; onClose: () => v
                 aria-checked={on}
                 onClick={() => setTier(p.tier)}
                 className={cn(
-                  "flex w-full cursor-pointer items-center gap-[12px] rounded-[var(--radius-xl)] border-[length:var(--border-width-1-5)] border-solid px-[14px] py-[12px] text-left outline-none transition-colors duration-[var(--motion-duration-normal)] focus-visible:shadow-focus-brand",
+                  "flex w-full cursor-pointer items-center gap-6 rounded-[var(--radius-xl)] border-[length:var(--border-width-1-5)] border-solid px-7 py-6 text-left outline-none transition-colors duration-normal focus-visible:shadow-focus-brand",
                   on ? "border-[var(--color-border-brand)] bg-[var(--color-bg-brand-subtle)]" : "border-[var(--color-border-default)] bg-bg-surface hover:bg-bg-subtle",
                 )}
               >
@@ -264,14 +267,14 @@ function OfferDialog({ offer, onClose }: { offer: WelcomeOffer; onClose: () => v
                   {on ? <span className="size-[8px] rounded-full bg-[var(--color-bg-brand)]" /> : null}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="flex items-center gap-[8px] text-md font-semibold leading-md text-text-primary">
+                  <span className="flex items-center gap-4 text-md font-semibold leading-md text-text-primary">
                     {p.name}
                     {p.popular ? <Badge tone="brand">Most popular</Badge> : null}
                   </span>
                   <span className="text-sm leading-sm text-text-secondary">{p.credits.toLocaleString("en-US")} AI credits a month</span>
                 </span>
-                <span className="flex flex-col items-end gap-[4px]">
-                  <span className="flex items-baseline gap-[6px]">
+                <span className="flex flex-col items-end gap-2">
+                  <span className="flex items-baseline gap-3">
                     <span className="text-md leading-md tabular-nums text-text-tertiary line-through">{usd(f.period)}</span>
                     <span className="text-xl font-bold leading-xl tabular-nums text-text-primary">{usd(f.final)}</span>
                   </span>
@@ -281,7 +284,7 @@ function OfferDialog({ offer, onClose }: { offer: WelcomeOffer; onClose: () => v
             );
           })}
         </div>
-        <div className="flex flex-col gap-[10px]">
+        <div className="flex flex-col gap-5">
           <Button
             ref={ctaRef}
             hierarchy="ai"
@@ -294,7 +297,7 @@ function OfferDialog({ offer, onClose }: { offer: WelcomeOffer; onClose: () => v
           <p className="m-0 text-center text-sm leading-sm text-text-tertiary">
             Then {usd(pay.period)} a {unit}. Cancel any time. Testnet demo: no real money moves.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-[16px] gap-y-[4px]">
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
             <NextLink href="/settings/plan" onClick={onClose} className={linkVariants({ size: "md" })}>
               Compare all plans
             </NextLink>
@@ -368,14 +371,14 @@ export function OfferBanner() {
   return (
     <section
       aria-label={`Welcome gift: ${OFF} off any plan`}
-      className={cn("ix-offer-stage flex w-full flex-wrap items-center gap-x-[28px] gap-y-[16px] overflow-hidden rounded-2xl px-[24px] py-[20px]", ON_STAGE)}
+      className={cn("ix-offer-stage flex w-full flex-wrap items-center gap-x-12 gap-y-8 overflow-hidden rounded-2xl px-12 py-10", ON_STAGE)}
     >
       <OfferMark size="lg" />
       <div className="min-w-[220px] flex-1">
         <p className="m-0 text-balance text-xl font-semibold leading-xl">Your welcome gift: half price on any plan</p>
         <p className={cn("m-0 text-md leading-md", ON_STAGE_SOFT)}>Your first month, or your first year. The prices below already include it.</p>
       </div>
-      <div className="flex flex-col gap-[6px]">
+      <div className="flex flex-col gap-3">
         <span className={cn("text-sm font-semibold leading-sm", ON_STAGE_SOFT)}>Ends in</span>
         <Countdown ms={offer.left} />
       </div>

@@ -49,7 +49,7 @@ export const STRIP_LABEL = "Select thumbnail one of your images";
 
 /** The pills over the image: the overlay scrim, see-through so the photo shows, with the
  *  toast's white ink — dark on any photo in both themes, as the Figma draws them. */
-const ON_IMAGE = "bg-[color-mix(in_srgb,var(--color-bg-overlay)_64%,transparent)] text-[color:var(--color-text-on-toast)]";
+const ON_IMAGE = "bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] text-[color:var(--color-text-on-toast)]";
 /** 44 px on phones and on any touch screen (a tablet included). */
 const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 const TAP_SQUARE = "max-md:!size-[var(--touch-min)] [@media(pointer:coarse)]:!size-[var(--touch-min)]";
@@ -329,7 +329,7 @@ export function CoverPicker({
   const atMin = !!value && value.zoom <= ZOOM_MIN;
   const atMax = !!value && value.zoom >= ZOOM_MAX;
   const zoomBtn = cn(
-    "inline-flex size-[32px] cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-[color:var(--color-text-on-toast)] outline-none hover:bg-[color-mix(in_srgb,var(--color-bg-overlay)_48%,transparent)] focus-visible:ring-2 focus-visible:ring-border-focus aria-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:hover:bg-transparent",
+    "inline-flex size-[32px] cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-[color:var(--color-text-on-toast)] outline-none hover:bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-disabled)*100%),transparent)] focus-visible:ring-2 focus-visible:ring-border-focus aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)] aria-disabled:hover:bg-transparent",
     "max-md:size-[var(--touch-min)] [@media(pointer:coarse)]:size-[var(--touch-min)]",
   );
   // The pointer on − / + is theirs, not the start of a drag.
@@ -430,7 +430,7 @@ export function CoverPicker({
                   onClick={() => pick(c)}
                   onKeyDown={(e) => radioKeys(e, i)}
                   className={cn(
-                    "relative size-[60px] shrink-0 cursor-pointer overflow-hidden rounded-md border-solid bg-bg-subtle p-0 outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2",
+                    "relative size-[64px] shrink-0 cursor-pointer overflow-hidden rounded-md border-solid bg-bg-subtle p-0 outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2",
                     on ? "border-2 border-border-brand" : "border border-border",
                   )}
                 >

@@ -17,7 +17,7 @@ export function HeroGlow() {
     >
       <div className="flex justify-center">
         <div
-          className="h-[420px] w-[1100px] max-w-[140%] -translate-y-[38%] rounded-full opacity-25 blur-[120px]"
+          className="h-[420px] w-[1100px] max-w-[140%] -translate-y-[38%] rounded-full opacity-[var(--opacity-pressed)] blur-[120px]"
           style={{ backgroundImage: "var(--gradient-ai)" }}
         />
       </div>

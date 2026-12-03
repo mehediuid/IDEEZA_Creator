@@ -13,8 +13,8 @@ export type CardChoice = { value: string; label?: string; swatch?: string; off?:
 export function FieldRow({ label, labelId, htmlFor, children }: { label: React.ReactNode; labelId: string; htmlFor?: string; children: React.ReactNode }) {
   const Tag = htmlFor ? "label" : "span";
   return (
-    <div className="grid grid-cols-1 items-start gap-[8px] [@container(min-width:720px)]:grid-cols-[160px_minmax(0,1fr)] [@container(min-width:720px)]:gap-[16px]">
-      <Tag id={labelId} {...(htmlFor ? { htmlFor } : null)} className="text-md leading-md text-[color:var(--color-input-label)] [@container(min-width:720px)]:pt-[8px]">
+    <div className="grid grid-cols-1 items-start gap-4 [@container(min-width:720px)]:grid-cols-[160px_minmax(0,1fr)] [@container(min-width:720px)]:gap-8">
+      <Tag id={labelId} {...(htmlFor ? { htmlFor } : null)} className="text-md leading-md text-[color:var(--color-input-label)] [@container(min-width:720px)]:pt-4">
         {label}
       </Tag>
       <div className="min-w-0">{children}</div>
@@ -43,7 +43,7 @@ export function RadioCards({
   return (
     <FieldRow label={label} labelId={labelId}>
       <ChoiceChips labelledBy={labelId} value={value} options={choices} onChange={onChange} layout={wide ? "pair" : "grid"} />
-      {helper && <p className="m-0 mt-[8px] text-sm leading-sm text-[color:var(--color-input-helper)]">{helper}</p>}
+      {helper && <p className="m-0 mt-4 text-sm leading-sm text-[color:var(--color-input-helper)]">{helper}</p>}
     </FieldRow>
   );
 }

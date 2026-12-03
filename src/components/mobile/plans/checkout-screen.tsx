@@ -497,7 +497,7 @@ function Checkout({ order }: { order: CheckoutOrder }) {
                         disabled={off}
                         onClick={() => setPicked(c)}
                         className={cn(
-                          "flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-xl border-[length:var(--border-width-1-5)] border-solid px-4 py-3 outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed",
+                          "flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 rounded-xl border-[length:var(--border-width-1-5)] border-solid px-4 py-3 outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed",
                           on ? "border-border-brand bg-bg-brand-subtle" : "border-border active:bg-bg-subtle",
                         )}
                       >

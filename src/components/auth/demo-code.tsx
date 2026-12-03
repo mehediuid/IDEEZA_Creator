@@ -38,7 +38,7 @@ function CodeBoxes({ value, onChange, invalid, disabled }: { value: string; onCh
   };
 
   return (
-    <div role="group" aria-label="6-digit code" className="flex justify-between gap-[8px]">
+    <div role="group" aria-label="6-digit code" className="flex justify-between gap-4">
       {Array.from({ length: LENGTH }, (_, i) => {
         const ch = value[i] ?? "";
         return (
@@ -74,7 +74,7 @@ function CodeBoxes({ value, onChange, invalid, disabled }: { value: string; onCh
               put(i, e.clipboardData.getData("text").replace(/\D/g, "").slice(0, LENGTH));
             }}
             className={cn(
-              "h-[56px] w-0 min-w-0 flex-1 rounded-[var(--radius-xl)] border-solid bg-[var(--color-input-bg)] text-center font-[family-name:var(--font-family-display)] text-3xl font-semibold leading-3xl text-text-primary outline-none transition-[border-color,box-shadow] duration-[var(--motion-duration-normal)]",
+              "h-[48px] w-0 min-w-0 flex-1 rounded-[var(--radius-xl)] border-solid bg-[var(--color-input-bg)] text-center font-[family-name:var(--font-family-display)] text-3xl font-semibold leading-3xl text-text-primary outline-none transition-[border-color,box-shadow] duration-normal",
               "border-[length:var(--border-width-1-5)] focus:border-[var(--color-input-border-focus)] focus:shadow-focus-brand disabled:cursor-default",
               invalid
                 ? "border-[var(--color-input-border-error)]"
@@ -145,8 +145,8 @@ export function DemoCodeStep({ email, onVerified }: { email: string; onVerified:
 
   const busy = phase === "checking" || phase === "done";
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-[16px] rounded-xl border border-solid border-border bg-bg-surface p-[20px] shadow-1">
-      <div className="flex items-start gap-[12px]">
+    <section aria-labelledby={titleId} className="flex flex-col gap-8 rounded-xl border border-solid border-border bg-bg-surface p-10 shadow-1">
+      <div className="flex items-start gap-6">
         <span aria-hidden className="inline-flex size-[40px] shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[var(--color-bg-brand-subtle)] text-[color:var(--color-icon-brand)]">
           <Icon icon={ShieldKeyIcon} size={20} />
         </span>
@@ -159,7 +159,7 @@ export function DemoCodeStep({ email, onVerified }: { email: string; onVerified:
         <Badge tone="warning">Demo</Badge>
       </div>
       <CodeBoxes value={value} onChange={settle} invalid={phase === "wrong"} disabled={busy} />
-      <p aria-live="polite" className={cn("m-0 flex min-h-[20px] items-center gap-[8px] text-sm font-medium leading-sm", phase === "wrong" ? "" : "text-text-secondary")}>
+      <p aria-live="polite" className={cn("m-0 flex min-h-[20px] items-center gap-4 text-sm font-medium leading-sm", phase === "wrong" ? "" : "text-text-secondary")}>
         {phase === "checking" ? (
           <>
             <Spinner size={16} />
@@ -187,7 +187,7 @@ export function ChangeEmail({ onClick, disabled }: { onClick: () => void; disabl
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="ml-[6px] inline-flex cursor-pointer items-center gap-[4px] rounded-sm border-0 bg-transparent p-0 align-baseline text-md font-medium leading-md text-text-brand outline-none hover:underline focus-visible:shadow-focus-brand disabled:cursor-not-allowed disabled:opacity-60"
+      className="ml-3 inline-flex cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent p-0 align-baseline text-md font-medium leading-md text-text-brand outline-none hover:underline focus-visible:shadow-focus-brand disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]"
     >
       <Icon icon={PencilEdit02Icon} size={14} />
       Change

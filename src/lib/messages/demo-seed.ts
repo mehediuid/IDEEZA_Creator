@@ -4,13 +4,22 @@
 // one answered and unread; your last line reads the other) and a creator's
 // first message waiting in Requests.
 // With a project in this browser, Mira also asks about your listing. Seeded
-// once: a browser that already holds any of them gets nothing more. Pure.
+// once: a browser that already holds any of them gets nothing more.
+// Then (owner 2026-12-01: "every kind of demo in Messages, the freelancers' too")
+// three conversations with the sample freelancers about the sample hires
+// (lib/freelance/seed.ts): Kurt delivered milestone 2 of the Smart Home Hub PCB,
+// Klaus asks about the enclosure's wall, Samir's hourly soil-sensor firmware. A
+// second wave of its own, so a browser that already had the first gets them too;
+// once it holds any of them, nothing more. Pure.
 
+import { freelancerOf, freelancerPersonId } from "../freelance/people";
 import { createDirect, send } from "./rules";
 import { feedPersonId } from "./people";
 import { ME, type ContextRef, type Folder, type MessagesData, type PersonId, type Subject } from "./types";
 
 export const DEMO_PREFIX = "cnv_demo_";
+/** The freelancer wave's conversations: `cnv_demo_fl_<freelancer>`. */
+export const DEMO_FREELANCER_PREFIX = `${DEMO_PREFIX}fl_`;
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
@@ -106,11 +115,40 @@ function projectChats(project: DemoSeedInput["project"], buyerName: DemoSeedInpu
   ];
 }
 
-/** The data with the demo conversations added, or null when this browser already has them. */
-export function seedDemoMessages(data: MessagesData, input: DemoSeedInput): MessagesData | null {
-  if (data.conversations.some((c) => c.id.startsWith(DEMO_PREFIX))) return null;
-  const chats = [...postChats(input.posts), ...projectChats(input.project, input.buyerName)];
-  if (!chats.length) return null;
+function freelancerChats(): DemoChat[] {
+  const chat = (freelancerId: string, jobId: string, title: string, lines: Line[]): DemoChat => {
+    const f = freelancerOf(freelancerId);
+    return {
+      key: `fl_${freelancerId}`,
+      subject: { kind: "job", jobId, title },
+      them: { id: freelancerPersonId(f.id), name: f.name },
+      context: { kind: "job" },
+      folder: "inbox",
+      lines,
+    };
+  };
+  return [
+    chat("kurt", "s-job-hub", "Smart Home Hub PCB", [
+      { from: "me", ago: 3 * DAY, text: "How's the routing going? Any trouble keeping the Zigbee antenna area clear?" },
+      { from: "them", ago: 3 * DAY - 2 * HOUR, text: "Going well. I kept 10 mm clear around the antenna and moved the regulator to the other side of the board." },
+      {
+        from: "them",
+        ago: 19 * HOUR,
+        text: "Milestone 2 is delivered: routing is done and DRC is clean. The files are on the order. Tell me if anything should change before you approve it.",
+      },
+    ]),
+    chat("klaus", "s-job-enclosure", "Enclosure for a Desk Air-Quality Monitor", [
+      { from: "them", ago: 2 * HOUR, text: "Quick question before I draw the vent grille: is a 1.5 mm wall fine, or do you want 2 mm so it can be moulded later?" },
+    ]),
+    chat("samir", "s-job-soil", "Firmware for a BLE Soil Sensor", [
+      { from: "me", ago: DAY + 5 * HOUR, text: "Could you start with the calibration mode this week?" },
+      { from: "them", ago: DAY + 4 * HOUR, text: "Yes. I'll log it under this week's hours, and the over-the-air update comes after that." },
+      { from: "me", ago: DAY + 3 * HOUR, text: "Great, thanks!" },
+    ]),
+  ];
+}
+
+function plant(data: MessagesData, chats: readonly DemoChat[], input: DemoSeedInput): MessagesData {
   let next = data;
   for (const chat of chats) {
     const id = `${DEMO_PREFIX}${chat.key}`;
@@ -140,5 +178,18 @@ export function seedDemoMessages(data: MessagesData, input: DemoSeedInput): Mess
       if (sent.ok) next = sent.value.data;
     });
   }
+  return next;
+}
+
+/** The data with the demo conversations added, or null when this browser already has them. */
+export function seedDemoMessages(data: MessagesData, input: DemoSeedInput): MessagesData | null {
+  const has = (test: (id: string) => boolean) => data.conversations.some((c) => test(c.id));
+  let next = data;
+  // The first wave: the post conversations and Mira's question.
+  if (!has((id) => id.startsWith(DEMO_PREFIX) && !id.startsWith(DEMO_FREELANCER_PREFIX))) {
+    next = plant(next, [...postChats(input.posts), ...projectChats(input.project, input.buyerName)], input);
+  }
+  // The freelancer wave, on its own.
+  if (!has((id) => id.startsWith(DEMO_FREELANCER_PREFIX))) next = plant(next, freelancerChats(), input);
   return next === data ? null : next;
 }

@@ -207,7 +207,7 @@ export const VIEWER_TABS_ID = "bv";
 /** M14 Tabs, Line Full (the kit's MobileTabs), pinned under the top bar while the page scrolls. */
 export function ViewerTabs<T extends string>({ tabs, tab, onChange }: { tabs: readonly ViewerTab<T>[]; tab: T; onChange: (t: T) => void }) {
   return (
-    <div className="sticky top-0 z-10 bg-bg-page">
+    <div className="sticky top-0 z-sticky bg-bg-page">
       <MobileTabs label="Project" idBase={VIEWER_TABS_ID} tabs={tabs.map((t) => ({ value: t.id, label: t.label }))} value={tab} onChange={onChange} />
     </div>
   );
@@ -245,7 +245,7 @@ function Fact({ label, value }: BoxFact) {
 export function IconLine({ icon, children }: { icon: IconValue; children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-3">
-      <span aria-hidden className="mt-[2px] shrink-0 text-[color:var(--color-icon-secondary)]">
+      <span aria-hidden className="mt-1 shrink-0 text-[color:var(--color-icon-secondary)]">
         <Icon icon={icon} size={16} />
       </span>
       <div className="min-w-0 flex-1">{children}</div>
@@ -674,7 +674,7 @@ export function PurchaseDoneSheet({ done, onClose }: { done: DoneFacts | null; o
     >
       <div className="flex flex-col gap-4">
         <span aria-hidden className="text-[color:var(--color-icon-success)]">
-          <Icon icon={CheckmarkCircle01Icon} size={40} />
+          <Icon icon={CheckmarkCircle01Icon} size={32} />
         </span>
         <p className={cn(T.body, "text-text-primary")}>{done?.sentence}</p>
       </div>

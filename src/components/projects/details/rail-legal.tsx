@@ -282,7 +282,7 @@ function RightForm({
       <h3 id={headingId} className="m-0 text-md font-semibold text-text-primary">
         {right ? `Edit ${RIGHT_LABEL[right.kind].toLowerCase()}` : "Add a right"}
       </h3>
-      <div className="flex flex-col gap-[6px]">
+      <div className="flex flex-col gap-3">
         <span className="text-md font-medium text-text-primary">Type</span>
         <Segmented<LegalRightKind>
           label="Type of right"
@@ -373,7 +373,7 @@ function RightField({
   const fieldId = React.useId();
   const errorId = React.useId();
   return (
-    <div className="flex flex-col gap-[6px]">
+    <div className="flex flex-col gap-3">
       <label htmlFor={fieldId} className="text-md font-medium text-text-primary">
         {label}
       </label>

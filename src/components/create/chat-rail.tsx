@@ -201,10 +201,10 @@ export function ProjectRail({
     <div className="flex flex-col">
       <RailHeader model={model} />
       {slot ? (
-        <div className="px-[18px] pt-[14px]">{slot}</div>
+        <div className="px-[var(--spacing-9)] pt-7">{slot}</div>
       ) : (
         model.next && (
-          <div className="px-[10px] pt-[14px]">
+          <div className="px-5 pt-7">
             <NextStepLine step={model.next} rows={model.rows} onJump={onJump} />
           </div>
         )
@@ -272,8 +272,8 @@ function RailHeader({ model }: { model: RailModel }) {
     ? `“${model.idea}” · ${model.countPhrase}`
     : model.countPhrase;
   return (
-    <header className="sticky top-0 z-sticky flex flex-col gap-[8px] border-b border-solid border-border bg-bg-surface px-[18px] pb-[14px] pt-[16px]">
-      <div className="flex items-baseline gap-[12px]">
+    <header className="sticky top-0 z-sticky flex flex-col gap-4 border-b border-solid border-border bg-bg-surface px-[var(--spacing-9)] pb-7 pt-8">
+      <div className="flex items-baseline gap-6">
         <h2
           title={model.title}
           className="min-w-0 flex-1 truncate text-lg font-semibold text-text-primary"
@@ -283,7 +283,7 @@ function RailHeader({ model }: { model: RailModel }) {
         {/* Information, not a control: the canvas's credits notice is where
             a top-up lives. */}
         {model.balance !== null && (
-          <span className="inline-flex shrink-0 items-baseline gap-[4px] text-sm tabular-nums text-text-secondary">
+          <span className="inline-flex shrink-0 items-baseline gap-2 text-sm tabular-nums text-text-secondary">
             <span className="inline-flex self-center">
               <Icon icon={Coins01Icon} size={14} />
             </span>
@@ -320,7 +320,7 @@ function Stepper({ stage }: { stage: Stage }) {
     <ol
       role="list"
       aria-label="Progress"
-      className="flex flex-wrap items-center gap-x-[6px] gap-y-[4px]"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2"
     >
       {STEPS.map((step, i) => {
         const where = i < at ? "done" : i === at ? "current" : "upcoming";
@@ -328,7 +328,7 @@ function Stepper({ stage }: { stage: Stage }) {
           <li
             key={step.id}
             aria-current={where === "current" ? "step" : undefined}
-            className="inline-flex items-center gap-[6px]"
+            className="inline-flex items-center gap-3"
           >
             {i > 0 && <span aria-hidden className="h-px w-[12px] bg-border" />}
             <span
@@ -371,7 +371,7 @@ function Stepper({ stage }: { stage: Stage }) {
 // control that does the thing; it is never that control. It draws 28 px and
 // takes a 44 px tap, and scrolls clear of the sticky header when focused.
 const SHOW_BUTTON =
-  "relative inline-flex h-[28px] shrink-0 scroll-mt-[120px] items-center gap-[4px] rounded-lg px-[6px] text-sm font-semibold text-text-secondary outline-none transition-colors duration-normal ease-decelerate motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-[8px] after:content-[''] hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus";
+  "relative inline-flex h-[28px] shrink-0 scroll-mt-[120px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-text-secondary outline-none transition-colors duration-normal ease-decelerate motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-4 after:content-[''] hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus";
 
 function NextStepLine({
   step,
@@ -394,13 +394,13 @@ function NextStepLine({
   return (
     // A tint on the rail's surface, not a card in a card. Its edge lines up
     // with the product rows' fills, and its glyph with the text above.
-    <div className="flex gap-[10px] rounded-xl bg-bg-subtle px-[8px] py-[12px]">
+    <div className="flex gap-5 rounded-xl bg-bg-subtle px-4 py-6">
       {/* Sized and pinned to the first line: a stretched box would spin the
           glyph around the middle of the whole sentence. */}
       <span
         aria-hidden
         className={[
-          "mt-[1px] inline-flex h-[16px] w-[16px] shrink-0 self-start",
+          "mt-1 inline-flex h-[16px] w-[16px] shrink-0 self-start",
           step.tone === "attention" ? "text-text-warning" : "text-text-tertiary",
           step.tone === "working" ? "motion-safe:animate-spin" : "",
         ].join(" ")}
@@ -416,7 +416,7 @@ function NextStepLine({
           size={16}
         />
       </span>
-      <div className="flex min-w-0 flex-col items-start gap-[4px]">
+      <div className="flex min-w-0 flex-col items-start gap-2">
         <p className="text-sm text-text-primary">
           {step.text}
           {step.credits !== undefined && (
@@ -432,7 +432,7 @@ function NextStepLine({
             type="button"
             aria-label={jumpLabel}
             onClick={() => onJump(target)}
-            className={`${SHOW_BUTTON} -ml-[6px] hover:bg-bg-surface`}
+            className={`${SHOW_BUTTON} -ml-3 hover:bg-bg-surface`}
           >
             {jump}
             <Icon icon={ArrowRight01Icon} size={14} />
@@ -470,7 +470,7 @@ function ProductList({
 
   return (
     <section aria-labelledby="rail-products" className="flex flex-col">
-      <div className="flex items-baseline gap-[12px] px-[18px] pb-[6px] pt-[18px]">
+      <div className="flex items-baseline gap-6 px-[var(--spacing-9)] pb-3 pt-[var(--spacing-9)]">
         <h3 id="rail-products" className="text-sm font-semibold text-text-tertiary">
           {rows.length === 1 ? "Product" : "Products"}
         </h3>
@@ -482,7 +482,7 @@ function ProductList({
       </div>
       {/* The inset is a margin: the reset zeroes a role="list"'s padding
           with a selector that outranks a utility. */}
-      <ul role="list" className="mx-[10px] flex flex-col gap-[2px]">
+      <ul role="list" className="mx-5 flex flex-col gap-1">
         {rows.map((row) => {
           const selected = row.productId === focusedProduct;
           // The model's items are the live ones already — skipped pieces out;
@@ -507,7 +507,7 @@ function ProductList({
                 <ul
                   role="list"
                   aria-label={`${row.name} pieces`}
-                  className="mb-[6px] ml-[54px] mr-[2px] flex flex-col gap-[2px]"
+                  className="mb-3 ml-24 mr-1 flex flex-col gap-1"
                 >
                   {pieces.map((item) => (
                     <PipelineRow key={item.kind} item={item} />
@@ -564,18 +564,18 @@ function ProductRow({
       aria-label={row.name}
       aria-describedby={describedBy}
       className={[
-        "flex w-full scroll-mt-[120px] items-start gap-[12px] rounded-xl px-[8px] py-[8px] text-left outline-none transition-[background-color,box-shadow] duration-normal ease-decelerate motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface",
+        "flex w-full scroll-mt-[120px] items-start gap-6 rounded-xl px-4 py-4 text-left outline-none transition-[background-color,box-shadow] duration-normal ease-decelerate motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface",
         // The fill alone is all but the hover tint in light, and this row
         // decides what a paid refine changes — so it also takes the brand
         // edge the chosen card draws on the canvas.
         selected
-          ? "bg-bg-brand-subtle shadow-[inset_0_0_0_1px_var(--color-border-brand)]"
+          ? "bg-bg-brand-subtle ring-[length:var(--border-width-1)] ring-inset ring-border-brand"
           : "hover:bg-bg-subtle",
       ].join(" ")}
     >
       <Thumb row={row} />
-      <span className="flex min-w-0 flex-1 flex-col gap-[1px]">
-        <span className="flex items-baseline gap-[8px]">
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex items-baseline gap-4">
           <span
             title={row.name}
             className="min-w-0 flex-1 truncate text-md font-semibold text-text-primary"
@@ -590,7 +590,7 @@ function ProductRow({
         </span>
         <span
           id={`${id}-status`}
-          className={`flex items-start gap-[4px] text-sm ${statusTone}`}
+          className={`flex items-start gap-2 text-sm ${statusTone}`}
         >
           {statusGlyph && (
             <span
@@ -608,7 +608,7 @@ function ProductRow({
         {status.bar !== undefined && (
           <span
             aria-hidden
-            className="mt-[6px] block h-[3px] w-full overflow-hidden rounded-full bg-bg-subtle"
+            className="mt-3 block h-[var(--border-width-3)] w-full overflow-hidden rounded-full bg-bg-subtle"
           >
             <span
               className="block h-full w-full origin-left bg-text-tertiary transition-transform duration-normal ease-decelerate motion-reduce:transition-none"
@@ -762,7 +762,7 @@ function ThumbImage({ src, leftOut }: { src: string; leftOut: boolean }) {
       onLoad={() => setLoaded(true)}
       className={[
         "h-[40px] w-[40px] shrink-0 rounded-lg bg-bg-subtle object-cover transition-[opacity,filter] duration-normal ease-decelerate motion-reduce:transition-none",
-        !loaded ? "opacity-0" : leftOut ? "opacity-40 grayscale" : "opacity-100",
+        !loaded ? "opacity-0" : leftOut ? "opacity-[var(--opacity-disabled)] grayscale" : "opacity-100",
       ].join(" ")}
     />
   );
@@ -785,7 +785,7 @@ function SuggestedLine({
   // Named here, added there: the chips on the canvas stay the one place a
   // product joins the project.
   return (
-    <div className="flex items-center gap-[12px] px-[18px] pt-[8px]">
+    <div className="flex items-center gap-6 px-[var(--spacing-9)] pt-4">
       <p title={all} className="min-w-0 flex-1 truncate text-sm text-text-tertiary">
         {all}
       </p>
@@ -793,7 +793,7 @@ function SuggestedLine({
         type="button"
         aria-label="Show suggested products on the canvas"
         onClick={() => onJump({ kind: "add" })}
-        className={`${SHOW_BUTTON} -mr-[6px] hover:bg-bg-subtle`}
+        className={`${SHOW_BUTTON} -mr-3 hover:bg-bg-subtle`}
       >
         Show
         <Icon icon={ArrowRight01Icon} size={14} />
@@ -820,7 +820,7 @@ function BuildLog({
 
   if (!folded) {
     return (
-      <section aria-labelledby="rail-build-log-title" className="px-[18px] py-[18px]">
+      <section aria-labelledby="rail-build-log-title" className="px-[var(--spacing-9)] py-[var(--spacing-9)]">
         <h3 id="rail-build-log-title" className="sr-only">
           Build log
         </h3>
@@ -831,14 +831,14 @@ function BuildLog({
 
   const latest = entries[entries.length - 1];
   return (
-    <section className="mt-[18px] border-t border-solid border-border px-[18px] pb-[18px] pt-[10px]">
+    <section className="mt-[var(--spacing-9)] border-t border-solid border-border px-[var(--spacing-9)] pb-[var(--spacing-9)] pt-5">
       <h3>
         <button
           type="button"
           aria-expanded={open}
           aria-controls="rail-build-log"
           onClick={() => setOpen((v) => !v)}
-          className="relative -ml-[8px] inline-flex h-[32px] scroll-mt-[120px] items-center gap-[6px] rounded-lg px-[8px] text-sm font-semibold text-text-secondary outline-none transition-colors duration-normal ease-decelerate motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-[6px] after:content-[''] hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="relative -ml-4 inline-flex h-[32px] scroll-mt-[120px] items-center gap-3 rounded-lg px-4 text-sm font-semibold text-text-secondary outline-none transition-colors duration-normal ease-decelerate motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-3 after:content-[''] hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <span
             aria-hidden
@@ -870,7 +870,7 @@ function BuildLog({
         // `hidden` alone loses to a display utility, so the class follows
         // the same state.
         className={[
-          "pt-[10px] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:ease-decelerate motion-safe:[animation-duration:var(--motion-duration-normal)]",
+          "pt-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:ease-decelerate motion-safe:duration-normal",
           open ? "block" : "hidden",
         ].join(" ")}
       >
@@ -898,12 +898,12 @@ function BuildLogList({
 }) {
   // Oldest first: the conversation's own order, read top to bottom.
   return (
-    <ol role="list" className="flex flex-col gap-[14px]">
+    <ol role="list" className="flex flex-col gap-7">
       {entries.map((e) => (
-        <li key={e.id} className="flex items-start gap-[8px]">
+        <li key={e.id} className="flex items-start gap-4">
           {e.tone === "plain" ? (
             // What the maker typed, in their words, under a plain "You".
-            <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="text-sm font-semibold text-text-tertiary">{e.title}</span>
               <p className="whitespace-pre-wrap text-md text-text-primary">
                 {e.detail}
@@ -912,7 +912,7 @@ function BuildLogList({
                   as the composer showed it — so the chat shows what its
                   concepts were drawn from. */}
               {e.image && (
-                <span className="mt-[4px] inline-flex max-w-full items-center gap-[8px] self-start rounded-lg border border-solid border-border py-[4px] pl-[4px] pr-[8px]">
+                <span className="mt-2 inline-flex max-w-full items-center gap-4 self-start rounded-lg border border-solid border-border py-2 pl-2 pr-4">
                   {/* eslint-disable-next-line @next/next/no-img-element -- our own image route, already 512 × 384 */}
                   <img
                     src={e.image}
@@ -938,7 +938,7 @@ function BuildLogList({
                 {e.detail && (
                   <span
                     className={[
-                      "mt-[1px] block",
+                      "mt-1 block",
                       e.tone === "error" ? "" : "text-text-tertiary",
                     ].join(" ")}
                   >
@@ -977,7 +977,7 @@ function EntryGlyph({ tone }: { tone: BuildLogEntry["tone"] }) {
     <span
       aria-hidden
       className={[
-        "mt-[3px] inline-flex shrink-0",
+        "mt-1 inline-flex shrink-0",
         tone === "done" ? "text-text-success" : "",
         tone === "working" ? "text-text-tertiary motion-safe:animate-spin" : "",
         tone === "error" ? "text-[var(--color-icon-error)]" : "",

@@ -317,7 +317,7 @@ export function BlogList() {
                 aria-label="Search by blog title or user name"
                 enterKeyHint="search"
                 className="text-[length:var(--font-size-md)]"
-                containerClassName="min-h-[42px] [@container(max-width:599px)]:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)] [&>button]:before:-inset-[15.5px]"
+                containerClassName="min-h-[40px] [@container(max-width:599px)]:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)] [&>button]:before:-inset-[15.5px]"
               />
             </form>
             <div role="group" aria-label="Filters" className="flex flex-wrap items-center gap-4 [@container(min-width:1000px)]:ml-auto">

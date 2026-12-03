@@ -38,7 +38,7 @@ export function Pagination({
   return (
     <nav
       aria-label="Pagination"
-      className="flex items-center justify-end gap-[8px]"
+      className="flex items-center justify-end gap-4"
     >
       <NavButton
         ariaLabel="Previous page"
@@ -48,7 +48,7 @@ export function Pagination({
         <Icon icon={ArrowLeft01Icon} />
       </NavButton>
 
-      <ul role="list" className="flex items-center gap-[4px]">
+      <ul role="list" className="flex items-center gap-2">
         {items.map((it, i) =>
           it === "…" ? (
             <li

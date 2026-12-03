@@ -15,7 +15,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft02Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Skeleton } from "@/components/ideeza/skeleton";
 import { useShareItems } from "@/components/shares/use-share-items";
@@ -106,7 +106,7 @@ export function ClipPage({ id, comment }: { id: string; comment: string | null }
             onClick={back}
             className="inline-flex size-[44px] items-center justify-center rounded-xl bg-[var(--color-glass-fill-sm)] text-[color:var(--color-white)] outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
-            <Icon icon={ArrowLeft02Icon} size={22} />
+            <Icon icon={ArrowLeft01Icon} size={22} />
           </button>
         </div>
       </div>

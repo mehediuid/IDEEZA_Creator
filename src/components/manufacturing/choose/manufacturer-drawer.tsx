@@ -59,7 +59,7 @@ export function ManufacturerDrawer({
       width={560}
       footer={
         m && (onTick || requestHref || onAdd) ? (
-          <div className="flex w-full flex-wrap items-center justify-end gap-[8px]">
+          <div className="flex w-full flex-wrap items-center justify-end gap-4">
             {onTick && (
               <Button hierarchy="secondary" size="md" aria-pressed={ticked} disabled={cant} aria-describedby={cant ? reasonId : undefined} onClick={onTick} className={TAP}>
                 {ticked ? "Selected" : "Select"}
@@ -84,15 +84,15 @@ export function ManufacturerDrawer({
       }
     >
       {m && fit && (
-        <div className="flex flex-col gap-[24px] [container-type:inline-size]">
-          <div className="flex flex-wrap items-center justify-between gap-[12px]">
+        <div className="flex flex-col gap-12 [container-type:inline-size]">
+          <div className="flex flex-wrap items-center justify-between gap-6">
             <Avatar initials={m.initials} color={m.tone} size="lg" />
             <SampleTag />
           </div>
           <p className="m-0 max-w-[62ch] text-md leading-md text-text-secondary">{m.tagline}</p>
           <FitLine fit={fit} id={reasonId} />
           <CapabilityChips m={m} parts={draft.parts} />
-          <div className="border-t border-solid border-border-subtle pt-[16px]">
+          <div className="border-t border-solid border-border-subtle pt-8">
             <MfrStats m={m} estimateCents={manufacturerEstimateCents(m, draft)} quantity={draft.quantity} />
           </div>
           <FactsList
@@ -101,7 +101,7 @@ export function ManufacturerDrawer({
               ["Certifications", m.certifications.join(" · ")],
             ]}
           />
-          <section aria-labelledby={`${reasonId}-compare`} className="flex flex-col gap-[12px] border-t border-solid border-border-subtle pt-[16px]">
+          <section aria-labelledby={`${reasonId}-compare`} className="flex flex-col gap-6 border-t border-solid border-border-subtle pt-8">
             <h3 id={`${reasonId}-compare`} className="m-0 text-lg font-semibold leading-lg text-text-primary">
               Capability
             </h3>

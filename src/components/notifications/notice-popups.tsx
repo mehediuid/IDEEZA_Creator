@@ -116,14 +116,14 @@ export function NoticePopups() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-auto flex w-[540px] max-w-full items-start gap-[12px] rounded-2xl border border-solid border-border-brand bg-bg-surface px-[16px] py-[12px] shadow-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-normal"
+      className="pointer-events-auto flex w-[540px] max-w-full items-start gap-6 rounded-2xl border border-solid border-border-brand bg-bg-surface px-8 py-6 shadow-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-normal"
     >
       <span aria-hidden className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-lg bg-bg-brand-subtle text-text-brand">
         <Icon icon={Notification03Icon} />
       </span>
       <div className="min-w-0 flex-1">
         <p className="m-0 text-sm leading-sm text-text-tertiary">Your daily summary</p>
-        <p className="m-0 mt-[2px] text-md leading-md text-text-primary">{summaryLine(say)} They&apos;re in the bell.</p>
+        <p className="m-0 mt-1 text-md leading-md text-text-primary">{summaryLine(say)} They&apos;re in the bell.</p>
       </div>
       <button
         type="button"

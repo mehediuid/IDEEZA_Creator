@@ -201,7 +201,7 @@ function BuildWithAi({ project, onBack }: { project: ManualProject; onBack: () =
       </p>
       {!canRender && (
         // Upgrade plan C1: the quick fix and the next plan up, side by side, one link style.
-        <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[4px]">
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
           <a
             href="/settings/plan?tab=credits"
             className="rounded-sm text-md font-semibold leading-md text-text-link outline-none hover:text-text-link-hover focus-visible:ring-2 focus-visible:ring-border-focus"

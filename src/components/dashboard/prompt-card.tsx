@@ -248,7 +248,7 @@ export const PromptCard = React.forwardRef<
           interim={voice.interim}
           onCancel={voice.cancel}
           onStop={voice.stop}
-          className="border border-border p-[20px]"
+          className="border border-border p-10"
         />
       </div>
     );
@@ -298,8 +298,8 @@ export const PromptCard = React.forwardRef<
             name and the way to take it off (owner, 2026-11-01: no title or
             explanation beside it). */}
         {takesImages && inspiration && (
-          <div className="px-[20px] pt-[16px]">
-            <div className="inline-flex max-w-full items-center gap-[8px] rounded-lg border border-solid border-border py-[4px] pl-[4px] pr-[2px]">
+          <div className="px-10 pt-8">
+            <div className="inline-flex max-w-full items-center gap-4 rounded-lg border border-solid border-border py-2 pl-2 pr-1">
               {/* eslint-disable-next-line @next/next/no-img-element -- a data URL made in this page */}
               <img
                 src={inspiration.dataUrl}
@@ -343,17 +343,17 @@ export const PromptCard = React.forwardRef<
           }
           placeholder={placeholder}
           rows={3}
-          className="block w-full resize-none bg-transparent px-[20px] pt-[20px] text-md leading-relaxed text-text-primary outline-none placeholder:text-text-tertiary"
+          className="block w-full resize-none bg-transparent px-10 pt-10 text-md leading-relaxed text-text-primary outline-none placeholder:text-text-tertiary"
         />
 
         {/* Wraps on a phone: with Quality beside the mic the row is wider
             than the card, so Enhance and Generate take a second line, still
             at the right. On anything wider it is the one row it always was. */}
-        <div className="flex flex-wrap items-center justify-between gap-[8px] px-[12px] pb-[12px] pt-[4px]">
+        <div className="flex flex-wrap items-center justify-between gap-4 px-6 pb-6 pt-2">
           {/* The attach button is back now that the picture goes with the
               prompt: the main product's concept is drawn from it (owner,
               2026-11-01). It was taken out while the file went nowhere. */}
-          <div className="flex shrink-0 items-center gap-[4px]">
+          <div className="flex shrink-0 items-center gap-2">
             <ToolbarIconButton
               ariaLabel={
                 voice.supported
@@ -391,7 +391,7 @@ export const PromptCard = React.forwardRef<
             )}
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-[8px]">
+          <div className="ml-auto flex shrink-0 items-center gap-4">
             {mode === "ai" && (
               <RefineButton
                 onClick={onRefine}
@@ -420,8 +420,8 @@ export const PromptCard = React.forwardRef<
       <p
         role="status"
         className={cn(
-          "px-[4px] text-sm text-text-error",
-          (voiceError || imageError) && "mt-[10px]",
+          "px-2 text-sm text-text-error",
+          (voiceError || imageError) && "mt-5",
         )}
       >
         {voiceError ?? imageError}
@@ -450,7 +450,7 @@ function ToolbarIconButton({
       title={ariaLabel}
       className={[
         "inline-flex h-[40px] w-[40px] items-center justify-center rounded-lg outline-none transition-colors duration-fast",
-        "focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40",
+        "focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]",
         "text-text-secondary hover:bg-bg-surface-raised hover:text-text-primary",
       ].join(" ")}
     >
@@ -476,8 +476,8 @@ function RefineButton({
       aria-label="Enhance the prompt with AI"
       title="Rewrite your idea into a clearer, concrete brief"
       className={[
-        "inline-flex h-[40px] items-center gap-[8px] rounded-lg px-[16px] text-md font-medium outline-none transition-colors duration-fast",
-        "focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex h-[40px] items-center gap-4 rounded-lg px-8 text-md font-medium outline-none transition-colors duration-fast",
+        "focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]",
         refining
           ? "bg-bg-brand-subtle text-text-brand"
           : "text-text-secondary hover:bg-bg-surface-raised",
@@ -538,7 +538,7 @@ function SendButton({
       aria-busy={submitting}
       aria-label={submitting ? "Opening your concept chat…" : label}
       title={submitting ? "Opening your concept chat…" : label}
-      className="inline-flex h-[40px] items-center gap-[8px] rounded-lg bg-button-primary-bg px-[16px] text-md font-semibold text-button-primary-text outline-none transition-colors duration-fast hover:bg-button-primary-bg-hover focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-wait disabled:opacity-60"
+      className="inline-flex h-[40px] items-center gap-4 rounded-lg bg-button-primary-bg px-8 text-md font-semibold text-button-primary-text outline-none transition-colors duration-fast hover:bg-button-primary-bg-hover focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-wait disabled:opacity-[var(--opacity-disabled)]"
     >
       {submitting ? "Opening…" : "Generate"}
       <span

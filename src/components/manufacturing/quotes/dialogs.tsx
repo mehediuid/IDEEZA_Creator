@@ -331,7 +331,7 @@ function PartRow({ s, pair }: { s: Substitute; pair: PartPair }) {
         aria-expanded={open}
         aria-controls={detailsId}
         onClick={() => setOpen(!open)}
-        className={cn(linkVariants({ size: "sm" }), "inline-flex items-center gap-[6px] self-start [@media(pointer:coarse)]:min-h-[var(--touch-min)]")}
+        className={cn(linkVariants({ size: "sm" }), "inline-flex items-center gap-3 self-start [@media(pointer:coarse)]:min-h-[var(--touch-min)]")}
       >
         {open ? "Hide details" : "Details"}
         <Icon icon={open ? ArrowUp01Icon : ArrowDown01Icon} size={16} />

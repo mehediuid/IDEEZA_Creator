@@ -283,7 +283,7 @@ export function CommentComposer({
               onCancel();
             }
           }}
-          className="min-h-[62px] min-w-0 flex-1 resize-y bg-transparent text-md leading-md text-[color:var(--color-input-text)] outline-none placeholder:text-[color:var(--color-input-placeholder)] max-md:text-lg max-md:leading-lg [@media(pointer:coarse)]:text-lg [@media(pointer:coarse)]:leading-lg"
+          className="min-h-[64px] min-w-0 flex-1 resize-y bg-transparent text-md leading-md text-[color:var(--color-input-text)] outline-none placeholder:text-[color:var(--color-input-placeholder)] max-md:text-lg max-md:leading-lg [@media(pointer:coarse)]:text-lg [@media(pointer:coarse)]:leading-lg"
         />
       </div>
 
@@ -292,7 +292,7 @@ export function CommentComposer({
           id={listId}
           role="listbox"
           aria-label="People in this conversation"
-          className="-mt-2 flex max-w-[320px] flex-col gap-[2px] self-start rounded-xl border border-solid border-border-subtle bg-bg-surface p-2 shadow-2"
+          className="-mt-2 flex max-w-[320px] flex-col gap-1 self-start rounded-xl border border-solid border-border-subtle bg-bg-surface p-2 shadow-2"
         >
           {suggestions.map((person, i) => (
             <li

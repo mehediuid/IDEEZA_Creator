@@ -94,7 +94,7 @@ function Footer({ label, blocked, shown, errorId, onSend, onCancel }: { label: s
           size="lg"
           aria-disabled={blocked || undefined}
           aria-describedby={shown ? errorId : undefined}
-          className="w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-60 [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
+          className="w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
           onClick={onSend}
         >
           {label}

@@ -27,7 +27,7 @@ export function CodeRail({ topOffset = 152 }: { topOffset?: number } = {}) {
         flexDirection: "column",
         alignItems: "center",
         paddingTop: "var(--spacing-8)",
-        zIndex: 16,
+        zIndex: "calc(var(--z-sticky) + 2)",
       }}
     >
       {items.map((r) => {
@@ -76,7 +76,7 @@ export function CodeRail({ topOffset = 152 }: { topOffset?: number } = {}) {
               fontSize: "var(--font-size-2xs)",
               fontWeight: 600,
               textAlign: "center",
-              lineHeight: 1.15,
+              lineHeight: "var(--line-height-2xs)",
               color: r.fg,
               maxWidth: 64,
             }}

@@ -117,7 +117,7 @@ function NetworkView({ network, products, projectId, canManage }: { network: Net
             <ListRow icon={Settings02Icon} title="Network settings" meta="Name, cloud, topology, frequency" onClick={() => setSettingsOpen(true)} />
           </KitListCard>
           <p className={cn(T.meta, "flex items-start gap-2")}>
-            <span aria-hidden className="mt-[1px] shrink-0 text-[color:var(--color-icon-secondary)]">
+            <span aria-hidden className="mt-1 shrink-0 text-[color:var(--color-icon-secondary)]">
               <Icon icon={InformationCircleIcon} size={16} />
             </span>
             <span>Edit the map on a computer: its links, and each product&apos;s role, interfaces and sensors.</span>
@@ -713,8 +713,8 @@ function AddNetwork({
     const n = chosen.length;
     body = (
       <div className="flex flex-col items-center gap-6 py-12 text-center">
-        <span className="inline-flex size-[56px] items-center justify-center rounded-full bg-bg-success-subtle text-text-success">
-          <Icon icon={CheckmarkCircle02Icon} size={26} />
+        <span className="inline-flex size-[48px] items-center justify-center rounded-full bg-bg-success-subtle text-text-success">
+          <Icon icon={CheckmarkCircle02Icon} size={24} />
         </span>
         <h2 className={T.title}>Network created</h2>
         <p className={T.body}>

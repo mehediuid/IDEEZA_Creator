@@ -100,7 +100,7 @@ export function SampleProject({ post, id }: { post: InnovationPost; id: string }
       <div className="px-8 pb-8">
         <Description text={post.description ?? ""} />
       </div>
-      <div className="sticky top-0 z-10 bg-bg-page">
+      <div className="sticky top-0 z-sticky bg-bg-page">
         <MobileTabs label="Project" idBase="viewer-project" tabs={TABS} value={tab} onChange={setTab} />
       </div>
       <div {...tabPanelProps("viewer-project", tab)} onClick={onTabLink} className="px-8 pb-12 pt-8 outline-none">
@@ -276,7 +276,7 @@ function SampleMedia({ post }: { post: InnovationPost }) {
                   <img src={(m.kind === "image" ? m.src : m.kind === "video" ? m.poster : "") ?? ""} alt="" className="absolute inset-0 size-full object-cover" />
                 )}
                 {m.kind === "video" && (
-                  <span aria-hidden className={cn(MEDIA_GROUND, MEDIA_INK, "relative inline-flex size-[28px] items-center justify-center rounded-full")}>
+                  <span aria-hidden className={cn(MEDIA_GROUND, MEDIA_INK, "relative inline-flex size-[24px] items-center justify-center rounded-full")}>
                     <Icon icon={PlayIcon} size={16} />
                   </span>
                 )}

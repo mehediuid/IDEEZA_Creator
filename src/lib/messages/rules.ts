@@ -616,7 +616,11 @@ export function dayLabelOf(at: number, now: number, locale?: DateLocale): string
 
 /** "10:42 AM" under a group of bubbles. */
 export function clockOf(at: number, locale?: DateLocale): string {
-  if (locale) return formatTime(at, locale) ?? "";
+  // A 12-hour clock in a message reads "3:17 pm", not "03:17 pm" (owner 2026-12-01); a 24-hour one keeps its zero.
+  if (locale) {
+    const t = formatTime(at, locale) ?? "";
+    return /[ap]\.?\s?m/i.test(t) ? t.replace(/^0(\d)/, "$1") : t;
+  }
   const d = new Date(at);
   const h = d.getHours();
   return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;

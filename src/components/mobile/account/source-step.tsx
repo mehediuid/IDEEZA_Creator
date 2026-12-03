@@ -106,7 +106,7 @@ export function SourceStep({ firstName, onDone }: { firstName: string; onDone: (
             const on = s === "other" && other;
             return (
               <li key={s}>
-                <button type="button" aria-pressed={s === "other" ? on : undefined} onClick={() => pick(s)} className={cn(LIST_ROW, "min-h-[56px]")}>
+                <button type="button" aria-pressed={s === "other" ? on : undefined} onClick={() => pick(s)} className={cn(LIST_ROW, "min-h-[48px]")}>
                   <span className="shrink-0 text-[color:var(--color-icon-default)]">
                     <Icon icon={SOURCE_ICON[s]} size={24} />
                   </span>

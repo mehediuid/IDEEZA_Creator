@@ -267,7 +267,7 @@ export function VersionsSheet({
                 }}
                 className={cn(
                   "flex w-full items-start gap-6 rounded-md px-8 py-4 text-left outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus",
-                  blocked && "cursor-not-allowed opacity-60",
+                  blocked && "cursor-not-allowed opacity-[var(--opacity-muted)]",
                 )}
               >
                 <Radio checked={current} decorative className="mt-1 shrink-0" />

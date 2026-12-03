@@ -155,7 +155,7 @@ function LogoMenu() {
           role="menu"
           aria-label="Leave the flow"
           onKeyDown={onKeyDown}
-          className="absolute left-0 top-[calc(100%+6px)] z-toast w-[280px] rounded-[var(--radius-xl)] border border-border bg-bg-surface p-[var(--spacing-2)] shadow-[var(--elevation-5)]"
+          className="absolute left-0 top-[calc(100%+6px)] z-toast w-[280px] rounded-[var(--radius-xl)] border border-border bg-bg-surface p-[var(--spacing-2)] shadow-5"
         >
           {EXITS.map((x, i) => (
             <Link
@@ -208,7 +208,7 @@ export function FlowShell({ children }: { children: React.ReactNode }) {
   return (
     <div ref={shellRef} className="fixed inset-0 z-sheet flex flex-col overflow-hidden bg-bg-page font-sans text-text-primary">
       {/* Top bar */}
-      <header className="flex h-[56px] shrink-0 items-center gap-[var(--spacing-6)] border-b border-border bg-bg-surface px-[var(--spacing-8)]">
+      <header className="flex h-[48px] shrink-0 items-center gap-[var(--spacing-6)] border-b border-border bg-bg-surface px-[var(--spacing-8)]">
         <LogoMenu />
         <span aria-hidden className="h-[20px] w-px bg-border" />
         <h1 className="font-display text-sm font-semibold text-text-primary">New Package</h1>
@@ -257,7 +257,7 @@ export function FlowShell({ children }: { children: React.ReactNode }) {
                 ].join(" ")}
               >
                 <DsIcon name={STEP_ICON[s]} size={20} strokeWidth={1.6} />
-                <span className="font-display text-xs font-medium leading-none">{STEP_LABEL[s]}</span>
+                <span className="font-display text-xs font-medium leading-xs">{STEP_LABEL[s]}</span>
               </button>
             );
           })}

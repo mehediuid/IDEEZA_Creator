@@ -214,7 +214,7 @@ export function SeeWhySheet({ open, onClose, confidence }: { open: boolean; onCl
           </section>
         ))}
         <p className={cn(T.meta, "flex items-start gap-3 border-t-[length:var(--border-width-1)] border-solid border-border pt-6")}>
-          <span aria-hidden className="mt-[2px] shrink-0 text-[color:var(--color-icon-secondary)]">
+          <span aria-hidden className="mt-1 shrink-0 text-[color:var(--color-icon-secondary)]">
             <Icon icon={InformationCircleIcon} size={14} />
           </span>
           {DRAFT_CREDIT_NOTE}
@@ -287,7 +287,7 @@ function MarketplaceBlock() {
             const t = ofKind.find((x) => x.use === use);
             if (!t) {
               return (
-                <li key={`${kind}-${use}`} aria-label={`${KIND_WORD[kind]} NFT · ${USE_LABEL[use]}: not on sale`} className={cn(LIST_ROW, "items-start opacity-60 hover:bg-transparent")}>
+                <li key={`${kind}-${use}`} aria-label={`${KIND_WORD[kind]} NFT · ${USE_LABEL[use]}: not on sale`} className={cn(LIST_ROW, "items-start opacity-[var(--opacity-muted)] hover:bg-transparent")}>
                   <KindMark kind={kind} />
                   <span className={cn(T.rowTitle, "min-w-0 flex-1")}>
                     {KIND_WORD[kind]} NFT · {USE_LABEL[use]}
@@ -326,7 +326,7 @@ function MarketplaceBlock() {
 
 function KindMark({ kind }: { kind: EditionKind }) {
   return (
-    <span aria-hidden className="mt-[2px] shrink-0 text-[color:var(--color-icon-default)]">
+    <span aria-hidden className="mt-1 shrink-0 text-[color:var(--color-icon-default)]">
       <Icon icon={kind === "physical" ? PackageIcon : CubeIcon} size={24} />
     </span>
   );

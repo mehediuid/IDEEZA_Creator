@@ -52,15 +52,15 @@ export function AddressFields({ value, onChange, errors = {} }: { value: Address
       </p>
     ) : null;
   return (
-    <div className="flex flex-col gap-[16px] [container-type:inline-size]">
-      <div className="grid grid-cols-1 gap-[16px] [@container(min-width:480px)]:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-[6px]">
+    <div className="flex flex-col gap-8 [container-type:inline-size]">
+      <div className="grid grid-cols-1 gap-8 [@container(min-width:480px)]:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-3">
           <label htmlFor={ids.country} className={LABEL}>
             Country
           </label>
           <SelectMenu id={ids.country} ariaLabel="Country" placeholder="Choose a country" value={value.country || null} onChange={set("country")} options={options} error={errors.country} />
         </div>
-        <div className="flex min-w-0 flex-col gap-[6px]">
+        <div className="flex min-w-0 flex-col gap-3">
           <label htmlFor={ids.city} className={LABEL}>
             City
           </label>
@@ -77,7 +77,7 @@ export function AddressFields({ value, onChange, errors = {} }: { value: Address
           {help(ids.city, errors.city)}
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-[6px]">
+      <div className="flex min-w-0 flex-col gap-3">
         <label htmlFor={ids.line} className={LABEL}>
           Address
         </label>
@@ -100,7 +100,7 @@ export function AddressFields({ value, onChange, errors = {} }: { value: Address
 /** A labelled DS checkbox row ("Set as default address", "Use shipping address as …", "Remember me"). */
 export function CheckRow({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
   return (
-    <label className="flex min-h-[var(--touch-min)] cursor-pointer items-center gap-[10px] self-start text-md leading-md text-text-primary">
+    <label className="flex min-h-[var(--touch-min)] cursor-pointer items-center gap-5 self-start text-md leading-md text-text-primary">
       <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span className="inline-flex rounded-sm peer-focus-visible:ring-2 peer-focus-visible:ring-border-focus">
         <Checkbox checked={checked} decorative size="sm" />
@@ -155,7 +155,7 @@ export function AddressDialog({
       sheet
       title={address ? "Edit Address" : "Add new Address"}
       footer={
-        <div className="grid w-full grid-cols-2 gap-[12px]">
+        <div className="grid w-full grid-cols-2 gap-6">
           <Button hierarchy="secondary" size="lg" onClick={onClose}>
             Cancel
           </Button>
@@ -165,7 +165,7 @@ export function AddressDialog({
         </div>
       }
     >
-      <div className="flex flex-col gap-[12px]">
+      <div className="flex flex-col gap-6">
         <AddressFields
           value={value}
           onChange={(next) => {
@@ -191,7 +191,7 @@ export function AddressDialog({
 /** Country / City / Address as the address card draws them (label left, value right of it). */
 export function AddressRows({ a }: { a: Pick<Address, "country" | "city" | "line"> }) {
   return (
-    <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-[24px] gap-y-[6px]">
+    <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-12 gap-y-3">
       {(
         [
           ["Country", a.country],
@@ -211,7 +211,7 @@ export function AddressRows({ a }: { a: Pick<Address, "country" | "city" | "line
 /** "Shipping" and, when it bills there too, "Billing" (F08). */
 export function AddressChips({ billing }: { billing: boolean }) {
   return (
-    <span className="flex flex-wrap gap-[6px]">
+    <span className="flex flex-wrap gap-3">
       <Badge tone="brand">Shipping</Badge>
       {billing && <Badge tone="brand">Billing</Badge>}
     </span>
@@ -279,7 +279,7 @@ export function AddressChooser({ open, addresses, billing, onClose }: { open: bo
         sheet
         title="Shipping Address"
         footer={
-          <div className="grid w-full grid-cols-2 gap-[12px]">
+          <div className="grid w-full grid-cols-2 gap-6">
             <Button hierarchy="secondary" size="lg" onClick={onClose}>
               Cancel
             </Button>
@@ -289,8 +289,8 @@ export function AddressChooser({ open, addresses, billing, onClose }: { open: bo
           </div>
         }
       >
-        <div className="flex flex-col gap-[12px]">
-          <div className="flex flex-wrap items-center justify-between gap-[8px]">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <span id={labelId} className="sr-only">
               Saved addresses
             </span>
@@ -309,7 +309,7 @@ export function AddressChooser({ open, addresses, billing, onClose }: { open: bo
               Add Another Address
             </button>
           </div>
-          <div role="radiogroup" aria-labelledby={labelId} className="flex flex-col gap-[12px]">
+          <div role="radiogroup" aria-labelledby={labelId} className="flex flex-col gap-6">
             {addresses.map((a, i) => {
               const on = a.id === chosen;
               return (
@@ -335,12 +335,12 @@ export function AddressChooser({ open, addresses, billing, onClose }: { open: bo
                         move(i, -1);
                       }
                     }}
-                    className="flex min-w-0 flex-1 cursor-pointer items-start gap-[12px] rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                    className="flex min-w-0 flex-1 cursor-pointer items-start gap-6 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                   >
-                    <Radio checked={on} decorative size="sm" className="mt-[2px]" />
-                    <span className="flex min-w-0 flex-1 flex-col gap-[8px]">
+                    <Radio checked={on} decorative size="sm" className="mt-1" />
+                    <span className="flex min-w-0 flex-1 flex-col gap-4">
                       {(on || a.isDefault) && (
-                        <span className="flex flex-wrap gap-[6px]">
+                        <span className="flex flex-wrap gap-3">
                           {a.isDefault && <Badge tone="neutral">Default</Badge>}
                           {on && <AddressChips billing={billing} />}
                         </span>
@@ -348,7 +348,7 @@ export function AddressChooser({ open, addresses, billing, onClose }: { open: bo
                       <AddressRows a={a} />
                     </span>
                   </div>
-                  <span className="flex shrink-0 gap-[2px]">
+                  <span className="flex shrink-0 gap-1">
                     <IconButton hierarchy="ghost" size="sm" aria-label={`Edit ${addressText(a)}`} icon={<Icon icon={PencilEdit02Icon} size={16} />} onClick={() => setEditing(a)} />
                     <IconButton hierarchy="ghost" size="sm" aria-label={`Delete ${addressText(a)}`} icon={<Icon icon={Delete02Icon} size={16} />} onClick={() => setDeleting(a)} />
                   </span>

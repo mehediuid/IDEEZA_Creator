@@ -13,7 +13,7 @@ import * as React from "react";
 import { Banner, Button } from "@/components/ideeza";
 import { useManualProjects } from "@/lib/manual/projects";
 import { blockPerson, markConversationRead, setMember, unblockPerson, type ActionResult, type NewConversation } from "@/lib/messages/actions";
-import { contextSentenceOf } from "@/lib/messages/people";
+import { contextSentenceOf, initialsOfName } from "@/lib/messages/people";
 import {
   blockStateOf,
   entriesOf,
@@ -25,7 +25,7 @@ import {
 } from "@/lib/messages/rules";
 import type { ContextRef, Conversation, MessageEntry, Participant, Subject } from "@/lib/messages/types";
 import { Composer } from "./composer";
-import { ContextCard, useContextInfo } from "./context-card";
+import { ContextCard, SubjectChip, useContextInfo } from "./context-card";
 import { ConversationHeader } from "./conversation-header";
 import type { MenuItem } from "./menu";
 import { useMessagesView } from "./messages-context";
@@ -40,7 +40,7 @@ const EMPTY: never[] = [];
 
 function Notice({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div data-notice className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 border-t border-solid border-border bg-bg-surface px-6 py-5 md:px-8">
+    <div data-notice className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 border-t border-solid border-border bg-bg-page px-6 py-6 md:px-12">
       <p className="min-w-0 flex-1 text-md leading-md text-text-secondary">{children}</p>
       {action}
     </div>
@@ -91,7 +91,14 @@ export function ConversationView({
   const title = team ? `${subjectName} team` : (otherPerson?.name ?? "Someone");
   const memberCount = 1 + teamIds.length;
   const askedListing = [...entries.map((e) => (e.kind === "context" ? e.context : null)), pending].some((c) => c?.kind === "listing");
-  const relation = other ? people.relationOf(me, other.id, subject, { askedListing }).long : null;
+  // The header says how they stand ("Their post", "Asked about your listing"); the band under it
+  // names the subject, so the header never repeats its name.
+  const standing = other ? people.relationOf(me, other.id, subject, { askedListing }) : null;
+  const relation = standing?.short
+    ? standing.short[0].toUpperCase() + standing.short.slice(1)
+    : standing?.long && !standing.long.includes(subjectName)
+      ? standing.long
+      : null;
   const block = other ? blockStateOf(data, me, other.id) : "none";
   const state = conversation ? stateOf(conversation, me) : null;
   const inRequests = !!conversation && !team && state?.folder === "requests";
@@ -203,14 +210,14 @@ export function ConversationView({
       <ConversationHeader
         title={title}
         sub={team ? `${memberCount} ${memberCount === 1 ? "person" : "people"}` : relation}
-        initials={otherPerson?.initials ?? ""}
-        team={team}
+        initials={team ? initialsOfName(subjectName) : (otherPerson?.initials ?? "?")}
         items={items}
         personId={team ? null : (other?.id ?? null)}
         actions={extra?.actions}
+        subject={<SubjectChip subject={subject} context={cardContext} teamMemberId={teamMemberId} />}
       />
       {failure && (
-        <div className="shrink-0 px-4 pt-4 md:px-8">
+        <div className="shrink-0 px-6 pt-4 md:px-12">
           <Banner tone="error">{failure}</Banner>
         </div>
       )}
@@ -220,7 +227,6 @@ export function ConversationView({
           me={me}
           other={otherPerson}
           subjectName={subjectName}
-          blocked={block === "byMe"}
           onResult={reportAndRefocus}
         />
       )}
@@ -236,6 +242,7 @@ export function ConversationView({
         readOnly={!conversation}
         onReport={(entryId) => setReporting({ entryId })}
         cards={extra?.cards}
+        leadContext={cardContext}
       />
       {composer}
       <p aria-live="polite" className="sr-only">

@@ -26,7 +26,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ArrowLeft02Icon,
+  ArrowLeft01Icon,
   ArrowRight01Icon,
   Cancel01Icon,
   Clock01Icon,
@@ -113,7 +113,7 @@ const previewOf = (kind: SearchKind) => (kind === "post" ? 4 : 3);
 const PRESS = "transition-colors duration-fast active:bg-bg-subtle";
 
 /** A 36 px button's tap area grown to 44 (the kit's touch rule). */
-const HIT44 = "relative after:absolute after:inset-x-0 after:-inset-y-[4px] after:content-['']";
+const HIT44 = "relative after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']";
 
 /** Search is signed in (the gate sends everyone else to Welcome), so a clip's ⋯ runs at once. */
 const SIGNED_IN: Guard = (_title, run) => run();
@@ -187,8 +187,9 @@ export function SearchScreen() {
   return (
     <Screen
       top={
-        <form role="search" onSubmit={submit} className="flex h-[56px] shrink-0 items-center gap-4 px-8">
-          <IconButton type="button" hierarchy="secondary" size="xl" aria-label="Back" icon={<Icon icon={ArrowLeft02Icon} size={22} />} onClick={back} />
+        <form role="search" onSubmit={submit} className="flex h-[48px] shrink-0 items-center gap-2 pr-8">
+          {/* Back as every top bar draws it: a plain chevron at the edge (owner 2026-12-01). */}
+          <IconButton type="button" hierarchy="ghost" size="xl" aria-label="Back" icon={<Icon icon={ArrowLeft01Icon} size={22} />} onClick={back} />
           <div className="flex h-[44px] min-w-0 flex-1 items-center gap-4 rounded-xl border-[length:var(--border-width-1-5)] border-solid border-[var(--color-input-border)] bg-[var(--color-input-bg)] pl-6 focus-within:border-[var(--color-input-border-focus)] focus-within:shadow-focus-brand">
             <span className="text-[color:var(--color-icon-default)]">
               <Icon icon={Search01Icon} size={16} />
@@ -288,7 +289,7 @@ function Start({
                   <button
                     type="button"
                     onClick={() => (r.kind === "query" ? onQuery(r.text) : onPerson(r.href))}
-                    className={cn(PRESS, "-ml-2 flex min-h-[52px] min-w-0 flex-1 items-center gap-6 rounded-md pl-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus")}
+                    className={cn(PRESS, "-ml-2 flex min-h-[48px] min-w-0 flex-1 items-center gap-6 rounded-md pl-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus")}
                   >
                     {r.kind === "query" ? (
                       <>
@@ -655,7 +656,7 @@ function PostTile({ item, q, onOpen }: { item: Extract<SearchItem, { type: "post
           className={cn(
             T.meta,
             MEDIA_INK,
-            "pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-x-4 gap-y-1 bg-gradient-to-b from-transparent to-[color:color-mix(in_srgb,var(--color-black)_70%,transparent)] px-4 pb-3 pt-10",
+            "pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-x-4 gap-y-1 bg-gradient-to-b from-transparent to-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)] px-4 pb-3 pt-10",
           )}
         >
           <span className="flex items-center gap-1" aria-label={`${counts.appreciations} appreciations`}>
@@ -718,9 +719,9 @@ function MarketRow({ item, q, onOpen }: { item: Extract<SearchItem, { type: "mar
       <button type="button" onClick={onOpen} aria-label={`Open ${clip.title}`} className="shrink-0 self-start overflow-hidden rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus">
         {clip.poster ? (
           // eslint-disable-next-line @next/next/no-img-element -- the item's picture
-          <img src={clip.poster} alt="" className="size-[88px] object-cover" />
+          <img src={clip.poster} alt="" className="size-[80px] object-cover" />
         ) : (
-          <span aria-hidden className="flex size-[88px] items-center justify-center bg-bg-subtle text-[color:var(--color-icon-secondary)]">
+          <span aria-hidden className="flex size-[80px] items-center justify-center bg-bg-subtle text-[color:var(--color-icon-secondary)]">
             <Icon icon={CpuIcon} size={32} />
           </span>
         )}
@@ -817,7 +818,7 @@ function PersonRow({ item, q, onOpen }: { item: Extract<SearchItem, { type: "per
       <button
         type="button"
         onClick={onOpen}
-        className={cn(PRESS, "-ml-2 flex min-h-[60px] min-w-0 flex-1 items-center gap-6 rounded-md pl-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus")}
+        className={cn(PRESS, "-ml-2 flex min-h-[64px] min-w-0 flex-1 items-center gap-6 rounded-md pl-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-border-focus")}
       >
         <PersonAvatar id={item.person.id} name={item.person.name} />
         <span className="flex min-w-0 flex-col">

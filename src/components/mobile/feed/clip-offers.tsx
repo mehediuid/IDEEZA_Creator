@@ -57,9 +57,9 @@ export function ClipOffers({ offers, onBuy }: { offers: readonly ClipOffer[]; on
       type="button"
       onClick={() => onBuy(first)}
       aria-label={`On the marketplace: ${name}, ${price}${more ? `, and ${more} more` : ""}. Open the marketplace`}
-      className="inline-flex h-[36px] max-w-full items-center gap-3 self-start rounded-full bg-[var(--color-modal-scrim)] py-1 pl-1 pr-4 outline-none backdrop-blur-sm transition-transform duration-fast active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-border-focus"
+      className="inline-flex h-[36px] max-w-full items-center gap-3 self-start rounded-full bg-[var(--color-modal-scrim)] py-1 pl-1 pr-4 outline-none transition-transform duration-fast active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-border-focus"
     >
-      <span aria-hidden className="inline-flex size-[28px] shrink-0 items-center justify-center rounded-full bg-bg-brand text-[color:var(--color-white)]">
+      <span aria-hidden className="inline-flex size-[32px] shrink-0 items-center justify-center rounded-full bg-bg-brand text-[color:var(--color-icon-on-brand)]">
         <Icon icon={ShoppingBag01Icon} size={16} />
       </span>
       <span aria-hidden className={cn(T.meta, MEDIA_INK, "min-w-0 truncate")}>

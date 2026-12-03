@@ -5,8 +5,9 @@
 // search (A07 at 44, filters live), All · Unread · Archived and the Project
 // filter (A18 chips; the project chip opens the kit's pick-one list, MS-04,
 // grouped Your projects / Others' projects like the web), then one Kit /
-// Conversation row per conversation, edge to edge as a chat app's: the name,
-// its relation and the time; the subject; the last line with the unread count
+// Conversation row per conversation, edge to edge as a chat app's: the name
+// and the time; the subject with how they stand to it ("Smart Home Hub PCB ·
+// freelancer", the web's words, no chip); the last line with the unread count
 // (time and last line stand out while unread) — swipe it left for Archive or
 // Unarchive (MS-05). There is no compose button (P2-MS-2): conversations start
 // from a profile, a post or a listing. Requests carries the web's quiet-mode
@@ -94,8 +95,8 @@ const ALL = "all";
 const SIDE_MINE = "side:mine";
 const SIDE_THEIRS = "side:theirs";
 const NO_WORDS: readonly string[] = [];
-/** The swiped row's action, 88 wide (the w-[88px] below). */
-const ACTION_W = 88;
+/** The swiped row's action, 80 wide (the w-[80px] below). */
+const ACTION_W = 80;
 
 export function Inbox() {
   return (
@@ -220,10 +221,13 @@ function InboxScreen() {
       top={
         <TopBar
           title="Messages"
+          // Settings as a plain icon, as a conversation's Back and ⋯ (owner 2026-12-01: "here too").
+          plain
           actions={[{ icon: Settings01Icon, label: "Message settings", onClick: () => router.push(M_MESSAGE_SETTINGS_HREF) }]}
         />
       }
-      className="flex flex-col gap-6 px-8 pb-8"
+      // Every block keeps its height: the long list scrolls, nothing above it is squeezed.
+      className="flex flex-col gap-6 px-8 pb-8 [&>*]:shrink-0"
     >
       <MobileTabs
         label="Messages"
@@ -324,6 +328,8 @@ function InboxScreen() {
   );
 }
 
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
 function SwipeRow({ row }: { row: ListRow }) {
   const { data, me, people, now } = useMessagesView();
   const { locale } = useDates();
@@ -336,7 +342,9 @@ function SwipeRow({ row }: { row: ListRow }) {
   const title = team ? `${subjectName} team` : (person?.name ?? "Someone");
   const relation =
     !team && row.other ? people.relationOf(me, row.other.id, c.subject, { askedListing: askedListingOf(data, c.id) }) : null;
-  const tag = relation ? (relation.short ?? relation.long) : null;
+  // How they stand to this, in the subject line as the web writes it ("Smart Home Hub PCB · freelancer"),
+  // never a chip beside the name: on a phone the chip pushed the name out (owner 2026-11-30).
+  const standing = relation ? (relation.short ?? (relation.long && relation.long !== subjectName ? lowerFirst(relation.long) : null)) : null;
   const teamSize = team && c.subject.kind === "project" ? 1 + people.teamIdsOf(c.subject.projectId).length : 0;
   const count = unreadCountOf(data, c, me);
 
@@ -357,7 +365,7 @@ function SwipeRow({ row }: { row: ListRow }) {
   const unread = count > 0;
   return (
     <li className="group relative -mx-8 overflow-hidden">
-      <div className="absolute inset-y-0 right-0 flex w-[88px]" aria-hidden={swipe.offset === 0 || undefined}>
+      <div className="absolute inset-y-0 right-0 flex w-[80px]" aria-hidden={swipe.offset === 0 || undefined}>
         <button
           type="button"
           tabIndex={swipe.open ? 0 : -1}
@@ -378,7 +386,7 @@ function SwipeRow({ row }: { row: ListRow }) {
           // A chat row (WhatsApp / iMessage): the avatar, then the name and the time on one line, what it's
           // about, and the last line with its unread count at the end; it darkens while pressed.
           "relative flex touch-pan-y select-none items-start gap-6 bg-bg-page px-8 outline-none transition-colors duration-fast active:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus",
-          !swipe.dragging && "transition-[transform,background-color] ease-out",
+          !swipe.dragging && "transition-[transform,background-color] duration-normal ease-decelerate",
         )}
       >
         <span className="py-6">
@@ -387,17 +395,12 @@ function SwipeRow({ row }: { row: ListRow }) {
         <span className="flex min-w-0 flex-1 flex-col gap-1 border-b-[length:var(--border-width-1)] border-solid border-border-subtle py-6 group-last:border-b-0">
           <span className="flex min-w-0 items-center gap-4">
             <span className={cn(T.rowTitle, "min-w-0 truncate")}>{title}</span>
-            {tag && (
-              <Badge tone="neutral" className="min-w-0 shrink truncate">
-                {tag}
-              </Badge>
-            )}
             <span className={cn(T.meta, "ml-auto shrink-0 pl-2", unread ? "text-text-brand" : "text-text-tertiary")}>
               <time dateTime={new Date(row.lastAt).toISOString()}>{shortTimeOf(row.lastAt, now, locale)}</time>
             </span>
           </span>
           <span className={cn(T.meta, "truncate text-text-tertiary")}>
-            {team ? `Team · ${teamSize} ${teamSize === 1 ? "person" : "people"}` : subjectName}
+            {team ? `Team · ${teamSize} ${teamSize === 1 ? "person" : "people"}` : standing ? `${subjectName} · ${standing}` : subjectName}
           </span>
           <span className="flex min-w-0 items-center gap-4">
             <span className={cn(unread ? T.rowTitle : T.body, "min-w-0 flex-1 truncate")}>{row.preview}</span>

@@ -75,11 +75,11 @@ export function PiecesBlock({ card }: { card: PiecesCard }) {
   // the total, which follows the Quality.
   const any = PICKABLE_KINDS.some((k) => pick[k].on);
   return (
-    <section data-tour="chat-pick" className="flex flex-col gap-[8px] border-t border-solid border-border pt-[12px]">
-      <div className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px]">
+    <section data-tour="chat-pick" className="flex flex-col gap-4 border-t border-solid border-border pt-6">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h4 className="min-w-0 flex-1 text-sm font-semibold text-text-secondary">What to build</h4>
         {any && (
-          <span className="inline-flex items-center gap-[6px] text-sm tabular-nums text-text-secondary">
+          <span className="inline-flex items-center gap-3 text-sm tabular-nums text-text-secondary">
             <CreditBadge credits={pickCost(pick)} />
             {aboutTime(pickSeconds(pick))}
           </span>
@@ -107,7 +107,7 @@ export function PiecesBlock({ card }: { card: PiecesCard }) {
         </button>
         */}
       </div>
-      <ul role="list" aria-label="Pieces" className="flex flex-wrap gap-[6px]">
+      <ul role="list" aria-label="Pieces" className="flex flex-wrap gap-3">
         {PICKABLE_KINDS.map((k) => {
           const on = pick[k].on;
           const extra = on ? pieceExtras(k, pick[k]) : "";

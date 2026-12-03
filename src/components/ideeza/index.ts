@@ -20,6 +20,7 @@ export { TextInput, Textarea, type TextInputProps, type TextareaProps } from "./
 export { Slider, type SliderProps } from "./slider";
 export { Banner, type BannerProps, type BannerTone } from "./banner";
 export { Segmented, type SegmentedProps, type SegmentedOption, type SegmentedSize } from "./segmented";
+export { PillTabs, type PillTab, type PillTabsProps } from "./pill-tabs";
 export { Tooltip } from "./tooltip";
 // M10 Popover: the anchored bubble the Tour Guide's steps are drawn in.
 export { Popover, PopoverArrow, type PopoverProps, type PopoverPlacement } from "./popover";

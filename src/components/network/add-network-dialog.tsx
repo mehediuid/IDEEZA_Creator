@@ -362,7 +362,7 @@ export function AddNetworkDialog({
               as refused. */}
           <button
             type="button"
-            className={cn(btn.primary, mapping && "cursor-wait opacity-80")}
+            className={cn(btn.primary, mapping && "cursor-wait opacity-[var(--opacity-overlay)]")}
             onClick={() => !mapping && runMethod()}
             aria-disabled={mapping || undefined}
             aria-busy={mapping}
@@ -625,7 +625,7 @@ export function AddNetworkDialog({
         </button>
         <button
           type="button"
-          className={cn(btn.primary, "ml-auto", leaving && "cursor-wait opacity-80")}
+          className={cn(btn.primary, "ml-auto", leaving && "cursor-wait opacity-[var(--opacity-overlay)]")}
           aria-busy={leaving}
           onClick={() => {
             if (leaving) return;
@@ -783,7 +783,7 @@ function SetupStep({
           What do you want to do?
         </h3>
         <p className="mt-2 text-sm text-text-secondary">This sets the network template. You can change it later.</p>
-        <div role="radiogroup" aria-labelledby="net-goal" className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div role="radiogroup" aria-labelledby="net-goal" className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
           {INTENTS.map((i) => {
             const on = i.key === intent;
             return (
@@ -817,7 +817,7 @@ function SetupStep({
             {left > 0 ? ` · ${left} other ${left === 1 ? "product" : "products"} not included` : ""}
           </p>
         </div>
-        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
           {products.map((p) => {
             const on = chosenIds.includes(p.id);
             const chip = productChip(p);
@@ -1004,7 +1004,7 @@ function DoneStep({
   return (
     <div className="flex flex-col items-center gap-6 text-center" role="status">
       <span className="inline-flex h-24 w-24 items-center justify-center rounded-full bg-bg-success-subtle text-text-success">
-        <Icon icon={CheckmarkCircle02Icon} size={26} />
+        <Icon icon={CheckmarkCircle02Icon} size={24} />
       </span>
       <h3 className="text-xl font-bold text-text-primary">Network created</h3>
       <p className="max-w-[56ch] text-sm text-text-secondary">{line}</p>

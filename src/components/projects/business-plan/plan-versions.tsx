@@ -153,7 +153,7 @@ export function PlanVersionsMenu({
                         type="button"
                         hierarchy="secondary"
                         size="sm"
-                        className={cn("shrink-0", TAP, blocked && "cursor-not-allowed opacity-60")}
+                        className={cn("shrink-0", TAP, blocked && "cursor-not-allowed opacity-[var(--opacity-disabled)]")}
                         aria-label={`${isCurrent ? "View" : "Restore"} version ${v.n}`}
                         aria-disabled={blocked || undefined}
                         aria-describedby={blocked ? blockedId : undefined}

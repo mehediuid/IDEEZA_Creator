@@ -74,12 +74,12 @@ export function CouponField({
 
   const error = message?.tone === "error";
   return (
-    <div className="flex flex-col gap-[12px]">
+    <div className="flex flex-col gap-6">
       <label htmlFor={inputId} className="text-lg font-medium leading-lg text-text-brand">
         Have a coupon?
       </label>
       {applied ? (
-        <div className="flex flex-col gap-[4px]">
+        <div className="flex flex-col gap-2">
           <TextInput
             ref={inputRef}
             id={inputId}
@@ -107,13 +107,13 @@ export function CouponField({
       ) : (
         <form
           noValidate
-          className="flex flex-col gap-[4px]"
+          className="flex flex-col gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             if (!disabled) onApply();
           }}
         >
-          <div className="flex items-start gap-[8px]">
+          <div className="flex items-start gap-4">
             <TextInput
               ref={inputRef}
               id={inputId}

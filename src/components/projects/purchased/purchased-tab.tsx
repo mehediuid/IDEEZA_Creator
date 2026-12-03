@@ -24,7 +24,7 @@ export const purchasedHref = (id: string) => `/projects/purchased/${encodeURICom
 
 export function PurchasedTab({ purchases, buyerName }: { purchases: PurchasedProject[]; buyerName: string }) {
   return (
-    <div className="mt-[16px] flex flex-col gap-8">
+    <div className="mt-8 flex flex-col gap-8">
       <DemoBuyerBanner />
       <p aria-live="polite" className="m-0 text-md font-medium text-text-secondary">
         {purchases.length === 0
@@ -60,7 +60,7 @@ function PurchasedCard({ p }: { p: PurchasedProject }) {
   const [imgOk, setImgOk] = React.useState(true);
   const uses = usesOf(p);
   return (
-    <article className="group relative flex h-full flex-col gap-[20px] overflow-hidden rounded-[var(--radius-2xl)] border border-solid border-[color-mix(in_srgb,var(--color-violet-200)_20%,transparent)] bg-bg-surface px-[12px] pb-[20px] pt-[12px] transition-colors duration-fast motion-reduce:transition-none [container-type:inline-size] [@media(hover:hover)]:hover:border-[color:var(--color-violet-300)]">
+    <article className="group relative flex h-full flex-col gap-10 overflow-hidden rounded-[var(--radius-2xl)] border border-solid border-[color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-pressed)*100%),transparent)] bg-bg-surface px-6 pb-10 pt-6 transition-colors duration-fast motion-reduce:transition-none [container-type:inline-size] [@media(hover:hover)]:hover:border-border-brand">
       <div className="relative h-[62.63cqw] w-full shrink-0 overflow-hidden rounded-[var(--radius-2xl)] bg-bg-surface-raised">
         {p.cover && imgOk ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -70,14 +70,14 @@ function PurchasedCard({ p }: { p: PurchasedProject }) {
             <Icon icon={p.cover ? ImageNotFound01Icon : CpuIcon} size={20} strokeWidth={1.4} />
           </div>
         )}
-        <span className="pointer-events-none absolute right-[12px] top-[12px] inline-flex h-[30px] items-center rounded-[var(--radius-2xl)] bg-[color-mix(in_srgb,var(--color-bg-overlay)_32%,transparent)] px-[12px] text-md font-medium leading-md text-[color:var(--color-white)] backdrop-blur-[40px]">
+        <span className="pointer-events-none absolute right-6 top-6 inline-flex h-[28px] items-center rounded-[var(--radius-2xl)] bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] px-6 text-md font-medium leading-md text-text-on-brand">
           Purchased
         </span>
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col px-[8px]">
-        <div className="flex flex-col gap-[16px]">
-          <div className="flex flex-col gap-[8px]">
+      <div className="flex min-w-0 flex-1 flex-col px-4">
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-4">
             <h3 className="truncate text-2xl font-semibold leading-2xl text-text-primary">
               <Link
                 href={purchaseHrefOf(p)}
@@ -92,7 +92,7 @@ function PurchasedCard({ p }: { p: PurchasedProject }) {
             </p>
             {p.products.length > 1 && <p className="m-0 truncate text-md leading-md text-text-secondary">{p.products.join(" · ")}</p>}
           </div>
-          <ul role="list" aria-label="What you own" className="m-0 flex list-none flex-wrap gap-[8px] p-0">
+          <ul role="list" aria-label="What you own" className="m-0 flex list-none flex-wrap gap-4 p-0">
             {cardChipsOf(p).map((c) => (
               <li key={c}>
                 <Tag size="md">{c}</Tag>
@@ -102,9 +102,9 @@ function PurchasedCard({ p }: { p: PurchasedProject }) {
           {uses.length > 0 && <p className="m-0 text-md leading-md text-text-secondary">{uses.join(" · ")}</p>}
         </div>
 
-        <div className="mt-auto flex flex-col gap-[8px] pt-[12px]">
-          <div aria-hidden className="h-px w-full bg-border opacity-40" />
-          <div className="flex items-end justify-between gap-[12px]">
+        <div className="mt-auto flex flex-col gap-4 pt-6">
+          <div aria-hidden className="h-px w-full bg-border opacity-[var(--opacity-disabled)]" />
+          <div className="flex items-end justify-between gap-6">
             <div className="flex min-w-0 flex-col">
               <span className="text-lg leading-lg text-text-tertiary">You own</span>
               <span className="text-2xl font-semibold leading-2xl tabular-nums text-text-primary">

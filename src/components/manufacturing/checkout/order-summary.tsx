@@ -55,16 +55,16 @@ export function CheckoutSummary({
       totalCents={summary.totalCents}
       targetCents={targetCents}
       action={
-        <div className="flex flex-col gap-[8px]">
+        <div className="flex flex-col gap-4">
           {arrivesBy !== null && <p className="m-0 text-md font-medium leading-md text-text-primary">{arrivesByText(arrivesBy)}</p>}
-          <p className="m-0 mb-[4px] flex items-start gap-[8px] text-sm leading-sm text-text-secondary">
-            <span aria-hidden className="mt-[1px] shrink-0 text-[color:var(--color-icon-default)]">
+          <p className="m-0 mb-2 flex items-start gap-4 text-sm leading-sm text-text-secondary">
+            <span aria-hidden className="mt-1 shrink-0 text-[color:var(--color-icon-default)]">
               <Icon icon={InformationCircleIcon} size={16} />
             </span>
             {HELD_LINE}
           </p>
-          <p className="m-0 mb-[4px] flex items-start gap-[8px] text-sm leading-sm text-text-secondary">
-            <span aria-hidden className="mt-[1px] shrink-0 text-[color:var(--color-icon-default)]">
+          <p className="m-0 mb-2 flex items-start gap-4 text-sm leading-sm text-text-secondary">
+            <span aria-hidden className="mt-1 shrink-0 text-[color:var(--color-icon-default)]">
               <Icon icon={InformationCircleIcon} size={16} />
             </span>
             {DUTY_LINE}
@@ -121,7 +121,7 @@ function Coupon({ applied, cents, onCoupon }: { applied: string | null; cents: n
   };
 
   return (
-    <div className="flex flex-col gap-[10px]">
+    <div className="flex flex-col gap-5">
       <button
         ref={toggleRef}
         type="button"
@@ -138,7 +138,7 @@ function Coupon({ applied, cents, onCoupon }: { applied: string | null; cents: n
       </button>
       {applied ? (
         <>
-          <div id={fieldId} className="flex min-h-[40px] items-center gap-[8px] rounded-xl border border-solid border-border bg-bg-surface pl-[12px] pr-[4px]">
+          <div id={fieldId} className="flex min-h-[40px] items-center gap-4 rounded-xl border border-solid border-border bg-bg-surface pl-6 pr-2">
             <span aria-hidden className="inline-flex text-[color:var(--color-icon-success)]">
               <Icon icon={Tick02Icon} size={16} strokeWidth={2.5} />
             </span>
@@ -146,7 +146,7 @@ function Coupon({ applied, cents, onCoupon }: { applied: string | null; cents: n
             <IconButton hierarchy="ghost" size="sm" aria-label={`Remove coupon ${applied}`} icon={<Icon icon={Cancel01Icon} size={16} />} onClick={remove} />
           </div>
           {cents !== null && (
-            <div className="flex items-baseline justify-between gap-[12px]">
+            <div className="flex items-baseline justify-between gap-6">
               <span className="text-md leading-md text-text-secondary">{COUPON_LINE}</span>
               <span className="text-md leading-md tabular-nums text-text-primary">{usd2(cents)}</span>
             </div>
@@ -154,8 +154,8 @@ function Coupon({ applied, cents, onCoupon }: { applied: string | null; cents: n
         </>
       ) : (
         open && (
-          <div id={fieldId} className="flex flex-col gap-[6px]">
-            <div className="flex items-start gap-[8px]">
+          <div id={fieldId} className="flex flex-col gap-3">
+            <div className="flex items-start gap-4">
               <TextInput
                 ref={fieldRef}
                 size="lg"

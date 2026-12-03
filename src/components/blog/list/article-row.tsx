@@ -43,7 +43,7 @@ export const ROW_COLS =
 
 /** A card below 600 px, a divided table row from there. */
 export const ROW =
-  "relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 rounded-xl border border-solid border-border-subtle bg-bg-surface py-6 pl-6 pr-4 [@container(min-width:600px)]:min-h-[56px] [@container(min-width:600px)]:items-center [@container(min-width:600px)]:gap-x-8 [@container(min-width:600px)]:rounded-none [@container(min-width:600px)]:border-x-0 [@container(min-width:600px)]:border-b-0 [@container(min-width:600px)]:bg-transparent [@container(min-width:600px)]:px-8 [@container(min-width:600px)]:py-4";
+  "relative grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 gap-y-3 rounded-xl border border-solid border-border-subtle bg-bg-surface py-6 pl-6 pr-4 [@container(min-width:600px)]:min-h-[48px] [@container(min-width:600px)]:items-center [@container(min-width:600px)]:gap-x-8 [@container(min-width:600px)]:rounded-none [@container(min-width:600px)]:border-x-0 [@container(min-width:600px)]:border-b-0 [@container(min-width:600px)]:bg-transparent [@container(min-width:600px)]:px-8 [@container(min-width:600px)]:py-4";
 
 /** Card: the ⋯ beside the title and the line under it, level with the title's first line.
  *  Table: its own last cell. */
@@ -80,7 +80,7 @@ function ReuseMark() {
         onFocus={show}
         onBlur={() => hide(true)}
         onClick={show}
-        className="relative inline-flex size-[24px] shrink-0 cursor-default items-center justify-center rounded-md text-text-success outline-none focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:before:absolute [@media(pointer:coarse)]:before:-inset-[10px] [@media(pointer:coarse)]:before:content-['']"
+        className="relative inline-flex size-[24px] shrink-0 cursor-default items-center justify-center rounded-md text-text-success outline-none focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:before:absolute [@media(pointer:coarse)]:before:-inset-5 [@media(pointer:coarse)]:before:content-['']"
       >
         <Icon icon={CheckmarkSquare02Icon} size={20} />
       </span>
@@ -283,7 +283,7 @@ export function ArticleRowSkeleton() {
         <Skeleton shape="text" size="md" className="w-[96px]" />
         <Skeleton shape="text" size="md" className="w-[120px]" />
       </div>
-      <Skeleton shape="block" className="col-span-2 h-[24px] w-[88px] rounded-full [@container(min-width:600px)]:col-span-1" />
+      <Skeleton shape="block" className="col-span-2 h-[24px] w-[80px] rounded-full [@container(min-width:600px)]:col-span-1" />
       <span className={cn("size-[36px] [@container(max-width:599px)]:size-[var(--touch-min)]", MENU_CELL)} />
     </li>
   );

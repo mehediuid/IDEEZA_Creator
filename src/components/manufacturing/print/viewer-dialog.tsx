@@ -35,10 +35,10 @@ export function ViewerDialog({ part, open, onClose }: { part: DraftPart; open: b
       ) : state === "failed" ? (
         <StateCard tone="error" icon={<Icon icon={CubeIcon} size={24} />} title="This model couldn't be loaded" body={`Close the viewer and open it again.${sizeLine(part)}`} />
       ) : (
-        <div className="flex flex-col gap-[8px]">
+        <div className="flex flex-col gap-4">
           <div className="relative h-[min(540px,60vh)] overflow-hidden rounded-xl border border-solid border-border bg-bg-subtle">
             <PartViewerImpl url={url} apiRef={api} onLoaded={onLoaded} onError={onError} />
-            <div role="toolbar" aria-label="3D view" className="absolute right-[12px] top-[12px] flex items-center gap-[2px] rounded-lg border border-solid border-border bg-bg-surface p-[2px]">
+            <div role="toolbar" aria-label="3D view" className="absolute right-6 top-6 flex items-center gap-1 rounded-lg border border-solid border-border bg-bg-surface p-1">
               <IconButton size="sm" aria-label="Zoom in" disabled={state !== "ready"} icon={<Icon icon={ZoomInAreaIcon} />} onClick={() => api.current?.zoom(0.8)} />
               <IconButton size="sm" aria-label="Zoom out" disabled={state !== "ready"} icon={<Icon icon={ZoomOutAreaIcon} />} onClick={() => api.current?.zoom(1.25)} />
               <IconButton size="sm" aria-label="Reset the view" disabled={state !== "ready"} icon={<Icon icon={RefreshIcon} />} onClick={() => api.current?.reset()} />

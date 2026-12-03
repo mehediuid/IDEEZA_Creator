@@ -203,7 +203,7 @@ function FamilyPicker() {
         <TextInput value={q} onValueChange={setQ} placeholder="Filter families…" aria-label="Filter families" />
       </div>
 
-      <div role="list" className="grid grid-cols-2 gap-[var(--spacing-5)] sm:grid-cols-3 lg:grid-cols-4">
+      <div role="list" className="grid grid-cols-2 gap-[var(--spacing-5)] md:grid-cols-3 xl:grid-cols-4">
         {shown.map((f) => (
           <button
             key={f.id}
@@ -213,7 +213,7 @@ function FamilyPicker() {
             className="group flex cursor-pointer flex-col gap-[var(--spacing-4)] rounded-[var(--radius-xl)] border border-border bg-bg-surface p-[var(--spacing-5)] text-left outline-none transition-[border-color,box-shadow] duration-fast hover:border-border-strong hover:shadow-1 focus-visible:ring-2 focus-visible:ring-border-focus"
             style={{ borderWidth: "var(--border-width-1)" }}
           >
-            <span className="block h-[72px] w-full overflow-hidden rounded-[var(--radius-lg)] bg-bg-subtle">
+            <span className="block h-[64px] w-full overflow-hidden rounded-[var(--radius-lg)] bg-bg-subtle">
               <FootprintThumb draft={{ symbol: [], footprint: padsFor(f, f.params) }} w={220} h={72} />
             </span>
             <span className="flex min-w-0 flex-col gap-[var(--spacing-1)]">
@@ -265,7 +265,7 @@ function WizardParams() {
         parameters — the preview updates live.
       </StepHeading>
 
-      <div className="grid grid-cols-1 gap-[var(--spacing-10)] lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-[var(--spacing-10)] xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex h-fit flex-col gap-[var(--spacing-7)] rounded-[var(--radius-xl)] border border-border bg-bg-surface p-[var(--spacing-7)]">
           <div className="flex flex-wrap items-center justify-between gap-[var(--spacing-5)]">
             <h3 className="font-display text-xs font-semibold uppercase tracking-caps text-text-tertiary">Parameters</h3>

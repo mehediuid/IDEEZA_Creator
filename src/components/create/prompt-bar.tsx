@@ -220,13 +220,13 @@ export function PromptBar({
           onKeyDown={onKey}
           placeholder={placeholder}
           rows={2}
-          className="block w-full resize-none bg-transparent px-[20px] pt-[16px] text-md leading-relaxed text-text-primary outline-none placeholder:text-text-tertiary"
+          className="block w-full resize-none bg-transparent px-10 pt-8 text-md leading-relaxed text-text-primary outline-none placeholder:text-text-tertiary"
         />
 
-        <div className="flex items-center justify-between gap-[8px] px-[12px] pb-[12px] pt-[4px]">
+        <div className="flex items-center justify-between gap-4 px-6 pb-6 pt-2">
           {/* No attach button until an image can go with the message — it
               was permanently disabled, a control that offered only a reason. */}
-          <div className="flex items-center gap-[4px]">
+          <div className="flex items-center gap-2">
             <ToolbarIconButton
               ariaLabel={
                 voice.supported
@@ -239,7 +239,7 @@ export function PromptBar({
             />
           </div>
 
-          <div className="flex items-center gap-[8px]">
+          <div className="flex items-center gap-4">
             <EnhanceButton
               onClick={enhance}
               refining={refining}
@@ -260,7 +260,7 @@ export function PromptBar({
       {/* Why the last send did nothing, for a moment — polite, and always
           in the DOM for the same reason as the line below. Guidance, not an
           error: the words carry it, in the secondary ink. */}
-      <p role="status" className={cn("px-[4px] text-sm text-text-secondary", heldShows && "mt-[10px]")}>
+      <p role="status" className={cn("px-2 text-sm text-text-secondary", heldShows && "mt-5")}>
         {heldShows && held && (
           <span
             key={held.n}
@@ -280,8 +280,8 @@ export function PromptBar({
       <p
         role="status"
         className={cn(
-          "px-[4px] text-sm text-text-error",
-          voiceError && "mt-[10px]",
+          "px-2 text-sm text-text-error",
+          voiceError && "mt-5",
         )}
       >
         {voiceError}
@@ -310,7 +310,7 @@ function ToolbarIconButton({
       title={ariaLabel}
       className={[
         "inline-flex h-[40px] w-[40px] items-center justify-center rounded-lg outline-none transition-colors duration-fast",
-        "focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40",
+        "focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]",
         "text-text-secondary hover:bg-bg-surface-raised hover:text-text-primary",
       ].join(" ")}
     >
@@ -342,8 +342,8 @@ function EnhanceButton({
           : "Rewrite your draft into a clearer, concrete brief"
       }
       className={[
-        "inline-flex h-[40px] items-center gap-[8px] rounded-lg px-[16px] text-md font-medium outline-none transition-colors duration-fast",
-        "focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex h-[40px] items-center gap-4 rounded-lg px-8 text-md font-medium outline-none transition-colors duration-fast",
+        "focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]",
         refining
           ? "bg-bg-brand-subtle text-text-brand"
           : "text-text-secondary hover:bg-bg-surface-raised",

@@ -55,7 +55,7 @@ function LogList({ lines }: { lines: LogLine[] }) {
         {shown.length > 1 && (
           <span
             aria-hidden
-            className="pointer-events-none absolute bottom-[10px] left-[3px] top-[10px] w-px bg-border"
+            className="pointer-events-none absolute bottom-5 left-[2.5px] top-5 w-px bg-border"
           />
         )}
         {shown.map((l, i) => {
@@ -67,7 +67,7 @@ function LogList({ lines }: { lines: LogLine[] }) {
               tabIndex={revealed ? -1 : undefined}
               className="relative flex gap-4 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
             >
-              <span aria-hidden className="relative z-10 mt-[6px] h-[7px] w-[7px] shrink-0 rounded-full bg-text-tertiary" />
+              <span aria-hidden className="relative z-sticky mt-3 h-[6px] w-[6px] shrink-0 rounded-full bg-text-tertiary" />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p className="text-md font-medium leading-md text-text-primary">{l.title}</p>
                 {l.note && <p className="text-sm leading-sm text-text-secondary">{l.note}</p>}

@@ -49,7 +49,7 @@ export function FirstBuildNudge({ jobId, className }: { jobId: string; className
   return (
     <aside
       aria-label="Your first build"
-      className={cn("flex items-center gap-[12px] rounded-xl bg-bg-brand-subtle px-[16px] py-[12px] max-sm:flex-wrap", className)}
+      className={cn("flex items-center gap-6 rounded-xl bg-bg-brand-subtle px-8 py-6 max-md:flex-wrap", className)}
     >
       <p className="min-w-0 flex-1 text-md leading-md text-text-primary">
         <strong className="font-semibold">Your first build is ready.</strong> You have {balance.toLocaleString("en-US")}{" "}

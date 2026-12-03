@@ -246,7 +246,7 @@ export function FloatingPanel({
 // ────────────────────────────────── rows ────────────────────────────────
 
 const ROW =
-  "group flex h-[40px] w-full items-center gap-[10px] rounded-md px-[10px] text-left text-md font-medium leading-md text-text-primary outline-none transition-colors duration-fast";
+  "group flex h-[40px] w-full items-center gap-5 rounded-md px-5 text-left text-md font-medium leading-md text-text-primary outline-none transition-colors duration-fast";
 // The design's hover (Figma "Get moible app"): the row lifts to the surface in
 // brand ink. Focus draws the same, so the pointer and the keyboard agree.
 const ROW_LIVE =
@@ -341,10 +341,10 @@ export function AccountPopover({
         panelRef={panelRef}
         initialFocus={focusFirst ? "first" : "panel"}
         onKeyDown={onKeyDown}
-        className="p-[10px]"
+        className="p-5"
       >
         <div
-          className="flex flex-col gap-[2px]"
+          className="flex flex-col gap-1"
           onPointerMove={(e) => {
             // Over another row: the flyout goes, as a submenu's does.
             if (beside && !appRowRef.current?.contains(e.target as Node)) closeApp(false);
@@ -352,11 +352,11 @@ export function AccountPopover({
         >
           {/* Who you are. No chevron: "My profile" below is where it goes, and
               one destination gets one row. */}
-          <div className="flex items-center gap-[8px] p-[8px]">
+          <div className="flex items-center gap-4 p-4">
             <Avatar initials={me.initials} src={me.photo} size="sm" />
-            <span className="flex min-w-0 flex-col gap-[2px]">
+            <span className="flex min-w-0 flex-col gap-1">
               <span className="truncate text-md font-medium leading-md text-text-primary">{me.name}</span>
-              <span className="flex min-w-0 items-center gap-[6px] text-sm font-regular leading-xs text-text-secondary">
+              <span className="flex min-w-0 items-center gap-3 text-sm font-regular leading-xs text-text-secondary">
                 <span className="truncate">{planLabel}</span>
                 {pitch && (
                   <>
@@ -383,7 +383,7 @@ export function AccountPopover({
             onLeave={leave}
           />
 
-          <div className="mt-[2px] flex flex-col gap-[2px]">
+          <div className="mt-1 flex flex-col gap-1">
             <Link href="/creators/me" data-nav-item onClick={leave} className={cn(ROW, ROW_LIVE)}>
               <Icon icon={UserCircleIcon} size={20} />
               <span className="min-w-0 flex-1 truncate">My profile</span>
@@ -434,7 +434,7 @@ export function AccountPopover({
                     closeApp(true);
                   }
                 }}
-                className="rounded-lg border border-solid border-border bg-bg-surface p-[12px] outline-none"
+                className="rounded-lg border border-solid border-border bg-bg-surface p-6 outline-none"
               >
                 <MobileAppContent titleId={`${appId}-title`} />
               </div>
@@ -446,7 +446,7 @@ export function AccountPopover({
           </div>
 
           {/* On the raised panel border/subtle is the panel's own colour, so the line takes border/default. */}
-          <Divider tone="default" className="my-[4px]" />
+          <Divider tone="default" className="my-2" />
 
           {/* The demo sign-in: the account and the work stay in this browser. */}
           <button
@@ -485,7 +485,7 @@ export function AccountPopover({
               onClose(true);
             }
           }}
-          className="p-[16px]"
+          className="p-8"
         >
           <MobileAppContent titleId={`${appId}-title`} />
         </FloatingPanel>
@@ -514,9 +514,9 @@ function BalanceCard({
   const share = total > 0 ? remaining / total : 0;
   const xpText = level.cap === null ? `${level.xp.toLocaleString()} XP` : `${level.xp.toLocaleString()} / ${level.cap.toLocaleString()} XP`;
   return (
-    <div className="flex flex-col gap-[10px] rounded-xl border border-solid border-border bg-bg-surface p-[10px]">
-      <div className="flex items-center justify-between gap-[8px]">
-        <span className="flex items-center gap-[8px]">
+    <div className="flex flex-col gap-5 rounded-xl border border-solid border-border bg-bg-surface p-5">
+      <div className="flex items-center justify-between gap-4">
+        <span className="flex items-center gap-4">
           <CreditRing share={share} low={low} />
           <span className="text-md font-semibold leading-md tracking-wide text-text-primary">Credits</span>
         </span>
@@ -535,7 +535,7 @@ function BalanceCard({
           Buy credits
         </Link>
       </div>
-      <dl className="flex flex-col gap-[4px] text-sm">
+      <dl className="flex flex-col gap-2 text-sm">
         <div className="flex items-center justify-between">
           <dt className="font-medium leading-sm text-text-tertiary">Total</dt>
           <dd className="font-semibold leading-xs tracking-wide tabular-nums text-text-secondary">
@@ -550,14 +550,14 @@ function BalanceCard({
         </div>
       </dl>
       {low && (
-        <p className="flex items-center gap-[6px] text-sm font-medium leading-sm text-text-warning">
+        <p className="flex items-center gap-3 text-sm font-medium leading-sm text-text-warning">
           <Icon icon={Alert02Icon} size={14} />
           Running low on credits
         </p>
       )}
       <Divider />
-      <div data-tour="account-level" className="flex flex-col gap-[7px]">
-        <div className="flex items-center justify-between gap-[8px]">
+      <div data-tour="account-level" className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-4">
           <span className="text-md font-semibold leading-md tracking-wide text-text-primary">{level.name}</span>
           <span className="text-sm font-medium leading-sm tabular-nums text-text-brand">{hydrated ? xpText : "—"}</span>
         </div>
@@ -611,15 +611,15 @@ function AppearanceRow() {
   return (
     // At phone width the choices drop under the label: three 44 px targets
     // don't fit beside it.
-    <div className="flex h-[40px] items-center justify-between gap-[10px] px-[10px] max-md:h-auto max-md:flex-col max-md:items-start max-md:gap-[6px] max-md:py-[8px]">
-      <span className="flex items-center gap-[10px] text-md font-medium leading-md text-text-primary">
+    <div className="flex h-[40px] items-center justify-between gap-5 px-5 max-md:h-auto max-md:flex-col max-md:items-start max-md:gap-3 max-md:py-4">
+      <span className="flex items-center gap-5 text-md font-medium leading-md text-text-primary">
         <Icon icon={Moon02Icon} size={20} />
         <span id={labelId}>Appearance</span>
       </span>
       <span
         role="radiogroup"
         aria-labelledby={labelId}
-        className="flex items-center gap-[4px] max-md:w-full max-md:justify-between max-md:pl-[30px]"
+        className="flex items-center gap-2 max-md:w-full max-md:justify-between max-md:pl-16"
         onKeyDown={(e) => {
           if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
             e.preventDefault();
@@ -667,7 +667,7 @@ function MobileAppContent({ titleId }: { titleId: string }) {
     { label: "Android", icon: AndroidIcon },
   ];
   return (
-    <div className="flex flex-col gap-[14px]">
+    <div className="flex flex-col gap-7">
       <div>
         <p id={titleId} className="text-lg font-semibold leading-lg text-text-primary">
           Get the mobile app
@@ -679,7 +679,7 @@ function MobileAppContent({ titleId }: { titleId: string }) {
       {stores.map((s, i) => (
         <React.Fragment key={s.label}>
           {i > 0 && <Divider tone="default" />}
-          <div className="flex items-center gap-[10px]">
+          <div className="flex items-center gap-5">
             <Icon icon={s.icon} size={18} className="text-text-primary" />
             <span className="flex-1 text-md font-medium leading-md text-text-primary">{s.label}</span>
             {/* No app in the stores yet: the button says so instead of
@@ -752,9 +752,9 @@ export function WalletPopover({
           onClose(true);
         }
       }}
-      className="p-[4px]"
+      className="p-2"
     >
-      <div className="flex flex-col gap-[2px]">
+      <div className="flex flex-col gap-1">
         {/* The Figma's navbar Balance menu (User Panel V2 41571:128125 /
             128357): Overview with the balance, Buy $IDZ, Stake. The chip is
             the wallet's one standing home (P2-MINT-2): Connect wallet, or the
@@ -817,14 +817,14 @@ function OverviewRow({
         role="menuitem"
         data-nav-item
         onClick={onOpen}
-        className="group flex w-full items-center gap-[10px] rounded-md py-[8px] pl-[10px] pr-[10px] text-left outline-none transition-colors duration-fast hover:bg-bg-surface focus-visible:bg-bg-surface focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus max-md:min-h-[var(--touch-min)]"
+        className="group flex w-full items-center gap-5 rounded-md py-4 pl-5 pr-5 text-left outline-none transition-colors duration-fast hover:bg-bg-surface focus-visible:bg-bg-surface focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus max-md:min-h-[var(--touch-min)]"
       >
-        <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="truncate text-sm font-semibold leading-xs tracking-wide text-text-primary group-hover:text-text-brand group-focus-visible:text-text-brand">
             Overview
           </span>
           {connected && (
-            <span className="flex flex-col items-start gap-[2px] text-sm font-regular leading-sm text-text-tertiary">
+            <span className="flex flex-col items-start gap-1 text-sm font-regular leading-sm text-text-tertiary">
               {detail.map((line) => (
                 <span key={line} className="min-w-0 tabular-nums">
                   {line}
@@ -847,7 +847,7 @@ function OverviewRow({
         aria-label={connected ? `Manage your demo wallet, ${chip}` : "Connect wallet"}
         title={connected ? "Manage your demo wallet" : "Connect your demo wallet"}
         onClick={onChip}
-        className="absolute right-[34px] top-1/2 inline-flex h-[24px] max-w-[112px] -translate-y-1/2 items-center rounded-full bg-bg-brand px-[8px] text-sm font-semibold leading-xs text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 max-md:h-[var(--touch-min)]"
+        className="absolute right-[34px] top-1/2 inline-flex h-[24px] max-w-[112px] -translate-y-1/2 items-center rounded-full bg-bg-brand px-4 text-sm font-semibold leading-xs text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 max-md:h-[var(--touch-min)]"
       >
         <span className="truncate tabular-nums">{chip}</span>
       </button>
@@ -879,13 +879,13 @@ function WalletRow({
       title={soon}
       onClick={soon ? undefined : onSelect}
       className={cn(
-        "group flex w-full items-center gap-[10px] rounded-md px-[10px] py-[8px] text-left outline-none transition-colors duration-fast max-md:min-h-[var(--touch-min)]",
+        "group flex w-full items-center gap-5 rounded-md px-5 py-4 text-left outline-none transition-colors duration-fast max-md:min-h-[var(--touch-min)]",
         soon
           ? "cursor-not-allowed"
           : "cursor-pointer hover:bg-bg-surface focus-visible:bg-bg-surface focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus",
       )}
     >
-      <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span
           className={cn(
             "truncate text-sm font-semibold leading-xs tracking-wide",
@@ -894,7 +894,7 @@ function WalletRow({
         >
           {title}
         </span>
-        <span className="flex flex-wrap items-center gap-x-[6px] gap-y-[2px] text-sm font-regular leading-sm text-text-tertiary">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-regular leading-sm text-text-tertiary">
           <span className="min-w-0">{hint}</span>
           {demo && <TestnetDemoBadge />}
         </span>

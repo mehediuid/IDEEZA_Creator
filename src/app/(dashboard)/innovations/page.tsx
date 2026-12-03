@@ -38,7 +38,7 @@ function NewsfeedFallback() {
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}
-              className="aspect-[4/3] animate-pulse rounded-[12px] bg-bg-surface-raised"
+              className="aspect-[4/3] animate-pulse rounded-xl bg-bg-surface-raised"
             />
           ))}
         </div>

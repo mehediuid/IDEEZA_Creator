@@ -9,7 +9,8 @@
 //   3. else quotes on a sent request — "n quotes received · n waiting";
 //   4. else a draft not sent yet;
 //   5. else the last finished order ("Made before").
-// `more` counts the other open things (orders, quote requests, drafts), so the line can say "+2 more".
+// `others` names the other open things by kind, each with its own address (owner, 2026-11-30, on
+// "+1 more": "what is this?"): "1 more order", "1 quote request", "2 drafts". `more` is their sum.
 //
 // A project's drafts are the ones made from it (whole project or one of its products); a product
 // counts a draft made from it alone or a project draft that holds its parts. Sample work (no
@@ -25,12 +26,32 @@ import type { Draft, ManufacturingData, Order, OrderStatus } from "./types";
  *  "p7": the drafts made from that purchase's copies, My projects › Purchased). */
 export type ManufacturingTarget = { projectId?: string; productId?: string | null; copyOf?: string };
 
+/** Another open thing in Manufacturing besides the one shown: its words and where it opens. */
+export type ManufacturingOther = { label: string; href: string };
+
+type Others = { others: ManufacturingOther[]; more: number };
+
 export type ManufacturingStatus =
-  | { kind: "order"; order: Order; status: OrderStatus; line: string | null; href: string; more: number }
-  | { kind: "checkout"; quoteId: string; href: string; more: number }
-  | { kind: "quotes"; received: number; waiting: number; href: string; more: number }
-  | { kind: "draft"; href: string; more: number }
-  | { kind: "made"; order: Order; status: OrderStatus; href: string; more: 0 };
+  | ({ kind: "order"; order: Order; status: OrderStatus; line: string | null; href: string } & Others)
+  | ({ kind: "checkout"; quoteId: string; href: string } & Others)
+  | ({ kind: "quotes"; received: number; waiting: number; href: string } & Others)
+  | ({ kind: "draft"; href: string } & Others)
+  | ({ kind: "made"; order: Order; status: OrderStatus; href: string } & Others);
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** The other open orders, quote requests and drafts, each opening its own place (one: itself; more:
+ *  the Manufacturing page's tab), so "+1 more" never has to be guessed at. */
+function othersOf(orders: readonly Order[], quoting: readonly string[], drafts: readonly Draft[], moreDrafts: boolean): Others {
+  const others: ManufacturingOther[] = [];
+  if (orders.length) others.push({ label: plural(orders.length, "more order", "more orders"), href: orders.length === 1 ? orderHref(orders[0].id) : hubHref("active") });
+  if (quoting.length) others.push({ label: plural(quoting.length, "quote request", "quote requests"), href: quoting.length === 1 ? quotesHref(quoting[0]) : hubHref("quotes") });
+  if (drafts.length) {
+    const label = moreDrafts ? plural(drafts.length, "more draft", "more drafts") : plural(drafts.length, "draft", "drafts");
+    others.push({ label, href: drafts.length === 1 ? draftHref(drafts[0].id) : hubHref("draft") });
+  }
+  return { others, more: orders.length + quoting.length + drafts.length };
+}
 
 /** Open orders first by how much they need the person. */
 const ORDER_RANK: Partial<Record<OrderStatus, number>> = {
@@ -77,41 +98,62 @@ export function manufacturingStatusOf(data: ManufacturingData, t: ManufacturingT
   const quoting = new Set(
     quotes.filter((x) => x.s === "received" || x.s === "pending").map((x) => requests.find((r) => r.id === x.q.requestId)!.draftId),
   );
-  const things = open.length + quoting.size + unsent.length;
 
   if (open.length) {
     const { o, s } = open[0];
-    return { kind: "order", order: o, status: s, line: rowLineOf(o, s, deliveredAtOf(o, now), now), href: orderHref(o.id), more: things - 1 };
+    const rest = othersOf(open.slice(1).map((x) => x.o), [...quoting], unsent, false);
+    return { kind: "order", order: o, status: s, line: rowLineOf(o, s, deliveredAtOf(o, now), now), href: orderHref(o.id), ...rest };
   }
   const toPay = quotes.find((x) => checkoutVolumeOf(x.q, now) !== null);
-  if (toPay) return { kind: "checkout", quoteId: toPay.q.id, href: checkoutHref(toPay.q.id, checkoutVolumeOf(toPay.q, now)!), more: things - 1 };
+  if (toPay) {
+    // The checkout's own request may still have quotes waiting: that one is the checkout, not more.
+    const payDraft = requests.find((r) => r.id === toPay.q.requestId)?.draftId;
+    const rest = othersOf([], [...quoting].filter((id) => id !== payDraft), unsent, false);
+    return { kind: "checkout", quoteId: toPay.q.id, href: checkoutHref(toPay.q.id, checkoutVolumeOf(toPay.q, now)!), ...rest };
+  }
   if (quoting.size) {
+    // The line counts every request's quotes, so they are all here; only drafts are more.
     const received = quotes.filter((x) => x.s === "received").length;
     const waiting = quotes.filter((x) => x.s === "pending").length;
     const draftId = [...quoting][0];
-    return { kind: "quotes", received, waiting, href: quoting.size > 1 ? hubHref("quotes") : quotesHref(draftId), more: things - 1 };
+    return { kind: "quotes", received, waiting, href: quoting.size > 1 ? hubHref("quotes") : quotesHref(draftId), ...othersOf([], [], unsent, false) };
   }
-  if (unsent.length) return { kind: "draft", href: unsent.length > 1 ? hubHref("draft") : draftHref(unsent[0].id), more: unsent.length - 1 };
+  if (unsent.length) return { kind: "draft", href: draftHref(unsent[0].id), ...othersOf([], [], unsent.slice(1), true) };
   const last = orders.filter((x) => x.s === "completed").sort((a, b) => b.o.paid.at - a.o.paid.at)[0];
-  if (last) return { kind: "made", order: last.o, status: last.s, href: orderHref(last.o.id), more: 0 };
+  if (last) return { kind: "made", order: last.o, status: last.s, href: orderHref(last.o.id), others: [], more: 0 };
   return null;
 }
 
+/** Where it stands, in plain words that say "manufacturing" (owner 2026-11-30: "it's in
+ *  manufacturing, and there's no way to tell"): the head of the project page's block and of a
+ *  My projects card's line. */
+export function manufacturingHeadOf(s: ManufacturingStatus): string {
+  switch (s.kind) {
+    case "order":
+      return "In manufacturing";
+    case "checkout":
+      return "Manufacturing quote accepted";
+    case "quotes":
+      return "Getting manufacturing quotes";
+    case "draft":
+      return "Manufacturing draft";
+    case "made":
+      return "Manufactured before";
+  }
+}
+
 /** The status in a few words, for a My projects card (owner 2026-11-30: from My projects you can
- *  tell which project is in manufacturing): "In Progress", "Quote accepted, not paid",
- *  "2 quotes in", "Draft", "Made before", and "+n more" when there is more. */
+ *  tell which project is in manufacturing): "In manufacturing · In Progress",
+ *  "Manufacturing quote accepted · not paid", "Getting manufacturing quotes · 2 in",
+ *  "Manufacturing draft", "Manufactured before", then what else is open ("+1 quote request"). */
 export function manufacturingWordsOf(s: ManufacturingStatus): string {
-  const word =
+  const detail =
     s.kind === "order"
       ? ORDER_STATUS_LABEL[s.status]
       : s.kind === "checkout"
-        ? "Quote accepted, not paid"
-        : s.kind === "quotes"
-          ? s.received
-            ? `${s.received} ${s.received === 1 ? "quote" : "quotes"} in`
-            : "Waiting for quotes"
-          : s.kind === "draft"
-            ? "Draft"
-            : "Made before";
-  return s.more > 0 ? `${word} · +${s.more} more` : word;
+        ? "not paid"
+        : s.kind === "quotes" && s.received
+          ? `${s.received} in`
+          : null;
+  return [manufacturingHeadOf(s), detail, ...s.others.map((o) => `+${o.label}`)].filter(Boolean).join(" · ");
 }

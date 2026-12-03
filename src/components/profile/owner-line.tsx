@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 type IconDef = typeof ViewIcon;
 
-const ROW = "flex min-h-[40px] w-full items-center gap-[10px] rounded-lg px-[8px] text-md leading-md max-md:min-h-[var(--touch-min)]";
+const ROW = "flex min-h-[40px] w-full items-center gap-5 rounded-lg px-4 text-md leading-md max-md:min-h-[var(--touch-min)]";
 const ACTION =
   "text-left text-text-primary outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none";
 
@@ -60,8 +60,8 @@ export function OwnerFacts({
 }) {
   const id = React.useId();
   return (
-    <section aria-labelledby={id} className="-mx-[8px] flex flex-col gap-[4px]">
-      <h2 id={id} className="px-[8px] text-sm font-semibold leading-sm text-text-tertiary">
+    <section aria-labelledby={id} className="-mx-4 flex flex-col gap-2">
+      <h2 id={id} className="px-4 text-sm font-semibold leading-sm text-text-tertiary">
         Only you see this
       </h2>
       <ul role="list" className="m-0 flex list-none flex-col p-0">

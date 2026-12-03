@@ -116,8 +116,8 @@ export function SignUpForm() {
   return (
     <>
       <AuthHeading title="Create your account">Build electronics with AI or on your own. No wallet or KYC to start.</AuthHeading>
-      <form noValidate onSubmit={submit} className="flex flex-col gap-[16px]">
-        <div className="grid grid-cols-2 gap-[12px] max-sm:grid-cols-1">
+      <form noValidate onSubmit={submit} className="flex flex-col gap-8">
+        <div className="grid grid-cols-2 gap-6 max-md:grid-cols-1">
           <Field label="First name" htmlFor={ids.firstName.id} error={show("firstName")} errorId={ids.firstName.errorId}>
             <TextInput
               id={ids.firstName.id}
@@ -175,16 +175,16 @@ export function SignUpForm() {
             {...errorProps(show("confirm"), ids.confirm.errorId)}
           />
         </Field>
-        <fieldset className="m-0 flex min-w-0 flex-col gap-[6px] border-0 p-0">
-          <legend className={cn(FIELD_LABEL, "mb-[6px] p-0")}>Date of birth</legend>
-          <div className="grid grid-cols-[1fr_1.4fr_1.2fr] gap-[8px]">
+        <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
+          <legend className={cn(FIELD_LABEL, "mb-3 p-0")}>Date of birth</legend>
+          <div className="grid grid-cols-[1fr_1.4fr_1.2fr] gap-4">
             <SelectMenu id={ids.day.id} ariaLabel="Day" placeholder="Day" value={input.day || null} onChange={set("day")} options={DAY_OPTIONS} error={dateError.day} />
             <SelectMenu id={ids.month.id} ariaLabel="Month" placeholder="Month" value={input.month || null} onChange={set("month")} options={MONTH_OPTIONS} error={dateError.month} />
             <SelectMenu id={ids.year.id} ariaLabel="Year" placeholder="Year" value={input.year || null} onChange={set("year")} options={yearOptions} error={dateError.year} />
           </div>
         </fieldset>
-        <div className="flex flex-col gap-[6px]">
-          <label className="flex cursor-pointer items-start gap-[10px] rounded-md text-md leading-md text-text-secondary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus">
+        <div className="flex flex-col gap-3">
+          <label className="flex cursor-pointer items-start gap-5 rounded-md text-md leading-md text-text-secondary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus">
             <input
               id={ids.consent.id}
               type="checkbox"
@@ -193,7 +193,7 @@ export function SignUpForm() {
               className="sr-only"
               {...(show("consent") ? { "aria-invalid": true, "aria-describedby": ids.consent.errorId } : {})}
             />
-            <Checkbox checked={input.consent} decorative className="mt-[2px]" />
+            <Checkbox checked={input.consent} decorative className="mt-1" />
             <span>I agree to the IDEEZA Privacy policy and Terms and conditions.</span>
           </label>
           {show("consent") ? (
@@ -207,7 +207,7 @@ export function SignUpForm() {
             This browser wouldn&apos;t save your account. Check that it allows this site to store data, then try again.
           </p>
         ) : null}
-        <Button type="submit" hierarchy="ai" size="xl" loading={busy} className="mt-[8px] w-full">
+        <Button type="submit" hierarchy="ai" size="xl" loading={busy} className="mt-4 w-full">
           Create account
         </Button>
       </form>

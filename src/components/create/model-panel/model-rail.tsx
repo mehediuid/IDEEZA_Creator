@@ -14,11 +14,11 @@ import { mm3 } from "@/lib/spec/units";
 import { SYSTEM_LABEL, type Assembly, type AssemblyPart, type SystemId } from "@/lib/three/assembly";
 
 const OVERLINE = "text-2xs font-semibold uppercase leading-2xs tracking-caps text-text-tertiary";
-const FRAME = "flex flex-col overflow-y-auto rounded-xl border border-solid border-card-border bg-bg-surface p-[14px]";
+const FRAME = "flex flex-col overflow-y-auto rounded-xl border border-solid border-card-border bg-bg-surface p-7";
 const PRIMARY_SM =
-  "inline-flex h-[32px] w-full items-center justify-center gap-[6px] rounded-lg bg-[var(--color-button-primary-bg)] px-[12px] text-sm font-semibold leading-xs tracking-wide text-[color:var(--color-button-primary-text)] outline-none transition-colors duration-fast hover:bg-[var(--color-button-primary-bg-hover)] focus-visible:ring-2 focus-visible:ring-border-focus";
+  "inline-flex h-[32px] w-full items-center justify-center gap-3 rounded-lg bg-[var(--color-button-primary-bg)] px-6 text-sm font-semibold leading-xs tracking-wide text-[color:var(--color-button-primary-text)] outline-none transition-colors duration-fast hover:bg-[var(--color-button-primary-bg-hover)] focus-visible:ring-2 focus-visible:ring-border-focus";
 const SECONDARY_SM =
-  "inline-flex h-[32px] w-full items-center justify-center gap-[6px] rounded-lg border-[1.5px] border-solid border-[var(--color-button-secondary-border)] bg-[var(--color-button-secondary-bg)] px-[12px] text-sm font-semibold leading-xs tracking-wide text-[color:var(--color-button-secondary-text)] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus";
+  "inline-flex h-[32px] w-full items-center justify-center gap-3 rounded-lg border-1-5 border-solid border-[var(--color-button-secondary-border)] bg-[var(--color-button-secondary-bg)] px-6 text-sm font-semibold leading-xs tracking-wide text-[color:var(--color-button-secondary-text)] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus";
 const LINK_SM =
   "rounded-xs text-sm font-medium leading-xs text-text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus";
 
@@ -43,9 +43,9 @@ export function OverviewRail({
   const visibleParts = assembly.parts.filter((p) => !hidden.has(p.system)).length;
   const filtered = hidden.size > 0;
   return (
-    <div className={cn(FRAME, "justify-between gap-[12px]", className)}>
-      <div className="flex flex-col gap-[12px]">
-        <div className="flex min-w-0 flex-col gap-[2px]">
+    <div className={cn(FRAME, "justify-between gap-6", className)}>
+      <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-1">
           <p className={OVERLINE}>Model</p>
           <p className="truncate text-lg font-semibold leading-lg tracking-wide text-text-primary">
             {assembly.title}
@@ -58,8 +58,8 @@ export function OverviewRail({
         <Divider />
       </div>
 
-      <div className="flex flex-col gap-[6px]">
-        <div className="flex items-center gap-[8px]">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-4">
           <p className={cn(OVERLINE, "flex-1")}>Systems</p>
           <p
             className={cn(
@@ -70,19 +70,19 @@ export function OverviewRail({
             {filtered ? `${visibleParts} of ${total}` : `${total} visible`}
           </p>
         </div>
-        <ul role="list" className="m-0 flex list-none flex-col gap-[11px] p-0">
+        <ul role="list" className="m-0 flex list-none flex-col gap-5 p-0">
           {assembly.systems.map((s) => {
             const on = !hidden.has(s.id);
             return (
-              <li key={s.id} className="flex items-center gap-[8px] py-[3px]">
+              <li key={s.id} className="flex items-center gap-4 py-1">
                 <span className="min-w-0 flex-1 truncate text-sm font-medium leading-sm text-text-primary">
                   {s.label}
                 </span>
-                <span className="flex items-center gap-[12px]">
+                <span className="flex items-center gap-6">
                   <span
                     className={cn(
                       "text-sm font-medium tabular-nums leading-sm text-text-tertiary",
-                      !on && "opacity-40",
+                      !on && "opacity-[var(--opacity-disabled)]",
                     )}
                   >
                     {s.count}
@@ -96,9 +96,9 @@ export function OverviewRail({
       </div>
 
       {!compact && (
-        <div className="flex flex-col gap-[12px]">
+        <div className="flex flex-col gap-6">
           <Divider />
-          <div className="flex flex-col items-start gap-[8px]">
+          <div className="flex flex-col items-start gap-4">
             <p className={OVERLINE}>What ships</p>
             {whatShips(assembly).map((line) => (
               <Badge key={line} tone="blue" icon={<Icon icon={CheckmarkCircle01Icon} size={12} />}>
@@ -156,8 +156,8 @@ export function PartRail({
   const shellPart = part.system === "enclosure" && part.shape !== "mesh";
 
   return (
-    <div className={cn(FRAME, "gap-[12px]", className)}>
-      <div className="flex items-center gap-[8px]">
+    <div className={cn(FRAME, "gap-6", className)}>
+      <div className="flex items-center gap-4">
         <p className={cn(OVERLINE, "flex-1 text-text-brand")}>{SYSTEM_LABEL[part.system]}</p>
         <IconButton
           hierarchy="ghost"
@@ -169,10 +169,10 @@ export function PartRail({
         />
       </div>
 
-      <div className="flex flex-col gap-[20px]">
-        <div className="flex flex-col gap-[14px]">
-          <div className="flex flex-col gap-[20px]">
-            <div className="flex flex-col gap-[4px]">
+      <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-7">
+          <div className="flex flex-col gap-10">
+            <div className="flex flex-col gap-2">
               <p className="text-lg font-semibold leading-lg tracking-wide text-text-primary">{part.name}</p>
               <p className="text-xs leading-xs text-text-tertiary">{part.description}</p>
               {shellPart && shellNote && (
@@ -189,9 +189,9 @@ export function PartRail({
               )}
             </div>
             <Divider />
-            <dl className="m-0 flex flex-col gap-[8px]">
+            <dl className="m-0 flex flex-col gap-4">
               {specs.map(([k, v]) => (
-                <div key={k} className="flex items-center gap-[8px]">
+                <div key={k} className="flex items-center gap-4">
                   <dt className="min-w-0 flex-1 text-sm font-medium leading-sm text-text-tertiary">{k}</dt>
                   <dd className="m-0 whitespace-nowrap text-sm font-semibold leading-xs tracking-wide text-text-primary">
                     {v}
@@ -200,7 +200,7 @@ export function PartRail({
               ))}
             </dl>
           </div>
-          <div className="flex flex-col items-center gap-[10px]">
+          <div className="flex flex-col items-center gap-5">
             {isolated ? (
               <>
                 <button type="button" onClick={onExitIsolation} className={SECONDARY_SM}>
@@ -224,17 +224,17 @@ export function PartRail({
         </div>
 
         {siblings.length > 0 && (
-          <div className="flex flex-col gap-[14px]">
+          <div className="flex flex-col gap-7">
             <Divider />
-            <div className="flex flex-col gap-[8px]">
+            <div className="flex flex-col gap-4">
               <p className={OVERLINE}>Other parts in this system</p>
-              <ul role="list" className="m-0 flex list-none flex-col gap-[8px] p-0">
+              <ul role="list" className="m-0 flex list-none flex-col gap-4 p-0">
                 {siblings.map((s) => (
                   <li key={s.id}>
                     <button
                       type="button"
                       onClick={() => onSelect(s.id)}
-                      className="flex w-full items-center gap-[8px] rounded-xs text-left outline-none hover:text-text-brand focus-visible:ring-2 focus-visible:ring-border-focus"
+                      className="flex w-full items-center gap-4 rounded-xs text-left outline-none hover:text-text-brand focus-visible:ring-2 focus-visible:ring-border-focus"
                     >
                       <span className="min-w-0 flex-1 truncate text-sm font-semibold leading-xs tracking-wide text-text-primary">
                         {s.name}
@@ -257,17 +257,17 @@ const SKELETON_ROWS = ["w-[132px]", "w-[154px]", "w-[176px]", "w-[132px]", "w-[1
 
 export function SkeletonRail({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn(FRAME, "gap-[12px]", className)}>
-      <div className="flex flex-col gap-[6px]">
+    <div aria-hidden className={cn(FRAME, "gap-6", className)}>
+      <div className="flex flex-col gap-3">
         <p className={OVERLINE}>Model</p>
         <span className="h-[16px] w-[140px] rounded-sm bg-bg-subtle motion-safe:animate-pulse" />
         <span className="h-[12px] w-[100px] rounded-sm bg-bg-subtle motion-safe:animate-pulse" />
       </div>
       <Divider />
-      <div className="flex flex-col gap-[14px]">
+      <div className="flex flex-col gap-7">
         <p className={OVERLINE}>Systems</p>
         {SKELETON_ROWS.map((w, i) => (
-          <div key={i} className="flex h-[20px] items-center gap-[8px]">
+          <div key={i} className="flex h-[20px] items-center gap-4">
             <span className={cn("h-[10px] rounded-sm bg-bg-subtle motion-safe:animate-pulse", w)} />
             <span className="flex-1" />
             <span className="h-[20px] w-[36px] rounded-full bg-bg-subtle motion-safe:animate-pulse" />

@@ -326,7 +326,7 @@ export function PromptBox({
                 </span>
               </span>
             </button>
-            <span aria-hidden className="flex h-[24px] min-w-0 flex-1 items-center gap-[2px] overflow-hidden">
+            <span aria-hidden className="flex h-[24px] min-w-0 flex-1 items-center gap-1 overflow-hidden">
               {Array.from({ length: BARS }, (_, i) => {
                 const lvl = recorded[i];
                 return (

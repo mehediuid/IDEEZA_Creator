@@ -91,7 +91,7 @@ function KindHead({ kind, title, line, off = false }: { kind: DeskKind; title: s
 /** The tile's state, as the header's status pill is drawn (12 px, semibold). */
 export function DeskChip({ chip, className }: { chip: DeskTile["chip"]; className?: string }) {
   return (
-    <Badge tone={TONE[chip.tone]} className={cn("h-[24px] shrink-0 px-[10px] py-0 text-sm font-semibold leading-sm", className)}>
+    <Badge tone={TONE[chip.tone]} className={cn("h-[24px] shrink-0 px-5 py-0 text-sm font-semibold leading-sm", className)}>
       {chip.label}
     </Badge>
   );
@@ -267,7 +267,7 @@ function ScopeCell({ row }: { row: BoardRow }) {
   const [imgOk, setImgOk] = React.useState(true);
   return (
     <div className="col-span-full flex min-w-0 items-start gap-6 [@container(min-width:960px)]:col-span-1">
-      <span className="inline-flex size-[56px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-solid border-border-subtle bg-bg-subtle text-lg font-semibold text-text-brand">
+      <span className="inline-flex size-[48px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-solid border-border-subtle bg-bg-subtle text-lg font-semibold text-text-brand">
         {row.cover && imgOk ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={row.cover} alt="" loading="lazy" decoding="async" onError={() => setImgOk(false)} className="size-full object-cover" />
@@ -296,7 +296,7 @@ function GroupBand({ title, lead, count }: { title: string; lead: string; count?
   return (
     <div className="mt-6 flex min-w-0 flex-wrap items-center gap-x-5 gap-y-1 rounded-lg bg-bg-subtle px-7 py-4 first:mt-0">
       <h3 className="m-0 text-md font-semibold leading-md text-text-primary">{title}</h3>
-      {count && <Badge tone="neutral" className="h-[22px] bg-bg-surface px-[8px] py-0 text-sm font-semibold leading-sm">{count}</Badge>}
+      {count && <Badge tone="neutral" className="h-[22px] bg-bg-surface px-4 py-0 text-sm font-semibold leading-sm">{count}</Badge>}
       <span className="text-sm leading-sm text-text-secondary">{lead}</span>
     </div>
   );

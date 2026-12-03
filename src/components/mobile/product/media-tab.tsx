@@ -234,7 +234,7 @@ function VideoSection({ bare, screen }: { bare: boolean; screen: boolean }) {
           ) : status.state === "failed" ? (
             <div className={BOX}>
               <span aria-hidden className="text-[color:var(--color-icon-error)]">
-                <Icon icon={AlertCircleIcon} size={28} />
+                <Icon icon={AlertCircleIcon} size={24} />
               </span>
               <span className={T.name}>{copy.text}</span>
               <span className={T.meta}>{copy.sub}</span>
@@ -386,7 +386,7 @@ function TakePoster({ take, playing, onPlay }: { take: VideoTake; playing: boole
       aria-label={`Play take ${take.n}`}
       aria-pressed={playing}
       className={cn(
-        "relative flex h-[44px] w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-md border-[length:var(--border-width-1)] border-solid bg-bg-surface-raised outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+        "relative flex h-[44px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-md border-[length:var(--border-width-1)] border-solid bg-bg-surface-raised outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
         playing ? "border-border-brand" : "border-border",
       )}
     >

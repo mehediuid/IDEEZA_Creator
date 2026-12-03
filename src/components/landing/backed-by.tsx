@@ -29,7 +29,7 @@ const PROGRAMS: Program[] = [
     logo: { src: "/landing/backed-by/google.svg", alt: "Google", width: 89.2113, height: 27.9987 },
     // Figma 18764:46207 — 132 wide, the Group inset 15.91% from the left.
     frame: { width: 132, inset: "left-[15.91%]" },
-    nudge: "md:pl-[2px]",
+    nudge: "md:pl-1",
   },
   {
     node: "18764:46216",
@@ -51,8 +51,8 @@ const PROGRAMS: Program[] = [
 
 // Figma Rectangle 42443…42454 — the 1px rules are color/bg/surface.
 const RULE = "bg-[var(--color-bg-surface)]";
-// Figma Ellipse 1694…1708 — 3px dots centred on the rule crossings.
-const DOT = "absolute z-[1] hidden size-[3px] rounded-full md:block";
+// Figma Ellipse 1694…1708 — 3px dots (DS 2px) centred on the rule crossings.
+const DOT = "absolute z-sticky hidden size-[2px] rounded-full md:block";
 // The x=76…1364 column the vertical rules stand in (1288 wide at 1440).
 const COLUMN = "relative mx-auto w-[calc(100%-var(--spacing-16))] max-w-[1288px]";
 
@@ -90,7 +90,7 @@ export function BackedBy() {
         <LandingEyebrow>Backed by World-Class Programs</LandingEyebrow>
 
         {/* Figma 18764:46167 "Frame 2147224669" — the programme row, 224 tall. */}
-        <div className="relative mt-[70px] w-full pt-px">
+        <div className="relative mt-32 w-full pt-px">
           {/* Figma 18764:46188 Rectangle 42443 — top rule, full width. */}
           <div aria-hidden className={cn("relative h-px", RULE)} />
 
@@ -100,18 +100,18 @@ export function BackedBy() {
             <div aria-hidden className={cn("absolute inset-y-0 left-0 w-px", RULE)} />
             <div aria-hidden className={cn("absolute inset-y-0 left-full w-px", RULE)} />
             {/* Figma 18764:46200 Ellipse 1706 / 18764:46204 Ellipse 1707 — the x=76 crossings. */}
-            <span aria-hidden className={cn(DOT, "-left-px -top-[2px] bg-[var(--color-border-default)]")} />
+            <span aria-hidden className={cn(DOT, "-left-px -top-1 bg-[var(--color-border-default)]")} />
             <span aria-hidden className={cn(DOT, "-left-px top-[134px] bg-[var(--color-border-default)]")} />
             {/* Figma 18764:46197 Ellipse 1694 / 18764:46201 Ellipse 1695 — the x=1364 crossings. */}
-            <span aria-hidden className={cn(DOT, "-right-[2px] -top-[2px] bg-[var(--color-border-default)]")} />
-            <span aria-hidden className={cn(DOT, "-right-[2px] top-[134px] bg-[var(--color-border-default)]")} />
+            <span aria-hidden className={cn(DOT, "-right-1 -top-1 bg-[var(--color-border-default)]")} />
+            <span aria-hidden className={cn(DOT, "-right-1 top-[134px] bg-[var(--color-border-default)]")} />
 
             <ul className="grid grid-cols-1 md:grid-cols-[425fr_437fr_426fr]">
               {PROGRAMS.map((p, i) => (
                 <li
                   key={p.node}
                   className={cn(
-                    "relative flex h-[135px] items-start justify-center pt-[34px]",
+                    "relative flex h-[135px] items-start justify-center pt-16",
                     p.nudge,
                     // Figma 18764:46192 Rectangle 42448 (x=501) / 18764:46194 Rectangle 42450 (x=938).
                     i > 0 &&
@@ -126,16 +126,16 @@ export function BackedBy() {
                         aria-hidden
                         className={cn(
                           DOT,
-                          "-left-[2px] -top-[2px]",
+                          "-left-1 -top-1",
                           i === 1 ? "bg-[var(--color-icon-disabled)]" : "bg-[var(--color-border-default)]",
                         )}
                       />
-                      <span aria-hidden className={cn(DOT, "-left-[2px] top-[134px] bg-[var(--color-border-default)]")} />
+                      <span aria-hidden className={cn(DOT, "-left-1 top-[134px] bg-[var(--color-border-default)]")} />
                     </>
                   ) : null}
                   {/* Figma 18764:46206 / 46216 / 46224 — the logo, then the Body/SM
                       caption in text/tertiary, 18 apart. */}
-                  <div className="flex flex-col items-center gap-[18px] px-8 text-center">
+                  <div className="flex flex-col items-center gap-[var(--spacing-9)] px-8 text-center">
                     <span className="relative block h-[28px] shrink-0" style={{ width: p.frame.width }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -171,7 +171,7 @@ export function BackedBy() {
                 alt=""
                 width={3145.73}
                 height={849.235}
-                className="absolute left-[-681.86px] top-[-16px] h-[849.235px] w-[3145.728px] max-w-none"
+                className="absolute left-[-681.86px] -top-8 h-[849.235px] w-[3145.728px] max-w-none"
               />
               {/* Figma 18764:46171 "Group 1000005258" — ring art at 391…1076 of the
                   1288 strip, kept on the strip's centre line. */}

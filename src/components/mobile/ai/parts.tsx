@@ -39,7 +39,7 @@ export function Stepper({ stage }: { stage: FlowStage }) {
               <span className={cn(T.meta, on ? "text-text-primary" : "text-text-tertiary")}>{s}</span>
             </span>
             {i < STEPS.length - 1 && (
-              <span aria-hidden className={cn("mt-[9px] h-[2px] flex-1 rounded-full", i < reached - 1 ? "bg-bg-brand" : "bg-bg-subtle")} />
+              <span aria-hidden className={cn("mt-[calc(var(--spacing-5)_-_var(--border-width-1))] h-[var(--border-width-2)] flex-1 rounded-full", i < reached - 1 ? "bg-bg-brand" : "bg-bg-subtle")} />
             )}
           </li>
         );
@@ -113,7 +113,7 @@ export function ProgressRing({ value, label, size = 40 }: { value: number; label
           fill="none"
           strokeWidth="3"
           strokeLinecap="round"
-          className="stroke-[var(--color-icon-brand)] transition-[stroke-dashoffset] duration-normal ease-out motion-reduce:transition-none"
+          className="stroke-[var(--color-icon-brand)] transition-[stroke-dashoffset] duration-normal ease-decelerate motion-reduce:transition-none"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - v / 100)}
         />

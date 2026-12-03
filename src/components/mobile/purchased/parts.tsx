@@ -234,7 +234,7 @@ export function UnitsMeter({ units, label, className }: { units: CopyUnits; labe
       aria-valuenow={units.made}
       className={cn("h-[6px] w-full overflow-hidden rounded-full bg-bg-subtle", className)}
     >
-      <div className="h-full rounded-full bg-[color:var(--color-violet-500)]" style={{ width: `${units.allowance ? (units.made / units.allowance) * 100 : 0}%` }} />
+      <div className="h-full rounded-full bg-bg-brand" style={{ width: `${units.allowance ? (units.made / units.allowance) * 100 : 0}%` }} />
     </div>
   );
 }

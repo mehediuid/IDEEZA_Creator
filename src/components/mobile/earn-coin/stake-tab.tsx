@@ -144,7 +144,7 @@ export function StakeTab() {
         <EarnTabs />
         <div {...tabPanelProps(EARN_TABS_ID, "stake")} className="flex flex-col gap-10 outline-none">
           {!wallet ? (
-            <Skeleton shape="block" className="h-[76px] w-full" />
+            <Skeleton shape="block" className="h-[80px] w-full" />
           ) : (
             holdings && (
               <BalanceStrip

@@ -50,7 +50,7 @@ export function BalanceOverview() {
   const holdings = wallet && id && connected ? idzHoldingsOf(wallet, id, { wallet, market, now }) : null;
 
   const actions = (
-    <div className="flex items-center gap-[6px]">
+    <div className="flex items-center gap-3">
       <TipButton label="Buy Ideeza Coin" icon={<Icon icon={ShoppingBasket02Icon} size={20} />} onPress={() => router.push(BUY_IDZ_NOW_HREF)} />
       <TipButton label="Stake" soon={SOON} icon={<Icon icon={MoneyBag01Icon} size={20} />} />
       <TipButton
@@ -64,7 +64,7 @@ export function BalanceOverview() {
   return (
     <PricingFrame crumbs={[{ label: "Balance" }, { label: "Overview" }]}>
       <h1 className="sr-only">Balance</h1>
-      <div className="flex flex-col gap-[24px]">
+      <div className="flex flex-col gap-12">
         <div data-tour="balance-card">
           {!wallet ? (
             <BalanceCardSkeleton />
@@ -76,7 +76,7 @@ export function BalanceOverview() {
         </div>
 
         {holdings && compareAmounts(holdings.claimable, "0") > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-[12px] rounded-xl border border-solid border-border-brand bg-bg-brand-subtle px-[16px] py-[12px]">
+          <div className="flex flex-wrap items-center justify-between gap-6 rounded-xl border border-solid border-border-brand bg-bg-brand-subtle px-8 py-6">
             <p className="text-md font-medium leading-md text-text-primary">
               {formatAmount(holdings.claimable, "IDZ")} from the presale is ready to claim.
             </p>
@@ -99,7 +99,7 @@ export function BalanceOverview() {
 function AboutIdz() {
   const link = linkVariants({ color: "brand", size: "lg" });
   return (
-    <div className="flex flex-col gap-[4px] text-md leading-md text-text-secondary">
+    <div className="flex flex-col gap-2 text-md leading-md text-text-secondary">
       <p className="max-w-[62ch]">
         IDZ is IDEEZA&apos;s own coin. It pays an instant mint&apos;s fee and can pay for AI credits; your credits are a
         separate balance. <NextLink href={CREDITS_HREF} className={link}>Buy credits with IDZ</NextLink>

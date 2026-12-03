@@ -22,7 +22,7 @@ import { SAVE_FAILED, SettingsCard, SettingsRow } from "./settings-card";
 import { SettingsFrame } from "./settings-frame";
 
 /** A select on the right of a row; under its label when the page is narrow. */
-const STACK = "[@container(max-width:639px)]:flex-col [@container(max-width:639px)]:items-stretch [@container(max-width:639px)]:gap-[8px]";
+const STACK = "[@container(max-width:639px)]:flex-col [@container(max-width:639px)]:items-stretch [@container(max-width:639px)]:gap-4";
 const SELECT_BOX = "w-[280px] [@container(max-width:639px)]:w-full [@media(pointer:coarse)]:[&_[role=combobox]]:min-h-[var(--touch-min)]";
 
 /** The select's place before the browser is known: its size, nothing in it. */

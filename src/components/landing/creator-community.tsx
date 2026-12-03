@@ -97,7 +97,7 @@ function GlowLayers({ layers }: { layers: GlowLayer[] }) {
   return (
     <>
       {layers.map((l) => (
-        // Figma <l.node> — group opacity 90 %, added light (plus-lighter).
+        // Figma <l.node> — group opacity 90 % (DS overlay 80 %), added light (plus-lighter).
         <div
           key={l.node}
           aria-hidden
@@ -105,7 +105,7 @@ function GlowLayers({ layers }: { layers: GlowLayer[] }) {
           style={{ left: l.left, top: l.top, width: l.w, height: l.h }}
         >
           <div className="flex-none" style={{ transform: `rotate(${l.rotate}deg)${l.flip ? " scaleY(-1)" : ""}` }}>
-            <div className="relative opacity-90" style={{ width: l.iw, height: l.ih }}>
+            <div className="relative opacity-[var(--opacity-overlay)]" style={{ width: l.iw, height: l.ih }}>
               <div className="absolute" style={{ inset: l.inset }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`${ASSETS}/${l.src}.svg`} alt="" className="block size-full max-w-none" />
@@ -119,13 +119,13 @@ function GlowLayers({ layers }: { layers: GlowLayer[] }) {
 }
 
 // ── Card shell ──────────────────────────────────────────────────────────────
-// Every card: radius 24, a 10 % white hairline, a navy glass fill over a lilac
-// wash, and an inner lilac glow on top of its content.
+// Every card: radius 24, a DS glass hairline, a navy fill over a lilac wash
+// (DS colours at DS opacities), and an inner lilac glow on top of its content.
 
 const CARD =
-  "relative block w-full overflow-clip rounded-[24px] border-solid border-[rgba(255,255,255,0.1)] text-left transition-colors duration-fast ease-standard xl:absolute";
+  "relative block w-full overflow-clip rounded-3xl border-solid border-[var(--color-glass-border-subtle)] text-left transition-colors duration-fast ease-standard xl:absolute";
 const INNER_GLOW =
-  "pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0px_-4px_7px_-2px_rgba(178,133,246,0.4),inset_3px_4px_19px_-2px_rgba(148,126,248,0.32)]";
+  "pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0px_-4px_7px_-2px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent),inset_3px_4px_19px_-2px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)]";
 const TEXT_PRIMARY = "text-[color:var(--color-text-primary)]";
 
 // ── Creators Story (Figma 18714:24939) ──────────────────────────────────────
@@ -167,8 +167,8 @@ const SLOTS: Record<SlotName, Slot> = {
     radius: 12,
     border: 0.878,
     z: 1,
-    overlay: "bg-[image:linear-gradient(-90deg,rgba(204,172,239,0)_15.476%,rgba(202,157,252,0.7)_93.61%)]",
-    text: "left-[7.12px] top-[161.12px] w-[92px]",
+    overlay: "bg-[image:linear-gradient(-90deg,transparent_15.476%,color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-overlay)*100%),transparent)_93.61%)]",
+    text: "left-[7.12px] top-[161.12px] w-[96px]",
     label: "font-semibold text-sm leading-xs tracking-wide text-[color:var(--color-bg-ai-subtle)]",
   },
   // Figma 18714:24945 — the story in front, 188 × 257.
@@ -181,7 +181,7 @@ const SLOTS: Record<SlotName, Slot> = {
     border: 1.202,
     z: 2,
     overlay:
-      "bg-[image:linear-gradient(180deg,rgba(204,172,239,0)_29.836%,rgb(195,144,251)_98.873%),linear-gradient(180deg,rgba(204,172,239,0)_50.766%,rgb(193,147,243)_93.327%)]",
+      "bg-[image:linear-gradient(180deg,transparent_29.836%,var(--color-icon-brand)_98.873%),linear-gradient(180deg,transparent_50.766%,var(--color-icon-brand)_93.327%)]",
     text: "left-[10.8px] right-[10.8px] top-[223.8px]",
     label: "font-semibold text-lg leading-lg tracking-wide text-[color:var(--color-bg-overlay)]",
   },
@@ -191,10 +191,10 @@ const SLOTS: Record<SlotName, Slot> = {
     top: 86.63,
     w: 156,
     h: 224,
-    radius: 14.292,
+    radius: 16,
     border: 1.045,
     z: 1,
-    overlay: "bg-[image:linear-gradient(-90deg,rgba(28,2,56,0)_14.84%,rgba(28,2,56,0.63)_136.5%)]",
+    overlay: "bg-[image:linear-gradient(-90deg,transparent_14.84%,color-mix(in_srgb,var(--color-bg-brand-subtle)_calc(var(--opacity-muted)*100%),transparent)_136.5%)]",
     text: "left-[10.96px] top-[190.96px] w-[132px]",
     label: "font-semibold text-md leading-md tracking-wide text-[color:var(--color-bg-overlay)]",
   },
@@ -208,7 +208,7 @@ function CreatorsStory() {
         return (
           <div
             key={story.slot}
-            className="absolute overflow-hidden border-solid border-[#dfd4fe]"
+            className="absolute overflow-hidden border-solid border-[var(--color-text-ai)]"
             style={{ left: s.left, top: s.top, width: s.w, height: s.h, borderRadius: s.radius, borderWidth: s.border, zIndex: s.z }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -239,10 +239,10 @@ export function CreatorCommunity() {
     >
       {/* Decoration: a 1440 stage centred on the viewport, at Figma x/y. */}
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 ml-[-720px] h-full w-[1440px]">
-        {/* Figma 18714:24928 "image 302" — the photo texture, a quarter turn and flipped, layer blur 64, 30 %. */}
-        <div className="absolute left-0 top-[-2px] flex h-[1355px] w-[1440px] items-center justify-center">
+        {/* Figma 18714:24928 "image 302" — the photo texture, a quarter turn and flipped, layer blur 64, 30 % (DS disabled 40 %). */}
+        <div className="absolute left-0 -top-1 flex h-[1355px] w-[1440px] items-center justify-center">
           <div className="flex-none -scale-y-100 rotate-90">
-            <div className="relative h-[1440px] w-[1355px] opacity-30 blur-[32px]">
+            <div className="relative h-[1440px] w-[1355px] opacity-[var(--opacity-disabled)] blur-[32px]">
               <div className="absolute inset-0 overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -269,7 +269,7 @@ export function CreatorCommunity() {
       </div>
 
       {/* Figma 18714:24930 — heading, then the bento 92 below. */}
-      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col items-center gap-[92px] px-8 pb-40 pt-40 xl:px-0 xl:pb-[54px] xl:pt-[150px]">
+      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col items-center gap-48 px-8 pb-40 pt-40 xl:px-0 xl:pb-24 xl:pt-[150px]">
         {/* Figma 18714:24931 — eyebrow, Display/MD title, Heading/H4 lead (two lines), centred. */}
         <LandingSectionHeader
           id="creator-community-title"
@@ -289,12 +289,12 @@ export function CreatorCommunity() {
         {/* The bento, then 48 below it the section's button. */}
         <div className="flex w-full flex-col items-center gap-24">
           {/* Figma 18714:24938 — the bento, 1260 × 776. */}
-          <div className="grid w-full grid-cols-1 gap-[16px] md:grid-cols-2 xl:relative xl:block xl:h-[776px]">
+          <div className="grid w-full grid-cols-1 gap-8 md:grid-cols-2 xl:relative xl:block xl:h-[776px]">
             {/* Figma 18714:25035 — creator count with the avatar orbit. */}
             <div className={cn(CARD, "h-[334px] border-[1.292px] xl:left-[1px] xl:top-0 xl:w-[443px]")}>
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(148.95deg,rgba(6,15,29,0.85)_0.89%,rgba(9,23,51,0.85)_90.04%),linear-gradient(184.65deg,rgba(204,172,239,0)_17.7%,rgba(214,180,251,0.48)_101.83%)]"
+                className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(148.95deg,color-mix(in_srgb,var(--color-bg-page)_calc(var(--opacity-overlay)*100%),transparent)_0.89%,color-mix(in_srgb,var(--color-bg-info-subtle)_calc(var(--opacity-muted)*100%),transparent)_90.04%),linear-gradient(184.65deg,transparent_17.7%,color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)_101.83%)]"
               />
               {/* The orbit keeps to the card's right edge, so a narrower card trims its left. */}
               <div aria-hidden className="pointer-events-none absolute right-0 top-0 h-full w-[440.416px]">
@@ -304,7 +304,7 @@ export function CreatorCommunity() {
               </div>
               {/* Figma 18714:25040 — "12,000+ creators" in Figma; owner 2026-11-04:
                   no count we can't back, so "Worldwide creators". */}
-              <p className="absolute left-[22.71px] top-[22.71px] whitespace-nowrap font-display text-3xl font-semibold leading-3xl tracking-slight text-[#fefefe]">
+              <p className="absolute left-[22.71px] top-[22.71px] whitespace-nowrap font-display text-3xl font-semibold leading-3xl tracking-slight text-[color:var(--color-text-primary)]">
                 Worldwide
                 <br />
                 creators
@@ -312,24 +312,24 @@ export function CreatorCommunity() {
               <div aria-hidden className="pointer-events-none absolute right-0 top-0 h-full w-[440.416px]">
                 {/* Figma 18714:25041 Ellipse 10 */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${ASSETS}/avatar-orbit-center.png`} alt="" width={66} height={66} className="absolute left-[266.71px] top-[161.71px] size-[65.869px] max-w-none" />
+                <img src={`${ASSETS}/avatar-orbit-center.png`} alt="" width={66} height={66} className="absolute left-[266.71px] top-[161.71px] size-[64px] max-w-none" />
                 {/* Figma 18714:25042 Ellipse 12 */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${ASSETS}/avatar-orbit-top.png`} alt="" width={50} height={50} className="absolute left-[232.71px] top-[14.71px] size-[50.37px] max-w-none" />
+                <img src={`${ASSETS}/avatar-orbit-top.png`} alt="" width={50} height={50} className="absolute left-[232.71px] top-[14.71px] size-[48px] max-w-none" />
                 {/* Figma 18714:25043 Ellipse 16 */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${ASSETS}/avatar-orbit-right.png`} alt="" width={50} height={50} className="absolute left-[399.09px] top-[91.7px] size-[50.37px] max-w-none" />
+                <img src={`${ASSETS}/avatar-orbit-right.png`} alt="" width={50} height={50} className="absolute left-[399.09px] top-[91.7px] size-[48px] max-w-none" />
                 {/* Figma 18714:25044 Ellipse 13 */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${ASSETS}/avatar-orbit-left.png`} alt="" width={45} height={45} className="absolute left-[135.71px] top-[141.71px] size-[45px] max-w-none" />
+                <img src={`${ASSETS}/avatar-orbit-left.png`} alt="" width={45} height={45} className="absolute left-[135.71px] top-[141.71px] size-[44px] max-w-none" />
               </div>
               <GlowLayers layers={STATS_GLOW} />
               <div aria-hidden className="pointer-events-none absolute right-0 top-0 h-full w-[440.416px]">
                 {/* Figma 18714:25060 Ellipse 14 */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${ASSETS}/avatar-orbit-bottom.png`} alt="" width={41} height={41} className="absolute left-[209.71px] top-[269.71px] size-[41px] max-w-none" />
+                <img src={`${ASSETS}/avatar-orbit-bottom.png`} alt="" width={41} height={41} className="absolute left-[209.71px] top-[269.71px] size-[40px] max-w-none" />
               </div>
-              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_3px_4px_19px_-2px_rgba(148,126,248,0.32)]" />
+              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_3px_4px_19px_-2px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)]" />
             </div>
 
             {/* Figma 18714:24961 "social-media-profile" — a creator's profile: the kind of
@@ -337,11 +337,11 @@ export function CreatorCommunity() {
             <div className={cn(CARD, "h-[386px] border-[1.292px] xl:left-[459px] xl:top-0 xl:w-[403px]")}>
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(142.59deg,rgba(6,15,29,0.85)_0.89%,rgba(9,23,51,0.85)_90.04%),linear-gradient(185.9deg,rgba(204,172,239,0)_17.7%,rgba(214,180,251,0.48)_101.83%)]"
+                className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(142.59deg,color-mix(in_srgb,var(--color-bg-page)_calc(var(--opacity-overlay)*100%),transparent)_0.89%,color-mix(in_srgb,var(--color-bg-info-subtle)_calc(var(--opacity-muted)*100%),transparent)_90.04%),linear-gradient(185.9deg,transparent_17.7%,color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)_101.83%)]"
               />
               {/* Figma 18714:24962 "banner" — drawn mirrored in Figma, so the wash's angle and the photo are mirrored here. */}
               <div aria-hidden className="pointer-events-none absolute left-[-1.292px] top-[-1.292px] h-[150px] w-[calc(100%+2.584px)]">
-                <div className="absolute inset-0 bg-[image:linear-gradient(350.54deg,rgba(6,39,129,0.272)_3.99%,rgba(197,117,254,0.32)_173.48%)] mix-blend-plus-lighter" />
+                <div className="absolute inset-0 bg-[image:linear-gradient(350.54deg,color-mix(in_srgb,var(--color-bg-info-subtle)_calc(var(--opacity-disabled)*100%),transparent)_3.99%,color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)_173.48%)] mix-blend-plus-lighter" />
                 <div className="absolute inset-0 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -354,7 +354,7 @@ export function CreatorCommunity() {
                 </div>
               </div>
               {/* Figma 18714:24963 "profile-info" */}
-              <div className="absolute left-[-1.292px] top-[148.708px] h-[237px] w-[calc(100%+2.584px)] overflow-clip bg-[image:linear-gradient(154.85deg,rgb(6,15,29)_0.89%,rgb(9,23,51)_90.04%)]">
+              <div className="absolute left-[-1.292px] top-[148.708px] h-[237px] w-[calc(100%+2.584px)] overflow-clip bg-[image:linear-gradient(154.85deg,var(--color-bg-page)_0.89%,color-mix(in_srgb,var(--color-bg-info-subtle)_calc(var(--opacity-muted)*100%),var(--color-bg-page))_90.04%)]">
                 {/* Figma 18714:24964 Ellipse 1621 */}
                 <div aria-hidden className="pointer-events-none absolute left-[-33px] right-[-265px] top-[69px] h-[259px]">
                   <div className="absolute inset-[-174.2%_-64.36%]">
@@ -363,8 +363,8 @@ export function CreatorCommunity() {
                   </div>
                 </div>
                 {/* Figma 18714:24965 */}
-                <div className="absolute left-[24px] top-[82px] flex w-[291px] max-w-[calc(100%-48px)] flex-col gap-[24px] font-display">
-                  <div className="flex w-full flex-col gap-[28px]">
+                <div className="absolute left-[24px] top-[82px] flex w-[291px] max-w-[calc(100%-48px)] flex-col gap-12 font-display">
+                  <div className="flex w-full flex-col gap-12">
                     {/* Figma 18714:24967 — the name line (Figma: a name, a verified mark, a handle). */}
                     <h3 className={cn("whitespace-nowrap text-2xl font-semibold leading-2xl tracking-normal", TEXT_PRIMARY)}>
                       Follow creators
@@ -378,7 +378,7 @@ export function CreatorCommunity() {
                 {/* Figma 18714:24981 — the "Robotics" tag (kept to the right edge on narrower cards). */}
                 <span
                   className={cn(
-                    "absolute right-[24px] top-[28px] flex h-[36px] items-center justify-center rounded-[50px] border border-solid border-[var(--color-border-strong)] px-[12px] py-[10px] font-display text-md font-regular leading-md tracking-normal xl:left-[296px] xl:right-auto",
+                    "absolute right-[24px] top-[28px] flex h-[36px] items-center justify-center rounded-full border border-solid border-[var(--color-border-strong)] px-6 py-5 font-display text-md font-regular leading-md tracking-normal xl:left-[296px] xl:right-auto",
                     TEXT_PRIMARY,
                   )}
                 >
@@ -395,9 +395,9 @@ export function CreatorCommunity() {
                 className="pointer-events-none absolute left-[-18.76px] top-[-218.59px] h-[746.895px] w-[1289.595px] max-w-none"
               />
               {/* Figma 18714:24989 "profile-picture-frame" */}
-              <div className="absolute left-[22.71px] top-[87.71px] flex size-[118px] items-center justify-center rounded-[70.496px] p-[3px]">
+              <div className="absolute left-[22.71px] top-[87.71px] flex size-[118px] items-center justify-center rounded-full p-1">
                 {/* Figma 18714:24990 "profile-picture" */}
-                <div className="relative size-[113px] overflow-hidden rounded-[70px] border border-solid border-[#b486e2] bg-[#e9d9fc]">
+                <div className="relative size-[113px] overflow-hidden rounded-full border border-solid border-[var(--color-icon-brand)] bg-[var(--color-text-ai)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={`${ASSETS}/john-snow.webp`}
@@ -415,15 +415,15 @@ export function CreatorCommunity() {
             <div className={cn(CARD, "h-[386px] border-[1.292px] xl:left-[878px] xl:top-0 xl:w-[382px]")}>
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(141.11deg,rgba(6,15,29,0.85)_0.89%,rgba(9,23,51,0.85)_90.04%),linear-gradient(186.22deg,rgba(204,172,239,0)_17.7%,rgba(214,180,251,0.48)_101.83%)]"
+                className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(141.11deg,color-mix(in_srgb,var(--color-bg-page)_calc(var(--opacity-overlay)*100%),transparent)_0.89%,color-mix(in_srgb,var(--color-bg-info-subtle)_calc(var(--opacity-muted)*100%),transparent)_90.04%),linear-gradient(186.22deg,transparent_17.7%,color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)_101.83%)]"
               />
               {/* Figma 18714:25033 "banner" — navy-to-lilac wash under the cut-out photo. Figma blends
-                  its stops (alpha 0.5 → 1) unpremultiplied and CSS premultiplied, so the wash is given in
-                  eight steps along Figma's own ramp (34.13 % → 134.38 %) to keep its darker middle. */}
+                  its stops (alpha 0.5 → 1) unpremultiplied and CSS premultiplied, so a middle stop
+                  (DS colours at DS opacities) keeps its darker middle along Figma's ramp (34.13 % → 134.38 %). */}
               <div className="absolute left-[-1.292px] top-[-1.292px] h-[386px] w-[calc(100%+2.584px)] overflow-clip">
                 <div
                   aria-hidden
-                  className="absolute inset-0 bg-[image:linear-gradient(188.23deg,rgba(10,21,39,0.5)_34.13%,rgba(33,37,65,0.562)_46.66%,rgba(57,53,92,0.625)_59.19%,rgba(80,69,118,0.688)_71.72%,rgba(104,85,144,0.75)_84.25%,rgba(127,101,170,0.812)_96.79%,rgba(150,117,196,0.875)_109.32%,rgba(174,133,223,0.938)_121.85%,rgba(197,149,249,1)_134.38%)]"
+                  className="absolute inset-0 bg-[image:linear-gradient(188.23deg,color-mix(in_srgb,var(--color-bg-surface)_calc(var(--opacity-disabled)*100%),transparent)_34.13%,color-mix(in_srgb,color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-disabled)*100%),var(--color-bg-surface))_calc(var(--opacity-overlay)*100%),transparent)_77.97%,var(--color-icon-brand)_134.38%)]"
                 />
                 <div aria-hidden className="absolute inset-0 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -440,7 +440,7 @@ export function CreatorCommunity() {
                 {/* Below xl the photo fills more of the card and reaches the caption: a fade behind it. */}
                 <div
                   aria-hidden
-                  className="absolute inset-x-0 bottom-0 h-[45%] bg-[image:linear-gradient(to_top,color-mix(in_srgb,var(--color-bg-page)_75%,transparent),transparent)] xl:hidden"
+                  className="absolute inset-x-0 bottom-0 h-[45%] bg-[image:linear-gradient(to_top,color-mix(in_srgb,var(--color-bg-page)_calc(var(--opacity-overlay)*100%),transparent),transparent)] xl:hidden"
                 />
                 <h3
                   className={cn(
@@ -460,7 +460,7 @@ export function CreatorCommunity() {
             <div className={cn(CARD, "h-[425px] border-[1.292px] xl:left-0 xl:top-[350px] xl:w-[443px]")}>
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(142.55deg,rgba(6,15,29,0.85)_0.89%,rgba(9,23,51,0.85)_90.04%),linear-gradient(185.9deg,rgba(204,172,239,0)_17.7%,rgba(214,180,251,0.48)_101.83%)]"
+                className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(142.55deg,color-mix(in_srgb,var(--color-bg-page)_calc(var(--opacity-overlay)*100%),transparent)_0.89%,color-mix(in_srgb,var(--color-bg-info-subtle)_calc(var(--opacity-muted)*100%),transparent)_90.04%),linear-gradient(185.9deg,transparent_17.7%,color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)_101.83%)]"
               />
               {/* Figma 18714:25015 "banner" */}
               <div aria-hidden className="pointer-events-none absolute left-[-1.292px] top-[-3.292px] h-[427px] w-[calc(100%+2.584px)] overflow-clip">
@@ -496,7 +496,7 @@ export function CreatorCommunity() {
             <div className={cn(CARD, "isolate h-[373px] border-[1.371px] xl:left-[459px] xl:top-[402px] xl:w-[364px]")}>
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(140.71deg,rgba(6,15,29,0.85)_0.89%,rgba(9,23,51,0.85)_90.04%),linear-gradient(186.3deg,rgba(204,172,239,0)_17.7%,rgba(214,180,251,0.48)_101.83%)]"
+                className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(140.71deg,color-mix(in_srgb,var(--color-bg-page)_calc(var(--opacity-overlay)*100%),transparent)_0.89%,color-mix(in_srgb,var(--color-bg-info-subtle)_calc(var(--opacity-muted)*100%),transparent)_90.04%),linear-gradient(186.3deg,transparent_17.7%,color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)_101.83%)]"
               />
               {/* Figma 18714:24940 Ellipse 1621 */}
               <div aria-hidden className="pointer-events-none absolute left-[-101.37px] top-[-100.79px] flex h-[402.421px] w-[448.293px] items-center justify-center">
@@ -516,7 +516,7 @@ export function CreatorCommunity() {
               <CreatorsStory />
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-0 z-[3] rounded-[inherit] shadow-[inset_0px_-4.245px_7.429px_-2.122px_rgba(178,133,246,0.4),inset_3.184px_4.245px_20.163px_-2.122px_rgba(148,126,248,0.32)]"
+                className="pointer-events-none absolute inset-0 z-sticky rounded-[inherit] shadow-[inset_0px_-4.245px_7.429px_-2.122px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent),inset_3.184px_4.245px_20.163px_-2.122px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)]"
               />
             </div>
 
@@ -526,34 +526,34 @@ export function CreatorCommunity() {
             <div className={cn(CARD, "h-[374px] border-[1.292px] xl:left-[839px] xl:top-[402px] xl:w-[421px]")}>
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(144.65deg,rgba(6,15,29,0.85)_0.89%,rgba(9,23,51,0.85)_90.04%),linear-gradient(185.47deg,rgba(204,172,239,0)_17.7%,rgba(214,180,251,0.48)_101.83%)]"
+                className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(144.65deg,color-mix(in_srgb,var(--color-bg-page)_calc(var(--opacity-overlay)*100%),transparent)_0.89%,color-mix(in_srgb,var(--color-bg-info-subtle)_calc(var(--opacity-muted)*100%),transparent)_90.04%),linear-gradient(185.47deg,transparent_17.7%,color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)_101.83%)]"
               />
               {/* The three product photos, 121 × 122 at x 0 / 130 / 261 (Figma), shrinking only on a card too narrow for them;
                   each blends into the card as in Figma. */}
               <div aria-hidden className="pointer-events-none absolute left-[18.71px] right-[17.706px] top-[87.71px]">
                 {/* Figma 18714:24992 — hard light */}
-                <div className="absolute left-[min(261px,calc((100%-19px)*2/3+19px))] top-0 aspect-[121/122] w-[min(121px,calc((100%-19px)/3))] overflow-hidden rounded-[10px] mix-blend-hard-light">
+                <div className="absolute left-[min(261px,calc((100%-19px)*2/3+19px))] top-0 aspect-[121/122] w-[min(121px,calc((100%-19px)/3))] overflow-hidden rounded-lg mix-blend-hard-light">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`${ASSETS}/product-arm-studio.webp`} alt="" width={260} height={326} className="size-full object-cover" />
                 </div>
                 {/* Figma 18714:24993 — luminosity, lilac hairline */}
-                <div className="absolute left-0 top-0 aspect-[121/122] w-[min(121px,calc((100%-19px)/3))] overflow-hidden rounded-[10px] border border-solid border-[#ebdcfc] mix-blend-luminosity">
+                <div className="absolute left-0 top-0 aspect-[121/122] w-[min(121px,calc((100%-19px)/3))] overflow-hidden rounded-lg border border-solid border-[var(--color-text-ai)] mix-blend-luminosity">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`${ASSETS}/product-arm.webp`} alt="" width={260} height={260} className="size-full object-cover" />
                 </div>
                 {/* Figma 18714:24994 — added light */}
-                <div className="absolute left-[min(130px,calc((100%-19px)/3+9px))] top-0 aspect-[121/122] w-[min(121px,calc((100%-19px)/3))] overflow-hidden rounded-[10px] mix-blend-plus-lighter">
+                <div className="absolute left-[min(130px,calc((100%-19px)/3+9px))] top-0 aspect-[121/122] w-[min(121px,calc((100%-19px)/3))] overflow-hidden rounded-lg mix-blend-plus-lighter">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`${ASSETS}/product-robot-dog.webp`} alt="" width={260} height={260} className="size-full object-cover" />
                 </div>
               </div>
               {/* Figma 18714:24995 — the author row's place, 45 tall. */}
-              <h3 className={cn("absolute left-[18.71px] top-[18.71px] flex h-[45px] items-center whitespace-nowrap font-display text-2xl font-semibold leading-2xl tracking-normal", TEXT_PRIMARY)}>
+              <h3 className={cn("absolute left-[18.71px] top-[18.71px] flex h-[44px] items-center whitespace-nowrap font-display text-2xl font-semibold leading-2xl tracking-normal", TEXT_PRIMARY)}>
                 Share your inventions
               </h3>
               {/* Figma 18714:25003 */}
               <div className="absolute left-[18.71px] top-[227.71px] w-[344px] max-w-[calc(100%-37.42px)] font-display">
-                <p className="text-lg font-medium leading-lg tracking-normal text-[#fbfbfc]">
+                <p className="text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-primary)]">
                   Post what you build to the feed and let makers around the world see it.
                 </p>
               </div>

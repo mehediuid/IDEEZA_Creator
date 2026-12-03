@@ -108,7 +108,7 @@ export function OutOfCreditsRow({ onBuy, className }: { onBuy?: () => void; clas
           </Button>
         )}
       </div>
-      <PlanLink className="-mb-1 pl-[26px]" />
+      <PlanLink className="-mb-1 pl-[calc(18px_+_var(--spacing-4))]" />
     </div>
   );
 }
@@ -286,7 +286,7 @@ export function ProjectLimitCard({
             className={cn(buttonVariants({ hierarchy: "primary", size: "xl" }), "h-auto min-h-[44px] w-full flex-col gap-0 py-3")}
           >
             <span>Upgrade to {pitch.name}</span>
-            {price && <span className={cn(T.meta, "text-inherit opacity-90")}>{price}</span>}
+            {price && <span className={cn(T.meta, "text-inherit opacity-[var(--opacity-overlay)]")}>{price}</span>}
           </Link>
         )}
         {onUseExisting && (
@@ -335,7 +335,7 @@ export function usePlanLine(): string | null {
 export function ShortOfCreditsLine({ cost, balance }: { cost: number; balance: number }) {
   return (
     <p className={cn(T.meta, "flex items-start gap-2 text-text-primary")}>
-      <span aria-hidden className="mt-[2px] inline-flex shrink-0 text-[color:var(--color-icon-warning)]">
+      <span aria-hidden className="mt-1 inline-flex shrink-0 text-[color:var(--color-icon-warning)]">
         <Icon icon={Alert02Icon} size={14} />
       </span>
       This build costs {cost} credits. You have {balance}, so {cost - balance} more.

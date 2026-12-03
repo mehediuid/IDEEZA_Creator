@@ -203,20 +203,20 @@ export const AI_BOT_ICON = (
 // Motion lives with the component because it is mounted from both the PCB and
 // the Code module, which don't share a stylesheet.
 const AI_CSS = `
-.ai-turn { animation: ai-rise .18s ease-out both; }
+.ai-turn { animation: ai-rise var(--motion-duration-normal) var(--motion-easing-decelerate) both; }
 .ai-dots { display: inline-flex; gap: 3px; }
 .ai-dots i {
   width: 4px; height: 4px; border-radius: 50%;
   background: currentColor; display: block;
-  animation: ai-blink 1s ease-in-out infinite;
+  animation: ai-blink 1s var(--motion-easing-standard) infinite;
 }
 .ai-dots i:nth-child(2) { animation-delay: .16s; }
 .ai-dots i:nth-child(3) { animation-delay: .32s; }
 @keyframes ai-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes ai-blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes ai-blink { 0%, 100% { opacity: var(--opacity-disabled); } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .ai-turn { animation: none; }
-  .ai-dots i { animation: none; opacity: .55; }
+  .ai-dots i { animation: none; opacity: var(--opacity-muted); }
 }
 `;
 
@@ -362,7 +362,7 @@ export function AiChatPanel({
                   color: "var(--color-text-brand)",
                   fontSize: "var(--font-size-sm)",
                   fontWeight: 600,
-                  lineHeight: 1.45,
+                  lineHeight: "var(--line-height-sm)",
                   whiteSpace: "pre-wrap",
                   overflowWrap: "anywhere",
                 }}
@@ -372,7 +372,7 @@ export function AiChatPanel({
             </div>
           ) : (
             <div key={i} className="ai-turn" style={{ display: "flex", flexDirection: "column", gap: "var(--spacing-3)" }}>
-              <div style={{ fontSize: "var(--font-size-sm)", lineHeight: 1.55, color: "var(--color-text-primary)", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              <div style={{ fontSize: "var(--font-size-sm)", lineHeight: "var(--line-height-relaxed)", color: "var(--color-text-primary)", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                 {m.text}
               </div>
 
@@ -388,10 +388,10 @@ export function AiChatPanel({
                     background: "var(--color-bg-success-subtle)",
                     color: "var(--color-text-success)",
                     fontSize: "var(--font-size-xs)",
-                    lineHeight: 1.45,
+                    lineHeight: "var(--line-height-xs)",
                   }}
                 >
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ marginTop: 2, flex: "0 0 auto" }} aria-hidden>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ marginTop: "var(--spacing-1)", flex: "0 0 auto" }} aria-hidden>
                     <path d="M20 6L9 17l-5-5" />
                   </svg>
                   <span>{m.applied.join(" · ")}</span>
@@ -492,7 +492,7 @@ export function AiChatPanel({
               flex: 1, minWidth: 0, resize: "none", maxHeight: 96,
               border: "none", outline: "none", background: "transparent",
               color: "var(--color-text-primary)", fontSize: "var(--font-size-sm)",
-              lineHeight: 1.45, fontFamily: "inherit", padding: "var(--spacing-2)",
+              lineHeight: "var(--line-height-sm)", fontFamily: "inherit", padding: "var(--spacing-2)",
             }}
           />
           <button
@@ -504,11 +504,11 @@ export function AiChatPanel({
             style={{
               width: 28, height: 28, flex: "0 0 28px",
               borderRadius: "var(--radius-md)", border: "none",
-              background: canSend ? "var(--color-violet-600)" : "var(--color-bg-subtle)",
+              background: canSend ? "var(--color-bg-brand)" : "var(--color-bg-subtle)",
               color: canSend ? "var(--color-text-on-brand)" : "var(--color-text-tertiary)",
               cursor: canSend ? "pointer" : "default",
               display: "inline-flex", alignItems: "center", justifyContent: "center",
-              transition: "background .14s ease-out, color .14s ease-out",
+              transition: "background var(--motion-duration-interaction) var(--motion-easing-decelerate), color var(--motion-duration-interaction) var(--motion-easing-decelerate)",
             }}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

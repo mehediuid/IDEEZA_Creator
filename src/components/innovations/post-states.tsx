@@ -74,7 +74,7 @@ export function PostProductSkeleton() {
         </span>
         <Skeleton shape="text" size="md" className="w-[300px] max-w-full" />
         <div className="flex items-start gap-8">
-          <Skeleton shape="block" className="size-[88px] rounded-xl" />
+          <Skeleton shape="block" className="size-[80px] rounded-xl" />
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <Skeleton shape="text" size="lg" className="h-[28px] w-[40%]" />
             <Skeleton shape="text" size="md" className="w-[30%]" />

@@ -90,7 +90,7 @@ export function RadioCards<V extends string>({
         role="radiogroup"
         aria-labelledby={labelId}
         aria-describedby={describedBy}
-        className="grid grid-cols-1 gap-[12px] [@container(min-width:560px)]:grid-cols-3"
+        className="grid grid-cols-1 gap-6 [@container(min-width:560px)]:grid-cols-3"
       >
         {options.map((o) => {
           const on = o.value === value;
@@ -116,13 +116,13 @@ export function RadioCards<V extends string>({
                 }
               }}
               className={cn(
-                "flex min-h-[var(--touch-min)] items-start gap-[12px] rounded-xl border border-solid bg-bg-surface px-[16px] py-[12px] text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+                "flex min-h-[var(--touch-min)] items-start gap-6 rounded-xl border border-solid bg-bg-surface px-8 py-6 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
                 on ? "border-border-brand" : "border-border",
                 o.disabled ? "cursor-not-allowed" : !on && "hover:bg-bg-subtle",
               )}
             >
-              <Radio checked={on} decorative disabled={o.disabled} size="sm" className="mt-[2px] shrink-0" />
-              <span className="flex min-w-0 flex-col gap-[2px]">
+              <Radio checked={on} decorative disabled={o.disabled} size="sm" className="mt-1 shrink-0" />
+              <span className="flex min-w-0 flex-col gap-1">
                 <span className={cn("text-md font-medium leading-md", o.disabled ? "text-text-disabled" : "text-text-primary")}>{o.label}</span>
                 <span className={cn("text-sm leading-sm", o.disabled ? "text-text-disabled" : "text-text-secondary")}>{o.line}</span>
               </span>

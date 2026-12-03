@@ -51,8 +51,8 @@ export function MintCostRows({
   if (intent === "save") return null;
   const rows = mintCostRows(type, network, intent === "sell" ? listing : undefined);
   return (
-    <div className={cn("flex flex-col gap-[8px] rounded-lg bg-bg-surface-raised p-[16px]", className)}>
-      <div className="flex items-center justify-between gap-[8px]">
+    <div className={cn("flex flex-col gap-4 rounded-lg bg-bg-surface-raised p-8", className)}>
+      <div className="flex items-center justify-between gap-4">
         <span className="text-xs font-bold uppercase tracking-caps text-text-tertiary">Cost</span>
         <TestnetDemoBadge />
       </div>
@@ -69,10 +69,10 @@ export function MintCostRows({
           <React.Fragment key={`${r.label}-${i}`}>
             {/* `--color-border-subtle` is this card's own ground in light
                 theme, so the rule steps off it. */}
-            {r.bold && <div aria-hidden className="my-[4px] h-[1px] bg-[var(--color-border-strong)]" />}
+            {r.bold && <div aria-hidden className="my-2 h-[var(--border-width-1)] bg-[var(--color-border-strong)]" />}
             <div
               className={cn(
-                "flex flex-wrap justify-between gap-x-[12px]",
+                "flex flex-wrap justify-between gap-x-6",
                 r.bold ? "text-md font-bold text-text-primary" : "text-md font-medium text-text-secondary",
               )}
             >
@@ -123,14 +123,14 @@ export function WalletFactLine({
     <div
       id={id}
       className={cn(
-        "flex flex-col gap-[4px] rounded-lg border border-solid px-[14px] py-[12px]",
+        "flex flex-col gap-2 rounded-lg border border-solid px-7 py-6",
         warning
           ? "border-[var(--color-border-warning)] bg-bg-warning-subtle"
           : "border-[var(--color-border-blue)] bg-bg-info-subtle",
         className,
       )}
     >
-      <div className="flex flex-wrap items-center gap-[8px]">
+      <div className="flex flex-wrap items-center gap-4">
         <span className="text-md font-semibold text-text-primary">{fact.heading}</span>
         <TestnetDemoBadge />
       </div>

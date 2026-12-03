@@ -63,14 +63,14 @@ export function Leaderboard() {
   return (
     <section id="leaderboard" aria-labelledby="leaderboard-title" className={SECTION}>
       <p className="mb-8 flex items-center gap-3 text-lg font-medium leading-lg text-[color:var(--color-text-secondary)] md:mb-10">
-        <span aria-hidden className={cn("size-[8px] rounded-full", phase === "live" ? "bg-[var(--color-green-400)] motion-safe:animate-pulse" : "bg-[color:var(--color-text-tertiary)]")} />
+        <span aria-hidden className={cn("size-[8px] rounded-full", phase === "live" ? "bg-[var(--color-bg-success)] motion-safe:animate-pulse" : "bg-[color:var(--color-text-tertiary)]")} />
         {eyebrow}
       </p>
       <Heading
         id="leaderboard-title"
         title={title}
         aside={
-          <dl className="m-0 grid grid-cols-2 gap-x-10 gap-y-6 sm:grid-cols-4 md:gap-12">
+          <dl className="m-0 grid grid-cols-2 gap-x-10 gap-y-6 md:grid-cols-4 md:gap-12">
             {figures.map(([v, l]) => (
               <div key={l} className="flex flex-col">
                 <dd className="order-1 m-0 font-display text-4xl font-semibold leading-4xl tabular-nums text-[color:var(--color-text-primary)]">{v.toLocaleString("en-US")}</dd>
@@ -94,7 +94,7 @@ export function Leaderboard() {
       ) : (
         <>
           {tabs.length > 1 ? (
-            <div role="tablist" aria-label="Standings" className="mt-24 flex w-fit max-w-full overflow-x-auto rounded-full bg-[color:color-mix(in_srgb,var(--color-white)_6%,transparent)] p-1 [scrollbar-width:none] md:mt-32">
+            <div role="tablist" aria-label="Standings" className="mt-24 flex w-fit max-w-full overflow-x-auto rounded-full bg-[var(--color-bg-surface)] p-1 [scrollbar-width:none] md:mt-32">
               {tabs.map(([id, label]) => (
                 <button
                   key={id}
@@ -104,7 +104,7 @@ export function Leaderboard() {
                   onClick={() => setTab(id)}
                   className={cn(
                     "h-[44px] whitespace-nowrap rounded-full border-0 px-6 text-lg font-medium leading-lg transition-colors duration-fast",
-                    tab === id ? "bg-[color:color-mix(in_srgb,var(--color-white)_14%,transparent)] text-[color:var(--color-text-primary)]" : "bg-transparent text-[color:var(--color-text-secondary)] hover:text-[color:var(--color-text-primary)]",
+                    tab === id ? "bg-[color:color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-pressed)*100%),transparent)] text-[color:var(--color-text-primary)]" : "bg-transparent text-[color:var(--color-text-secondary)] hover:text-[color:var(--color-text-primary)]",
                   )}
                 >
                   {label}
@@ -155,7 +155,7 @@ function WhereLine({ r, products }: { r: Row; products?: boolean }) {
       {qualified(r.p) ? (
         <>
           {bits.length ? <span aria-hidden>·</span> : null}
-          <span className="inline-flex items-center gap-1 font-medium text-[color:var(--color-green-400)]">
+          <span className="inline-flex items-center gap-1 font-medium text-[color:var(--color-text-success)]">
             <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2.4} aria-hidden />
             Qualified
           </span>
@@ -179,7 +179,7 @@ function ModeChip({ rank }: { rank: number }) {
   if (now === null) return null;
   const mode = c.qualityOf(rank, now);
   if (mode === c.HACKATHON.baseQuality) return null;
-  return <span className="shrink-0 rounded-full bg-[color:color-mix(in_srgb,var(--color-violet-500)_22%,transparent)] px-3 text-md font-medium leading-md text-[color:var(--color-violet-200)]">{mode}</span>;
+  return <span className="shrink-0 rounded-full bg-[var(--color-bg-brand-subtle)] px-3 text-md font-medium leading-md text-[color:var(--color-text-ai)]">{mode}</span>;
 }
 
 /** The top three: their product, the place and its prize, their figures, and View + Vote. */
@@ -188,12 +188,12 @@ function TopCards({ board }: { board: Row[] }) {
   const { HACKATHON, money } = c;
   const top = board.slice(0, Math.min(3, HACKATHON.prizes.length || 3));
   return (
-    <ol className="m-0 mb-10 grid list-none grid-cols-1 gap-10 p-0 md:grid-cols-3 lg:mb-12 lg:gap-12">
+    <ol className="m-0 mb-10 grid list-none grid-cols-1 gap-10 p-0 md:grid-cols-3 md:mb-12 md:gap-12">
       {top.map((r, i) => {
         const proj = r.p.project;
         const prize = HACKATHON.prizes.at(i);
         return (
-          <li key={r.p.id} className={cn("flex flex-col overflow-hidden rounded-3xl", SURFACE, i === 0 && "border-[color:color-mix(in_srgb,var(--color-violet-400)_45%,transparent)]")}>
+          <li key={r.p.id} className={cn("flex flex-col overflow-hidden rounded-3xl", SURFACE, i === 0 && "border-[color:color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)]")}>
             <div className="relative aspect-[4/3] overflow-hidden bg-[var(--color-bg-subtle)]">
               {proj ? (
                 <button type="button" onClick={() => openProject(r)} aria-label={`Open ${proj.name}`} className="group block h-full w-full border-0 p-0">
@@ -202,11 +202,11 @@ function TopCards({ board }: { board: Row[] }) {
                 </button>
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
-                  <Initials name={r.p.name} className="size-[88px] text-2xl" />
+                  <Initials name={r.p.name} className="size-[80px] text-2xl" />
                 </div>
               )}
-              <span className="pointer-events-none absolute left-5 top-5 flex items-center gap-3 rounded-full bg-[color:color-mix(in_srgb,var(--color-black)_62%,transparent)] py-1 pl-1 pr-4 text-md font-semibold leading-md text-[color:var(--color-white)] backdrop-blur-[8px]">
-                <span className={cn("flex size-[28px] items-center justify-center rounded-full tabular-nums", i === 0 ? "bg-[var(--color-button-primary-bg)]" : "bg-[color:color-mix(in_srgb,var(--color-white)_18%,transparent)]")}>{i + 1}</span>
+              <span className="pointer-events-none absolute left-5 top-5 flex items-center gap-3 rounded-full bg-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] py-1 pl-1 pr-4 text-md font-semibold leading-md text-[color:var(--color-text-on-brand)]">
+                <span className={cn("flex size-[28px] items-center justify-center rounded-full tabular-nums", i === 0 ? "bg-[var(--color-button-primary-bg)]" : "bg-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-pressed)*100%),transparent)]")}>{i + 1}</span>
                 {prize ? `${ORDINAL(i + 1)} place · ${money(prize)}` : null}
               </span>
             </div>
@@ -295,7 +295,7 @@ function People({ board, open }: { board: Row[]; open: boolean }) {
               <span className="flex min-w-0 items-center gap-3">
                 <span className="truncate text-xl font-medium leading-xl text-[color:var(--color-text-primary)]">{r.p.name}</span>
                 {r.p.moved ? (
-                  <span className={cn("shrink-0 text-md font-medium leading-md tabular-nums", r.p.moved > 0 ? "text-[color:var(--color-green-400)]" : "text-[color:var(--color-red-400)]")} aria-label={r.p.moved > 0 ? `up ${r.p.moved} places` : `down ${-r.p.moved} places`}>
+                  <span className={cn("shrink-0 text-md font-medium leading-md tabular-nums", r.p.moved > 0 ? "text-[color:var(--color-text-success)]" : "text-[color:var(--color-text-error)]")} aria-label={r.p.moved > 0 ? `up ${r.p.moved} places` : `down ${-r.p.moved} places`}>
                     {r.p.moved > 0 ? "▲" : "▼"}
                     {Math.abs(r.p.moved)}
                   </span>
@@ -349,13 +349,13 @@ function GroupLeague() {
           const b = builders(u.name);
           return (
             <li key={u.name} className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-3">
-              <span className={cn("text-lg font-semibold leading-lg tabular-nums", i === 0 ? "text-[color:var(--color-violet-300)]" : "text-[color:var(--color-text-tertiary)]")}>{i + 1}</span>
+              <span className={cn("text-lg font-semibold leading-lg tabular-nums", i === 0 ? "text-[color:var(--color-text-brand)]" : "text-[color:var(--color-text-tertiary)]")}>{i + 1}</span>
               <span className="truncate text-xl font-medium leading-xl text-[color:var(--color-text-primary)]">{u.name}</span>
               <span className="text-right text-xl font-semibold leading-xl tabular-nums text-[color:var(--color-text-primary)]">{u.pts.toLocaleString("en-US")}</span>
-              <div aria-hidden className="col-start-2 col-end-4 h-[6px] self-start overflow-hidden rounded-full bg-[color:color-mix(in_srgb,var(--color-white)_7%,transparent)]">
+              <div aria-hidden className="col-start-2 col-end-4 h-[6px] self-start overflow-hidden rounded-full bg-[color:color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-hover)*100%),transparent)]">
                 <div
                   style={{ width: `${Math.max(3, (u.pts / max) * 100)}%` }}
-                  className={cn("h-full rounded-full", i === 0 ? "bg-[linear-gradient(to_right,var(--color-violet-600),var(--color-violet-300))]" : "bg-[color:color-mix(in_srgb,var(--color-violet-400)_60%,transparent)]")}
+                  className={cn("h-full rounded-full", i === 0 ? "bg-[linear-gradient(to_right,var(--color-bg-brand),var(--color-text-brand))]" : "bg-[color:color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-muted)*100%),transparent)]")}
                 />
               </div>
               <span className="col-start-2 col-end-4 text-md leading-md text-[color:var(--color-text-tertiary)]">
@@ -378,7 +378,7 @@ function Matches({ board }: { board: Row[] }) {
   const matches = matchesOf(board);
   if (!matches.length) return <p className="mt-12 text-xl leading-xl text-[color:var(--color-text-secondary)]">Not enough entries for a matchup yet.</p>;
   return (
-    <ol className="m-0 mt-12 grid list-none grid-cols-1 gap-10 p-0 lg:grid-cols-2 lg:gap-12">
+    <ol className="m-0 mt-12 grid list-none grid-cols-1 gap-10 p-0 xl:grid-cols-2 xl:gap-12">
       {matches.map(({ a, b }, i) => {
         const share = Math.round((a.votes / (a.votes + b.votes || 1)) * 100);
         return (
@@ -386,12 +386,12 @@ function Matches({ board }: { board: Row[] }) {
             <span className="text-md font-medium leading-md text-[color:var(--color-text-tertiary)]">Match {i + 1} · the winner advances to the next round</span>
             <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-4 md:gap-8">
               <MatchSide r={a} leads={a.votes >= b.votes} />
-              <span className="pt-[20px] font-display text-xl font-semibold leading-xl text-[color:var(--color-text-tertiary)]">vs</span>
+              <span className="pt-10 font-display text-xl font-semibold leading-xl text-[color:var(--color-text-tertiary)]">vs</span>
               <MatchSide r={b} leads={b.votes > a.votes} end />
             </div>
             <div role="img" aria-label={`${a.p.project?.name}: ${share}% of the votes, ${b.p.project?.name}: ${100 - share}%`} className="flex h-[8px] w-full gap-1 overflow-hidden rounded-full">
-              <div style={{ flexGrow: share }} className="basis-0 bg-[var(--color-violet-400)]" />
-              <div style={{ flexGrow: 100 - share }} className="basis-0 bg-[var(--color-blue-400)]" />
+              <div style={{ flexGrow: share }} className="basis-0 bg-[var(--color-border-brand)]" />
+              <div style={{ flexGrow: 100 - share }} className="basis-0 bg-[var(--color-bg-info)]" />
             </div>
           </li>
         );
@@ -407,7 +407,7 @@ function MatchSide({ r, leads, end }: { r: Row; leads: boolean; end?: boolean })
   if (!proj) return null;
   return (
     <div className={cn("flex min-w-0 flex-col gap-5", end ? "items-end text-right" : "items-start")}>
-      <button type="button" onClick={() => openProject(r)} aria-label={`Open ${proj.name}`} className="size-[64px] shrink-0 overflow-hidden rounded-2xl border-0 p-0 md:size-[72px]">
+      <button type="button" onClick={() => openProject(r)} aria-label={`Open ${proj.name}`} className="size-[64px] shrink-0 overflow-hidden rounded-2xl border-0 p-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={proj.thumb} alt="" className="h-full w-full bg-[var(--color-bg-subtle)] object-cover" />
       </button>
@@ -418,7 +418,7 @@ function MatchSide({ r, leads, end }: { r: Row; leads: boolean; end?: boolean })
       <span className={cn("flex flex-wrap items-baseline gap-x-3 gap-y-1", end && "justify-end")}>
         <span className="font-display text-2xl font-semibold leading-2xl tabular-nums text-[color:var(--color-text-primary)]">{r.votes.toLocaleString("en-US")}</span>
         <span className="text-md leading-md text-[color:var(--color-text-tertiary)]">votes</span>
-        {leads ? <span className="text-md font-semibold leading-md text-[color:var(--color-violet-300)]">Leads</span> : null}
+        {leads ? <span className="text-md font-semibold leading-md text-[color:var(--color-text-brand)]">Leads</span> : null}
       </span>
       <VoteButton projectId={proj.id} name={proj.name} />
     </div>

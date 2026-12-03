@@ -79,9 +79,9 @@ export function BirthDateField({
     year: { title: "Year", options: yearOptions },
   };
   return (
-    <fieldset className="m-0 flex min-w-0 flex-col gap-[6px] border-0 p-0" aria-describedby={described.length ? described.join(" ") : undefined}>
-      <legend className={cn(FIELD_LABEL, "mb-[6px] p-0")}>Date of birth</legend>
-      <div className="grid grid-cols-[1fr_1.4fr_1.2fr] gap-x-4 gap-y-[6px]">
+    <fieldset className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0" aria-describedby={described.length ? described.join(" ") : undefined}>
+      <legend className={cn(FIELD_LABEL, "mb-3 p-0")}>Date of birth</legend>
+      <div className="grid grid-cols-[1fr_1.4fr_1.2fr] gap-x-4 gap-y-3">
         {PARTS.map((p) => (
           <SheetSelect
             key={p}
@@ -92,6 +92,7 @@ export function BirthDateField({
             options={pickers[p].options}
             onChange={(v) => onChange(p, v)}
             invalid={!!errors[p]}
+            size="2xl"
           />
         ))}
         {/* A date that can't be is about all three: its line runs the row's width (it is the day's, as on the web). */}
@@ -131,7 +132,7 @@ export function ConsentCheck({
   onTerms: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-[6px]">
+    <div className="flex flex-col gap-3">
       <label className="relative flex cursor-pointer items-start gap-6 rounded-md has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus">
         <input
           id={ids.id}
@@ -141,7 +142,7 @@ export function ConsentCheck({
           onChange={(e) => onChange(e.target.checked)}
           {...(error ? { "aria-invalid": true, "aria-describedby": ids.errorId } : {})}
         />
-        <Checkbox checked={checked} decorative className="mt-[2px]" />
+        <Checkbox checked={checked} decorative className="mt-1" />
         <span className={T.meta}>
           I agree to the IDEEZA Privacy policy and{" "}
           <button

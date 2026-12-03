@@ -112,7 +112,7 @@ export function SharedByYou() {
   };
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-[12px]">
+    <section aria-labelledby={headingId} className="flex flex-col gap-6">
       <h2 id={headingId} className="text-md font-semibold text-text-primary">
         Shared by you
       </h2>
@@ -134,16 +134,16 @@ export function SharedByYou() {
 }
 
 /** The project's current Activity, as the own-post card and the post draw it. */
-const STATUS_PILL = "rounded-full bg-bg-brand-subtle px-[8px] py-[1px] text-xs font-semibold text-text-brand";
+const STATUS_PILL = "rounded-full bg-bg-brand-subtle px-4 py-1 text-xs font-semibold text-text-brand";
 
 /** A project you shared as your own post: its cover, name and status, story, products and date. */
 function OwnPostCard({ p }: { p: OwnPost }) {
   return (
     <Link
       href={p.href}
-      className="group flex items-start gap-[12px] rounded-xl border border-solid border-border bg-bg-surface p-[10px] outline-none transition-colors duration-normal ease-out hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none"
+      className="group flex items-start gap-6 rounded-xl border border-solid border-border bg-bg-surface p-5 outline-none transition-colors duration-normal ease-decelerate hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none"
     >
-      <span className="relative flex size-[56px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-bg-subtle text-text-tertiary">
+      <span className="relative flex size-[48px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-bg-subtle text-text-tertiary">
         {p.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.cover} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -151,8 +151,8 @@ function OwnPostCard({ p }: { p: OwnPost }) {
           <Icon icon={CpuIcon} size={18} />
         )}
       </span>
-      <span className="flex min-w-0 flex-col gap-[4px]">
-        <span className="flex min-w-0 flex-wrap items-center gap-x-[8px] gap-y-[2px]">
+      <span className="flex min-w-0 flex-col gap-2">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
           <span className="truncate text-md font-semibold text-text-primary group-hover:text-text-primary">{p.name}</span>
           {p.status && <span className={STATUS_PILL}>{p.status}</span>}
         </span>
@@ -258,7 +258,7 @@ function OriginalCard({ item, sharer }: { item: ShareItem; sharer: Sharer }) {
   return (
     <Link
       href={webItemHref(item)}
-      className="group flex flex-col overflow-hidden rounded-lg border border-solid border-border bg-bg-surface outline-none transition-colors duration-normal ease-out hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none"
+      className="group flex flex-col overflow-hidden rounded-lg border border-solid border-border bg-bg-surface outline-none transition-colors duration-normal ease-decelerate hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none"
     >
       <span className="flex min-w-0 items-center gap-3 px-6 py-4">
         <Avatar size="xs" initials={item.creator.initials} color={item.creator.color} src={yours ? (sharer.photo ?? undefined) : undefined} />

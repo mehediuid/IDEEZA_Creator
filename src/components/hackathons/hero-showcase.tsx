@@ -51,16 +51,16 @@ export function HeroShowcase() {
     <div className="ix-hk-rise relative" style={{ animationDelay: "720ms" }}>
       {/* The light along the top edge: the brief's glow strip, screen-blended, over a thin violet line. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={HERO_MEDIA.strip} alt="" aria-hidden className="pointer-events-none absolute left-1/2 top-[-30px] z-[2] h-[60px] w-[78%] -translate-x-1/2 mix-blend-screen" />
-      <div aria-hidden className="absolute inset-x-[10%] top-0 z-[2] h-px bg-[linear-gradient(90deg,transparent,var(--color-violet-300),transparent)] shadow-[0_0_16px_2px_color-mix(in_srgb,var(--color-violet-500)_70%,transparent)]" />
+      <img src={HERO_MEDIA.strip} alt="" aria-hidden className="pointer-events-none absolute left-1/2 top-[-30px] z-sticky h-[64px] w-[78%] -translate-x-1/2 mix-blend-screen" />
+      <div aria-hidden className="absolute inset-x-[10%] top-0 z-sticky h-px bg-[linear-gradient(90deg,transparent,var(--color-icon-brand),transparent)] shadow-[0_0_16px_2px_color-mix(in_srgb,var(--color-bg-brand)_calc(var(--opacity-overlay)*100%),transparent)]" />
 
       <div
         role="img"
         aria-label="Points of light form a light bulb, then a circuit board, then code, then a drone: an idea becoming hardware with IDEEZA AI."
-        className="relative isolate h-[400px] overflow-hidden rounded-2xl border border-solid border-[color:color-mix(in_srgb,var(--color-violet-400)_32%,transparent)] bg-[radial-gradient(60%_70%_at_50%_50%,color-mix(in_srgb,var(--color-violet-900)_80%,transparent),var(--color-black)_75%)] shadow-[0_-30px_100px_-30px_color-mix(in_srgb,var(--color-violet-600)_55%,transparent)] md:h-[500px] lg:h-[560px]"
+        className="relative isolate h-[400px] overflow-hidden rounded-2xl border border-solid border-[color:color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)] bg-[radial-gradient(60%_70%_at_50%_50%,color-mix(in_srgb,var(--color-bg-brand-subtle)_calc(var(--opacity-overlay)*100%),transparent),var(--color-bg-overlay)_75%)] shadow-[0_-30px_100px_-30px_color-mix(in_srgb,var(--color-bg-brand-hover)_calc(var(--opacity-muted)*100%),transparent)] md:h-[500px] xl:h-[560px]"
       >
         {/* A faint scan grid, the hologram's room. */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-40 [background-image:linear-gradient(color-mix(in_srgb,var(--color-violet-300)_10%,transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--color-violet-300)_10%,transparent)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(70%_70%_at_50%_50%,black,transparent)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[var(--opacity-disabled)] [background-image:linear-gradient(color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-hover)*100%),transparent)_1px,transparent_1px),linear-gradient(90deg,color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-hover)*100%),transparent)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(70%_70%_at_50%_50%,black,transparent)]" />
         <SceneBoundary>
           <Hologram still={still} onStep={onStep} />
         </SceneBoundary>
@@ -69,13 +69,13 @@ export function HeroShowcase() {
         <ol aria-hidden className="pointer-events-none absolute left-5 top-5 m-0 flex list-none items-center gap-2 p-0 md:left-10 md:top-10 md:gap-3">
           {STEPS.map((s, i) => (
             <li key={s} className="flex items-center gap-2 md:gap-3">
-              {i ? <span className={cn("h-px w-5 transition-colors duration-slow md:w-10", i <= step ? "bg-[var(--color-violet-300)]" : "bg-[color:color-mix(in_srgb,var(--color-white)_18%,transparent)]")} /> : null}
+              {i ? <span className={cn("h-px w-5 transition-colors duration-slow md:w-10", i <= step ? "bg-[var(--color-icon-brand)]" : "bg-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-pressed)*100%),transparent)]")} /> : null}
               <span
                 className={cn(
                   "rounded-full border border-solid px-3 py-1 font-display text-sm font-semibold uppercase leading-sm tracking-caps transition-colors duration-slow md:px-4 md:text-md md:leading-md",
                   i === step
-                    ? "border-[color:var(--color-violet-300)] bg-[color:color-mix(in_srgb,var(--color-violet-500)_30%,transparent)] text-[color:var(--color-white)] shadow-[0_0_24px_color-mix(in_srgb,var(--color-violet-500)_55%,transparent)]"
-                    : "border-[color:color-mix(in_srgb,var(--color-white)_14%,transparent)] bg-[color:color-mix(in_srgb,var(--color-black)_45%,transparent)] text-[color:color-mix(in_srgb,var(--color-white)_60%,transparent)]",
+                    ? "border-[color:var(--color-icon-brand)] bg-[color:color-mix(in_srgb,var(--color-bg-brand)_calc(var(--opacity-disabled)*100%),transparent)] text-[color:var(--color-text-on-brand)] shadow-[0_0_24px_color-mix(in_srgb,var(--color-bg-brand)_calc(var(--opacity-muted)*100%),transparent)]"
+                    : "border-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-pressed)*100%),transparent)] bg-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-disabled)*100%),transparent)] text-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-muted)*100%),transparent)]",
                 )}
               >
                 {s}
@@ -85,10 +85,10 @@ export function HeroShowcase() {
         </ol>
 
         {/* The most voted product, top right (under the steps on a phone). */}
-        <p className="pointer-events-none absolute left-5 right-5 top-[60px] m-0 truncate text-md leading-md text-[color:color-mix(in_srgb,var(--color-white)_72%,transparent)] md:left-auto md:right-10 md:top-10 md:max-w-[46%] md:text-right md:text-lg md:leading-lg">
+        <p className="pointer-events-none absolute left-5 right-5 top-[60px] m-0 truncate text-md leading-md text-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-overlay)*100%),transparent)] md:left-auto md:right-10 md:top-10 md:max-w-[46%] md:text-right md:text-lg md:leading-lg">
           {top?.p.project ? (
             <>
-              Most voted · <b className="font-semibold text-[color:var(--color-white)]">{top.p.project.name}</b> · {top.votes.toLocaleString("en-US")} votes
+              Most voted · <b className="font-semibold text-[color:var(--color-text-on-brand)]">{top.p.project.name}</b> · {top.votes.toLocaleString("en-US")} votes
             </>
           ) : (
             "Built with IDEEZA AI"
@@ -96,8 +96,8 @@ export function HeroShowcase() {
         </p>
 
         {/* What this step means. */}
-        <p className="pointer-events-none absolute bottom-5 left-5 right-5 m-0 max-w-[460px] font-display text-lg font-semibold leading-lg text-[color:var(--color-white)] [text-wrap:balance] md:bottom-10 md:left-10 md:text-2xl md:leading-2xl">
-          {say} <span className="text-[color:var(--color-violet-300)]">{more}</span>
+        <p className="pointer-events-none absolute bottom-5 left-5 right-5 m-0 max-w-[460px] font-display text-lg font-semibold leading-lg text-[color:var(--color-text-on-brand)] [text-wrap:balance] md:bottom-10 md:left-10 md:text-2xl md:leading-2xl">
+          {say} <span className="text-[color:var(--color-text-brand)]">{more}</span>
         </p>
       </div>
     </div>

@@ -31,7 +31,7 @@ export function ImportTokenDialog({ open, network, onClose }: { open: boolean; n
       title="Import IDZ token into Wallet"
       description="Add IDZ to your wallet app so it shows your balance there."
       footer={
-        <div className="flex flex-wrap items-center justify-end gap-[8px]">
+        <div className="flex flex-wrap items-center justify-end gap-4">
           <Button
             hierarchy="secondary"
             size="lg"
@@ -46,8 +46,8 @@ export function ImportTokenDialog({ open, network, onClose }: { open: boolean; n
         </div>
       }
     >
-      <div className="flex flex-col gap-[16px]">
-        <div className="flex items-center gap-[12px] rounded-xl bg-bg-subtle p-[12px]">
+      <div className="flex flex-col gap-8">
+        <div className="flex items-center gap-6 rounded-xl bg-bg-subtle p-6">
           <IdzCoin height={32} />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-md font-semibold leading-md text-text-primary">{IDZ_TOKEN.name}</span>
@@ -55,11 +55,11 @@ export function ImportTokenDialog({ open, network, onClose }: { open: boolean; n
           </div>
           <TestnetDemoBadge />
         </div>
-        <dl className="flex flex-col gap-[12px]">
+        <dl className="flex flex-col gap-6">
           {rows.map((r) => (
-            <div key={r.what} className="flex flex-col gap-[4px]">
+            <div key={r.what} className="flex flex-col gap-2">
               <dt className="text-sm font-medium leading-xs text-text-secondary">{r.label}</dt>
-              <dd className="flex items-center justify-between gap-[8px] rounded-lg border border-solid border-border px-[12px] py-[4px]">
+              <dd className="flex items-center justify-between gap-4 rounded-lg border border-solid border-border px-6 py-2">
                 <span className={r.mono ? "min-w-0 break-all font-mono text-md leading-md text-text-primary" : "text-md leading-md text-text-primary"}>
                   {r.value}
                 </span>

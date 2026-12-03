@@ -143,13 +143,13 @@ function PresaleSteps({ onClose, onViewLog }: { onClose: () => void; onViewLog: 
   switch (shown) {
     case "card":
       body = (
-        <div className="flex flex-col gap-[16px] text-center">
+        <div className="flex flex-col gap-8 text-center">
           <PresaleHead headingId={headingId} now={now} raised={totalRaisedOf(wallet)} />
           <RateLine price={PRESALE.price} />
           <Button
             hierarchy="primary"
             size="2xl"
-            className={cn(FULL, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
+            className={cn(FULL, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")}
             aria-disabled={!open || undefined}
             onClick={open ? toForm : undefined}
           >
@@ -173,11 +173,11 @@ function PresaleSteps({ onClose, onViewLog }: { onClose: () => void; onViewLog: 
 
     case "connect":
       body = (
-        <div className="flex flex-col gap-[16px] text-center">
+        <div className="flex flex-col gap-8 text-center">
           <h2 id={headingId} tabIndex={-1} className="text-3xl font-semibold leading-3xl text-text-brand outline-none">
             Connect a Wallet
           </h2>
-          <div className="flex flex-col gap-[8px] text-md leading-md text-text-secondary">
+          <div className="flex flex-col gap-4 text-md leading-md text-text-secondary">
             <p>To buy into this token sale, connect a wallet so you can receive your $IDZ.</p>
             <p>
               If you already have a wallet, choose it below. If you don&apos;t, the{" "}
@@ -185,7 +185,7 @@ function PresaleSteps({ onClose, onViewLog }: { onClose: () => void; onViewLog: 
               wallet works here on testnet.
             </p>
           </div>
-          <ul className="flex flex-col gap-[12px]">
+          <ul className="flex flex-col gap-6">
             <li>
               <Button
                 hierarchy="primary"
@@ -201,7 +201,7 @@ function PresaleSteps({ onClose, onViewLog }: { onClose: () => void; onViewLog: 
             {SOON_WALLETS.map((w) => (
               <li key={w}>
                 <Button hierarchy="secondary" size="2xl" disabled className={cn(FULL, "justify-between")} title="Opens once real wallets can connect">
-                  <span className="inline-flex items-center gap-[8px]">
+                  <span className="inline-flex items-center gap-4">
                     {w === "IDEEZA Wallet" && <IdeezaLogo mark height={20} decorative />}
                     {w}
                   </span>
@@ -239,25 +239,25 @@ function PresaleSteps({ onClose, onViewLog }: { onClose: () => void; onViewLog: 
 
     case "needWallet":
       body = (
-        <div className="flex flex-col gap-[16px] text-center">
+        <div className="flex flex-col gap-8 text-center">
           <h2 id={headingId} tabIndex={-1} className="text-3xl font-semibold leading-3xl text-text-brand outline-none">
             Need a wallet?
           </h2>
-          <div className="flex items-start gap-[12px] text-left">
+          <div className="flex items-start gap-6 text-left">
             <IdeezaLogo mark height={48} decorative className="shrink-0" />
             <p className="text-md leading-md text-text-primary">
               IDEEZA Wallet is a beginner-friendly app that makes it easy to buy our presale token. Follow the steps
               below to get started.
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-[16px] rounded-xl bg-bg-subtle p-[16px] text-left">
-            <ol className="flex list-decimal flex-col gap-[2px] pl-[20px] text-md leading-md text-text-primary">
+          <div className="flex flex-wrap items-center justify-between gap-8 rounded-xl bg-bg-subtle p-8 text-left">
+            <ol className="flex list-decimal flex-col gap-1 pl-10 text-md leading-md text-text-primary">
               <li>Download the IDEEZA Wallet app</li>
               <li>Create your account</li>
               <li>Buy in-app with card or crypto</li>
             </ol>
-            <div className="flex size-[96px] shrink-0 flex-col items-center justify-center gap-[4px] rounded-lg bg-bg-surface text-text-tertiary">
-              <Icon icon={QrCodeIcon} size={28} />
+            <div className="flex size-[96px] shrink-0 flex-col items-center justify-center gap-2 rounded-lg bg-bg-surface text-text-tertiary">
+              <Icon icon={QrCodeIcon} size={24} />
               <span className="text-sm font-medium leading-xs">Coming soon</span>
             </div>
           </div>
@@ -283,7 +283,7 @@ function PresaleSteps({ onClose, onViewLog }: { onClose: () => void; onViewLog: 
     case "form":
       body =
         wallet && id ? (
-          <div className="flex flex-col gap-[16px] text-center">
+          <div className="flex flex-col gap-8 text-center">
             <PresaleHead headingId={headingId} now={now} raised={totalRaisedOf(wallet)} />
             <BuyForm wallet={wallet} id={id} market={market} now={now} paying={paying} note={note} onBuy={buy} />
             <WhitePaperLink />
@@ -341,7 +341,7 @@ function Success({
   const left = purchase ? purchase.buy.unlocksAt - now : 0;
   const gas = estimateGas(PRESALE.network);
   return (
-    <div className="flex flex-col items-center gap-[16px] text-center">
+    <div className="flex flex-col items-center gap-8 text-center">
       <span aria-hidden className="inline-flex size-[64px] items-center justify-center rounded-full bg-bg-success-subtle text-text-success">
         <Icon icon={Tick02Icon} size={32} />
       </span>
@@ -349,15 +349,15 @@ function Success({
         Purchase Successful
       </h2>
       {purchase && (
-        <dl className="flex w-full flex-col gap-[6px] rounded-xl bg-bg-subtle p-[12px] text-left text-md leading-md">
-          <div className="flex flex-wrap items-center justify-between gap-x-[12px]">
+        <dl className="flex w-full flex-col gap-3 rounded-xl bg-bg-subtle p-6 text-left text-md leading-md">
+          <div className="flex flex-wrap items-center justify-between gap-x-6">
             <dt className="text-text-secondary">You get</dt>
-            <dd className="inline-flex items-center gap-[4px] font-semibold tabular-nums text-text-primary">
+            <dd className="inline-flex items-center gap-2 font-semibold tabular-nums text-text-primary">
               <IdzCoin height={20} />
               {formatAmount(purchase.buy.idz, "IDZ")}
             </dd>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-x-[12px]">
+          <div className="flex flex-wrap items-center justify-between gap-x-6">
             <dt className="text-text-secondary">You paid</dt>
             <dd className="font-medium tabular-nums text-text-primary">
               {formatAmount(purchase.buy.paid.amount, purchase.buy.paid.coin)}
@@ -365,9 +365,9 @@ function Success({
             </dd>
           </div>
           {purchase.txHash && (
-            <div className="flex flex-wrap items-center justify-between gap-x-[12px]">
+            <div className="flex flex-wrap items-center justify-between gap-x-6">
               <dt className="text-text-secondary">Transaction</dt>
-              <dd className="inline-flex items-center gap-[4px] font-medium tabular-nums text-text-primary">
+              <dd className="inline-flex items-center gap-2 font-medium tabular-nums text-text-primary">
                 <span title={purchase.txHash}>
                   <span aria-hidden>{shortAddress(purchase.txHash)}</span>
                   <span className="sr-only">{purchase.txHash}</span>

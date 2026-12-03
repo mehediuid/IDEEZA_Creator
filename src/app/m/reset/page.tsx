@@ -96,7 +96,7 @@ export default function ResetPage() {
       if ("deleted" in reset && reset.deleted) {
         // Past the 30 days after Delete account: gone for good, as Log In says.
         toastAfterReload(DELETED_WORDS.title);
-        return window.location.replace("/m/welcome");
+        return window.location.replace("/m/sign-in");
       }
       setBusy(false);
       return setRefused(true);

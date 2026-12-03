@@ -78,7 +78,7 @@ export function ReportProblemDialog({ order, open, onClose, onRefund }: { order:
                   c.off ? "cursor-not-allowed" : "hover:border-border-brand hover:bg-bg-brand-subtle",
                 )}
               >
-                <span aria-hidden className={cn("mt-[2px] inline-flex shrink-0", c.off ? "text-text-tertiary" : "text-text-brand")}>
+                <span aria-hidden className={cn("mt-1 inline-flex shrink-0", c.off ? "text-text-tertiary" : "text-text-brand")}>
                   <Icon icon={c.icon} size={20} />
                 </span>
                 <span className="flex min-w-0 flex-col gap-1">

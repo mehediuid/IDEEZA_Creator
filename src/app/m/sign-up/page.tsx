@@ -22,6 +22,8 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Field, PasswordInput, errorProps, useFieldIds } from "@/components/auth/auth-parts";
+import { IdeezaLogo } from "@/components/brand/ideeza-logo";
+import { HeroGlow } from "@/components/dashboard/hero-glow";
 import { Button } from "@/components/ideeza/button";
 import { TextInput } from "@/components/ideeza/text-input";
 import { ACCOUNT_CONTENT, AccountAlert, PasswordChecklist, REFUSED_ALERT } from "@/components/mobile/account/parts";
@@ -123,16 +125,23 @@ export default function SignUpPage() {
 
   return (
     <Screen
+      // The web Home's glow from the screen's very top, behind the status bar too (as Log In).
+      backdrop={<HeroGlow />}
       footer={
         <div className="px-8 pb-4 pt-4">
           <SwitchLine text="Have an Account?" link="Log In" href={signInHref(isEmail(input.email))} />
         </div>
       }
     >
-      <form id="sign-up" noValidate onSubmit={create} className={cn(ACCOUNT_CONTENT, "pt-10")}>
-        <div className="flex flex-col items-center gap-2 text-center">
-          <h1 className={T.title}>Create your IDEEZA account</h1>
-          <p className={T.body}>Build electronics with AI or on your own. No wallet or KYC to start.</p>
+      {/* Owner 2026-12-01 ("make the form bigger, no gradient"): the logo, a larger title and its
+          line, then a roomy form (fields 16 apart) and Create account 2XL. */}
+      <form id="sign-up" noValidate onSubmit={create} className={cn(ACCOUNT_CONTENT, "gap-10 pb-12 pt-10")}>
+        <div className="flex flex-col items-center gap-6 text-center">
+          <IdeezaLogo height={36} title="IDEEZA" />
+          <div className="flex flex-col gap-2">
+            <h1 className={cn(T.display, "text-balance")}>Create your IDEEZA account</h1>
+            <p className={cn(T.bodyLg, "text-balance")}>Build electronics with AI or on your own. No wallet or KYC to start.</p>
+          </div>
         </div>
         <AccountAlert
           alert={
@@ -143,12 +152,12 @@ export default function SignUpPage() {
               : { tone: "attention", title: "You’re offline", body: "Your details are kept. Create your account when you’re back online." }
           }
         />
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-8">
           <div className="grid grid-cols-2 gap-4">
             <Field label="First name" htmlFor={ids.firstName.id} error={show("firstName")} errorId={ids.firstName.errorId}>
               <TextInput
                 id={ids.firstName.id}
-                size="xl"
+                size="2xl"
                 autoComplete="given-name"
                 maxLength={NAME_PART_MAX}
                 value={input.firstName}
@@ -160,7 +169,7 @@ export default function SignUpPage() {
             <Field label="Last name" htmlFor={ids.lastName.id} error={show("lastName")} errorId={ids.lastName.errorId}>
               <TextInput
                 id={ids.lastName.id}
-                size="xl"
+                size="2xl"
                 autoComplete="family-name"
                 maxLength={NAME_PART_MAX}
                 value={input.lastName}
@@ -173,7 +182,7 @@ export default function SignUpPage() {
           <Field label="Email" htmlFor={ids.email.id} error={emailError} errorId={ids.email.errorId}>
             <TextInput
               id={ids.email.id}
-              size="xl"
+              size="2xl"
               type="email"
               inputMode="email"
               autoComplete="email"
@@ -191,6 +200,7 @@ export default function SignUpPage() {
             <Field label="Create password" htmlFor={ids.password.id}>
               <PasswordInput
                 id={ids.password.id}
+                size="2xl"
                 autoComplete="new-password"
                 maxLength={PASSWORD_MAX}
                 placeholder="At least 8 characters"
@@ -205,6 +215,7 @@ export default function SignUpPage() {
           <Field label="Re-type password" htmlFor={ids.confirm.id} error={show("confirm")} errorId={ids.confirm.errorId}>
             <PasswordInput
               id={ids.confirm.id}
+              size="2xl"
               autoComplete="new-password"
               maxLength={PASSWORD_MAX}
               placeholder="Type it again"
@@ -223,7 +234,7 @@ export default function SignUpPage() {
           />
         </div>
         <ConsentCheck checked={input.consent} onChange={set("consent")} error={show("consent")} ids={ids.consent} onTerms={() => setTerms(true)} />
-        <Button type="submit" size="xl" className="w-full" loading={busy} disabled={!online}>
+        <Button type="submit" size="2xl" className="w-full" loading={busy} disabled={!online}>
           Create account
         </Button>
       </form>

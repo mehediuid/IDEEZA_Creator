@@ -67,29 +67,29 @@ export function CreditsPanel() {
   const discount = useCreditDiscount();
 
   return (
-    <div className="flex w-full flex-col gap-[40px]">
-      <div data-tour="plan-credits" className="flex flex-wrap items-start justify-between gap-[24px]">
-        <div className="flex max-w-[62ch] flex-col gap-[12px]">
+    <div className="flex w-full flex-col gap-20">
+      <div data-tour="plan-credits" className="flex flex-wrap items-start justify-between gap-12">
+        <div className="flex max-w-[62ch] flex-col gap-6">
           <h2 className="text-4xl font-semibold leading-4xl text-text-primary">Purchase AI credits</h2>
           <p className="text-lg leading-lg text-text-secondary">
             Power your creativity with flexible credit options with {VALIDITY_MONTHS}-month validity.
           </p>
         </div>
-        <div className="flex flex-wrap items-stretch gap-[16px]">
-          <div className="flex flex-col items-end gap-[6px]">
+        <div className="flex flex-wrap items-stretch gap-8">
+          <div className="flex flex-col items-end gap-3">
             <span className="text-lg leading-lg text-text-secondary">Current balance</span>
             <button
               type="button"
               aria-haspopup="dialog"
               onClick={() => setHistory(true)}
               title="Open your credit history"
-              className="rounded-lg bg-bg-brand-subtle px-[16px] py-[4px] text-2xl font-semibold leading-2xl tabular-nums text-text-brand outline-none transition-colors duration-fast hover:bg-[var(--color-button-tonal-bg-hover)] focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="rounded-lg bg-bg-brand-subtle px-8 py-2 text-2xl font-semibold leading-2xl tabular-nums text-text-brand outline-none transition-colors duration-fast hover:bg-[var(--color-button-tonal-bg-hover)] focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               {hydrated ? `${n(balance)} credits` : "—"}
             </button>
           </div>
           {discount > 0 && (
-            <div className="flex flex-col justify-center gap-[2px] rounded-xl bg-bg-success-subtle px-[16px] py-[8px]">
+            <div className="flex flex-col justify-center gap-1 rounded-xl bg-bg-success-subtle px-8 py-4">
               <span className="text-lg leading-lg text-text-success">Your {plan.name} discount</span>
               <span className="text-2xl font-semibold leading-2xl text-text-success">{pct(discount)} OFF</span>
             </div>
@@ -97,7 +97,7 @@ export function CreditsPanel() {
         </div>
       </div>
 
-      <ul role="list" className={cn(PLAN_CARDS, "pt-[12px]")}>
+      <ul role="list" className={cn(PLAN_CARDS, "pt-6")}>
         {CREDIT_PACKS.map((p) => {
           const cost = packPrice(p, discount);
           return (
@@ -110,26 +110,26 @@ export function CreditsPanel() {
               )}
             >
               {p.popular && (
-                <Badge tone="brand-solid" className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 px-[12px] text-md leading-md">
+                <Badge tone="brand-solid" className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 px-6 text-md leading-md">
                   Most popular
                 </Badge>
               )}
-              <div className="flex flex-1 flex-col gap-[16px] p-[24px]">
+              <div className="flex flex-1 flex-col gap-8 p-12">
                 <h3 className="text-3xl font-semibold leading-3xl text-text-primary">{p.name}</h3>
-                <p className="flex items-baseline gap-[8px]">
+                <p className="flex items-baseline gap-4">
                   <span className="text-5xl font-bold leading-5xl tabular-nums text-text-primary">{price(cost.final)}</span>
                   {cost.saved > 0 && <s className="text-lg leading-lg tabular-nums text-text-tertiary">{usd(cost.base)}</s>}
                 </p>
-                <dl className="flex flex-col gap-[12px] text-lg leading-lg">
-                  <div className="flex justify-between gap-[12px]">
+                <dl className="flex flex-col gap-6 text-lg leading-lg">
+                  <div className="flex justify-between gap-6">
                     <dt className="text-text-secondary">Base credits</dt>
                     <dd className="tabular-nums text-text-secondary">{n(p.base)}</dd>
                   </div>
-                  <div className={cn("flex justify-between gap-[12px]", p.bonus === 0 && "invisible")} aria-hidden={p.bonus === 0}>
+                  <div className={cn("flex justify-between gap-6", p.bonus === 0 && "invisible")} aria-hidden={p.bonus === 0}>
                     <dt className="text-text-success">Bonus credits</dt>
                     <dd className="tabular-nums text-text-success">+{n(p.bonus)}</dd>
                   </div>
-                  <div className="flex justify-between gap-[12px]">
+                  <div className="flex justify-between gap-6">
                     <dt className="text-text-primary">Total credit</dt>
                     <dd className="tabular-nums text-text-primary">{n(p.base + p.bonus)}</dd>
                   </div>
@@ -144,7 +144,7 @@ export function CreditsPanel() {
                   Purchase now
                 </Button>
               </div>
-              <div className="flex flex-col items-center gap-[4px] border-t border-solid border-border px-[24px] py-[20px] text-center">
+              <div className="flex flex-col items-center gap-2 border-t border-solid border-border px-12 py-10 text-center">
                 <span className="text-md leading-md text-text-primary">
                   {/* Upgrade plan E2: on a plan without a discount, the pack's price with Builder, not a vague "up to". */}
                   {discount > 0
@@ -192,15 +192,15 @@ function CustomAmount({ discount }: { discount: number }) {
   return (
     <section
       aria-labelledby={`${inputId}-label`}
-      className="flex flex-col gap-[24px] rounded-2xl border border-solid border-border bg-bg-surface p-[24px]"
+      className="flex flex-col gap-12 rounded-2xl border border-solid border-border bg-bg-surface p-12"
     >
       {deal && (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-[16px] rounded-xl bg-bg-brand-subtle px-[24px] py-[20px]">
-          <div className="flex items-start gap-[12px]">
-            <span aria-hidden className="mt-[2px] text-text-brand">
+        <div role="status" className="flex flex-wrap items-center justify-between gap-8 rounded-xl bg-bg-brand-subtle px-12 py-10">
+          <div className="flex items-start gap-6">
+            <span aria-hidden className="mt-1 text-text-brand">
               <Icon icon={InformationCircleIcon} size={20} />
             </span>
-            <div className="flex flex-col gap-[4px]">
+            <div className="flex flex-col gap-2">
               <p className="text-lg font-semibold leading-lg text-text-brand">Better deal available!</p>
               <p className="text-md leading-md text-text-secondary">
                 Get {n(deal.base)} credits{deal.bonus > 0 ? ` (+${deal.bonus} bonus)` : " (0 bonus)"} for just{" "}
@@ -213,8 +213,8 @@ function CustomAmount({ discount }: { discount: number }) {
           </Button>
         </div>
       )}
-      <div className="grid grid-cols-1 items-center gap-[16px] [@container(min-width:1024px)]:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)_auto] [@container(min-width:1024px)]:gap-[32px]">
-        <div className="flex flex-col gap-[12px]">
+      <div className="grid grid-cols-1 items-center gap-8 [@container(min-width:1024px)]:grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)_auto] [@container(min-width:1024px)]:gap-16">
+        <div className="flex flex-col gap-6">
           <label id={`${inputId}-label`} htmlFor={inputId} className="text-xl font-semibold leading-xl text-text-primary">
             Custom amount
           </label>
@@ -239,13 +239,13 @@ function CustomAmount({ discount }: { discount: number }) {
           )}
         </div>
         <span aria-hidden className="hidden h-full w-px bg-border [@container(min-width:1024px)]:block" />
-        <div className="flex flex-wrap items-end gap-[32px]">
-          <div className="flex flex-col gap-[4px]">
+        <div className="flex flex-wrap items-end gap-16">
+          <div className="flex flex-col gap-2">
             <span className="text-4xl font-semibold leading-4xl tabular-nums text-text-primary">{usd(cost.final)}</span>
             <span className="text-lg leading-lg text-text-secondary">Rate: {usd(CUSTOM_RATE)} / credit</span>
           </div>
           {discount > 0 && (
-            <div className="flex flex-col gap-[4px]">
+            <div className="flex flex-col gap-2">
               <span className="text-4xl font-semibold leading-4xl tabular-nums text-text-success">−{usd(cost.saved)}</span>
               <span className="text-lg leading-lg text-text-secondary">Your discount</span>
             </div>
@@ -290,7 +290,7 @@ function CreditHistoryDialog({ onClose }: { onClose: () => void }) {
             <thead className="bg-bg-subtle text-md leading-md text-text-primary">
               <tr>
                 {["Type", "Purchase date", "Base credits", "Bonus", "Remaining", "Expiry date", "Price"].map((h) => (
-                  <th key={h} scope="col" className="px-[20px] py-[16px] font-medium">
+                  <th key={h} scope="col" className="px-10 py-8 font-medium">
                     {h}
                   </th>
                 ))}
@@ -302,17 +302,17 @@ function CreditHistoryDialog({ onClose }: { onClose: () => void }) {
                 const expired = l.expiresAt !== null && l.expiresAt <= now;
                 return (
                   <tr key={l.id} className="border-t border-solid border-border">
-                    <th scope="row" className="px-[20px] py-[14px] font-regular text-text-primary">
+                    <th scope="row" className="px-10 py-7 font-regular text-text-primary">
                       {lotName(e)}
                     </th>
-                    <td className="px-[20px] py-[14px] tabular-nums text-text-primary">{date(l.ts)}</td>
-                    <td className="px-[20px] py-[14px] tabular-nums text-text-primary">{n(l.amount - l.bonus)}</td>
-                    <td className="px-[20px] py-[14px] tabular-nums text-text-primary">{l.bonus > 0 ? `+${l.bonus}` : "-"}</td>
-                    <td className="px-[20px] py-[14px] tabular-nums text-text-primary">{n(l.remaining)}</td>
-                    <td className={cn("px-[20px] py-[14px] tabular-nums", expired ? "text-text-tertiary" : "text-text-primary")}>
+                    <td className="px-10 py-7 tabular-nums text-text-primary">{date(l.ts)}</td>
+                    <td className="px-10 py-7 tabular-nums text-text-primary">{n(l.amount - l.bonus)}</td>
+                    <td className="px-10 py-7 tabular-nums text-text-primary">{l.bonus > 0 ? `+${l.bonus}` : "-"}</td>
+                    <td className="px-10 py-7 tabular-nums text-text-primary">{n(l.remaining)}</td>
+                    <td className={cn("px-10 py-7 tabular-nums", expired ? "text-text-tertiary" : "text-text-primary")}>
                       {l.expiresAt === null ? "Never" : `${expired ? "Expired " : ""}${date(l.expiresAt)}`}
                     </td>
-                    <td className="px-[20px] py-[14px] tabular-nums text-text-primary">{e?.price !== undefined ? usd(e.price) : "Free"}</td>
+                    <td className="px-10 py-7 tabular-nums text-text-primary">{e?.price !== undefined ? usd(e.price) : "Free"}</td>
                   </tr>
                 );
               })}
@@ -334,48 +334,48 @@ function DiscountsDialog({ onClose }: { onClose: () => void }) {
       description="See how much you save on credit purchases with each IDEEZA plan."
       size="lg"
     >
-      <div className="flex flex-col items-center gap-[24px]">
+      <div className="flex flex-col items-center gap-12">
         <div className="w-full overflow-x-auto rounded-xl border border-solid border-border">
           <table className="w-full min-w-[640px] border-collapse text-left text-lg leading-lg">
             <thead className="bg-bg-subtle text-md leading-md text-text-primary">
               <tr>
-                <th scope="col" className="px-[20px] py-[16px] font-medium">
+                <th scope="col" className="px-10 py-8 font-medium">
                   IDEEZA plan
                 </th>
-                <th scope="col" className="px-[20px] py-[16px] font-medium">
+                <th scope="col" className="px-10 py-8 font-medium">
                   Base price
                 </th>
-                <th scope="col" className="px-[20px] py-[16px] font-medium">
+                <th scope="col" className="px-10 py-8 font-medium">
                   Final price <span className="font-regular text-text-secondary">(after discount)</span>
                 </th>
-                <th scope="col" className="px-[20px] py-[16px] font-medium">
+                <th scope="col" className="px-10 py-8 font-medium">
                   Total credits
                 </th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-t border-solid border-border">
-                <th scope="row" className="px-[20px] py-[14px] font-regular text-text-primary">
+                <th scope="row" className="px-10 py-7 font-regular text-text-primary">
                   Free and Tinkerer
                 </th>
-                <td className="px-[20px] py-[14px] tabular-nums text-text-primary">{price(pro.price)}</td>
-                <td className="px-[20px] py-[14px] tabular-nums text-text-primary">{price(pro.price)}</td>
-                <td className="px-[20px] py-[14px] tabular-nums text-text-primary">{n(pro.base + pro.bonus)}</td>
+                <td className="px-10 py-7 tabular-nums text-text-primary">{price(pro.price)}</td>
+                <td className="px-10 py-7 tabular-nums text-text-primary">{price(pro.price)}</td>
+                <td className="px-10 py-7 tabular-nums text-text-primary">{n(pro.base + pro.bonus)}</td>
               </tr>
               {discountRows().map((r) => {
                 const cost = packPrice(pro, r.discount);
                 return (
                   <tr key={`${r.tier}-${r.cycle}`} className="border-t border-solid border-border">
-                    <th scope="row" className="px-[20px] py-[14px] font-regular text-text-primary">
+                    <th scope="row" className="px-10 py-7 font-regular text-text-primary">
                       {planOf(r.tier).name} ({r.cycle === "yearly" ? "Yearly" : "Monthly"})
                       <span className="block text-md leading-md text-text-secondary">{pct(r.discount)} discount</span>
                     </th>
-                    <td className="px-[20px] py-[14px] tabular-nums text-text-primary">{price(pro.price)}</td>
-                    <td className="px-[20px] py-[14px] tabular-nums text-text-primary">
+                    <td className="px-10 py-7 tabular-nums text-text-primary">{price(pro.price)}</td>
+                    <td className="px-10 py-7 tabular-nums text-text-primary">
                       {usd(cost.final)}
                       <span className="block text-md leading-md text-text-secondary">Save {usd(cost.saved)}</span>
                     </td>
-                    <td className="px-[20px] py-[14px] tabular-nums text-text-primary">
+                    <td className="px-10 py-7 tabular-nums text-text-primary">
                       {n(pro.base + pro.bonus)}
                       <span className="block text-md leading-md text-text-secondary">
                         ({n(pro.base)} + {pro.bonus} bonus)
