@@ -397,7 +397,7 @@ function HigherLevelScreen({ k }: { k: 2 | 3 }) {
           </>
         )}
         <p className={cn(T.meta, "flex items-start gap-3")}>
-          <span aria-hidden className="mt-[2px]">
+          <span aria-hidden className="mt-1">
             <Icon icon={Shield01Icon} size={16} />
           </span>
           <span>
@@ -439,7 +439,7 @@ function StatusBox({ tone, icon, title, children }: { tone: "warning" | "error" 
         tone === "success" && "border-[var(--color-border-success)] bg-bg-success-subtle",
       )}
     >
-      <span aria-hidden className={cn("mt-[2px]", tone === "warning" ? "text-text-warning" : tone === "error" ? "text-text-error" : "text-text-success")}>
+      <span aria-hidden className={cn("mt-1", tone === "warning" ? "text-text-warning" : tone === "error" ? "text-text-error" : "text-text-success")}>
         <Icon icon={icon} size={20} />
       </span>
       <span className="flex flex-col gap-1">

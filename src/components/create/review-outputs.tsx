@@ -345,7 +345,7 @@ function ReviewPanel({
 
       {shown === null ? (
         <div className="flex flex-col items-center gap-5 px-10 pb-24 pt-4 text-center">
-          <Icon icon={HelpCircleIcon} size={28} />
+          <Icon icon={HelpCircleIcon} size={24} />
           <p className="max-w-[380px] text-sm text-text-secondary">
             This build has no deliverables to review — generate a new full
             product from a concept.
@@ -429,7 +429,7 @@ function ReviewPanel({
                   data-tab={item.kind}
                   onClick={() => setPicked(item.kind)}
                   className={[
-                    "inline-flex h-[36px] items-center gap-[6px] rounded-lg px-8 text-md font-semibold outline-none transition-colors duration-fast",
+                    "inline-flex h-[36px] items-center gap-3 rounded-lg px-8 text-md font-semibold outline-none transition-colors duration-fast",
                     "focus-visible:ring-2 focus-visible:ring-border-focus",
                     isActive
                       ? "bg-bg-brand-subtle text-text-brand"
@@ -489,7 +489,7 @@ function ReviewPanel({
                   than an empty frame — the rail beside this says the same
                   thing, and disagreeing with it would be worse than silence. */}
               {shownItem && shownItem.status !== "ready" ? (
-                <div className="flex h-[280px] flex-col items-center justify-center gap-[8px] rounded-xl border border-solid border-border bg-bg-subtle text-center">
+                <div className="flex h-[280px] flex-col items-center justify-center gap-4 rounded-xl border border-solid border-border bg-bg-subtle text-center">
                   <p className="text-md font-medium text-text-secondary">
                     {shownItem.status === "failed"
                       ? job.failure === "system"
@@ -512,7 +512,7 @@ function ReviewPanel({
                       onClick={() =>
                         retryBuildItem(job.id, shownItem.kind, product.id)
                       }
-                      className="mt-[4px] inline-flex h-[36px] items-center gap-[8px] rounded-lg border border-solid border-border bg-bg-surface px-[14px] text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+                      className="mt-2 inline-flex h-[36px] items-center gap-4 rounded-lg border border-solid border-border bg-bg-surface px-7 text-sm font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
                     >
                       <Icon icon={Refresh01Icon} size={16} />
                       Retry {ITEM_LABELS[shownItem.kind]}
@@ -661,7 +661,7 @@ function HeaderAction({ icon, label }: { icon: IconValue; label: string }) {
       title={reason}
       aria-label={`${label} — ${reason}`}
       onClick={(e) => e.preventDefault()}
-      className="inline-flex h-[36px] cursor-not-allowed items-center gap-[8px] rounded-lg border border-solid border-border bg-bg-subtle px-[12px] text-sm font-semibold text-text-disabled outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+      className="inline-flex h-[36px] cursor-not-allowed items-center gap-4 rounded-lg border border-solid border-border bg-bg-subtle px-6 text-sm font-semibold text-text-disabled outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
     >
       <Icon icon={icon} size={16} />
       {label}

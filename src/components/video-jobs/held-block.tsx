@@ -23,7 +23,7 @@ const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var
 /** The chip, wherever a waiting item shows (a tile, a card, the project header). */
 export function HeldChip({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex h-[22px] items-center gap-[5px] whitespace-nowrap rounded-full bg-bg-warning-subtle px-[8px] text-sm font-semibold text-text-warning", className)}>
+    <span className={cn("inline-flex h-[22px] items-center gap-2 whitespace-nowrap rounded-full bg-bg-warning-subtle px-4 text-sm font-semibold text-text-warning", className)}>
       <Icon icon={Clock01Icon} size={14} />
       {HELD_CHIP}
     </span>

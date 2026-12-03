@@ -102,7 +102,7 @@ function PreviewBody() {
   return (
     <EditorShell>
       <TopBar />
-      <div role="toolbar" aria-label="Preview tools" className="absolute inset-x-0 z-[16] flex items-center gap-2 overflow-x-auto border-b border-solid border-border-subtle bg-bg-surface px-4" style={{ top: 62, height: TOOLBAR_H }}>
+      <div role="toolbar" aria-label="Preview tools" className="absolute inset-x-0 z-sticky flex items-center gap-2 overflow-x-auto border-b border-solid border-border-subtle bg-bg-surface px-4" style={{ top: 62, height: TOOLBAR_H }}>
         <Button hierarchy={explode > 0.5 ? "tonal" : "ghost"} size="sm" aria-pressed={explode > 0.5} iconLeading={<Icon icon={Layers01Icon} size={16} />} onClick={() => animateTo(explode > 0.5 ? 0 : 1)} className="shrink-0 px-3">
           {explode > 0.5 ? "Collapse" : "Explode"}
         </Button>
@@ -122,7 +122,7 @@ function PreviewBody() {
           title={lid ? "Hide the lid" : "There is no lid in the assembly"}
           iconLeading={<Icon icon={ViewOffIcon} size={16} />}
           onClick={() => (lid ? setHideLid((v) => !v) : a.flash("There is no lid in the assembly."))}
-          className={cn("shrink-0 px-3", !lid && "opacity-50")}
+          className={cn("shrink-0 px-3", !lid && "opacity-[var(--opacity-disabled)]")}
         >
           Hide lid
         </Button>
@@ -170,7 +170,7 @@ function PreviewBody() {
                 onClick={() => setSelected((s) => (s === i.rec.id ? null : i.rec.id))}
                 className={cn("flex items-center gap-3 rounded-md border-0 px-3 py-2 text-left", selected === i.rec.id ? "bg-bg-brand-subtle" : "bg-transparent hover:bg-bg-subtle")}
               >
-                <span aria-hidden className="size-[9px] shrink-0 rounded-full border border-solid border-border-strong" style={{ background: i.part.solids[0]?.color }} />
+                <span aria-hidden className="size-[8px] shrink-0 rounded-full border border-solid border-border-strong" style={{ background: i.part.solids[0]?.color }} />
                 <span className={cn("min-w-0 flex-1 truncate text-sm leading-xs", selected === i.rec.id ? "font-semibold text-text-brand" : "text-text-primary")}>{i.part.name}</span>
                 {!i.placed && <span className="text-xs leading-xs text-text-warning">not placed</span>}
               </button>
@@ -248,7 +248,7 @@ function PreviewBody() {
         <button
           type="button"
           onClick={() => goStep("assembly")}
-          className="absolute bottom-5 left-5 z-[6] inline-flex items-center gap-3 rounded-3xl border border-solid border-border-default bg-bg-surface px-8 py-3 text-md font-semibold leading-md text-text-primary shadow-2 hover:bg-bg-subtle"
+          className="absolute bottom-5 left-5 z-sticky inline-flex items-center gap-3 rounded-3xl border border-solid border-border-default bg-bg-surface px-8 py-3 text-md font-semibold leading-md text-text-primary shadow-2 hover:bg-bg-subtle"
         >
           <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 6l-6 6 6 6" />
@@ -259,7 +259,7 @@ function PreviewBody() {
           type="button"
           data-tour="editor-finish"
           onClick={() => goStep("brief")}
-          className="absolute bottom-5 right-5 z-[6] inline-flex items-center gap-3 rounded-3xl border-0 bg-bg-brand px-8 py-3 text-md font-bold leading-md text-text-on-brand shadow-3 hover:bg-bg-brand-hover"
+          className="absolute bottom-5 right-5 z-sticky inline-flex items-center gap-3 rounded-3xl border-0 bg-bg-brand px-8 py-3 text-md font-bold leading-md text-text-on-brand shadow-3 hover:bg-bg-brand-hover"
         >
           Finish
           <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">

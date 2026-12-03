@@ -79,13 +79,13 @@ export function StepChoose({
       descriptionClassName="text-sm text-text-secondary"
       onBack={onBack}
     >
-      <div className="flex flex-col gap-[20px]">
-        <section aria-label="Project" className="flex min-w-0 flex-col gap-[6px] rounded-lg bg-bg-subtle px-[14px] py-[12px]">
+      <div className="flex flex-col gap-10">
+        <section aria-label="Project" className="flex min-w-0 flex-col gap-3 rounded-lg bg-bg-subtle px-7 py-6">
           <span className="block truncate text-md font-semibold text-text-primary">{project.name}</span>
           <p className="m-0 line-clamp-3 max-w-[62ch] text-sm text-text-secondary">
             {project.description.trim() || "No description yet."}
           </p>
-          <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[4px] text-sm text-text-tertiary">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-text-tertiary">
             <span>{project.detail}</span>
             <Link
               href={`/projects/${encodeURIComponent(project.id)}`}
@@ -97,10 +97,10 @@ export function StepChoose({
         </section>
 
         <div>
-          <p id={labelId} className="mx-0 mb-[12px] mt-0 text-md font-semibold text-text-primary">
+          <p id={labelId} className="mx-0 mb-6 mt-0 text-md font-semibold text-text-primary">
             How do you want to share it?
           </p>
-          <div role="group" aria-labelledby={labelId} className="grid grid-cols-1 gap-[12px] sm:grid-cols-3">
+          <div role="group" aria-labelledby={labelId} className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {INTENTS.map((i) => {
               const sel = intent === i.id;
               return (
@@ -111,7 +111,7 @@ export function StepChoose({
                   onClick={() => onPick(i.id)}
                   aria-pressed={sel}
                   className={[
-                    "flex min-w-0 cursor-pointer flex-col items-start gap-[8px] rounded-xl border border-solid px-[12px] py-[14px] text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+                    "flex min-w-0 cursor-pointer flex-col items-start gap-4 rounded-xl border border-solid px-6 py-7 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
                     sel ? "border-border-brand bg-bg-brand-subtle" : "border-border bg-bg-surface hover:bg-bg-surface-raised",
                   ].join(" ")}
                 >
@@ -125,7 +125,7 @@ export function StepChoose({
                   </span>
                   <span className="text-md font-semibold text-text-primary">{i.label}</span>
                   <span className="text-sm text-text-secondary">{i.sub}</span>
-                  <span className="rounded-sm bg-bg-info-subtle px-[7px] py-[2px] text-xs font-medium text-[var(--color-text-blue)]">
+                  <span className="rounded-sm bg-bg-info-subtle px-3 py-1 text-xs font-medium text-[var(--color-text-blue)]">
                     {i.requirement}
                   </span>
                 </button>
@@ -134,7 +134,7 @@ export function StepChoose({
           </div>
         </div>
 
-        <div className="flex flex-col gap-[8px]">
+        <div className="flex flex-col gap-4">
           <button
             type="button"
             onClick={() => (missing ? setTried(true) : onContinue())}

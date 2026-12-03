@@ -22,13 +22,13 @@ export const FIELD_ERROR = "m-0 text-sm leading-sm text-text-error";
  *  email, the welcome) rather than a form. */
 export function AuthHeading({ title, icon, children }: { title: string; icon?: IconValue; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-[8px]">
+    <div className="flex flex-col gap-4">
       {icon ? (
         <span
           aria-hidden
-          className="mb-[12px] inline-flex size-[56px] items-center justify-center rounded-[var(--radius-2xl)] bg-[image:var(--gradient-button-ai)] text-[color:var(--color-white)] shadow-depth"
+          className="mb-6 inline-flex size-[48px] items-center justify-center rounded-[var(--radius-2xl)] bg-[image:var(--gradient-button-ai)] text-[color:var(--color-white)] shadow-depth"
         >
-          <Icon icon={icon} size={28} />
+          <Icon icon={icon} size={24} />
         </span>
       ) : null}
       <h1 className="m-0 text-4xl font-bold leading-4xl tracking-close text-text-primary [text-wrap:balance]">{title}</h1>
@@ -56,8 +56,8 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-[6px]">
-      <div className="flex items-baseline justify-between gap-[8px]">
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-4">
         <label htmlFor={htmlFor} className={FIELD_LABEL}>
           {label}
         </label>
@@ -116,9 +116,9 @@ export function DemoEmail({
   return (
     <section
       aria-labelledby={titleId}
-      className={cn("flex flex-col gap-[16px] rounded-xl border border-solid border-border bg-bg-surface p-[20px] shadow-1", className)}
+      className={cn("flex flex-col gap-8 rounded-xl border border-solid border-border bg-bg-surface p-10 shadow-1", className)}
     >
-      <div className="flex items-center gap-[10px]">
+      <div className="flex items-center gap-5">
         <IdeezaLogo mark height={24} decorative />
         <div className="min-w-0 flex-1">
           <p className="m-0 text-sm font-semibold leading-sm text-text-primary">IDEEZA</p>
@@ -126,7 +126,7 @@ export function DemoEmail({
         </div>
         <Badge tone="warning">Demo</Badge>
       </div>
-      <div className="flex flex-col gap-[6px]">
+      <div className="flex flex-col gap-3">
         <h2 id={titleId} className="m-0 text-lg font-semibold leading-lg text-text-primary">
           {subject}
         </h2>
@@ -191,7 +191,7 @@ export function NewPasswordField({
   const level = LEVELS[value ? met : 0];
 
   return (
-    <div className="flex min-w-0 flex-col gap-[6px]">
+    <div className="flex min-w-0 flex-col gap-3">
       <label htmlFor={id} className={FIELD_LABEL}>
         {label}
       </label>
@@ -214,14 +214,14 @@ export function NewPasswordField({
       ) : null}
       <div
         className={cn(
-          "grid transition-[grid-template-rows] duration-normal ease-out motion-reduce:transition-none",
+          "grid transition-[grid-template-rows] duration-normal ease-decelerate motion-reduce:transition-none",
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
         )}
       >
         <div className="min-h-0 overflow-hidden" aria-hidden={!open} inert={!open}>
-          <div id={rulesId} className="mt-[4px] flex flex-col gap-[10px] rounded-[var(--radius-xl)] border border-solid border-border bg-bg-subtle p-[12px]">
-            <div className="flex items-center gap-[10px]">
-              <div aria-hidden className="flex flex-1 gap-[4px]">
+          <div id={rulesId} className="mt-2 flex flex-col gap-5 rounded-[var(--radius-xl)] border border-solid border-border bg-bg-subtle p-6">
+            <div className="flex items-center gap-5">
+              <div aria-hidden className="flex flex-1 gap-2">
                 {checks.map((c, i) => (
                   <span
                     key={c.id}
@@ -229,16 +229,16 @@ export function NewPasswordField({
                   />
                 ))}
               </div>
-              <span className={cn("min-w-[88px] text-right text-sm font-medium leading-sm", value ? level.ink : "text-text-tertiary")}>
+              <span className={cn("min-w-[80px] text-right text-sm font-medium leading-sm", value ? level.ink : "text-text-tertiary")}>
                 {value ? level.word : "Password rules"}
               </span>
             </div>
-            <ul className="m-0 grid list-none grid-cols-1 gap-x-[12px] gap-y-[6px] p-0 sm:grid-cols-2">
+            <ul className="m-0 grid list-none grid-cols-1 gap-x-6 gap-y-3 p-0 md:grid-cols-2">
               {checks.map((c) => (
                 <li
                   key={c.id}
                   className={cn(
-                    "flex items-center gap-[8px] text-sm leading-sm transition-colors duration-normal",
+                    "flex items-center gap-4 text-sm leading-sm transition-colors duration-normal",
                     c.met ? "text-text-primary" : error ? "text-text-error" : "text-text-secondary",
                   )}
                 >

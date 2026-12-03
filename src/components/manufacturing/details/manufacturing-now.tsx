@@ -62,7 +62,7 @@ export function ManufacturingCardLine({ target }: { target: ManufacturingTarget 
   const s = hydrated ? manufacturingStatusOf(data, target, now) : null;
   if (!s) return null;
   return (
-    <p className="mt-[2px] flex min-w-0 items-center gap-[6px] text-sm leading-sm text-text-secondary">
+    <p className="mt-1 flex min-w-0 items-center gap-3 text-sm leading-sm text-text-secondary">
       <Icon icon={FactoryIcon} size={14} className="shrink-0" />
       <span className="truncate">{manufacturingWordsOf(s)}</span>
     </p>

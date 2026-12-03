@@ -390,7 +390,7 @@ export function BuyCopy({ open, onClose, onFiles }: { open: boolean; onClose: ()
         {done && (
           <div className="flex flex-col gap-6 pb-4">
             <p className={cn(T.body, "flex items-start gap-4 text-text-primary")}>
-              <span aria-hidden className="mt-[2px] shrink-0 text-[color:var(--color-icon-success)]">
+              <span aria-hidden className="mt-1 shrink-0 text-[color:var(--color-icon-success)]">
                 <Icon icon={CheckmarkCircle02Icon} size={20} />
               </span>
               {done.sentence}

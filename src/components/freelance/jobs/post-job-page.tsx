@@ -173,7 +173,7 @@ function JobFormView({ job, mode: givenMode, start }: { job: Job | null; mode: M
           ) : undefined
         }
       />
-      <div className={cn(NARROW_COLUMN, "flex flex-col gap-[24px]")}>
+      <div className={cn(NARROW_COLUMN, "flex flex-col gap-12")}>
         <Stepper current={step} filled={(s) => !stepProblem(form.input, s)} onGo={go} />
 
         {step !== "review" ? (
@@ -184,14 +184,14 @@ function JobFormView({ job, mode: givenMode, start }: { job: Job | null; mode: M
               </span>
             }
           >
-            <div className="flex flex-col gap-[20px]">
+            <div className="flex flex-col gap-10">
               {step === "details" && <DetailsStep form={form} edit={edit} />}
               {step === "budget" && <BudgetStep form={form} edit={edit} now={now} payTypeLocked={payTypeLocked} />}
               {step === "skills" && <SkillsStep form={form} edit={edit} />}
             </div>
             {failure}
-            <div className="flex flex-col gap-[8px] pt-[4px]">
-              <div className={cn("flex flex-wrap items-center gap-[12px]", back ? "justify-between" : "justify-end")}>
+            <div className="flex flex-col gap-4 pt-2">
+              <div className={cn("flex flex-wrap items-center gap-6", back ? "justify-between" : "justify-end")}>
                 {back}
                 {main}
               </div>
@@ -207,10 +207,10 @@ function JobFormView({ job, mode: givenMode, start }: { job: Job | null; mode: M
             </h2>
             <ReviewStep input={form.input} onEdit={go} />
             {failure}
-            <div className="flex flex-col gap-[8px]">
-              <div className="flex flex-col-reverse gap-[12px] [@container(min-width:480px)]:flex-row [@container(min-width:480px)]:items-center [@container(min-width:480px)]:justify-between">
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col-reverse gap-6 [@container(min-width:480px)]:flex-row [@container(min-width:480px)]:items-center [@container(min-width:480px)]:justify-between">
                 {back}
-                <div className="flex flex-col-reverse gap-[12px] [@container(min-width:480px)]:flex-row">
+                <div className="flex flex-col-reverse gap-6 [@container(min-width:480px)]:flex-row">
                   {mode !== "edit" && (
                     <Button type="button" hierarchy="secondary" size="lg" className={TAP} disabled={!form.input.title.trim()} onClick={saveAsDraft}>
                       Save as Draft
@@ -239,7 +239,7 @@ function JobFormView({ job, mode: givenMode, start }: { job: Job | null; mode: M
         describedBy={`${reasonId}-posted`}
         initialFocus={continueRef}
       >
-        <div className="flex flex-col gap-[24px]">
+        <div className="flex flex-col gap-12">
           <p id={`${reasonId}-posted`} className="m-0 text-md leading-md text-text-secondary">
             Suggested freelancers are ready for review. Select the best fit for your job.
           </p>
@@ -256,11 +256,11 @@ function JobFormView({ job, mode: givenMode, start }: { job: Job | null; mode: M
 
 function MissingJob() {
   return (
-    <div className="flex justify-center py-[48px]">
+    <div className="flex justify-center py-24">
       <StateCard
         tone="error"
         titleAs="h1"
-        icon={<Icon icon={FileNotFoundIcon} size={36} />}
+        icon={<Icon icon={FileNotFoundIcon} size={32} />}
         title="This job isn't here"
         body="It may have been deleted, or the link is wrong."
         action={
@@ -275,11 +275,11 @@ function MissingJob() {
 
 function ClosedJob({ job }: { job: Job }) {
   return (
-    <div className="flex justify-center py-[48px]">
+    <div className="flex justify-center py-24">
       <StateCard
         tone="empty"
         titleAs="h1"
-        icon={<Icon icon={Briefcase01Icon} size={36} />}
+        icon={<Icon icon={Briefcase01Icon} size={32} />}
         title="A closed job can't be edited"
         body={`“${job.title}” takes no new proposals or offers. Its proposals stay readable on the job page.`}
         action={

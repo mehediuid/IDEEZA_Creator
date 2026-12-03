@@ -112,7 +112,7 @@ export function EarnOverview({ project, view, brief, announce }: SlotProps) {
             className="h-[6px] w-full overflow-hidden rounded-full bg-bg-subtle"
           >
             <span
-              className="block h-full rounded-full bg-bg-success transition-[width] duration-normal ease-out motion-reduce:transition-none"
+              className="block h-full rounded-full bg-bg-success transition-[width] duration-normal ease-decelerate motion-reduce:transition-none"
               style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }}
             />
           </div>
@@ -194,10 +194,10 @@ function StepGroup({
         </span>
       </div>
 
-      {current && why && <p className={cn(EARN_LEAD, "pl-[40px]")}>{why}</p>}
+      {current && why && <p className={cn(EARN_LEAD, "pl-20")}>{why}</p>}
 
       {step.state !== "done" && ready && (
-        <ul className={cn("m-0 flex list-none flex-col gap-1 p-0", !current && "opacity-60")}>
+        <ul className={cn("m-0 flex list-none flex-col gap-1 p-0", !current && "opacity-[var(--opacity-muted)]")}>
           {tasks.map((t) => {
             const open = t === firstMissing || (current && !t.ok && t.id === "videos" && started);
             return (
@@ -235,7 +235,7 @@ function StepGroup({
                       // The reset colours every a:hover as a link; the button keeps its own text colour.
                       className={cn(
                         buttonVariants({ hierarchy: "primary", size: "md" }),
-                        "self-start hover:text-[color:var(--color-button-primary-text)] max-sm:w-full",
+                        "self-start hover:text-[color:var(--color-button-primary-text)] max-md:w-full",
                         TAP,
                       )}
                     >

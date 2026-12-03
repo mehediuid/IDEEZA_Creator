@@ -186,7 +186,7 @@ function ChipsRow({
   return (
     <FieldRow label={label} labelId={id} extra={tip ? <FieldTip label={label} text={tip} /> : undefined}>
       {after ? (
-        <div className="flex flex-wrap items-center gap-[12px]">
+        <div className="flex flex-wrap items-center gap-6">
           {chipsEl}
           {after}
         </div>
@@ -297,12 +297,12 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
         actions={
           <>
             <Hint text={dirty ? undefined : "Nothing changed yet"}>
-              <Button type="button" hierarchy="secondary" size="lg" aria-disabled={!dirty || undefined} className={cn(tap, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")} onClick={saveChange}>
+              <Button type="button" hierarchy="secondary" size="lg" aria-disabled={!dirty || undefined} className={cn(tap, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")} onClick={saveChange}>
                 Save change
               </Button>
             </Hint>
             <Hint text={problem ? `Fix the form first: ${problem}` : undefined}>
-              <Button type="button" hierarchy="primary" size="lg" aria-disabled={!!problem || undefined} className={cn(tap, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")} onClick={next}>
+              <Button type="button" hierarchy="primary" size="lg" aria-disabled={!!problem || undefined} className={cn(tap, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")} onClick={next}>
                 {nextLabel}
               </Button>
             </Hint>
@@ -311,10 +311,10 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
       />
 
       <div className={WITH_RAIL}>
-        <section aria-label="PCB specification" className="flex min-w-0 flex-col gap-[20px] rounded-xl border border-solid border-border bg-bg-surface p-[16px] [container-type:inline-size] [@container(min-width:720px)]:p-[20px]">
+        <section aria-label="PCB specification" className="flex min-w-0 flex-col gap-10 rounded-xl border border-solid border-border bg-bg-surface p-8 [container-type:inline-size] [@container(min-width:720px)]:p-10">
           <Banner tone="info">Every field already has a standard setting that works for most boards. Change only what you need.</Banner>
           {part.detected && <p className="m-0 text-md leading-md text-text-secondary">{detectedLine(part.detected)}</p>}
-          <div className="grid grid-cols-2 gap-[12px] rounded-lg bg-bg-subtle p-[12px] [@container(min-width:560px)]:gap-[24px] [@container(min-width:560px)]:p-[20px]">
+          <div className="grid grid-cols-2 gap-6 rounded-lg bg-bg-subtle p-6 [@container(min-width:560px)]:gap-12 [@container(min-width:560px)]:p-10">
             <BoardView part={part} spec={spec} side="top" label="Top side of the board" className="block aspect-[4/3] w-full" />
             <BoardView part={part} spec={spec} side="bottom" label="Bottom side of the board" className="block aspect-[4/3] w-full" />
           </div>
@@ -323,7 +323,7 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
             <RadioChips labelledBy={L("material")} value={spec.baseMaterial} options={chips(BASE_MATERIALS)} onChange={(v) => set("baseMaterial", v)} />
           </FieldRow>
           <FieldRow label="Layers" labelId={L("layers")}>
-            <div className="flex flex-col gap-[8px]">
+            <div className="flex flex-col gap-4">
               <RadioChips
                 labelledBy={L("layers")}
                 value={String(spec.layers)}
@@ -339,8 +339,8 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
             </div>
           </FieldRow>
           <FieldRow label="Dimensions" labelId={L("dims")}>
-            <div role="group" aria-labelledby={L("dims")} className="flex flex-col gap-[6px]">
-              <div className="flex flex-wrap items-center gap-[8px]">
+            <div role="group" aria-labelledby={L("dims")} className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-4">
                 <TextInput
                   aria-label="Width (mm)"
                   inputMode="decimal"
@@ -453,7 +453,7 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
           <span className="text-sm leading-sm text-text-secondary">Calculated Price</span>
           <span className="text-lg font-semibold leading-lg tabular-nums text-text-brand">{usd2(chargeTotalCents(lines))}</span>
         </p>
-        <Button type="button" hierarchy="primary" size="lg" aria-disabled={!!problem || undefined} className={cn(tap, "min-w-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-60")} onClick={next}>
+        <Button type="button" hierarchy="primary" size="lg" aria-disabled={!!problem || undefined} className={cn(tap, "min-w-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")} onClick={next}>
           <span className="truncate">{nextLabel}</span>
         </Button>
       </div>
@@ -470,10 +470,10 @@ function PcbForm({ draft, part }: { draft: Draft; part: DraftPart }) {
  *  politely when it appears. */
 function DesignWarning({ text }: { text: string | null }) {
   return (
-    <p aria-live="polite" className={cn("m-0 flex items-start gap-[6px] text-sm leading-sm text-text-warning", !text && "sr-only")}>
+    <p aria-live="polite" className={cn("m-0 flex items-start gap-3 text-sm leading-sm text-text-warning", !text && "sr-only")}>
       {text && (
         <>
-          <span aria-hidden className="mt-[1px] inline-flex shrink-0 text-[color:var(--color-icon-warning)]">
+          <span aria-hidden className="mt-1 inline-flex shrink-0 text-[color:var(--color-icon-warning)]">
             <Icon icon={Alert02Icon} size={16} />
           </span>
           <span className="min-w-0">{text}</span>
@@ -513,7 +513,7 @@ function AssemblyFields({
       {/* The picture cards and the chips under them are one setting (F8). */}
       <FieldRow label="Assembly Side" labelId={ids("side-cards")}>
         {/* Real radio buttons (no hidden inputs, see choice-chips.tsx): one Tab stop, arrows swap. */}
-        <div role="radiogroup" aria-labelledby={ids("side-cards")} className="grid grid-cols-2 gap-[12px]">
+        <div role="radiogroup" aria-labelledby={ids("side-cards")} className="grid grid-cols-2 gap-6">
           {ASSEMBLY_SIDE_CARDS.map((c, i) => {
             const on = assembly.side === c.side;
             const other = ASSEMBLY_SIDE_CARDS[(i + 1) % ASSEMBLY_SIDE_CARDS.length];
@@ -534,7 +534,7 @@ function AssemblyFields({
                 }}
                 style={{ borderWidth: "var(--border-width-1-5)" }}
                 className={cn(
-                  "flex cursor-pointer flex-col gap-[8px] rounded-xl border-solid bg-[var(--color-input-bg)] p-[12px] text-left outline-none transition-[border-color,box-shadow] duration-fast focus-visible:shadow-focus-brand motion-reduce:transition-none",
+                  "flex cursor-pointer flex-col gap-4 rounded-xl border-solid bg-[var(--color-input-bg)] p-6 text-left outline-none transition-[border-color,box-shadow] duration-fast focus-visible:shadow-focus-brand motion-reduce:transition-none",
                   on ? "border-[var(--color-border-brand)]" : "border-[var(--color-input-border)] hover:border-[var(--color-input-border-hover)]",
                 )}
               >
@@ -543,9 +543,9 @@ function AssemblyFields({
                   spec={{ ...spec, assembly: { ...assembly, side: c.side } }}
                   side={c.side === "Top Side" ? "top" : "bottom"}
                   label=""
-                  className={cn("pointer-events-none block aspect-[4/3] w-full", !on && "opacity-50")}
+                  className={cn("pointer-events-none block aspect-[4/3] w-full", !on && "opacity-[var(--opacity-disabled)]")}
                 />
-                <span className="flex items-center justify-between gap-[8px]">
+                <span className="flex items-center justify-between gap-4">
                   <span className={cn("text-md leading-md", on ? "font-medium text-text-brand" : "text-[color:var(--color-input-text)]")}>{c.label}</span>
                   <Radio checked={on} decorative size="sm" className="shrink-0" />
                 </span>
@@ -568,7 +568,7 @@ function AssemblyFields({
       <FlagRow id={ids("stencil-storage")} label="Stencil Storage" value={assembly.stencilStorage} onChange={(v) => setA("stencilStorage", v)} />
       <FlagRow id={ids("fixture")} label="Fixture Storage" value={assembly.fixtureStorage} onChange={(v) => setA("fixtureStorage", v)} />
       <FieldRow label="Parts Selection" labelId={ids("parts")}>
-        <div className="flex flex-col gap-[8px]">
+        <div className="flex flex-col gap-4">
           <RadioChips labelledBy={ids("parts")} value={assembly.partsSelection} options={chips(PARTS_SELECTION)} onChange={(v) => setA("partsSelection", v as AssemblySpec["partsSelection"])} />
           {/* U3: what the pick means, as it changes. */}
           <p className="m-0 text-sm leading-sm text-text-secondary">
@@ -620,15 +620,15 @@ function StencilFields({ ids, stencil, setS }: { ids: (key: string) => string; s
       <FlagRow id={ids("step")} label="Step Stencil" value={stencil.stepStencil} onChange={(v) => setS("stepStencil", v)} />
       <ChipsRow id={ids("sside")} label="Stencil Side" value={stencil.side} options={chips(STENCIL_SIDES)} onChange={(v) => setS("side", v)} />
       <FieldRow label="Dimensions" labelId={ids("ssize")}>
-        <div className="flex flex-col gap-[12px]">
+        <div className="flex flex-col gap-6">
           <RadioChips labelledBy={ids("ssize")}
             value={custom ? "Custom Size" : "Standard Size"}
             options={[{ value: "Standard Size" }, { value: "Custom Size" }]}
             onChange={(v) => (v === "Custom Size" ? setCustom(size.w, size.h) : setS("size", { kind: "standard", id: STENCIL_SIZES[0].id }))}
           />
           {custom ? (
-            <div role="group" aria-label="Custom stencil size" className="flex flex-col gap-[6px]">
-              <div className="flex flex-wrap items-center gap-[8px]">
+            <div role="group" aria-label="Custom stencil size" className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-4">
                 <TextInput aria-label="Stencil width (mm)" inputMode="decimal" placeholder="Width" value={size.w} invalid={parseMm(size.w) === null} onValueChange={(v) => setCustom(v, size.h)} suffix="mm" containerClassName="w-[132px]" />
                 <span aria-hidden className="text-md leading-md text-text-secondary">
                   ×
@@ -654,7 +654,7 @@ function StencilFields({ ids, stencil, setS }: { ids: (key: string) => string; s
         </div>
       </FieldRow>
       <FieldRow label="Stencil Qty" htmlFor={ids("sqty")}>
-        <div className="flex flex-col gap-[6px]">
+        <div className="flex flex-col gap-3">
           <TextInput
             id={ids("sqty")}
             inputMode="numeric"
@@ -670,14 +670,14 @@ function StencilFields({ ids, stencil, setS }: { ids: (key: string) => string; s
         </div>
       </FieldRow>
       <FieldRow label="Thickness" labelId={ids("sthick")}>
-        <div className="flex flex-col gap-[12px]">
+        <div className="flex flex-col gap-6">
           <RadioChips labelledBy={ids("sthick")}
             value={stencil.thickness.by === "customer" ? "Select by Customer" : "Select by Manufacturer"}
             options={[{ value: "Select by Manufacturer" }, { value: "Select by Customer" }]}
             onChange={(v) => setS("thickness", v === "Select by Customer" ? { by: "customer", value: stencil.thickness.by === "customer" ? stencil.thickness.value : "" } : { by: "manufacturer" })}
           />
           {stencil.thickness.by === "customer" && (
-            <div className="flex flex-col gap-[8px]">
+            <div className="flex flex-col gap-4">
               <span id={ids("sthick-v")} className={LABEL}>
                 Stencil thickness
               </span>
@@ -695,10 +695,10 @@ function StencilFields({ ids, stencil, setS }: { ids: (key: string) => string; s
       <ChipsRow id={ids("fiducials")} label="Fiducials" value={stencil.fiducials} options={chips(FIDUCIALS)} onChange={(v) => setS("fiducials", v)} />
       <FlagRow id={ids("sconfirm")} label="Confirm Production file" value={stencil.confirmFile} onChange={(v) => setS("confirmFile", v)} />
       <FieldRow label="Engrave Text" labelId={ids("engrave")}>
-        <div className="flex flex-col gap-[12px]">
+        <div className="flex flex-col gap-6">
           <RadioChips labelledBy={ids("engrave")} value={yes(stencil.engrave !== null)} options={NO_YES} onChange={(v) => setS("engrave", v === "Yes" ? (stencil.engrave ?? "") : null)} />
           {stencil.engrave !== null && (
-            <div className="flex flex-col gap-[6px]">
+            <div className="flex flex-col gap-3">
               <TextInput aria-label="Text to engrave" placeholder="Text to engrave" value={stencil.engrave} invalid={engraveBad} maxLength={40} onValueChange={(v) => setS("engrave", v)} containerClassName="w-full max-w-[360px]" />
               {engraveBad && <FieldError>Type the text to engrave.</FieldError>}
             </div>
@@ -706,13 +706,13 @@ function StencilFields({ ids, stencil, setS }: { ids: (key: string) => string; s
         </div>
       </FieldRow>
       <ChipsRow id={ids("package")} label="Package Box" value={stencil.packageBox} options={chips(PACKAGE_BOX)} onChange={(v) => setS("packageBox", v)} />
-      <div className="flex flex-col gap-[8px]">
+      <div className="flex flex-col gap-4">
         <label htmlFor={ids("sremark")} className={LABEL}>
           Remark Stencil (optional)
         </label>
         <Textarea id={ids("sremark")} value={stencil.remark} onValueChange={(v) => setS("remark", v)} placeholder="Describe your Request" rows={4} />
       </div>
-      <div className="flex flex-col gap-[6px]">
+      <div className="flex flex-col gap-3">
         <p className={cn("m-0", LABEL)}>Note:</p>
         {STENCIL_NOTES.map((n) => (
           <p key={n} className="m-0 text-md leading-md text-text-secondary">

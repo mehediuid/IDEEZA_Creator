@@ -66,7 +66,7 @@ function PhotoThumb({ picked, onRemove }: { picked: Picked; onRemove: () => void
         type="button"
         aria-label={`Remove ${picked.file.name}`}
         onClick={onRemove}
-        className="absolute -right-2 -top-2 inline-flex size-[24px] items-center justify-center rounded-full border-[length:var(--border-width-1)] border-solid border-border bg-bg-surface text-[color:var(--color-icon-default)] outline-none focus-visible:ring-2 focus-visible:ring-border-focus after:absolute after:inset-[-10px] after:content-['']"
+        className="absolute -right-2 -top-2 inline-flex size-[24px] items-center justify-center rounded-full border-[length:var(--border-width-1)] border-solid border-border bg-bg-surface text-[color:var(--color-icon-default)] outline-none focus-visible:ring-2 focus-visible:ring-border-focus after:absolute after:-inset-5 after:content-['']"
       >
         <Icon icon={Cancel01Icon} size={14} />
       </button>

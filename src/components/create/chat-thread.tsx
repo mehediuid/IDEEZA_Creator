@@ -94,7 +94,7 @@ export function conceptLabels(turns: ChatTurn[]): Map<string, string> {
 /** A wrapper a jump lands on: clear of the canvas's top edge, no outline
  *  when script focuses it (it is not a control), and the arrival ring, drawn
  *  round the card inside it. */
-const LANDING = `scroll-mt-[16px] rounded-2xl outline-none transition-shadow duration-normal ease-decelerate motion-reduce:transition-none ${ARRIVAL_RING}`;
+const LANDING = `scroll-mt-8 rounded-2xl outline-none transition-shadow duration-normal ease-decelerate motion-reduce:transition-none ${ARRIVAL_RING}`;
 /** The same, for a place with no edge of its own (the question, the add
  *  row): the ring stands off it in the page's colour rather than touching
  *  its words and buttons. */
@@ -303,7 +303,7 @@ export function ChatThread({
   // and a column beside it, it shows its tabs (concept-chat.tsx
   // useRoomToSplit). There a fixed 320 px column scrolled sideways.
   const conceptGrid = (
-    <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] items-start gap-[20px]">
+    <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] items-start gap-10">
       {products.map((turn) => (
         <ImageTurn
           key={turn.id}
@@ -382,7 +382,7 @@ export function ChatThread({
   );
 
   return (
-    <div aria-label="Concepts" className="flex flex-col items-start gap-[28px]">
+    <div aria-label="Concepts" className="flex flex-col items-start gap-12">
       {/* The questions, while they are still questions. Once they are
           answered the rail carries the decision, and a read-back of it at the
           top of the canvas says the same thing twice in the same eyeful. */}
@@ -424,8 +424,8 @@ export function ChatThread({
           the build action used to sit at the far edge of a 1000 px canvas,
           a long way from the card it builds. Several products take the width. */}
       {held && builtFrom.length > 0 && (
-        <section aria-labelledby="built-from-title" className="flex w-full flex-col items-start gap-[20px]">
-          <header className="flex flex-col gap-[2px]">
+        <section aria-labelledby="built-from-title" className="flex w-full flex-col items-start gap-10">
+          <header className="flex flex-col gap-1">
             <h2 id="built-from-title" className="text-lg font-semibold text-text-primary">
               Concepts
             </h2>
@@ -441,12 +441,12 @@ export function ChatThread({
       {!held && products.length > 0 && (
         <div
           className={[
-            "flex w-full flex-col items-start gap-[28px]",
+            "flex w-full flex-col items-start gap-12",
             products.length === 1 ? "max-w-[640px]" : "",
           ].join(" ")}
         >
           {job ? (
-            <header className="flex flex-col gap-[2px]">
+            <header className="flex flex-col gap-1">
               <h2 className="text-lg font-semibold text-text-primary">
                 Concepts
               </h2>
@@ -460,7 +460,7 @@ export function ChatThread({
             </header>
           ) : (
             projectName && (
-              <header className="flex flex-col gap-[2px]">
+              <header className="flex flex-col gap-1">
                 {/* The rail's header already carries the project's name as
                     its h2; here it heads the concepts, as "Concepts" does
                     once a build exists — so the outline isn't the same name
@@ -562,7 +562,7 @@ function BuiltFrom({ items }: { items: BuiltConcept[] }) {
   return (
     <ul
       role="list"
-      className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(440px,100%),1fr))] items-start gap-[16px]"
+      className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(440px,100%),1fr))] items-start gap-8"
     >
       {items.map((c) => (
         <li key={c.productId} className="min-w-0">
@@ -591,9 +591,9 @@ function BuiltConceptCard({ concept: c }: { concept: BuiltConcept }) {
       id={productCardId(c.productId)}
       tabIndex={-1}
       aria-label={name}
-      className={`[container-type:inline-size] rounded-2xl border border-solid border-border bg-bg-surface p-[12px] ${LANDING}`}
+      className={`[container-type:inline-size] rounded-2xl border border-solid border-border bg-bg-surface p-6 ${LANDING}`}
     >
-      <div className="flex flex-col gap-[12px] [@container(min-width:420px)]:flex-row [@container(min-width:420px)]:gap-[16px]">
+      <div className="flex flex-col gap-6 [@container(min-width:420px)]:flex-row [@container(min-width:420px)]:gap-8">
         {c.imageUrl && imgOk ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -605,13 +605,13 @@ function BuiltConceptCard({ concept: c }: { concept: BuiltConcept }) {
           />
         ) : (
           <div
-            className="flex aspect-[16/10] w-full shrink-0 items-center justify-center rounded-xl bg-bg-surface-raised px-[12px] text-center text-sm text-text-tertiary [@container(min-width:420px)]:w-[200px]"
+            className="flex aspect-[16/10] w-full shrink-0 items-center justify-center rounded-xl bg-bg-surface-raised px-6 text-center text-sm text-text-tertiary [@container(min-width:420px)]:w-[200px]"
           >
             {c.imageUrl ? "Couldn't load this image." : "No image"}
           </div>
         )}
-        <div className="flex min-w-0 flex-1 flex-col gap-[10px] py-[2px]">
-          <div className="flex min-w-0 flex-col gap-[2px]">
+        <div className="flex min-w-0 flex-1 flex-col gap-5 py-1">
+          <div className="flex min-w-0 flex-col gap-1">
             <h3 className="truncate text-md font-semibold text-text-primary">{c.name}</h3>
             {meta && <p className="truncate text-sm text-text-tertiary">{meta}</p>}
           </div>
@@ -622,12 +622,12 @@ function BuiltConceptCard({ concept: c }: { concept: BuiltConcept }) {
             </p>
           )}
           {c.spec ? (
-            <div className="flex min-w-0 flex-col gap-[4px]">
+            <div className="flex min-w-0 flex-col gap-2">
               <h4 className="text-sm text-text-tertiary">What was built</h4>
               <SpecFacts spec={c.spec} parts={c.parts} pairs={c.pairs} />
             </div>
           ) : c.summary ? (
-            <div className="flex min-w-0 flex-col gap-[4px]">
+            <div className="flex min-w-0 flex-col gap-2">
               <h4 className="text-sm text-text-tertiary">What was built</h4>
               <p className="line-clamp-2 text-sm text-text-primary">{c.summary}</p>
             </div>
@@ -713,12 +713,12 @@ function BuildAction({
       ? "Build this product"
       : `Build ${products} products`;
   return (
-    <div className="flex w-full flex-wrap items-center gap-[12px] border-t border-solid border-border pt-[20px]">
+    <div className="flex w-full flex-wrap items-center gap-6 border-t border-solid border-border pt-10">
       {/* What each product gets, before the one button that builds them all. */}
       {lines.length > 0 && (
-        <ul role="list" aria-label="What each product gets" className="flex w-full flex-col gap-[8px]">
+        <ul role="list" aria-label="What each product gets" className="flex w-full flex-col gap-4">
           {lines.map((l) => (
-            <li key={l.productId} className="flex flex-wrap items-baseline gap-x-[12px] gap-y-[2px] text-sm">
+            <li key={l.productId} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
               <span className="min-w-[160px] font-semibold text-text-primary">{l.name}</span>
               <span className="min-w-0 flex-1 text-text-secondary">
                 {l.summary} — {l.detail}
@@ -729,7 +729,7 @@ function BuildAction({
                   type="button"
                   onClick={l.onEdit}
                   aria-label={`Edit what to build for ${l.name}`}
-                  className="inline-flex min-h-[24px] items-center rounded-sm px-[2px] font-semibold text-text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+                  className="inline-flex min-h-[24px] items-center rounded-sm px-1 font-semibold text-text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
                 >
                   Edit
                 </button>
@@ -748,7 +748,7 @@ function BuildAction({
             : "Waiting for every concept to land"}
       </p>
       {/* The bar's actions stay together; on a phone they stack full width, the filled one first. */}
-      <div className="ml-auto flex items-center gap-[12px] max-sm:w-full max-sm:flex-col-reverse max-sm:items-stretch max-sm:[&>*]:ml-0 max-sm:[&>*]:justify-center">
+      <div className="ml-auto flex items-center gap-6 max-md:w-full max-md:flex-col-reverse max-md:items-stretch max-md:[&>*]:ml-0 max-md:[&>*]:justify-center">
       {/* Busy looks like the gate's own busy: the brand fill, dimmed, turning
           — not a grey that reads as disabled while the work is under way. */}
       <button
@@ -762,12 +762,12 @@ function BuildAction({
         aria-busy={preparing}
         title={reason}
         className={[
-          "scroll-mt-[16px]",
+          "scroll-mt-8",
           preparing
-            ? "ml-auto inline-flex h-[40px] cursor-wait items-center gap-[8px] rounded-lg bg-bg-brand px-[16px] text-md font-semibold text-text-on-brand opacity-80"
+            ? "ml-auto inline-flex h-[40px] cursor-wait items-center gap-4 rounded-lg bg-bg-brand px-8 text-md font-semibold text-text-on-brand opacity-[var(--opacity-overlay)]"
             : blocked
-              ? "ml-auto inline-flex h-[40px] cursor-not-allowed items-center gap-[8px] rounded-lg bg-bg-subtle px-[16px] text-md font-semibold text-text-disabled"
-              : `ml-auto inline-flex h-[40px] items-center gap-[8px] rounded-lg bg-bg-brand px-[16px] text-md font-semibold text-text-on-brand outline-none transition-[color,background-color,box-shadow] duration-fast motion-reduce:transition-none hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus ${ARRIVAL_RING}`,
+              ? "ml-auto inline-flex h-[40px] cursor-not-allowed items-center gap-4 rounded-lg bg-bg-subtle px-8 text-md font-semibold text-text-disabled"
+              : `ml-auto inline-flex h-[40px] items-center gap-4 rounded-lg bg-bg-brand px-8 text-md font-semibold text-text-on-brand outline-none transition-[color,background-color,box-shadow] duration-fast motion-reduce:transition-none hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus ${ARRIVAL_RING}`,
         ].join(" ")}
       >
         {preparing && (
@@ -784,15 +784,15 @@ function BuildAction({
         <BuyCreditsButton
           id={CREDITS_NOTICE_ID}
           need={cost}
-          className={cn(buttonVariants({ hierarchy: "primary", size: "lg" }), "scroll-mt-[16px]", ARRIVAL_RING)}
+          className={cn(buttonVariants({ hierarchy: "primary", size: "lg" }), "scroll-mt-8", ARRIVAL_RING)}
         >
           Buy credits
         </BuyCreditsButton>
       )}
       </div>
       {shortRow ? (
-        <div role="status" className="flex w-full flex-wrap items-center justify-between gap-x-[16px] gap-y-[6px]">
-          <p className="flex items-center gap-[8px] text-md leading-md text-text-primary">
+        <div role="status" className="flex w-full flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <p className="flex items-center gap-4 text-md leading-md text-text-primary">
             <span aria-hidden className="inline-flex shrink-0 text-[color:var(--color-icon-warning)]">
               <Icon icon={Alert02Icon} size={16} />
             </span>
@@ -872,10 +872,10 @@ function AddProductSection({
   };
 
   const chip =
-    "inline-flex h-[32px] items-center gap-[6px] rounded-lg border border-solid border-border bg-bg-surface px-[10px] text-sm font-medium text-text-secondary outline-none transition-colors duration-fast hover:border-border-strong hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:bg-bg-subtle disabled:text-text-disabled disabled:hover:border-border";
+    "inline-flex h-[32px] items-center gap-3 rounded-lg border border-solid border-border bg-bg-surface px-5 text-sm font-medium text-text-secondary outline-none transition-colors duration-fast hover:border-border-strong hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:bg-bg-subtle disabled:text-text-disabled disabled:hover:border-border";
 
   const suggested = available.length > 0 && (
-    <div className="flex flex-wrap items-center gap-[8px]">
+    <div className="flex flex-wrap items-center gap-4">
       <span className="text-sm text-text-tertiary">Suggested · {CONCEPT_COST} credit each</span>
       {available.map((a) => (
         <button
@@ -900,17 +900,17 @@ function AddProductSection({
       id={ADD_PRODUCT_ID}
       tabIndex={-1}
       aria-label="Add a product"
-      className={`flex w-full flex-col gap-[12px] ${LANDING_BARE}`}
+      className={`flex w-full flex-col gap-6 ${LANDING_BARE}`}
     >
       {open ? (
         <form
-          className="flex w-full max-w-[640px] flex-col gap-[6px]"
+          className="flex w-full max-w-[640px] flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault();
             submit();
           }}
         >
-          <div className="flex items-center gap-[8px]">
+          <div className="flex items-center gap-4">
             <div className="min-w-0 flex-1">
               <label htmlFor="add-product-name" className="sr-only">
                 Product name
@@ -942,12 +942,12 @@ function AddProductSection({
             >
               {wasRemoved ? (
                 <>
-                  <Icon icon={Undo02Icon} size={15} />
+                  <Icon icon={Undo02Icon} size={14} />
                   Restore · free
                 </>
               ) : (
                 <>
-                  <Icon icon={Add01Icon} size={15} />
+                  <Icon icon={Add01Icon} size={14} />
                   Add · {CONCEPT_COST} credit
                 </>
               )}
@@ -955,12 +955,12 @@ function AddProductSection({
             <button
               type="button"
               onClick={close}
-              className="inline-flex h-[36px] items-center rounded-lg px-[10px] text-sm font-medium text-text-tertiary outline-none transition-colors duration-fast hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="inline-flex h-[36px] items-center rounded-lg px-5 text-sm font-medium text-text-tertiary outline-none transition-colors duration-fast hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               Cancel
             </button>
           </div>
-          <p id="add-product-note" role="status" className="px-[2px] text-sm text-text-tertiary">
+          <p id="add-product-note" role="status" className="px-1 text-sm text-text-tertiary">
             {note ||
               (wasRemoved
                 ? `${wasRemoved.name} was removed — its concept is kept, so putting it back is free.`
@@ -970,7 +970,7 @@ function AddProductSection({
           </p>
         </form>
       ) : (
-        <div className="flex flex-wrap items-center gap-x-[20px] gap-y-[10px]">
+        <div className="flex flex-wrap items-center gap-x-10 gap-y-5">
           <button
             ref={openerRef}
             type="button"
@@ -986,7 +986,7 @@ function AddProductSection({
       {open && suggested}
 
       {removed.length > 0 && (
-        <div className="flex flex-wrap items-center gap-[8px]">
+        <div className="flex flex-wrap items-center gap-4">
           <span className="text-sm text-text-tertiary">Removed · restore free</span>
           {removed.map((r) => (
             <button

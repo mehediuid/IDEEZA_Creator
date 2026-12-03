@@ -139,7 +139,7 @@ function Footer({
           size="lg"
           aria-disabled={blocked || undefined}
           aria-describedby={shown ? errorId : undefined}
-          className={`w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${TAP}`}
+          className={`w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)] ${TAP}`}
           onClick={onSend}
         >
           {label}
@@ -319,7 +319,7 @@ function StarRating({ value, onChange, labelId }: { value: number; onChange: (n:
               on ? "text-text-brand" : "text-border-strong hover:text-text-brand"
             }`}
           >
-            <Icon icon={StarIcon} size={28} className="[&_path]:fill-current" />
+            <Icon icon={StarIcon} size={24} className="[&_path]:fill-current" />
           </button>
         );
       })}

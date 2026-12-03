@@ -592,9 +592,9 @@ function MediaSection({
             >
               {f.kind === "image" && f.previewUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={f.previewUrl} alt="" className="size-[40px] shrink-0 rounded object-cover" />
+                <img src={f.previewUrl} alt="" className="size-[40px] shrink-0 rounded-sm object-cover" />
               ) : (
-                <span className="flex size-[40px] shrink-0 items-center justify-center rounded bg-bg-subtle text-text-tertiary">
+                <span className="flex size-[40px] shrink-0 items-center justify-center rounded-sm bg-bg-subtle text-text-tertiary">
                   <Icon icon={KIND_ICON[f.kind]} size={18} />
                 </span>
               )}

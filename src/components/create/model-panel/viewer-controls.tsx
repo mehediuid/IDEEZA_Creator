@@ -71,7 +71,7 @@ export function ExplodeCard({
   return (
     // Figma draws the card's stroke inside its 56 px; a ring keeps it there
     // where a border would add 2 px.
-    <div className="flex max-w-full items-center gap-[12px] rounded-xl bg-bg-surface py-[12px] pl-[14px] pr-[12px] shadow-2 ring-1 ring-inset ring-card-border">
+    <div className="flex max-w-full items-center gap-6 rounded-xl bg-bg-surface py-6 pl-7 pr-6 shadow-2 ring-1 ring-inset ring-card-border">
       <span id={labelId} className="text-sm font-semibold leading-xs tracking-wide text-text-secondary">
         Explode
       </span>

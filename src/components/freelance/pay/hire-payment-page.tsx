@@ -80,7 +80,7 @@ function HirePayment({ jobId, proposalId }: { jobId: string; proposalId?: string
   if (!shown) {
     if (live.ok) return null;
     return (
-      <div className="flex flex-col items-start gap-[24px]">
+      <div className="flex flex-col items-start gap-12">
         <Breadcrumb trail={crumbs(data.jobs.some((j) => j.id === jobId) ? jobId : null)} />
         <StateCard
           tone={live.tone}
@@ -257,7 +257,7 @@ function PayForm({
     <>
       <PageHeader breadcrumb={<Breadcrumb trail={crumbs(job.id)} />} title={view === "add" ? "Add a payment method" : "Payment method"} />
       <div className={NARROW_WITH_RAIL}>
-        <div className={cn(NARROW_COLUMN, "flex flex-col gap-[32px]")}>
+        <div className={cn(NARROW_COLUMN, "flex flex-col gap-16")}>
           {view === "add" ? (
             <AddPaymentMethod onDone={() => setView("back")} />
           ) : (
@@ -303,9 +303,9 @@ function HiredModal({ order, onClose }: { order: Order; onClose: () => void }) {
   const go = React.useRef<HTMLAnchorElement>(null);
   return (
     <ModalFrame open onClose={onClose} title={copy.title} labelledBy={titleId} describedBy={`${titleId}-body`} size="xs" initialFocus={go}>
-      <div className="flex flex-col items-center gap-[16px] pb-[8px] text-center">
-        <span aria-hidden className="inline-flex size-[60px] items-center justify-center rounded-full bg-bg-success text-text-on-brand">
-          <Icon icon={Tick02Icon} size={36} strokeWidth={2.5} />
+      <div className="flex flex-col items-center gap-8 pb-4 text-center">
+        <span aria-hidden className="inline-flex size-[64px] items-center justify-center rounded-full bg-bg-success text-text-on-brand">
+          <Icon icon={Tick02Icon} size={32} strokeWidth={2.5} />
         </span>
         <h2 id={titleId} className="m-0 text-3xl font-semibold leading-3xl tracking-slight text-text-primary">
           {copy.title}
@@ -317,7 +317,7 @@ function HiredModal({ order, onClose }: { order: Order; onClose: () => void }) {
           Go to Order
         </Link>
         {order.payType !== "hourly" && (
-          <p className="m-0 flex flex-wrap items-center justify-center gap-[8px] text-sm leading-sm text-text-secondary">
+          <p className="m-0 flex flex-wrap items-center justify-center gap-4 text-sm leading-sm text-text-secondary">
             <TestnetDemoBadge /> Paid from your demo wallet. No real money moved.
           </p>
         )}

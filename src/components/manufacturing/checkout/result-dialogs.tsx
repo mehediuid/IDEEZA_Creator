@@ -25,9 +25,9 @@ export function PaidDialog({ orderId, crypto, onClose }: { orderId: string; cryp
   const order = orderOf(useManufacturing().data, orderId);
   return (
     <ModalFrame open onClose={onClose} title="Payment Successful" labelledBy={titleId} describedBy={`${titleId}-body`} size="xs" initialFocus={go}>
-      <div className="flex flex-col items-center gap-[16px] pb-[8px] text-center">
-        <span aria-hidden className="inline-flex size-[60px] items-center justify-center rounded-full bg-bg-success text-text-on-brand">
-          <Icon icon={Tick02Icon} size={36} strokeWidth={2.5} />
+      <div className="flex flex-col items-center gap-8 pb-4 text-center">
+        <span aria-hidden className="inline-flex size-[64px] items-center justify-center rounded-full bg-bg-success text-text-on-brand">
+          <Icon icon={Tick02Icon} size={32} strokeWidth={2.5} />
         </span>
         <h2 id={titleId} className="m-0 text-3xl font-semibold leading-3xl tracking-slight text-text-primary">
           Payment Successful
@@ -40,7 +40,7 @@ export function PaidDialog({ orderId, crypto, onClose }: { orderId: string; cryp
         <Link ref={go} href={orderHref(orderId)} className={cn(buttonVariants({ hierarchy: "primary", size: "lg" }), "w-full")}>
           View Order
         </Link>
-        <p className="m-0 flex flex-wrap items-center justify-center gap-[8px] text-sm leading-sm text-text-secondary">
+        <p className="m-0 flex flex-wrap items-center justify-center gap-4 text-sm leading-sm text-text-secondary">
           <TestnetDemoBadge /> {crypto ? "Paid from your demo wallet. No real money moved." : "Test mode · nothing is charged"}
         </p>
       </div>
@@ -62,7 +62,7 @@ export function FailedDialog({ reason, onCancel, onRetry }: { reason: string; on
       role="alertdialog"
       initialFocus={retry}
       footer={
-        <div className="grid w-full grid-cols-2 gap-[12px]">
+        <div className="grid w-full grid-cols-2 gap-6">
           <Button hierarchy="secondary" size="lg" onClick={onCancel}>
             Cancel
           </Button>
@@ -72,8 +72,8 @@ export function FailedDialog({ reason, onCancel, onRetry }: { reason: string; on
         </div>
       }
     >
-      <div className="flex flex-col items-center gap-[12px] pb-[8px] text-center">
-        <span aria-hidden className="inline-flex size-[60px] items-center justify-center rounded-full bg-bg-error-subtle text-[color:var(--color-icon-error)]">
+      <div className="flex flex-col items-center gap-6 pb-4 text-center">
+        <span aria-hidden className="inline-flex size-[64px] items-center justify-center rounded-full bg-bg-error-subtle text-[color:var(--color-icon-error)]">
           <Icon icon={Alert02Icon} size={32} />
         </span>
         <h2 id={titleId} className="m-0 text-3xl font-semibold leading-3xl tracking-slight text-text-primary">

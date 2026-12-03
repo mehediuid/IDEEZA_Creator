@@ -6,7 +6,7 @@
 
 import { cn } from "@/lib/utils";
 
-const LINE = "h-[3px] rounded-full bg-border";
+const LINE = "h-[2px] rounded-full bg-border";
 const BLOCK = "rounded-sm bg-border";
 
 /** Widths of the text lines each layout draws. */
@@ -74,7 +74,7 @@ function Body({ shot }: { shot: number }) {
       return (
         <div className="flex flex-1 flex-col gap-2 rounded-sm bg-border-strong p-2">
           {LINES[4].map((w, i) => (
-            <span key={i} className={cn("h-[3px] rounded-full bg-bg-subtle", w)} />
+            <span key={i} className={cn("h-[2px] rounded-full bg-bg-subtle", w)} />
           ))}
         </div>
       );

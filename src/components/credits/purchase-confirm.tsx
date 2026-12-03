@@ -38,7 +38,7 @@ export function PurchaseConfirm({
       <p className="text-md leading-md text-text-primary">
         {what} costs {usd(amount)}, more than the {usd(limit)} you asked to confirm.
       </p>
-      <p className="mt-[8px]">You can change that amount in Credit alerts and limits on the Credits tab.</p>
+      <p className="mt-4">You can change that amount in Credit alerts and limits on the Credits tab.</p>
     </ConfirmDialog>
   );
 }

@@ -255,8 +255,8 @@ function Empty({ tab, anySent, draftId }: { tab: QuotesTab; anySent: boolean; dr
         ? { icon: Clock01Icon, title: "No activity yet", body: "What happens to your quote requests shows here, newest first.", action: null }
         : { icon: DeliveryBox01Icon, title: "No accepted quote yet", body: "Accept a quote and pay for it at checkout. It shows here with its order.", action: seeAll };
   return (
-    <div className="flex justify-center py-[48px]">
-      <StateCard tone="empty" icon={<Icon icon={card.icon} size={28} />} title={card.title} body={card.body} action={card.action ?? undefined} />
+    <div className="flex justify-center py-24">
+      <StateCard tone="empty" icon={<Icon icon={card.icon} size={24} />} title={card.title} body={card.body} action={card.action ?? undefined} />
     </div>
   );
 }
@@ -301,7 +301,7 @@ function Activity({ lines, draftId, anySent, flows }: { lines: ActivityLine[]; d
           <li key={`${l.quoteId}-${l.at}-${l.kind}-${i}`} className="flex gap-6 pb-8 last:pb-0">
             {/* The dot, and the line down to the next one. */}
             <span aria-hidden className="relative flex w-[20px] shrink-0 justify-center">
-              <span className="mt-[2px] size-[20px] rounded-full border-4 border-solid border-bg-brand-subtle bg-bg-brand" />
+              <span className="mt-1 size-[20px] rounded-full border-4 border-solid border-bg-brand-subtle bg-bg-brand" />
               {i < lines.length - 1 && <span className="absolute bottom-[-32px] top-[22px] w-[2px] bg-border-brand" />}
             </span>
             <div className="flex min-w-0 flex-col gap-1">

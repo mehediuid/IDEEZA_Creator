@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 /** The eyebrow chip over a section title — Figma 18532:51828. */
 export function LandingEyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex rounded-[40px] bg-[var(--color-bg-surface)] p-2", className)}>
-      <span className="flex h-[32px] items-center justify-center whitespace-nowrap rounded-[40px] border-solid border border-[var(--color-border-default)] bg-[var(--color-bg-page)] px-7 py-3 font-display text-md font-medium leading-md tracking-normal text-[color:var(--color-text-primary)]">
+    <div className={cn("flex rounded-full bg-[var(--color-bg-surface)] p-2", className)}>
+      <span className="flex h-[32px] items-center justify-center whitespace-nowrap rounded-full border-solid border border-[var(--color-border-default)] bg-[var(--color-bg-page)] px-7 py-3 font-display text-md font-medium leading-md tracking-normal text-[color:var(--color-text-primary)]">
         {children}
       </span>
     </div>
@@ -31,9 +31,9 @@ export function LandingSectionHeader({
   id?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center gap-[28px] text-center", className)}>
+    <div className={cn("flex flex-col items-center gap-12 text-center", className)}>
       <LandingEyebrow>{eyebrow}</LandingEyebrow>
-      <div className="flex w-full flex-col items-center gap-[28px] font-display font-semibold">
+      <div className="flex w-full flex-col items-center gap-12 font-display font-semibold">
         <h2
           id={id}
           className="w-full text-6xl leading-6xl tracking-snug text-[color:var(--color-text-primary)]"

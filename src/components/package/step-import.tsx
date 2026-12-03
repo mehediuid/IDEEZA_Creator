@@ -224,7 +224,7 @@ export function ImportResult() {
         </PreviewCard>
       </div>
 
-      <dl className="grid grid-cols-2 gap-[var(--spacing-6)] rounded-[var(--radius-xl)] border border-border bg-bg-surface p-[var(--spacing-7)] sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-[var(--spacing-6)] rounded-[var(--radius-xl)] border border-border bg-bg-surface p-[var(--spacing-7)] md:grid-cols-4">
         {[
           ["Pins", String(pins)],
           ["Electrical pads", String(pads)],

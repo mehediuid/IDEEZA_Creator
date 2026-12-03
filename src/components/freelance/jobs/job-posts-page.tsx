@@ -64,7 +64,7 @@ const COLUMNS: readonly Column<JobRow>[] = [
         <Link
           href={`${jobHref(r.job.id)}#proposals`}
           aria-label={`${r.proposals} ${r.proposals === 1 ? "proposal" : "proposals"} on ${r.job.title}`}
-          className="relative z-[1] inline-flex min-h-[32px] items-center gap-[8px] rounded-sm text-text-primary outline-none transition-colors duration-fast hover:text-text-brand focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
+          className="relative z-sticky inline-flex min-h-[32px] items-center gap-4 rounded-sm text-text-primary outline-none transition-colors duration-fast hover:text-text-brand focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
         >
           <span className="tabular-nums">{r.proposals}</span>
           <Icon icon={ArrowRight02Icon} size={18} />
@@ -89,7 +89,7 @@ const COLUMNS: readonly Column<JobRow>[] = [
     key: "status",
     label: "Status",
     cell: (r) => (
-      <span className="inline-flex flex-col items-end gap-[4px] [@container(min-width:720px)]:items-start">
+      <span className="inline-flex flex-col items-end gap-2 [@container(min-width:720px)]:items-start">
         <JobStateChip state={r.state} label={JOB_STATE_LABEL[r.state]} />
         {r.state === "offerPending" && r.offer && <span className="whitespace-nowrap text-sm leading-sm text-text-secondary">Expires {dateText(r.offer.expiresAt)}</span>}
       </span>
@@ -120,10 +120,10 @@ function JobPosts() {
     return (
       <>
         <h1 className="sr-only">My Jobs</h1>
-        <div className="flex justify-center py-[64px]">
+        <div className="flex justify-center py-32">
           <StateCard
             tone="empty"
-            icon={<Icon icon={PackageOpenIcon} size={36} />}
+            icon={<Icon icon={PackageOpenIcon} size={32} />}
             title="No jobs posted yet"
             body="Post your first job to start receiving proposals from skilled freelancers. It's free to post — you only pay when you're ready to hire."
             action={<PostJobLink label="Post Your First Job" />}
@@ -139,7 +139,7 @@ function JobPosts() {
   return (
     <>
       <PageHeader title="My Jobs" actions={<PostJobLink label="Post a Job" />} />
-      <div className="flex flex-col gap-[24px]">
+      <div className="flex flex-col gap-12">
         <StatCards
           items={[
             { label: "Active Jobs", value: stats.active },
@@ -147,7 +147,7 @@ function JobPosts() {
             { label: "Total jobs", value: stats.total },
           ]}
         />
-        <div className="flex flex-col gap-[16px]">
+        <div className="flex flex-col gap-8">
           <ListToolbar<JobFilter>
             query={query}
             onQuery={setQuery}
@@ -169,7 +169,7 @@ function JobPosts() {
               <Pager page={page} pageCount={pageCount} onChange={setPage} />
             </>
           ) : (
-            <div role="status" className="flex flex-col items-start gap-[8px] rounded-xl border border-solid border-border-subtle px-[16px] py-[20px]">
+            <div role="status" className="flex flex-col items-start gap-4 rounded-xl border border-solid border-border-subtle px-8 py-10">
               <p className="m-0 text-md leading-md text-text-primary">
                 {query.trim() ? `No jobs match “${query.trim()}”${filter !== "all" ? ` with the status ${JOB_STATE_LABEL[filter]}` : ""}.` : `No jobs with the status ${filter === "all" ? "" : JOB_STATE_LABEL[filter]}.`}
               </p>

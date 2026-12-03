@@ -79,15 +79,15 @@ export function YourReportsCard() {
       title="Your reports"
       description="Every report you sent from this browser. Nobody reviews reports in the app yet, so each one is received and not reviewed."
     >
-      <p className="m-0 max-w-[62ch] pt-[8px] text-md font-medium leading-md text-text-primary">
+      <p className="m-0 max-w-[62ch] pt-4 text-md font-medium leading-md text-text-primary">
         If you or someone else is in danger, contact your local emergency services now. IDEEZA can&apos;t act in real time.
       </p>
       {rows === null ? null : rows.length === 0 ? (
-        <p className={`${NOTE} pt-[8px]`}>
+        <p className={`${NOTE} pt-4`}>
           You haven&apos;t reported anything from this browser. To report a profile, a post, a comment or a message, use its ⋯ menu.
         </p>
       ) : (
-        <ul role="list" className="m-0 mt-[8px] flex flex-col pl-0">
+        <ul role="list" className="m-0 mt-4 flex flex-col pl-0">
           {rows.map((r) => (
             <ReportItem key={r.id} row={r} />
           ))}
@@ -108,25 +108,25 @@ function ReportItem({ row }: { row: ReportRow }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="-mx-[8px] flex min-h-[44px] w-[calc(100%+16px)] items-start gap-[12px] rounded-lg px-[8px] py-[12px] text-left outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="-mx-4 flex min-h-[44px] w-[calc(100%+16px)] items-start gap-6 rounded-lg px-4 py-6 text-left outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
       >
-        <span aria-hidden className="mt-[2px] flex size-[32px] shrink-0 items-center justify-center rounded-full bg-bg-brand-subtle text-text-brand">
+        <span aria-hidden className="mt-1 flex size-[32px] shrink-0 items-center justify-center rounded-full bg-bg-brand-subtle text-text-brand">
           <Icon icon={KIND_ICON[row.kind]} size={16} />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="text-md font-medium leading-md text-text-primary [overflow-wrap:anywhere]">{row.what}</span>
           <span className="text-sm leading-sm text-text-tertiary">
             {row.at !== null ? dates.dateTime(row.at) : "Date not kept"} · {row.status}
           </span>
         </span>
-        <span aria-hidden className="mt-[6px] shrink-0 text-text-tertiary">
+        <span aria-hidden className="mt-3 shrink-0 text-text-tertiary">
           <Icon icon={open ? ArrowUp01Icon : ArrowDown01Icon} size={20} />
         </span>
       </button>
       {open && (
-        <div id={panelId} className="mb-[12px] ml-[44px] flex flex-col gap-[8px] rounded-lg bg-bg-subtle px-[12px] py-[12px]">
+        <div id={panelId} className="mb-6 ml-20 flex flex-col gap-4 rounded-lg bg-bg-subtle px-6 py-6">
           {row.quote && <p className="m-0 max-w-[62ch] text-md leading-md text-text-primary [overflow-wrap:anywhere]">“{row.quote}”</p>}
-          <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-[16px] gap-y-[4px] text-md leading-md">
+          <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-8 gap-y-2 text-md leading-md">
             <dt className="text-text-tertiary">Reason</dt>
             <dd className="m-0 text-text-primary">{row.reason ?? "Not kept for this kind of report"}</dd>
             {row.note && (

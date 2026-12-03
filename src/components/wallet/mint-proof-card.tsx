@@ -52,17 +52,17 @@ export function MintProofCard({
   return (
     <section
       aria-labelledby={headingId}
-      className={cn("flex flex-col gap-[10px] rounded-lg border border-solid border-border bg-bg-surface p-[16px]", className)}
+      className={cn("flex flex-col gap-5 rounded-lg border border-solid border-border bg-bg-surface p-8", className)}
     >
-      <div className="flex flex-wrap items-center gap-[8px]">
+      <div className="flex flex-wrap items-center gap-4">
         <h3 id={headingId} className="text-md font-semibold text-text-primary">
           {title}
         </h3>
         <TestnetDemoBadge />
       </div>
-      <dl className="flex flex-col gap-[10px] text-md">
+      <dl className="flex flex-col gap-5 text-md">
         {rows.map((r) => (
-          <div key={r.key} className="flex flex-col gap-[2px]">
+          <div key={r.key} className="flex flex-col gap-1">
             <dt className="text-sm font-medium text-text-tertiary">{r.label}</dt>
             <dd className="font-medium text-text-primary tabular-nums">
               <Parts parts={r.value} />

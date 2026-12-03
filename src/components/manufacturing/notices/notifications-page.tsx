@@ -78,9 +78,9 @@ function NotificationsBody() {
       {!feed.hydrated ? (
         <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-6">
           <Skeleton className="h-[36px] w-[200px]" />
-          <Skeleton className="h-[72px] w-full" />
-          <Skeleton className="h-[72px] w-full" />
-          <Skeleton className="h-[72px] w-full" />
+          <Skeleton className="h-[64px] w-full" />
+          <Skeleton className="h-[64px] w-full" />
+          <Skeleton className="h-[64px] w-full" />
         </div>
       ) : (
         <div className="flex flex-col gap-8">
@@ -150,7 +150,7 @@ function NoticeRow({ notice: n, read }: { notice: Notice; read: boolean }) {
             {n.tag} · <time dateTime={new Date(n.at).toISOString()}>{dateTimeText(n.at)}</time>
           </span>
         </span>
-        <span aria-hidden className={cn("mt-[8px] size-[8px] shrink-0 rounded-full", read ? "bg-transparent" : "bg-bg-brand")} />
+        <span aria-hidden className={cn("mt-4 size-[8px] shrink-0 rounded-full", read ? "bg-transparent" : "bg-bg-brand")} />
       </Link>
     </li>
   );

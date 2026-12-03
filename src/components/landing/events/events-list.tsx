@@ -20,21 +20,16 @@ import { LandingEyebrow } from "@/components/landing/section-header";
 import { cn } from "@/lib/utils";
 import { EVENTS, type IdeezaEvent } from "./data";
 
-const FRAME = "block rounded-[20px] border-solid border border-[rgba(210,197,252,0.2)] p-[12px] focus-visible:outline-none focus-visible:shadow-focus-brand";
-const PHOTO = "relative flex flex-col justify-end overflow-hidden rounded-[14px] border-solid border border-[var(--color-border-strong)]";
+const FRAME = "block rounded-2xl border-solid border border-[color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-pressed)*100%),transparent)] p-6 focus-visible:outline-none focus-visible:shadow-focus-brand";
+const PHOTO = "relative flex flex-col justify-end overflow-hidden rounded-xl border-solid border border-[var(--color-border-strong)]";
 const FADE = "absolute inset-0 bg-[linear-gradient(180deg,transparent_44.568%,var(--color-bg-page)_107.21%)]";
 
 /** "View All" and its glass pill (Figma 18632:45971 / 18632:45991). */
 function ViewAll({ big }: { big?: boolean }) {
   return (
     <span className="relative flex shrink-0 items-center gap-8">
-      <span className="font-display text-2xl font-medium leading-[30px] tracking-normal text-[color:var(--color-text-secondary)]">View All</span>
-      <span
-        className={cn(
-          "flex items-center justify-center rounded-[64px] bg-[var(--color-glass-highlight)] px-[24px] py-[8px] text-[color:var(--color-white)] transition-colors duration-fast ease-standard group-hover:bg-[var(--color-glass-border-subtle)]",
-          big ? "h-[56px] w-[69px]" : "h-[48px] w-[59px]",
-        )}
-      >
+      <span className="font-display text-2xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">View All</span>
+      <span className="flex h-[48px] w-[64px] items-center justify-center rounded-full bg-[var(--color-glass-highlight)] px-12 py-4 text-[color:var(--color-icon-on-brand)] transition-colors duration-fast ease-standard group-hover:bg-[var(--color-glass-border-subtle)]">
         <HugeiconsIcon icon={ArrowUpRight01Icon} size={big ? 24 : 22} color="currentColor" strokeWidth={1.5} />
       </span>
     </span>
@@ -65,9 +60,9 @@ function Featured({ e }: { e: IdeezaEvent }) {
 
 function Row({ e }: { e: IdeezaEvent }) {
   return (
-    <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
+    <div className="flex flex-col gap-12 xl:flex-row xl:items-start xl:justify-between">
       {/* Figma 18542:23896 / 18542:23909 — the words, 435–444 wide. */}
-      <div className="flex flex-col gap-16 lg:w-[444px] lg:shrink-0 lg:gap-[64px]">
+      <div className="flex flex-col gap-16 xl:w-[444px] xl:shrink-0 xl:gap-32">
         <div className="flex flex-col gap-2 border-0 border-b border-solid border-[var(--color-border-default)] pb-16 font-display">
           <h2 className="text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)] xl:text-6xl xl:leading-6xl xl:tracking-snug">
             {e.title}
@@ -81,7 +76,7 @@ function Row({ e }: { e: IdeezaEvent }) {
               <li
                 key={s.id}
                 className={cn(
-                  "pb-10 font-display text-2xl font-medium leading-[30px] tracking-normal text-[color:var(--color-text-disabled)]",
+                  "pb-10 font-display text-2xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-disabled)]",
                   i < e.stops!.length - 1 && "border-0 border-b-[0.7px] border-solid border-[var(--color-border-default)]",
                 )}
               >
@@ -93,8 +88,8 @@ function Row({ e }: { e: IdeezaEvent }) {
       </div>
 
       {/* Figma 18542:23900 — the photo card, 679 × 484, View All at the bottom-left. */}
-      <Link href={`/events/${e.slug}`} aria-label={`${e.title} — view all photos`} className={cn(FRAME, "group w-full lg:w-[679px] lg:shrink-0")}>
-        <div className={cn(PHOTO, "h-[300px] p-12 md:h-[400px] lg:h-[460px]")}>
+      <Link href={`/events/${e.slug}`} aria-label={`${e.title} — view all photos`} className={cn(FRAME, "group w-full xl:w-[679px] xl:shrink-0")}>
+        <div className={cn(PHOTO, "h-[300px] p-12 md:h-[400px] xl:h-[460px]")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={e.cover} alt={e.coverAlt} width={1600} height={1067} loading="lazy" className="absolute inset-0 block size-full object-cover" />
           <div aria-hidden className={FADE} />
@@ -109,11 +104,11 @@ export function EventsList() {
   const [first, ...rest] = EVENTS;
   return (
     <section aria-labelledby="events-page-title" className="relative bg-[var(--color-bg-page)]">
-      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-24 px-8 pb-40 pt-[136px] md:pt-[180px] xl:gap-[64px] xl:px-0 xl:pb-[148px] xl:pt-[208px]">
+      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-24 px-8 pb-40 pt-[136px] md:pt-[180px] xl:gap-32 xl:px-0 xl:pb-[148px] xl:pt-[208px]">
         {/* Figma 18542:23874 — the header, 28 apart. */}
-        <div className="flex flex-col items-start gap-[28px]">
+        <div className="flex flex-col items-start gap-12">
           <LandingEyebrow>Events</LandingEyebrow>
-          <div className="flex max-w-[867px] flex-col gap-[28px] font-display font-semibold">
+          <div className="flex max-w-[867px] flex-col gap-12 font-display font-semibold">
             <h1
               id="events-page-title"
               className="text-6xl leading-6xl tracking-snug text-[color:var(--color-text-primary)] md:text-7xl md:leading-7xl md:tracking-tight"

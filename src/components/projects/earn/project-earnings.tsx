@@ -56,7 +56,7 @@ export function ProjectEarnings({
         Your earnings
       </h3>
 
-      <dl className="m-0 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <dl className="m-0 grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="flex flex-col gap-1">
           <dt className="text-sm font-medium text-text-secondary">Paid to you from sales</dt>
           <dd className="m-0 text-md font-semibold tabular-nums text-text-primary">{coins || "Nothing yet"}</dd>
@@ -83,7 +83,7 @@ export function ProjectEarnings({
         // The reset colours every a:hover as a link; the button keeps its own text colour.
         className={cn(
           buttonVariants({ hierarchy: "secondary", size: "lg" }),
-          "self-start hover:text-[color:var(--color-button-secondary-text)] max-sm:w-full",
+          "self-start hover:text-[color:var(--color-button-secondary-text)] max-md:w-full",
           TAP,
         )}
       >

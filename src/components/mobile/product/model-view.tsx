@@ -342,7 +342,7 @@ function PartSheet({
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="-mr-[10px] inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-[color:var(--color-icon-default)] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="-mr-5 inline-flex size-[44px] shrink-0 items-center justify-center rounded-full text-[color:var(--color-icon-default)] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <Icon icon={Cancel01Icon} size={22} />
         </button>

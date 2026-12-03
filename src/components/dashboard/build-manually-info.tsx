@@ -43,7 +43,7 @@ export function BuildManuallyInfo({
   return (
     <section
       aria-labelledby="manual-info-label"
-      className="rounded-2xl border border-border bg-bg-surface p-[20px]"
+      className="rounded-2xl border border-border bg-bg-surface p-10"
     >
       <p
         id="manual-info-label"
@@ -51,20 +51,20 @@ export function BuildManuallyInfo({
       >
         Five stages, one project
       </p>
-      <p className="mt-[6px] text-md leading-relaxed text-text-secondary">
+      <p className="mt-3 text-md leading-relaxed text-text-secondary">
         Design every piece yourself — no AI prompts. Everything saves as you
         go, as a draft only you can see.
       </p>
 
       <ul
         role="list"
-        className="mt-[16px] grid gap-[8px] sm:grid-cols-2"
+        className="mt-8 grid gap-4 md:grid-cols-2"
       >
         {STAGES.map((stage, i) => (
           <li
             key={stage.label}
             // An odd last stage spans the row rather than sit alone.
-            className={`flex items-center gap-[12px] rounded-lg border border-border bg-bg-page px-[12px] py-[10px]${i === STAGES.length - 1 && STAGES.length % 2 === 1 ? " sm:col-span-2" : ""}`}
+            className={`flex items-center gap-6 rounded-lg border border-border bg-bg-page px-6 py-5${i === STAGES.length - 1 && STAGES.length % 2 === 1 ? " md:col-span-2" : ""}`}
           >
             <span
               aria-hidden
@@ -84,7 +84,7 @@ export function BuildManuallyInfo({
         ))}
       </ul>
 
-      <div className="mt-[20px] flex flex-wrap items-center justify-between gap-[12px]">
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-6">
         <p className="text-sm text-text-tertiary">
           You can switch back to{" "}
           <span className="font-semibold text-text-secondary">

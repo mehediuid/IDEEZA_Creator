@@ -21,13 +21,13 @@ export const HERO_MEDIA = {
 };
 
 /** One section's frame: the page width, the sticky bars' scroll offset, the vertical rhythm. */
-export const SECTION = "mx-auto w-full max-w-[1260px] scroll-mt-[160px] px-8 py-40 md:py-48 min-[1292px]:px-0";
+export const SECTION = "mx-auto w-full max-w-[1260px] scroll-mt-[156px] px-8 py-40 md:py-48 xl:px-0";
 
 /** A hairline that reads on the dark page without a box around everything. */
-export const HAIRLINE = "border-[color:color-mix(in_srgb,var(--color-white)_10%,transparent)]";
+export const HAIRLINE = "border-[color:var(--color-glass-border-subtle)]";
 
 /** A quiet raised surface, for the few blocks that need one (no blur, no glow). */
-export const SURFACE = "border border-solid border-[color:color-mix(in_srgb,var(--color-white)_8%,transparent)] bg-[color:color-mix(in_srgb,var(--color-white)_3%,transparent)]";
+export const SURFACE = "border border-solid border-[color:var(--color-glass-border-subtle)] bg-[var(--color-bg-surface)]";
 
 /**
  * A section heading, left-aligned: the title says the point, the lead says
@@ -77,7 +77,7 @@ export function Initials({ name, className }: { name: string; className?: string
     .join("")
     .slice(0, 2);
   return (
-    <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-full bg-[color:color-mix(in_srgb,var(--color-violet-600)_28%,transparent)] font-semibold text-[color:var(--color-violet-200)]", className)}>
+    <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-full bg-[var(--color-bg-brand-subtle)] font-semibold text-[color:var(--color-text-ai)]", className)}>
       {s}
     </span>
   );

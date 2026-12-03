@@ -634,7 +634,7 @@ function CopyRow({
             aria-valuenow={units.made}
             className="h-[6px] w-full overflow-hidden rounded-full bg-bg-subtle"
           >
-            <div className="h-full rounded-full bg-[color:var(--color-violet-500)]" style={{ width: `${units.allowance ? (units.made / units.allowance) * 100 : 0}%` }} />
+            <div className="h-full rounded-full bg-bg-brand" style={{ width: `${units.allowance ? (units.made / units.allowance) * 100 : 0}%` }} />
           </div>
           <span className="text-md tabular-nums text-text-primary">{unitsLineOf(units)}</span>
           {resale && (
@@ -654,7 +654,7 @@ function CopyRow({
             aria-disabled={sendBlocked ? true : undefined}
             aria-describedby={sendLine ? `${sendId} ${noteId}` : noteId}
             onClick={sendCopy}
-            className={cn("max-md:min-h-[var(--touch-min)]", sendBlocked && "cursor-not-allowed opacity-60")}
+            className={cn("max-md:min-h-[var(--touch-min)]", sendBlocked && "cursor-not-allowed opacity-[var(--opacity-disabled)]")}
           >
             Send to manufacturing
           </Button>
@@ -686,7 +686,7 @@ function CopyRow({
               className={cn(
                 "ml-auto",
                 size === "md" ? "[@container(max-width:559px)]:hidden" : "[@container(min-width:560px)]:hidden",
-                blocked && "cursor-not-allowed opacity-60",
+                blocked && "cursor-not-allowed opacity-[var(--opacity-disabled)]",
               )}
             >
               Download files
@@ -887,7 +887,7 @@ function RuleList({ tone, items, label }: { tone: "can" | "cant"; items: string[
       <ul role="list" className="m-0 flex list-none flex-col gap-3 p-0">
         {items.map((t) => (
           <li key={t} className="flex items-start gap-3 text-md leading-md text-text-primary">
-            <span aria-hidden className={cn("mt-[2px] inline-flex shrink-0", can ? "text-text-success" : "text-text-error")}>
+            <span aria-hidden className={cn("mt-1 inline-flex shrink-0", can ? "text-text-success" : "text-text-error")}>
               <Icon icon={can ? Tick02Icon : Cancel01Icon} size={16} />
             </span>
             {t}

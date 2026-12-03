@@ -30,10 +30,10 @@ export function ShowFilesDialog({ open, onClose, name, files }: { open: boolean;
       {files.length === 0 ? (
         <p className="m-0 text-md leading-md text-text-secondary">No files yet: the build made nothing a manufacturer needs.</p>
       ) : (
-        <div className="flex flex-col gap-[12px]">
+        <div className="flex flex-col gap-6">
           <ul role="list" className="m-0 flex list-none flex-col rounded-xl border border-solid border-border p-0">
             {files.map((f, i) => (
-              <li key={`${f.name}-${i}`} className="flex items-center gap-[12px] border-x-0 border-b-0 border-t border-solid border-border px-[16px] py-[12px] first:border-t-0">
+              <li key={`${f.name}-${i}`} className="flex items-center gap-6 border-x-0 border-b-0 border-t border-solid border-border px-8 py-6 first:border-t-0">
                 <span aria-hidden className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-lg bg-bg-subtle text-text-secondary">
                   <Icon icon={KIND[f.kind].icon} size={18} />
                 </span>

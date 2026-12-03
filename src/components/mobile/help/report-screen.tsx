@@ -432,7 +432,7 @@ export function ReportScreen() {
         }
       >
         <span aria-hidden className="self-center text-text-success">
-          <Icon icon={CheckmarkCircle02Icon} size={40} />
+          <Icon icon={CheckmarkCircle02Icon} size={32} />
         </span>
         {/* The web's no-reply line (support/report-problem.tsx), and Your reports as a link. */}
         <p role="status" className={cn(T.body, "text-center text-text-primary")}>

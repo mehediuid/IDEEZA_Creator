@@ -79,8 +79,8 @@ export function CheckEmail() {
           This browser wouldn&apos;t save that. Check that it allows this site to store data, then try again.
         </p>
       ) : null}
-      <div className="flex flex-col gap-[4px]">
-        <div className="flex flex-wrap items-center gap-x-[4px]">
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-x-2">
           <p className="m-0 text-md leading-md text-text-secondary">Didn&apos;t get it?</p>
           <Button
             hierarchy="ghost"

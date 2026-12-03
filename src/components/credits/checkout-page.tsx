@@ -78,7 +78,7 @@ export function CheckoutPage() {
 
 function NothingToBuy({ line }: { line?: string }) {
   return (
-    <div className="flex flex-col items-start gap-[12px] py-[24px]">
+    <div className="flex flex-col items-start gap-6 py-12">
       <h1 className="text-4xl font-semibold leading-4xl text-text-primary">Nothing to pay for</h1>
       <p className="max-w-[62ch] text-lg leading-lg text-text-secondary">
         {line ?? "This link doesn't name a plan or credits to buy. Choose one on Plan & pricing."}
@@ -408,26 +408,26 @@ function Checkout({ order }: { order: CheckoutOrder }) {
   );
 
   return (
-    <div className="flex flex-col gap-[32px] pb-[24px]">
+    <div className="flex flex-col gap-16 pb-12">
       <PageHeader title="Payment details" className="mb-0" />
       {/* Form and summary switch on the page container (main's width), never
           the window: under 1024 the summary stacks under the form. */}
       <div className={NARROW_WITH_RAIL}>
-        <div className={cn(NARROW_COLUMN, "flex flex-col gap-[32px]")}>
+        <div className={cn(NARROW_COLUMN, "flex flex-col gap-16")}>
           {fromPaid && (
-            <section aria-labelledby="confirm-upgrade" className="flex flex-col gap-[16px]">
+            <section aria-labelledby="confirm-upgrade" className="flex flex-col gap-8">
               <h2 id="confirm-upgrade" className="text-2xl font-semibold leading-2xl text-text-primary">
                 Confirm your upgrade
               </h2>
-              <div className="grid grid-cols-2 gap-[16px] max-sm:grid-cols-1">
+              <div className="grid grid-cols-2 gap-8 max-md:grid-cols-1">
                 <PlanTile label="From" name={current.name} line={`${usd(priceOf(sub.tier, sub.cycle).perMonth)} / month${sub.cycle === "yearly" ? " · annual" : ""}`} />
                 <PlanTile label="Upgrading to" name={target!.name} line={`${usd(per!.perMonth)} / month${cycle === "yearly" ? " · annual" : ""}`} brand />
               </div>
-              <div className="flex items-start gap-[12px] rounded-xl bg-bg-subtle p-[16px]">
-                <span aria-hidden className="mt-[2px] text-text-brand">
+              <div className="flex items-start gap-6 rounded-xl bg-bg-subtle p-8">
+                <span aria-hidden className="mt-1 text-text-brand">
                   <Icon icon={InformationCircleIcon} size={20} />
                 </span>
-                <div className="flex flex-col gap-[4px]">
+                <div className="flex flex-col gap-2">
                   <p className="text-lg font-semibold leading-lg text-text-brand">Important</p>
                   <p className="text-md leading-md text-text-secondary">
                     Your plan becomes {target!.name} now. The unused time on {current.name} comes off today&apos;s price, and the next
@@ -466,7 +466,7 @@ function Checkout({ order }: { order: CheckoutOrder }) {
 
 function PlanTile({ label, name, line, brand }: { label: string; name: string; line: string; brand?: boolean }) {
   return (
-    <div className={cn("flex flex-col gap-[4px] rounded-xl p-[20px]", brand ? "bg-bg-brand-subtle" : "bg-bg-subtle")}>
+    <div className={cn("flex flex-col gap-2 rounded-xl p-10", brand ? "bg-bg-brand-subtle" : "bg-bg-subtle")}>
       <span className="text-lg leading-lg text-text-secondary">{label}</span>
       <span className={cn("text-3xl font-semibold leading-3xl", brand ? "text-text-brand" : "text-text-primary")}>{name}</span>
       <span className="text-lg leading-lg text-text-secondary">{line}</span>

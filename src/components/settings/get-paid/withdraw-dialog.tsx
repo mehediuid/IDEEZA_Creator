@@ -43,7 +43,7 @@ import { IdentityForm } from "./identity";
 import { MethodFields, useMethodForm, type MethodDraft } from "./method-dialog";
 import { FIELD_ERROR, FIELD_HELP, FIELD_LABEL, FullAddress, networkName, TAP } from "./parts";
 
-const ROW = "flex items-baseline justify-between gap-[16px] text-md leading-md";
+const ROW = "flex items-baseline justify-between gap-8 text-md leading-md";
 
 const STEP_NAME: Record<WithdrawStep, string> = {
   identity: "Verify your identity",
@@ -220,7 +220,7 @@ function WithdrawBody({ store, earned, verified, onClose, onDone, onShowHistory 
   if (sent) {
     return (
       <ModalFrame open onClose={onClose} size="sm" sheet title="Withdrawal recorded">
-        <div className="flex flex-col items-start gap-[12px]">
+        <div className="flex flex-col items-start gap-6">
           <span aria-hidden className="text-text-success">
             <Icon icon={CheckmarkCircle02Icon} size={32} />
           </span>
@@ -228,10 +228,10 @@ function WithdrawBody({ store, earned, verified, onClose, onDone, onShowHistory 
             {formatUsd(sent.amount)} as {payoutLine(sent.amount, sent.token)} to {sent.to.label} on{" "}
             {sent.to.network ? networkName(sent.to.network) : "its network"}, reference <span className="font-mono">{sent.id}</span>.
           </p>
-          <p className="m-0 flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+          <p className="m-0 flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
             <TestnetDemoBadge /> Recorded as complete. No coins moved.
           </p>
-          <div className="flex w-full flex-wrap justify-end gap-[8px] pt-[8px]">
+          <div className="flex w-full flex-wrap justify-end gap-4 pt-4">
             <Button type="button" hierarchy="secondary" size="lg" className={TAP} onClick={onClose}>
               Close
             </Button>
@@ -269,13 +269,13 @@ function WithdrawBody({ store, earned, verified, onClose, onDone, onShowHistory 
       title="Withdraw"
       description={steps.length > 1 ? `Step ${at + 1} of ${steps.length}: ${STEP_NAME[step]}` : undefined}
       footer={
-        <div className="flex w-full flex-col gap-[8px]">
+        <div className="flex w-full flex-col gap-4">
           {failure && (
             <p role="alert" className={FIELD_ERROR}>
               {failure}
             </p>
           )}
-          <div className="flex flex-wrap items-center justify-end gap-[8px]">
+          <div className="flex flex-wrap items-center justify-end gap-4">
             {at > 0 && (
               <Button type="button" hierarchy="ghost" size="lg" className={cn("mr-auto", TAP)} onClick={() => setAt(at - 1)}>
                 Back
@@ -289,7 +289,7 @@ function WithdrawBody({ store, earned, verified, onClose, onDone, onShowHistory 
         </div>
       }
     >
-      <div ref={bodyRef} className="flex flex-col gap-[20px]">
+      <div ref={bodyRef} className="flex flex-col gap-10">
         {step === "identity" && (
           <>
             <p className="m-0 text-md leading-md text-text-secondary">Your first withdrawal asks who is withdrawing. You do this once.</p>
@@ -308,13 +308,13 @@ function WithdrawBody({ store, earned, verified, onClose, onDone, onShowHistory 
 
         {step === "amount" && (
           <>
-            <div className="flex items-center justify-between gap-[16px] rounded-xl bg-bg-subtle p-[16px]">
+            <div className="flex items-center justify-between gap-8 rounded-xl bg-bg-subtle p-8">
               <span className="text-md leading-md text-text-secondary">Available to withdraw</span>
               <span className="text-lg font-semibold leading-lg tabular-nums text-text-primary">{formatUsd(available)}</span>
             </div>
 
-            <fieldset className="m-0 flex flex-col gap-[4px] border-0 p-0">
-              <legend className={cn(FIELD_LABEL, "mb-[6px] p-0")}>Amount</legend>
+            <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+              <legend className={cn(FIELD_LABEL, "mb-3 p-0")}>Amount</legend>
               {(
                 [
                   ["full", formatUsd(available), "Your whole balance"],
@@ -323,7 +323,7 @@ function WithdrawBody({ store, earned, verified, onClose, onDone, onShowHistory 
               ).map(([value, label, hint]) => (
                 <label
                   key={value}
-                  className="flex min-h-[var(--touch-min)] cursor-pointer items-center gap-[12px] rounded-lg px-[12px] py-[8px] hover:bg-bg-subtle has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus"
+                  className="flex min-h-[var(--touch-min)] cursor-pointer items-center gap-6 rounded-lg px-6 py-4 hover:bg-bg-subtle has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus"
                 >
                   <input
                     type="radio"
@@ -341,7 +341,7 @@ function WithdrawBody({ store, earned, verified, onClose, onDone, onShowHistory 
                 </label>
               ))}
               {mode === "other" && (
-                <div className="flex flex-col gap-[6px] pl-[12px]">
+                <div className="flex flex-col gap-3 pl-6">
                   <label htmlFor={ids.other} className="sr-only">
                     Amount, in US dollars
                   </label>
@@ -379,10 +379,10 @@ function WithdrawBody({ store, earned, verified, onClose, onDone, onShowHistory 
             )}
 
             {target && (
-              <dl className="m-0 flex flex-col gap-[10px] rounded-xl border border-solid border-border p-[16px]">
-                <div className="flex flex-col gap-[2px]">
+              <dl className="m-0 flex flex-col gap-5 rounded-xl border border-solid border-border p-8">
+                <div className="flex flex-col gap-1">
                   <dt className="text-sm leading-sm text-text-secondary">To</dt>
-                  <dd className="m-0 flex flex-col gap-[2px] text-md leading-md text-text-primary">
+                  <dd className="m-0 flex flex-col gap-1 text-md leading-md text-text-primary">
                     <span className="font-medium">
                       {target.label}
                       {target.draft && <span className="font-regular text-text-secondary"> · new, becomes your default</span>}
@@ -402,13 +402,13 @@ function WithdrawBody({ store, earned, verified, onClose, onDone, onShowHistory 
                   <dt className="text-text-secondary">Withdrawal fee</dt>
                   <dd className="m-0 tabular-nums text-text-primary">$0.00</dd>
                 </div>
-                <div className={cn(ROW, "border-t border-solid border-border pt-[10px]")}>
+                <div className={cn(ROW, "border-t border-solid border-border pt-5")}>
                   <dt className="font-semibold text-text-primary">Total</dt>
                   <dd className="m-0 font-semibold tabular-nums text-text-primary">{amount ? formatUsd(amount) : "—"}</dd>
                 </div>
               </dl>
             )}
-            <p className="m-0 flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+            <p className="m-0 flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
               <TestnetDemoBadge />
               {`Paid in ${token}${token === "IDZ" ? ` at the demo rate ${IDZ_RATE_LINE}` : " (1 USDT = $1)"}. You sign it in the demo wallet.`}
             </p>

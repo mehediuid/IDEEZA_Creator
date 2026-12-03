@@ -260,7 +260,7 @@ function BuyCopy({
         type="button"
         hierarchy="primary"
         size="lg"
-        className={cn("h-[44px] w-full", held && "cursor-not-allowed opacity-60")}
+        className={cn("h-[44px] w-full", held && "cursor-not-allowed opacity-[var(--opacity-disabled)]")}
         aria-label={label}
         // Not `disabled`: that drops its focus before the wallet dialog reads its opener.
         aria-disabled={busy || held || undefined}

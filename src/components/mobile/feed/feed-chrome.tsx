@@ -41,7 +41,7 @@ export function FeedTopNav({ tab, onTab, guard }: { tab: FeedTab; onTab: (t: Fee
               className={cn(
                 T.name,
                 MEDIA_INK,
-                "flex h-full items-center rounded-md px-5 py-2 outline-none after:absolute after:inset-x-0 after:-inset-y-[8px] after:content-[''] focus-visible:ring-2 focus-visible:ring-border-focus relative",
+                "flex h-full items-center rounded-md px-5 py-2 outline-none after:absolute after:inset-x-0 after:-inset-y-4 after:content-[''] focus-visible:ring-2 focus-visible:ring-border-focus relative",
                 tab === t ? "bg-[var(--color-glass-fill-sm)]" : "bg-transparent",
               )}
             >
@@ -65,7 +65,7 @@ export function FeedTopNav({ tab, onTab, guard }: { tab: FeedTab; onTab: (t: Fee
               className={cn(
                 T.micro,
                 MEDIA_INK,
-                "pointer-events-none absolute right-[4px] top-[4px] inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[var(--color-text-error)] px-1",
+                "pointer-events-none absolute right-2 top-2 inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[var(--color-text-error)] px-1",
               )}
             >
               {badge > 99 ? "99+" : badge}

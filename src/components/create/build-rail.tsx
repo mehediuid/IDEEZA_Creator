@@ -64,8 +64,8 @@ export function BuildRail({
   const name = title?.trim() || job.projectChoiceName?.trim() || job.title;
 
   return (
-    <div className="flex flex-col gap-[20px] px-[18px] py-[20px]">
-      <div className="flex flex-col gap-[4px]">
+    <div className="flex flex-col gap-10 px-[var(--spacing-9)] py-10">
+      <div className="flex flex-col gap-2">
         <span className="text-sm font-semibold text-text-tertiary">
           {STATE_WORD[state]}
         </span>
@@ -81,7 +81,7 @@ export function BuildRail({
       </div>
 
       {products.map((product) => (
-        <section key={product.id} className="flex flex-col gap-[6px]">
+        <section key={product.id} className="flex flex-col gap-3">
           {/* A product's name, and — where the canvas can show it — the way to
               show it. Selection reads as the selected row everywhere else in
               the app reads: the quiet fill, not violet caps text. */}
@@ -92,7 +92,7 @@ export function BuildRail({
               disabled={!onPickProduct}
               aria-pressed={product.id === activeProductId}
               className={[
-                "w-full rounded-lg px-[6px] py-[5px] text-left text-sm font-semibold outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+                "w-full rounded-lg px-3 py-2 text-left text-sm font-semibold outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
                 product.id === activeProductId
                   ? "bg-bg-subtle text-text-primary"
                   : "text-text-secondary",
@@ -102,7 +102,7 @@ export function BuildRail({
               {product.name}
             </button>
           )}
-          <ul role="list" className="flex flex-col gap-[2px]">
+          <ul role="list" className="flex flex-col gap-1">
             {product.items
               .filter((i) => i.status !== "skipped")
               .map((item) => (
@@ -119,7 +119,7 @@ export function PipelineRow({ item }: { item: BuildItem }) {
   // Left out of the build by the maker: in its place, quiet, addable later.
   if (isLeftOut(item)) {
     return (
-      <li data-testid="pipeline-row" className="flex items-center gap-[8px] rounded-lg px-[6px] py-[5px] text-sm text-text-tertiary">
+      <li data-testid="pipeline-row" className="flex items-center gap-4 rounded-lg px-3 py-2 text-sm text-text-tertiary">
         <span aria-hidden className="inline-flex shrink-0">
           <Icon icon={Add01Icon} size={14} />
         </span>
@@ -140,7 +140,7 @@ export function PipelineRow({ item }: { item: BuildItem }) {
     <li
       data-testid="pipeline-row"
       className={[
-        "flex items-center gap-[8px] rounded-lg px-[6px] py-[5px] text-sm",
+        "flex items-center gap-4 rounded-lg px-3 py-2 text-sm",
         tone === "bad" ? "text-text-error" : "text-text-secondary",
         tone === "waiting" ? "text-text-tertiary" : "",
       ].join(" ")}

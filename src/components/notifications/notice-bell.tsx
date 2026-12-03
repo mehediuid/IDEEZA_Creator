@@ -27,7 +27,7 @@ export function BellCount({ count, className }: { count: number; className: stri
     <span
       aria-hidden
       className={cn(
-        "absolute inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[var(--color-text-error)] px-[4px] text-2xs font-bold leading-none text-text-inverse",
+        "absolute inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[var(--color-text-error)] px-2 text-2xs font-bold leading-2xs text-text-inverse",
         className,
       )}
     >
@@ -40,14 +40,14 @@ const LOOK = {
   phone: {
     button:
       "relative inline-flex h-[var(--touch-min)] w-[var(--touch-min)] items-center justify-center rounded-lg text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus",
-    count: "right-[2px] top-[2px]",
+    count: "right-1 top-1",
     icon: 20,
     panel: "w-[300px]",
   },
   editor: {
     button:
-      "relative inline-flex size-[34px] items-center justify-center rounded-lg text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:size-[var(--touch-min)]",
-    count: "right-[-2px] top-[-2px]",
+      "relative inline-flex size-[32px] items-center justify-center rounded-lg text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:size-[var(--touch-min)]",
+    count: "-right-1 -top-1",
     icon: 21,
     panel: "w-[340px]",
   },

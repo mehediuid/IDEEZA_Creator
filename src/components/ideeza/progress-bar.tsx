@@ -15,7 +15,7 @@ export function ProgressBar({ value, label, className }: { value: number; label:
       className={cn("h-[8px] w-full overflow-hidden rounded-sm bg-bg-subtle", className)}
     >
       <div
-        className="h-full w-full rounded-sm bg-bg-brand transition-transform duration-normal ease-out motion-reduce:transition-none"
+        className="h-full w-full rounded-sm bg-bg-brand transition-transform duration-normal ease-decelerate motion-reduce:transition-none"
         style={{ transform: `translateX(${v - 100}%)` }}
       />
     </div>

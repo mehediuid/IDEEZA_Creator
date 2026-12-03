@@ -89,7 +89,7 @@ export function Slider({
         // drop shadow.
         <span
           aria-hidden
-          className="pointer-events-none absolute -top-[26px] -translate-x-1/2 whitespace-nowrap rounded-full bg-bg-inverse px-[8px] py-[3px] text-xs font-semibold leading-xs tracking-wider text-text-inverse shadow-slider-value-label"
+          className="pointer-events-none absolute -top-[26px] -translate-x-1/2 whitespace-nowrap rounded-full bg-bg-inverse px-4 py-1 text-xs font-semibold leading-xs tracking-wider text-text-inverse shadow-slider-value-label"
           style={{ left: `calc(${pct}% + ${THUMB_PX / 2 - (pct / 100) * THUMB_PX}px)` }}
         >
           {valueLabel(value)}

@@ -33,7 +33,7 @@ import { motionReduced } from "@/lib/settings/appearance";
 export type TabDef<T extends string> = { id: T; label: string; icon?: React.ReactNode };
 
 export const TAB =
-  "inline-flex h-[36px] shrink-0 items-center whitespace-nowrap rounded-t-lg border-b-2 border-solid px-8 text-md font-semibold leading-md outline-none transition-colors duration-normal ease-out motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus max-md:h-[var(--touch-min)] [@media(pointer:coarse)]:h-[var(--touch-min)]";
+  "inline-flex h-[36px] shrink-0 items-center whitespace-nowrap rounded-t-lg border-b-2 border-solid px-8 text-md font-semibold leading-md outline-none transition-colors duration-normal ease-decelerate motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus max-md:h-[var(--touch-min)] [@media(pointer:coarse)]:h-[var(--touch-min)]";
 export const TAB_ON = "border-text-primary bg-bg-subtle text-text-primary";
 export const TAB_OFF = "border-transparent text-text-secondary hover:bg-bg-subtle hover:text-text-primary";
 
@@ -45,7 +45,7 @@ export const FADE = {
 } as const;
 
 const CHEVRON =
-  "absolute inset-y-0 z-10 hidden w-[var(--spacing-16)] items-center justify-center bg-bg-page text-text-secondary transition-colors duration-fast hover:text-text-primary [@media(hover:hover)_and_(pointer:fine)]:flex";
+  "absolute inset-y-0 z-sticky hidden w-[var(--spacing-16)] items-center justify-center bg-bg-page text-text-secondary transition-colors duration-fast hover:text-text-primary [@media(hover:hover)_and_(pointer:fine)]:flex";
 
 /** A revealed tab clears the chevron that sits over the edge (32 px) with room to spare. */
 const REVEAL_PAD = 44;

@@ -35,7 +35,7 @@ export const EARN_LEAD = "m-0 max-w-[62ch] text-md leading-md text-text-secondar
 export const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 
 export const EARN_LINK = cn(
-  "inline-flex min-h-[24px] items-center gap-2 self-start rounded-sm text-md font-semibold text-text-link underline-offset-2 outline-none transition-colors duration-normal ease-out hover:text-text-link-hover hover:underline focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none",
+  "inline-flex min-h-[24px] items-center gap-2 self-start rounded-sm text-md font-semibold text-text-link underline-offset-2 outline-none transition-colors duration-normal ease-decelerate hover:text-text-link-hover hover:underline focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none",
   TAP,
 );
 

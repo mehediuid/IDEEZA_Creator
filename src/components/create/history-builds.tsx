@@ -53,12 +53,12 @@ export function BuildsTable({
   onRetryStep: (row: BuildEntry, productId: string, kind: string) => void;
 }) {
   return (
-    <div className="mt-[16px] overflow-hidden rounded-2xl border border-solid border-border bg-bg-surface">
+    <div className="mt-8 overflow-hidden rounded-2xl border border-solid border-border bg-bg-surface">
       <div role="table" aria-label="Builds">
         <div
           role="row"
           className={cn(
-            "hidden gap-[16px] border-b border-solid border-border bg-bg-page px-[20px] py-[14px] [@container(min-width:880px)]:grid",
+            "hidden gap-8 border-b border-solid border-border bg-bg-page px-10 py-7 [@container(min-width:880px)]:grid",
             WIDE_GRID,
           )}
         >
@@ -123,14 +123,14 @@ function BuildRow({
         }
       }}
       className={cn(
-        "grid cursor-pointer grid-cols-[72px_minmax(0,1fr)] items-center gap-x-[12px] gap-y-[8px] border-b border-solid border-border px-[16px] py-[12px] outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@container(min-width:880px)]:gap-x-[16px] [@container(min-width:880px)]:px-[20px]",
+        "grid cursor-pointer grid-cols-[64px_minmax(0,1fr)] items-center gap-x-6 gap-y-4 border-b border-solid border-border px-8 py-6 outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@container(min-width:880px)]:gap-x-8 [@container(min-width:880px)]:px-10",
         WIDE_GRID,
         expanded ? "bg-bg-surface-raised" : "hover:bg-bg-surface-raised",
       )}
     >
       <div role="cell" className="col-start-2 row-start-1 min-w-0 [@container(min-width:880px)]:col-start-1">
         {(row.projectName || row.older) && (
-          <p className="flex min-w-0 items-center gap-[6px] text-2xs font-bold">
+          <p className="flex min-w-0 items-center gap-3 text-2xs font-bold">
             {row.projectId && row.projectName && (
               <Link
                 href={`/projects/${row.projectId}`}
@@ -155,7 +155,7 @@ function BuildRow({
       </div>
 
       <div role="cell" className="col-start-1 row-span-2 row-start-1 self-start [@container(min-width:880px)]:col-start-2 [@container(min-width:880px)]:row-span-1 [@container(min-width:880px)]:self-center">
-        <div className="flex h-[48px] w-[72px] items-center justify-center overflow-hidden rounded-md bg-bg-surface-raised text-text-tertiary">
+        <div className="flex h-[48px] w-[64px] items-center justify-center overflow-hidden rounded-md bg-bg-surface-raised text-text-tertiary">
           {row.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={row.imageUrl} alt="" className="h-full w-full object-cover" />
@@ -165,7 +165,7 @@ function BuildRow({
         </div>
       </div>
 
-      <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-[8px] [@container(min-width:880px)]:contents">
+      <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-4 [@container(min-width:880px)]:contents">
         <div role="cell" className="text-sm tabular-nums text-text-secondary [@container(min-width:880px)]:col-start-3 [@container(min-width:880px)]:row-start-1 [@container(min-width:880px)]:text-md">
           {`${dates.date(row.createdAt, { style: "numeric" })} | ${dates.time(row.createdAt)}`}
         </div>
@@ -197,7 +197,7 @@ function BuildRow({
   );
 }
 
-const PILL = "inline-flex h-[28px] items-center gap-[6px] rounded-full px-[12px] text-2xs font-bold uppercase tracking-wider tabular-nums";
+const PILL = "inline-flex h-[28px] items-center gap-3 rounded-full px-6 text-2xs font-bold uppercase tracking-wider tabular-nums";
 
 function StatusPill({ row }: { row: BuildEntry }) {
   switch (row.status) {
@@ -254,14 +254,14 @@ function BuildDetail({
   const canRetry = !row.older;
 
   return (
-    <div className="flex flex-col gap-[16px] px-[16px] py-[20px] [@container(min-width:880px)]:px-[20px]">
+    <div className="flex flex-col gap-8 px-8 py-10 [@container(min-width:880px)]:px-10">
       <section aria-label="Original prompt">
         <p className="text-2xs font-bold uppercase tracking-wider text-text-tertiary">Prompt</p>
-        <p className="mt-[6px] whitespace-pre-wrap text-md text-text-primary">{row.prompt}</p>
+        <p className="mt-3 whitespace-pre-wrap text-md text-text-primary">{row.prompt}</p>
       </section>
 
       {facts.length > 0 && (
-        <p className="flex flex-wrap gap-x-[16px] gap-y-[4px] text-sm text-text-secondary">
+        <p className="flex flex-wrap gap-x-8 gap-y-2 text-sm text-text-secondary">
           {facts.map((f) => (
             <span key={f}>{f}</span>
           ))}
@@ -276,7 +276,7 @@ function BuildDetail({
       {row.products.length === 1 ? (
         <Steps group={row.products[0]} onRetry={canRetry ? (kind) => onRetryStep(row.products[0].id, kind) : undefined} />
       ) : (
-        <div className="flex flex-col gap-[12px]">
+        <div className="flex flex-col gap-6">
           {row.products.map((p) => {
             const open = !many || openId === p.id;
             const head = (
@@ -294,7 +294,7 @@ function BuildDetail({
                     type="button"
                     aria-expanded={open}
                     onClick={() => setOpenId(open ? undefined : p.id)}
-                    className="flex w-full items-center gap-[12px] rounded-xl px-[16px] py-[12px] text-left outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+                    className="flex w-full items-center gap-6 rounded-xl px-8 py-6 text-left outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
                   >
                     {head}
                     <span aria-hidden className={cn("inline-flex text-text-tertiary transition-transform duration-normal ease-decelerate motion-reduce:transition-none", open ? "rotate-180" : "rotate-0")}>
@@ -302,10 +302,10 @@ function BuildDetail({
                     </span>
                   </button>
                 ) : (
-                  <div className="flex items-center gap-[12px] px-[16px] py-[12px]">{head}</div>
+                  <div className="flex items-center gap-6 px-8 py-6">{head}</div>
                 )}
                 {open && (
-                  <div className="border-t border-solid border-border px-[16px]">
+                  <div className="border-t border-solid border-border px-8">
                     <Steps group={p} onRetry={canRetry ? (kind) => onRetryStep(p.id, kind) : undefined} />
                   </div>
                 )}
@@ -334,18 +334,18 @@ function Steps({ group, onRetry }: { group: BuildStepGroup; onRetry?: (kind: str
         <li
           key={step.kind}
           className={cn(
-            "grid grid-cols-[minmax(0,1fr)] gap-x-[16px] gap-y-[4px] py-[12px] [@container(min-width:880px)]:grid-cols-[minmax(0,1fr)_140px_220px] [@container(min-width:880px)]:items-start",
+            "grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-2 py-6 [@container(min-width:880px)]:grid-cols-[minmax(0,1fr)_140px_220px] [@container(min-width:880px)]:items-start",
             i === 0 ? "" : "border-t border-solid border-border-subtle",
           )}
         >
           <div className="min-w-0">
             <p className="text-md font-semibold text-text-primary">{ITEM_LABELS[step.kind as BuildItemKind] ?? step.kind}</p>
-            <p className="mt-[2px] text-sm text-text-tertiary">{ITEM_SUBTITLES[step.kind as BuildItemKind]}</p>
+            <p className="mt-1 text-sm text-text-tertiary">{ITEM_SUBTITLES[step.kind as BuildItemKind]}</p>
           </div>
-          <div className="text-sm tabular-nums text-text-secondary [@container(min-width:880px)]:pt-[2px]">
+          <div className="text-sm tabular-nums text-text-secondary [@container(min-width:880px)]:pt-1">
             {step.ms !== undefined ? durationLabel(step.ms) : null}
           </div>
-          <div className="[@container(min-width:880px)]:pt-[2px]">
+          <div className="[@container(min-width:880px)]:pt-1">
             <Outcome step={step} onRetry={onRetry ? () => onRetry(step.kind) : undefined} />
           </div>
         </li>
@@ -359,7 +359,7 @@ const MARK = "inline-flex h-[20px] w-[20px] shrink-0 items-center justify-center
 function Outcome({ step, onRetry }: { step: BuildStep; onRetry?: () => void }) {
   if (step.status === "ready") {
     return (
-      <span className="inline-flex items-center gap-[8px] text-sm font-medium text-text-success">
+      <span className="inline-flex items-center gap-4 text-sm font-medium text-text-success">
         <span aria-hidden className={cn(MARK, "bg-bg-success-subtle")}><Icon icon={CheckmarkBadge01Icon} size={14} /></span>
         Successfully done
       </span>
@@ -367,14 +367,14 @@ function Outcome({ step, onRetry }: { step: BuildStep; onRetry?: () => void }) {
   }
   if (step.status === "failed") {
     return (
-      <span className="inline-flex flex-wrap items-center gap-[8px] text-sm font-medium text-text-error">
+      <span className="inline-flex flex-wrap items-center gap-4 text-sm font-medium text-text-error">
         <span aria-hidden className={cn(MARK, "bg-bg-error-subtle")}><Icon icon={AlertCircleIcon} size={14} /></span>
         There are some issues
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex h-[28px] items-center gap-[6px] rounded-md bg-bg-error-subtle px-[10px] text-sm font-semibold text-text-error outline-none transition-colors duration-fast hover:bg-[color-mix(in_srgb,var(--color-bg-error-subtle)_72%,var(--color-bg-surface))] focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex h-[28px] items-center gap-3 rounded-md bg-bg-error-subtle px-5 text-sm font-semibold text-text-error outline-none transition-colors duration-fast hover:bg-[color-mix(in_srgb,var(--color-bg-error-subtle)_calc(var(--opacity-overlay)*100%),var(--color-bg-surface))] focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <Icon icon={Refresh01Icon} size={14} />
             Try again
@@ -385,14 +385,14 @@ function Outcome({ step, onRetry }: { step: BuildStep; onRetry?: () => void }) {
   }
   if (step.status === "building") {
     return (
-      <span className="inline-flex items-center gap-[8px] text-sm font-medium tabular-nums text-text-brand">
+      <span className="inline-flex items-center gap-4 text-sm font-medium tabular-nums text-text-brand">
         <span aria-hidden className={cn(MARK, "bg-bg-brand-subtle")}><Icon icon={ActivityIcon} size={14} /></span>
         Generating · {step.progress}%
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-[8px] text-sm font-medium text-text-tertiary">
+    <span className="inline-flex items-center gap-4 text-sm font-medium text-text-tertiary">
       <span aria-hidden className={cn(MARK, "bg-bg-subtle")}><Icon icon={Clock01Icon} size={14} /></span>
       Waiting
     </span>

@@ -72,7 +72,7 @@ const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var
 const MOVE =
   "border-solid disabled:text-text-disabled disabled:hover:bg-transparent max-md:size-[var(--touch-min)] [@media(pointer:coarse)]:size-[var(--touch-min)]";
 /** The cards' fill (intro, outro) and the products' fills, in turn; white text clears 4.5:1 on each. */
-const CARD_FILL = "bg-violet-900";
+const CARD_FILL = "bg-bg-brand";
 const CUT_FILLS = [
   "bg-[var(--color-blue-700)]",
   "bg-[var(--color-yellow-700)]",
@@ -553,7 +553,7 @@ function Timeline({ plan, nameOf, total, each }: { plan: JoinPlan; nameOf: Map<s
             // The share of the strip is the scene's length: data, not style.
             style={{ flexGrow: s.ms, flexBasis: 0 }}
             className={cn(
-              "flex min-w-0 flex-col items-center justify-center border-r border-solid border-[color-mix(in_srgb,var(--color-text-on-brand)_30%,transparent)] px-2 text-text-on-brand last:border-r-0",
+              "flex min-w-0 flex-col items-center justify-center border-r border-solid border-[color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-disabled)*100%),transparent)] px-2 text-text-on-brand last:border-r-0",
               s.fill,
             )}
           >
@@ -632,7 +632,7 @@ function SoundField({ value, onChange }: { value: string; onChange: (s: string) 
     <div className="flex flex-col gap-3">
       <label htmlFor={id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-md font-semibold text-text-primary">
         Sound
-        <span className="text-sm font-normal text-text-tertiary">Optional — left to AI when empty</span>
+        <span className="text-sm font-regular text-text-tertiary">Optional — left to AI when empty</span>
       </label>
       <TextInput
         id={id}

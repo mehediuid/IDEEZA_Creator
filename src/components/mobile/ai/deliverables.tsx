@@ -147,7 +147,7 @@ function Pieces({ job, back }: { job: BuildJob; back: string }) {
             // into this build.
             <div className="flex flex-col items-center gap-4 p-8 text-center">
               <span className="text-[color:var(--color-icon-disabled)]">
-                <Icon icon={PIECE_ICON[tab]} size={28} />
+                <Icon icon={PIECE_ICON[tab]} size={24} />
               </span>
               <p className={T.rowTitle}>This piece wasn&apos;t in this build.</p>
               <p className={T.meta}>{PIECES[tab].addsLater}</p>
@@ -165,7 +165,7 @@ function Pieces({ job, back }: { job: BuildJob; back: string }) {
                 <ProgressRing value={item.progress} label={`${TITLE[tab]} progress`} size={48} />
               ) : item.status === "failed" ? null : (
                 <span className="text-[color:var(--color-icon-disabled)]">
-                  <Icon icon={CpuIcon} size={28} />
+                  <Icon icon={CpuIcon} size={24} />
                 </span>
               )}
               <p className={T.rowTitle}>
@@ -224,7 +224,7 @@ function Pieces({ job, back }: { job: BuildJob; back: string }) {
             <ul className="flex flex-col gap-3">
               {coversFor(tab, product, isSampleModel(job.modelGlbUrl), !isPrimary).map((line) => (
                 <li key={line} className={cn(T.meta, "flex w-fit items-start gap-2 rounded-lg bg-bg-blue-subtle px-4 py-2 text-text-blue")}>
-                  <span className="mt-[2px] shrink-0">
+                  <span className="mt-1 shrink-0">
                     <Icon icon={CheckmarkCircle02Icon} size={14} />
                   </span>
                   {line}

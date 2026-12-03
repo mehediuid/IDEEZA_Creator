@@ -86,7 +86,7 @@ export function PublishDialog({
               disabled={leaving}
               aria-disabled={!pick || undefined}
               aria-describedby={!pick ? reasonId : undefined}
-              className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
+              className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")}
               onClick={go}
             >
               {leaving ? "Opening…" : "Continue"}
@@ -103,7 +103,7 @@ export function PublishDialog({
       <p id={labelId} className="sr-only">
         How it goes out
       </p>
-      <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-[repeat(auto-fit,minmax(160px,1fr))]">
+      <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-[repeat(auto-fit,minmax(160px,1fr))]">
         {items.map((it, i) => {
           const on = pick === it.id;
           return (
@@ -144,7 +144,7 @@ export function PublishDialog({
               <span className="text-md leading-relaxed text-text-secondary">
                 {(status === "private" && SUB_PRIVATE[it.id as PublishIntent]) || it.sub}
               </span>
-              <span className="rounded-md bg-bg-subtle px-[8px] py-[2px] text-sm font-semibold text-text-secondary">{it.requirement}</span>
+              <span className="rounded-md bg-bg-subtle px-4 py-1 text-sm font-semibold text-text-secondary">{it.requirement}</span>
             </button>
           );
         })}

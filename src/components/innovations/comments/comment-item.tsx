@@ -34,7 +34,7 @@ export const LINK_BUTTON = (color: "brand" | "neutral") =>
   cn(linkVariants({ color, size: "sm" }), "self-start text-sm font-medium leading-xs", color === "neutral" && "text-text-primary", TAP);
 
 function Dot() {
-  return <span aria-hidden className="size-[3px] shrink-0 rounded-full bg-text-tertiary" />;
+  return <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-text-tertiary" />;
 }
 
 function TimeAgo({ at, now }: { at: number; now: number }) {

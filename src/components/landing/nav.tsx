@@ -2,7 +2,8 @@
 
 // The landing page's top bar — Figma IDEEZA Website V-2, "NAV Bar Style"
 // 18559:65842 (NAV For Waitlist 18559:65583). It stays over the page while
-// it scrolls, blurred like the frame's 32px background blur.
+// it scrolls: clear at the top, on the page colour at the DS overlay opacity
+// once the page scrolls under it (Figma blurs it 32px; the DS has no blur).
 //
 // Where a link has no page in the app yet (Airdrop, I'm Manufacturer, About
 // Us) it is shown as in Figma but greyed for the pointer and named "Coming
@@ -41,7 +42,7 @@ const RESOURCES: NavLink[] = [
 
 // Figma "Navigation Item": 44 tall, 12/8 padding, Body/MD Medium.
 const ITEM =
-  "flex h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-[100px] px-6 py-4 font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-primary)] transition-colors duration-fast ease-standard hover:bg-[var(--color-glass-border-subtle)] focus-visible:outline-none focus-visible:shadow-focus-brand";
+  "flex h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 py-4 font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-primary)] transition-colors duration-fast ease-standard hover:bg-[var(--color-glass-border-subtle)] focus-visible:outline-none focus-visible:shadow-focus-brand";
 
 const SOON = "cursor-default opacity-100 hover:bg-transparent";
 
@@ -161,19 +162,28 @@ const START = LANDING_SECONDARY;
 export function LandingNav({ hidden = false }: { hidden?: boolean } = {}) {
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const away = hidden && !mobileOpen;
+  // Clear over the hero at the top of the page (Figma draws it over the art), the DS fill once
+  // anything scrolls under it.
+  const [under, setUnder] = React.useState(false);
+  React.useEffect(() => {
+    const onScroll = () => setUnder(window.scrollY > 0);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const { signedIn, into, signInHref, signUpHref } = useEntry();
   const join = signedIn ? { label: "Open IDEEZA", href: "/" } : { label: "Join Us", href: signUpHref };
 
   return (
-    <header inert={away} className={cn("fixed inset-x-0 top-0 z-sticky backdrop-blur-[32px] transition-transform duration-slow ease-standard", away && "-translate-y-full")}>
+    <header inert={away} className={cn("fixed inset-x-0 top-0 z-sticky transition-[transform,background-color] duration-slow ease-standard", (under || mobileOpen) && "bg-[color-mix(in_srgb,var(--color-bg-page)_calc(var(--opacity-overlay)*100%),transparent)]", away && "-translate-y-full")}>
       <nav
         aria-label="Main"
-        className="mx-auto flex h-[80px] w-full max-w-[1440px] items-center justify-between px-8 py-8 lg:px-40"
+        className="mx-auto flex h-[80px] w-full max-w-[1440px] items-center justify-between px-8 py-8 xl:px-40"
       >
         {/* Figma "logo 3" 18586:11566 — 48 tall, the mark inset 3.765. */}
-        <Link href="/landing" aria-label="IDEEZA home" className="flex h-[48px] shrink-0 items-start p-[3.765px]">
+        <Link href="/landing" aria-label="IDEEZA home" className="flex h-[48px] shrink-0 items-start p-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/landing/nav/logo.svg" alt="IDEEZA" width={80.941} height={33.962} className="mt-[3.73px] block h-[33.962px] w-[80.941px]" />
+          <img src="/landing/nav/logo.svg" alt="IDEEZA" width={80.941} height={33.962} className="mt-2 block h-auto w-[80px]" />
         </Link>
 
         <div className="hidden items-center xl:flex">
@@ -184,10 +194,10 @@ export function LandingNav({ hidden = false }: { hidden?: boolean } = {}) {
         </div>
 
         <div className="flex items-center justify-end gap-6">
-          <div className="hidden sm:block">
+          <div className="hidden md:block">
             <LanguageMenu />
           </div>
-          <div className="hidden items-center gap-6 sm:flex">
+          <div className="hidden items-center gap-6 md:flex">
             {!signedIn ? (
               <Link href={signInHref} className={ITEM}>
                 Log in
@@ -218,9 +228,9 @@ export function LandingNav({ hidden = false }: { hidden?: boolean } = {}) {
             {[...LINKS, ...RESOURCES].map((l) => (
               <NavItem key={l.label} link={l} className="justify-start" />
             ))}
-            {!signedIn ? <NavItem link={{ label: "Log in", href: signInHref }} className="justify-start sm:hidden" /> : null}
+            {!signedIn ? <NavItem link={{ label: "Log in", href: signInHref }} className="justify-start md:hidden" /> : null}
           </div>
-          <div className="flex gap-6 sm:hidden">
+          <div className="flex gap-6 md:hidden">
             <Link href={into()} className={cn(buttonVariants({ hierarchy: "secondary", size: "2xl" }), START, "flex-1")}>
               Start Project
             </Link>

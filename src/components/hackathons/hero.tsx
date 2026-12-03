@@ -94,7 +94,7 @@ function Planet() {
       {/* The painted rim: the lower edge of a huge dark planet, lit violet. */}
       <div className={cn("transition-opacity duration-slower", playing && ready ? "opacity-0" : "opacity-100")}>
         {/* Its lowest point sits just under the site bar: ~150 px on a phone (a smaller planet, so the curve shows), ~190 px wider. */}
-        <div className="absolute left-1/2 top-[-750px] size-[900px] -translate-x-1/2 rounded-full bg-[var(--color-black)] shadow-[0_2px_0_0_color-mix(in_srgb,var(--color-violet-200)_70%,transparent),0_14px_40px_4px_color-mix(in_srgb,var(--color-violet-500)_70%,transparent),0_40px_140px_30px_color-mix(in_srgb,var(--color-violet-700)_55%,transparent)] md:top-[-1210px] md:size-[1400px] lg:top-[-1910px] lg:size-[2100px]" />
+        <div className="absolute left-1/2 top-[-750px] size-[900px] -translate-x-1/2 rounded-full bg-[var(--color-bg-overlay)] shadow-[0_2px_0_0_color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-overlay)*100%),transparent),0_14px_40px_4px_color-mix(in_srgb,var(--color-bg-brand)_calc(var(--opacity-overlay)*100%),transparent),0_40px_140px_30px_color-mix(in_srgb,var(--color-bg-brand-pressed)_calc(var(--opacity-muted)*100%),transparent)] md:top-[-1210px] md:size-[1400px] xl:top-[-1910px] xl:size-[2100px]" />
       </div>
       {playing ? (
         <video
@@ -138,10 +138,10 @@ function titleLines(name: string): [string, string] {
  */
 function Ruled({ children }: { children: React.ReactNode }) {
   return (
-    <span className="flex items-center justify-center gap-4 text-md font-semibold uppercase leading-md tracking-caps text-[color:var(--color-violet-200)]">
-      <span aria-hidden className="h-px w-8 bg-[linear-gradient(to_right,transparent,color-mix(in_srgb,var(--color-violet-300)_70%,transparent))]" />
+    <span className="flex items-center justify-center gap-4 text-md font-semibold uppercase leading-md tracking-caps text-[color:var(--color-text-ai)]">
+      <span aria-hidden className="h-px w-8 bg-[linear-gradient(to_right,transparent,color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-overlay)*100%),transparent))]" />
       {children}
-      <span aria-hidden className="h-px w-8 bg-[linear-gradient(to_left,transparent,color-mix(in_srgb,var(--color-violet-300)_70%,transparent))]" />
+      <span aria-hidden className="h-px w-8 bg-[linear-gradient(to_left,transparent,color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-overlay)*100%),transparent))]" />
     </span>
   );
 }
@@ -182,7 +182,7 @@ function Digits({ v }: { v: string }) {
     <span className="flex">
       {v.split("").map((d, i) => (
         <span key={i} className="relative inline-block w-[0.62em] overflow-hidden text-center">
-          <span key={d} className="ix-hk-drop inline-block bg-[linear-gradient(180deg,var(--color-white)_30%,color-mix(in_srgb,var(--color-violet-200)_80%,var(--color-white)))] bg-clip-text text-transparent [-webkit-background-clip:text]">
+          <span key={d} className="ix-hk-drop inline-block bg-[linear-gradient(180deg,var(--color-text-on-brand)_30%,color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-overlay)*100%),var(--color-text-on-brand)))] bg-clip-text text-transparent [-webkit-background-clip:text]">
             {d}
           </span>
         </span>
@@ -209,15 +209,15 @@ function PrizeAndClock() {
   return (
     <div className="ix-hk-rise relative mt-10 w-full max-w-[840px] md:mt-12" style={{ animationDelay: "480ms" }}>
       {/* The bloom behind the stage. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-[8%] -inset-y-6 -z-10 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-violet-600)_42%,transparent),transparent)] blur-2xl" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-[8%] -inset-y-6 -z-sticky rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-bg-brand-hover)_calc(var(--opacity-disabled)*100%),transparent),transparent)] blur-2xl" />
       {/* A hairline frame, brightest along the top edge, with the light line the hologram panel has. */}
-      <div className="rounded-[28px] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-violet-300)_70%,transparent),color-mix(in_srgb,var(--color-white)_8%,transparent)_38%,color-mix(in_srgb,var(--color-white)_5%,transparent)_70%,color-mix(in_srgb,var(--color-violet-500)_40%,transparent))] p-px">
-        <div className="relative isolate grid grid-cols-1 overflow-hidden rounded-[27px] bg-[radial-gradient(90%_120%_at_50%_-20%,color-mix(in_srgb,var(--color-violet-700)_38%,transparent),transparent_62%),linear-gradient(180deg,color-mix(in_srgb,var(--color-black)_62%,transparent),color-mix(in_srgb,var(--color-black)_82%,transparent))] backdrop-blur-[14px] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-          <div aria-hidden className="pointer-events-none absolute inset-x-[14%] top-0 h-px bg-[linear-gradient(90deg,transparent,var(--color-violet-200),transparent)] shadow-[0_0_18px_2px_color-mix(in_srgb,var(--color-violet-400)_80%,transparent)]" />
+      <div className="rounded-3xl bg-[linear-gradient(180deg,color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-overlay)*100%),transparent),color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-hover)*100%),transparent)_38%,color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-hover)*100%),transparent)_70%,color-mix(in_srgb,var(--color-bg-brand)_calc(var(--opacity-disabled)*100%),transparent))] p-px">
+        <div className="relative isolate grid grid-cols-1 overflow-hidden rounded-3xl bg-[radial-gradient(90%_120%_at_50%_-20%,color-mix(in_srgb,var(--color-bg-brand-pressed)_calc(var(--opacity-disabled)*100%),transparent),transparent_62%),linear-gradient(180deg,color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent),color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent))] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <div aria-hidden className="pointer-events-none absolute inset-x-[14%] top-0 h-px bg-[linear-gradient(90deg,transparent,var(--color-text-ai),transparent)] shadow-[0_0_18px_2px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-overlay)*100%),transparent)]" />
           {gone !== null ? (
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[color:color-mix(in_srgb,var(--color-white)_6%,transparent)]">
-              <div style={{ width: `${gone * 100}%` }} className="relative h-full bg-[linear-gradient(90deg,transparent,var(--color-violet-500)_30%,var(--color-violet-300))]">
-                <span className="absolute right-0 top-1/2 size-[6px] -translate-y-1/2 translate-x-1/2 rounded-full bg-[var(--color-white)] shadow-[0_0_12px_3px_color-mix(in_srgb,var(--color-violet-400)_90%,transparent)]" />
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-hover)*100%),transparent)]">
+              <div style={{ width: `${gone * 100}%` }} className="relative h-full bg-[linear-gradient(90deg,transparent,var(--color-bg-brand)_30%,var(--color-icon-brand))]">
+                <span className="absolute right-0 top-1/2 size-[6px] -translate-y-1/2 translate-x-1/2 rounded-full bg-[var(--color-icon-on-brand)] shadow-[0_0_12px_3px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-overlay)*100%),transparent)]" />
               </div>
             </div>
           ) : null}
@@ -225,16 +225,16 @@ function PrizeAndClock() {
           {/* The prize. */}
           <div className="flex flex-col items-center gap-2 px-6 pb-6 pt-7 md:px-8 md:py-7">
             <Ruled>Prize pool</Ruled>
-            <p className="m-0 flex items-baseline gap-3 font-display font-bold tabular-nums tracking-tight [text-shadow:0_0_40px_color-mix(in_srgb,var(--color-violet-500)_45%,transparent)]">
+            <p className="m-0 flex items-baseline gap-3 font-display font-bold tabular-nums tracking-tight [text-shadow:0_0_40px_color-mix(in_srgb,var(--color-bg-brand)_calc(var(--opacity-disabled)*100%),transparent)]">
               <span className="ix-hk-gleam text-5xl leading-5xl md:text-6xl md:leading-6xl">
                 <CountUp value={prizePool} />
               </span>
-              <span className="text-xl font-semibold leading-xl text-[color:var(--color-violet-200)] md:text-2xl md:leading-2xl">{HACKATHON.currency}</span>
+              <span className="text-xl font-semibold leading-xl text-[color:var(--color-text-ai)] md:text-2xl md:leading-2xl">{HACKATHON.currency}</span>
             </p>
             <ul aria-label="Prizes by place" className="m-0 flex list-none flex-wrap items-center justify-center gap-x-5 gap-y-2 p-0 text-md leading-md text-[color:var(--color-text-secondary)] md:text-lg md:leading-lg">
               {HACKATHON.prizes.slice(0, 3).map((a, i) => (
                 <li key={i} className="flex items-center gap-2 whitespace-nowrap">
-                  <span className={cn("font-semibold", i === 0 ? "text-[color:var(--color-white)]" : "text-[color:var(--color-text-secondary)]")}>{PLACES[i]}</span>
+                  <span className={cn("font-semibold", i === 0 ? "text-[color:var(--color-text-on-brand)]" : "text-[color:var(--color-text-secondary)]")}>{PLACES[i]}</span>
                   <span className="tabular-nums">{a.toLocaleString("en-US")}</span>
                 </li>
               ))}
@@ -242,14 +242,14 @@ function PrizeAndClock() {
           </div>
 
           {/* The rule between, with its node. */}
-          <div aria-hidden className="relative mx-10 h-px bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--color-violet-300)_45%,transparent),transparent)] md:mx-0 md:my-7 md:h-auto md:w-px md:bg-[linear-gradient(180deg,transparent,color-mix(in_srgb,var(--color-violet-300)_45%,transparent),transparent)]">
-            <span className="absolute left-1/2 top-1/2 size-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--color-violet-200)] shadow-[0_0_14px_3px_color-mix(in_srgb,var(--color-violet-400)_85%,transparent)]" />
+          <div aria-hidden className="relative mx-10 h-px bg-[linear-gradient(90deg,transparent,color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-disabled)*100%),transparent),transparent)] md:mx-0 md:my-7 md:h-auto md:w-px md:bg-[linear-gradient(180deg,transparent,color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-disabled)*100%),transparent),transparent)]">
+            <span className="absolute left-1/2 top-1/2 size-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--color-text-ai)] shadow-[0_0_14px_3px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-overlay)*100%),transparent)]" />
           </div>
 
           {/* The clock. */}
           <div className="flex flex-col items-center justify-center gap-2 px-4 pb-7 pt-6 md:px-8 md:py-7">
             <Ruled>
-              <span aria-hidden className={cn("size-[7px] rounded-full", phase === "live" ? "bg-[var(--color-green-400)] motion-safe:animate-pulse" : "bg-[var(--color-violet-300)]")} />
+              <span aria-hidden className={cn("size-[6px] rounded-full", phase === "live" ? "bg-[var(--color-bg-success)] motion-safe:animate-pulse" : "bg-[var(--color-icon-brand)]")} />
               {clock ? clock.label : " "}
             </Ruled>
             {counting ? (
@@ -257,7 +257,7 @@ function PrizeAndClock() {
                 {units.map(([v, l], i) => (
                   <React.Fragment key={l}>
                     {i ? (
-                      <span aria-hidden className="px-1 font-display text-4xl font-light leading-4xl text-[color:color-mix(in_srgb,var(--color-violet-300)_55%,transparent)] md:px-2 md:text-5xl md:leading-5xl">
+                      <span aria-hidden className="px-1 font-display text-4xl font-regular leading-4xl text-[color:color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-muted)*100%),transparent)] md:px-2 md:text-5xl md:leading-5xl">
                         :
                       </span>
                     ) : null}
@@ -285,27 +285,27 @@ export function HackathonHero() {
   const facts = [`${HACKATHON.minAge}+ · ${HACKATHON.where}`, unitLabel(unit), ...(groupByLabel ? [groupByLabel] : [])];
   const [lit, rest] = titleLines(HACKATHON.name);
   return (
-    <section aria-labelledby="hackathon-title" className="relative isolate overflow-hidden bg-[var(--color-black)]">
-      <div aria-hidden className="absolute inset-0 -z-10">
+    <section aria-labelledby="hackathon-title" className="relative isolate overflow-hidden bg-[var(--color-bg-overlay)]">
+      <div aria-hidden className="absolute inset-0 -z-sticky">
         <Stars />
         {/* The page below is a deep navy, not black: the hero ends in it. */}
         <div className="absolute inset-x-0 bottom-0 h-[220px] bg-[linear-gradient(to_bottom,transparent,var(--color-bg-page))]" />
       </div>
-      <div className="-z-10">
+      <div className="-z-sticky">
         <Planet />
       </div>
 
-      <div className="mx-auto flex w-full max-w-[1260px] flex-col items-center px-8 pt-[160px] text-center md:pt-[184px] lg:pt-[196px] min-[1292px]:px-0">
-        <p className="ix-hk-fade flex items-center gap-3 rounded-full border border-solid border-[color:color-mix(in_srgb,var(--color-violet-300)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--color-black)_55%,transparent)] px-5 py-2 text-md font-medium leading-md text-[color:color-mix(in_srgb,var(--color-white)_86%,transparent)] backdrop-blur-[6px] md:text-lg md:leading-lg">
-          <span aria-hidden className={cn("size-[8px] shrink-0 rounded-full", phase === "live" ? "bg-[var(--color-green-400)] motion-safe:animate-pulse" : "bg-[var(--color-violet-400)]")} />
+      <div className="mx-auto flex w-full max-w-[1260px] flex-col items-center px-8 pt-[160px] text-center md:pt-[184px] xl:pt-[196px] xl:px-0">
+        <p className="ix-hk-fade flex items-center gap-3 rounded-full border border-solid border-[color:color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-disabled)*100%),transparent)] bg-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] px-5 py-2 text-md font-medium leading-md text-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-overlay)*100%),transparent)] md:text-lg md:leading-lg">
+          <span aria-hidden className={cn("size-[8px] shrink-0 rounded-full", phase === "live" ? "bg-[var(--color-bg-success)] motion-safe:animate-pulse" : "bg-[var(--color-border-brand)]")} />
           <span>
             {phase ? `${phase === "live" ? "Live now · " : ""}${stageName(phase)}` : " "}
           </span>
         </p>
 
-        <h1 id="hackathon-title" className="mt-8 font-display text-6xl font-bold leading-6xl tracking-tighter text-[color:var(--color-white)] md:text-8xl md:leading-8xl">
+        <h1 id="hackathon-title" className="mt-8 font-display text-6xl font-bold leading-6xl tracking-tighter text-[color:var(--color-text-on-brand)] md:text-8xl md:leading-8xl">
           <span className="ix-hk-wipe block" style={{ animationDelay: "120ms" }}>
-            <span className="bg-[linear-gradient(90deg,var(--color-violet-300),var(--color-violet-500))] bg-clip-text text-transparent [-webkit-background-clip:text]">{lit}</span>
+            <span className="bg-[linear-gradient(90deg,var(--color-icon-brand),var(--color-bg-brand))] bg-clip-text text-transparent [-webkit-background-clip:text]">{lit}</span>
           </span>
           {rest ? (
             <span className="ix-hk-wipe block" style={{ animationDelay: "260ms" }}>
@@ -320,14 +320,14 @@ export function HackathonHero() {
 
         <PrizeAndClock />
 
-        <div className="ix-hk-rise mt-8 flex w-full flex-col items-center justify-center gap-6 sm:w-auto sm:flex-row" style={{ animationDelay: "540ms" }}>
-          <JoinButton className="w-full transition-shadow duration-fast hover:shadow-[0_0_36px_color-mix(in_srgb,var(--color-violet-500)_70%,transparent)] sm:w-auto" />
-          <VoteLink className="w-full sm:w-auto" />
+        <div className="ix-hk-rise mt-8 flex w-full flex-col items-center justify-center gap-6 md:w-auto md:flex-row" style={{ animationDelay: "540ms" }}>
+          <JoinButton className="w-full transition-shadow duration-fast hover:shadow-[0_0_36px_color-mix(in_srgb,var(--color-bg-brand)_calc(var(--opacity-overlay)*100%),transparent)] md:w-auto" />
+          <VoteLink className="w-full md:w-auto" />
         </div>
         <ul className="ix-hk-rise m-0 mt-10 flex list-none flex-wrap justify-center gap-x-10 gap-y-4 p-0 md:mt-12 text-md leading-md text-[color:var(--color-text-secondary)] md:text-lg md:leading-lg" style={{ animationDelay: "620ms" }}>
           {facts.map((f) => (
             <li key={f} className="flex items-center gap-2">
-              <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2.2} aria-hidden className="text-[color:var(--color-green-400)]" />
+              <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2.2} aria-hidden className="text-[color:var(--color-icon-success)]" />
               {f}
             </li>
           ))}

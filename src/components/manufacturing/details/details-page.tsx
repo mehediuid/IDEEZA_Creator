@@ -88,11 +88,11 @@ function Details({ draftId }: { draftId: string }) {
 
   if (!draft) {
     return (
-      <div className="flex justify-center py-[64px]">
+      <div className="flex justify-center py-32">
         <StateCard
           tone="empty"
           titleAs="h1"
-          icon={<Icon icon={FactoryIcon} size={28} />}
+          icon={<Icon icon={FactoryIcon} size={24} />}
           title="This draft isn't here any more"
           body="It may have been removed from Draft or deleted from Quotes."
           action={
@@ -124,11 +124,11 @@ function Details({ draftId }: { draftId: string }) {
       <PageHeader
         breadcrumb={<Breadcrumb trail={[{ label: "Manufacturing", href: hubHref("draft") }, { label: "Manufacturing Details" }]} />}
         title={draft.projectName}
-        descriptionClassName="flex flex-wrap items-center gap-x-[16px] gap-y-[4px] text-md leading-md text-text-secondary"
+        descriptionClassName="flex flex-wrap items-center gap-x-8 gap-y-2 text-md leading-md text-text-secondary"
         description={<HeaderFacts draft={draft} />}
         actions={
           blocked ? (
-            <Button type="button" hierarchy="primary" size="lg" aria-disabled aria-describedby={reasonId} className={cn("cursor-not-allowed opacity-60", TAP)}>
+            <Button type="button" hierarchy="primary" size="lg" aria-disabled aria-describedby={reasonId} className={cn("cursor-not-allowed opacity-[var(--opacity-disabled)]", TAP)}>
               Select Manufacturer
             </Button>
           ) : (
@@ -142,19 +142,19 @@ function Details({ draftId }: { draftId: string }) {
           )
         }
       />
-      {!blocked && <EstimateLine draft={draft} className="-mt-[8px] mb-[12px] md:hidden" />}
+      {!blocked && <EstimateLine draft={draft} className="-mt-4 mb-6 md:hidden" />}
       <QuantityRow key={`${draft.id}:${draft.quantity}`} draft={draft} onChange={(q) => change((d) => setQuantity(d, draft.id, q, Date.now()))} />
       {blocked && (
-        <p id={reasonId} className="-mt-[8px] mb-[16px] text-sm leading-sm text-text-secondary [@container(min-width:720px)]:text-right">
+        <p id={reasonId} className="-mt-4 mb-8 text-sm leading-sm text-text-secondary [@container(min-width:720px)]:text-right">
           {blocked}
         </p>
       )}
       {now.state === "changed" && (
         <Banner
           tone="info"
-          className="mb-[16px]"
+          className="mb-8"
           action={
-            <Button type="button" hierarchy="secondary" size="sm" onClick={updateFromProject} className={cn("mt-[8px]", TAP)}>
+            <Button type="button" hierarchy="secondary" size="sm" onClick={updateFromProject} className={cn("mt-4", TAP)}>
               Update from project
             </Button>
           }
@@ -166,9 +166,9 @@ function Details({ draftId }: { draftId: string }) {
         <Banner
           key={u.productId}
           tone="info"
-          className="mb-[16px]"
+          className="mb-8"
           action={
-            <Link href={u.href} className={buttonVariants({ hierarchy: "secondary", size: "sm", className: cn("mt-[8px]", TAP) })}>
+            <Link href={u.href} className={buttonVariants({ hierarchy: "secondary", size: "sm", className: cn("mt-4", TAP) })}>
               Open build check
             </Link>
           }
@@ -176,8 +176,8 @@ function Details({ draftId }: { draftId: string }) {
           {`${u.name}'s build check hasn't run. Run it before ordering so the manufacturer gets a checked design.`}
         </Banner>
       ))}
-      {draft.copy && <p className="-mt-[8px] mb-[16px] text-md leading-md text-text-secondary">Files go to the manufacturer with your request. You don&apos;t need to download them.</p>}
-      <div className="flex flex-col gap-[24px] [container-type:inline-size]">
+      {draft.copy && <p className="-mt-4 mb-8 text-md leading-md text-text-secondary">Files go to the manufacturer with your request. You don&apos;t need to download them.</p>}
+      <div className="flex flex-col gap-12 [container-type:inline-size]">
         {kinds.map((kind) => (
           <PartGroup
             key={kind}
@@ -239,7 +239,7 @@ function QuantityRow({ draft, onChange }: { draft: Draft; onChange: (qty: number
     if (q !== null && q !== draft.quantity && !quantityProblem(draft, q)) onChange(q);
   };
   return (
-    <div className="-mt-[8px] mb-[16px] flex flex-wrap items-center gap-x-[12px] gap-y-[6px]">
+    <div className="-mt-4 mb-8 flex flex-wrap items-center gap-x-6 gap-y-3">
       <label htmlFor={id} className="text-md font-semibold leading-md text-text-primary">
         Quantity
       </label>
@@ -305,8 +305,8 @@ function PartGroup({
   const title = `${g.title} (${itemsWord(parts.length)})`;
   return (
     <section aria-labelledby={headId} className="flex min-w-0 flex-col rounded-xl border border-solid border-border bg-bg-surface">
-      <div className="flex items-center justify-between gap-[16px] border-x-0 border-b border-t-0 border-solid border-border px-[16px] py-[12px] [@container(min-width:720px)]:px-[20px]">
-        <div className="flex min-w-0 items-center gap-[12px]">
+      <div className="flex items-center justify-between gap-8 border-x-0 border-b border-t-0 border-solid border-border px-8 py-6 [@container(min-width:720px)]:px-10">
+        <div className="flex min-w-0 items-center gap-6">
           {/* The whole label is the control; the DS box is its picture. */}
           <button
             type="button"
@@ -326,7 +326,7 @@ function PartGroup({
           </h2>
           {!on && <Badge tone="neutral">Left out</Badge>}
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-[2px]">
+        <div className="flex shrink-0 flex-col items-end gap-1">
           <span className={CAPTION}>Grand Total</span>
           <span className={cn("text-lg font-semibold leading-lg tabular-nums", on ? "text-text-primary" : "text-text-tertiary")}>{usd(groupTotalCents(draft, kind))}</span>
           <span className={cn(CAPTION, "text-text-tertiary")}>{on ? `For ${pcs(draft.quantity)} of each part` : "Not in the request"}</span>
@@ -346,7 +346,7 @@ function PartGroup({
 // ─────────────────────────── a row (B03–B05, B07) ───────────────────────────
 
 const PART_ROW =
-  "grid min-w-0 grid-cols-2 items-center gap-x-[16px] gap-y-[12px] px-[16px] py-[16px] [@container(min-width:720px)]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_auto] [@container(min-width:720px)]:px-[20px]";
+  "grid min-w-0 grid-cols-2 items-center gap-x-8 gap-y-6 px-8 py-8 [@container(min-width:720px)]:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_auto] [@container(min-width:720px)]:px-10";
 
 function PartRow({ draft, part, manyProducts, onAssembly }: { draft: Draft; part: DraftPart; manyProducts: boolean; onAssembly: (on: boolean) => void }) {
   const board = part.kind === "pcb";
@@ -354,10 +354,10 @@ function PartRow({ draft, part, manyProducts, onAssembly }: { draft: Draft; part
   const href = board ? pcbSpecHref(draft.id, part.id) : printSpecHref(draft.id, part.id);
   return (
     <div className={PART_ROW}>
-      <div className="col-span-2 flex min-w-0 items-center gap-[12px] [@container(min-width:720px)]:col-span-1">
+      <div className="col-span-2 flex min-w-0 items-center gap-6 [@container(min-width:720px)]:col-span-1">
         <PartThumb src={part.image} kind={part.kind} size={48} />
-        <div className="flex min-w-0 flex-col gap-[2px]">
-          <span className="flex min-w-0 flex-wrap items-center gap-x-[8px] gap-y-[2px]">
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
             <span className="text-md font-semibold leading-md text-text-primary [overflow-wrap:anywhere]">{part.name}</span>
             {manyProducts && <Badge tone="neutral">{part.productName}</Badge>}
           </span>
@@ -365,13 +365,13 @@ function PartRow({ draft, part, manyProducts, onAssembly }: { draft: Draft; part
         </div>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-[2px]">
+      <div className="flex min-w-0 flex-col gap-1">
         <span className={CAPTION}>Per Unit</span>
         <span className="text-md font-semibold leading-md tabular-nums text-text-primary">{usd2(partUnitCents(part, draft.quantity))}</span>
       </div>
 
       {/* A 3D row keeps the column empty, as drawn, so Edit Specification lines up. */}
-      <div className="flex min-w-0 flex-col items-start gap-[4px]">
+      <div className="flex min-w-0 flex-col items-start gap-2">
         {board && (
           <>
             <span className={CAPTION} aria-hidden>

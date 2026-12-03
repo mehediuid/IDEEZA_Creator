@@ -67,7 +67,7 @@ export function AttachmentField({
               type="button"
               aria-label={`Remove ${f.name}`}
               onClick={() => onFiles(files.filter((_, j) => j !== i))}
-              className="absolute -right-[6px] -top-[6px] inline-flex size-[24px] items-center justify-center rounded-full border border-solid border-border bg-bg-surface text-text-secondary shadow-1 outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="absolute -right-3 -top-3 inline-flex size-[24px] items-center justify-center rounded-full border border-solid border-border bg-bg-surface text-text-secondary shadow-1 outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               <Icon icon={Cancel01Icon} size={12} />
             </button>

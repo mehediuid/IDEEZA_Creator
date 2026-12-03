@@ -90,7 +90,7 @@ function ProductBody({ post, product, seed, mine }: { post: InnovationPost; prod
         <PostProductLinks post={post} productId={product.id} comments={comments} />
 
         <header className="flex items-start gap-8 max-md:gap-6">
-          <span className="relative flex size-[88px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-solid border-border bg-bg-surface-raised text-text-tertiary max-md:size-[64px]">
+          <span className="relative flex size-[80px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-solid border-border bg-bg-surface-raised text-text-tertiary max-md:size-[64px]">
             {product.image ? (
               <PostImg src={product.image} className="absolute inset-0 h-full w-full object-cover" fallback={<ImageGone />} />
             ) : (
@@ -145,7 +145,7 @@ function ProductBody({ post, product, seed, mine }: { post: InnovationPost; prod
             </section>
             <Link
               href={threadHref}
-              className={cn(CARD, "group flex items-center gap-6 outline-none transition-colors duration-normal ease-out hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none")}
+              className={cn(CARD, "group flex items-center gap-6 outline-none transition-colors duration-normal ease-decelerate hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none")}
             >
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="text-md font-semibold leading-md text-text-primary">Questions about {product.name}?</span>

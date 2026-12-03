@@ -367,7 +367,7 @@ function Overview({
                   type="button"
                   hierarchy={tracking ? "primary" : "secondary"}
                   size="lg"
-                  className={cn("w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-60", TAP)}
+                  className={cn("w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]", TAP)}
                   aria-disabled={!tracking || undefined}
                   aria-describedby={tracking ? undefined : reasonId}
                   onClick={() => tracking && onTrack()}
@@ -479,7 +479,7 @@ function Progress({ steps }: { steps: StepView[] }) {
               {!last && (
                 <span
                   aria-hidden
-                  className={cn("absolute left-[13px] top-[30px] bottom-[2px] w-[2px] rounded-full", done ? "bg-bg-brand" : "bg-border")}
+                  className={cn("absolute left-[13px] top-[30px] bottom-1 w-[2px] rounded-full", done ? "bg-bg-brand" : "bg-border")}
                 />
               )}
               <span

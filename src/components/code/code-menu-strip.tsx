@@ -138,13 +138,13 @@ function MenuLabel({ label, open, onToggle }: { label: string; open: boolean; on
             position: "absolute",
             top: "100%",
             left: 0,
-            marginTop: 4,
+            marginTop: "var(--spacing-2)",
             minWidth: 240,
             background: "var(--color-bg-surface)",
             border: "var(--border-width-1) solid var(--color-border-default)",
             borderRadius: "var(--radius-md)",
             boxShadow: "var(--elevation-3)",
-            zIndex: 40,
+            zIndex: "var(--z-dropdown)",
             padding: "var(--spacing-2) 0",
           }}
         >
@@ -196,7 +196,7 @@ export function CodeMenuStrip() {
         alignItems: "center",
         padding: "0 var(--spacing-8)",
         gap: "var(--spacing-1)",
-        zIndex: 15,
+        zIndex: "calc(var(--z-sticky) + 1)",
       }}
     >
       {ICONS.map((i) => (

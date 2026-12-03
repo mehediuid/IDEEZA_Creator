@@ -72,7 +72,7 @@ function BuildShellInner({ jobId }: { jobId: string }) {
           page used to be the pipeline, full width, with nothing to look at
           until the last piece finished. */}
       <aside className="flex w-full shrink-0 flex-col overflow-y-auto border-b border-solid border-border bg-bg-surface md:w-[var(--layout-rail)] md:border-b-0 md:border-r">
-        <div className="px-[12px] pt-[16px]">
+        <div className="px-6 pt-8">
           <BackLink />
         </div>
         <BuildRail
@@ -84,7 +84,7 @@ function BuildShellInner({ jobId }: { jobId: string }) {
             system failure, and the retries they carry — stay on the card
             that was written for them; only the five-row list moved. */}
         {!ready && (
-          <div className="px-[12px] pb-[16px]">
+          <div className="px-6 pb-8">
             <BuildStatus job={job} statesOnly />
           </div>
         )}
@@ -94,7 +94,7 @@ function BuildShellInner({ jobId }: { jobId: string }) {
           page's one), the whole width beside the rail, the page frame's inset. */}
       <section aria-label="Canvas" className="min-h-0 flex-1 overflow-y-auto bg-bg-page">
         <div className="w-full p-[var(--layout-page-inset)]">
-          <div className="flex flex-col gap-[16px]">
+          <div className="flex flex-col gap-8">
             <BuildConceptCard job={job} />
             <ReviewOutputs
               job={job}
@@ -123,7 +123,7 @@ function BackLink() {
         }
         router.push("/history");
       }}
-      className="inline-flex h-[32px] items-center gap-[8px] rounded-lg px-[8px] text-md font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+      className="inline-flex h-[32px] items-center gap-4 rounded-lg px-4 text-md font-semibold text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
     >
       <Icon icon={ArrowLeft02Icon} size={18} />
       Back
@@ -137,11 +137,11 @@ function LoadingShell() {
   return (
     <div role="status" aria-label="Loading the build" className="flex h-full">
       <span className="sr-only">Loading the build</span>
-      <div className="hidden w-[var(--layout-rail)] shrink-0 flex-col gap-[12px] border-r border-solid border-border bg-bg-surface px-[18px] py-[20px] motion-safe:animate-pulse md:flex">
-        <div className="h-[12px] w-[60px] rounded bg-bg-subtle" />
-        <div className="h-[16px] w-[180px] rounded bg-bg-subtle" />
+      <div className="hidden w-[var(--layout-rail)] shrink-0 flex-col gap-6 border-r border-solid border-border bg-bg-surface px-[var(--spacing-9)] py-10 motion-safe:animate-pulse md:flex">
+        <div className="h-[12px] w-[64px] rounded-sm bg-bg-subtle" />
+        <div className="h-[16px] w-[180px] rounded-sm bg-bg-subtle" />
         {Array.from({ length: 5 }, (_, i) => (
-          <div key={i} className="h-[14px] w-full rounded bg-bg-subtle" />
+          <div key={i} className="h-[14px] w-full rounded-sm bg-bg-subtle" />
         ))}
       </div>
       <div className="flex-1 bg-bg-page p-[var(--layout-page-inset)] motion-safe:animate-pulse">
@@ -153,7 +153,7 @@ function LoadingShell() {
 
 function NotFoundShell() {
   return (
-    <div className="mx-auto flex h-full max-w-[480px] flex-col items-center justify-center gap-[16px] px-[24px] text-center">
+    <div className="mx-auto flex h-full max-w-[480px] flex-col items-center justify-center gap-8 px-12 text-center">
       <p className="text-sm font-medium text-text-tertiary">Project build</p>
       <h1 className="text-2xl font-bold text-text-primary">
         We couldn&apos;t find this build
@@ -164,7 +164,7 @@ function NotFoundShell() {
       </p>
       <Link
         href="/"
-        className="inline-flex h-[40px] items-center gap-[8px] rounded-lg bg-bg-brand px-[16px] text-md font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="inline-flex h-[40px] items-center gap-4 rounded-lg bg-bg-brand px-8 text-md font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         Back to Home
       </Link>

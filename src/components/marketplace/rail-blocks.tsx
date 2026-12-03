@@ -43,7 +43,8 @@ export function CreatorBlock({
   note,
 }: {
   initials: string;
-  color: string;
+  /** The person's colour; without one the DS Avatar's own fill. */
+  color?: string;
   name: React.ReactNode;
   supporting: string;
   /** One or two buttons; two sit side by side. */

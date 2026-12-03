@@ -92,7 +92,7 @@ export function Ownership() {
           {/* Figma 18714:24832 Ellipse 1665 */}
           <div className="absolute left-[761.39px] top-[407.14px] flex h-[420.857px] w-[419.797px] items-center justify-center mix-blend-plus-lighter">
             <div className="flex-none rotate-[40.74deg]">
-              <div className="relative h-[303.082px] w-[293px] opacity-80">
+              <div className="relative h-[303.082px] w-[293px] opacity-[var(--opacity-overlay)]">
                 <div className="absolute inset-[-73.91%_-76.45%]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`${ASSETS}/color-ball-1.svg`} alt="" width={741} height={751} className="block size-full max-w-none" />
@@ -103,7 +103,7 @@ export function Ownership() {
           {/* Figma 18714:24833 Ellipse 1666 */}
           <div className="absolute left-[1061.22px] top-[581.14px] flex h-[403.56px] w-[399.556px] items-center justify-center mix-blend-plus-lighter">
             <div className="flex-none -scale-y-100 rotate-[-152.49deg]">
-              <div className="relative h-[302.421px] w-[293px] opacity-80">
+              <div className="relative h-[302.421px] w-[293px] opacity-[var(--opacity-overlay)]">
                 <div className="absolute inset-[-74.07%_-76.45%]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={`${ASSETS}/color-ball-2.svg`} alt="" width={741} height={751} className="block size-full max-w-none" />
@@ -117,7 +117,7 @@ export function Ownership() {
             Its metadata y=1465 is the rotation origin: the layer covers the whole frame (0–1465, clipped at 1185). */}
         <div className="absolute left-0 top-0 flex h-[1465px] w-[1440px] items-center justify-center">
           <div className="flex-none -rotate-90">
-            <div className="relative h-[1440px] w-[1465px] opacity-[0.16] blur-[27px]">
+            <div className="relative h-[1440px] w-[1465px] opacity-[var(--opacity-pressed)] blur-[27px]">
               <div className="absolute inset-0 overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -160,29 +160,29 @@ export function Ownership() {
           <img src={`${ASSETS}/ring-987.svg`} alt="" width={987} height={987} className="absolute left-[568px] top-[162px] size-[987px] max-w-none" />
           {/* Figma 18714:24871 Ellipse 1667 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ASSETS}/ring-809.svg`} alt="" width={809} height={809} className="absolute left-[657px] top-[251px] size-[809px] max-w-none opacity-20" />
+          <img src={`${ASSETS}/ring-809.svg`} alt="" width={809} height={809} className="absolute left-[657px] top-[251px] size-[809px] max-w-none opacity-[var(--opacity-pressed)]" />
           {/* Figma 18714:24872 Subtract */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ASSETS}/ring-subtract.svg`} alt="" width={685} height={540} className="absolute left-[719px] top-[386px] h-[539.737px] w-[685px] max-w-none opacity-20" />
+          <img src={`${ASSETS}/ring-subtract.svg`} alt="" width={685} height={540} className="absolute left-[719px] top-[386px] h-[539.737px] w-[685px] max-w-none opacity-[var(--opacity-pressed)]" />
           {/* Figma 18714:24876 Ellipse 1670 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ASSETS}/ring-490.svg`} alt="" width={490} height={490} className="absolute left-[816px] top-[411px] size-[490px] max-w-none opacity-20 mix-blend-plus-lighter" />
+          <img src={`${ASSETS}/ring-490.svg`} alt="" width={490} height={490} className="absolute left-[816px] top-[411px] size-[490px] max-w-none opacity-[var(--opacity-pressed)] mix-blend-plus-lighter" />
           {/* Figma 18714:24877 Ellipse 1669 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ASSETS}/ring-382.svg`} alt="" width={382} height={382} className="absolute left-[870px] top-[460px] size-[382px] max-w-none opacity-20" />
+          <img src={`${ASSETS}/ring-382.svg`} alt="" width={382} height={382} className="absolute left-[870px] top-[460px] size-[382px] max-w-none opacity-[var(--opacity-pressed)]" />
           {TICKS.map((t) => (
             // Figma 18714:24878–24885
-            <span key={t.node} className={cn(RULE, "h-[12px] w-[7px] opacity-[0.08]")} style={{ left: t.left, top: t.top }} />
+            <span key={t.node} className={cn(RULE, "h-6 w-3 opacity-[var(--opacity-hover)]")} style={{ left: t.left, top: t.top }} />
           ))}
           {/* Figma 18714:24886 Ellipse 1668 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ASSETS}/ring-207.svg`} alt="" width={207} height={207} className="absolute left-[958px] top-[514px] size-[207px] max-w-none opacity-20" />
+          <img src={`${ASSETS}/ring-207.svg`} alt="" width={207} height={207} className="absolute left-[958px] top-[514px] size-[207px] max-w-none opacity-[var(--opacity-pressed)]" />
           {/* Figma 18714:24887 Rectangle 42438 */}
-          <span className={cn(RULE, "left-[1066px] top-[354px] h-[71.643px] w-[6.444px] opacity-[0.04]")} />
+          <span className={cn(RULE, "left-[1066px] top-[354px] h-[64px] w-3 opacity-[var(--opacity-hover)]")} />
           {/* Figma 18714:24888 Rectangle 42416 */}
-          <span className={cn(RULE, "left-[657px] top-[652px] h-[7px] w-[292px] opacity-[0.06]")} />
+          <span className={cn(RULE, "left-[657px] top-[652px] h-3 w-[292px] opacity-[var(--opacity-hover)]")} />
           {/* Figma 18714:24889 Rectangle 42417 */}
-          <span className={cn(RULE, "left-[1178px] top-[652px] h-[7px] w-[288px] opacity-[0.06]")} />
+          <span className={cn(RULE, "left-[1178px] top-[652px] h-3 w-[288px] opacity-[var(--opacity-hover)]")} />
         </div>
       </div>
 
@@ -205,10 +205,10 @@ export function Ownership() {
         />
 
         {/* Figma 18772:50622 — the feature list, 455 wide, 56 apart. */}
-        <ul className="flex w-full max-w-[455px] flex-col gap-[56px] xl:absolute xl:left-[150px] xl:top-[443px] xl:w-[455px]">
+        <ul className="flex w-full max-w-[455px] flex-col gap-24 xl:absolute xl:left-[150px] xl:top-[443px] xl:w-[455px]">
           {FEATURES.map((f) => (
-            <li key={f.node} className="flex flex-col gap-[24px]">
-              <div className="flex flex-wrap items-center gap-[12px]">
+            <li key={f.node} className="flex flex-col gap-12">
+              <div className="flex flex-wrap items-center gap-6">
                 <h3 className="whitespace-nowrap font-display text-3xl font-semibold leading-3xl tracking-slight text-[color:var(--color-text-primary)]">
                   {f.title}
                 </h3>
@@ -224,7 +224,7 @@ export function Ownership() {
         </ul>
 
         {/* Figma 18714:24890 "NFT " — the card (309 × 408, radius 10). */}
-        <div className="relative h-[408px] w-[309px] shrink-0 overflow-hidden rounded-[10px] xl:absolute xl:left-[906px] xl:top-[447px]">
+        <div className="relative h-[408px] w-[309px] shrink-0 overflow-hidden rounded-lg xl:absolute xl:left-[906px] xl:top-[447px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={`${ASSETS}/nft-card.webp`}
@@ -236,7 +236,7 @@ export function Ownership() {
         </div>
 
         {/* Figma 18714:24909 — A01 Button 2XL pair, 16 apart. */}
-        <div className="flex flex-wrap items-center justify-center gap-[16px] xl:absolute xl:left-[837px] xl:top-[915px]">
+        <div className="flex flex-wrap items-center justify-center gap-8 xl:absolute xl:left-[837px] xl:top-[915px]">
           {/* Figma 18714:24910 — Primary. Publishing starts from one of your projects. */}
           <Link
             href="/projects"

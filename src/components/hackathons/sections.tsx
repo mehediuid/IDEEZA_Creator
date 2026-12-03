@@ -116,12 +116,12 @@ export function SectionNav() {
   return (
     <div
       id={SECTION_BAR_ID}
-      className={cn("sticky top-[80px] z-[5] transition-transform duration-slow ease-standard", alone && "-translate-y-[80px]", "border-0 border-y border-solid border-[color:color-mix(in_srgb,var(--color-white)_8%,transparent)] bg-[color:color-mix(in_srgb,var(--color-bg-page)_86%,transparent)] backdrop-blur-[24px]")}
+      className={cn("sticky top-[80px] z-[calc(var(--z-sticky)-1)] transition-transform duration-slow ease-standard", alone && "-translate-y-[80px]", "border-0 border-y border-solid border-[color:var(--color-glass-border-subtle)] bg-[color:color-mix(in_srgb,var(--color-bg-page)_calc(var(--opacity-overlay)*100%),transparent)]")}
     >
-      {/* Phones: a 56 px bar (with the site bar's 80, the two took 18 % of the screen at 68);
+      {/* Phones: a 48 px bar (with the site bar's 80, the two took 18 % of the screen at 68);
           the anchor row fades at its right edge so the hidden ones read as "more". */}
-      <nav aria-label="On this page" className="mx-auto flex h-[56px] w-full max-w-[1260px] items-center justify-between gap-8 px-8 md:h-[68px] min-[1292px]:px-0">
-        <ul ref={list} className="m-0 flex min-w-0 list-none gap-1 overflow-x-auto p-0 pr-10 [scrollbar-width:none] max-lg:[mask-image:linear-gradient(to_right,black_82%,transparent)] md:gap-2 lg:pr-0">
+      <nav aria-label="On this page" className="mx-auto flex h-[48px] w-full max-w-[1260px] items-center justify-between gap-8 px-8 md:h-[64px] xl:px-0">
+        <ul ref={list} className="m-0 flex min-w-0 list-none gap-1 overflow-x-auto p-0 pr-10 [scrollbar-width:none] max-xl:[mask-image:linear-gradient(to_right,black_82%,transparent)] md:gap-2 xl:pr-0">
           {anchors.map(([id, label]) => (
             <li key={id}>
               <a
@@ -129,7 +129,7 @@ export function SectionNav() {
                 aria-current={active === id ? "true" : undefined}
                 className={cn(
                   "flex h-[40px] items-center whitespace-nowrap rounded-full px-5 text-lg font-medium leading-lg md:h-[44px] md:px-6 text-[color:var(--color-text-secondary)] transition-colors duration-fast hover:text-[color:var(--color-text-primary)]",
-                  active === id && "bg-[color:color-mix(in_srgb,var(--color-white)_8%,transparent)] text-[color:var(--color-text-primary)]",
+                  active === id && "bg-[color:color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-hover)*100%),transparent)] text-[color:var(--color-text-primary)]",
                 )}
               >
                 {label}
@@ -138,7 +138,7 @@ export function SectionNav() {
           ))}
           {/* Phones and tablets: More hackathons is the last anchor (the bar has no room for both buttons). */}
           {others ? (
-            <li className="lg:hidden">
+            <li className="xl:hidden">
               <Link href="/hackathons/all" className="flex h-[40px] items-center gap-3 whitespace-nowrap rounded-full px-5 text-lg font-medium leading-lg text-[color:var(--color-text-secondary)] hover:text-[color:var(--color-text-primary)]">
                 {live ? "More hackathons" : "All hackathons"}
                 {live ? <LiveCount n={live} /> : null}
@@ -150,7 +150,7 @@ export function SectionNav() {
           {others ? (
             <Link
               href="/hackathons/all"
-              className="hidden h-[44px] items-center lg:flex gap-3 whitespace-nowrap rounded-full border border-solid border-[color:color-mix(in_srgb,var(--color-white)_16%,transparent)] px-6 text-lg font-medium leading-lg text-[color:var(--color-text-primary)] transition-colors duration-fast hover:bg-[color:color-mix(in_srgb,var(--color-white)_8%,transparent)] hover:text-[color:var(--color-text-primary)]"
+              className="hidden h-[44px] items-center xl:flex gap-3 whitespace-nowrap rounded-full border border-solid border-[color:var(--color-glass-border-default)] px-6 text-lg font-medium leading-lg text-[color:var(--color-text-primary)] transition-colors duration-fast hover:bg-[color:color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-hover)*100%),transparent)] hover:text-[color:var(--color-text-primary)]"
             >
               {live ? "More hackathons" : "All hackathons"}
               {live ? <LiveCount n={live} /> : null}
@@ -166,14 +166,14 @@ export function SectionNav() {
 /** "2 live", beside More hackathons. */
 function LiveCount({ n }: { n: number }) {
   return (
-    <span className="flex items-center gap-2 rounded-full bg-[color:color-mix(in_srgb,var(--color-green-400)_14%,transparent)] px-3 text-md font-semibold leading-md text-[color:var(--color-green-400)]">
-      <span aria-hidden className="size-[6px] rounded-full bg-[var(--color-green-400)]" />
+    <span className="flex items-center gap-2 rounded-full bg-[color:color-mix(in_srgb,var(--color-bg-success)_calc(var(--opacity-pressed)*100%),transparent)] px-3 text-md font-semibold leading-md text-[color:var(--color-text-success)]">
+      <span aria-hidden className="size-[6px] rounded-full bg-[var(--color-bg-success)]" />
       {n} live
     </span>
   );
 }
 
-const CRITERIA_FILL = ["bg-[var(--color-violet-600)]", "bg-[var(--color-violet-400)]", "bg-[var(--color-blue-400)]"];
+const CRITERIA_FILL = ["bg-[var(--color-bg-brand)]", "bg-[var(--color-border-brand)]", "bg-[var(--color-bg-info)]"];
 
 export function WhoAndJudging() {
   const { c, unit } = useHackathon();
@@ -182,13 +182,13 @@ export function WhoAndJudging() {
   const who = whoCan(unit);
   return (
     <section id="who" aria-label="Who can participate and how the winner is decided" className={SECTION}>
-      <div className="grid grid-cols-1 gap-24 lg:grid-cols-2 lg:gap-0">
-        <div className="flex flex-col gap-12 lg:pr-24">
+      <div className="grid grid-cols-1 gap-24 xl:grid-cols-2 xl:gap-0">
+        <div className="flex flex-col gap-12 xl:pr-24">
           <h2 className="font-display text-5xl font-semibold leading-5xl tracking-snug text-[color:var(--color-text-primary)] md:text-6xl md:leading-6xl">Who can participate</h2>
           <ul className="m-0 flex list-none flex-col gap-8 p-0">
             {who.map((w) => (
               <li key={w} className="flex items-start gap-5 text-xl leading-xl text-[color:var(--color-text-secondary)]">
-                <span aria-hidden className="mt-[1px] flex size-[24px] shrink-0 items-center justify-center rounded-full bg-[color:color-mix(in_srgb,var(--color-green-400)_16%,transparent)] text-[color:var(--color-green-400)]">
+                <span aria-hidden className="mt-1 flex size-[24px] shrink-0 items-center justify-center rounded-full bg-[color:color-mix(in_srgb,var(--color-bg-success)_calc(var(--opacity-pressed)*100%),transparent)] text-[color:var(--color-text-success)]">
                   <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2.4} />
                 </span>
                 {w}
@@ -197,7 +197,7 @@ export function WhoAndJudging() {
           </ul>
         </div>
 
-        <div className="flex flex-col gap-12 border-0 border-solid border-[color:color-mix(in_srgb,var(--color-white)_10%,transparent)] lg:border-l lg:pl-24">
+        <div className="flex flex-col gap-12 border-0 border-solid border-[color:var(--color-glass-border-subtle)] xl:border-l xl:pl-24">
           <h2 className="font-display text-5xl font-semibold leading-5xl tracking-snug text-[color:var(--color-text-primary)] md:text-6xl md:leading-6xl">How the winner is decided</h2>
           {/* The campaign's Winner setting: the board's top N to the judges, judges and votes
               mixed by weight, or points alone (then there are no judges). */}
@@ -207,11 +207,11 @@ export function WhoAndJudging() {
               <span className="text-lg font-medium leading-lg text-[color:var(--color-text-secondary)]">Final score</span>
               <div className="flex h-[48px] w-full gap-1 overflow-hidden rounded-xl" role="img" aria-label={`Judges ${HACKATHON.judgesWeight}%, audience votes ${100 - HACKATHON.judgesWeight}%`}>
                 {[
-                  [`Judges ${HACKATHON.judgesWeight}%`, HACKATHON.judgesWeight, "bg-[var(--color-violet-600)]"],
-                  [`Audience votes ${100 - HACKATHON.judgesWeight}%`, 100 - HACKATHON.judgesWeight, "bg-[var(--color-blue-400)]"],
+                  [`Judges ${HACKATHON.judgesWeight}%`, HACKATHON.judgesWeight, "bg-[var(--color-bg-brand)]"],
+                  [`Audience votes ${100 - HACKATHON.judgesWeight}%`, 100 - HACKATHON.judgesWeight, "bg-[var(--color-bg-info)]"],
                 ].map(([label, w, fill]) =>
                   (w as number) > 0 ? (
-                    <div key={label as string} style={{ flexGrow: w as number }} className={cn("flex basis-0 items-center whitespace-nowrap px-5 text-lg font-semibold leading-lg text-[color:var(--color-white)]", fill as string)}>
+                    <div key={label as string} style={{ flexGrow: w as number }} className={cn("flex basis-0 items-center whitespace-nowrap px-5 text-lg font-semibold leading-lg text-[color:var(--color-text-on-brand)]", fill as string)}>
                       {label}
                     </div>
                   ) : null,
@@ -225,7 +225,7 @@ export function WhoAndJudging() {
                 <span className="text-lg font-medium leading-lg text-[color:var(--color-text-secondary)]">The judges score each project on</span>
                 <div className="flex h-[48px] w-full gap-1 overflow-hidden rounded-xl" role="img" aria-label={HACKATHON.criteria.map((c) => `${c.name} ${c.weight}%`).join(", ")}>
                   {HACKATHON.criteria.map((c, i) => (
-                    <div key={c.name} style={{ flexGrow: c.weight }} className={cn("flex basis-0 items-center px-5 text-lg font-semibold leading-lg text-[color:var(--color-white)]", CRITERIA_FILL.at(i))}>
+                    <div key={c.name} style={{ flexGrow: c.weight }} className={cn("flex basis-0 items-center px-5 text-lg font-semibold leading-lg text-[color:var(--color-text-on-brand)]", CRITERIA_FILL.at(i))}>
                       {c.weight}%
                     </div>
                   ))}
@@ -290,8 +290,8 @@ export function Timeline() {
       <Heading id="dates-title" title="Timeline" lead={`All times in ${HACKATHON.timezone}.`} />
       <div className="relative mt-24 md:mt-32">
         {/* The track: down the left on a phone, across on wider screens. */}
-        <div aria-hidden className="absolute bottom-[12px] left-[11px] top-[12px] w-[2px] bg-[color:color-mix(in_srgb,var(--color-white)_12%,transparent)] md:bottom-auto md:left-[12px] md:right-[12px] md:h-[2px] md:w-auto">
-          <div className="h-[var(--fill)] w-full bg-[var(--color-violet-400)] md:h-full md:w-[var(--fill)]" style={{ ["--fill" as string]: `${fill}%` }} />
+        <div aria-hidden className="absolute bottom-6 left-[11px] top-6 w-[2px] bg-[color:color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-pressed)*100%),transparent)] md:bottom-auto md:left-6 md:right-6 md:h-[2px] md:w-auto">
+          <div className="h-[var(--fill)] w-full bg-[var(--color-border-brand)] md:h-full md:w-[var(--fill)]" style={{ ["--fill" as string]: `${fill}%` }} />
         </div>
         <ol className="relative m-0 grid list-none grid-cols-1 gap-16 p-0 md:grid-cols-3 md:gap-10">
           {DATES.map(([label, t], i) => {
@@ -304,16 +304,16 @@ export function Timeline() {
                   className={cn(
                     "relative flex size-[24px] shrink-0 items-center justify-center rounded-full",
                     next
-                      ? "border-2 border-solid border-[color:var(--color-violet-400)] bg-[var(--color-bg-page)] shadow-[0_0_0_6px_color-mix(in_srgb,var(--color-violet-400)_24%,transparent)]"
+                      ? "border-2 border-solid border-[color:var(--color-border-brand)] bg-[var(--color-bg-page)] ring-[6px] ring-[color:var(--color-bg-brand-subtle)]"
                       : done
-                        ? "bg-[var(--color-violet-400)]"
-                        : "border-2 border-solid border-[color:color-mix(in_srgb,var(--color-white)_24%,transparent)] bg-[var(--color-bg-page)]",
+                        ? "bg-[var(--color-border-brand)]"
+                        : "border-2 border-solid border-[color:var(--color-glass-border-strong)] bg-[var(--color-bg-page)]",
                   )}
                 >
-                  {done ? <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2.6} className="text-[color:var(--color-white)]" /> : null}
+                  {done ? <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2.6} className="text-[color:var(--color-icon-on-brand)]" /> : null}
                 </span>
                 <span className="flex flex-col gap-2">
-                  <span className={cn("text-md font-semibold leading-md", next ? "text-[color:var(--color-violet-300)]" : "text-[color:var(--color-text-tertiary)]")}>{done ? "Done" : next ? "Next" : "Upcoming"}</span>
+                  <span className={cn("text-md font-semibold leading-md", next ? "text-[color:var(--color-text-brand)]" : "text-[color:var(--color-text-tertiary)]")}>{done ? "Done" : next ? "Next" : "Upcoming"}</span>
                   <span className="text-2xl font-semibold leading-2xl text-[color:var(--color-text-primary)]">{label}</span>
                   <span className="text-lg leading-lg text-[color:var(--color-text-secondary)]">{eat(t)}</span>
                 </span>
@@ -331,10 +331,10 @@ export function Timeline() {
             className={cn(
               "rounded-full border border-solid px-5 py-2 text-md font-medium leading-md",
               i === at
-                ? "border-[color:var(--color-violet-300)] bg-[color:color-mix(in_srgb,var(--color-violet-500)_24%,transparent)] text-[color:var(--color-white)]"
+                ? "border-[color:var(--color-border-brand)] bg-[var(--color-bg-brand-subtle)] text-[color:var(--color-white)]"
                 : i < at
-                  ? "border-[color:color-mix(in_srgb,var(--color-white)_14%,transparent)] text-[color:var(--color-text-secondary)]"
-                  : "border-[color:color-mix(in_srgb,var(--color-white)_10%,transparent)] text-[color:var(--color-text-tertiary)]",
+                  ? "border-[color:var(--color-glass-border-default)] text-[color:var(--color-text-secondary)]"
+                  : "border-[color:var(--color-glass-border-subtle)] text-[color:var(--color-text-tertiary)]",
             )}
           >
             {stageName(p)}
@@ -350,15 +350,15 @@ export function FaqAndRules() {
   const { HACKATHON, faq } = c;
   return (
     <section id="faq" aria-labelledby="faq-title" className={SECTION}>
-      <div className="grid grid-cols-1 gap-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-32">
+      <div className="grid grid-cols-1 gap-24 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-32">
         <div>
           <Heading id="faq-title" title="Questions and answers" />
-          <div className="mt-16 border-0 border-b border-solid border-[color:color-mix(in_srgb,var(--color-white)_10%,transparent)]">
+          <div className="mt-16 border-0 border-b border-solid border-[color:var(--color-glass-border-subtle)]">
             {faq().map(([q, a]) => (
-              <details key={q} className="group border-0 border-t border-solid border-[color:color-mix(in_srgb,var(--color-white)_10%,transparent)]">
+              <details key={q} className="group border-0 border-t border-solid border-[color:var(--color-glass-border-subtle)]">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-8 py-10 text-xl font-semibold leading-xl text-[color:var(--color-text-primary)] [&::-webkit-details-marker]:hidden">
                   {q}
-                  <span aria-hidden className="flex size-[32px] shrink-0 items-center justify-center rounded-full border border-solid border-[color:color-mix(in_srgb,var(--color-white)_16%,transparent)] text-xl leading-none text-[color:var(--color-text-secondary)] transition-transform duration-fast group-open:rotate-45">
+                  <span aria-hidden className="flex size-[32px] shrink-0 items-center justify-center rounded-full border border-solid border-[color:var(--color-glass-border-default)] text-xl leading-xl text-[color:var(--color-text-secondary)] transition-transform duration-fast group-open:rotate-45">
                     +
                   </span>
                 </summary>
@@ -367,14 +367,14 @@ export function FaqAndRules() {
             ))}
           </div>
         </div>
-        <aside aria-labelledby="rules-title" className="flex flex-col gap-10 self-start lg:sticky lg:top-[184px] lg:pt-[12px]">
+        <aside aria-labelledby="rules-title" className="flex flex-col gap-10 self-start xl:sticky xl:top-[180px] xl:pt-6">
           <h2 id="rules-title" className="text-2xl font-semibold leading-2xl text-[color:var(--color-text-primary)]">
             Terms of participation
           </h2>
           <p className="text-lg leading-lg text-[color:var(--color-text-secondary)]">{HACKATHON.rules}</p>
           <ul className="m-0 flex list-none flex-wrap gap-3 p-0">
             {[...(unit === "team" ? [`Teams of ${HACKATHON.teamMin} to ${HACKATHON.teamMax}`] : []), `${HACKATHON.votesPerPerson} votes per person`, `Voters verify with ${HACKATHON.verify.join(" or ")}`].map((c) => (
-              <li key={c} className="rounded-full border border-solid border-[color:color-mix(in_srgb,var(--color-white)_14%,transparent)] px-5 py-2 text-md font-medium leading-md text-[color:var(--color-text-secondary)]">
+              <li key={c} className="rounded-full border border-solid border-[color:var(--color-glass-border-default)] px-5 py-2 text-md font-medium leading-md text-[color:var(--color-text-secondary)]">
                 {c}
               </li>
             ))}
@@ -426,37 +426,37 @@ export function Closing() {
 
   return (
     <section ref={ref} aria-labelledby="closing-title" className="relative isolate flex min-h-[calc(100svh-140px)] flex-col overflow-hidden">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[var(--color-black)]">
+      <div aria-hidden className="absolute inset-0 -z-sticky bg-[var(--color-bg-overlay)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={WAVE.poster} alt="" className="absolute inset-0 h-full w-full object-cover" />
         {near && !still ? <video key={wide ? "wide" : "phone"} src={wide ? WAVE.wide : WAVE.phone} poster={WAVE.poster} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" /> : null}
         {/* Only the edges meet the page; a light veil keeps the small type readable where the light is brightest. */}
-        <div className="absolute inset-0 bg-[color:color-mix(in_srgb,var(--color-black)_18%,transparent)]" />
+        <div className="absolute inset-0 bg-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-pressed)*100%),transparent)]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,var(--color-bg-page)_0%,transparent_18%,transparent_82%,var(--color-bg-page)_100%)]" />
       </div>
 
-      <div className="mx-auto flex w-full max-w-[1260px] flex-1 flex-col px-8 pb-24 pt-20 md:pt-24 min-[1292px]:px-0">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-16">
-          <p className="max-w-[480px] text-lg leading-lg text-[color:color-mix(in_srgb,var(--color-white)_84%,transparent)] md:text-xl md:leading-xl">
+      <div className="mx-auto flex w-full max-w-[1260px] flex-1 flex-col px-8 pb-24 pt-20 md:pt-24 xl:px-0">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:gap-16">
+          <p className="max-w-[480px] text-lg leading-lg text-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-overlay)*100%),transparent)] md:text-xl md:leading-xl">
             Build hardware at the speed of software. One prompt gives you a 3D prototype, a PCB and the code that runs it.
           </p>
-          <p className="text-lg leading-lg text-[color:color-mix(in_srgb,var(--color-white)_84%,transparent)] md:text-xl md:leading-xl lg:text-right">
-            <b className="font-semibold text-[color:var(--color-white)]">{money(prizePool)}</b> in prizes
+          <p className="text-lg leading-lg text-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-overlay)*100%),transparent)] md:text-xl md:leading-xl xl:text-right">
+            <b className="font-semibold text-[color:var(--color-text-on-brand)]">{money(prizePool)}</b> in prizes
           </p>
         </div>
 
         <div className="relative isolate flex flex-1 flex-col items-center justify-center py-24 text-center">
           {/* A soft shade under the words only: when the wave's bright edge passes behind them they stay readable. */}
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[90%] w-[min(1000px,120%)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-black)_62%,transparent),transparent)]" />
-          <p className="text-md font-medium uppercase leading-md tracking-caps text-[color:color-mix(in_srgb,var(--color-white)_84%,transparent)] md:text-lg md:leading-lg">The creator economy meets hardware</p>
+          <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-sticky h-[90%] w-[min(1000px,120%)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent),transparent)]" />
+          <p className="text-md font-medium uppercase leading-md tracking-caps text-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-overlay)*100%),transparent)] md:text-lg md:leading-lg">The creator economy meets hardware</p>
           <h2 id="closing-title" className="mt-12 font-display text-6xl leading-6xl tracking-tighter [text-wrap:balance] md:text-8xl md:leading-8xl">
-            <span className="block font-medium text-[color:var(--color-white)]">The next hardware product</span>
+            <span className="block font-medium text-[color:var(--color-text-on-brand)]">The next hardware product</span>
             <span className="ix-hack-shine block font-bold">could be yours.</span>
           </h2>
           {/* Join while joining is open; once it has closed the other call takes the inverse look. */}
-          <div className="mt-20 flex w-full flex-col items-center gap-8 sm:w-auto sm:flex-row">
-            <JoinButton tone="inverse" arrow className="w-full sm:w-auto" />
-            <VoteLink tone="inverse" className="w-full sm:w-auto" />
+          <div className="mt-20 flex w-full flex-col items-center gap-8 md:w-auto md:flex-row">
+            <JoinButton tone="inverse" arrow className="w-full md:w-auto" />
+            <VoteLink tone="inverse" className="w-full md:w-auto" />
           </div>
         </div>
       </div>

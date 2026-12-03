@@ -512,7 +512,7 @@ function ReportDialog({
         type="button"
         hierarchy="primary"
         size="lg"
-        className={cn("ml-auto", TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
+        className={cn("ml-auto", TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")}
         disabled={sending}
         aria-busy={sending || undefined}
         aria-disabled={preparing > 0 || undefined}
@@ -664,7 +664,7 @@ function ReportDialog({
                   type="button"
                   hierarchy="secondary"
                   size="md"
-                  className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-60")}
+                  className={cn(TAP, "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]")}
                   iconLeading={<Icon icon={ImageAdd01Icon} />}
                   aria-disabled={atCap || undefined}
                   title={atCap ? `${IMAGES_MAX} images max. Remove one to add another.` : undefined}
@@ -678,7 +678,7 @@ function ReportDialog({
                     type="button"
                     hierarchy="secondary"
                     size="md"
-                    className="aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+                    className="aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]"
                     iconLeading={<Icon icon={Camera01Icon} />}
                     aria-disabled={atCap || undefined}
                     onClick={shoot}
@@ -840,7 +840,7 @@ function ContextRow({
             <dl
               className={cn(
                 "grid grid-cols-[auto_1fr] gap-x-[var(--spacing-6)] gap-y-[var(--spacing-2)] text-sm leading-sm",
-                !checked && "opacity-60",
+                !checked && "opacity-[var(--opacity-muted)]",
               )}
             >
               {rows.map(([k, v]) => (

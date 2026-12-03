@@ -53,7 +53,7 @@ export function PillTabs<V extends string>({ label, items, value, onChange, pane
     refs.current.get(to.value)?.focus();
   };
   return (
-    <div role="tablist" aria-label={label} className={cn("flex flex-wrap items-center gap-[8px]", className)}>
+    <div role="tablist" aria-label={label} className={cn("flex flex-wrap items-center gap-4", className)}>
       {items.map((t) => {
         const active = t.value === value;
         const hasCount = t.count !== null && t.count !== undefined;
@@ -74,7 +74,7 @@ export function PillTabs<V extends string>({ label, items, value, onChange, pane
             onClick={() => onChange(t.value)}
             onKeyDown={(e) => onKeyDown(e, t.value)}
             className={cn(
-              "inline-flex h-[36px] cursor-pointer items-center gap-[8px] rounded-full border border-solid px-[14px] text-md font-semibold outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none [@container(max-width:559px)]:h-[44px]",
+              "inline-flex h-[36px] cursor-pointer items-center gap-4 rounded-full border border-solid px-7 text-md font-semibold outline-none transition-colors duration-normal ease-decelerate focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page motion-reduce:transition-none [@container(max-width:559px)]:h-[44px]",
               active
                 ? "border-transparent bg-bg-brand-subtle text-text-brand"
                 : "border-border bg-bg-surface text-text-secondary hover:border-border-strong hover:text-text-primary",
@@ -85,7 +85,7 @@ export function PillTabs<V extends string>({ label, items, value, onChange, pane
               <span
                 aria-hidden
                 className={cn(
-                  "inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-[6px] text-sm font-semibold tabular-nums",
+                  "inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full px-3 text-sm font-semibold tabular-nums",
                   active ? "bg-bg-brand text-text-on-brand" : "bg-bg-subtle text-text-secondary",
                 )}
               >

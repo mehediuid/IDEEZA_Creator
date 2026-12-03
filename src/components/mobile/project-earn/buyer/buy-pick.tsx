@@ -131,7 +131,7 @@ export function Choice({
       )}
     >
       <input type="radio" name={name} className="peer sr-only" checked={checked} disabled={disabled} onChange={onSelect} />
-      <Radio checked={checked} decorative size="sm" className="mt-[2px] shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-border-focus" />
+      <Radio checked={checked} decorative size="sm" className="mt-1 shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-border-focus" />
       <span className={cn("flex min-w-0 flex-1 flex-col gap-1", disabled && "opacity-[var(--opacity-muted)]")}>
         <span className="flex items-baseline gap-4">
           <span className={cn(T.rowTitle, "min-w-0 flex-1 break-words tabular-nums")}>{title}</span>

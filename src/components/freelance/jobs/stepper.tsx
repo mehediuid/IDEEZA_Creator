@@ -24,7 +24,7 @@ export function Stepper({
 }) {
   const at = JOB_STEPS.indexOf(current);
   return (
-    <nav aria-label="Post a Job steps" className="flex flex-col gap-[8px]">
+    <nav aria-label="Post a Job steps" className="flex flex-col gap-4">
       <ol className="m-0 grid list-none grid-cols-4 p-0">
         {JOB_STEPS.map((step, i) => {
           const reachable = JOB_STEPS.slice(0, i).every(filled);
@@ -35,7 +35,7 @@ export function Stepper({
             <span
               aria-hidden
               className={cn(
-                "relative z-[1] inline-flex size-[28px] shrink-0 items-center justify-center rounded-full border-2 border-solid",
+                "relative z-sticky inline-flex size-[28px] shrink-0 items-center justify-center rounded-full border-2 border-solid",
                 done && "border-transparent bg-bg-brand text-text-on-brand",
                 isCurrent && "border-border-brand bg-bg-surface",
                 !done && !isCurrent && "border-border bg-bg-subtle",
@@ -69,7 +69,7 @@ export function Stepper({
                 <button
                   type="button"
                   onClick={() => onGo(step)}
-                  className="group flex min-h-[44px] min-w-[44px] flex-col items-center justify-start gap-[8px] rounded-lg px-[4px] pt-[8px] outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+                  className="group flex min-h-[44px] min-w-[44px] flex-col items-center justify-start gap-4 rounded-lg px-2 pt-4 outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
                 >
                   <span className="rounded-full transition-shadow duration-fast group-hover:shadow-focus-brand">{node}</span>
                   {label}
@@ -78,7 +78,7 @@ export function Stepper({
                   </span>
                 </button>
               ) : (
-                <span className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-start gap-[8px] px-[4px] pt-[8px]">
+                <span className="flex min-h-[44px] min-w-[44px] flex-col items-center justify-start gap-4 px-2 pt-4">
                   {node}
                   {label}
                   <span className="sr-only">

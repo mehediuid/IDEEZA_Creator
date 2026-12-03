@@ -168,7 +168,7 @@ function ProjectInfoDialog({ onClose }: { onClose: () => void }) {
               }}
               aria-invalid={choiceError || undefined}
               aria-describedby={choiceError ? choiceMsgId : undefined}
-              className="h-[44px] w-full appearance-none rounded-lg border border-border bg-bg-page pl-[14px] pr-[40px] text-md text-text-primary outline-none transition-colors duration-fast hover:border-border-strong focus:border-border-focus focus:bg-bg-surface aria-invalid:border-border-error"
+              className="h-[44px] w-full appearance-none rounded-lg border border-border bg-bg-page pl-7 pr-20 text-md text-text-primary outline-none transition-colors duration-fast hover:border-border-strong focus:border-border-focus focus:bg-bg-surface aria-invalid:border-border-error"
             >
               <option value="" disabled>
                 Choose Project
@@ -186,7 +186,7 @@ function ProjectInfoDialog({ onClose }: { onClose: () => void }) {
             </select>
             <span
               aria-hidden
-              className="pointer-events-none absolute right-[12px] top-1/2 -translate-y-1/2 text-text-tertiary"
+              className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 text-text-tertiary"
             >
               <Icon icon={ArrowDown01Icon} />
             </span>
@@ -236,7 +236,7 @@ function ProjectInfoDialog({ onClose }: { onClose: () => void }) {
               readOnly
               aria-readonly
               rows={4}
-              className="w-full cursor-not-allowed resize-none rounded-lg border border-border bg-bg-page px-[14px] py-[12px] text-md leading-relaxed text-text-secondary outline-none"
+              className="w-full cursor-not-allowed resize-none rounded-lg border border-border bg-bg-page px-7 py-6 text-md leading-relaxed text-text-secondary outline-none"
             />
             <p className="text-sm text-text-tertiary">From the project&apos;s own page — edit it there.</p>
           </div>

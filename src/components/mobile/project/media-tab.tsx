@@ -190,7 +190,7 @@ function ProjectVideoSection() {
           <span className="flex min-w-0 flex-1 flex-col gap-2">
             <span className={cn(T.name, "truncate")}>{project.name}</span>
             <span className={cn(T.meta, "flex items-start gap-2", TONE_INK[copy.tone])}>
-              <span aria-hidden className="mt-[2px]">
+              <span aria-hidden className="mt-1">
                 <Icon icon={TONE_ICON[copy.icon] ?? LockIcon} size={14} />
               </span>
               <span className="text-text-secondary">{copy.text}</span>

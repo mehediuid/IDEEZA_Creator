@@ -27,29 +27,29 @@ export function PurchasedListCard({ p, now }: { p: PurchasedProject; now: number
   const [imgOk, setImgOk] = React.useState(true);
   const chip = (
     // The status chip's own shape (status-chip.tsx), in the brand tone the Purchased badge has.
-    <Badge tone="brand" icon={<Icon icon={ShoppingBag01Icon} size={12} />} className="h-[22px] items-center gap-[4px] px-[8px] py-0 text-sm font-semibold leading-none">
+    <Badge tone="brand" icon={<Icon icon={ShoppingBag01Icon} size={12} />} className="h-[22px] items-center gap-2 px-4 py-0 text-sm font-semibold leading-sm">
       Purchased
     </Badge>
   );
   return (
-    <article className="relative flex h-full flex-col gap-[10px] overflow-hidden rounded-[12px] border border-solid border-border bg-bg-surface p-[10px] transition-colors duration-normal ease-decelerate hover:border-border-strong has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-bg-page motion-reduce:transition-none [@container(min-width:560px)]:gap-0 [@container(min-width:560px)]:p-0">
-      <div className="flex gap-[12px] [@container(min-width:560px)]:block">
-        <div className="relative h-[60px] w-[96px] shrink-0 overflow-hidden rounded-[8px] bg-bg-surface-raised [@container(min-width:560px)]:aspect-[16/10] [@container(min-width:560px)]:h-auto [@container(min-width:560px)]:w-full [@container(min-width:560px)]:rounded-none">
+    <article className="relative flex h-full flex-col gap-5 overflow-hidden rounded-xl border border-solid border-border bg-bg-surface p-5 transition-colors duration-normal ease-decelerate hover:border-border-strong has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-border-focus has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-bg-page motion-reduce:transition-none [@container(min-width:560px)]:gap-0 [@container(min-width:560px)]:p-0">
+      <div className="flex gap-6 [@container(min-width:560px)]:block">
+        <div className="relative h-[64px] w-[96px] shrink-0 overflow-hidden rounded-lg bg-bg-surface-raised [@container(min-width:560px)]:aspect-[16/10] [@container(min-width:560px)]:h-auto [@container(min-width:560px)]:w-full [@container(min-width:560px)]:rounded-none">
           {p.cover && imgOk ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={p.cover} alt="" loading="lazy" decoding="async" onError={() => setImgOk(false)} className="absolute inset-0 h-full w-full object-cover" />
           ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-[4px] text-text-tertiary">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-text-tertiary">
               <Icon icon={p.cover ? ImageNotFound01Icon : CpuIcon} size={18} strokeWidth={1.4} />
-              {p.cover && <span className="px-[6px] text-center text-sm leading-tight">Image didn&apos;t load</span>}
+              {p.cover && <span className="px-3 text-center text-sm leading-sm">Image didn&apos;t load</span>}
             </div>
           )}
           {/* Grid mode only: the chip floats over the cover. */}
-          <span className="pointer-events-none absolute right-[10px] top-[10px] hidden [@container(min-width:560px)]:inline-flex">{chip}</span>
+          <span className="pointer-events-none absolute right-5 top-5 hidden [@container(min-width:560px)]:inline-flex">{chip}</span>
         </div>
 
-        <div className="min-w-0 flex-1 [@container(min-width:560px)]:px-[14px] [@container(min-width:560px)]:pt-[12px]">
-          <div className="flex flex-wrap items-start justify-between gap-[6px]">
+        <div className="min-w-0 flex-1 [@container(min-width:560px)]:px-7 [@container(min-width:560px)]:pt-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <h3 className="line-clamp-2 min-w-0 text-lg font-medium text-text-primary">
               {/* The card's one link: its ::after covers the whole <article>. */}
               <Link href={purchaseHrefOf(p)} title={p.name} className="outline-none after:absolute after:inset-0 hover:underline focus-visible:underline">
@@ -59,7 +59,7 @@ export function PurchasedListCard({ p, now }: { p: PurchasedProject; now: number
             {/* Row mode only: the chip sits beside the title. */}
             <span className="flex shrink-0 items-center [@container(min-width:560px)]:hidden">{chip}</span>
           </div>
-          <p className="mt-[4px] line-clamp-2 text-md text-text-tertiary">
+          <p className="mt-2 line-clamp-2 text-md text-text-tertiary">
             By {p.creator} · {p.products.length === 1 ? "1 product" : `${p.products.length} products`} ·{" "}
             <time dateTime={new Date(p.lastAt).toISOString()} title={formatDate(p.lastAt)} className="whitespace-nowrap">
               Bought {formatShortDate(p.lastAt, now)}
@@ -72,7 +72,7 @@ export function PurchasedListCard({ p, now }: { p: PurchasedProject; now: number
       </div>
 
       {/* The hint: text, not a control, on the card's floor so a row's hints line up. */}
-      <p className="mt-auto flex min-w-0 items-center gap-[6px] text-md font-medium text-text-secondary [@container(max-width:559px)]:pl-[108px] [@container(min-width:560px)]:px-[14px] [@container(min-width:560px)]:pb-[14px] [@container(min-width:560px)]:pt-[12px]">
+      <p className="mt-auto flex min-w-0 items-center gap-3 text-md font-medium text-text-secondary [@container(max-width:559px)]:pl-[108px] [@container(min-width:560px)]:px-7 [@container(min-width:560px)]:pb-7 [@container(min-width:560px)]:pt-6">
         <span className="line-clamp-2 min-w-0">
           {purchasedHintOf(p)
             .split(" · ")

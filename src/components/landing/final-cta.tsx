@@ -21,36 +21,37 @@ import { LANDING_SECONDARY } from "@/components/landing/buttons";
 const ASSET = "/landing/final-cta";
 
 // Figma 18532:54016 "Cursor" — each a 24 px pointer at (7, 5) and a name tag
-// at (25, 23), positioned on the 1260 content box. The tag's inner glow is
-// raw in Figma (one rgba set per colour).
+// at (25, 23), positioned on the 1260 content box. Each tag keeps its own
+// palette colour, matching its cursor picture (the DS has no categorical
+// colours); Figma's raw inner glow is the DS depth elevation.
 const CURSORS: { node: string; name: string; icon: string; box: string; tag: string }[] = [
   {
     node: "18532:54017",
     name: "Carlos",
     icon: "cursor-yellow.svg",
-    box: "left-[1001px] top-[211px] w-[82px]",
-    tag: "border-[var(--color-yellow-700)] bg-[var(--color-yellow-700)] shadow-[inset_0px_4px_12px_0px_rgba(197,178,124,0.3),inset_-1px_0px_5px_0px_rgba(98,84,45,0.23),inset_0px_-3px_12px_0px_rgba(235,210,141,0.32)]",
+    box: "left-[1001px] top-[211px] w-[80px]",
+    tag: "border-[var(--color-yellow-700)] bg-[var(--color-yellow-700)] shadow-depth",
   },
   {
     node: "18532:54022",
     name: "David",
     icon: "cursor-green.svg",
-    box: "left-[166px] top-[119px] w-[82px]",
-    tag: "border-[var(--color-green-700)] bg-[var(--color-green-700)] shadow-[inset_0px_4px_12px_0px_rgba(124,197,156,0.32),inset_-1px_0px_5px_0px_rgba(45,98,68,0.23),inset_0px_-3px_12px_0px_rgba(141,235,182,0.32)]",
+    box: "left-[166px] top-[119px] w-[80px]",
+    tag: "border-[var(--color-green-700)] bg-[var(--color-green-700)] shadow-depth",
   },
   {
     node: "18532:54027",
     name: "James",
     icon: "cursor-blue.svg",
-    box: "left-[893px] top-[42px] w-[82px]",
-    tag: "border-[var(--color-blue-700)] bg-[var(--color-blue-700)] shadow-[inset_0px_4px_12px_0px_rgba(124,141,197,0.32),inset_-1px_0px_5px_0px_rgba(45,57,98,0.23),inset_0px_-3px_12px_0px_rgba(141,163,235,0.32)]",
+    box: "left-[893px] top-[42px] w-[80px]",
+    tag: "border-[var(--color-blue-700)] bg-[var(--color-blue-700)] shadow-depth",
   },
   {
     node: "18532:54032",
     name: "Anderson",
     icon: "cursor-red.svg",
     box: "left-[325px] top-0 w-[100px]",
-    tag: "border-[var(--color-red-600)] bg-[var(--color-red-600)] shadow-[inset_0px_4px_12px_0px_rgba(197,124,182,0.32),inset_-1px_0px_5px_0px_rgba(98,45,87,0.23),inset_0px_-3px_12px_0px_rgba(235,141,216,0.32)]",
+    tag: "border-[var(--color-red-600)] bg-[var(--color-red-600)] shadow-depth",
   },
 ];
 
@@ -64,9 +65,9 @@ export function FinalCta() {
     >
       {/* Decoration — the 1440 Figma canvas, centred. */}
       <div aria-hidden className="pointer-events-none absolute inset-y-0 left-[calc(50%_-_720px)] hidden w-[1440px] md:block">
-        {/* Figma 18532:53999 — the wave photo, turned −90°, 27 px blur, 20%. */}
+        {/* Figma 18532:53999 — the wave photo, turned −90°, 27 px blur, at the DS pressed opacity (Figma 20%). */}
         <div className="absolute left-0 top-0 flex h-[711px] w-[1440px] items-center justify-center">
-          <div className="relative h-[1440px] w-[711px] flex-none -rotate-90 overflow-hidden opacity-20 blur-[27px]">
+          <div className="relative h-[1440px] w-[711px] flex-none -rotate-90 overflow-hidden opacity-[var(--opacity-pressed)] blur-[27px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`${ASSET}/bg-wave.png`} alt="" width={1199} height={685} className="absolute left-[-253.23%] top-0 h-[99.97%] w-[353.23%] max-w-none" />
           </div>
@@ -98,20 +99,20 @@ export function FinalCta() {
       {/* Figma 18532:54004 — the 1260 × 423 content box. */}
       <div className="relative mx-auto w-full max-w-[1260px] px-8 py-40 md:min-h-[423px] md:py-0 xl:px-0">
         {/* Figma 18532:54005 — heading block and buttons (gap 56), 59 px down. */}
-        <div className="flex flex-col items-center gap-[56px] md:pt-[59px]">
+        <div className="flex flex-col items-center gap-24 md:pt-32">
           {/* Figma 18532:54006 — eyebrow, Display/MD title, Heading/H4 lead. */}
           <LandingSectionHeader
             id="final-cta-title"
             eyebrow="The creator economy meets hardware"
             title={
               <>
-                The Next Hardware Product <br className="hidden lg:inline" />
+                The Next Hardware Product <br className="hidden md:inline" />
                 Could Be Yours.
               </>
             }
             lead={
               <>
-                Describe your idea today. No engineering experience required. <br className="hidden lg:inline" />
+                Describe your idea today. No engineering experience required. <br className="hidden md:inline" />
                 Start with a prompt. Launch a product. Own the future.
               </>
             }
@@ -132,12 +133,12 @@ export function FinalCta() {
         {/* Figma 18532:54016 "Cursor" — the named pointers around the heading. */}
         <div aria-hidden className="pointer-events-none hidden xl:block">
           {CURSORS.map((c) => (
-            <div key={c.node} data-figma={c.node} className={cn("absolute h-[51px]", c.box)}>
+            <div key={c.node} data-figma={c.node} className={cn("absolute h-[48px]", c.box)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`${ASSET}/${c.icon}`} alt="" width={24} height={24} className="absolute left-[7px] top-[5px] size-[24px]" />
               <span
                 className={cn(
-                  "absolute left-[25px] top-[23px] flex h-[28px] items-center justify-center whitespace-nowrap rounded-[6px] border-solid border-2 px-[8px] text-center font-display text-sm font-medium leading-[1.6] text-[color:var(--color-white)]",
+                  "absolute left-[25px] top-[23px] flex h-[28px] items-center justify-center whitespace-nowrap rounded-md border-solid border-2 px-4 text-center font-display text-sm font-medium leading-sm text-[color:var(--color-text-on-brand)]",
                   c.tag,
                 )}
               >

@@ -36,7 +36,7 @@ import { MakeVideosButton } from "../../make-videos";
 import { LicenseDialog } from "./license-dialog";
 
 const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
-const FIX = cn(buttonVariants({ hierarchy: "secondary", size: "md" }), "shrink-0 whitespace-nowrap max-sm:w-full", TAP);
+const FIX = cn(buttonVariants({ hierarchy: "secondary", size: "md" }), "shrink-0 whitespace-nowrap max-md:w-full", TAP);
 
 type FixContext = {
   project: Pick<ManualProject, "id">;

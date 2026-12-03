@@ -374,7 +374,7 @@ function PurchaseSuccess({ purchase, now, onClose }: { purchase: Purchase; now: 
     >
       <div className="flex flex-col items-center gap-6 text-center">
         <span aria-hidden className="inline-flex size-[48px] items-center justify-center rounded-full bg-bg-success-subtle text-text-success">
-          <Icon icon={Tick02Icon} size={28} />
+          <Icon icon={Tick02Icon} size={24} />
         </span>
         {left > 0 ? (
           <>

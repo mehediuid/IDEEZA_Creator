@@ -46,8 +46,8 @@ export function ArRecordPanel({
           <p className="text-md font-semibold text-text-primary">Record on your phone</p>
           <p className="mt-1 text-sm text-text-secondary">Scan the code with your phone camera to open IDEEZA on this product.</p>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-bg-warning-subtle px-[10px] py-[4px] text-sm font-semibold text-[color:var(--color-text-warning)]">
-          <span aria-hidden className="size-[7px] rounded-full bg-[color:var(--color-text-warning)] motion-safe:animate-pulse" />
+        <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-bg-warning-subtle px-5 py-2 text-sm font-semibold text-[color:var(--color-text-warning)]">
+          <span aria-hidden className="size-[6px] rounded-full bg-[color:var(--color-text-warning)] motion-safe:animate-pulse" />
           Waiting for phone
         </span>
       </div>
@@ -66,7 +66,7 @@ export function ArRecordPanel({
                 aria-label={`Scan to open ${link}`}
               >
                 <rect x={0} y={0} width={qr.size} height={qr.size} className="fill-[var(--color-white)]" />
-                <path d={qr.path} className="fill-[var(--color-gray-900)]" />
+                <path d={qr.path} className="fill-[var(--color-black)]" />
               </svg>
             ) : (
               <span className="inline-flex size-[176px] items-center justify-center p-6 text-center text-sm text-text-tertiary">
@@ -86,7 +86,7 @@ export function ArRecordPanel({
               </span>
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-text-primary">{s.title}</span>
-                <span className="mt-[2px] block text-sm leading-relaxed text-text-secondary">{s.sub}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-text-secondary">{s.sub}</span>
               </span>
             </li>
           ))}

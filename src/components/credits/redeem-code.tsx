@@ -51,9 +51,9 @@ export function RedeemCodeCard() {
   return (
     <section
       aria-labelledby={`${inputId}-label`}
-      className="grid grid-cols-1 items-center gap-[16px] rounded-2xl border border-solid border-border bg-bg-surface p-[24px] [@container(min-width:1024px)]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] [@container(min-width:1024px)]:gap-[32px]"
+      className="grid grid-cols-1 items-center gap-8 rounded-2xl border border-solid border-border bg-bg-surface p-12 [@container(min-width:1024px)]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] [@container(min-width:1024px)]:gap-16"
     >
-      <div className="flex flex-col gap-[8px]">
+      <div className="flex flex-col gap-4">
         <label id={`${inputId}-label`} htmlFor={inputId} className="text-xl font-semibold leading-xl text-text-primary">
           Redeem a code
         </label>
@@ -63,13 +63,13 @@ export function RedeemCodeCard() {
       </div>
       <form
         noValidate
-        className="flex flex-col gap-[4px]"
+        className="flex flex-col gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           submit();
         }}
       >
-        <div className="flex items-start gap-[12px]">
+        <div className="flex items-start gap-6">
           <TextInput
             ref={inputRef}
             id={inputId}

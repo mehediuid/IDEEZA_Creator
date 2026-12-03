@@ -229,7 +229,7 @@ export function PartDetail({ id }: { id: string }) {
               const part = byMpn.get(mpn);
               const row = (
                 <>
-                  <span className="h-[36px] w-[52px] shrink-0">
+                  <span className="h-[36px] w-[48px] shrink-0">
                     <PartGlyph kind={part?.kind ?? "component"} />
                   </span>
                   <span className="min-w-0 flex-1 truncate font-display text-sm font-medium text-text-primary">{mpn}</span>

@@ -48,7 +48,7 @@ export function ChoiceButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="inline-flex min-h-[36px] max-w-[260px] cursor-pointer items-center gap-[8px] rounded-lg border border-solid border-border bg-bg-surface px-[12px] py-[6px] text-left text-md font-medium leading-md text-text-primary outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:text-text-disabled max-md:min-h-[var(--touch-min)]"
+      className="inline-flex min-h-[36px] max-w-[260px] cursor-pointer items-center gap-4 rounded-lg border border-solid border-border bg-bg-surface px-6 py-3 text-left text-md font-medium leading-md text-text-primary outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:text-text-disabled max-md:min-h-[var(--touch-min)]"
     >
       <span className="min-w-0">{value}</span>
       <Icon icon={ArrowDown01Icon} size={16} className="shrink-0 text-text-secondary" />
@@ -128,7 +128,7 @@ export function ToggleSettingRow({
         <>
           {help}
           {failed && (
-            <span role="alert" className="mt-[4px] block text-md leading-md text-text-error">
+            <span role="alert" className="mt-2 block text-md leading-md text-text-error">
               {SAVE_FAILED}
             </span>
           )}
@@ -141,4 +141,4 @@ export function ToggleSettingRow({
 
 /** On a narrow page a choice row's value sits under its label, so a long one ("People you
  *  work with") never squeezes the label into a column. */
-const WRAP_ON_NARROW = "[@container(max-width:520px)]:flex-wrap [@container(max-width:520px)]:gap-y-[8px] [@container(max-width:520px)]:[&>span:first-child]:basis-full";
+const WRAP_ON_NARROW = "[@container(max-width:520px)]:flex-wrap [@container(max-width:520px)]:gap-y-4 [@container(max-width:520px)]:[&>span:first-child]:basis-full";

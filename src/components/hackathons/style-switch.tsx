@@ -25,10 +25,10 @@ export function StyleSwitch() {
     <div
       role="group"
       aria-label="Prototype: hackathon style"
-      className="fixed bottom-6 left-6 z-[10] flex items-center gap-4 rounded-full border border-solid border-[color:color-mix(in_srgb,var(--color-white)_14%,transparent)] bg-[color:color-mix(in_srgb,var(--color-bg-page)_88%,transparent)] py-2 pl-6 pr-2 shadow-[0_12px_40px_rgba(0,0,0,0.5)] backdrop-blur-[24px] md:bottom-8 md:left-8"
+      className="fixed bottom-6 left-6 z-sticky flex items-center gap-4 rounded-full border border-solid border-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-pressed)*100%),transparent)] bg-[var(--color-bg-page)] py-2 pl-6 pr-2 shadow-5 md:bottom-8 md:left-8"
     >
       <span className="text-md font-medium leading-md text-[color:var(--color-text-tertiary)]">{c.HACKATHON.sample ? "Prototype · sample hackathon" : "Prototype"}</span>
-      <div className="flex rounded-full bg-[color:color-mix(in_srgb,var(--color-white)_6%,transparent)] p-1">
+      <div className="flex rounded-full bg-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-hover)*100%),transparent)] p-1">
         {STYLES.map(([value, label]) => (
           <button
             key={value}
@@ -37,7 +37,7 @@ export function StyleSwitch() {
             onClick={() => setUnit(value)}
             className={cn(
               "h-[40px] whitespace-nowrap rounded-full border-0 px-5 text-md font-medium leading-md transition-colors duration-fast",
-              unit === value ? "bg-[color:color-mix(in_srgb,var(--color-white)_14%,transparent)] text-[color:var(--color-text-primary)]" : "bg-transparent text-[color:var(--color-text-secondary)] hover:text-[color:var(--color-text-primary)]",
+              unit === value ? "bg-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-pressed)*100%),transparent)] text-[color:var(--color-text-primary)]" : "bg-transparent text-[color:var(--color-text-secondary)] hover:text-[color:var(--color-text-primary)]",
             )}
           >
             {label}

@@ -655,7 +655,7 @@ function WithdrawFlow({ store, earned, verified }: { store: PayoutStore; earned:
         }
       >
         <span aria-hidden className="self-center text-text-success">
-          <Icon icon={CheckmarkCircle02Icon} size={40} />
+          <Icon icon={CheckmarkCircle02Icon} size={32} />
         </span>
         {sent && (
           <p className={cn(T.body, "text-text-primary")}>

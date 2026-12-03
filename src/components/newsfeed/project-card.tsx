@@ -50,8 +50,8 @@ export function ProjectCard({ project }: { project: Project }) {
   const openComments = () => router.push(`${detailHref}?focus=comments`);
 
   return (
-    <article data-tour="feed-card" className="flex flex-col gap-[10px]">
-      <div className="group/thumb relative aspect-[4/3] overflow-hidden rounded-[12px] bg-bg-surface-raised">
+    <article data-tour="feed-card" className="flex flex-col gap-5">
+      <div className="group/thumb relative aspect-[4/3] overflow-hidden rounded-xl bg-bg-surface-raised">
         {/* thumbnail image or fallback gradient */}
         {project.image && imgOk ? (
           <img
@@ -60,7 +60,7 @@ export function ProjectCard({ project }: { project: Project }) {
             loading="lazy"
             decoding="async"
             onError={() => setImgOk(false)}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover/thumb:scale-105 motion-reduce:transition-none"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-slower ease-decelerate group-hover/thumb:scale-105 motion-reduce:transition-none"
           />
         ) : (
           <div
@@ -71,7 +71,7 @@ export function ProjectCard({ project }: { project: Project }) {
         )}
 
         {project.minted && (
-          <div className="pointer-events-none absolute left-[10px] top-[10px] z-20">
+          <div className="pointer-events-none absolute left-5 top-5 z-sticky">
             <MintedBadge />
           </div>
         )}
@@ -80,15 +80,15 @@ export function ProjectCard({ project }: { project: Project }) {
         <Link
           href={detailHref}
           aria-label={`Open project ${project.title} by ${project.creator.name}`}
-          className="absolute inset-0 z-10 rounded-[12px] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus"
+          className="absolute inset-0 z-base rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus"
         />
 
         {/* hover / focus / touch overlay */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center gap-[12px] bg-gradient-to-t from-black/80 via-black/40 to-transparent px-[12px] pb-[12px] pt-[36px] opacity-0 transition-opacity duration-fast ease-standard group-hover/thumb:opacity-100 group-focus-within/thumb:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none">
-          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-white">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-sticky flex items-center gap-6 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)] via-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-disabled)*100%),transparent)] to-transparent px-6 pb-6 pt-16 opacity-0 transition-opacity duration-fast ease-standard group-hover/thumb:opacity-100 group-focus-within/thumb:opacity-100 [@media(hover:none)]:opacity-100 motion-reduce:transition-none">
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-text-on-brand">
             {project.title}
           </span>
-          <div className="pointer-events-auto flex items-center gap-[6px]">
+          <div className="pointer-events-auto flex items-center gap-3">
             <QuickAction
               icon={Comment01Icon}
               label={`Comment on ${project.title}`}
@@ -115,11 +115,11 @@ export function ProjectCard({ project }: { project: Project }) {
       </div>
 
       {/* meta row — always visible, outside the link */}
-      <div className="flex items-center justify-between gap-[10px]">
-        <div className="flex min-w-0 items-center gap-[8px]">
+      <div className="flex items-center justify-between gap-5">
+        <div className="flex min-w-0 items-center gap-4">
           <span
             aria-hidden
-            className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-text-on-brand"
+            className="inline-flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full text-2xs font-bold text-text-on-brand"
             style={{ background: project.creator.color }}
           >
             {project.creator.initials}
@@ -128,32 +128,32 @@ export function ProjectCard({ project }: { project: Project }) {
             {project.creator.name}
           </PersonName>
           {project.creator.pro && (
-            <span className="shrink-0 rounded-[4px] border border-border px-[4px] py-[1px] text-[9px] font-bold uppercase leading-none tracking-wide text-text-tertiary">
+            <span className="shrink-0 rounded-sm border border-border px-2 py-1 text-2xs font-bold uppercase leading-2xs tracking-wide text-text-tertiary">
               Pro
             </span>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-[12px] text-2xs font-medium tabular-nums">
+        <div className="flex shrink-0 items-center gap-6 text-2xs font-medium tabular-nums">
           <span
-            className={`inline-flex items-center gap-[4px] ${appreciated ? "text-violet-600" : "text-text-tertiary"}`}
+            className={`inline-flex items-center gap-2 ${appreciated ? "text-text-brand" : "text-text-tertiary"}`}
             title={`${appreciations} appreciations`}
           >
-            <Icon icon={FavouriteIcon} size={13} strokeWidth={appreciated ? 2 : 1.6} />
+            <Icon icon={FavouriteIcon} size={12} strokeWidth={appreciated ? 2 : 1.6} />
             {formatCount(appreciations)}
           </span>
           <span
-            className="inline-flex items-center gap-[4px] text-text-tertiary"
+            className="inline-flex items-center gap-2 text-text-tertiary"
             title={`${views} views`}
           >
-            <Icon icon={ViewIcon} size={13} strokeWidth={1.6} />
+            <Icon icon={ViewIcon} size={12} strokeWidth={1.6} />
             {formatCount(views)}
           </span>
           {comments ? (
             <span
-              className="inline-flex items-center gap-[4px] text-text-tertiary"
+              className="inline-flex items-center gap-2 text-text-tertiary"
               title={`${comments} ${comments === 1 ? "comment" : "comments"}`}
             >
-              <Icon icon={Comment01Icon} size={13} strokeWidth={1.6} />
+              <Icon icon={Comment01Icon} size={12} strokeWidth={1.6} />
               {formatCount(comments)}
             </span>
           ) : null}
@@ -180,9 +180,9 @@ function QuickAction({
       onClick={onClick}
       aria-label={label}
       aria-pressed={active}
-      className={`inline-flex h-[30px] w-[30px] items-center justify-center rounded-full bg-black/55 outline-none transition-colors duration-fast hover:bg-black/70 focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none ${active ? "text-violet-300" : "text-white"}`}
+      className={`inline-flex h-[28px] w-[28px] items-center justify-center rounded-full outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-[color:var(--color-icon-on-brand)] motion-reduce:transition-none ${active ? "bg-bg-brand text-[var(--color-icon-on-brand)]" : "bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] text-[var(--color-icon-on-brand)] hover:bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)]"}`}
     >
-      <Icon icon={icon} size={15} strokeWidth={active ? 2 : 1.7} />
+      <Icon icon={icon} size={14} strokeWidth={active ? 2 : 1.7} />
     </button>
   );
 }

@@ -54,8 +54,8 @@ export function IdentityForm({ formId, onVerified }: { formId: string; onVerifie
   };
 
   return (
-    <form id={formId} noValidate onSubmit={submit} className="flex flex-col gap-[16px]">
-      <div className="flex flex-col gap-[6px]">
+    <form id={formId} noValidate onSubmit={submit} className="flex flex-col gap-8">
+      <div className="flex flex-col gap-3">
         <label htmlFor={ids.name} className={FIELD_LABEL}>
           Full legal name
         </label>
@@ -87,7 +87,7 @@ export function IdentityForm({ formId, onVerified }: { formId: string; onVerifie
         options={options}
         error={show("country")}
       />
-      <p className="m-0 flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+      <p className="m-0 flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
         <TestnetDemoBadge />
         {IDENTITY_NOTE}
       </p>
@@ -113,7 +113,7 @@ export function IdentityDialog({ open, onClose, onVerified }: { open: boolean; o
       title="Verify your identity"
       description="Asked before your first withdrawal and before you sell physical copies."
       footer={
-        <div className="ml-auto flex flex-wrap justify-end gap-[8px]">
+        <div className="ml-auto flex flex-wrap justify-end gap-4">
           <Button type="button" hierarchy="secondary" size="lg" className={TAP} onClick={onClose}>
             Cancel
           </Button>

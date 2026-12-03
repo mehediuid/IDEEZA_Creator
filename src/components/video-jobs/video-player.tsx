@@ -314,8 +314,8 @@ function ReadyPlayer({
             aria-label={`Play ${label}`}
             className="group absolute inset-0 flex items-center justify-center outline-none"
           >
-            <span className="inline-flex size-[56px] items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-bg-overlay)_72%,transparent)] text-text-on-brand shadow-3 transition-transform duration-fast ease-decelerate group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-border-focus group-focus-visible:ring-offset-2 motion-reduce:transition-none">
-              <Icon icon={PlayIcon} size={26} />
+            <span className="inline-flex size-[48px] items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-overlay)*100%),transparent)] text-text-on-brand shadow-3 transition-transform duration-fast ease-decelerate group-hover:scale-105 group-focus-visible:ring-2 group-focus-visible:ring-border-focus group-focus-visible:ring-offset-2 motion-reduce:transition-none">
+              <Icon icon={PlayIcon} size={24} />
             </span>
           </button>
         )}

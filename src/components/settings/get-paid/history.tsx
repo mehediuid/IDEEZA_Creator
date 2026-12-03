@@ -63,20 +63,20 @@ export function HistoryCard({ withdrawals, earnings, onSaved }: { withdrawals: W
         hierarchy="secondary"
         size="sm"
         aria-haspopup="dialog"
-        className={cn("mb-[4px] self-start", TAP)}
+        className={cn("mb-2 self-start", TAP)}
         onClick={() => setStatementOpen(true)}
       >
         <Icon icon={Download04Icon} size={16} />
         Download statement
       </Button>
       {newest.length === 0 ? (
-        <p className="m-0 py-[8px] text-md leading-md text-text-secondary">No withdrawals yet. Each one shows here with its reference.</p>
+        <p className="m-0 py-4 text-md leading-md text-text-secondary">No withdrawals yet. Each one shows here with its reference.</p>
       ) : (
         <>
           <ul role="list" aria-label="Withdrawals, newest first" className="m-0 flex list-none flex-col p-0">
             {rows.map((w) => (
-              <li key={w.id} className="flex flex-wrap items-start justify-between gap-x-[16px] gap-y-[4px] border-b border-solid border-border py-[12px] last:border-b-0">
-                <div className="flex min-w-0 flex-1 basis-[240px] flex-col gap-[2px]">
+              <li key={w.id} className="flex flex-wrap items-start justify-between gap-x-8 gap-y-2 border-b border-solid border-border py-6 last:border-b-0">
+                <div className="flex min-w-0 flex-1 basis-[240px] flex-col gap-1">
                   <span className="text-md font-medium leading-md tabular-nums text-text-primary">
                     {formatUsd(w.amount)} <span className="font-regular text-text-secondary">in {w.token}</span>
                   </span>
@@ -143,7 +143,7 @@ function StatementDialog({
       title="Download statement"
       description="A CSV of your sales, their IDEEZA fees and your withdrawals for the year or month you choose, in dollars at demo rates. It downloads straight away."
       footer={
-        <div className="ml-auto flex flex-wrap justify-end gap-[8px]">
+        <div className="ml-auto flex flex-wrap justify-end gap-4">
           <Button type="button" hierarchy="secondary" size="lg" className={TAP} onClick={onClose}>
             Cancel
           </Button>
@@ -154,14 +154,14 @@ function StatementDialog({
         </div>
       }
     >
-      <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2">
-        <div className="flex flex-col gap-[6px]">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+        <div className="flex flex-col gap-3">
           <span className="text-sm font-medium leading-sm text-text-primary" id={ids.year}>
             Year
           </span>
           <Select aria-labelledby={ids.year} size="lg" value={year} onChange={setYear} options={years.map((y) => ({ label: String(y), value: String(y) }))} />
         </div>
-        <div className="flex flex-col gap-[6px]">
+        <div className="flex flex-col gap-3">
           <span className="text-sm font-medium leading-sm text-text-primary" id={ids.month}>
             Month
           </span>

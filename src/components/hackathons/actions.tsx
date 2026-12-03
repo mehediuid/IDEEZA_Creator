@@ -44,7 +44,7 @@ export function JoinButton({ size = "2xl", tone = "default", arrow, className }:
   }
   if (phase === "soon") {
     return (
-      <span aria-disabled="true" className={cn(look, "pointer-events-none opacity-50", className)}>
+      <span aria-disabled="true" className={cn(look, "pointer-events-none opacity-[var(--opacity-disabled)]", className)}>
         Registration opens soon
       </span>
     );
@@ -92,7 +92,7 @@ export function VoteButton({ projectId, name, className }: { projectId: string; 
   );
   if (!canVote(phase)) {
     return (
-      <span aria-disabled="true" title="Voting is open while the hackathon is live" className={cn(base, "pointer-events-none opacity-50")}>
+      <span aria-disabled="true" title="Voting is open while the hackathon is live" className={cn(base, "pointer-events-none opacity-[var(--opacity-disabled)]")}>
         Vote
       </span>
     );

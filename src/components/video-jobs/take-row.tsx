@@ -72,7 +72,7 @@ export function TakeRow({
   );
 }
 
-/** 120 × 68: "Play take {n}" loads it into the player, which never autoplays. */
+/** 120 × 64: "Play take {n}" loads it into the player, which never autoplays. */
 function TakePoster({ take, playing, onPlay }: { take: VideoTake; playing: boolean; onPlay: () => void }) {
   const clip = useClipUrl(take.id);
   return (
@@ -82,7 +82,7 @@ function TakePoster({ take, playing, onPlay }: { take: VideoTake; playing: boole
       aria-label={`Play take ${take.n}`}
       aria-pressed={playing}
       className={cn(
-        "relative h-[68px] w-[120px] shrink-0 overflow-hidden rounded-md border border-solid bg-bg-surface-raised outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+        "relative h-[64px] w-[120px] shrink-0 overflow-hidden rounded-md border border-solid bg-bg-surface-raised outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
         playing ? "border-border-brand" : "border-border",
       )}
     >

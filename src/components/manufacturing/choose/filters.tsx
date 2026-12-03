@@ -20,7 +20,7 @@ import { PANEL, TRIGGER, TRIGGER_IDLE, TRIGGER_ON, useAnchoredPanel } from "@/co
 import { cn } from "@/lib/utils";
 
 const ROW =
-  "flex w-full shrink-0 cursor-pointer items-center gap-[12px] rounded-md px-[12px] py-[10px] text-left text-md font-medium leading-md text-text-primary outline-none transition-colors duration-fast motion-reduce:transition-none focus:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
+  "flex w-full shrink-0 cursor-pointer items-center gap-6 rounded-md px-6 py-5 text-left text-md font-medium leading-md text-text-primary outline-none transition-colors duration-fast motion-reduce:transition-none focus:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 
 type Props =
   | { name: string; mode: "many"; options: readonly string[]; value: readonly string[]; onChange: (v: string[]) => void }
@@ -96,7 +96,7 @@ export function FilterMenu(props: Props) {
           focusFirst.current = true;
           setOpen(true);
         }}
-        className={cn(TRIGGER, count ? TRIGGER_ON : TRIGGER_IDLE, "min-h-[40px] py-[8px]")}
+        className={cn(TRIGGER, count ? TRIGGER_ON : TRIGGER_IDLE, "min-h-[40px] py-4")}
       >
         <span className="truncate">{label}</span>
         <Icon icon={ArrowDown01Icon} size={16} className="shrink-0" />

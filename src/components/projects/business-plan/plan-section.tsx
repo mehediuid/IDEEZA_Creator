@@ -114,7 +114,7 @@ function FieldBlock({ label, value }: { label: string; value: PlanSection["field
     return (
       <div>
         <p className="text-md font-semibold text-text-primary">{label}</p>
-        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-3">
           {value.map((tier, i) => (
             <div
               key={`${tier.name}-${i}`}

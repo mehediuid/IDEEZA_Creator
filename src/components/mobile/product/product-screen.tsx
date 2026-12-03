@@ -294,7 +294,7 @@ function ProductHeader({ titleRef, onEdit }: { titleRef: React.RefObject<HTMLHea
 
       {lockLine && (
         <p className={cn(T.body, "flex items-start gap-3 text-text-primary")}>
-          <span aria-hidden className="mt-[2px] text-[color:var(--color-icon-secondary)]">
+          <span aria-hidden className="mt-1 text-[color:var(--color-icon-secondary)]">
             <Icon icon={LockIcon} size={16} />
           </span>
           {lockLine}

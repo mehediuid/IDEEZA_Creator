@@ -71,7 +71,7 @@ export function WelcomeBack() {
         </div>
       }
     >
-      <div className="flex flex-col gap-[12px]">
+      <div className="flex flex-col gap-6">
         <p className="m-0 text-md leading-md text-text-primary">{words.body}</p>
         {words.plan && (
           <>

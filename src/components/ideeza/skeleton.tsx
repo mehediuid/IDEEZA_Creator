@@ -17,7 +17,7 @@ export type SkeletonShape = "block" | "text" | "circle";
 export type SkeletonSize = "sm" | "md" | "lg";
 
 const SHAPE: Record<SkeletonShape, { radius: string; size: Record<SkeletonSize, string> }> = {
-  block: { radius: "rounded-lg", size: { sm: "h-[60px] w-[120px]", md: "h-[100px] w-[200px]", lg: "h-[160px] w-[320px]" } },
+  block: { radius: "rounded-lg", size: { sm: "h-[64px] w-[120px]", md: "h-[100px] w-[200px]", lg: "h-[160px] w-[320px]" } },
   text: { radius: "rounded-sm", size: { sm: "h-[8px] w-[80px]", md: "h-[12px] w-[160px]", lg: "h-[16px] w-[240px]" } },
   circle: { radius: "rounded-full", size: { sm: "h-[24px] w-[24px]", md: "h-[32px] w-[32px]", lg: "h-[48px] w-[48px]" } },
 };

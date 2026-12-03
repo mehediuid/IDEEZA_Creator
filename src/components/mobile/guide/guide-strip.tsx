@@ -174,7 +174,7 @@ function GuideSheet({ open, onClose, guide }: { open: boolean; onClose: () => vo
         <h3 className={T.section}>{now.step.title}</h3>
         <p className={cn(T.body, "flex items-start gap-4")}>
           {now.waiting && (
-            <span className="mt-[2px] inline-flex shrink-0">
+            <span className="mt-1 inline-flex shrink-0">
               <Spinner size={16} />
             </span>
           )}

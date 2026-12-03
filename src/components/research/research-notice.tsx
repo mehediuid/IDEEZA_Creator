@@ -48,7 +48,7 @@ export function ResearchNotice({ onPersona, onGotIt }: { onPersona: (id: string)
       aria-labelledby={titleId}
       // The page's left edge is measured: data, not a style choice.
       style={{ "--notice-left": `${left + 16}px` } as React.CSSProperties}
-      className={`fixed z-dropdown w-[360px] rounded-lg border border-solid border-border bg-bg-surface p-8 shadow-3 ${ARRIVE} bottom-[16px] left-[var(--notice-left)] max-md:bottom-auto max-md:left-[8px] max-md:right-[8px] max-md:top-[64px] max-md:w-auto`}
+      className={`fixed z-dropdown w-[360px] rounded-lg border border-solid border-border bg-bg-surface p-8 shadow-3 ${ARRIVE} bottom-8 left-[var(--notice-left)] max-md:bottom-auto max-md:left-4 max-md:right-4 max-md:top-[64px] max-md:w-auto`}
     >
       <div className="flex gap-6">
         <span

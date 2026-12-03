@@ -41,7 +41,7 @@ export function PlanPricingPage() {
     <PricingFrame crumbs={[{ label: "Settings", href: "/settings" }, { label: "Plan & pricing" }]}>
       <h1 className="sr-only">Plan &amp; pricing</h1>
       <PricingTabs label="Plan and pricing sections" tabs={TABS} active={tab} onSelect={select} />
-      <section id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="flex flex-col gap-[32px]">
+      <section id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="flex flex-col gap-16">
         {(tab === "billing" || tab === "payment") && <PlanBanner onSeePlans={() => select("plans")} />}
         {tab === "plans" ? <PlansPanel /> : tab === "credits" ? <CreditsPanel /> : tab === "billing" ? <BillingHistory /> : <PaymentMethodPanel />}
         {tab === "billing" && <BillingDetailsCard />}

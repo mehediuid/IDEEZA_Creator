@@ -478,7 +478,7 @@ function SaveDialog({ job, info: infoProp, onClose }: { job: BuildJob; info: Sav
                 className={cn(
                   TOUCH,
                   "w-full [@container(min-width:360px)]:w-auto",
-                  blocked !== null && "cursor-not-allowed opacity-60",
+                  blocked !== null && "cursor-not-allowed opacity-[var(--opacity-muted)]",
                   saving && "cursor-wait",
                 )}
               >

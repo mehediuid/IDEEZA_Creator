@@ -135,7 +135,7 @@ export function ProductNameField({
         style={{
           display: "inline-flex",
           alignItems: "center",
-          gap: 6,
+          gap: "var(--spacing-3)",
           background: "transparent",
           border: "none",
           padding: 0,
@@ -170,7 +170,7 @@ export function ProductNameField({
             strokeWidth="1.8"
             strokeLinecap="round"
             strokeLinejoin="round"
-            style={{ opacity: 0.45, flex: "0 0 auto" }}
+            style={{ opacity: "var(--opacity-disabled)", flex: "0 0 auto" }}
             aria-hidden
           >
             <path d="M12 20h9" />

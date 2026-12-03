@@ -148,10 +148,10 @@ html[data-sidebar="collapsed"] aside[data-collapsed="false"] {
     opacity: 0;
   }
   14% {
-    opacity: 0.34;
+    opacity: var(--opacity-disabled);
   }
   86% {
-    opacity: 0.34;
+    opacity: var(--opacity-disabled);
   }
   100% {
     transform: translate3d(calc(-50% + 42vw), -45%, 0);
@@ -165,7 +165,7 @@ html[data-sidebar="collapsed"] aside[data-collapsed="false"] {
      be thrown away the moment the first frame ran. */
   opacity: 0;
   transform: translate3d(-50%, -45%, 0);
-  animation: ix-hero-sweep 22s ease-in-out infinite;
+  animation: ix-hero-sweep 22s var(--motion-easing-standard) infinite;
   will-change: transform, opacity;
 }
 
@@ -175,13 +175,13 @@ html[data-sidebar="collapsed"] aside[data-collapsed="false"] {
  * brand, not a page. The veil darkens the foot so the words stay readable. */
 .ix-auth-stage {
   background:
-    radial-gradient(90% 70% at 85% 10%, color-mix(in srgb, var(--color-blue-600) 45%, transparent) 0%, transparent 60%),
-    radial-gradient(90% 80% at 10% 95%, color-mix(in srgb, var(--color-violet-600) 55%, transparent) 0%, transparent 60%),
+    radial-gradient(90% 70% at 85% 10%, color-mix(in srgb, var(--color-blue-600) calc(var(--opacity-disabled) * 100%), transparent) 0%, transparent 60%),
+    radial-gradient(90% 80% at 10% 95%, color-mix(in srgb, var(--color-violet-600) calc(var(--opacity-muted) * 100%), transparent) 0%, transparent 60%),
     linear-gradient(165deg, var(--color-violet-900) 0%, var(--color-violet-950) 55%, var(--color-gray-950) 100%);
 }
 
 .ix-auth-stage-veil {
-  background: linear-gradient(to top, color-mix(in srgb, var(--color-gray-950) 88%, transparent) 0%, color-mix(in srgb, var(--color-gray-950) 40%, transparent) 38%, transparent 62%);
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-gray-950) calc(var(--opacity-overlay) * 100%), transparent) 0%, color-mix(in srgb, var(--color-gray-950) calc(var(--opacity-disabled) * 100%), transparent) 38%, transparent 62%);
 }
 
 /* The welcome offer's surface (components/credits/welcome-offer.tsx: the pop-up's
@@ -190,9 +190,9 @@ html[data-sidebar="collapsed"] aside[data-collapsed="false"] {
  * grid. One surface in both themes; words on it are white. */
 .ix-offer-stage {
   background:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--color-white) 9%, transparent) 1px, transparent 0) 0 0 / 16px 16px,
-    radial-gradient(80% 100% at 100% 0%, color-mix(in srgb, var(--color-blue-600) 50%, transparent) 0%, transparent 62%),
-    radial-gradient(70% 100% at 0% 100%, color-mix(in srgb, var(--color-violet-600) 65%, transparent) 0%, transparent 66%),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--color-white) calc(var(--opacity-hover) * 100%), transparent) 1px, transparent 0) 0 0 / 16px 16px,
+    radial-gradient(80% 100% at 100% 0%, color-mix(in srgb, var(--color-blue-600) calc(var(--opacity-disabled) * 100%), transparent) 0%, transparent 62%),
+    radial-gradient(70% 100% at 0% 100%, color-mix(in srgb, var(--color-violet-600) calc(var(--opacity-muted) * 100%), transparent) 0%, transparent 66%),
     linear-gradient(160deg, var(--color-violet-900) 0%, var(--color-violet-950) 60%, var(--color-gray-950) 100%);
 }
 

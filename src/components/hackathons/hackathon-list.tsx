@@ -25,8 +25,8 @@ import { campaignOf, inWords, type Hackathon } from "@/lib/hackathons/vibe-inven
 /** A hackathon's page: the main one lives at /hackathons (the menu's Hackathons), the others at /hackathons/<slug>. */
 const pageOf = (h: Hackathon) => (h.id === MAIN_HACKATHON.id ? "/hackathons" : `/hackathons/${h.slug}`);
 
-const FRAME = "block rounded-[20px] border-solid border border-[rgba(210,197,252,0.2)] p-[12px] focus-visible:outline-none focus-visible:shadow-focus-brand";
-const PHOTO = "relative flex flex-col justify-end overflow-hidden rounded-[14px] border-solid border border-[var(--color-border-strong)]";
+const FRAME = "block rounded-2xl border-solid border border-[color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-pressed)*100%),transparent)] p-6 focus-visible:outline-none focus-visible:shadow-focus-brand";
+const PHOTO = "relative flex flex-col justify-end overflow-hidden rounded-xl border-solid border border-[var(--color-border-strong)]";
 const FADE = "absolute inset-0 bg-[linear-gradient(180deg,transparent_30%,var(--color-bg-page)_100%)]";
 
 // The list's clock: a tick a minute is enough for "starts / ends" dates; null under SSR.
@@ -67,19 +67,19 @@ function Status({ h, now }: { h: Hackathon; now: number | null }) {
   const status: ListStatus | null = now === null ? null : statusOf(campaignOf(h).phaseAt(now));
   return (
     <span className="flex flex-wrap items-center gap-x-4 gap-y-3">
-      <span className="flex h-[36px] items-center gap-3 rounded-full border border-solid border-[color:color-mix(in_srgb,var(--color-white)_16%,transparent)] bg-[color:color-mix(in_srgb,var(--color-black)_55%,transparent)] px-5 text-md font-semibold leading-md text-[color:var(--color-white)] backdrop-blur-[8px]">
+      <span className="flex h-[36px] items-center gap-3 rounded-full border border-solid border-[color:var(--color-glass-border-default)] bg-[color:color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] px-5 text-md font-semibold leading-md text-[color:var(--color-text-on-brand)]">
         <span
           aria-hidden
           className={cn(
             "size-[8px] shrink-0 rounded-full",
-            status === "live" ? "bg-[var(--color-green-400)] motion-safe:animate-pulse" : status === "ended" ? "bg-[color:var(--color-text-tertiary)]" : "bg-[var(--color-violet-400)]",
+            status === "live" ? "bg-[var(--color-bg-success)] motion-safe:animate-pulse" : status === "ended" ? "bg-[color:var(--color-text-tertiary)]" : "bg-[var(--color-border-brand)]",
           )}
         />
         {status ? STATUS_LABEL[status] : " "}
       </span>
       {now !== null ? <span className="text-lg font-medium leading-lg text-[color:var(--color-text-secondary)]">{whenLine(h, now)}</span> : null}
       {h.sample ? (
-        <span className="flex h-[32px] items-center rounded-full border border-dashed border-[color:color-mix(in_srgb,var(--color-white)_24%,transparent)] px-4 text-md font-medium leading-md text-[color:var(--color-text-tertiary)]">Prototype sample</span>
+        <span className="flex h-[32px] items-center rounded-full border border-dashed border-[color:var(--color-glass-border-strong)] px-4 text-md font-medium leading-md text-[color:var(--color-text-tertiary)]">Prototype sample</span>
       ) : null}
     </span>
   );
@@ -90,11 +90,11 @@ function Open({ h, now, big }: { h: Hackathon; now: number | null; big?: boolean
   const ended = now !== null && campaignOf(h).phaseAt(now) === "results";
   return (
     <span className="relative flex shrink-0 items-center gap-6">
-      <span className="font-display text-xl font-medium leading-xl text-[color:var(--color-text-primary)] md:text-2xl md:leading-[30px]">{ended ? "See the winners" : "View hackathon"}</span>
+      <span className="font-display text-xl font-medium leading-xl text-[color:var(--color-text-primary)] md:text-2xl md:leading-2xl">{ended ? "See the winners" : "View hackathon"}</span>
       <span
         className={cn(
-          "flex items-center justify-center rounded-[64px] bg-[var(--color-glass-highlight)] px-[24px] py-[8px] text-[color:var(--color-white)] transition-colors duration-fast ease-standard group-hover:bg-[var(--color-glass-border-subtle)]",
-          big ? "h-[56px] w-[69px]" : "h-[48px] w-[59px]",
+          "flex items-center justify-center rounded-full bg-[var(--color-glass-highlight)] px-12 py-4 text-[color:var(--color-white)] transition-colors duration-fast ease-standard group-hover:bg-[var(--color-glass-border-subtle)]",
+          big ? "h-[48px] w-[64px]" : "h-[48px] w-[64px]",
         )}
       >
         <HugeiconsIcon icon={ArrowUpRight01Icon} size={big ? 24 : 22} color="currentColor" strokeWidth={1.5} />
@@ -111,18 +111,18 @@ function Featured({ h, now }: { h: Hackathon; now: number | null }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={h.cover} alt="" width={1600} height={684} className="absolute inset-0 block size-full object-cover object-top transition-transform duration-slower ease-decelerate group-hover:scale-[1.02] motion-reduce:transition-none" />
         {/* On a phone the words sit on the glow itself: the fade starts higher and goes darker there. */}
-        <div aria-hidden className={cn(FADE, "max-md:bg-[linear-gradient(180deg,transparent_12%,color-mix(in_srgb,var(--color-bg-page)_72%,transparent)_42%,var(--color-bg-page)_100%)]")} />
+        <div aria-hidden className={cn(FADE, "max-md:bg-[linear-gradient(180deg,transparent_12%,color-mix(in_srgb,var(--color-bg-page)_calc(var(--opacity-overlay)*100%),transparent)_42%,var(--color-bg-page)_100%)]")} />
         <div className="relative flex flex-col gap-10">
           <Status h={h} now={now} />
-          <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-10 xl:flex-row xl:items-end xl:justify-between">
             <div className="flex max-w-[760px] flex-col gap-4 font-display">
               <h2 className="text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)] xl:text-6xl xl:leading-6xl xl:tracking-snug">{h.name}</h2>
               <p className="text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
                 {h.where} · {unitLabel(h.unit)} · {buildingDays(h)}
               </p>
             </div>
-            <div className="flex flex-col items-start gap-8 lg:items-end">
-              <p className="flex flex-col lg:items-end">
+            <div className="flex flex-col items-start gap-8 xl:items-end">
+              <p className="flex flex-col xl:items-end">
                 <span className="font-display text-4xl font-semibold leading-4xl tabular-nums text-[color:var(--color-white)]">{money(prizePool)}</span>
                 <span className="text-lg leading-lg text-[color:var(--color-text-secondary)]">in prizes for the top {inWords(h.prizes.length)}</span>
               </p>
@@ -144,9 +144,9 @@ function Row({ h, now }: { h: Hackathon; now: number | null }) {
     ["Who can join", `${h.minAge}+, living in ${h.where}`],
   ];
   return (
-    <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between">
+    <div className="flex flex-col gap-12 xl:flex-row xl:items-start xl:justify-between">
       {/* The words, as an Events row: the title and its line over a rule, then the facts. */}
-      <div className="flex flex-col gap-12 lg:w-[480px] lg:shrink-0">
+      <div className="flex flex-col gap-12 xl:w-[480px] xl:shrink-0">
         <Status h={h} now={now} />
         <div className="flex flex-col gap-2 border-0 border-b border-solid border-[var(--color-border-default)] pb-12 font-display">
           <h2 className="text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)] xl:text-6xl xl:leading-6xl xl:tracking-snug">{h.name}</h2>
@@ -162,8 +162,8 @@ function Row({ h, now }: { h: Hackathon; now: number | null }) {
         </dl>
       </div>
 
-      <Link href={pageOf(h)} aria-label={`${h.name} — view hackathon`} className={cn(FRAME, "group w-full lg:w-[679px] lg:shrink-0")}>
-        <div className={cn(PHOTO, "h-[300px] p-10 md:h-[400px] md:p-12 lg:h-[460px]")}>
+      <Link href={pageOf(h)} aria-label={`${h.name} — view hackathon`} className={cn(FRAME, "group w-full xl:w-[679px] xl:shrink-0")}>
+        <div className={cn(PHOTO, "h-[300px] p-10 md:h-[400px] md:p-12 xl:h-[460px]")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={h.cover} alt="" width={1600} height={900} loading="lazy" className="absolute inset-0 block size-full object-cover transition-transform duration-slower ease-decelerate group-hover:scale-[1.02] motion-reduce:transition-none" />
           <div aria-hidden className={FADE} />
@@ -179,10 +179,10 @@ export function HackathonList() {
   const [first, ...rest] = listOrder(now);
   return (
     <section aria-labelledby="hackathons-title" className="relative bg-[var(--color-bg-page)]">
-      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-24 px-8 pb-40 pt-[136px] md:pt-[180px] xl:gap-[64px] xl:px-0 xl:pb-[148px] xl:pt-[208px]">
-        <div className="flex flex-col items-start gap-[28px]">
+      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-24 px-8 pb-40 pt-[136px] md:pt-[180px] xl:gap-32 xl:px-0 xl:pb-[148px] xl:pt-[208px]">
+        <div className="flex flex-col items-start gap-12">
           <LandingEyebrow>Hackathons</LandingEyebrow>
-          <div className="flex max-w-[867px] flex-col gap-[28px] font-display font-semibold">
+          <div className="flex max-w-[867px] flex-col gap-12 font-display font-semibold">
             <h1 id="hackathons-title" className="text-6xl leading-6xl tracking-snug text-[color:var(--color-text-primary)] md:text-7xl md:leading-7xl md:tracking-tight">
               Invent hardware with AI. Win prizes.
             </h1>

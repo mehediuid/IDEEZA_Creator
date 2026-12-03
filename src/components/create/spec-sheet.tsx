@@ -471,8 +471,8 @@ function SheetPanel({
 
   const body = (
     <>
-      <header className="flex shrink-0 items-start gap-[12px] border-b border-solid border-border px-[16px] py-[16px] md:px-[24px] md:py-[20px]">
-        <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+      <header className="flex shrink-0 items-start gap-6 border-b border-solid border-border px-8 py-8 md:px-12 md:py-10">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 id={titleId} tabIndex={-1} className="text-lg font-semibold text-text-primary outline-none">
             {product.name} spec
           </h2>
@@ -487,7 +487,7 @@ function SheetPanel({
           type="button"
           onClick={close}
           aria-label="Close"
-          className="-mr-[4px] inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-lg text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="-mr-2 inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-lg text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <Icon icon={Cancel01Icon} size={16} />
         </button>
@@ -498,7 +498,7 @@ function SheetPanel({
           place rather than closing it and opening it again. */}
       <div
         key={productId}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[16px] md:px-[24px]"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-8 md:px-12"
       >
         {product.locked && (
           // Where the sheet starts: this is the build's spec, and where it
@@ -507,11 +507,11 @@ function SheetPanel({
           // the jump under it, as the rail's next step lays its own out; the
           // lock is the card's "Always built" glyph. No rule under it: the
           // Size section's own rule is the one between them.
-          <div className="flex gap-[8px] py-[12px] text-sm text-text-secondary">
-            <span aria-hidden className="mt-[3px] inline-flex shrink-0 self-start text-text-tertiary">
+          <div className="flex gap-4 py-6 text-sm text-text-secondary">
+            <span aria-hidden className="mt-1 inline-flex shrink-0 self-start text-text-tertiary">
               <Icon icon={LockIcon} size={14} />
             </span>
-            <div className="flex min-w-0 flex-col items-start gap-[4px]">
+            <div className="flex min-w-0 flex-col items-start gap-2">
               <p>
                 {product.building
                   ? "This is what is being built. Once it is ready, change it in the editor."
@@ -522,7 +522,7 @@ function SheetPanel({
                   type="button"
                   // Named by what it says first (WCAG 2.5.3), then where it goes.
                   aria-label="Show on canvas — the build review's Save Project / Open project"
-                  className={`-ml-[4px] gap-[4px] ${QUIET_BUTTON}`}
+                  className={`-ml-2 gap-2 ${QUIET_BUTTON}`}
                   onClick={() => {
                     blurInside();
                     onShowEditor();
@@ -538,7 +538,7 @@ function SheetPanel({
         {product.editedOn !== null && !product.locked && (
           // A Refine or a Regenerate brought a new concept; the maker's part
           // changes carried over to it, and this says so where the sheet starts.
-          <p className="flex flex-wrap items-baseline gap-x-[6px] border-b border-solid border-border py-[12px] text-sm text-text-secondary">
+          <p className="flex flex-wrap items-baseline gap-x-3 border-b border-solid border-border py-6 text-sm text-text-secondary">
             <span>
               Your part changes from {product.editedOn ? `Concept ${product.editedOn}` : "an earlier concept"} still
               apply
@@ -550,7 +550,7 @@ function SheetPanel({
                 </span>
                 <button
                   type="button"
-                  className={`-ml-[4px] ${QUIET_BUTTON}`}
+                  className={`-ml-2 ${QUIET_BUTTON}`}
                   onClick={() =>
                     edit(resetParts(product.edits), {
                       say: "Part changes taken out — the parts are this concept's own.",
@@ -604,8 +604,8 @@ function SheetPanel({
 
       {/* The words and the actions share a row while both fit; with two
           actions, over the page, the words take the row above them. */}
-      <footer className="flex shrink-0 flex-wrap items-center gap-x-[12px] gap-y-[10px] border-t border-solid border-border px-[16px] pb-[max(12px,env(safe-area-inset-bottom))] pt-[12px] md:px-[24px]">
-        <div className="flex min-w-0 flex-1 basis-[240px] flex-col gap-[2px]">
+      <footer className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-5 border-t border-solid border-border px-8 pb-[max(12px,env(safe-area-inset-bottom))] pt-6 md:px-12">
+        <div className="flex min-w-0 flex-1 basis-[240px] flex-col gap-1">
           {moved?.productId === productId && (
             <p className="text-sm tabular-nums text-text-secondary">{moved.text}</p>
           )}
@@ -618,7 +618,7 @@ function SheetPanel({
             </p>
           )}
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-[8px]">
+        <div className="ml-auto flex shrink-0 items-center gap-4">
           {offersMessage && (
             // Quiet beside Done: a way out that keeps the selection, not the
             // sheet's main action — and never filled, Build is.
@@ -659,7 +659,7 @@ function SheetPanel({
         aria-hidden
         onClick={close}
         className={[
-          "absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_62%,transparent)] backdrop-blur-sm",
+          "absolute inset-0 bg-[var(--color-modal-scrim)]",
           open
             ? "motion-safe:animate-in motion-safe:fade-in motion-safe:duration-normal motion-safe:ease-decelerate"
             : "motion-safe:animate-out motion-safe:fade-out motion-safe:duration-normal motion-safe:ease-accelerate motion-safe:fill-mode-forwards",
@@ -785,7 +785,7 @@ function SizeSection({
     >
       {edit ? (
         <div
-          className="grid grid-cols-3 gap-[8px]"
+          className="grid grid-cols-3 gap-4"
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) commit();
           }}
@@ -793,7 +793,7 @@ function SizeSection({
           {AXES.map((axis, i) => {
             const id = i === 0 ? sizeId : `${sizeId}-${axis.key}`;
             return (
-              <div key={axis.key} className="flex min-w-0 flex-col gap-[4px]">
+              <div key={axis.key} className="flex min-w-0 flex-col gap-2">
                 <label htmlFor={id} className="text-sm text-text-secondary">
                   {axis.label}
                   <span className="sr-only"> in millimetres</span>
@@ -858,13 +858,13 @@ function SizeSection({
 
       {/* Built as Draft, it says so, with nothing to undo. */}
       {spec.draftAtSize && !edit && (
-        <p className="flex items-center gap-[8px] text-sm text-text-warning">
+        <p className="flex items-center gap-4 text-sm text-text-warning">
           <Icon icon={Alert02Icon} size={14} />
           The parts don&apos;t fit this case — the build is marked Draft and lists what to fix.
         </p>
       )}
       {spec.draftAtSize && edit && (
-        <p className="flex flex-wrap items-center gap-[8px] text-sm text-text-warning">
+        <p className="flex flex-wrap items-center gap-4 text-sm text-text-warning">
           <Icon icon={Alert02Icon} size={14} />
           {/* The keyboard lands on Undo when Draft is chosen, so Undo
               carries the sentence that says what was chosen. */}
@@ -881,7 +881,7 @@ function SizeSection({
                 { size: true, say: "Not Draft — the size has to fit to build.", focus: sizeId },
               )
             }
-            className="inline-flex min-h-[24px] items-center gap-[4px] rounded-sm px-[4px] font-semibold text-text-primary underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex min-h-[24px] items-center gap-2 rounded-sm px-2 font-semibold text-text-primary underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <Icon icon={Undo02Icon} size={14} />
             Undo
@@ -921,14 +921,14 @@ function Fixes({
   const { spec, edits, conceptParts } = product;
   const smaller = spec.smallerBattery;
   return (
-    <div role="group" aria-labelledby={id} className="flex flex-col gap-[10px]">
+    <div role="group" aria-labelledby={id} className="flex flex-col gap-5">
       {/* Not a live region: the sheet's announcer says "doesn't fit" when a
           typed size stops fitting, and this line mounts with its text
           anyway. It takes the keyboard then, so it can be told where to go. */}
       <p
         id={id}
         tabIndex={-1}
-        className="flex items-center gap-[6px] text-sm font-medium text-text-error outline-none"
+        className="flex items-center gap-3 text-sm font-medium text-text-error outline-none"
       >
         <Icon icon={Alert02Icon} size={14} />
         Doesn&apos;t fit — needs at least {mm3(spec.minSize)}.
@@ -937,7 +937,7 @@ function Fixes({
           sheet read as three more fields to fill in. Each fix clears the
           conflict, so its buttons go; the keyboard goes to the size the fix
           settled — or, for Draft, to its Undo. */}
-      <div className="flex flex-wrap gap-[8px]">
+      <div className="flex flex-wrap gap-4">
         <button
           type="button"
           className={OUTLINE_BUTTON}

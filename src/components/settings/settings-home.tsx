@@ -67,14 +67,14 @@ export function SettingsHome() {
     <SettingsFrame page="home">
       <AccountBand />
 
-      <section aria-labelledby="all-settings" className="flex flex-col gap-[12px] [@container(min-width:768px)]:hidden">
+      <section aria-labelledby="all-settings" className="flex flex-col gap-6 [@container(min-width:768px)]:hidden">
         <h2 id="all-settings" className={SECTION_TITLE}>
           All settings
         </h2>
         <SettingsNav current="home" />
       </section>
 
-      <section aria-label="Where you stand" className="grid grid-cols-1 gap-[16px] [@container(min-width:900px)]:grid-cols-2">
+      <section aria-label="Where you stand" className="grid grid-cols-1 gap-8 [@container(min-width:900px)]:grid-cols-2">
         <PlanCard />
         <GetPaidCard />
         <ThisBrowserCard />
@@ -102,18 +102,18 @@ function AccountBand() {
     // drops under the name, in the name's column.
     <section
       aria-label="Your account"
-      className="flex flex-col gap-[16px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[16px]"
+      className="flex flex-col gap-8 rounded-xl border border-solid border-border bg-bg-surface px-8 py-8"
     >
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-[16px] gap-y-[12px] max-md:grid-cols-[auto_minmax(0,1fr)]">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-8 gap-y-6 max-md:grid-cols-[auto_minmax(0,1fr)]">
         {ready ? (
           <Avatar size="lg" initials={initialsOf(name, fields.latinName || null)} src={photo.url ?? undefined} className="shrink-0" />
         ) : (
           <Skeleton shape="circle" size="lg" className="shrink-0" />
         )}
-        <div className="flex min-w-0 flex-col gap-[2px]">
+        <div className="flex min-w-0 flex-col gap-1">
           {ready ? (
             <>
-              <div className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <Link
                   href={profileHref}
                   className="rounded-sm text-2xl font-semibold leading-2xl text-text-primary outline-none [overflow-wrap:anywhere] hover:text-text-brand focus-visible:ring-2 focus-visible:ring-border-focus"
@@ -126,7 +126,7 @@ function AccountBand() {
             </>
           ) : (
             <>
-              <Skeleton shape="text" size="lg" className="my-[4px] max-w-full" />
+              <Skeleton shape="text" size="lg" className="my-2 max-w-full" />
               <Skeleton shape="text" size="md" className="max-w-full" />
             </>
           )}
@@ -149,7 +149,7 @@ function FindSetting() {
   const resultsId = React.useId();
   const trimmed = query.trim();
   return (
-    <div className="flex flex-col gap-[8px]">
+    <div className="flex flex-col gap-4">
       <form
         role="search"
         aria-label="Find a setting"
@@ -176,9 +176,9 @@ function FindSetting() {
                 <li key={h.href} className="border-b border-solid border-border last:border-b-0">
                   <Link
                     href={h.href}
-                    className="flex items-center gap-[12px] px-[16px] py-[10px] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus"
+                    className="flex items-center gap-6 px-8 py-5 outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus"
                   >
-                    <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="text-md font-medium leading-md text-text-primary">{h.label}</span>
                       <span className="text-sm leading-sm text-text-tertiary">
                         {h.rowId ? h.pageLabel : "Page"}
@@ -225,7 +225,7 @@ function StatusCard({
     <SettingsCard
       id={id}
       title={
-        <span className="flex items-center gap-[12px]">
+        <span className="flex items-center gap-6">
           <span aria-hidden className="flex shrink-0 text-text-secondary">
             <Icon icon={PAGE_ICON[page]} size={20} />
           </span>
@@ -238,7 +238,7 @@ function StatusCard({
           href={to.href}
           aria-label={`Open ${to.label}`}
           title={to.label}
-          className={buttonVariants({ hierarchy: "ghost", size: "sm", iconOnly: true, className: `-my-[4px] ${TAP}` })}
+          className={buttonVariants({ hierarchy: "ghost", size: "sm", iconOnly: true, className: `-my-2 ${TAP}` })}
         >
           <Icon icon={ArrowRight01Icon} size={16} />
         </Link>
@@ -259,9 +259,9 @@ function Facts({ items }: { items: Fact[] }) {
       {items.map((it) => (
         <div
           key={it.term}
-          className="flex items-center justify-between gap-[16px] border-b border-solid border-border py-[10px] last:border-b-0"
+          className="flex items-center justify-between gap-8 border-b border-solid border-border py-5 last:border-b-0"
         >
-          <dt className="flex min-w-0 flex-col gap-[2px]">
+          <dt className="flex min-w-0 flex-col gap-1">
             <span className="text-md leading-md text-text-secondary">{it.term}</span>
             {it.hint && <span className="text-sm leading-sm text-text-tertiary">{it.hint}</span>}
           </dt>
@@ -301,7 +301,7 @@ function PlanCard() {
           {
             term: "Credits left",
             value: creditsReady ? (
-              <span className="inline-flex items-center gap-[8px]">
+              <span className="inline-flex items-center gap-4">
                 {low && <Badge tone="warning">Running low</Badge>}
                 <span className="tabular-nums">{remaining}</span>
               </span>
@@ -386,7 +386,7 @@ function ThisBrowserCard() {
               !backup.hydrated ? (
                 LOADING
               ) : backup.at === null ? (
-                <span className="inline-flex items-center gap-[6px] text-text-warning">
+                <span className="inline-flex items-center gap-3 text-text-warning">
                   <Icon icon={Alert02Icon} size={16} />
                   Never
                 </span>

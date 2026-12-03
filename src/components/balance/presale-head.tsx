@@ -34,9 +34,9 @@ function spoken(c: Countdown): string {
 export function CountdownBoxes({ ms, label, units }: { ms: number; label: string; units: { key: keyof Countdown; name: string }[] }) {
   const c = countdownOf(ms);
   return (
-    <div role="timer" aria-label={`${spoken(c)} ${label}`} className="grid grid-flow-col gap-[8px] [grid-auto-columns:1fr]">
+    <div role="timer" aria-label={`${spoken(c)} ${label}`} className="grid grid-flow-col gap-4 [grid-auto-columns:1fr]">
       {units.map((u) => (
-        <div key={u.key} aria-hidden className="flex flex-col items-center rounded-lg bg-bg-subtle px-[8px] py-[8px]">
+        <div key={u.key} aria-hidden className="flex flex-col items-center rounded-lg bg-bg-subtle px-4 py-4">
           <span className="text-4xl font-bold leading-4xl tabular-nums text-text-primary">{pad(c[u.key])}</span>
           <span className="text-sm leading-xs text-text-secondary">{u.name}</span>
         </div>
@@ -55,8 +55,8 @@ const ROUND_UNITS: { key: keyof Countdown; name: string }[] = [
 export function PresaleHead({ headingId, now, raised }: { headingId: string; now: number; raised: Amount }) {
   const open = presaleOpenAt(now);
   return (
-    <div className="flex flex-col gap-[12px] text-center">
-      <div className="flex flex-col gap-[2px]">
+    <div className="flex flex-col gap-6 text-center">
+      <div className="flex flex-col gap-1">
         <h2 id={headingId} tabIndex={-1} className="text-3xl font-semibold leading-3xl text-text-brand outline-none">
           Buy $IDZ Token
         </h2>
@@ -65,8 +65,8 @@ export function PresaleHead({ headingId, now, raised }: { headingId: string; now
         </p>
       </div>
       <CountdownBoxes ms={PRESALE.endsAt - now} label="until the price increase" units={ROUND_UNITS} />
-      <div className="flex flex-col gap-[2px]">
-        <p className="rounded-full bg-bg-subtle px-[12px] py-[2px] text-md font-medium uppercase leading-md text-text-primary">
+      <div className="flex flex-col gap-1">
+        <p className="rounded-full bg-bg-subtle px-6 py-1 text-md font-medium uppercase leading-md text-text-primary">
           Until price increase
         </p>
         <p className="text-sm leading-sm text-text-secondary">
@@ -75,7 +75,7 @@ export function PresaleHead({ headingId, now, raised }: { headingId: string; now
             : `It ended ${whenWithZone(PRESALE.endsAt)}. The next round opens at 1 $IDZ = ${formatPrice(PRESALE.nextPrice)}.`}
         </p>
       </div>
-      <p className="flex flex-wrap items-center justify-center gap-x-[8px] gap-y-[4px] text-md font-medium uppercase leading-md text-text-brand">
+      <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-md font-medium uppercase leading-md text-text-brand">
         <span className="tabular-nums">Total USD raised: {formatUsd(raised)}</span>
         <TestnetDemoBadge className="normal-case" />
       </p>
@@ -87,8 +87,8 @@ export function PresaleHead({ headingId, now, raised }: { headingId: string; now
 /** "1 $IDZ = $0.025065" between two rules; the whitelist's price beside the struck one; ETH's demo rate. */
 export function RateLine({ price, whitelisted, coin }: { price: Amount; whitelisted?: boolean; coin?: PayCoin }) {
   return (
-    <div className="flex items-center gap-[12px]">
-      <span aria-hidden className="h-[1px] flex-1 bg-border" />
+    <div className="flex items-center gap-6">
+      <span aria-hidden className="h-[var(--border-width-1)] flex-1 bg-border" />
       <p className="text-center text-md leading-md tabular-nums text-text-primary">
         1 $IDZ ={" "}
         {whitelisted && (
@@ -100,7 +100,7 @@ export function RateLine({ price, whitelisted, coin }: { price: Amount; whitelis
         {formatPrice(price)}
         {coin === "ETH" && <span className="text-text-secondary"> · 1 ETH = {formatPrice(coinRateOf("ETH"))} (demo rate)</span>}
       </p>
-      <span aria-hidden className="h-[1px] flex-1 bg-border" />
+      <span aria-hidden className="h-[var(--border-width-1)] flex-1 bg-border" />
     </div>
   );
 }
@@ -108,7 +108,7 @@ export function RateLine({ price, whitelisted, coin }: { price: Amount; whitelis
 /** C2f: no white paper exists yet, so the link says Soon instead of downloading nothing. */
 export function WhitePaperLink() {
   return (
-    <p className="flex items-center justify-center gap-[8px] text-md leading-md text-text-disabled">
+    <p className="flex items-center justify-center gap-4 text-md leading-md text-text-disabled">
       <Icon icon={Download04Icon} size={18} />
       <span>Download White Paper</span>
       <span className="text-sm leading-sm text-text-tertiary">Soon</span>

@@ -36,7 +36,7 @@ export function StatCards({ items }: { items: readonly { label: string; value: R
     <dl
       className={cn(
         "m-0 grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl border border-solid border-border bg-bg-surface",
-        "[@container(min-width:560px)]:grid-cols-2 [@container(min-width:560px)]:divide-y-0 [@container(min-width:560px)]:gap-[16px] [@container(min-width:560px)]:overflow-visible [@container(min-width:560px)]:rounded-none [@container(min-width:560px)]:border-0 [@container(min-width:560px)]:bg-transparent",
+        "[@container(min-width:560px)]:grid-cols-2 [@container(min-width:560px)]:divide-y-0 [@container(min-width:560px)]:gap-8 [@container(min-width:560px)]:overflow-visible [@container(min-width:560px)]:rounded-none [@container(min-width:560px)]:border-0 [@container(min-width:560px)]:bg-transparent",
         items.length >= 4 ? "[@container(min-width:960px)]:grid-cols-4" : "[@container(min-width:560px)]:grid-cols-3",
       )}
     >
@@ -44,8 +44,8 @@ export function StatCards({ items }: { items: readonly { label: string; value: R
         <div
           key={it.label}
           className={cn(
-            "flex min-w-0 items-center justify-between gap-[12px] border-solid border-border px-[16px] py-[12px]",
-            "[@container(min-width:560px)]:flex-col-reverse [@container(min-width:560px)]:items-start [@container(min-width:560px)]:justify-start [@container(min-width:560px)]:gap-[4px] [@container(min-width:560px)]:rounded-xl [@container(min-width:560px)]:border [@container(min-width:560px)]:bg-bg-surface [@container(min-width:560px)]:py-[16px]",
+            "flex min-w-0 items-center justify-between gap-6 border-solid border-border px-8 py-6",
+            "[@container(min-width:560px)]:flex-col-reverse [@container(min-width:560px)]:items-start [@container(min-width:560px)]:justify-start [@container(min-width:560px)]:gap-2 [@container(min-width:560px)]:rounded-xl [@container(min-width:560px)]:border [@container(min-width:560px)]:bg-bg-surface [@container(min-width:560px)]:py-8",
           )}
         >
           <dt className="text-md leading-md text-text-secondary">{it.label}</dt>
@@ -134,7 +134,7 @@ export function FreelancerAvatar({ f, size = "sm", online }: { f: Freelancer; si
 /** Avatar and name, for a table cell. */
 export function PersonCell({ f }: { f: Freelancer }) {
   return (
-    <span className="flex min-w-0 items-center gap-[8px]">
+    <span className="flex min-w-0 items-center gap-4">
       <FreelancerAvatar f={f} size="xs" />
       <span className="truncate text-md leading-md text-text-primary">{f.name}</span>
     </span>
@@ -144,7 +144,7 @@ export function PersonCell({ f }: { f: Freelancer }) {
 /** "★ 4.9 (42 reviews)". */
 export function Rating({ f, compact = false }: { f: Freelancer; compact?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-[4px] text-sm leading-sm text-text-secondary">
+    <span className="inline-flex items-center gap-2 text-sm leading-sm text-text-secondary">
       <span aria-hidden className="text-[color:var(--color-icon-warning)]">
         <Icon icon={StarIcon} size={14} />
       </span>
@@ -168,25 +168,25 @@ export function FreelancerFacts({ f, rate = false }: { f: Freelancer; rate?: boo
   ];
   return (
     <>
-      <div className="flex items-center gap-[12px]">
+      <div className="flex items-center gap-6">
         <FreelancerAvatar f={f} size="md" online={f.online} />
-        <div className="flex min-w-0 flex-col gap-[2px]">
+        <div className="flex min-w-0 flex-col gap-1">
           <span className="truncate text-lg font-semibold leading-lg text-text-primary">{f.name}</span>
           <span className="text-sm leading-sm text-text-secondary">{f.role}</span>
           <Rating f={f} />
         </div>
       </div>
-      <dl className="m-0 grid grid-cols-1 gap-[8px]">
+      <dl className="m-0 grid grid-cols-1 gap-4">
         {facts.map(([k, v]) => (
-          <div key={k} className="flex items-baseline justify-between gap-[12px]">
+          <div key={k} className="flex items-baseline justify-between gap-6">
             <dt className="text-md leading-md text-text-secondary">{k}</dt>
             <dd className="m-0 text-right text-md leading-md text-text-primary">{v}</dd>
           </div>
         ))}
       </dl>
-      <div className="flex flex-col gap-[8px]">
+      <div className="flex flex-col gap-4">
         <span className="text-sm font-semibold leading-sm text-text-secondary">Skills</span>
-        <ul role="list" className="m-0 flex flex-wrap gap-[8px] p-0">
+        <ul role="list" className="m-0 flex flex-wrap gap-4 p-0">
           {f.skills.map((s) => (
             <li key={s}>
               <Tag>{s}</Tag>
@@ -207,7 +207,7 @@ export function FreelancerCard({ f, action, profileHref }: { f: Freelancer; acti
       {profileHref && (
         <Link
           href={profileHref}
-          className="inline-flex items-center gap-[4px] self-start rounded-sm text-md font-medium leading-md text-text-brand underline-offset-4 outline-none hover:text-text-brand hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="inline-flex items-center gap-2 self-start rounded-sm text-md font-medium leading-md text-text-brand underline-offset-4 outline-none hover:text-text-brand hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           View profile
           <Icon icon={ArrowRight01Icon} size={16} />
@@ -241,11 +241,11 @@ export function Panel({
 }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   return (
-    <section className={cn("flex min-w-0 flex-col gap-[16px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[16px] [@container(min-width:720px)]:px-[24px] [@container(min-width:720px)]:py-[20px]", className)}>
+    <section className={cn("flex min-w-0 flex-col gap-8 rounded-xl border border-solid border-border bg-bg-surface px-8 py-8 [@container(min-width:720px)]:px-12 [@container(min-width:720px)]:py-10", className)}>
       {(title || actions) && (
-        <div className="flex flex-wrap items-center justify-between gap-[12px]">
+        <div className="flex flex-wrap items-center justify-between gap-6">
           {title && <H className="m-0 text-xl font-semibold leading-xl text-text-primary">{title}</H>}
-          {actions && <div className="flex flex-wrap items-center gap-[8px]">{actions}</div>}
+          {actions && <div className="flex flex-wrap items-center gap-4">{actions}</div>}
         </div>
       )}
       {children}
@@ -256,9 +256,9 @@ export function Panel({
 /** Label / value rows (an overview, a summary). */
 export function Facts({ rows, className }: { rows: readonly [React.ReactNode, React.ReactNode][]; className?: string }) {
   return (
-    <dl className={cn("m-0 flex flex-col gap-[10px]", className)}>
+    <dl className={cn("m-0 flex flex-col gap-5", className)}>
       {rows.map(([k, v], i) => (
-        <div key={i} className="flex items-baseline justify-between gap-[16px]">
+        <div key={i} className="flex items-baseline justify-between gap-8">
           <dt className="text-md leading-md text-text-secondary">{k}</dt>
           <dd className="m-0 text-right text-md font-medium leading-md text-text-primary">{v}</dd>
         </div>
@@ -283,7 +283,7 @@ export function SeeMore({ text, lines = 3, className }: { text: string; lines?: 
     return () => ro.disconnect();
   }, [text, open]);
   return (
-    <div className={cn("flex flex-col items-start gap-[4px]", className)}>
+    <div className={cn("flex flex-col items-start gap-2", className)}>
       <p
         ref={ref}
         className={cn(
@@ -315,7 +315,7 @@ export function AttachmentGrid({ files, onRemove, label = "Attachments" }: { fil
   if (!files.length) return null;
   return (
     <>
-      <ul role="list" aria-label={label} className="m-0 flex flex-wrap gap-[12px] p-0">
+      <ul role="list" aria-label={label} className="m-0 flex flex-wrap gap-6 p-0">
         {files.map((f) => (
           <li key={f.id} className="relative">
             {f.url ? (
@@ -329,7 +329,7 @@ export function AttachmentGrid({ files, onRemove, label = "Attachments" }: { fil
                 <img src={f.url} alt="" className="size-full object-cover" />
               </button>
             ) : (
-              <span className="flex size-[96px] flex-col items-center justify-center gap-[4px] rounded-lg border border-solid border-border bg-bg-subtle px-[8px] text-center">
+              <span className="flex size-[96px] flex-col items-center justify-center gap-2 rounded-lg border border-solid border-border bg-bg-subtle px-4 text-center">
                 <span aria-hidden className="text-text-secondary">
                   <Icon icon={File02Icon} size={20} />
                 </span>
@@ -342,7 +342,7 @@ export function AttachmentGrid({ files, onRemove, label = "Attachments" }: { fil
                 type="button"
                 onClick={() => onRemove(f.id)}
                 aria-label={`Remove ${f.name}`}
-                className="absolute -right-[6px] -top-[6px] inline-flex size-[24px] items-center justify-center rounded-full border border-solid border-border bg-bg-surface text-md leading-md text-text-secondary shadow-1 outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+                className="absolute -right-3 -top-3 inline-flex size-[24px] items-center justify-center rounded-full border border-solid border-border bg-bg-surface text-md leading-md text-text-secondary shadow-1 outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
               >
                 ×
               </button>
@@ -378,9 +378,9 @@ export function FeeBox({ terms, fundedNow = true }: { terms: OfferTerms; fundedN
   ];
   if (fundedNow && b.fundedNow !== null) rows.push(["Paid now (milestone 1 + fee)", usd2(b.fundedNow), false]);
   return (
-    <dl className="m-0 flex flex-col gap-[8px] rounded-lg bg-bg-subtle px-[16px] py-[12px]">
+    <dl className="m-0 flex flex-col gap-4 rounded-lg bg-bg-subtle px-8 py-6">
       {rows.map(([k, v, total]) => (
-        <div key={k} className={cn("flex items-baseline justify-between gap-[12px]", total && "border-t border-solid border-border pt-[8px]")}>
+        <div key={k} className={cn("flex items-baseline justify-between gap-6", total && "border-t border-solid border-border pt-4")}>
           <dt className={cn("text-md leading-md", total ? "font-semibold text-text-primary" : "text-text-secondary")}>{k}</dt>
           <dd className={cn("m-0 text-md leading-md tabular-nums text-text-primary", total && "font-semibold")}>{v}</dd>
         </div>
@@ -432,7 +432,7 @@ export function DataTable<R>({
           <thead className="bg-bg-subtle">
             <tr>
               {columns.map((c) => (
-                <th key={c.key} scope="col" className={cn("px-[16px] py-[12px] text-sm font-semibold leading-sm text-text-secondary", c.numeric && "text-right", c.className)}>
+                <th key={c.key} scope="col" className={cn("px-8 py-6 text-sm font-semibold leading-sm text-text-secondary", c.numeric && "text-right", c.className)}>
                   {c.label}
                 </th>
               ))}
@@ -442,7 +442,7 @@ export function DataTable<R>({
           <tbody>
             {rows.map((r) => (
               <tr key={rowKey(r)} className={cn("relative border-t border-solid border-border-subtle align-middle", hrefOf && "transition-colors duration-fast hover:bg-bg-subtle")}>
-                <th scope="row" className={cn("px-[16px] py-[12px] font-normal", first.className)}>
+                <th scope="row" className={cn("px-8 py-6 font-regular", first.className)}>
                   {hrefOf ? (
                     <Link
                       href={hrefOf(r)}
@@ -456,12 +456,12 @@ export function DataTable<R>({
                   )}
                 </th>
                 {rest.map((c) => (
-                  <td key={c.key} className={cn("px-[16px] py-[12px] text-text-primary", c.numeric && "text-right tabular-nums", c.className)}>
+                  <td key={c.key} className={cn("px-8 py-6 text-text-primary", c.numeric && "text-right tabular-nums", c.className)}>
                     {c.cell(r)}
                   </td>
                 ))}
                 {hrefOf && (
-                  <td className="px-[8px] py-[12px] text-text-tertiary" aria-hidden>
+                  <td className="px-4 py-6 text-text-tertiary" aria-hidden>
                     <Icon icon={ArrowRight01Icon} size={16} />
                   </td>
                 )}
@@ -470,9 +470,9 @@ export function DataTable<R>({
           </tbody>
         </table>
       </div>
-      <ul role="list" aria-label={caption} className="m-0 flex flex-col gap-[12px] p-0 [@container(min-width:720px)]:hidden">
+      <ul role="list" aria-label={caption} className="m-0 flex flex-col gap-6 p-0 [@container(min-width:720px)]:hidden">
         {rows.map((r) => (
-          <li key={rowKey(r)} className="relative flex flex-col gap-[8px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[12px]">
+          <li key={rowKey(r)} className="relative flex flex-col gap-4 rounded-xl border border-solid border-border bg-bg-surface px-8 py-6">
             <div className="text-md font-medium leading-md text-text-primary">
               {hrefOf ? (
                 <Link href={hrefOf(r)} aria-label={rowLabel?.(r)} className="rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-border-focus">
@@ -482,11 +482,11 @@ export function DataTable<R>({
                 first.cell(r)
               )}
             </div>
-            <dl className="m-0 flex flex-col gap-[6px]">
+            <dl className="m-0 flex flex-col gap-3">
               {rest
                 .filter((c) => !c.hideStacked)
                 .map((c) => (
-                  <div key={c.key} className="flex items-center justify-between gap-[12px]">
+                  <div key={c.key} className="flex items-center justify-between gap-6">
                     <dt className="text-sm leading-sm text-text-secondary">{c.label}</dt>
                     <dd className="m-0 text-right text-md leading-md text-text-primary">{c.cell(r)}</dd>
                   </div>
@@ -519,7 +519,7 @@ export function ListToolbar<V extends string>({
 }) {
   return (
     // One row at every width: on a phone the search takes what the Status menu leaves.
-    <div className="flex items-center justify-between gap-[12px]">
+    <div className="flex items-center justify-between gap-6">
       <SearchInput
         value={query}
         onValueChange={onQuery}

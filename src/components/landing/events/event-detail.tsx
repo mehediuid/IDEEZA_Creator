@@ -12,11 +12,11 @@
 //   others in text/tertiary), one per university, 48 above its photos.
 // - Photos: a row, 20 apart, 460 tall — the chosen photo 655 wide, the rest
 //   181.667 (border/strong ring, radius 14, faded to the page colour). The
-//   arrow pills under it (glass/border-subtle, 59 × 48, 32 apart) or a click
+//   arrow pills under it (glass/border-subtle, 64 × 48, 32 apart) or a click
 //   on a narrow photo choose the next one; a click on the chosen photo opens
-//   the viewer. Below lg the row is one swipe strip of equal photos and a tap
+//   the viewer. Below xl the row is one swipe strip of equal photos and a tap
 //   opens the viewer.
-// - Viewer: the page under the DS modal scrim with an 84 px blur, the photo
+// - Viewer: the page under the DS modal scrim (no blur), the photo
 //   in the 20-radius lilac frame (1236 × 718 at 1440), the arrow pills at its
 //   foot. Esc or a click outside closes it; ← → move. A Close button (not in
 //   the Figma) is added so touch and keyboard users always have a way out.
@@ -33,23 +33,23 @@ import { cn } from "@/lib/utils";
 import type { EventPhoto, IdeezaEvent } from "./data";
 
 const PILL =
-  "flex h-[48px] w-[59px] shrink-0 items-center justify-center rounded-[64px] border-0 bg-[var(--color-glass-border-subtle)] px-[24px] py-[8px] text-[color:var(--color-white)] transition-colors duration-fast ease-standard hover:bg-[var(--color-glass-highlight)] focus-visible:outline-none focus-visible:shadow-focus-brand disabled:cursor-default disabled:opacity-40";
+  "flex h-[48px] w-[64px] shrink-0 items-center justify-center rounded-full border-0 bg-[var(--color-glass-border-subtle)] px-12 py-4 text-[color:var(--color-icon-on-brand)] transition-colors duration-fast ease-standard hover:bg-[var(--color-glass-highlight)] focus-visible:outline-none focus-visible:shadow-focus-brand disabled:cursor-default disabled:opacity-[var(--opacity-disabled)]";
 const FADE = "pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_44.568%,var(--color-bg-page)_107.21%)]";
 
 function Arrows({ onPrev, onNext, label, className }: { onPrev: () => void; onNext: () => void; label: string; className?: string }) {
   return (
     <div className={cn("flex items-center gap-16", className)}>
       <button type="button" onClick={onPrev} aria-label={`Previous ${label}`} className={PILL}>
-        <HugeiconsIcon icon={ArrowLeft02Icon} size={28} color="currentColor" strokeWidth={1.5} />
+        <HugeiconsIcon icon={ArrowLeft02Icon} size={24} color="currentColor" strokeWidth={1.5} />
       </button>
       <button type="button" onClick={onNext} aria-label={`Next ${label}`} className={PILL}>
-        <HugeiconsIcon icon={ArrowRight02Icon} size={28} color="currentColor" strokeWidth={1.5} />
+        <HugeiconsIcon icon={ArrowRight02Icon} size={24} color="currentColor" strokeWidth={1.5} />
       </button>
     </div>
   );
 }
 
-/** The photo strip: one wide chosen photo, the rest narrow (lg); a swipe strip below lg. */
+/** The photo strip: one wide chosen photo, the rest narrow (xl); a swipe strip below xl. */
 function Gallery({ photos, onOpen }: { photos: EventPhoto[]; onOpen: (i: number) => void }) {
   const [active, setActive] = React.useState(0);
   const strip = React.useRef<HTMLUListElement>(null);
@@ -71,7 +71,7 @@ function Gallery({ photos, onOpen }: { photos: EventPhoto[]; onOpen: (i: number)
     <div className="flex flex-col gap-16">
       <ul
         ref={strip}
-        className="m-0 -mx-8 flex snap-x snap-mandatory scroll-px-8 list-none gap-[20px] overflow-x-auto px-8 pb-2 [scrollbar-width:none] lg:mx-0 lg:snap-none lg:overflow-hidden lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
+        className="m-0 -mx-8 flex snap-x snap-mandatory scroll-px-8 list-none gap-10 overflow-x-auto px-8 pb-2 [scrollbar-width:none] xl:mx-0 xl:snap-none xl:overflow-hidden xl:px-0 xl:pb-0 [&::-webkit-scrollbar]:hidden"
       >
         {photos.map((p, i) => {
           const on = i === active;
@@ -79,16 +79,16 @@ function Gallery({ photos, onOpen }: { photos: EventPhoto[]; onOpen: (i: number)
             <li
               key={p.src}
               className={cn(
-                "w-[82%] shrink-0 snap-start transition-[width] duration-normal ease-standard motion-reduce:transition-none sm:w-[46%]",
-                on ? "lg:w-[655px]" : "lg:w-[181.667px]",
+                "w-[82%] shrink-0 snap-start transition-[width] duration-normal ease-standard motion-reduce:transition-none md:w-[46%]",
+                on ? "xl:w-[655px]" : "xl:w-[181.667px]",
               )}
             >
               <button
                 type="button"
-                onClick={() => (on || window.matchMedia("(max-width: 1023px)").matches ? onOpen(i) : setActive(i))}
+                onClick={() => (on || window.matchMedia("(max-width: 1279px)").matches ? onOpen(i) : setActive(i))}
                 aria-label={on ? `Open ${p.alt}` : `Show ${p.alt}`}
                 aria-current={on ? "true" : undefined}
-                className="relative block h-[300px] w-full overflow-hidden rounded-[14px] border-solid border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] p-0 focus-visible:outline-none focus-visible:shadow-focus-brand md:h-[380px] lg:h-[460px]"
+                className="relative block h-[300px] w-full overflow-hidden rounded-xl border-solid border border-[var(--color-border-strong)] bg-[var(--color-bg-surface)] p-0 focus-visible:outline-none focus-visible:shadow-focus-brand md:h-[380px] xl:h-[460px]"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.src} alt="" loading={i < 4 ? "eager" : "lazy"} className="absolute inset-0 block size-full object-cover" />
@@ -98,7 +98,7 @@ function Gallery({ photos, onOpen }: { photos: EventPhoto[]; onOpen: (i: number)
           );
         })}
       </ul>
-      {n > 1 ? <Arrows onPrev={() => go(-1)} onNext={() => go(1)} label="photo" className="hidden justify-end lg:flex" /> : null}
+      {n > 1 ? <Arrows onPrev={() => go(-1)} onNext={() => go(1)} label="photo" className="hidden justify-end xl:flex" /> : null}
     </div>
   );
 }
@@ -135,14 +135,14 @@ function Viewer({ photos, start, onClose }: { photos: EventPhoto[]; start: numbe
       aria-modal="true"
       aria-label={p.alt}
       data-theme="dark"
-      className="fixed inset-0 z-modal flex items-center justify-center bg-[var(--color-modal-scrim)] px-8 py-24 backdrop-blur-[84px]"
+      className="fixed inset-0 z-modal flex items-center justify-center bg-[var(--color-modal-scrim)] px-8 py-24"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       {/* Figma 18632:48493 — the frame, 1260 × 742 at 1440. */}
-      <div className="relative w-full max-w-[1260px] rounded-[20px] border-solid border border-[rgba(210,197,252,0.2)] p-[12px]">
-        <div className="relative flex aspect-[4/3] max-h-[calc(100dvh-120px)] w-full flex-col items-center justify-end overflow-hidden rounded-[14px] border-solid border border-[var(--color-border-strong)] p-12 md:aspect-[1236/718] md:p-16">
+      <div className="relative w-full max-w-[1260px] rounded-2xl border-solid border border-[color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-pressed)*100%),transparent)] p-6">
+        <div className="relative flex aspect-[4/3] max-h-[calc(100dvh-120px)] w-full flex-col items-center justify-end overflow-hidden rounded-xl border-solid border border-[var(--color-border-strong)] p-12 md:aspect-[1236/718] md:p-16">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img key={p.src} src={p.src} alt={p.alt} className="absolute inset-0 block size-full object-cover" />
           <span aria-hidden className={FADE} />
@@ -198,14 +198,14 @@ function StopTabs({ stops, value, onChange }: { stops: NonNullable<IdeezaEvent["
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(i)}
             className={cn(
-              "flex min-w-0 flex-1 items-center justify-center rounded-lg border border-solid px-[14px] py-[8px] font-display text-lg font-medium leading-lg tracking-normal transition-colors duration-fast ease-standard focus-visible:outline-none focus-visible:shadow-focus-brand lg:min-w-0",
+              "flex min-w-0 flex-1 items-center justify-center rounded-lg border border-solid px-7 py-4 font-display text-lg font-medium leading-lg tracking-normal transition-colors duration-fast ease-standard focus-visible:outline-none focus-visible:shadow-focus-brand xl:min-w-0",
               on
                 ? "border-[var(--color-border-subtle)] bg-[var(--color-bg-surface)] text-[color:var(--color-text-primary)] shadow-1"
                 : "border-transparent bg-transparent text-[color:var(--color-text-tertiary)] hover:text-[color:var(--color-text-secondary)]",
             )}
           >
-            <span aria-hidden className="truncate lg:hidden">{s.short}</span>
-            <span className="sr-only lg:not-sr-only lg:truncate">{s.name}</span>
+            <span aria-hidden className="truncate xl:hidden">{s.short}</span>
+            <span className="sr-only xl:not-sr-only xl:truncate">{s.name}</span>
           </button>
         );
       })}
@@ -231,14 +231,14 @@ export function EventDetail({ event }: { event: IdeezaEvent }) {
         </Link>
 
         {/* Figma 18542:62104 — title and story, 28 apart, 32 under them. */}
-        <div className="flex max-w-[794px] flex-col gap-[28px] pb-16 font-display">
+        <div className="flex max-w-[794px] flex-col gap-12 pb-16 font-display">
           <h1
             id="event-title"
             className="text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)] xl:text-6xl xl:leading-6xl xl:tracking-snug"
           >
             {event.title}
           </h1>
-          <p className="text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)] xl:text-2xl xl:leading-[30px]">
+          <p className="text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)] xl:text-2xl">
             {event.description}
           </p>
         </div>

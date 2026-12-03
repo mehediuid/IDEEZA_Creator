@@ -46,7 +46,7 @@ const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var
 
 // Draws 28 px, takes a 44 px press (the rail's own SHOW_BUTTON shape).
 const QUIET =
-  "relative inline-flex h-[28px] items-center gap-[4px] rounded-lg px-[6px] text-sm font-semibold text-text-secondary outline-none transition-colors duration-normal ease-decelerate motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-[8px] after:content-[''] hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus";
+  "relative inline-flex h-[28px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-text-secondary outline-none transition-colors duration-normal ease-decelerate motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-4 after:content-[''] hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus";
 
 /** What Change link saves. `radio` is null when the ends share none to pick. */
 export type LinkChange = { radio: RadioKey | null; from: string; twoWay: boolean; carries: Carries };
@@ -94,7 +94,7 @@ export function NetworkSection({
       : "Connect it to a phone app — worked out from your prompt.";
   return (
     <section aria-labelledby={RAIL_NETWORK_ID} className="flex flex-col">
-      <div className="flex items-baseline gap-[12px] px-[18px] pb-[6px] pt-[18px]">
+      <div className="flex items-baseline gap-6 px-[var(--spacing-9)] pb-3 pt-[var(--spacing-9)]">
         <h3
           id={RAIL_NETWORK_ID}
           tabIndex={-1}
@@ -110,14 +110,14 @@ export function NetworkSection({
               setSaid("Network removed. The radios it changed are back to their own.");
               focusFirst(`#${ADD_ID}`, `#${RAIL_NETWORK_ID}`);
             }}
-            className={`-mr-[6px] ml-auto ${QUIET}`}
+            className={`-mr-3 ml-auto ${QUIET}`}
           >
             Remove network
           </button>
         )}
       </div>
       {!net.added && net.links.length > 0 && (
-        <div className="flex flex-col items-start gap-[8px] px-[18px]">
+        <div className="flex flex-col items-start gap-4 px-[var(--spacing-9)]">
           <p className="text-sm text-text-secondary">{offer}</p>
           <button
             id={ADD_ID}
@@ -134,7 +134,7 @@ export function NetworkSection({
         </div>
       )}
       {net.added && net.links.length > 0 && (
-        <ul id={LINKS_ID} role="list" className="mx-[10px] flex flex-col">
+        <ul id={LINKS_ID} role="list" className="mx-5 flex flex-col">
           {net.links.map((l) => (
             <LinkRow
               key={l.id}
@@ -150,10 +150,10 @@ export function NetworkSection({
         </ul>
       )}
       {net.working && (
-        <p className="px-[18px] pt-[4px] text-sm text-text-tertiary">Working out how the products talk…</p>
+        <p className="px-[var(--spacing-9)] pt-2 text-sm text-text-tertiary">Working out how the products talk…</p>
       )}
       {openHref && (
-        <div className="px-[12px] pt-[6px]">
+        <div className="px-6 pt-3">
           <Link href={openHref} className={`${QUIET} ${TAP}`}>
             Open network
             <Icon icon={ArrowRight01Icon} size={14} />
@@ -199,10 +199,10 @@ function LinkRow({
   const problem = problemLine(link, net.peers);
   const roles = rolesLine(link, net.roles, net.peers);
   return (
-    <li className="flex flex-col gap-[2px] border-t border-solid border-border px-[8px] py-[10px] first:border-t-0">
+    <li className="flex flex-col gap-1 border-t border-solid border-border px-4 py-5 first:border-t-0">
       <p className="text-md font-semibold text-text-primary">{ends}</p>
       {problem ? (
-        <p className="flex items-start gap-[6px] text-sm text-text-warning">
+        <p className="flex items-start gap-3 text-sm text-text-warning">
           <span aria-hidden className="inline-flex h-[18px] shrink-0 items-center">
             <Icon icon={Alert02Icon} size={14} />
           </span>
@@ -214,7 +214,7 @@ function LinkRow({
       <p className="text-sm text-text-secondary">{travelsLine(link, net.peers)}</p>
       {roles && <p className="text-sm text-text-tertiary">{roles}</p>}
       {!link.locked && (
-        <div className="mt-[6px] flex flex-wrap items-center gap-x-[12px] gap-y-[4px]">
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
           <button
             type="button"
             data-change-link
@@ -314,7 +314,7 @@ function ChangeLinkDialog({
         </div>
       }
     >
-      <div className="flex flex-col gap-[16px]">
+      <div className="flex flex-col gap-8">
         <SelectMenu<RadioKey>
           id={`${id}-protocol`}
           label="Protocol"

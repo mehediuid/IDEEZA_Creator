@@ -14,7 +14,7 @@ import { billingErrors, saveBilling, useBillingDetails, type BillingFields } fro
 
 export const BILLING_DETAILS_ID = "billing-details";
 
-const CARD = "flex flex-col gap-[16px] rounded-2xl border border-solid border-border bg-bg-surface p-[24px]";
+const CARD = "flex flex-col gap-8 rounded-2xl border border-solid border-border bg-bg-surface p-12";
 
 /** The arrival outline (use-arrival-highlight.ts) on the card's own radius. Not
  *  through cn(): tailwind-merge drops `data-[arrived]:outline` as a clash with `outline-2`. */
@@ -49,8 +49,8 @@ export function BillingDetailsCard() {
       aria-labelledby={titleId}
       className={`${CARD} ${ARRIVED}`}
     >
-      <div className="flex flex-wrap items-start justify-between gap-[16px]">
-        <div className="flex max-w-[62ch] flex-col gap-[4px]">
+      <div className="flex flex-wrap items-start justify-between gap-8">
+        <div className="flex max-w-[62ch] flex-col gap-2">
           <h2 id={titleId} className="text-xl font-semibold leading-xl text-text-primary">
             Billing details
           </h2>
@@ -64,7 +64,7 @@ export function BillingDetailsCard() {
       {editing ? (
         <BillingForm initial={details} onDone={done} />
       ) : (
-        <div className="grid grid-cols-1 gap-x-[24px] [@container(min-width:720px)]:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-12 [@container(min-width:720px)]:grid-cols-2">
           <SettingsField label={LABELS.name}>{details.name}</SettingsField>
           <SettingsField label={LABELS.taxId}>{details.taxId}</SettingsField>
           <SettingsField label={LABELS.address}>
@@ -119,9 +119,9 @@ function BillingForm({ initial, onDone }: { initial: BillingFields; onDone: () =
   const describedBy = (k: keyof BillingFields, help?: string) => (errors[k] || help ? `${ids[k]}-help` : undefined);
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-[20px]">
-      <div className="grid grid-cols-1 gap-[20px] [@container(min-width:720px)]:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-[6px]">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-10">
+      <div className="grid grid-cols-1 gap-10 [@container(min-width:720px)]:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-3">
           <label htmlFor={ids.name} className="text-md font-medium leading-md text-text-primary">
             {LABELS.name}
           </label>
@@ -138,7 +138,7 @@ function BillingForm({ initial, onDone }: { initial: BillingFields; onDone: () =
           />
           {hint("name")}
         </div>
-        <div className="flex min-w-0 flex-col gap-[6px]">
+        <div className="flex min-w-0 flex-col gap-3">
           <label htmlFor={ids.taxId} className="text-md font-medium leading-md text-text-primary">
             {LABELS.taxId}
           </label>
@@ -153,7 +153,7 @@ function BillingForm({ initial, onDone }: { initial: BillingFields; onDone: () =
           />
           {hint("taxId", "As your tax office writes it, for example GB123456789.")}
         </div>
-        <div className="flex min-w-0 flex-col gap-[6px]">
+        <div className="flex min-w-0 flex-col gap-3">
           <label htmlFor={ids.address} className="text-md font-medium leading-md text-text-primary">
             {LABELS.address}
           </label>
@@ -169,7 +169,7 @@ function BillingForm({ initial, onDone }: { initial: BillingFields; onDone: () =
           />
           {hint("address", "Street, city, postcode and country, one per line.")}
         </div>
-        <div className="flex min-w-0 flex-col gap-[6px]">
+        <div className="flex min-w-0 flex-col gap-3">
           <label htmlFor={ids.email} className="text-md font-medium leading-md text-text-primary">
             {LABELS.email}
           </label>

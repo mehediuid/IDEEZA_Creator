@@ -45,7 +45,7 @@ export function Grounds({ hover, selected }: { hover?: ScreenBox; selected?: Scr
     <>
       {selected && <Ellipse box={selected} k={SELECT_HALO} className="bg-bg-brand-subtle" />}
       {hover && !sameBox(hover, selected) && (
-        <Ellipse box={hover} k={HOVER_GROUND} className="bg-bg-brand-subtle opacity-80" />
+        <Ellipse box={hover} k={HOVER_GROUND} className="bg-bg-brand-subtle opacity-[var(--opacity-overlay)]" />
       )}
     </>
   );
@@ -65,7 +65,7 @@ export function Rings({
     <>
       {selected && (
         <>
-          <Ellipse box={selected} k={SELECT_OUTER} className="border border-dashed border-[var(--color-bg-brand)] opacity-70" />
+          <Ellipse box={selected} k={SELECT_OUTER} className="border border-dashed border-[var(--color-bg-brand)] opacity-[var(--opacity-overlay)]" />
           <Ellipse box={selected} className="border-[2.5px] border-solid border-[var(--color-bg-brand)]" />
         </>
       )}

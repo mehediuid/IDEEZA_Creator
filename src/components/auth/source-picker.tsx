@@ -61,7 +61,7 @@ export const SOURCE_HINT: Record<Source, string> = {
 };
 
 const TILE =
-  "group flex min-h-[112px] cursor-pointer flex-col items-start gap-[12px] rounded-[var(--radius-xl)] border-[length:var(--border-width-1-5)] border-solid bg-bg-surface p-[16px] text-left outline-none transition-[border-color,box-shadow,transform] duration-normal ease-out hover:-translate-y-[2px] hover:border-[var(--color-border-brand)] hover:shadow-2 focus-visible:shadow-focus-brand motion-reduce:hover:translate-y-0";
+  "group flex min-h-[112px] cursor-pointer flex-col items-start gap-6 rounded-[var(--radius-xl)] border-[length:var(--border-width-1-5)] border-solid bg-bg-surface p-8 text-left outline-none transition-[border-color,box-shadow,transform] duration-normal ease-decelerate hover:-translate-y-1 hover:border-[var(--color-border-brand)] hover:shadow-2 focus-visible:shadow-focus-brand motion-reduce:hover:translate-y-0";
 
 function SourcePicker({ onAnswered, variant }: { onAnswered: () => void; variant: "tiles" | "tags" }) {
   const [other, setOther] = React.useState(false);
@@ -86,9 +86,9 @@ function SourcePicker({ onAnswered, variant }: { onAnswered: () => void; variant
   };
 
   return (
-    <div className="flex flex-col gap-[16px]">
+    <div className="flex flex-col gap-8">
       {variant === "tiles" ? (
-        <div role="group" aria-label="Where you heard about IDEEZA" className="grid grid-cols-2 gap-[12px] sm:grid-cols-3">
+        <div role="group" aria-label="Where you heard about IDEEZA" className="grid grid-cols-2 gap-6 md:grid-cols-3">
           {SOURCES.map((s) => {
             const on = s === "other" && other;
             return (
@@ -115,7 +115,7 @@ function SourcePicker({ onAnswered, variant }: { onAnswered: () => void; variant
           })}
         </div>
       ) : (
-        <div role="group" aria-label="Where you heard about IDEEZA" className="flex flex-wrap gap-[8px]">
+        <div role="group" aria-label="Where you heard about IDEEZA" className="flex flex-wrap gap-4">
           {SOURCES.map((s) => (
             <Tag key={s} size="lg" icon={<Icon icon={SOURCE_ICON[s]} size={16} />} selected={s === "other" && other} onClick={() => pick(s)}>
               {SOURCE_WORDS[s]}
@@ -124,7 +124,7 @@ function SourcePicker({ onAnswered, variant }: { onAnswered: () => void; variant
         </div>
       )}
       {other ? (
-        <form className="flex gap-[8px]" onSubmit={submitOther}>
+        <form className="flex gap-4" onSubmit={submitOther}>
           <TextInput
             ref={otherRef}
             size={variant === "tiles" ? "xl" : "lg"}
@@ -172,7 +172,7 @@ export function SourceQuestion() {
 
   return (
     <>
-      <p className="m-0 inline-flex w-fit items-center gap-[8px] rounded-full bg-[var(--color-bg-success-subtle)] py-[4px] pl-[8px] pr-[12px] text-sm font-medium leading-sm text-text-primary">
+      <p className="m-0 inline-flex w-fit items-center gap-4 rounded-full bg-[var(--color-bg-success-subtle)] py-2 pl-4 pr-6 text-sm font-medium leading-sm text-text-primary">
         <span aria-hidden className="text-[color:var(--color-icon-success)]">
           <Icon icon={CheckmarkCircle02Icon} size={16} />
         </span>
@@ -204,9 +204,9 @@ export function SourceNudge({ className }: { className?: string }) {
   return (
     <section
       aria-labelledby={titleId}
-      className={cn("flex flex-col gap-[12px] rounded-xl border border-solid border-border bg-bg-surface p-[16px] text-left shadow-1", className)}
+      className={cn("flex flex-col gap-6 rounded-xl border border-solid border-border bg-bg-surface p-8 text-left shadow-1", className)}
     >
-      <div className="flex items-start gap-[12px]">
+      <div className="flex items-start gap-6">
         <span
           aria-hidden
           className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-[image:var(--gradient-button-ai)] text-[color:var(--color-white)]"

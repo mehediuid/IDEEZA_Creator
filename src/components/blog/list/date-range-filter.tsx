@@ -248,7 +248,7 @@ export function DateRangeFilter({
                               // The band runs between the two days and is cut round at each
                               // week's edge, as the Figma draws it. Violet-100 in light: the
                               // brand-subtle step barely shows on the white panel.
-                              banded && "bg-violet-100 bg-clip-content dark:bg-bg-brand-subtle",
+                              banded && "bg-bg-brand-subtle bg-clip-content",
                               banded && (start || col === 0) && "rounded-l-lg",
                               banded && (end || col === 6) && "rounded-r-lg",
                             )}

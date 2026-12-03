@@ -175,7 +175,7 @@ const blocklyKey = (scope: EditorScope | null) => (scope ? editorDocKey("code.bl
 
 function ChevronRight({ down }: { down?: boolean }) {
   return (
-    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-tertiary)" strokeWidth="2.6" style={{ transform: down ? "rotate(90deg)" : undefined, transition: "transform .12s" }}>
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-tertiary)" strokeWidth="2.6" style={{ transform: down ? "rotate(90deg)" : undefined, transition: "transform var(--motion-duration-interaction) var(--motion-easing-standard)" }}>
       <path d="M9 6l6 6-6 6" />
     </svg>
   );
@@ -276,7 +276,7 @@ function BlockTile({
   onDragStart: (e: React.DragEvent) => void;
   faded?: boolean;
 }) {
-  const c = HUE_HEX[hue] || { bg: "#5b80a5", border: "#476a8d", bgDim: "#a4b9d0" };
+  const c = HUE_HEX[hue] || HUE_HEX["210"];
   return (
     <button
       onClick={onClick}
@@ -292,24 +292,23 @@ function BlockTile({
         cursor: "grab",
         padding: "4px 8px",
         textAlign: "left",
-        color: "#fff",
+        color: "var(--color-text-on-brand)",
         fontSize: 11,
         fontWeight: 700,
-        textShadow: "0 1px 1px rgba(0,0,0,.15)",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        boxShadow: "inset 0 -2px 0 rgba(0,0,0,.12)",
+        boxShadow: "var(--elevation-depth)",
       }}
     >
       <span>{tile.label}</span>
-      <span style={{ display: "inline-block", height: 4, width: "60%", background: "rgba(255,255,255,.6)", borderRadius: 2 }} />
+      <span style={{ display: "inline-block", height: 4, width: "60%", background: "color-mix(in srgb, var(--color-white) calc(var(--opacity-muted) * 100%), transparent)", borderRadius: 2 }} />
     </button>
   );
 }
 
 function CategoryRow({ name, hue, open, onToggle }: { name: string; hue: string; open: boolean; onToggle: () => void }) {
-  const c = HUE_HEX[hue] || { bg: "#5b80a5" };
+  const c = HUE_HEX[hue] || HUE_HEX["210"];
   return (
     <div
       onClick={onToggle}
@@ -464,11 +463,11 @@ function ProceduresPanel({ ws }: { ws: Blockly.WorkspaceSvg | null }) {
 }
 
 function tileBtn(hue: string): React.CSSProperties {
-  const c = HUE_HEX[hue] || { bg: "#5b80a5", border: "#476a8d", bgDim: "#a4b9d0" };
+  const c = HUE_HEX[hue] || HUE_HEX["210"];
   return {
     padding: "6px 8px",
     background: c.bg,
-    color: "#fff",
+    color: "var(--color-text-on-brand)",
     border: `1.5px solid ${c.border}`,
     borderRadius: 6,
     cursor: "pointer",
@@ -489,7 +488,7 @@ function PreviewTabs({ value, onChange }: { value: PreviewTab; onChange: (v: Pre
         border: "var(--border-width-1) solid var(--color-border-default)",
         borderRadius: "var(--radius-md)",
         overflow: "hidden",
-        zIndex: 5,
+        zIndex: "var(--z-sticky)",
         boxShadow: "var(--elevation-1)",
       }}
     >
@@ -562,7 +561,7 @@ function CodePreviewCard({ code, lang, onLang }: { code: string; lang: "javascri
           padding: "var(--spacing-7) var(--spacing-10)",
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
           fontSize: "var(--font-size-sm)",
-          lineHeight: 1.6,
+          lineHeight: "var(--line-height-sm)",
           color: C.text,
           whiteSpace: "pre",
           overflow: "auto",
@@ -932,7 +931,7 @@ export function BlocklyImpl() {
             right: 14,
             width: 36,
             height: 36,
-            borderRadius: 18,
+            borderRadius: "var(--radius-full)",
             border: "none",
             background: C.primary,
             color: "var(--color-text-on-brand)",
@@ -967,7 +966,7 @@ export function BlocklyImpl() {
         <PreviewTabs value={previewTab} onChange={setPreviewTab} />
       </div>
       {unreadable && (
-        <div className="absolute inset-0 z-[var(--z-sticky)] flex items-center justify-center bg-bg-page px-[16px]">
+        <div className="absolute inset-0 z-sticky flex items-center justify-center bg-bg-page px-[16px]">
           <StateCard
             tone="error"
             icon={<Icon icon={AlertCircleIcon} size={32} />}

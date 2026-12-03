@@ -75,24 +75,24 @@ export function MaterialInfo({ material }: { material: string }) {
             }
           }}
           title={
-            <span className="flex items-center justify-between gap-[8px]">
+            <span className="flex items-center justify-between gap-4">
               <span className="font-semibold">{facts.name}</span>
               {facts.recommended && <Badge tone="brand">Recommended</Badge>}
             </span>
           }
-          className="absolute left-0 top-full z-popover mt-[8px]"
+          className="absolute left-0 top-full z-popover mt-4"
         >
-          <div className="flex flex-col gap-[10px]">
+          <div className="flex flex-col gap-5">
             <p className="m-0 text-sm leading-sm text-text-secondary">{facts.subtitle}</p>
-            <dl className="m-0 flex flex-col gap-[6px] border-t border-solid border-border-subtle pt-[10px]">
+            <dl className="m-0 flex flex-col gap-3 border-t border-solid border-border-subtle pt-5">
               {facts.rows.map(([k, v]) => (
-                <div key={k} className="flex items-baseline justify-between gap-[12px]">
+                <div key={k} className="flex items-baseline justify-between gap-6">
                   <dt className="text-sm leading-sm text-text-tertiary">{k}</dt>
                   <dd className="m-0 text-right text-sm font-medium leading-sm text-text-primary">{v}</dd>
                 </div>
               ))}
             </dl>
-            <p className="m-0 rounded-lg bg-bg-subtle px-[12px] py-[8px] text-sm leading-sm text-text-secondary">{facts.advice}</p>
+            <p className="m-0 rounded-lg bg-bg-subtle px-6 py-4 text-sm leading-sm text-text-secondary">{facts.advice}</p>
           </div>
         </Popover>
       )}

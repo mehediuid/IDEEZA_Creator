@@ -222,9 +222,9 @@ function Thumb({ item, size }: { item: Item; size: "row" | "card" }) {
   if (item.moduleKinds) {
     const shown = item.moduleKinds.slice(0, size === "row" ? 2 : 3);
     return (
-      <span className={["flex items-center justify-center", size === "row" ? "h-[28px] w-[40px] gap-[2px]" : "h-full w-full gap-[var(--spacing-4)]"].join(" ")}>
+      <span className={["flex items-center justify-center", size === "row" ? "h-[28px] w-[40px] gap-1" : "h-full w-full gap-[var(--spacing-4)]"].join(" ")}>
         {shown.map((k, i) => (
-          <PartGlyph key={`${k}-${i}`} kind={k} className={size === "row" ? "h-[28px] w-[19px]" : "h-full w-full min-w-0"} />
+          <PartGlyph key={`${k}-${i}`} kind={k} className={size === "row" ? "h-[28px] w-[18px]" : "h-full w-full min-w-0"} />
         ))}
       </span>
     );
@@ -309,7 +309,7 @@ function SectionNav({ groups, active, q, variant }: { groups: SectionGroup[]; ac
   if (variant === "chips") {
     const fade =
       edges.left || edges.right
-        ? `linear-gradient(to right, ${edges.left ? "transparent" : "#000"} 0, #000 28px, #000 calc(100% - 28px), ${edges.right ? "transparent" : "#000"} 100%)`
+        ? `linear-gradient(to right, ${edges.left ? "transparent" : "var(--color-black)"} 0, var(--color-black) 28px, var(--color-black) calc(100% - 28px), ${edges.right ? "transparent" : "var(--color-black)"} 100%)`
         : undefined;
     return (
       <nav aria-label="Library sections">
@@ -354,7 +354,7 @@ function Row({ item }: { item: Item }) {
       <Link
         href={`/parts/${item.id}`}
         className={[
-          "grid h-[52px] grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-[var(--spacing-6)] rounded-[var(--radius-lg)] border border-transparent px-[var(--spacing-4)] outline-none",
+          "grid h-[48px] grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-[var(--spacing-6)] rounded-[var(--radius-lg)] border border-transparent px-[var(--spacing-4)] outline-none",
           "text-text-secondary transition-colors duration-fast hover:border-border-strong hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus",
         ].join(" ")}
       >

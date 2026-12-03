@@ -133,7 +133,7 @@ function CommentRuleLine() {
         : `Who can comment: ${RULE_WORD[rule]}.`}{" "}
       <Link
         href="/m/settings/privacy?open=comment"
-        className={cn(T.rowTitle, "relative text-text-brand outline-none after:absolute after:-inset-x-2 after:-inset-y-[12px] after:content-[''] hover:underline focus-visible:underline")}
+        className={cn(T.rowTitle, "relative text-text-brand outline-none after:absolute after:-inset-x-2 after:-inset-y-6 after:content-[''] hover:underline focus-visible:underline")}
       >
         Change
       </Link>
@@ -411,7 +411,7 @@ export function ClipComments({
           ) : (
             <p className={cn(T.body, "min-w-0 truncate text-text-tertiary")}>Editing your comment</p>
           )}
-          <Button hierarchy="ghost" size="sm" className="relative shrink-0 after:absolute after:-inset-[6px] after:content-['']" onClick={resetComposer}>
+          <Button hierarchy="ghost" size="sm" className="relative shrink-0 after:absolute after:-inset-3 after:content-['']" onClick={resetComposer}>
             Cancel
           </Button>
         </div>
@@ -459,7 +459,7 @@ export function ClipComments({
                 resetComposer();
               }
             }}
-            className={cn(T.body, "max-h-[120px] min-h-[44px] resize-none bg-transparent px-6 pb-1 pt-[12px] text-[color:var(--color-input-text)] outline-none placeholder:text-[color:var(--color-input-placeholder)]")}
+            className={cn(T.body, "max-h-[120px] min-h-[44px] resize-none bg-transparent px-6 pb-1 pt-6 text-[color:var(--color-input-text)] outline-none placeholder:text-[color:var(--color-input-placeholder)]")}
           />
           {photo && (
             <div className="flex items-center gap-4 px-6 pb-2">
@@ -486,7 +486,7 @@ export function ClipComments({
             <ToolButton label="Mention someone" icon={AtIcon} onClick={() => insert("@")} />
             <input ref={file} type="file" accept="image/*" tabIndex={-1} aria-hidden className="sr-only" onChange={pickPhoto} />
             <span className="flex-1" />
-            <Button size="sm" className="relative after:absolute after:-inset-[6px] after:content-['']" disabled={!!problem} onClick={send}>
+            <Button size="sm" className="relative after:absolute after:-inset-3 after:content-['']" disabled={!!problem} onClick={send}>
               {failed ? "Try again" : verb}
             </Button>
           </div>
@@ -668,7 +668,7 @@ function Thread({ root, shown, onShown, ...ctx }: RowCtx & { root: PostComment; 
         </div>
       ))}
       {below.length > 0 && (
-        <div className="flex flex-wrap gap-x-6 pb-2 pl-[48px]">
+        <div className="flex flex-wrap gap-x-6 pb-2 pl-24">
           {left > 0 && (
             <button
               type="button"

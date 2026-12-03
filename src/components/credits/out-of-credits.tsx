@@ -23,11 +23,11 @@ export function OutOfCreditsLine({ className, need = CONCEPT_COST }: { className
   const nextAt = hydrated ? nextCreditsAt(sub, now) : null;
   const refill = nextAt !== null ? new Date(nextAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : null;
   return (
-    <div role="status" className={cn("flex flex-col items-center gap-[4px] text-center", className)}>
+    <div role="status" className={cn("flex flex-col items-center gap-2 text-center", className)}>
       <p className="text-md leading-md text-text-secondary">
         You&apos;re out of credits.{refill ? ` They refill on ${refill}.` : ""}
       </p>
-      <div className="flex flex-wrap items-center justify-center gap-x-[16px] gap-y-[4px]">
+      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
         <BuyCreditsButton need={need} className={ACTION}>
           Buy credits
         </BuyCreditsButton>

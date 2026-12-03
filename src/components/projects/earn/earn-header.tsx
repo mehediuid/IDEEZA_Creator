@@ -33,7 +33,7 @@ import type { SlotProps } from "../details/slots";
 import { TAP } from "./surface";
 
 const BACK =
-  "inline-flex min-h-[24px] max-w-full items-center gap-2 self-start rounded-sm text-md font-medium text-text-secondary outline-none transition-colors duration-normal ease-out hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
+  "inline-flex min-h-[24px] max-w-full items-center gap-2 self-start rounded-sm text-md font-medium text-text-secondary outline-none transition-colors duration-normal ease-decelerate hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 
 export function EarnHeader({
   project,
@@ -60,7 +60,7 @@ export function EarnHeader({
           <h1 ref={titleRef} tabIndex={-1} className="m-0 text-3xl font-semibold leading-3xl tracking-slight text-text-primary outline-none">
             Earn
           </h1>
-          <Badge tone={status.tone} className="h-[24px] px-[10px] py-0 text-sm font-semibold leading-sm">
+          <Badge tone={status.tone} className="h-[24px] px-5 py-0 text-sm font-semibold leading-sm">
             {status.word}
           </Badge>
         </div>

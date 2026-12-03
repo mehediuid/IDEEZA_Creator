@@ -155,12 +155,12 @@ export function ImageEditorModal({
     // invisible.
     <div
       data-testid="refine-overlay"
-      className="fixed inset-0 z-modal flex items-center justify-center px-[16px] py-[24px]"
+      className="fixed inset-0 z-modal flex items-center justify-center px-8 py-12"
     >
       <div
         aria-hidden
         onClick={onClose}
-        className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_62%,transparent)] backdrop-blur-sm"
+        className="absolute inset-0 bg-[var(--color-modal-scrim)]"
       />
       <div
         ref={panelRef}
@@ -169,7 +169,7 @@ export function ImageEditorModal({
         aria-labelledby="refine-title"
         className="relative flex max-h-full w-full max-w-[880px] flex-col overflow-hidden rounded-2xl border border-solid border-border bg-bg-surface shadow-3"
       >
-        <header className="flex items-start gap-[12px] px-[20px] pb-[12px] pt-[16px]">
+        <header className="flex items-start gap-6 px-10 pb-6 pt-8">
           <div className="min-w-0 flex-1">
             <h2
               id="refine-title"
@@ -177,7 +177,7 @@ export function ImageEditorModal({
             >
               Refine {what}
             </h2>
-            <p className="mt-[2px] text-sm text-text-secondary">
+            <p className="mt-1 text-sm text-text-secondary">
               {`The result lands as Concept ${conceptLabel}.${nextRefineIndex} — the original stays. Each change `}
               <CreditBadge credits={1} className="align-middle" />
             </p>
@@ -192,7 +192,7 @@ export function ImageEditorModal({
           </button>
         </header>
 
-        <div className="flex min-h-0 flex-1 items-center justify-center bg-bg-subtle px-[20px] py-[16px]">
+        <div className="flex min-h-0 flex-1 items-center justify-center bg-bg-subtle px-10 py-8">
           {image && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -203,7 +203,7 @@ export function ImageEditorModal({
           )}
         </div>
 
-        <div className="px-[20px] pb-[18px] pt-[14px]">
+        <div className="px-10 pb-[var(--spacing-9)] pt-7">
           {/* While the microphone is open the composer IS the listening
               view — its own controls would otherwise be taking clicks that
               belong to Cancel / Stop & review. */}
@@ -218,7 +218,7 @@ export function ImageEditorModal({
               />
             </div>
           ) : (
-            <div className="flex w-full items-end gap-[6px] rounded-2xl border-1-5 border-border bg-bg-surface p-[8px] focus-within:border-border-brand">
+            <div className="flex w-full items-end gap-3 rounded-2xl border-1-5 border-border bg-bg-surface p-4 focus-within:border-border-brand">
               <label htmlFor="img-edit" className="sr-only">
                 Describe a change to this image
               </label>
@@ -235,7 +235,7 @@ export function ImageEditorModal({
                 }}
                 rows={1}
                 placeholder="Describe a change to this image…"
-                className="max-h-[120px] min-h-[24px] flex-1 resize-none bg-transparent px-[12px] py-[8px] text-md leading-relaxed text-text-primary outline-none placeholder:text-text-tertiary"
+                className="max-h-[120px] min-h-[24px] flex-1 resize-none bg-transparent px-6 py-4 text-md leading-relaxed text-text-primary outline-none placeholder:text-text-tertiary"
               />
               <button
                 type="button"
@@ -249,7 +249,7 @@ export function ImageEditorModal({
                 title="Voice input"
                 className={[
                   "inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-lg outline-none transition-colors duration-fast",
-                  "focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-40",
+                  "focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]",
                   "text-text-secondary hover:bg-bg-surface-raised hover:text-text-primary",
                 ].join(" ")}
               >
@@ -284,13 +284,13 @@ export function ImageEditorModal({
             role="status"
             className={cn(
               "w-full text-center text-sm text-text-error",
-              voiceError && "mt-[10px]",
+              voiceError && "mt-5",
             )}
           >
             {voiceError}
           </p>
 
-          <p className="mt-[10px] text-center text-sm text-text-tertiary">
+          <p className="mt-5 text-center text-sm text-text-tertiary">
             Refining evolves this concept. To start over from your prompt, use
             Regenerate instead.
           </p>

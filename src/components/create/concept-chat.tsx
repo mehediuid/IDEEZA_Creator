@@ -1920,7 +1920,7 @@ export function ConceptChat({ chatId }: { chatId: string }) {
         role="tablist"
         aria-label="Chat panes"
         className={[
-          "flex shrink-0 gap-[4px] border-b border-solid border-border bg-bg-surface px-[12px] py-[8px]",
+          "flex shrink-0 gap-2 border-b border-solid border-border bg-bg-surface px-6 py-4",
           tabs ? "" : "md:hidden",
         ].join(" ")}
       >
@@ -1994,7 +1994,7 @@ export function ConceptChat({ chatId }: { chatId: string }) {
           />
         </div>
         <div className="border-t border-solid border-border">
-          <div className="w-full px-[14px] py-[14px]">
+          <div className="w-full px-7 py-7">
           {buildHolds(activeBuild) ? (
             // The build holds its concepts, so there is nothing for a
             // sentence here to redraw: it used to redraw a built product's
@@ -2003,9 +2003,9 @@ export function ConceptChat({ chatId }: { chatId: string }) {
             // the composer was, so its going is not a mystery.
             <p
               data-testid="composer-held"
-              className="flex items-start gap-[10px] rounded-xl bg-bg-subtle px-[14px] py-[12px] text-sm text-text-secondary"
+              className="flex items-start gap-5 rounded-xl bg-bg-subtle px-7 py-6 text-sm text-text-secondary"
             >
-              <span aria-hidden className="mt-[2px] inline-flex shrink-0 text-text-tertiary">
+              <span aria-hidden className="mt-1 inline-flex shrink-0 text-text-tertiary">
                 <Icon icon={LockIcon} size={16} />
               </span>
               <span>
@@ -2048,9 +2048,9 @@ export function ConceptChat({ chatId }: { chatId: string }) {
                   : undefined
             }
           />
-          {!heldShows && !canRender && <OutOfCreditsLine className="mt-[8px]" />}
+          {!heldShows && !canRender && <OutOfCreditsLine className="mt-4" />}
           {!heldShows && canRender && (
-          <p className="mt-[8px] text-center text-sm font-regular text-text-tertiary">
+          <p className="mt-4 text-center text-sm font-regular text-text-tertiary">
             {setupPending
                 ? "Answer the question on the canvas first — nothing is drawn or charged until you do."
                 : target.kind === "blocked"
@@ -2207,7 +2207,7 @@ export function ConceptChat({ chatId }: { chatId: string }) {
 // measure as the page (useRoomToSplit, read off this box as it mounts): two
 // panes where the page will show two, else the tab bar over the cards. Until
 // the script has measured it — the server's render, the first paint — it
-// shows the tabs below 1024 px, where a window with the app's sidebar open
+// shows the tabs below 1280 px, where a window with the app's sidebar open
 // (as the sidebar paints until the stores are read) has no room for two panes.
 function LoadingShell({
   rootRef,
@@ -2218,7 +2218,7 @@ function LoadingShell({
 }) {
   const [row, tabBar, rail] =
     split === null
-      ? ["lg:flex-row", "lg:hidden", "hidden lg:flex"]
+      ? ["xl:flex-row", "xl:hidden", "hidden xl:flex"]
       : split
         ? ["flex-row", "hidden", "flex"]
         : ["", "", "hidden"];
@@ -2226,40 +2226,40 @@ function LoadingShell({
     <div ref={rootRef} role="status" aria-label="Loading the chat" className={`flex h-full flex-col ${row}`}>
       <span className="sr-only">Loading the chat</span>
       <div
-        className={`flex shrink-0 gap-[4px] border-b border-solid border-border bg-bg-surface px-[12px] py-[8px] motion-safe:animate-pulse ${tabBar}`}
+        className={`flex shrink-0 gap-2 border-b border-solid border-border bg-bg-surface px-6 py-4 motion-safe:animate-pulse ${tabBar}`}
       >
         <div className="h-[36px] flex-1 rounded-lg bg-bg-subtle" />
         <div className="flex h-[36px] flex-1 items-center justify-center rounded-lg">
-          <div className="h-[12px] w-[48px] rounded bg-bg-subtle" />
+          <div className="h-[12px] w-[48px] rounded-sm bg-bg-subtle" />
         </div>
       </div>
       <div
         className={`w-[var(--layout-rail)] shrink-0 flex-col border-r border-solid border-border bg-bg-surface motion-safe:animate-pulse ${rail}`}
       >
-        <div className="flex flex-col gap-[8px] border-b border-solid border-border px-[18px] pb-[14px] pt-[16px]">
-          <div className="h-[14px] w-[140px] rounded bg-bg-subtle" />
-          <div className="h-[12px] w-[220px] rounded bg-bg-subtle" />
-          <div className="h-[12px] w-[180px] rounded bg-bg-subtle" />
+        <div className="flex flex-col gap-4 border-b border-solid border-border px-[var(--spacing-9)] pb-7 pt-8">
+          <div className="h-[14px] w-[140px] rounded-sm bg-bg-subtle" />
+          <div className="h-[12px] w-[220px] rounded-sm bg-bg-subtle" />
+          <div className="h-[12px] w-[180px] rounded-sm bg-bg-subtle" />
         </div>
-        <div className="px-[10px] pt-[14px]">
+        <div className="px-5 pt-7">
           <div className="h-[64px] w-full rounded-xl bg-bg-subtle" />
         </div>
-        <div className="flex flex-col gap-[2px] px-[18px] pt-[18px]">
+        <div className="flex flex-col gap-1 px-[var(--spacing-9)] pt-[var(--spacing-9)]">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="flex h-[56px] items-center gap-[12px]">
+            <div key={i} className="flex h-[48px] items-center gap-6">
               <div className="h-[40px] w-[40px] shrink-0 rounded-lg bg-bg-subtle" />
-              <div className="flex flex-col gap-[6px]">
-                <div className="h-[12px] w-[140px] rounded bg-bg-subtle" />
-                <div className="h-[12px] w-[100px] rounded bg-bg-subtle" />
+              <div className="flex flex-col gap-3">
+                <div className="h-[12px] w-[140px] rounded-sm bg-bg-subtle" />
+                <div className="h-[12px] w-[100px] rounded-sm bg-bg-subtle" />
               </div>
             </div>
           ))}
         </div>
-        <div className="mt-auto border-t border-solid border-border px-[14px] py-[14px]">
+        <div className="mt-auto border-t border-solid border-border px-7 py-7">
           <div className="h-[96px] w-full rounded-2xl bg-bg-subtle" />
         </div>
       </div>
-      <div className="grid flex-1 grid-cols-[repeat(auto-fit,minmax(280px,1fr))] content-start gap-[20px] bg-bg-page p-[var(--layout-page-inset)] motion-safe:animate-pulse">
+      <div className="grid flex-1 grid-cols-[repeat(auto-fit,minmax(280px,1fr))] content-start gap-10 bg-bg-page p-[var(--layout-page-inset)] motion-safe:animate-pulse">
         <div className="aspect-[64/53] w-full max-w-[640px] rounded-2xl bg-bg-subtle" />
         <div className="aspect-[64/53] w-full max-w-[640px] rounded-2xl bg-bg-subtle" />
       </div>
@@ -2269,7 +2269,7 @@ function LoadingShell({
 
 function NotFoundShell() {
   return (
-    <div className="mx-auto flex h-full max-w-[480px] flex-col items-center justify-center gap-[16px] px-[24px] text-center">
+    <div className="mx-auto flex h-full max-w-[480px] flex-col items-center justify-center gap-8 px-12 text-center">
       <p className="text-sm font-medium text-text-tertiary">Concept chat</p>
       <h1 className="text-2xl font-bold text-text-primary">
         We couldn&apos;t find this chat
@@ -2280,7 +2280,7 @@ function NotFoundShell() {
       </p>
       <Link
         href="/"
-        className="inline-flex h-[40px] items-center gap-[8px] rounded-lg bg-bg-brand px-[16px] text-md font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="inline-flex h-[40px] items-center gap-4 rounded-lg bg-bg-brand px-8 text-md font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         Back to Home
       </Link>

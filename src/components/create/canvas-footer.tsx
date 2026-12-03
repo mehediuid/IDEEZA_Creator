@@ -27,7 +27,7 @@ export function CanvasFooterSlot({
       <div className="flex-1">{children}</div>
       {/* Sticky, and last in a column that fills the canvas: short content
           leaves it at the bottom edge, long content scrolls under it. */}
-      <div ref={setSlot} className="sticky bottom-0 z-10 empty:hidden" />
+      <div ref={setSlot} className="sticky bottom-0 z-sticky empty:hidden" />
     </SlotContext.Provider>
   );
 }

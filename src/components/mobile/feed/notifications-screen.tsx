@@ -93,7 +93,7 @@ const KIND_ICON: Record<NoticeKind, IconValue> = {
 };
 
 /** A 36 px button's tap area grown to 44 (the kit's touch rule). */
-const HIT44 = "after:absolute after:inset-x-0 after:-inset-y-[4px] after:content-['']";
+const HIT44 = "after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']";
 
 const TABS = ["all", "unread"] as const;
 

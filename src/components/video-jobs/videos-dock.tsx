@@ -215,7 +215,7 @@ export function VideosDock() {
       .join(" · ") || "All set";
 
   return createPortal(
-    <div className="flex flex-col items-end gap-[8px]">
+    <div className="flex flex-col items-end gap-4">
       {open && visible && (
         <div
           ref={panelRef}
@@ -264,7 +264,7 @@ export function VideosDock() {
               role="checkbox"
               aria-checked={notifyAll}
               onClick={() => writeNotifyAll(!notifyAll)}
-              className={cn("flex min-h-[32px] items-center gap-[10px] rounded-md px-[4px] text-left text-sm font-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus", TAP)}
+              className={cn("flex min-h-[32px] items-center gap-5 rounded-md px-2 text-left text-sm font-medium text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus", TAP)}
             >
               <Checkbox checked={notifyAll} decorative />
               Notify me on this browser · for every video
@@ -283,12 +283,12 @@ export function VideosDock() {
           aria-expanded={open}
           aria-haspopup="dialog"
           onClick={() => setVideosPanel(!open)}
-          className="ix-render-toast pointer-events-auto flex h-[52px] items-center gap-4 rounded-full border border-solid border-[var(--color-border-brand)] bg-bg-surface py-2 pl-2 pr-6 text-left shadow-3 outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+          className="ix-render-toast pointer-events-auto flex h-[48px] items-center gap-4 rounded-full border border-solid border-[var(--color-border-brand)] bg-bg-surface py-2 pl-2 pr-6 text-left shadow-3 outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <Ring pct={pct} label={review > 0 && rendering === 0 ? String(review) : `${Math.round(pct)}%`} />
-          <span className="flex flex-col leading-tight">
-            <span className="text-md font-semibold text-text-primary">Videos</span>
-            <span className="text-sm text-text-secondary">{summary}</span>
+          <span className="flex flex-col">
+            <span className="text-md font-semibold leading-sm text-text-primary">Videos</span>
+            <span className="text-sm leading-xs text-text-secondary">{summary}</span>
           </span>
           {review > 0 && (
             <span className="ml-1 inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-full bg-bg-brand px-1 text-xs font-bold text-text-on-brand" aria-label={`${review} to review`}>
@@ -356,7 +356,7 @@ function PanelRow({ row }: { row: Row }) {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="truncate text-md font-semibold text-text-primary">
           {row.name}
-          {row.kind === "Project video" ? null : <span className="ml-2 text-sm font-normal text-text-tertiary">Product video</span>}
+          {row.kind === "Project video" ? null : <span className="ml-2 text-sm font-regular text-text-tertiary">Product video</span>}
         </span>
         <span className="flex items-center gap-2 text-sm text-text-secondary">
           <StatusGlyph icon={row.icon} tone={row.tone} size={14} />
@@ -446,7 +446,7 @@ function MomentToast({
       role="status"
       aria-live="polite"
       className={cn(
-        "ix-render-toast pointer-events-auto flex w-[400px] max-w-[calc(100vw-32px)] items-center gap-[12px] rounded-2xl border border-solid bg-bg-surface px-[14px] py-[10px] shadow-3",
+        "ix-render-toast pointer-events-auto flex w-[400px] max-w-[calc(100vw-32px)] items-center gap-6 rounded-2xl border border-solid bg-bg-surface px-7 py-5 shadow-3",
         failed ? "border-[var(--color-border-error)]" : live ? "border-[var(--color-border-brand)]" : "border-[var(--color-border-success)]",
       )}
     >
@@ -462,7 +462,7 @@ function MomentToast({
           <Link
             href={action.href}
             onClick={onHide}
-            className="inline-flex h-[32px] shrink-0 items-center rounded-lg border border-solid border-border bg-bg-surface px-[12px] text-sm font-semibold text-text-primary outline-none hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex h-[32px] shrink-0 items-center rounded-lg border border-solid border-border bg-bg-surface px-6 text-sm font-semibold text-text-primary outline-none hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             {action.label}
           </Link>
@@ -470,7 +470,7 @@ function MomentToast({
           <button
             type="button"
             onClick={action.run}
-            className="inline-flex h-[32px] shrink-0 items-center rounded-lg border border-solid border-border bg-bg-surface px-[12px] text-sm font-semibold text-text-primary outline-none hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="inline-flex h-[32px] shrink-0 items-center rounded-lg border border-solid border-border bg-bg-surface px-6 text-sm font-semibold text-text-primary outline-none hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             {action.label}
           </button>

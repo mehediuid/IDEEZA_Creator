@@ -279,7 +279,7 @@ function BuyCreditsDialog({ need, pick: picked, onClose }: OpenArgs & { onClose:
       )}
 
       {step === "choose" && (
-        <div className="flex flex-col gap-[16px]">
+        <div className="flex flex-col gap-8">
           <p className="text-lg leading-lg text-text-secondary">
             {!hydrated
               ? "Reading your balance…"
@@ -287,7 +287,7 @@ function BuyCreditsDialog({ need, pick: picked, onClose }: OpenArgs & { onClose:
                 ? `This needs ${plural(need ?? 0, "credit")}. You have ${balance}, so ${short} more.`
                 : `You have ${plural(balance, "credit")}.`}
           </p>
-          <div role="radiogroup" aria-labelledby={packsId} className="grid grid-cols-3 gap-[12px] max-sm:grid-cols-1">
+          <div role="radiogroup" aria-labelledby={packsId} className="grid grid-cols-3 gap-6 max-md:grid-cols-1">
             <span id={packsId} className="sr-only">
               Choose a pack
             </span>
@@ -315,15 +315,15 @@ function BuyCreditsDialog({ need, pick: picked, onClose }: OpenArgs & { onClose:
                       movePack(i, -1);
                     }
                   }}
-                  className={cn(CHOICE, on ? CHOICE_ON : CHOICE_OFF, "relative flex-col items-start gap-[4px] py-[16px]")}
+                  className={cn(CHOICE, on ? CHOICE_ON : CHOICE_OFF, "relative flex-col items-start gap-2 py-8")}
                 >
                   {p.popular && (
-                    <Badge tone="brand-solid" className="absolute right-[12px] top-[12px]">
+                    <Badge tone="brand-solid" className="absolute right-6 top-6">
                       Popular
                     </Badge>
                   )}
                   <span className="text-xl font-semibold leading-xl text-text-primary">{p.name}</span>
-                  <span className="flex items-baseline gap-[6px]">
+                  <span className="flex items-baseline gap-3">
                     <span className="text-3xl font-bold leading-3xl tabular-nums text-text-primary">{usd(price.final)}</span>
                     {price.saved > 0 && <s className="text-md leading-md tabular-nums text-text-tertiary">{usd(price.base)}</s>}
                   </span>
@@ -338,18 +338,18 @@ function BuyCreditsDialog({ need, pick: picked, onClose }: OpenArgs & { onClose:
       )}
 
       {step === "pay" && (
-        <div className="flex flex-col gap-[16px]">
+        <div className="flex flex-col gap-8">
           {!picked && (
             <button
               type="button"
               onClick={() => setStep("choose")}
               disabled={paying}
-              className="inline-flex items-center gap-[4px] self-start text-md font-semibold leading-md text-text-link outline-none hover:text-text-link-hover focus-visible:ring-2 focus-visible:ring-border-focus"
+              className="inline-flex items-center gap-2 self-start text-md font-semibold leading-md text-text-link outline-none hover:text-text-link-hover focus-visible:ring-2 focus-visible:ring-border-focus"
             >
               <Icon icon={ArrowLeft01Icon} size={16} /> Change pack
             </button>
           )}
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,400px)] items-start gap-[32px] max-md:grid-cols-1">
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,400px)] items-start gap-16 max-md:grid-cols-1">
             <PaymentPicker amountUsd={order.price.final} coin={coin} onCoin={setCoin} coinRef={coinRef} />
             <OrderSummary
               head={{ title: order.pack ? `${order.pack} pack` : "Custom AI credits", price: usd(order.price.base), sub: creditsLine(order.base, order.bonus) }}

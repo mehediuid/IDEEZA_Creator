@@ -121,7 +121,7 @@ export function SetupTurn({
   if (status === "loading" || answersItself) {
     return (
       <Card>
-        <p className="flex items-center gap-[8px] text-md text-text-secondary">
+        <p className="flex items-center gap-4 text-md text-text-secondary">
           <span className="animate-spin text-text-tertiary">
             <Icon icon={Loading03Icon} size={16} />
           </span>
@@ -219,7 +219,7 @@ export function SetupTurn({
       value={projectName}
       onChange={setProjectName}
       placeholder={multi ? "e.g. Field survey drone" : "e.g. Bench tools"}
-      className={choosing ? undefined : "mt-[12px]"}
+      className={choosing ? undefined : "mt-6"}
     />
   );
 
@@ -251,7 +251,7 @@ export function SetupTurn({
         }
       >
         {!choosing ? (
-          newBlocked ? <ProjectLimitCard className="mt-[12px]" /> : nameField
+          newBlocked ? <ProjectLimitCard className="mt-6" /> : nameField
         ) : (
           <ProjectChoices
             label={multi ? "Where these products go" : "Where this product goes"}
@@ -323,9 +323,9 @@ function AnsweredCard({
     "a new project";
   return (
     <Card muted>
-      <p className="flex items-start gap-[8px] text-sm leading-relaxed text-text-secondary">
-        <span className="mt-[2px] shrink-0 text-text-success">
-          <Icon icon={CheckmarkCircle02Icon} size={15} />
+      <p className="flex items-start gap-4 text-sm leading-relaxed text-text-secondary">
+        <span className="mt-1 shrink-0 text-text-success">
+          <Icon icon={CheckmarkCircle02Icon} size={14} />
         </span>
         <span>
           Building{" "}
@@ -361,7 +361,7 @@ function Card({
       data-testid="setup-turn"
       className={[
         "flex w-full max-w-[640px] flex-col",
-        muted ? "gap-[10px]" : "gap-[22px]",
+        muted ? "gap-5" : "gap-10",
       ].join(" ")}
     >
       {children}
@@ -384,13 +384,13 @@ function Question({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-[10px]">
+    <section className="flex flex-col gap-5">
       <span className="text-sm font-medium text-text-tertiary">{chip}</span>
       <h2 className="text-lg font-semibold text-text-primary">{ask}</h2>
       <p className="max-w-[62ch] text-sm leading-relaxed text-text-secondary">
         {note}
       </p>
-      <div className="flex flex-col gap-[2px] pt-[6px]">{children}</div>
+      <div className="flex flex-col gap-1 pt-3">{children}</div>
     </section>
   );
 }
@@ -408,13 +408,13 @@ function Decided({
   onChange: () => void;
 }) {
   return (
-    <div className="flex items-baseline gap-[10px] text-sm">
+    <div className="flex items-baseline gap-5 text-sm">
       <span className="shrink-0 font-medium text-text-tertiary">{chip}</span>
       <span className="min-w-0 flex-1 truncate text-text-secondary">{text}</span>
       <button
         type="button"
         onClick={onChange}
-        className="shrink-0 rounded text-sm font-medium text-text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="shrink-0 rounded-sm text-sm font-medium text-text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         Change
       </button>
@@ -449,10 +449,10 @@ function Footer({
   const blocked = !ready && !!reason;
   return (
     <CanvasFooter>
-      <div className="flex w-full items-center justify-end gap-[12px] pt-[2px]">
+      <div className="flex w-full items-center justify-end gap-6 pt-1">
         <span
           id={blocked ? reasonId : undefined}
-          className="inline-flex items-center gap-[6px] text-sm text-text-tertiary"
+          className="inline-flex items-center gap-3 text-sm text-text-tertiary"
         >
           {blocked ? reason : note}
           {!blocked && credits !== undefined && !spends && <CreditBadge credits={credits} />}
@@ -464,8 +464,8 @@ function Footer({
           onClick={ready ? onGo : undefined}
           className={
             ready
-              ? "inline-flex h-[40px] items-center gap-[8px] rounded-lg bg-bg-brand px-[16px] text-md font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
-              : "inline-flex h-[40px] cursor-not-allowed items-center gap-[8px] rounded-lg bg-bg-subtle px-[16px] text-md font-semibold text-text-disabled outline-none"
+              ? "inline-flex h-[40px] items-center gap-4 rounded-lg bg-bg-brand px-8 text-md font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus"
+              : "inline-flex h-[40px] cursor-not-allowed items-center gap-4 rounded-lg bg-bg-subtle px-8 text-md font-semibold text-text-disabled outline-none"
           }
         >
           {label}
@@ -509,15 +509,15 @@ function Row({
       disabled={disabled}
       onClick={onToggle}
       className={[
-        "flex w-full items-start gap-[12px] rounded-xl px-[12px] py-[10px] text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+        "flex w-full items-start gap-6 rounded-xl px-6 py-5 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
         disabled ? "cursor-default" : "hover:bg-bg-subtle",
       ].join(" ")}
     >
       <span
         aria-hidden
         className={[
-          "mt-[2px] inline-flex h-[16px] w-[16px] shrink-0 items-center justify-center border border-solid",
-          radio ? "rounded-full" : "rounded-[4px]",
+          "mt-1 inline-flex h-[16px] w-[16px] shrink-0 items-center justify-center border border-solid",
+          radio ? "rounded-full" : "rounded-sm",
           checked
             ? "border-border-brand bg-bg-brand text-text-on-brand"
             : "border-border-strong bg-bg-surface",
@@ -532,7 +532,7 @@ function Row({
             </svg>
           ))}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-md font-medium text-text-primary">{title}</span>
         <span className="text-sm leading-relaxed text-text-tertiary">{why}</span>
       </span>
@@ -573,7 +573,7 @@ function ProjectChoices({
     refs.current[to]?.focus();
   };
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-col gap-[12px]">
+    <div role="radiogroup" aria-label={label} className="flex flex-col gap-6">
       {choices.map((c) => {
         const on = mode === c.id;
         const other = c.id === "new" ? "existing" : "new";
@@ -601,17 +601,17 @@ function ProjectChoices({
                 }
               }}
               className={cn(
-                "flex w-full items-start gap-[12px] rounded-xl px-[16px] py-[12px] text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+                "flex w-full items-start gap-6 rounded-xl px-8 py-6 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
                 !on && "hover:bg-bg-subtle",
               )}
             >
-              <Radio checked={on} decorative size="sm" className="mt-[2px] shrink-0" />
-              <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+              <Radio checked={on} decorative size="sm" className="mt-1 shrink-0" />
+              <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="text-md font-medium text-text-primary">{c.title}</span>
                 <span className="text-sm leading-relaxed text-text-tertiary">{c.why}</span>
               </span>
             </button>
-            {on && <div className="flex flex-col gap-[12px] pb-[16px] pl-[48px] pr-[16px]">{c.body}</div>}
+            {on && <div className="flex flex-col gap-6 pb-8 pl-24 pr-8">{c.body}</div>}
           </div>
         );
       })}
@@ -636,7 +636,7 @@ function NameField({
 }) {
   const id = React.useId();
   return (
-    <div className={cn("flex flex-col gap-[6px]", className)}>
+    <div className={cn("flex flex-col gap-3", className)}>
       <label htmlFor={id} className="text-sm font-medium text-text-primary">
         {label}
       </label>
@@ -645,7 +645,7 @@ function NameField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-[40px] w-full rounded-lg border border-solid border-border bg-bg-surface px-[12px] text-md text-text-primary outline-none placeholder:text-text-tertiary focus-visible:border-border-brand focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="h-[40px] w-full rounded-lg border border-solid border-border bg-bg-surface px-6 text-md text-text-primary outline-none placeholder:text-text-tertiary focus-visible:border-border-brand focus-visible:ring-2 focus-visible:ring-border-focus"
       />
     </div>
   );

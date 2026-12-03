@@ -240,9 +240,9 @@ function SidebarBody({
     <>
       <Brand collapsed={collapsed} onToggle={onToggle} onClose={onClose} />
 
-      <div className={collapsed ? "px-[12px] pt-[12px]" : "px-[16px] pt-[16px]"}>
+      <div className={collapsed ? "px-6 pt-6" : "px-8 pt-8"}>
         {collapsed && (
-          <div className="mb-[8px]">
+          <div className="mb-4">
             <ExpandButton onClick={onToggle} />
           </div>
         )}
@@ -251,9 +251,9 @@ function SidebarBody({
 
       <nav
         aria-label="Sections"
-        className="mt-[16px] flex-1 overflow-y-auto overflow-x-hidden px-[12px]"
+        className="mt-8 flex-1 overflow-y-auto overflow-x-hidden px-6"
       >
-        <ul role="list" className="flex flex-col gap-[2px]">
+        <ul role="list" className="flex flex-col gap-1">
           {NAV.map((item) => (
             <NavRow
               key={item.label}
@@ -282,7 +282,7 @@ function MobileBar({
   onOpenSearch: () => void;
 }) {
   return (
-    <div className="flex h-[56px] shrink-0 items-center gap-[8px] border-b border-border bg-bg-page px-[12px] md:hidden">
+    <div className="flex h-[48px] shrink-0 items-center gap-4 border-b border-border bg-bg-page px-6 md:hidden">
       <button
         type="button"
         onClick={onOpenMenu}
@@ -335,7 +335,7 @@ function SidebarDrawer({
       <div
         aria-hidden
         onClick={onClose}
-        className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_62%,transparent)]"
+        className="absolute inset-0 bg-[var(--color-modal-scrim)]"
       />
       <aside
         ref={panelRef}
@@ -371,7 +371,7 @@ function Brand({
   // the control is discoverable instead of hidden behind the logo.
   if (collapsed) {
     return (
-      <div className="flex h-[64px] items-center justify-center border-b border-border px-[12px]">
+      <div className="flex h-[64px] items-center justify-center border-b border-border px-6">
         <Link
           href="/"
           aria-label="IDEEZA — go to dashboard"
@@ -384,11 +384,11 @@ function Brand({
   }
 
   return (
-    <div className="flex h-[64px] items-center gap-[12px] border-b border-border px-[20px]">
+    <div className="flex h-[64px] items-center gap-6 border-b border-border px-10">
       <Link
         href="/"
         aria-label="IDEEZA — go to dashboard"
-        className="flex min-w-0 flex-1 items-center gap-[12px] rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="flex min-w-0 flex-1 items-center gap-6 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         <IdeezaLogo height={28} decorative className="shrink-0" />
       </Link>
@@ -449,7 +449,7 @@ function SearchRow({
       type="button"
       onClick={onOpen}
       aria-label="Search commands, pages, and settings"
-      className="flex h-[40px] w-full items-center gap-[10px] rounded-lg border border-border bg-bg-surface px-[12px] text-md font-regular text-text-tertiary outline-none transition-colors duration-fast hover:border-border-strong focus-visible:ring-2 focus-visible:ring-border-focus"
+      className="flex h-[40px] w-full items-center gap-5 rounded-lg border border-border bg-bg-surface px-6 text-md font-regular text-text-tertiary outline-none transition-colors duration-fast hover:border-border-strong focus-visible:ring-2 focus-visible:ring-border-focus"
     >
       <Icon icon={Search01Icon} />
       <span className="flex-1 text-left">Search</span>
@@ -473,8 +473,8 @@ function NavGroup({ group, collapsed }: { group: NavGroupDef; collapsed: boolean
   const listId = React.useId();
   if (collapsed) {
     return (
-      <li className="mt-[4px] border-t border-border pt-[4px]">
-        <ul role="list" aria-label={group.label} className="flex flex-col gap-[2px]">
+      <li className="mt-2 border-t border-border pt-2">
+        <ul role="list" aria-label={group.label} className="flex flex-col gap-1">
           {group.children.map((c) => (
             <NavRow key={c.label} item={c} collapsed />
           ))}
@@ -490,7 +490,7 @@ function NavGroup({ group, collapsed }: { group: NavGroupDef; collapsed: boolean
         aria-expanded={shown}
         aria-controls={listId}
         onClick={() => setOpen(!shown)}
-        className="flex h-[32px] w-full items-center gap-[12px] rounded-md px-[10px] text-left text-md font-regular text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="flex h-[32px] w-full items-center gap-6 rounded-md px-5 text-left text-md font-regular text-text-primary outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         <span aria-hidden className="shrink-0">
           <Icon icon={group.icon} />
@@ -501,7 +501,7 @@ function NavGroup({ group, collapsed }: { group: NavGroupDef; collapsed: boolean
         </span>
       </button>
       {shown && (
-        <ul id={listId} role="list" className="ml-[19px] mt-[2px] flex flex-col gap-[2px] border-l border-border pl-[8px]">
+        <ul id={listId} role="list" className="ml-[var(--spacing-9)] mt-1 flex flex-col gap-1 border-l border-border pl-4">
           {group.children.map((c) => (
             <NavRow key={c.label} item={c} collapsed={false} />
           ))}
@@ -531,7 +531,7 @@ function NavRow({
           title={why}
           className={[
             "flex h-[32px] cursor-not-allowed items-center rounded-md text-md font-regular text-text-disabled",
-            collapsed ? "justify-center px-0" : "gap-[12px] px-[10px]",
+            collapsed ? "justify-center px-0" : "gap-6 px-5",
           ].join(" ")}
         >
           <span aria-hidden className="shrink-0">
@@ -571,7 +571,7 @@ function NavRow({
         className={[
           "relative flex h-[32px] items-center rounded-md text-md text-text-primary outline-none transition-colors duration-fast",
           "focus-visible:ring-2 focus-visible:ring-border-focus",
-          collapsed ? "justify-center px-0" : "gap-[12px] px-[10px]",
+          collapsed ? "justify-center px-0" : "gap-6 px-5",
           isActive
             ? "bg-bg-surface-raised font-medium"
             : "font-regular hover:bg-bg-surface-raised",
@@ -586,7 +586,7 @@ function NavRow({
             aria-hidden
             className={[
               "inline-flex h-[8px] w-[8px] shrink-0 rounded-full bg-bg-error",
-              collapsed ? "absolute right-[14px] top-[4px]" : "",
+              collapsed ? "absolute right-7 top-2" : "",
             ].join(" ")}
           />
         )}
@@ -594,12 +594,12 @@ function NavRow({
           (collapsed ? (
             <span
               aria-hidden
-              className="absolute right-[14px] top-[4px] inline-flex h-[8px] w-[8px] rounded-full bg-bg-brand"
+              className="absolute right-7 top-2 inline-flex h-[8px] w-[8px] rounded-full bg-bg-brand"
             />
           ) : (
             <span
               aria-hidden
-              className="inline-flex h-[20px] min-w-[20px] shrink-0 items-center justify-center rounded-full bg-bg-brand px-[6px] text-md font-semibold leading-md tabular-nums text-text-on-brand"
+              className="inline-flex h-[20px] min-w-[20px] shrink-0 items-center justify-center rounded-full bg-bg-brand px-3 text-md font-semibold leading-md tabular-nums text-text-on-brand"
             >
               {unread > 99 ? "99+" : unread}
             </span>
@@ -611,7 +611,7 @@ function NavRow({
 
 function Footer({ collapsed, onLeave }: { collapsed: boolean; onLeave?: () => void }) {
   return (
-    <div className="border-t border-border p-[12px]">
+    <div className="border-t border-border p-6">
       <UpgradeButton collapsed={collapsed} onLeave={onLeave} />
       <SupportBlock collapsed={collapsed} onLeave={onLeave} />
       <ProfileRow collapsed={collapsed} onLeave={onLeave} />
@@ -646,7 +646,7 @@ function UpgradeButton({ collapsed, onLeave }: { collapsed: boolean; onLeave?: (
         data-tour="plan"
         aria-label={label}
         title={label}
-        className="mb-[12px] flex h-[40px] w-full items-center justify-center rounded-lg bg-bg-brand-subtle text-text-brand outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="mb-6 flex h-[40px] w-full items-center justify-center rounded-lg bg-bg-brand-subtle text-text-brand outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         <Icon icon={FlashIcon} />
       </Link>
@@ -657,7 +657,7 @@ function UpgradeButton({ collapsed, onLeave }: { collapsed: boolean; onLeave?: (
       href={href}
       data-tour="plan"
       onClick={onLeave}
-      className="mb-[16px] flex w-full items-center gap-[12px] rounded-lg bg-bg-brand-subtle px-[12px] py-[12px] outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+      className="mb-8 flex w-full items-center gap-6 rounded-lg bg-bg-brand-subtle px-6 py-6 outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
     >
       <span className="min-w-0 flex-1">
         <span className="block truncate text-md font-semibold leading-md text-text-brand">{label}</span>
@@ -667,7 +667,7 @@ function UpgradeButton({ collapsed, onLeave }: { collapsed: boolean; onLeave?: (
         {creditsReady && (
           <span
             className={cn(
-              "mt-[4px] block truncate text-sm font-regular leading-sm",
+              "mt-2 block truncate text-sm font-regular leading-sm",
               balance <= lowAt ? "font-semibold text-text-warning" : "text-text-secondary",
             )}
           >
@@ -701,7 +701,7 @@ function OfferCard({ left, collapsed, onLeave }: { left: number; collapsed: bool
         data-tour="plan"
         aria-label={label}
         title={`${label} · ends in ${countdown(left)}`}
-        className="ix-offer-stage relative mb-[12px] flex h-[40px] w-full items-center justify-center overflow-hidden rounded-lg text-sm font-extrabold leading-sm text-[color:var(--color-white)] outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        className="ix-offer-stage relative mb-6 flex h-[40px] w-full items-center justify-center overflow-hidden rounded-lg text-sm font-extrabold leading-sm text-text-on-brand outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
       >
         <span aria-hidden>{Math.round(OFFER_OFF * 100)}%</span>
       </Link>
@@ -713,20 +713,20 @@ function OfferCard({ left, collapsed, onLeave }: { left: number; collapsed: bool
       data-tour="plan"
       onClick={onLeave}
       aria-label={label}
-      className="ix-offer-stage mb-[16px] flex w-full items-center gap-[12px] overflow-hidden rounded-lg px-[14px] py-[12px] text-[color:var(--color-white)] outline-none transition-[filter] duration-fast hover:brightness-110 focus-visible:ring-2 focus-visible:ring-border-focus"
+      className="ix-offer-stage mb-8 flex w-full items-center gap-6 overflow-hidden rounded-lg px-7 py-6 text-text-on-brand outline-none transition-[filter] duration-fast hover:brightness-110 focus-visible:ring-2 focus-visible:ring-border-focus"
     >
-      <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-[8px]">
-        <span className="flex items-center gap-[8px]">
+      <span aria-hidden className="flex min-w-0 flex-1 flex-col gap-4">
+        <span className="flex items-center gap-4">
           <OfferMark size="md" />
           <span className="text-sm font-semibold leading-sm">any plan</span>
         </span>
-        <span className="block truncate text-sm font-regular leading-sm text-[color:color-mix(in_srgb,var(--color-white)_84%,transparent)]">
-          Ends in <span className="font-semibold tabular-nums text-[color:var(--color-white)]">{countdown(left)}</span>
+        <span className="block truncate text-sm font-regular leading-sm text-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-overlay)*100%),transparent)]">
+          Ends in <span className="font-semibold tabular-nums text-text-on-brand">{countdown(left)}</span>
         </span>
       </span>
       <span
         aria-hidden
-        className="inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-[color:color-mix(in_srgb,var(--color-white)_18%,transparent)]"
+        className="inline-flex h-[32px] w-[32px] shrink-0 items-center justify-center rounded-full bg-[color:color-mix(in_srgb,var(--color-text-on-brand)_calc(var(--opacity-pressed)*100%),transparent)]"
       >
         <Icon icon={ArrowRight01Icon} />
       </span>
@@ -762,7 +762,7 @@ function SupportBlock({ collapsed, onLeave }: { collapsed: boolean; onLeave?: ()
   };
   if (collapsed) {
     return (
-      <ul role="list" className="mb-[12px] flex flex-col gap-[2px]">
+      <ul role="list" className="mb-6 flex flex-col gap-1">
         {SUPPORT_LINKS.map((row) => (
           <li key={row.label}>
             <SupportAction label={row.label} icon={row.icon} href={row.href} tour={row.tour} onClick={row.opensTour ? tour : undefined} onLeave={onLeave} collapsed />
@@ -775,11 +775,11 @@ function SupportBlock({ collapsed, onLeave }: { collapsed: boolean; onLeave?: ()
     );
   }
   return (
-    <div className="mb-[16px]">
-      <p className="mb-[6px] text-md font-semibold text-text-primary">
+    <div className="mb-8">
+      <p className="mb-3 text-md font-semibold text-text-primary">
         Support
       </p>
-      <p className="flex flex-wrap items-center gap-x-[6px] gap-y-[2px]">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {SUPPORT_LINKS.map((row, i) => (
           <React.Fragment key={row.label}>
             {i > 0 && (
@@ -791,7 +791,7 @@ function SupportBlock({ collapsed, onLeave }: { collapsed: boolean; onLeave?: ()
           </React.Fragment>
         ))}
       </p>
-      <p className="mt-[2px]">
+      <p className="mt-1">
         <SupportAction label="Report a problem" icon={Bug01Icon} onClick={report} />
       </p>
     </div>
@@ -994,7 +994,7 @@ function ProfileRow({
         "flex items-center rounded-lg outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus",
         collapsed
           ? "size-[40px] justify-center max-md:size-[var(--touch-min)]"
-          : "min-w-0 flex-1 gap-[8px] p-[4px] max-md:min-h-[var(--touch-min)]",
+          : "min-w-0 flex-1 gap-4 p-2 max-md:min-h-[var(--touch-min)]",
         // Pressed while its popover is open, in the popover's own fill: that
         // is what ties the two together, where the design had an arrow.
         openPanel === "account" ? "bg-bg-surface-raised" : "",
@@ -1002,7 +1002,7 @@ function ProfileRow({
     >
       <Avatar initials={me.initials} src={me.photo} size="sm" />
       {!collapsed && (
-        <span className="flex min-w-0 flex-1 flex-col gap-[2px] text-left">
+        <span className="flex min-w-0 flex-1 flex-col gap-1 text-left">
           <span className="truncate text-md font-medium leading-md text-text-primary">
             {me.name}
           </span>
@@ -1045,15 +1045,15 @@ function ProfileRow({
   );
 
   return (
-    <div ref={rowRef} className="relative border-t border-border pt-[12px]">
+    <div ref={rowRef} className="relative border-t border-border pt-6">
       {collapsed ? (
-        <div className="flex flex-col items-center gap-[12px]">
+        <div className="flex flex-col items-center gap-6">
           {wallet}
           {bell}
           {account}
         </div>
       ) : (
-        <div className="flex items-center gap-[10px]">
+        <div className="flex items-center gap-5">
           {account}
           {wallet}
           {bell}
@@ -1077,7 +1077,7 @@ const FOOTER_BUTTON =
   "relative inline-flex size-[32px] shrink-0 items-center justify-center rounded-lg border-[length:var(--border-width-1-5)] border-solid border-[var(--color-button-secondary-border)] bg-[var(--color-button-secondary-bg)] text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus max-md:size-[var(--touch-min)] [@media(pointer:coarse)]:size-[var(--touch-min)]";
 // FOOTER_BUTTON with the balance beside the icon: as tall, as wide as it needs.
 const WALLET_PILL =
-  "relative inline-flex h-[32px] shrink-0 items-center gap-[6px] rounded-lg border-[length:var(--border-width-1-5)] border-solid border-[var(--color-button-secondary-border)] bg-[var(--color-button-secondary-bg)] px-[8px] text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus max-md:h-[var(--touch-min)] [@media(pointer:coarse)]:h-[var(--touch-min)]";
+  "relative inline-flex h-[32px] shrink-0 items-center gap-3 rounded-lg border-[length:var(--border-width-1-5)] border-solid border-[var(--color-button-secondary-border)] bg-[var(--color-button-secondary-bg)] px-4 text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus max-md:h-[var(--touch-min)] [@media(pointer:coarse)]:h-[var(--touch-min)]";
 
 // The bell lists what the app knows needs the maker (lib/notifications: builds,
 // sales and bids, messages, credits, video takes, comments, Blog results), with
@@ -1126,7 +1126,7 @@ function NotificationBell({
         className={[FOOTER_BUTTON, open ? "bg-bg-subtle text-text-primary" : ""].join(" ")}
       >
         <Icon icon={Notification03Icon} />
-        {feed.hydrated && <BellCount count={feed.unread} className="right-[-6px] top-[-6px]" />}
+        {feed.hydrated && <BellCount count={feed.unread} className="-right-3 -top-3" />}
       </button>
 
       {open && (

@@ -391,7 +391,7 @@ export function CopyPanel(props: SlotProps & { desk: CopyDesk }) {
         <div className={SECTION}>
           {note && (
             <p className="m-0 flex items-start gap-2 text-md font-medium text-text-success">
-              <span aria-hidden className="mt-[2px] inline-flex">
+              <span aria-hidden className="mt-1 inline-flex">
                 <Icon icon={CheckmarkCircle02Icon} size={14} />
               </span>
               {note}

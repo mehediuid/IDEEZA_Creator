@@ -162,7 +162,7 @@ function EditorRows({
                 "group flex min-h-16 items-start gap-4 rounded-md px-3 py-3 outline-none transition-colors duration-normal ease-decelerate hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
                 stacked && "min-h-[var(--touch-min)] items-center",
                 busy && "cursor-wait",
-                blocked && "cursor-not-allowed opacity-60",
+                blocked && "cursor-not-allowed opacity-[var(--opacity-disabled)]",
               )}
             >
               <span className="shrink-0 text-md font-medium leading-md text-text-primary">
@@ -271,12 +271,12 @@ function SeedCaption({
   };
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-[8px]">
+    <div ref={rootRef} className="flex flex-col gap-4">
       <p className="m-0 max-w-[62ch] text-md leading-md text-text-secondary">
         {caption ? caption.lines.join(" ") : "—"}
       </p>
       {caption && (caption.load || caption.restore) && (
-        <div className="flex flex-wrap items-center gap-[8px]">
+        <div className="flex flex-wrap items-center gap-4">
           {caption.load && (
             <Button
               hierarchy="secondary"

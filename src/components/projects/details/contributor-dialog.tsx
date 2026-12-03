@@ -289,7 +289,7 @@ export function ContributorDialog({
                   disabled={disabled}
                   onClick={() => setRole(role)}
                   className={cn(
-                    "flex items-start gap-4 rounded-lg border border-solid p-4 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-60",
+                    "flex items-start gap-4 rounded-lg border border-solid p-4 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)]",
                     checked ? "border-border-brand bg-bg-brand-subtle" : "border-border bg-bg-surface hover:bg-bg-subtle",
                   )}
                 >

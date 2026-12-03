@@ -124,7 +124,7 @@ export function ReadingCard({ setup, now, projectName }: { setup: SetupTurn; now
               <span
                 aria-hidden
                 className={cn(
-                  "mt-[6px] size-[8px] shrink-0 rounded-full",
+                  "mt-3 size-[8px] shrink-0 rounded-full",
                   r.tone === "done" && "bg-[var(--color-icon-success)]",
                   r.tone === "info" && "bg-[var(--color-icon-blue)]",
                   r.tone === "working" && "bg-bg-brand motion-safe:animate-pulse",

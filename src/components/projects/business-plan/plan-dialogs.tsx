@@ -57,7 +57,7 @@ export function GenerateBusinessPlanDialog({
             type="button"
             hierarchy="primary"
             aria-disabled={tooShort || undefined}
-            className={tooShort ? "cursor-not-allowed opacity-60" : undefined}
+            className={tooShort ? "cursor-not-allowed opacity-[var(--opacity-disabled)]" : undefined}
             onClick={submit}
           >
             Generate plan

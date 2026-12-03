@@ -278,7 +278,7 @@ function NoneCell() {
 
 // ─────────────────────────── the disclosure (P2-CUSTOMERS-8) ───────────────────────────
 
-/** Grid-rows + opacity, 200 ms ease-out; instant under reduced motion
+/** Grid-rows + opacity, 200 ms ease-decelerate; instant under reduced motion
  *  (`transition-none` reverts `transition-duration` to its 0s initial
  *  value). The row stays mounted the whole time so it can animate both
  *  ways; once fully collapsed it is `aria-hidden` and out of the tab order,
@@ -322,7 +322,7 @@ function DisclosureBody({
   return (
     <div
       className={cn(
-        "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none motion-reduce:duration-0",
+        "grid transition-[grid-template-rows,opacity] duration-normal ease-decelerate motion-reduce:transition-none motion-reduce:duration-instant",
         open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
       )}
     >
@@ -425,7 +425,7 @@ function TableRow({
   return (
     <>
       <tr className="border-b border-solid border-border-subtle align-top">
-        <th scope="row" className="px-8 py-10 font-normal">
+        <th scope="row" className="px-8 py-10 font-regular">
           <button
             ref={registerRef}
             id={buttonId}

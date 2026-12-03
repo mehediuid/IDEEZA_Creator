@@ -234,7 +234,7 @@ function VideoSection({ bare, screen }: { bare: boolean; screen: boolean }) {
           ) : status.state === "failed" ? (
             <div className={BOX}>
               <span aria-hidden className="text-[color:var(--color-icon-error)]">
-                <Icon icon={AlertCircleIcon} size={28} />
+                <Icon icon={AlertCircleIcon} size={24} />
               </span>
               <span className={T.name}>{copy.text}</span>
               <span className={T.meta}>{copy.sub}</span>

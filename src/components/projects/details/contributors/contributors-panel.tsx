@@ -238,7 +238,7 @@ export function ContributorsPanel({ project, view, viewer, now, announce }: Slot
           <div className="overflow-hidden rounded-xl border border-solid border-border">
             <div aria-hidden className="hidden grid-cols-5 bg-bg-subtle [@container(min-width:560px)]:grid">
               {HEADS.map((h) => (
-                <span key={h} className="px-[16px] py-[12px] text-sm font-semibold leading-sm text-text-secondary">
+                <span key={h} className="px-8 py-6 text-sm font-semibold leading-sm text-text-secondary">
                   {h}
                 </span>
               ))}

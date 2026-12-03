@@ -23,7 +23,7 @@ export { Hint, NO_YES, TAP, yes, type ChipOption } from "../choice-chips";
 /** The forms' sticky bar on a phone (U32: the estimate and the page's main action), drawn as
  *  Select Manufacturer's; gone from 720 px, where Charge Details sits beside the form. */
 export const PHONE_BAR =
-  "sticky bottom-[16px] z-10 mt-[16px] flex items-center justify-between gap-[12px] rounded-xl border border-solid border-border bg-bg-surface px-[16px] py-[12px] shadow-2 min-[720px]:hidden";
+  "sticky bottom-8 z-sticky mt-8 flex items-center justify-between gap-6 rounded-xl border border-solid border-border bg-bg-surface px-8 py-6 shadow-2 md:hidden";
 
 /** The PCB Qty and Qty helper (UX study U5): the draft's one quantity is set on Manufacturing Details. */
 export const SAME_QTY = "Same quantity for every part · change it on Manufacturing Details";
@@ -52,8 +52,8 @@ export function FieldRow({
   className?: string;
 }) {
   return (
-    <div className={cn("grid grid-cols-1 items-start gap-[8px] [@container(min-width:560px)]:grid-cols-[200px_minmax(0,1fr)] [@container(min-width:560px)]:gap-[24px]", className)}>
-      <div className="relative flex min-h-[20px] items-center gap-[6px] [@container(min-width:560px)]:min-h-[36px]">
+    <div className={cn("grid grid-cols-1 items-start gap-4 [@container(min-width:560px)]:grid-cols-[200px_minmax(0,1fr)] [@container(min-width:560px)]:gap-12", className)}>
+      <div className="relative flex min-h-[20px] items-center gap-3 [@container(min-width:560px)]:min-h-[36px]">
         {htmlFor ? (
           <label id={labelId} htmlFor={htmlFor} className={LABEL}>
             {label}
@@ -80,15 +80,15 @@ export function RadioChips({ labelledBy, value, options, onChange }: { labelledB
 
 export function SectionHead({ title, titleId, helper, tip, children }: { title: string; titleId?: string; helper?: string; tip?: string; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-[16px] pt-[8px]">
+    <div className="flex flex-col gap-8 pt-4">
       <Divider />
-      <div className="flex min-h-[36px] flex-wrap items-center gap-x-[12px] gap-y-[4px]">
+      <div className="flex min-h-[36px] flex-wrap items-center gap-x-6 gap-y-2">
         <h2 id={titleId} className="m-0 text-lg font-semibold leading-lg text-text-primary">
           {title}
         </h2>
         {tip && <FieldTip label={title} text={tip} />}
         {helper && <span className="min-w-0 text-sm leading-sm text-text-secondary">{helper}</span>}
-        {children && <span className="ml-auto flex items-center gap-[12px]">{children}</span>}
+        {children && <span className="ml-auto flex items-center gap-6">{children}</span>}
       </div>
     </div>
   );
@@ -115,7 +115,7 @@ export function HelpNote({ label, lines }: { label: string; lines: readonly stri
         {label}
       </button>
       {open && (
-        <div id={id} className="flex basis-full flex-col gap-[6px] rounded-lg bg-bg-subtle px-[12px] py-[10px]">
+        <div id={id} className="flex basis-full flex-col gap-3 rounded-lg bg-bg-subtle px-6 py-5">
           {lines.map((l) => (
             <p key={l} className="m-0 text-sm leading-sm text-text-secondary">
               {l}

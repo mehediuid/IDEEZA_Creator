@@ -18,7 +18,7 @@ import { IDZ_USD_PRICE } from "@/lib/wallet/idz-price";
 import { cn } from "@/lib/utils";
 import { BillingAddressFields, useBillingAddress } from "./billing-address";
 
-const ROW = "flex min-h-[64px] flex-wrap items-center gap-x-[12px] gap-y-[8px] rounded-xl border border-solid px-[16px] py-[12px]";
+const ROW = "flex min-h-[64px] flex-wrap items-center gap-x-6 gap-y-4 rounded-xl border border-solid px-8 py-6";
 const NOT_YET = "Not available yet";
 
 /** A way to pay that can't be used yet: listed, greyed, never chosen. */
@@ -48,8 +48,8 @@ export function WaysToPay({ onAdd, focusAdd = false }: { onAdd: () => void; focu
     if (focusAdd) addRef.current?.focus();
   }, [focusAdd]);
   return (
-    <div className="flex flex-col gap-[16px]">
-      <div role="radiogroup" aria-labelledby={labelId} className="flex flex-col gap-[12px]">
+    <div className="flex flex-col gap-8">
+      <div role="radiogroup" aria-labelledby={labelId} className="flex flex-col gap-6">
         <span id={labelId} className="sr-only">
           Ways to pay
         </span>
@@ -67,7 +67,7 @@ export function WaysToPay({ onAdd, focusAdd = false }: { onAdd: () => void; focu
                 openManage();
               }
             }}
-            className="flex min-w-0 flex-1 cursor-pointer items-center gap-[12px] rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+            className="flex min-w-0 flex-1 cursor-pointer items-center gap-6 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
           >
             <Radio checked={wallet.connected} decorative size="sm" />
             <span aria-hidden className="text-text-brand">
@@ -77,7 +77,7 @@ export function WaysToPay({ onAdd, focusAdd = false }: { onAdd: () => void; focu
               <span className="text-md leading-md text-text-primary">
                 Demo wallet{wallet.connected && <span className="font-mono"> {wallet.short}</span>}
               </span>
-              <span className="flex flex-wrap items-center gap-x-[8px] text-sm leading-sm text-text-secondary">
+              <span className="flex flex-wrap items-center gap-x-4 text-sm leading-sm text-text-secondary">
                 {wallet.connected ? `Crypto · USDT or IDZ · ${wallet.detail}` : "Crypto · Not connected"}
                 <TestnetDemoBadge />
               </span>
@@ -125,11 +125,11 @@ export function TokenChoice({ cents, coin, onCoin }: { cents: number; coin: PayC
     refs.current[next]?.focus();
   };
   return (
-    <div className="flex flex-col gap-[12px]">
+    <div className="flex flex-col gap-6">
       <span id={labelId} className="text-md font-medium leading-md text-text-primary">
         Select token
       </span>
-      <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-2 gap-[12px]">
+      <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-2 gap-6">
         {COINS.map((c, i) => {
           const on = coin === c;
           return (
@@ -188,12 +188,12 @@ export function AddPaymentMethod({ onDone }: { onDone: () => void }) {
   // The view replaced the button that opened it: the keyboard starts on the way that is chosen.
   React.useEffect(() => chosenRef.current?.focus(), []);
   return (
-    <div className="flex flex-col gap-[32px]">
-      <div className="flex flex-col gap-[16px]">
+    <div className="flex flex-col gap-16">
+      <div className="flex flex-col gap-8">
         <span id={labelId} className="sr-only">
           Payment method
         </span>
-        <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-3 gap-[12px] max-sm:grid-cols-1">
+        <div role="radiogroup" aria-labelledby={labelId} className="grid grid-cols-3 gap-6 max-md:grid-cols-1">
           {METHODS.map((m) => {
             const on = m.id === "crypto";
             return (
@@ -207,11 +207,11 @@ export function AddPaymentMethod({ onDone }: { onDone: () => void }) {
                 title={on ? undefined : `${m.label} isn't available yet`}
                 className={cn(
                   CHOICE,
-                  "min-h-[80px] flex-col items-start justify-center gap-[6px]",
+                  "min-h-[80px] flex-col items-start justify-center gap-3",
                   on ? "border-border-brand bg-bg-surface" : cn(CHOICE_OFF, "cursor-not-allowed hover:bg-bg-subtle"),
                 )}
               >
-                <span className="flex w-full items-center justify-between gap-[8px]">
+                <span className="flex w-full items-center justify-between gap-4">
                   <span aria-hidden className={on ? "text-text-brand" : "text-text-disabled"}>
                     <Icon icon={m.icon} size={24} />
                   </span>
@@ -226,14 +226,14 @@ export function AddPaymentMethod({ onDone }: { onDone: () => void }) {
           })}
         </div>
         {wallet.connected ? (
-          <div className="flex items-start gap-[12px] rounded-xl bg-bg-brand-subtle p-[16px]">
-            <span aria-hidden className="mt-[2px] text-text-brand">
+          <div className="flex items-start gap-6 rounded-xl bg-bg-brand-subtle p-8">
+            <span aria-hidden className="mt-1 text-text-brand">
               <Icon icon={Wallet02Icon} size={24} />
             </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
               <p className="m-0 text-md font-semibold leading-md text-text-brand">Wallet connected</p>
               <p className="m-0 font-mono text-md leading-md text-text-brand">{wallet.short}</p>
-              <p className="m-0 flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+              <p className="m-0 flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
                 {wallet.detail} <TestnetDemoBadge />
               </p>
             </div>
@@ -242,11 +242,11 @@ export function AddPaymentMethod({ onDone }: { onDone: () => void }) {
             </button>
           </div>
         ) : (
-          <div className="flex flex-col items-start gap-[8px]">
+          <div className="flex flex-col items-start gap-4">
             <Button hierarchy="primary" size="lg" aria-haspopup="dialog" onClick={openManage}>
               Connect wallet
             </Button>
-            <p className="m-0 flex flex-wrap items-center gap-[8px] text-sm leading-sm text-text-secondary">
+            <p className="m-0 flex flex-wrap items-center gap-4 text-sm leading-sm text-text-secondary">
               <TestnetDemoBadge /> The demo wallet pays with test tokens. No real money moves.
             </p>
           </div>
