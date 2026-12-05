@@ -926,6 +926,14 @@ type Ctx = {
   setBuildProject: (buildId: string, projectId: string) => void;
   setBuildModel: (buildId: string, glbUrl: string) => void;
   setBuildModelFailed: (buildId: string, failed: boolean) => void;
+  /** The AI workspace's changes (owner 2026-12-03): a product's parts, spec,
+   *  parts line or picture as a change or a restored version left them. The
+   *  pieces made from them are redone by the caller (retryBuildItem). */
+  setBuildProduct: (
+    buildId: string,
+    productId: string,
+    patch: Partial<Pick<BuildProduct, "parts" | "spec" | "summary" | "conceptImageUrl">>,
+  ) => void;
   getBuild: (buildId: string) => BuildJob | null;
   buildsForChat: (chatId: string) => BuildJob[];
 
@@ -1930,6 +1938,27 @@ export function CreateHistoryProvider({
     [],
   );
 
+  const setBuildProduct = React.useCallback(
+    (
+      buildId: string,
+      productId: string,
+      patch: Partial<Pick<BuildProduct, "parts" | "spec" | "summary" | "conceptImageUrl">>,
+    ) => {
+      setBuilds((arr) =>
+        arr.map((b) => {
+          if (b.id !== buildId) return b;
+          if (productId === "primary") return { ...b, ...patch, updatedAt: Date.now() };
+          return {
+            ...b,
+            companions: (b.companions ?? []).map((c) => (c.id === productId ? { ...c, ...patch } : c)),
+            updatedAt: Date.now(),
+          };
+        }),
+      );
+    },
+    [],
+  );
+
   const dismissAttention = React.useCallback((buildId: string) => {
     setBuilds((arr) =>
       arr.map((b) =>
@@ -2015,6 +2044,7 @@ export function CreateHistoryProvider({
     setBuildProject,
     setBuildModel,
     setBuildModelFailed,
+    setBuildProduct,
     getBuild,
     buildsForChat,
     attentionBuilds,

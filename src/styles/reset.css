@@ -59,22 +59,28 @@ select {
 
 /* A text box that scrolls shows a thin, round bar in the DS colours, kept off the box's rounded
  * corners, instead of the browser's grey bar: every text box, web and phone (owner 2026-12-01).
- * WebKit / Blink only; Firefox keeps its own. */
-textarea::-webkit-scrollbar {
+ * A scroll box marked .ds-scroll draws the same bar (owner 2026-12-05, the AI workspace's
+ * conversation: the browser's bar lay over the words). A drawn bar takes its own 8 px at the side,
+ * so it never covers what scrolls. WebKit / Blink only; Firefox keeps its own. */
+textarea::-webkit-scrollbar,
+.ds-scroll::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
-textarea::-webkit-scrollbar-track {
+textarea::-webkit-scrollbar-track,
+.ds-scroll::-webkit-scrollbar-track {
   background: transparent;
   margin-block: var(--spacing-4);
 }
-textarea::-webkit-scrollbar-thumb {
+textarea::-webkit-scrollbar-thumb,
+.ds-scroll::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: var(--radius-full);
   background: var(--color-border-strong);
   background-clip: padding-box;
 }
-textarea::-webkit-scrollbar-corner {
+textarea::-webkit-scrollbar-corner,
+.ds-scroll::-webkit-scrollbar-corner {
   background: transparent;
 }
 

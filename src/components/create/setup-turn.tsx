@@ -1,26 +1,25 @@
 "use client";
 
-// The questions the flow asks before it renders anything.
+// The question the flow asks before it renders anything: what to build.
 //
-// A prompt used to go straight to an image. The two decisions that shape a
-// build — which project it belongs to, and whether the idea is one product or
-// several — are cheap to ask and expensive to get wrong, so they are asked
-// first, and nothing is charged until they are answered.
+// A prompt used to go straight to an image. Whether the idea is one product
+// or several is cheap to ask and expensive to get wrong, so it is asked
+// first, and nothing is charged until it is answered. An idea of one product
+// has nothing to ask: the question answers itself and the drawing starts.
+//
+// The project is NOT asked here (owner 2026-12-03): generation starts on the
+// prompt, everything it makes is a draft, and Save asks whether it goes into
+// a new project or one the maker has (save-step.tsx). The plan's projects
+// are counted only when a project is published. The one exception is a chat
+// started from a project's "Add a product": it already knows its project, so
+// whatever it draws goes there.
 //
 // It is drawn as a question in the conversation rather than as a dialog over
-// it: the answers become part of the thread and can be read back later, which
+// it: the answer becomes part of the thread and can be read back later, which
 // a modal that closes cannot do. The shape is the one a reader already knows
 // from an assistant asking a question — a small label saying what is being
 // decided, the question in plain words, then the options as rows you can
 // actually click, each with the line that explains it.
-//
-// The order follows the decision, not the data: what you are building comes
-// first, because it is what decides whether the next question is "which
-// project" or "name the project". Several products always start a new project
-// (owner 2026-11-24: "with several products from AI I can only create a
-// project, I can't pick one I have"), so they are only asked its name; one
-// product gets two clear choices, New project or A project I have (owner: a
-// "+ Start a new project" row over a list of projects confused people).
 
 import * as React from "react";
 import {
@@ -29,10 +28,7 @@ import {
   Loading03Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { Radio, SelectMenu } from "@/components/ideeza";
 import { CreditBadge } from "@/components/credits/credit-badge";
-import { ProjectLimitCard, useNewProjectHint, useProjectRoom } from "@/components/projects/project-limit";
-import { cn } from "@/lib/utils";
 import { CanvasFooter } from "./canvas-footer";
 import type { Companion } from "@/lib/create/companions";
 import type { SetupAnswer } from "@/lib/create/history";
@@ -60,7 +56,13 @@ export function SetupTurn({
   answer,
   projects,
   onAnswer,
+  perProduct = 1,
+  startLabel = "Start drawing",
 }: {
+  /** What each ticked product costs to start: one drawing here, the whole
+   *  product in the AI workspace (drawing and build together). */
+  perProduct?: number;
+  startLabel?: string;
   prompt: string;
   status: "loading" | "asking" | "answered";
   companions: Companion[];
@@ -92,30 +94,17 @@ export function SetupTurn({
   const picked = touched ?? defaults();
   const setPicked = (next: (was: Set<string>) => Set<string>) =>
     setTouched((was) => next(was ?? defaults()));
-  const [step, setStep] = React.useState<"products" | "project">("products");
-  // Derived like `picked`: the project store can land after this card, so the
-  // "Add a product" project is read, not copied into state on mount.
-  const [touchedMode, setMode] = React.useState<"new" | "existing" | null>(null);
-  const mode = touchedMode ?? (addTo ? "existing" : "new");
-  const [chosenId, setProjectId] = React.useState<string | null>(null);
-  const projectId = chosenId ?? addTo?.id ?? "";
-  const [projectName, setProjectName] = React.useState("");
-  // The plan's projects (upgrade plan C5): when they're all in use, a new project
-  // can't start — the card takes the name field's place, before any credit is spent.
-  const room = useProjectRoom();
-  const newHint = useNewProjectHint();
-  const pickerRef = React.useRef<HTMLDivElement>(null);
-
   // A chat started from a project's "Add a product" already knows its project: the maker chose
   // it on that page and started the concept there, its credit in view. So the project is never
-  // asked again (owner, 2026-10-13). With one product nothing is left to ask, and the question
-  // answers itself once the idea is read; with more, only "What should we build?" is asked.
-  const answeredForProject = React.useRef(false);
-  const answersItself = status === "asking" && addTo !== null && companions.length === 0;
+  // asked (owner, 2026-10-13). Any other chat isn't asked either: the project is chosen at Save
+  // (owner, 2026-12-03). With one product nothing is left to ask, and the question answers
+  // itself once the idea is read; with more, only "What should we build?" is asked.
+  const answered = React.useRef(false);
+  const answersItself = status === "asking" && companions.length === 0;
   React.useEffect(() => {
-    if (!answersItself || !addTo || answeredForProject.current) return;
-    answeredForProject.current = true;
-    onAnswer({ projectId: addTo.id, projectName: "", picked: [] });
+    if (!answersItself || answered.current) return;
+    answered.current = true;
+    onAnswer({ projectId: addTo?.id ?? "", projectName: "", picked: [] });
   }, [answersItself, addTo, onAnswer]);
 
   if (status === "loading" || answersItself) {
@@ -135,171 +124,48 @@ export function SetupTurn({
     return <AnsweredCard answer={answer} companions={companions} projects={projects} />;
   }
 
-  // More than one product means one NEW project holding all of them (§4.4.8; owner
-  // 2026-11-24, which withdrew the create-flow study's D3 default that let them join
-  // a project the maker has).
   const extra = companions.filter((c) => picked.has(c.id));
-  const multi = extra.length > 0;
-
-  // One question at a time. The second question’s shape depends on the first
-  // answer — how many products there are decides whether there is a project
-  // to choose or a project to name — so showing both at once would be asking
-  // something before it is knowable.
-  const onProducts = step === "products" && companions.length > 0;
-
-  if (onProducts) {
-    return (
-      <Card>
-        <Question
-          chip="Products"
-          ask="What should we build?"
-          note={
-            addTo
-              ? `Your idea needs more than one product to work. Everything ticked gets its own concept and goes into ${addTo.name}.`
-              : "Your idea needs more than one product to work. Everything ticked gets its own concept."
-          }
-        >
-          <Row
-            checked
-            disabled
-            title={productName?.trim() || titleFromPrompt(prompt)}
-            why={
-              productSummary?.trim() ||
-              "The product you described. Always included."
-            }
-          />
-          {companions.map((c) => (
-            <Row
-              key={c.id}
-              checked={picked.has(c.id)}
-              title={c.name}
-              why={c.why}
-              onToggle={() =>
-                setPicked((was) => {
-                  const next = new Set(was);
-                  if (next.has(c.id)) next.delete(c.id);
-                  else next.add(c.id);
-                  return next;
-                })
-              }
-            />
-          ))}
-        </Question>
-        <Footer
-          note={countNote(extra.length + 1, companions.length + 1)}
-          credits={extra.length + 1}
-          spends={!!addTo}
-          label={addTo ? "Start drawing" : "Continue"}
-          ready
-          onGo={() =>
-            addTo
-              ? onAnswer({ projectId: addTo.id, projectName: "", picked: extra.map((c) => c.id) })
-              : setStep("project")
-          }
-        />
-      </Card>
-    );
-  }
-
-  // Several products only need a name for their new project, and so does one product when the
-  // maker has no project to add it to. Otherwise the question is which project: New project or
-  // A project I have — the one this chat was started from, unless the maker picks another.
-  const choosing = (!multi && projects.length > 0) || addTo !== null;
-  const isNew = !choosing || mode === "new";
-  const newBlocked = room.full && isNew;
-  const ready = !newBlocked && (isNew ? projectName.trim().length > 0 : projectId !== "");
-  // "Use a project I have" on the plan's card: A project I have picked, its list opened.
-  const useExisting = () => {
-    setMode("existing");
-    window.requestAnimationFrame(() => pickerRef.current?.querySelector<HTMLElement>("[role=combobox]")?.click());
-  };
-  const nameField = (
-    <NameField
-      label={choosing ? "New project name" : "Project name"}
-      value={projectName}
-      onChange={setProjectName}
-      placeholder={multi ? "e.g. Field survey drone" : "e.g. Bench tools"}
-      className={choosing ? undefined : "mt-6"}
-    />
-  );
-
   return (
     <Card>
-      {companions.length > 0 && (
-        <Decided
-          chip="Products"
-          text={`${extra.length + 1} product${extra.length ? "s" : ""}: ${[
-            productName?.trim() || titleFromPrompt(prompt),
-            ...extra.map((c) => c.name),
-          ].join(", ")}`}
-          onChange={() => setStep("products")}
-        />
-      )}
       <Question
-        chip="Project"
-        ask={choosing ? (multi ? "Which project are these for?" : "Which project is this for?") : "What should the project be called?"}
+        chip="Products"
+        ask="What should we build?"
         note={
-          multi
-            ? addTo
-              ? `You're adding ${extra.length + 1} products to ${addTo.name}. You can pick another project, or start a new one.`
-              : `${extra.length + 1} products belong together, so they start one new project.`
-            : addTo
-              ? `You're adding a product to ${addTo.name}. You can pick another project, or start a new one.`
-              : choosing
-                ? "Start a new project with it, or add it to one you have."
-                : "This product starts a new project."
+          addTo
+            ? `Your idea needs more than one product to work. Everything ticked gets its own concept and goes into ${addTo.name}.`
+            : "Your idea needs more than one product to work. Everything ticked gets its own concept."
         }
       >
-        {!choosing ? (
-          newBlocked ? <ProjectLimitCard className="mt-6" /> : nameField
-        ) : (
-          <ProjectChoices
-            label={multi ? "Where these products go" : "Where this product goes"}
-            mode={mode}
-            onMode={setMode}
-            newWhy={newHint ?? (multi ? "These products start it." : "This product starts it.")}
-            existingWhy={`Add ${multi ? "them" : "it"} to one of your ${projects.length} ${projects.length === 1 ? "project" : "projects"}.`}
-            newBody={newBlocked ? <ProjectLimitCard onUseExisting={useExisting} /> : nameField}
-            existingBody={
-              /* A dropdown, not a row per project: a maker with fifty projects got fifty rows in the
-                 middle of a chat, and the question scrolled off the top. Same control the Brief's
-                 own project chooser uses. Two projects can share a name, so each row says what it
-                 holds and when it last changed. */
-              <div ref={pickerRef}>
-                <SelectMenu
-                  placeholder="Choose a project"
-                  ariaLabel="Your projects"
-                  value={projectId || null}
-                  onChange={setProjectId}
-                  options={projects.map((pr) => ({ value: pr.id, label: pr.name, sub: pr.detail }))}
-                />
-              </div>
+        <Row
+          checked
+          disabled
+          title={productName?.trim() || titleFromPrompt(prompt)}
+          why={productSummary?.trim() || "The product you described. Always included."}
+        />
+        {companions.map((c) => (
+          <Row
+            key={c.id}
+            checked={picked.has(c.id)}
+            title={c.name}
+            why={c.why}
+            onToggle={() =>
+              setPicked((was) => {
+                const next = new Set(was);
+                if (next.has(c.id)) next.delete(c.id);
+                else next.add(c.id);
+                return next;
+              })
             }
           />
-        )}
+        ))}
       </Question>
       <Footer
         note={countNote(extra.length + 1, companions.length + 1)}
-        credits={extra.length + 1}
+        credits={(extra.length + 1) * perProduct}
         spends
-        label="Start drawing"
-        ready={ready}
-        reason={
-          newBlocked
-            ? choosing
-              ? "Pick a project you have, or upgrade"
-              : `Upgrade to start a new project`
-            : isNew
-              ? "Name the project first"
-              : "Pick a project first"
-        }
-        onGo={() =>
-          onAnswer(
-            isNew
-              ? { projectId: "", projectName: projectName.trim(), picked: extra.map((c) => c.id) }
-              : { projectId, projectName: "", picked: extra.map((c) => c.id) },
-          )
-        }
+        label={startLabel}
+        ready
+        onGo={() => onAnswer({ projectId: addTo?.id ?? "", projectName: "", picked: extra.map((c) => c.id) })}
       />
     </Card>
   );
@@ -317,10 +183,9 @@ function AnsweredCard({
   projects: SetupProject[];
 }) {
   const chosen = companions.filter((c) => answer.picked.includes(c.id));
-  const where =
-    answer.projectName ||
-    projects.find((p) => p.id === answer.projectId)?.name ||
-    "a new project";
+  // A chat answered before 2026-12-03 named its project here; newer chats choose it at Save.
+  const where = answer.projectName || projects.find((p) => p.id === answer.projectId)?.name || null;
+  const many = chosen.length > 0;
   return (
     <Card muted>
       <p className="flex items-start gap-4 text-sm leading-relaxed text-text-secondary">
@@ -328,15 +193,19 @@ function AnsweredCard({
           <Icon icon={CheckmarkCircle02Icon} size={14} />
         </span>
         <span>
-          Building{" "}
+          Drawing{" "}
           <strong className="font-semibold text-text-primary">
-            {chosen.length + 1} product{chosen.length ? "s" : ""}
-          </strong>{" "}
-          in <strong className="font-semibold text-text-primary">{where}</strong>
-          {chosen.length > 0 && (
-            <> — with {chosen.map((c) => c.name.toLowerCase()).join(" and ")}.</>
+            {chosen.length + 1} product{many ? "s" : ""}
+          </strong>
+          {many && <> — with {chosen.map((c) => c.name.toLowerCase()).join(" and ")}</>}
+          {where ? (
+            <>
+              {" "}
+              for <strong className="font-semibold text-text-primary">{where}</strong>.
+            </>
+          ) : (
+            <>. It stays a draft: you pick its project when you save.</>
           )}
-          {chosen.length === 0 && <>.</>}
         </span>
       </p>
     </Card>
@@ -392,33 +261,6 @@ function Question({
       </p>
       <div className="flex flex-col gap-1 pt-3">{children}</div>
     </section>
-  );
-}
-
-/** A question already answered, kept in view so the thread still reads as a
- *  conversation — and reopenable, because an answer you cannot revise is a
- *  trap rather than a question. */
-function Decided({
-  chip,
-  text,
-  onChange,
-}: {
-  chip: string;
-  text: string;
-  onChange: () => void;
-}) {
-  return (
-    <div className="flex items-baseline gap-5 text-sm">
-      <span className="shrink-0 font-medium text-text-tertiary">{chip}</span>
-      <span className="min-w-0 flex-1 truncate text-text-secondary">{text}</span>
-      <button
-        type="button"
-        onClick={onChange}
-        className="shrink-0 rounded-sm text-sm font-medium text-text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus"
-      >
-        Change
-      </button>
-    </div>
   );
 }
 
@@ -540,114 +382,6 @@ function Row({
         <span className="shrink-0 text-sm text-text-tertiary">Always included</span>
       )}
     </button>
-  );
-}
-
-/** "Which project is this for?" as two clear choices (owner 2026-11-24): New project (its name
- *  field) and A project I have (the list of projects). Each is a card whose head is the radio;
- *  what the picked one needs sits under it in the same card. Arrow keys move between them. */
-function ProjectChoices({
-  label,
-  mode,
-  onMode,
-  newWhy,
-  existingWhy,
-  newBody,
-  existingBody,
-}: {
-  label: string;
-  mode: "new" | "existing";
-  onMode: (m: "new" | "existing") => void;
-  newWhy: string;
-  existingWhy: string;
-  newBody: React.ReactNode;
-  existingBody: React.ReactNode;
-}) {
-  const refs = React.useRef<Record<"new" | "existing", HTMLButtonElement | null>>({ new: null, existing: null });
-  const choices = [
-    { id: "new" as const, title: "New project", why: newWhy, body: newBody },
-    { id: "existing" as const, title: "A project I have", why: existingWhy, body: existingBody },
-  ];
-  const go = (to: "new" | "existing") => {
-    onMode(to);
-    refs.current[to]?.focus();
-  };
-  return (
-    <div role="radiogroup" aria-label={label} className="flex flex-col gap-6">
-      {choices.map((c) => {
-        const on = mode === c.id;
-        const other = c.id === "new" ? "existing" : "new";
-        return (
-          <div
-            key={c.id}
-            className={cn(
-              "flex flex-col rounded-xl border border-solid bg-bg-surface transition-colors duration-fast",
-              on ? "border-border-brand" : "border-border",
-            )}
-          >
-            <button
-              ref={(el) => {
-                refs.current[c.id] = el;
-              }}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              tabIndex={on ? 0 : -1}
-              onClick={() => onMode(c.id)}
-              onKeyDown={(e) => {
-                if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(e.key)) {
-                  e.preventDefault();
-                  go(other);
-                }
-              }}
-              className={cn(
-                "flex w-full items-start gap-6 rounded-xl px-8 py-6 text-left outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
-                !on && "hover:bg-bg-subtle",
-              )}
-            >
-              <Radio checked={on} decorative size="sm" className="mt-1 shrink-0" />
-              <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="text-md font-medium text-text-primary">{c.title}</span>
-                <span className="text-sm leading-relaxed text-text-tertiary">{c.why}</span>
-              </span>
-            </button>
-            {on && <div className="flex flex-col gap-6 pb-8 pl-24 pr-8">{c.body}</div>}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-// A visible label, and as wide as the chooser above it — it was a 380 px box
-// with only a placeholder to say what it was for, under a 640 px dropdown.
-function NameField({
-  label,
-  value,
-  onChange,
-  placeholder,
-  className,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder: string;
-  className?: string;
-}) {
-  const id = React.useId();
-  return (
-    <div className={cn("flex flex-col gap-3", className)}>
-      <label htmlFor={id} className="text-sm font-medium text-text-primary">
-        {label}
-      </label>
-      <input
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="h-[40px] w-full rounded-lg border border-solid border-border bg-bg-surface px-6 text-md text-text-primary outline-none placeholder:text-text-tertiary focus-visible:border-border-brand focus-visible:ring-2 focus-visible:ring-border-focus"
-      />
-    </div>
   );
 }
 

@@ -72,6 +72,7 @@ export function ImageTurn({
   conceptLabel,
   parentConceptLabel,
   productName,
+  titled = false,
   inBuild = false,
   regenerating = false,
   onRegenerate,
@@ -89,6 +90,9 @@ export function ImageTurn({
    *  "Concept 2" — an alternative take on the phone rather than a second
    *  product. The lineage number stays, as metadata under the name. */
   productName?: string;
+  /** Name the product at the top of a drawing or failed card even with no choices on it
+   *  (the AI workspace's cards for several products, side by side). */
+  titled?: boolean;
   /** This exact drawing is what the current build was made from. */
   inBuild?: boolean;
   regenerating?: boolean;
@@ -138,7 +142,7 @@ export function ImageTurn({
   // line as a finished card — inside its own tile, in the same place — so a
   // failed remote can be left out or removed rather than holding up the
   // whole build, and the grid reads as one set of cards.
-  const titleLine = choices ? (
+  const titleLine = choices || titled ? (
     <div className="flex min-h-[32px] items-center gap-6">
       <span className="min-w-0 flex-1 truncate text-md font-semibold text-text-primary">
         {productName ?? `Concept ${conceptLabel}`}

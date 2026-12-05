@@ -56,7 +56,8 @@ import {
 } from "@/lib/create/history";
 import { openReportProblem } from "@/lib/support/open-report";
 
-const KIND_ICON: Record<BuildItemKind, IconValue> = {
+/** One icon per piece, shared by the build rows and the AI workspace's tabs. */
+export const KIND_ICON: Record<BuildItemKind, IconValue> = {
   "3d": CubeIcon,
   pcb: CpuIcon,
   code: CodeIcon,

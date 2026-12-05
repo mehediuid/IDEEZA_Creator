@@ -343,9 +343,11 @@ export function checkBuild(
 }
 
 /** What the badge says, and what it means underneath (§4.3.2's table). */
+// "Draft" means only "not published" (owner 2026-12-03, report D5): a build whose checks found
+// something, or couldn't run, reads "Needs review" — never "Draft".
 export const TIER_LABEL: Record<Tier, string> = {
   checked: "Checked",
-  draft: "Draft",
+  draft: "Needs review",
 };
 
 export const TIER_MEANING: Record<Tier, string> = {
@@ -370,7 +372,7 @@ export const DRAFT_PARTLY_CHECKED_MEANING =
  *  because the spec calls this copy the single most likely source of a
  *  refund dispute in the flow. */
 export const DRAFT_CREDIT_NOTE =
-  "A Draft result is a finished build, not a failure — no credits are refunded. Generation quality varies with how complex the idea is. A build that stops because something broke on our side is a different thing, and that one is always refunded.";
+  "A Needs review result is a finished build, not a failure — no credits are refunded. Generation quality varies with how complex the idea is. A build that stops because something broke on our side is a different thing, and that one is always refunded.";
 
 /** Job-level convenience so surfaces do not each rebuild the product list. */
 export function confidenceFor(

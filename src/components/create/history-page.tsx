@@ -45,8 +45,10 @@ import {
   type PromptEntry,
 } from "@/lib/create/history-list";
 import { useManualProjects } from "@/lib/manual/projects";
+import { useAiRuns } from "@/lib/ai-run/store";
+import { runStatusOf } from "@/lib/ai-run/status";
 import { Icon } from "@/components/dashboard/icon";
-import { buttonVariants, ConfirmDialog, IconButton, SearchInput } from "@/components/ideeza";
+import { buttonVariants, ConfirmDialog, IconButton, SearchInput, Spinner } from "@/components/ideeza";
 import { useDates } from "@/lib/settings/use-dates";
 import { cn } from "@/lib/utils";
 import { BuildsTable } from "./history-builds";
@@ -94,6 +96,9 @@ export function HistoryListPage() {
   } = useCreateHistory();
   const [deleting, setDeleting] = React.useState<ChatSession | null>(null);
   const { projects } = useManualProjects();
+  // Chats that are AI workspace runs open /ai/<id>, not the old concept chat.
+  const runs = useAiRuns();
+  const workspace = React.useMemo(() => new Set(Object.keys(runs)), [runs]);
 
   const { prompts, buildRows } = React.useMemo(() => {
     const projectName = new Map(projects.map((p) => [p.id, p.name]));
@@ -124,6 +129,9 @@ export function HistoryListPage() {
         ],
       };
     });
+    // A workspace run says its one status in the list (S1): the question waiting, or how its build stands.
+    const newestJob = (chatId: string) =>
+      builds.filter((b) => b.chatId === chatId).sort((a, b) => b.updatedAt - a.updatedAt)[0] ?? null;
     return {
       prompts: promptEntries(
         chats.map((c) => ({
@@ -134,10 +142,17 @@ export function HistoryListPage() {
           updatedAt: c.updatedAt,
         })),
         inputs,
-      ),
-      buildRows: buildEntries(inputs, new Set(chats.map((c) => c.id))),
+        workspace,
+      ).map((e) => {
+        const run = runs[e.chatId];
+        if (!run) return e;
+        const job = newestJob(e.chatId);
+        const status = runStatusOf(run, job, chats.find((c) => c.id === e.chatId));
+        return { ...e, status: status ?? undefined, products: job ? 1 + (job.companions?.length ?? 0) : undefined };
+      }),
+      buildRows: buildEntries(inputs, new Set(chats.map((c) => c.id)), workspace),
     };
-  }, [chats, builds, projects, attentionBuilds]);
+  }, [chats, builds, projects, attentionBuilds, workspace, runs]);
 
   const setUrl = React.useCallback(
     (patch: Record<string, string | null>) => {
@@ -348,6 +363,14 @@ export function HistoryListPage() {
   );
 }
 
+/** The mark beside a run's status — the AI workspace header's, never alone (the words say it). */
+const STATUS_DOT: Record<string, string> = {
+  needs: "bg-[var(--color-icon-brand)]",
+  error: "bg-[var(--color-icon-error)]",
+  review: "bg-[var(--color-icon-warning)]",
+  ok: "bg-[var(--color-icon-success)]",
+};
+
 // ─────────────────────────── a prompt row ──────────────────────────
 
 // Below a 640 px page the row folds to two lines. The name's link covers
@@ -391,8 +414,20 @@ function PromptRow({ entry: e, onDelete }: { entry: PromptEntry; onDelete: () =>
       </div>
 
       <p className="col-start-2 row-start-2 flex gap-6 text-sm tabular-nums text-text-tertiary [@container(min-width:640px)]:col-start-3 [@container(min-width:640px)]:row-start-1">
-        <span>{e.builds ? `${e.builds} build${e.builds === 1 ? "" : "s"}` : "No build yet"}</span>
+        {e.status ? (
+          <span className="inline-flex items-center gap-3 text-text-secondary">
+            {e.status.tone === "busy" ? (
+              <Spinner size={16} />
+            ) : (
+              <span aria-hidden className={cn("size-[8px] shrink-0 rounded-full", STATUS_DOT[e.status.tone])} />
+            )}
+            {e.status.text}
+          </span>
+        ) : (
+          <span>{e.builds ? `${e.builds} build${e.builds === 1 ? "" : "s"}` : "No build yet"}</span>
+        )}
         <span>{dates.stamp(e.ts)}</span>
+        {e.products && e.products > 1 ? <span>{e.products} products</span> : null}
       </p>
 
       <IconButton

@@ -51,6 +51,10 @@ export const PLANS: readonly Plan[] = [
   { tier: "disruptor", name: "Disruptor", tagline: "For a hardware business", monthly: 20, credits: 1200, queue: "Fast-track queue, shortest waits", projects: 50, exports: 300, contributors: 200 },
 ];
 
+/** Drafts a plan keeps: twice its projects (owner 2026-12-03, report LSQUG71isiWGrHEKoGwH1v D6).
+ *  A project counts toward `projects` only once it is published; until then it is a draft. */
+export const DRAFTS_PER_PROJECT = 2;
+
 /** Annual billing takes this share off. */
 export const YEARLY_OFF = 0.2;
 
@@ -80,7 +84,8 @@ export function featuresOf(p: Plan): string[] {
   return [
     creditsWordsOf(p),
     p.queue,
-    `${count(p.projects)} ${p.projects === 1 ? "project" : "projects"} · ${count(p.exports)} exports a month`,
+    `${count(p.projects)} published ${p.projects === 1 ? "project" : "projects"} · ${count(p.projects * DRAFTS_PER_PROJECT)} drafts`,
+    `${count(p.exports)} exports a month`,
     p.contributors === 0 ? "Just you, no contributors" : `${count(p.contributors)} ${p.contributors === 1 ? "contributor" : "contributors"}`,
     ...(discount > 0 ? [`${pct(discount)} off credits (${pct(discountFor(p.tier, "yearly"))} yearly)`] : []),
     ...(p.tier === HIGH_VIDEO_TIER ? ["720p AI video"] : []),
@@ -96,7 +101,7 @@ export function lossesOf(from: Plan, to: Plan): string[] {
   if (creditsMonthly(from.tier) && !creditsMonthly(to.tier)) out.push(`Monthly AI credits: ${count(from.credits)} → none`);
   else if (to.credits < from.credits) out.push(`AI credits: ${count(from.credits)} → ${count(to.credits)} a month`);
   if (rank(to.tier) < rank(from.tier) && to.queue !== from.queue) out.push(`AI queue: ${queueName(from.queue)} → ${queueName(to.queue)}`);
-  if (to.projects < from.projects) out.push(`Projects: ${count(from.projects)} → ${count(to.projects)}`);
+  if (to.projects < from.projects) out.push(`Published projects: ${count(from.projects)} → ${count(to.projects)}`);
   if (to.exports < from.exports) out.push(`Exports: ${count(from.exports)} → ${count(to.exports)} a month`);
   if (to.contributors < from.contributors) out.push(`Contributors: ${people(from.contributors)} → ${people(to.contributors)}`);
   const d1 = discountFor(from.tier, "monthly");

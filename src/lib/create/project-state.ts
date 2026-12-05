@@ -858,7 +858,7 @@ export function nextStep(args: {
   if (setup && setup.status === "loading") {
     return {
       tone: "working",
-      text: "Reading your idea. Nothing is charged until you answer its questions.",
+      text: "Reading your idea. One product starts drawing right away; an idea of several asks which to draw first.",
     };
   }
   // #2
@@ -955,7 +955,7 @@ export function nextStep(args: {
         ? `Build ready. Save it to add it to ${saveMode.project.name}.`
         : saveMode?.kind === "version"
           ? `Build ready. Save it as version ${saveMode.version} of ${saveMode.project.name}.`
-          : "Build ready. Save it to name your project.";
+          : "Build ready. Save it as a draft, in a new project or one you have.";
     return { tone: "neutral", text, target: { kind: "review" }, targetLabel: "Show on canvas — the build" };
   }
 

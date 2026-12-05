@@ -121,10 +121,18 @@ export function ModelPanel({
   assembly,
   shellNote = null,
   onRetryMesh,
+  bare = false,
+  fill = false,
 }: {
   assembly: Assembly;
   shellNote?: ShellNote;
   onRetryMesh?: () => void;
+  /** The AI workspace: only the model to turn and zoom, inside the page's own card — no frame of its
+   *  own, no side panel, no explode, no part picking, no fullscreen (nothing the dev flow doesn't have). */
+  bare?: boolean;
+  /** With `bare`: the viewer fills the space it is given, edge to edge, with no box round it (the AI
+   *  workspace's product column, owner 2026-12-05: "out of the box, a full layout"). */
+  fill?: boolean;
 }) {
   const systemOf = React.useCallback(
     (id: string) => assembly.parts.find((p) => p.id === id)?.system,
@@ -204,6 +212,7 @@ export function ModelPanel({
   // ── The viewer from the keyboard: ←/→ step through the visible parts in
   // the rail's order, Enter picks the one named.
   const onViewerKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (bare) return;
     const list = view.isolatedId ? visibleParts.filter((p) => p.id === view.isolatedId) : visibleParts;
     if (!list.length) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -284,8 +293,10 @@ export function ModelPanel({
     <div
       ref={panelRef}
       className={cn(
-        "flex gap-7 border border-solid border-card-border bg-bg-surface p-7",
-        fullscreen
+        bare ? (fill ? "flex min-h-0 flex-1 flex-col" : "flex flex-col") : "flex gap-7 border border-solid border-card-border bg-bg-surface p-7",
+        bare
+          ? ""
+          : fullscreen
           ? cn("h-full w-full rounded-none", overlayActive && "fixed inset-0 z-modal")
           : "flex-col rounded-2xl [@container(min-width:880px)]:flex-row",
       )}
@@ -297,17 +308,22 @@ export function ModelPanel({
         aria-label={`3D model of ${assembly.title}`}
         onKeyDown={onViewerKey}
         className={cn(
-          "relative min-w-0 overflow-hidden rounded-xl border border-solid border-border bg-bg-subtle outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+          "relative min-w-0 overflow-hidden bg-bg-subtle outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+          fill ? "focus-visible:ring-inset" : "rounded-xl border border-solid border-border",
           // Stacked, the viewer keeps its height: flex-1 in a column would
           // set its basis to 0 and collapse it to its border.
           fullscreen
             ? "h-full flex-1"
-            : "h-[522px] w-full [@container(min-width:880px)]:w-auto [@container(min-width:880px)]:flex-1",
+            : fill
+              ? "min-h-[320px] w-full flex-1"
+              : bare
+              ? "h-[522px] w-full"
+              : "h-[522px] w-full [@container(min-width:880px)]:w-auto [@container(min-width:880px)]:flex-1",
         )}
       >
         {/* Behind the model: the grounds under a hovered or picked part. */}
         {/* Isolated, the part is the whole view: no rings round it (3D-07). */}
-        {ready && !allHidden && !view.isolatedId && <Grounds hover={boxes.hover} selected={boxes.selected} />}
+        {!bare && ready && !allHidden && !view.isolatedId && <Grounds hover={boxes.hover} selected={boxes.selected} />}
 
         {!allHidden && !failed && (
           <AssemblyViewer
@@ -322,8 +338,12 @@ export function ModelPanel({
             cameraNonce={view.cameraNonce}
             cameraCommand={view.cameraCommand}
             panWithLeft={view.explode > 0 && !view.isolatedId}
-            onHover={(id) => dispatch({ t: "hover", id })}
-            onPick={(id) => dispatch({ t: "select", id })}
+            onHover={(id) => {
+              if (!bare) dispatch({ t: "hover", id });
+            }}
+            onPick={(id) => {
+              if (!bare) dispatch({ t: "select", id });
+            }}
             onBoxes={setBoxes}
             onMounted={() => setMounted(true)}
             onReady={() => setReady(true)}
@@ -332,7 +352,7 @@ export function ModelPanel({
         )}
 
         {/* In front of it: the rings, the tooltip, the isolated badge. */}
-        {ready && !allHidden && !view.isolatedId && (
+        {!bare && ready && !allHidden && !view.isolatedId && (
           <Rings hover={boxes.hover} selected={boxes.selected} tooltip={tooltip} />
         )}
         {view.isolatedId && (
@@ -345,7 +365,7 @@ export function ModelPanel({
 
         {!fullscreen && !loading && !failed && (
           <div className="absolute left-[15px] top-[15px]">
-            <Toolbar onCamera={(c) => dispatch({ t: "camera", c })} onFullscreen={enterFullscreen} />
+            <Toolbar onCamera={(c) => dispatch({ t: "camera", c })} onFullscreen={enterFullscreen} withFullscreen={!bare} quiet={fill} />
           </div>
         )}
 
@@ -365,7 +385,7 @@ export function ModelPanel({
 
         {/* The explode card and the hint, bottom-centre. Isolation hides the
             card (one part has nothing to spread) and keeps the hint. */}
-        {!failed && (
+        {!failed && !bare && (
           <div
             className={cn(
               "absolute bottom-[7px] flex flex-col items-center gap-4",
@@ -412,7 +432,7 @@ export function ModelPanel({
         </span>
       </div>
 
-      {!fullscreen && rail("side")}
+      {!fullscreen && !bare && rail("side")}
     </div>
   );
 }

@@ -26,6 +26,8 @@ import {
   type RenderQuality,
 } from "@/lib/create/quality";
 import { creditsLabel, defaultPick, pickCost } from "@/lib/create/pieces";
+import { CONCEPT_COST } from "@/lib/create/credits";
+import { CreditBadge } from "@/components/credits/credit-badge";
 import { QualityMenu } from "@/components/create/quality-menu";
 import { INSPIRATION_TYPES, pickProblem } from "@/lib/create/inspiration";
 import { shrinkInspiration, uploadInspiration } from "@/lib/create/inspiration-client";
@@ -94,6 +96,12 @@ export const PromptCard = React.forwardRef<
     sendLabel?: string;
     /** Why Generate waits while the box is empty. */
     emptyHint?: string;
+    /** Why Generate waits for something other than text or credits — every draft in use
+     *  (Home; the card saying so sits under the box). Absent: nothing else holds it. */
+    blockedHint?: string;
+    /** What Generate spends, on its badge. The AI workspace takes a whole product's build at
+     *  the start (owner 2026-12-03): 5, 8 or 11 by Quality, the first drawing included. */
+    price?: number;
   }
 >(function PromptCard(
   {
@@ -112,6 +120,8 @@ export const PromptCard = React.forwardRef<
     label = "Describe your electronics project",
     sendLabel = "Generate project",
     emptyHint = "describe your project first",
+    blockedHint,
+    price = CONCEPT_COST,
   },
   ref,
 ) {
@@ -406,6 +416,8 @@ export const PromptCard = React.forwardRef<
               canRender={canRender}
               label={sendLabel}
               emptyHint={emptyHint}
+              blockedHint={blockedHint}
+              price={price}
             />
           </div>
         </div>
@@ -504,18 +516,22 @@ function SendButton({
   label,
   emptyHint,
   canRender,
+  blockedHint,
+  price,
 }: {
   canRender: boolean;
+  price: number;
+  blockedHint?: string;
   onClick: () => void;
   submitting: boolean;
   hasText: boolean;
   label: string;
   emptyHint: string;
 }) {
-  if (!hasText || !canRender) {
+  if (!hasText || !canRender || blockedHint) {
     const why = !hasText
       ? emptyHint
-      : "not enough credits to render a concept";
+      : blockedHint ?? `not enough credits: it needs ${price}`;
     return (
       <button
         type="button"
@@ -551,6 +567,9 @@ function SendButton({
           strokeWidth={1.8}
         />
       </span>
+      {/* The first concept's price on the button that spends it (owner rule: a price before
+          credits move). The drawing starts on Generate: no project is asked first (2026-12-03). */}
+      {!submitting && <CreditBadge credits={price} onBrand />}
     </button>
   );
 }

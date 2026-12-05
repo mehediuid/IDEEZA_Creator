@@ -3,13 +3,14 @@
 // SaveStep — the name and details step before Save (owner decision 5;
 // P2-SAVE-2…7, 15, 16). One dialog, three modes, from `saveModeOf`:
 //
-// - new: "Save project" asks the project's name and description (the shared
-//   ProjectDetailsFields, with "Update with AI" on a multi-product build) and,
-//   when the build has two or more images, its first cover. A single-product
-//   build with no lineage can switch to join instead.
-// - join: "Add to {project}" — the project the setup question chose (a project
-//   page's "Add a product" chooses it), with every product the build holds. It
-//   asks nothing; Change swaps the project, or goes back to a new one.
+// - new / join: "Save {product}" asks where it goes, as two radio cards (owner
+//   2026-12-03: the project is asked at Save, never before the drawing):
+//   New project (the shared ProjectDetailsFields, with "Update with AI" on a
+//   multi-product build, and when the build has two or more images its first
+//   cover) or A project I have (the list). Several products only start a new
+//   project, unless the chat came from a project's "Add a product", which
+//   opens on that project. Whatever is saved stays a draft: saving never uses
+//   one of the plan's projects; publishing does.
 // - version: "Save version {n}" — a rebuild of a chat already saved (O2 makes
 //   it binding): the project, what changes, and nothing to type.
 //
@@ -44,6 +45,7 @@ import {
 } from "@/components/projects/project-details-fields";
 import { useStoreWrite } from "@/components/projects/details/use-store-write";
 import { ProjectRow, SavedDialog } from "@/components/projects/saved-dialog";
+import { ProjectChoices } from "./project-choices";
 import { useProjectBrief } from "@/lib/brief/project-brief";
 import { useCreateHistory, type BuildJob } from "@/lib/create/history";
 import { can } from "@/lib/manual/permissions";
@@ -145,12 +147,9 @@ function initialDraft(mode: SaveMode, defaults: SaveDefaults): SaveDraft {
   };
 }
 
-const NEW_PROJECT = "__new__";
 const NO_METADATA: ListingMetadata = { name: "", description: "", products: [], cover: null, at: 0 };
 /** Every control in the dialog is at least 44 px tall: the dialog is always under 640 px wide (P2-SAVE-16). */
 const TOUCH = "min-h-[var(--touch-min)]";
-const QUIET_TEXT_BUTTON =
-  "inline-flex min-h-[var(--touch-min)] items-center self-start rounded-sm text-md font-semibold text-text-secondary underline decoration-dotted underline-offset-4 outline-none transition-colors duration-normal ease-decelerate hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none";
 
 function productCount(p: ManualProject): number {
   return p.products?.length || 1;
@@ -206,14 +205,10 @@ function SaveDialog({ job, info: infoProp, onClose }: { job: BuildJob; info: Sav
   const joinTarget = joining && draft.joinId ? (joinable.find((p) => p.id === draft.joinId) ?? null) : null;
   const kind: "new" | "join" | "version" = version ? "version" : joining ? "join" : "new";
   const target: ManualProject | null = version?.project ?? joinTarget;
-  // A single product may switch to joining a project; several join only the one the setup question
-  // chose (a project's "Add a product"), and may still Change it.
+  // A single product may go into a project it has; several only start a new project, unless the
+  // chat came from a project's "Add a product" (owner 2026-11-24, report D10).
   const canJoin =
-    (info.mode.kind === "new" ? single && info.mode.canJoin : info.mode.kind === "join") && joinable.length > 0;
-
-  // The Change chooser. Open when join mode has no project yet.
-  const [changing, setChanging] = React.useState(false);
-  const choosing = kind === "join" && (changing || !joinTarget);
+    !version && (info.mode.kind === "new" ? single && info.mode.canJoin : info.mode.kind === "join") && joinable.length > 0;
 
   const gate = useWriteGuard(kind === "new" ? null : (target?.id ?? null));
   const blocked = kind !== "new" && target ? gate.reasonOf("addProduct") : null;
@@ -233,7 +228,6 @@ function SaveDialog({ job, info: infoProp, onClose }: { job: BuildJob; info: Sav
   const fieldsRef = React.useRef<ProjectDetailsFieldsHandle>(null);
   const nameRef = React.useRef<HTMLInputElement>(null);
   const primaryRef = React.useRef<HTMLButtonElement>(null);
-  const changeRef = React.useRef<HTMLButtonElement>(null);
   const chooserRef = React.useRef<HTMLDivElement>(null);
   const alertRef = React.useRef<HTMLDivElement>(null);
   const [shown, setShown] = React.useState<Record<DetailsField, boolean>>({ name: false, description: false });
@@ -241,17 +235,15 @@ function SaveDialog({ job, info: infoProp, onClose }: { job: BuildJob; info: Sav
   const aiProducts = React.useMemo(() => describedProductsOf(job), [job]);
   const choices = React.useMemo(() => coverChoicesOf(job), [job]);
 
-  // ── the plan's allowance (upgrade plan C5) ──
-  // Save never waits on it. The project question and the build gate (concept-chat.tsx) check the
-  // plan's projects before any credit moves, so a build that was paid for always saves — and so
-  // does a chat answered before the allowance existed (create-flow study D5).
-  const switchToJoin = () => {
+  // ── the plan's allowance ──
+  // Save never waits on it (owner 2026-12-03): what is saved stays a draft, and the plan's projects
+  // are counted only when a project is published (publish-dialog.tsx).
+  const pickMode = (m: "new" | "existing") => {
     setRefusal(null);
     // The project that went is out of the list; the maker picks another.
     setGone(null);
-    patch({ mode: "join", joinId: null });
-    setChanging(true);
-    window.requestAnimationFrame(() => chooserRef.current?.querySelector<HTMLElement>("button")?.focus());
+    patch({ mode: m === "new" ? "new" : "join" });
+    if (m === "new") window.requestAnimationFrame(() => fieldsRef.current?.focusName());
   };
 
   // ── saving ──
@@ -293,7 +285,6 @@ function SaveDialog({ job, info: infoProp, onClose }: { job: BuildJob; info: Sav
   if (infoProp.broken !== null && info.broken === null && !saving) {
     setInfo(infoProp);
     setDraft((d) => ({ ...d, mode: "new", joinId: null }));
-    setChanging(false);
   }
 
   // Storage full (P2-SAVE-15): the list goes back as it was, the text stays,
@@ -385,21 +376,21 @@ function SaveDialog({ job, info: infoProp, onClose }: { job: BuildJob; info: Sav
   // A join of several products names them all (a project's "Add a product", owner 2026-10-13).
   const joinNames = namesOf([job.title, ...(job.companions ?? []).map((c) => c.name)]);
   const n = version?.version ?? 0;
-  const title =
-    kind === "new" ? "Save project" : kind === "version" ? `Save version ${n}` : joinTarget ? `Add to ${joinTarget.name}` : "Add to a project";
+  const count = 1 + (job.companions?.length ?? 0);
+  const title = version ? `Save version ${n}` : single ? `Save ${product}` : `Save ${count} products`;
   const description =
-    kind === "new"
-      ? "Name it and say what it's for. You can change both later on the project page."
-      : kind === "version" && version
-        ? `This is a rebuild in the chat “${version.chatTitle}”, so it becomes version ${n} of ${version.project.name}. Version ${n - 1} stays in the project's history.`
-        : joinTarget
-          ? single
-            ? `${product} joins ${joinTarget.name} as a new product. The project's name and description stay as they are.`
-            : `${joinNames} join ${joinTarget.name} as new products. The project's name and description stay as they are.`
-          : single
-            ? `Pick the project ${product} joins. Its name and description stay as they are.`
-            : `Pick the project ${joinNames} join. Its name and description stay as they are.`;
-  const primaryLabel = kind === "new" ? "Save Project" : kind === "version" ? `Save version ${n}` : "Add to project";
+    version
+      ? `This is a rebuild in the chat “${version.chatTitle}”, so it becomes version ${n} of ${version.project.name}. Version ${n - 1} stays in the project's history.`
+      : single
+        ? "It stays a draft until you publish it. Saving doesn't use one of your plan's projects."
+        : "They stay a draft until you publish them. Saving doesn't use one of your plan's projects.";
+  const primaryLabel = version
+    ? `Save version ${n}`
+    : kind === "join"
+      ? joinTarget
+        ? `Add to ${joinTarget.name}`
+        : "Add to a project"
+      : "Save as new project";
   const reason = refusal ?? blocked;
   const reasonId = React.useId();
 
@@ -410,14 +401,7 @@ function SaveDialog({ job, info: infoProp, onClose }: { job: BuildJob; info: Sav
 
   const pickProject = (v: string) => {
     setRefusal(null);
-    setChanging(false);
-    if (v === NEW_PROJECT) {
-      patch({ mode: "new", joinId: null });
-      window.requestAnimationFrame(() => fieldsRef.current?.focusName());
-      return;
-    }
     patch({ mode: "join", joinId: v });
-    window.requestAnimationFrame(() => changeRef.current?.focus());
   };
 
   // The save held: the same frame's place now says so (SavedDialog). A project gone from this
@@ -438,6 +422,33 @@ function SaveDialog({ job, info: infoProp, onClose }: { job: BuildJob; info: Sav
       />
     );
   }
+
+  // The new project's own fields: its name and description, and its first cover when the build
+  // has two or more images.
+  const newFields = (
+    <>
+      <ProjectDetailsFields
+        ref={fieldsRef}
+        nameRef={nameRef}
+        name={draft.name}
+        description={draft.description}
+        onNameChange={(v) => patch({ name: v })}
+        onDescriptionChange={(v) => patch({ description: v })}
+        otherNames={otherNames}
+        shown={shown}
+        onShow={(f) => setShown((s) => (s[f] ? s : { ...s, [f]: true }))}
+        onSubmit={submit}
+        aiProducts={aiProducts}
+      />
+      {choices.length >= 2 && (
+        <CoverPicker
+          choices={choices}
+          value={choices.some((c) => c.productId === draft.coverProductId) ? draft.coverProductId : choices[0].productId}
+          onChange={(id) => patch({ coverProductId: id })}
+        />
+      )}
+    </>
+  );
 
   return (
     <>
@@ -506,85 +517,48 @@ function SaveDialog({ job, info: infoProp, onClose }: { job: BuildJob; info: Sav
           {gone && <Banner tone="attention">{gone}</Banner>}
           {kind === "new" && info.broken && <Banner tone="attention">{info.broken}</Banner>}
 
-          {kind === "new" && (
+          {kind !== "version" && (canJoin ? (
+            <div className="flex flex-col gap-5">
+              <p className="m-0 text-md font-medium leading-md text-text-primary">Where should it go?</p>
+              <ProjectChoices
+                label="Where should it go?"
+                mode={kind === "join" ? "existing" : "new"}
+                onMode={pickMode}
+                newWhy={single ? `${product} becomes its first product.` : `${joinNames} become its first products.`}
+                existingWhy={single ? `${product} joins it as a new product.` : "They join it as new products."}
+                newBody={newFields}
+                existingBody={
+                  <div ref={chooserRef} className="flex flex-col gap-4">
+                    <SelectMenu
+                      label="Project"
+                      placeholder="Choose a project"
+                      value={joinTarget?.id ?? null}
+                      onChange={pickProject}
+                      options={joinable.map((p) => ({
+                        value: p.id,
+                        label: p.name,
+                        sub: `${countLabel(productCount(p))} · updated ${formatShortDate(p.updatedAt, now)}`,
+                      }))}
+                    />
+                    {joinTarget && (
+                      <p className="m-0 text-sm leading-sm text-text-secondary">
+                        Its name and description stay as they are.
+                      </p>
+                    )}
+                  </div>
+                }
+              />
+            </div>
+          ) : (
             <>
-              <ProjectDetailsFields
-                ref={fieldsRef}
-                nameRef={nameRef}
-                name={draft.name}
-                description={draft.description}
-                onNameChange={(v) => patch({ name: v })}
-                onDescriptionChange={(v) => patch({ description: v })}
-                otherNames={otherNames}
-                shown={shown}
-                onShow={(f) => setShown((s) => (s[f] ? s : { ...s, [f]: true }))}
-                onSubmit={submit}
-                aiProducts={aiProducts}
-                afterName={
-                  canJoin ? (
-                    <button
-                      type="button"
-                      className={QUIET_TEXT_BUTTON}
-                      onClick={switchToJoin}
-                    >
-                      Add it to a project you already have instead
-                    </button>
-                  ) : null
-                }
-              />
-              {choices.length >= 2 && (
-                <CoverPicker
-                  choices={choices}
-                  value={choices.some((c) => c.productId === draft.coverProductId) ? draft.coverProductId : choices[0].productId}
-                  onChange={(id) => patch({ coverProductId: id })}
-                />
+              {!single && (
+                <p className="m-0 text-md leading-md text-text-secondary">
+                  {count} products start one new project together.
+                </p>
               )}
+              {newFields}
             </>
-          )}
-
-          {kind === "join" &&
-            (choosing ? (
-              <div ref={chooserRef}>
-                <SelectMenu
-                  label="Project"
-                  placeholder="Choose a project"
-                  value={joinTarget?.id ?? null}
-                  onChange={pickProject}
-                  options={[
-                    { value: NEW_PROJECT, label: "+ New project", sub: "This product becomes its first." },
-                    ...joinable.map((p) => ({
-                      value: p.id,
-                      label: p.name,
-                      sub: `${countLabel(productCount(p))} · updated ${formatShortDate(p.updatedAt, now)}`,
-                      section: "Your projects",
-                    })),
-                  ]}
-                />
-              </div>
-            ) : joinTarget ? (
-              <ProjectRow
-                project={joinTarget}
-                cover={coverOf(joinTarget, buildsOf(joinTarget, builds))}
-                meta={`${countLabel(productCount(joinTarget))} · updated ${formatShortDate(joinTarget.updatedAt, now)}`}
-                action={
-                  <Button
-                    ref={changeRef}
-                    type="button"
-                    hierarchy="ghost"
-                    size="md"
-                    onClick={() => {
-                      setChanging(true);
-                      window.requestAnimationFrame(() =>
-                        chooserRef.current?.querySelector<HTMLElement>("button")?.focus(),
-                      );
-                    }}
-                    className={TOUCH}
-                  >
-                    Change
-                  </Button>
-                }
-              />
-            ) : null)}
+          ))}
 
           {kind === "version" && version && (
             <>

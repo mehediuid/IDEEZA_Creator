@@ -2,7 +2,7 @@
 // lives in the ConceptChat orchestrator (state, generation, confirm).
 
 import * as React from "react";
-import { ConceptChat } from "@/components/create/concept-chat";
+import { ChatRoute } from "@/components/ai-workspace/chat-route";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Concept chat · IDEEZA" };
@@ -13,5 +13,5 @@ export default async function ChatPage({
   params: Promise<{ chatId: string }>;
 }) {
   const { chatId } = await params;
-  return <ConceptChat chatId={chatId} />;
+  return <ChatRoute chatId={chatId} />;
 }

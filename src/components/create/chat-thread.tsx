@@ -538,7 +538,7 @@ export function ChatThread({
 }
 
 /** One built product's concept, as the build booked it. */
-type BuiltConcept = {
+export type BuiltConcept = {
   productId: string;
   name: string;
   conceptLabel?: string;
@@ -558,7 +558,7 @@ type BuiltConcept = {
  *  with. A record, not a workspace: no tick, no remove, no Refine, no
  *  Regenerate, no spec button — the build above is the thing to look at, and
  *  the rail's row opens the full spec. */
-function BuiltFrom({ items }: { items: BuiltConcept[] }) {
+export function BuiltFrom({ items }: { items: BuiltConcept[] }) {
   return (
     <ul
       role="list"

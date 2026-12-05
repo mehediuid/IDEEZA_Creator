@@ -42,8 +42,10 @@ import { useCreatePlan } from "@/lib/create/plan";
 import { useManualProjects } from "@/lib/manual/projects";
 import { useCredits } from "@/lib/create/credits";
 import { WHOLE_PRODUCT_COSTS } from "@/lib/create/pieces";
-import { fitsYou, takesPlanSlot, usageOf } from "@/lib/create/upsell";
+import { fitsYou, usageOf } from "@/lib/create/upsell";
+import { useProjectRoom } from "@/components/projects/project-limit";
 import {
+  DRAFTS_PER_PROJECT,
   HIGH_VIDEO_TIER,
   PLANS,
   YEARLY_OFF,
@@ -80,13 +82,14 @@ export function PlansPanel() {
   const [synced, setSynced] = React.useState(false);
   // Upgrade plan E1: what you used in the last 30 days, and the smallest plan that covers it.
   const { hydrated: creditsReady, ledger } = useCredits();
-  const { hydrated: projectsReady, projects } = useManualProjects();
   const [now] = React.useState(() => Date.now());
-  const usage = usageOf(ledger, projects.filter((p) => takesPlanSlot(p.id)).length, now);
+  // Projects count once published (owner 2026-12-03).
+  const room = useProjectRoom();
+  const usage = usageOf(ledger, room.held, now);
   // A plan above yours that covers it is named; otherwise your own plan covers it (never a nudge down).
   const fitTier = fitsYou(usage);
   const fit = PLAN_ORDER.indexOf(fitTier) > PLAN_ORDER.indexOf(sub.tier) ? fitTier : sub.tier;
-  const showUse = hydrated && creditsReady && projectsReady && (usage.credits > 0 || usage.projects > 0);
+  const showUse = hydrated && creditsReady && room.ready && (usage.credits > 0 || usage.projects > 0);
 
   // Open on the cycle you pay by, once the plan is read.
   if (hydrated && !synced) {
@@ -114,7 +117,7 @@ export function PlansPanel() {
           {showUse && (
             <p className="max-w-[62ch] text-md leading-md text-text-secondary">
               Last 30 days: {usage.credits.toLocaleString("en-US")} {usage.credits === 1 ? "credit" : "credits"} ·{" "}
-              {usage.projects.toLocaleString("en-US")} {usage.projects === 1 ? "project" : "projects"}.{" "}
+              {usage.projects.toLocaleString("en-US")} published {usage.projects === 1 ? "project" : "projects"}.{" "}
               <strong className="font-semibold text-text-primary">
                 {fit === sub.tier ? `Your ${planOf(fit).name} plan covers that.` : `${planOf(fit).name} fits you.`}
               </strong>
@@ -224,7 +227,8 @@ function Features({ plan: p, className }: { plan: Plan; className?: string }) {
   const discount = discountFor(p.tier, "monthly");
   const rows = [
     p.queue.replace(/, peak waits possible$/, " (peak waits possible)").replace(/, shortest waits$/, " (shortest waits)"),
-    `${n(p.projects)} ${p.projects === 1 ? "project" : "projects"} • ${n(p.exports)} exports`,
+    `${n(p.projects)} published ${p.projects === 1 ? "project" : "projects"} • ${n(p.projects * DRAFTS_PER_PROJECT)} drafts`,
+    `${n(p.exports)} exports a month`,
     `${p.contributors === 0 ? "No contributors" : `${n(p.contributors)} ${p.contributors === 1 ? "contributor" : "contributors"}`} • Mint, list and buy`,
     ...(discount > 0 ? [`${pct(discount)} off AI credits (${pct(discountFor(p.tier, "yearly"))} yearly)`] : []),
     ...(p.tier === HIGH_VIDEO_TIER ? ["720p AI video"] : []),
@@ -353,7 +357,8 @@ export const COMPARE: { group: string; rows: Row[] }[] = [
   {
     group: "Projects & products",
     rows: [
-      { label: "Projects", values: PLANS.map((p) => p.projects) },
+      { label: "Published projects", values: PLANS.map((p) => p.projects) },
+      { label: "Drafts", values: PLANS.map((p) => p.projects * DRAFTS_PER_PROJECT) },
       { label: "Public and private components", values: [false, 5, 20, "Unlimited"] },
       { label: "Exports / month", values: PLANS.map((p) => p.exports) },
       { label: "Contributors", values: PLANS.map((p) => p.contributors || false) },
@@ -500,6 +505,10 @@ export const FAQ: Record<FaqTab, { q: string; a: string }[]> = {
     {
       q: "Is IDEEZA priced on usage or a subscription?",
       a: "Both, kept simple. Free gives its AI credits once; a paid plan adds AI credits every month. Every plan sets how many projects, exports and contributors you have. AI work spends credits, and you can buy more credits any time.",
+    },
+    {
+      q: "When does a project count toward my plan?",
+      a: "Only when you publish it: Keep private, Give to the community or Sell. Everything AI makes, and every project you save, stays a draft until then. Drafts have their own allowance, twice your plan's projects: Free keeps 6, Tinkerer 10, Builder 40 and Disruptor 100.",
     },
     { q: "What does a credit pay for?", a: `AI work. A concept render (a first draft, a refine or a regenerate) uses 1 credit, and a build uses ${WHOLE_PRODUCT_COSTS} for each product in it, by its Quality.` },
     {
@@ -674,8 +683,10 @@ function Helpful({ vote, onVote }: { vote: "up" | "down" | undefined; onVote: (v
  *  contributors on any one of them. */
 export function usePlanUsage(): { projects: number; mostContributors: number } {
   const { projects } = useManualProjects();
+  // Projects count once published (owner 2026-12-03); a draft never does.
+  const room = useProjectRoom();
   return {
-    projects: projects.filter((p) => takesPlanSlot(p.id)).length,
+    projects: room.held,
     mostContributors: projects.reduce((m, p) => Math.max(m, p.contributors?.length ?? 0), 0),
   };
 }
@@ -700,10 +711,10 @@ function UsagePreview({ to }: { to: Plan }) {
   const rows = [
     {
       label: "Projects",
-      line: `You have ${n(usage.projects)}. ${to.name} allows ${n(to.projects)}.`,
+      line: `You have ${n(usage.projects)} published. ${to.name} allows ${n(to.projects)}.`,
       used: usage.projects,
       amount: to.projects,
-      verb: "created",
+      verb: "published",
     },
     {
       label: "Contributors",

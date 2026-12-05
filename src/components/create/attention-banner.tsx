@@ -27,6 +27,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { isWorkspaceChat } from "@/lib/ai-run/store";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -122,6 +123,8 @@ export function BuildAttentionBanner() {
   // to take the maker somewhere else, is offering them the page they are
   // already standing on.
   if (job.chatId && pathname === `/chat/${job.chatId}`) return null;
+  // The AI workspace shows its own build (owner 2026-12-03): no toast over it.
+  if (job.chatId && pathname === `/ai/${job.chatId}`) return null;
 
   // A system failure (the whole job died on our side, not the maker's)
   // gets its own tone and copy — it is not "a piece failed", it's
@@ -169,7 +172,8 @@ export function BuildAttentionBanner() {
   // pipeline and its output are. /build/<id> stays as the destination for a
   // job whose chat this browser no longer holds. A paused build's way out is
   // the Buy credits dialog, in place: the build starts once it's covered.
-  const ctaHref = job.chatId ? `/chat/${job.chatId}` : `/build/${job.id}`;
+  // A build from the AI workspace opens there; /chat/<id> would also send it on (chat-route.tsx).
+  const ctaHref = job.chatId ? (isWorkspaceChat(job.chatId) ? `/ai/${job.chatId}` : `/chat/${job.chatId}`) : `/build/${job.id}`;
   const ctaClass =
     "inline-flex h-[36px] shrink-0 items-center gap-4 rounded-lg bg-bg-brand px-7 text-sm font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus";
 

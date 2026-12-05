@@ -10,6 +10,7 @@ import * as React from "react";
 import { ArrowDown01Icon, DashboardSpeed02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Menu } from "@/components/ideeza/menu";
+import { Button } from "@/components/ideeza/button";
 import { cn } from "@/lib/utils";
 import { QUALITIES, QUALITY_INFO, type RenderQuality } from "@/lib/create/quality";
 import { OUTLINE_BUTTON_SM } from "./buttons";
@@ -24,8 +25,9 @@ export function QualityMenu({
   value: RenderQuality;
   onChange: (q: RenderQuality) => void;
   /** `toolbar`: the Home composer's quiet 40 px row. `card`: the 32 px
-   *  outline a card's section heading uses. */
-  variant: "toolbar" | "card";
+   *  outline a card's section heading uses. `button`: the DS A01 ghost
+   *  button (the AI workspace's composer, drawn from DS parts only). */
+  variant: "toolbar" | "card" | "button";
   /** What a level costs, said after its line ("5 credits"). */
   price?: (q: RenderQuality) => string;
   /** Whose Quality this is, for a reader on a card with several beside it. */
@@ -43,7 +45,21 @@ export function QualityMenu({
         selected: q === value,
         onSelect: () => onChange(q),
       }))}
-      trigger={(props, { open }) => (
+      trigger={(props, { open }) =>
+        variant === "button" ? (
+          <Button
+            {...props}
+            type="button"
+            hierarchy="ghost"
+            size="md"
+            aria-label={name ? `Quality for ${name}: ${label}` : `Quality: ${label}`}
+            iconLeading={<Icon icon={DashboardSpeed02Icon} />}
+            iconTrailing={<Icon icon={ArrowDown01Icon} />}
+            className={cn(open && "bg-bg-subtle text-text-primary")}
+          >
+            {`${label} quality`}
+          </Button>
+        ) : (
         <button
           {...props}
           type="button"
@@ -64,7 +80,8 @@ export function QualityMenu({
           {label} quality
           <Icon icon={ArrowDown01Icon} size={variant === "card" ? 14 : 16} />
         </button>
-      )}
+        )
+      }
     />
   );
 }

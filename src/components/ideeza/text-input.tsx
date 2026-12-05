@@ -146,10 +146,14 @@ export interface TextareaProps extends Omit<React.TextareaHTMLAttributes<HTMLTex
   onValueChange?: (value: string) => void;
   invalid?: boolean;
   containerClassName?: string;
+  /** Controls drawn inside the field, under the text — a prompt box's quality menu and Send (owner
+   *  2026-12-05: "quality and Send are best inside the text box"). The field stays one box and lights
+   *  while anything in it has focus. */
+  footer?: React.ReactNode;
 }
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { value, onValueChange, invalid, disabled, rows = 4, className, containerClassName, ...props },
+  { value, onValueChange, invalid, disabled, rows = 4, className, containerClassName, footer, ...props },
   ref,
 ) {
   const s = SIZES.md;
@@ -157,7 +161,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
   // 14 across, 8 below. Height stays the caller's `rows`.
   return (
     <div
-      className={cn(shell(invalid, disabled), containerClassName)}
+      className={cn(shell(invalid, disabled), footer != null && "flex-col", containerClassName)}
       style={{ borderRadius: "var(--radius-xl)", borderWidth: "var(--border-width-1-5)" }}
     >
       <textarea
@@ -170,6 +174,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
         style={{ paddingInline: "var(--spacing-7)" }}
         {...props}
       />
+      {footer != null && <div className="flex items-center gap-[var(--spacing-2)] px-[var(--spacing-4)] pb-[var(--spacing-4)]">{footer}</div>}
     </div>
   );
 });

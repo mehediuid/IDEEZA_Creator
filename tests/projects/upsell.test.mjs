@@ -82,19 +82,27 @@ test("C5 at the build gate: only a build that would make a new project checks th
   assert.equal(U.buildMakesNewProject("", have, ["proj_gone"]), true, "the chat's project was deleted");
 });
 
-test("C5: the plan's projects are checked at the question and the build gate, never at Save", () => {
+test("Projects count at Publish; drafts at a new idea; never at the question, the build gate or Save (owner 2026-12-03)", () => {
   const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
-  const save = src("components/create/save-step.tsx");
-  assert.ok(!/useProjectRoom|ProjectLimitCard/.test(save), "Save never waits on the plan's projects");
-  const chat = src("components/create/concept-chat.tsx");
-  assert.match(chat, /projectLimit=\{gateLimit\}/);
-  assert.match(chat, /room\.full && gateNeedsRoom/);
-  const gate = src("components/create/confirm-build-dialog.tsx");
-  assert.match(gate, /<ProjectLimitCard/);
-  assert.match(gate, /\{!limited && \(/, "the Build button and the spend lines go while the card shows");
-  const setup = src("components/create/setup-turn.tsx");
-  // Owner 2026-11-24 withdrew D3: several products always start a new project (Add a product's project aside).
-  assert.match(setup, /const choosing = \(!multi && projects\.length > 0\) \|\| addTo !== null;/, "only one product picks a project you have");
+  for (const f of ["components/create/save-step.tsx", "components/create/concept-chat.tsx", "components/create/confirm-build-dialog.tsx", "components/create/setup-turn.tsx"]) {
+    assert.ok(!/useProjectRoom|ProjectLimitCard|useDraftRoom|DraftLimitCard/.test(src(f)), `${f} never waits on the plan`);
+  }
+  const publish = src("components/projects/details/publish-dialog.tsx");
+  assert.match(publish, /const usesProject = status === "draft";/, "only a Draft going out uses a project");
+  assert.match(publish, /<ProjectLimitCard projectName=\{projectName\} onKeepDraft=\{onClose\} \/>/);
+  assert.match(src("components/brief/mint-page.tsx"), /status === "draft" && room\.full/, "every other way into the mint flow checks too");
+  const limit = src("components/projects/project-limit.tsx");
+  assert.match(limit, /\(status === "draft" \? drafts : published\)\.push\(p\)/, "a project counts by the status its page shows");
+  const home = src("components/dashboard/workspace-prompt.tsx");
+  assert.match(home, /const draftsFull = !addToId && draftRoom\.full;/, "adding to a project makes no new draft");
+  assert.match(home, /<DraftLimitCard/);
+  assert.match(src("components/dashboard/project-info-modal.tsx"), /const room = useDraftRoom\(\);/, "Build manually's new project is a draft");
+});
+
+test("drafts: twice the plan's projects, full at the allowance", () => {
+  assert.deepEqual(["free", "tinkerer", "builder", "disruptor"].map((t) => U.draftsAllowed(t)), [6, 10, 40, 100]);
+  assert.equal(U.draftRoom("free", 5).full, false);
+  assert.equal(U.draftRoom("free", 6).full, true);
 });
 
 test("one capped card a day across the app; the same card keeps showing that day", () => {
