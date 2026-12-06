@@ -518,7 +518,7 @@ export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
           ),
           h2("Back in My projects"),
           p(
-            "My projects lists every project, with the tabs All, Draft, Minted, Listed and Sold, a Showcase only filter, search and sort. Each card shows its status and a hint about the next step, such as Next: mint.",
+            "My projects lists every project, with the tabs All, Draft, Minted, Listed and Sold, a Showcase only filter, search and sort. Each card shows its status and a hint about the next step, such as Next: publish.",
           ),
         ],
       },

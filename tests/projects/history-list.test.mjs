@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-const { promptEntries, buildEntries, filterCounts, narrowBuilds, narrowPrompts, parseFilter, parseTab, durationLabel } =
+const { promptEntries, buildEntries, chatHref, filterCounts, narrowBuilds, narrowPrompts, parseFilter, parseTab, durationLabel } =
   await import("../../.tmp-test/lib/create/history-list.js");
 const { stampItemTimes, itemDuration } = await import("../../.tmp-test/lib/create/item-times.js");
 
@@ -67,6 +67,23 @@ test("a build reads as one status; an earlier build of a live chat is older and 
   assert.equal(rows[2].older, false);
   assert.equal(rows[2].href, "/build/orphan");
   assert.equal(rows[0].href, "/chat/c");
+});
+
+test("a chat that is an AI workspace run opens /ai/<id> from both lists; the rest keep their old pages", () => {
+  const ws = new Set(["w"]);
+  assert.equal(chatHref("w", ws), "/ai/w");
+  assert.equal(chatHref("c", ws), "/chat/c");
+  assert.equal(chatHref("w"), "/chat/w");
+
+  const prompts = promptEntries([chat("w", 20), chat("c", 10)], [], ws);
+  assert.deepEqual(prompts.map((p) => p.href), ["/ai/w", "/chat/c"]);
+
+  const rows = buildEntries(
+    [build("bw", "w", 30), build("old", "w", 25), build("bc", "c", 20), build("orphan", "gone", 5)],
+    new Set(["w", "c"]),
+    new Set(["w", "gone"]),
+  );
+  assert.deepEqual(rows.map((r) => r.href), ["/ai/w", "/ai/w", "/chat/c", "/build/orphan"]);
 });
 
 test("each product's artifacts are its steps, skipped ones left out, with how long each took", () => {

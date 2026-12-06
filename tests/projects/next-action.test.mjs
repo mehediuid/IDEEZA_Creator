@@ -162,9 +162,9 @@ test("§3.6.3 · the kinds open-editor, relist and view-listing never appear, in
 /** The card's hint, state by state: the next step when there is one, else the outcome. */
 const HINTS = [
   ["Draft, a newer version ready", projectSummary(built, { builds: BUILDS, brief: null, videoJobs: [], now: NOW }), "Next: review version 2"],
-  ["Draft, Brief started", summaryOf(project({ status: "draft" }), draft({ intent: "sell" }, "preview")), "Next: mint"],
-  ["Draft, no Brief", summaryOf(project({ status: "draft" }), null), "Next: mint"],
-  ["Draft, a newer version still building", projectSummary(built, { builds: [BUILDS[0], { ...BUILDS[1], items: BUILDS[1].items.map((i) => ({ ...i, status: "running", progress: 50 })) }], brief: null, videoJobs: [], now: NOW }), "Next: mint"],
+  ["Draft, Brief started", summaryOf(project({ status: "draft" }), draft({ intent: "sell" }, "preview")), "Next: publish"],
+  ["Draft, no Brief", summaryOf(project({ status: "draft" }), null), "Next: publish"],
+  ["Draft, a newer version still building", projectSummary(built, { builds: [BUILDS[0], { ...BUILDS[1], items: BUILDS[1].items.map((i) => ({ ...i, status: "running", progress: 50 })) }], brief: null, videoJobs: [], now: NOW }), "Next: publish"],
   ["Private, never listed", summaryOf(project({ mint: lazy }), SELL), "Next: sell"],
   ["Private, the listing removed", summaryOf(project({ mint: lazy }), SELL, market({ listings: [listing({ status: "removed", endedAt: NOW })] })), "Next: sell"],
   ["Private, the maker holds 0 %", summaryOf(project({ mint: lazy, contributors: [coOwnerAll] }), SELL), "Minted privately"],

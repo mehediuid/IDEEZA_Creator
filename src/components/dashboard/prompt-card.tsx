@@ -26,6 +26,7 @@ import {
   type RenderQuality,
 } from "@/lib/create/quality";
 import { creditsLabel, defaultPick, pickCost } from "@/lib/create/pieces";
+import { CONCEPT_COST } from "@/lib/create/credits";
 import { QualityMenu } from "@/components/create/quality-menu";
 import { INSPIRATION_TYPES, pickProblem } from "@/lib/create/inspiration";
 import { shrinkInspiration, uploadInspiration } from "@/lib/create/inspiration-client";
@@ -94,6 +95,12 @@ export const PromptCard = React.forwardRef<
     sendLabel?: string;
     /** Why Generate waits while the box is empty. */
     emptyHint?: string;
+    /** Why Generate waits for something other than text or credits — every draft in use
+     *  (Home; the card saying so sits under the box). Absent: nothing else holds it. */
+    blockedHint?: string;
+    /** What one product spends: Generate waits while the balance can't cover it. No price on the
+     *  button itself (owner 2026-12-06: the "8 / product" badge removed, Generate as on main). */
+    price?: number;
   }
 >(function PromptCard(
   {
@@ -112,6 +119,8 @@ export const PromptCard = React.forwardRef<
     label = "Describe your electronics project",
     sendLabel = "Generate project",
     emptyHint = "describe your project first",
+    blockedHint,
+    price = CONCEPT_COST,
   },
   ref,
 ) {
@@ -406,6 +415,8 @@ export const PromptCard = React.forwardRef<
               canRender={canRender}
               label={sendLabel}
               emptyHint={emptyHint}
+              blockedHint={blockedHint}
+              price={price}
             />
           </div>
         </div>
@@ -504,18 +515,22 @@ function SendButton({
   label,
   emptyHint,
   canRender,
+  blockedHint,
+  price,
 }: {
   canRender: boolean;
+  price: number;
+  blockedHint?: string;
   onClick: () => void;
   submitting: boolean;
   hasText: boolean;
   label: string;
   emptyHint: string;
 }) {
-  if (!hasText || !canRender) {
+  if (!hasText || !canRender || blockedHint) {
     const why = !hasText
       ? emptyHint
-      : "not enough credits to render a concept";
+      : blockedHint ?? `not enough credits: each product needs ${price}`;
     return (
       <button
         type="button"

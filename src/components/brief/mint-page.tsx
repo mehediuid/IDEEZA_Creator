@@ -10,6 +10,10 @@
 // - otherwise the flow: a draft's next step, or a minted Brief's read-only
 //   success step.
 // The old addresses (/project/<slug>/brief, /build/<id>/brief) redirect here.
+//
+// A Draft going out uses one of the plan's projects (owner 2026-12-03). The Publish dialog checks
+// that first; this page checks it again for every other way in (Earn, a link): with every project
+// in use, the plan's card stands in for the flow, and the draft stays as it is.
 
 import * as React from "react";
 import dynamic from "next/dynamic";
@@ -19,6 +23,10 @@ import { Icon } from "@/components/dashboard/icon";
 import { StateCard, buttonVariants } from "@/components/ideeza";
 import { NARROW_COLUMN, Page } from "@/components/ideeza/page";
 import { ProjectNotFound } from "@/components/projects/details/page-states";
+import { ProjectLimitCard, useProjectRoom } from "@/components/projects/project-limit";
+import { useStatusOf } from "@/components/projects/saved-dialog";
+import { useRouter } from "next/navigation";
+import type { ManualProject } from "@/lib/manual/projects";
 import { earnHref } from "@/lib/manual/earn-route";
 import { useManualProjects } from "@/lib/manual/projects";
 import { useMarket } from "@/lib/market/market-store";
@@ -46,6 +54,28 @@ export function MintPage({ id }: { id: string }) {
   if (!project) return <ProjectNotFound id={id} />;
   if (opens === undefined) return <MintSkeleton />;
   if (!opens) return <NoBrief name={project.name} href={earnHref(project.id, "sell")} />;
+  return <MintGate project={project} />;
+}
+
+/** The flow, unless this Draft would go out past the plan's projects. */
+function MintGate({ project }: { project: ManualProject }) {
+  const status = useStatusOf(project);
+  const room = useProjectRoom();
+  const router = useRouter();
+  if (!room.ready) return <MintSkeleton />;
+  if (status === "draft" && room.full) {
+    return (
+      <Page>
+        <div className={cn(NARROW_COLUMN, "flex flex-col gap-8")}>
+          <h1 className="m-0 text-xl font-semibold leading-xl text-text-primary">Publish {project.name}</h1>
+          <ProjectLimitCard
+            projectName={project.name}
+            onKeepDraft={() => router.push(`/projects/${encodeURIComponent(project.id)}`)}
+          />
+        </div>
+      </Page>
+    );
+  }
   return <BriefApp key={project.id} projectId={project.id} />;
 }
 

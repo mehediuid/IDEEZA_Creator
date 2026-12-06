@@ -35,7 +35,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "./icon";
 import { Button, ModalFrame } from "@/components/ideeza";
-import { ProjectLimitCard, useProjectRoom } from "@/components/projects/project-limit";
+import { DraftLimitCard, useDraftRoom } from "@/components/projects/project-limit";
 import {
   ProjectDetailsFields,
   type DetailsField,
@@ -84,15 +84,16 @@ function ProjectInfoDialog({ onClose }: { onClose: () => void }) {
   const choiceMsgId = React.useId();
 
   const isNew = choice === NEW_SENTINEL;
-  // The plan's allowance (upgrade plan C5): a new project past it waits for a bigger plan.
-  const room = useProjectRoom();
+  // A new project starts as a draft (owner 2026-12-03): it waits only when every draft on the plan
+  // is in use. The plan's projects are counted when a project is published, never here.
+  const room = useDraftRoom();
   const newBlocked = isNew && room.full;
   const existing = !isNew && choice ? (openable.find((p) => p.id === choice) ?? null) : null;
   const otherNames = React.useMemo(() => projects.map((p) => p.name), [projects]);
 
   const submit = () => {
     if (leaving) return;
-    // Upgrade plan decision 2: a new project past the plan's allowance waits; opening one you have doesn't.
+    // Every draft in use: a new project waits; opening one you have doesn't.
     if (newBlocked) return;
     if (isNew) {
       const nameCheck = checkProjectName(name, otherNames, PROJECT_NAME_MAX);
@@ -198,19 +199,7 @@ function ProjectInfoDialog({ onClose }: { onClose: () => void }) {
           )}
         </div>
 
-        {newBlocked && (
-          <ProjectLimitCard
-            onUseExisting={
-              openable.length > 0
-                ? () => {
-                    setChoice("");
-                    selectRef.current?.focus();
-                  }
-                : undefined
-            }
-            useExistingLabel="Open a project I have"
-          />
-        )}
+        {newBlocked && <DraftLimitCard />}
         {isNew && !newBlocked && (
           <ProjectDetailsFields
             ref={fieldsRef}

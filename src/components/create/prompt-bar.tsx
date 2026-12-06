@@ -36,6 +36,8 @@ export function PromptBar({
   heldMessage,
   onHeldChange,
   enhanceMode = "brief",
+  tools = true,
+  leading,
 }: {
   /** Return false to keep the draft — the host couldn't act on it (nothing
    *  is selected to change), and clearing it would lose what was typed. */
@@ -62,6 +64,10 @@ export function PromptBar({
    *  is not a project idea: rewritten as one it came back as a different
    *  product ("make it matte black" → a whole new sensor spec). */
   enhanceMode?: "brief" | "change";
+  /** False: the box and Send only, no voice input or Enhance (the AI workspace, as the dev flow's). */
+  tools?: boolean;
+  /** Controls at the start of the row under the box (the AI workspace's quality and Steps and costs). */
+  leading?: React.ReactNode;
 }) {
   const [value, setValue] = React.useState("");
   const [refining, setRefining] = React.useState(false);
@@ -227,7 +233,8 @@ export function PromptBar({
           {/* No attach button until an image can go with the message — it
               was permanently disabled, a control that offered only a reason. */}
           <div className="flex items-center gap-2">
-            <ToolbarIconButton
+            {leading}
+            {tools && <ToolbarIconButton
               ariaLabel={
                 voice.supported
                   ? "Use voice input"
@@ -236,16 +243,18 @@ export function PromptBar({
               onClick={voice.supported ? voice.start : undefined}
               icon={Mic01Icon}
               disabled={!voice.supported}
-            />
+            />}
           </div>
 
           <div className="flex items-center gap-4">
-            <EnhanceButton
-              onClick={enhance}
-              refining={refining}
-              disabled={!hasText || refining}
-              mode={enhanceMode}
-            />
+            {tools && (
+              <EnhanceButton
+                onClick={enhance}
+                refining={refining}
+                disabled={!hasText || refining}
+                mode={enhanceMode}
+              />
+            )}
             <SendButton
               onClick={send}
               hasText={hasText}

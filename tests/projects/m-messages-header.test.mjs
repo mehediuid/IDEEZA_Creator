@@ -82,8 +82,8 @@ test("the tab bar: the current tab in brand, the others one grey, the AI orb 40"
 
 test("every text box scrolls with a thin round DS bar, not the browser's (reset.css, web and phone)", () => {
   const reset = readFileSync(new URL("../../src/styles/reset.css", import.meta.url), "utf8");
-  assert.match(reset, /textarea::-webkit-scrollbar-thumb \{[^}]*border-radius: var\(--radius-full\);[^}]*background: var\(--color-border-strong\);[^}]*background-clip: padding-box;/);
-  assert.match(reset, /textarea::-webkit-scrollbar-track \{[^}]*margin-block: var\(--spacing-4\);/);
+  assert.match(reset, /textarea::-webkit-scrollbar-thumb,\s*\.ds-scroll::-webkit-scrollbar-thumb \{[^}]*border-radius: var\(--radius-full\);[^}]*background: var\(--color-border-strong\);[^}]*background-clip: padding-box;/);
+  assert.match(reset, /textarea::-webkit-scrollbar-track,\s*\.ds-scroll::-webkit-scrollbar-track \{[^}]*margin-block: var\(--spacing-4\);/);
   // One rule for all: the chat's text box has no scroll bar of its own.
   assert.doesNotMatch(read("messages/composer.tsx"), /webkit-scrollbar/);
 });

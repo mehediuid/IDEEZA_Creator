@@ -5,6 +5,7 @@
 // presets (47167:27643) and the exit button (47167:27644).
 
 import * as React from "react";
+import { cn } from "@/lib/utils";
 import {
   Cancel01Icon,
   FullScreenIcon,
@@ -30,18 +31,28 @@ const TOOLBAR: Array<{ id: CameraCommand | "fullscreen"; label: string; icon: Ic
 export function Toolbar({
   onCamera,
   onFullscreen,
+  withFullscreen = true,
+  quiet = false,
 }: {
   onCamera: (c: CameraCommand) => void;
   onFullscreen: () => void;
+  /** False: only the camera buttons (the AI workspace's bare viewer). */
+  withFullscreen?: boolean;
+  /** The AI workspace's edge-to-edge viewer: the toolbar floats on the surface colour with the DS hairline
+   *  instead of the bright edge, so it sits quietly on the model's ground (owner 2026-12-05, "Change more"). */
+  quiet?: boolean;
 }) {
   return (
     <div
       role="toolbar"
       aria-label="View"
       aria-orientation="vertical"
-      className="flex w-[40px] flex-col overflow-hidden rounded-lg border border-solid border-[var(--color-icon-on-brand)] bg-bg-page shadow-2"
+      className={cn(
+        "flex w-[40px] flex-col overflow-hidden rounded-lg border border-solid shadow-2",
+        quiet ? "border-border bg-bg-surface" : "border-[var(--color-icon-on-brand)] bg-bg-page",
+      )}
     >
-      {TOOLBAR.map((b) => (
+      {TOOLBAR.filter((b) => withFullscreen || b.id !== "fullscreen").map((b) => (
         <button
           key={b.id}
           type="button"

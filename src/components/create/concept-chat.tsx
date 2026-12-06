@@ -55,8 +55,6 @@ import type { RenderQuality } from "@/lib/create/quality";
 import { CreditBadge } from "@/components/credits/credit-badge";
 import { OutOfCreditsLine } from "@/components/credits/out-of-credits";
 import { useManualProjects } from "@/lib/manual/projects";
-import { useProjectRoom } from "@/components/projects/project-limit";
-import { buildMakesNewProject } from "@/lib/create/upsell";
 import { useGuards } from "@/lib/manual/use-write-guard";
 import {
   buildHolds,
@@ -346,7 +344,6 @@ export function ConceptChat({ chatId }: { chatId: string }) {
     addSetupProduct,
     dropSetupPick,
     setSetupLeftOut,
-    setSetupProject,
     startBuild,
     setTurnConcept,
     setSpecEdits,
@@ -948,36 +945,6 @@ export function ConceptChat({ chatId }: { chatId: string }) {
     const t = chat?.turns.find((x) => x.role === "setup" && x.status === "answered" && x.answer);
     return t?.id ?? null;
   }, [chat]);
-  // The plan's projects at the build gate (upgrade plan C5, create-flow study O1+): the question
-  // checked them when it was answered, but the build is where the credits move, and projects can
-  // fill up in between (another chat saved, a project made by hand). So the gate checks again
-  // when this build would make a new project; Save never does.
-  const room = useProjectRoom();
-  const gateNeedsRoom = React.useMemo(() => {
-    const t = chat?.turns.find((x) => x.id === answeredSetupId);
-    if (!chat || t?.role !== "setup" || !t.answer) return false;
-    return buildMakesNewProject(
-      t.answer.projectId,
-      projects.map((p) => p.id),
-      builds.filter((b) => b.chatId === chat.id).map((b) => b.projectId),
-    );
-  }, [chat, answeredSetupId, projects, builds]);
-  // "Use a project I have" only for one product: several always start a new project (owner
-  // 2026-11-24), so their card offers the plan and room in My projects, never a project to build into.
-  const gateMulti = React.useMemo(() => {
-    const t = chat?.turns.find((x) => x.id === answeredSetupId);
-    return t?.role === "setup" && !!t.answer && t.answer.picked.length > 0;
-  }, [chat, answeredSetupId]);
-  const gateLimit = React.useMemo(
-    () =>
-      room.full && gateNeedsRoom && chat && answeredSetupId
-        ? {
-            projects: gateMulti ? [] : setupProjects,
-            onUse: (projectId: string) => setSetupProject(chat.id, answeredSetupId, projectId),
-          }
-        : null,
-    [room.full, gateNeedsRoom, gateMulti, chat, answeredSetupId, setupProjects, setSetupProject],
-  );
   const leftOutNow = React.useMemo(() => {
     const t = chat?.turns.find((x) => x.id === answeredSetupId);
     return t?.role === "setup" ? t.answer?.leftOut ?? [] : [];
@@ -2183,7 +2150,6 @@ export function ConceptChat({ chatId }: { chatId: string }) {
         cost={gatePieces.length ? gatePieces.reduce((n, p) => n + pickCost(railState.picks.get(p.productId) ?? cleanPick(undefined)), 0) : undefined}
         seconds={gatePieces.length ? gatePieces.reduce((n, p) => Math.max(n, pickSeconds(railState.picks.get(p.productId) ?? cleanPick(undefined))), 0) : undefined}
         submitting={submittingBuild}
-        projectLimit={gateLimit}
         onCancel={() => setConfirmFor(null)}
         onConfirm={handleConfirmBuild}
       />

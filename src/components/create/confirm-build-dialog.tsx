@@ -12,7 +12,7 @@
 //
 // What is left is the part that is actually a decision: money is about to
 // move, and two sentences have to be read before it does. Part 4 §4.5 asks
-// for them by name, because they are what stops a Draft result turning into
+// for them by name, because they are what stops a Needs review result turning into
 // a refund dispute — the concept images are a reference, and a build that
 // fails its checks still ships, labelled.
 //
@@ -34,8 +34,6 @@ import { aboutTime } from "@/lib/create/pieces";
 import { useDialogFocus } from "./use-dialog-focus";
 import { BuyCreditsButton, useBuyCredits } from "@/components/credits/buy-credits";
 import { CreditBadge } from "@/components/credits/credit-badge";
-import { SelectMenu } from "@/components/ideeza";
-import { ProjectLimitCard } from "@/components/projects/project-limit";
 import { BUILD_ESTIMATE_MIN } from "@/lib/create/history";
 import {
   describeFallback,
@@ -136,7 +134,6 @@ export function ConfirmBuildDialog({
   onCancel,
   onConfirm,
   submitting,
-  projectLimit = null,
 }: {
   open: boolean;
   /** The concept this build comes from — the cache key for its summary. */
@@ -179,14 +176,6 @@ export function ConfirmBuildDialog({
   onCancel: () => void;
   onConfirm: (concept: ConceptSummary) => void;
   submitting: boolean;
-  /** Set when this build would make a new project and every project on the plan is in use
-   *  (upgrade plan C5 at the gate): the plan's card takes the build's place before any credit
-   *  moves, with Upgrade, a project the maker has (`onUse` points the build at it, and the gate
-   *  goes on as usual), or making room. */
-  projectLimit?: {
-    projects: { id: string; name: string; detail?: string }[];
-    onUse: (projectId: string) => void;
-  } | null;
 }) {
   const { hydrated: creditsHydrated, balance } = useCredits();
   // Buy credits opens over the gate when the balance falls short; while it
@@ -196,9 +185,6 @@ export function ConfirmBuildDialog({
   // Focus in on open, held inside while open, back to the build button on
   // close — focus used to stay on <body> with the page behind still tabbable.
   useDialogFocus(open && !buying, panelRef);
-  // "Use a project I have" swaps the card for the chooser.
-  const [picking, setPicking] = React.useState(false);
-  const pickerRef = React.useRef<HTMLDivElement>(null);
   const [resolved, setResolved] = React.useState<{
     turnId: string;
     concept: ConceptSummary;
@@ -239,13 +225,9 @@ export function ConfirmBuildDialog({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onCancel, buying]);
 
-  if (!open) {
-    if (picking) setPicking(false);
-    return null;
-  }
+  if (!open) return null;
 
   const cost = pickedCost ?? buildCost(products);
-  const limited = projectLimit !== null;
   // The rendered balance rather than canAfford(): the credits provider
   // refreshes that ref in its own effect, which runs after ours, so it
   // reads a render behind here (chat-thread.tsx reads it the same way).
@@ -291,49 +273,12 @@ export function ConfirmBuildDialog({
             {productNames.length === products
               ? new Intl.ListFormat("en", { type: "conjunction" }).format(productNames)
               : `${concept.title}${products > 1 ? ` and ${products - 1} more` : ""}`}
-            {limited
-              ? ` would start a new project, and every project on your plan is in use. Nothing has been charged.`
-              : <>
-                  . The build runs in
-                  the background — you can leave, and we&apos;ll tell you when each
-                  piece is ready.
-                </>}
+            . The build runs in the background — you can leave, and we&apos;ll tell you when each piece
+            is ready. It stays a draft until you save and publish it.
           </p>
         </div>
 
-        {/* Every project slot in use (upgrade plan C5 at the gate): the plan's card takes the
-            build's place — never a warning under a Build that only says no. */}
-        {projectLimit &&
-          (picking ? (
-            <div ref={pickerRef} className="flex flex-col gap-3">
-              <span className="text-sm font-medium text-text-primary">Build it into</span>
-              <SelectMenu
-                placeholder="Choose a project"
-                ariaLabel="Project"
-                value={null}
-                onChange={(id) => {
-                  setPicking(false);
-                  projectLimit.onUse(id);
-                }}
-                options={projectLimit.projects.map((p) => ({ value: p.id, label: p.name, sub: p.detail }))}
-              />
-            </div>
-          ) : (
-            <ProjectLimitCard
-              onUseExisting={
-                projectLimit.projects.length > 0
-                  ? () => {
-                      setPicking(true);
-                      window.requestAnimationFrame(() =>
-                        pickerRef.current?.querySelector<HTMLElement>("[role=combobox]")?.click(),
-                      );
-                    }
-                  : undefined
-              }
-            />
-          ))}
-
-        {!limited && specLines.length > 0 && (
+        {specLines.length > 0 && (
           <ul role="list" aria-label="What each product will be" className="flex flex-col gap-3">
             {/* By position: two products can read the same line. */}
             {specLines.map((line, i) => (
@@ -347,7 +292,7 @@ export function ConfirmBuildDialog({
         {/* What each product's build makes, from its What to build, with the
             way back to that panel — the one surface every maker passes
             through before paying (owner, 2026-10-22). */}
-        {!limited && pieces.length > 0 && (
+        {pieces.length > 0 && (
           <ul role="list" aria-label="What each product gets" className="flex flex-col gap-4">
             {pieces.map((p) => (
               <li key={p.productId} className="flex flex-col gap-2 rounded-xl bg-bg-surface-raised px-7 py-6">
@@ -379,10 +324,8 @@ export function ConfirmBuildDialog({
         )}
 
         {/* §4.5 — both of these are on screen before any money moves. They
-            are what stops a Draft result becoming a refund dispute. */}
-        {!limited && (
-          <>
-            <div className="flex flex-col gap-4 rounded-xl bg-bg-subtle p-7">
+            are what stops a Needs review result becoming a refund dispute. */}
+        <div className="flex flex-col gap-4 rounded-xl bg-bg-subtle p-7">
               <p className="text-sm leading-relaxed text-text-secondary">
                 Your concept images are a visual reference. The engineered output
                 may differ from them.
@@ -390,8 +333,8 @@ export function ConfirmBuildDialog({
               <p className="text-sm leading-relaxed text-text-secondary">
                 Automated design rule checks run on completion. If issues are
                 found, you&apos;ll still receive the full output with a{" "}
-                <strong className="font-semibold text-text-primary">Draft</strong>{" "}
-                label and a list of what needs review.
+                <strong className="font-semibold text-text-primary">Needs review</strong>{" "}
+                label and a list of what to look at.
               </p>
             </div>
 
@@ -468,8 +411,6 @@ export function ConfirmBuildDialog({
                 {!submitting && <CreditBadge credits={cost} onBrand={!shortOnCredits} />}
               </button>
             </div>
-          </>
-        )}
       </div>
     </div>
   );

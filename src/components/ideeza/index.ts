@@ -18,7 +18,7 @@ export { Toggle, type ToggleProps } from "./toggle";
 export { NumberInput, type NumberInputProps } from "./number-input";
 export { TextInput, Textarea, type TextInputProps, type TextareaProps } from "./text-input";
 export { Slider, type SliderProps } from "./slider";
-export { Banner, type BannerProps, type BannerTone } from "./banner";
+export { BANNER_TONES, Banner, type BannerProps, type BannerTone } from "./banner";
 export { Segmented, type SegmentedProps, type SegmentedOption, type SegmentedSize } from "./segmented";
 export { PillTabs, type PillTab, type PillTabsProps } from "./pill-tabs";
 export { Tooltip } from "./tooltip";

@@ -35,7 +35,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { EyeIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { ProjectNotice } from "@/components/projects/project-notice";
-import { useProjectRoom } from "@/components/projects/project-limit";
+import { useDraftRoom, useProjectRoom } from "@/components/projects/project-limit";
 import { StorageErrorBanner } from "@/components/projects/storage-error-banner";
 import { SearchInput, SelectMenu, buttonVariants } from "@/components/ideeza";
 import { PAGE_GRID, Page } from "@/components/ideeza/page";
@@ -531,14 +531,22 @@ export function ProjectsHeader() {
   );
 }
 
-/** "2 of 3 projects used" — and, with every slot in use, the way to more (upgrade plan C5). */
+/** The plan's two counts (owner 2026-12-03): projects count only once published; drafts have
+ *  their own allowance. With either in use, the way to more (upgrade plan C5). */
 function ProjectsUsage() {
   const room = useProjectRoom();
-  if (!room.ready) return null;
+  const drafts = useDraftRoom();
+  if (!room.ready || !drafts.ready) return null;
+  const full = room.full || drafts.full;
   return (
     <p className="m-0 text-md leading-md tabular-nums text-text-secondary">
-      {room.held} of {room.allowed} projects used
-      {room.full && room.pitch && room.upgradeHref && (
+      Projects: {room.held} of {room.allowed} used on {room.plan.name} · Drafts: {drafts.held} of {drafts.allowed}
+      {/* The cards above also show samples and bought projects, which never take a slot (review 2026-12-06). */}
+      <span className="text-text-tertiary">
+        {" "}
+        — only projects you made and published count; drafts, samples and projects you bought don’t
+      </span>
+      {full && room.pitch && room.upgradeHref && (
         <>
           {" · "}
           <Link

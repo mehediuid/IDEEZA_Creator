@@ -209,7 +209,8 @@ test("Save says it where the maker pressed it: the saved dialog, no ?saved= hop 
   // The AI flow: the save step turns into the same dialog instead of going to the project page.
   const step = readSrc("components/create/save-step.tsx");
   assert.doesNotMatch(step, /router\.push|\?saved=/);
-  assert.match(step, /stayLabel=\{getChat\(job\.chatId\) \? "Back to chat" : "Back to the build"\}/);
+  // From the AI workspace there is no chat to go back to: "Keep working here" (review 2026-12-06).
+  assert.match(step, /stayLabel=\{workspace \? "Keep working here" : getChat\(job\.chatId\) \? "Back to chat" : "Back to the build"\}/);
   // One dialog: View project (primary, no ?saved=), the way back, Back to Home; never Publish.
   const dialog = readSrc("components/projects/saved-dialog.tsx");
   assert.match(dialog, /router\.push\(`\/projects\/\$\{encodeURIComponent\(project\.id\)\}`\)/);

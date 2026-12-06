@@ -16,6 +16,7 @@ import {
   CheckmarkBadge01Icon,
   Clock01Icon,
   EyeIcon,
+  HandIcon,
   Image01Icon,
   PauseIcon,
   Refresh01Icon,
@@ -129,8 +130,9 @@ function BuildRow({
       )}
     >
       <div role="cell" className="col-start-2 row-start-1 min-w-0 [@container(min-width:880px)]:col-start-1">
-        {(row.projectName || row.older) && (
+        {(row.projectName || row.older || row.unsaved) && (
           <p className="flex min-w-0 items-center gap-3 text-2xs font-bold">
+            {row.unsaved && <span className="shrink-0 text-text-tertiary">Not saved</span>}
             {row.projectId && row.projectName && (
               <Link
                 href={`/projects/${row.projectId}`}
@@ -167,7 +169,8 @@ function BuildRow({
 
       <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-4 [@container(min-width:880px)]:contents">
         <div role="cell" className="text-sm tabular-nums text-text-secondary [@container(min-width:880px)]:col-start-3 [@container(min-width:880px)]:row-start-1 [@container(min-width:880px)]:text-md">
-          {`${dates.date(row.createdAt, { style: "numeric" })} | ${dates.time(row.createdAt)}`}
+          {/* One stamp across History and the workspace: the time today, else the day (review 2026-12-06). */}
+          {dates.stamp(row.createdAt)}
         </div>
         <div role="cell" className="[@container(min-width:880px)]:col-start-4 [@container(min-width:880px)]:row-start-1">
           <StatusPill row={row} />
@@ -199,7 +202,22 @@ function BuildRow({
 
 const PILL = "inline-flex h-[28px] items-center gap-3 rounded-full px-6 text-2xs font-bold uppercase tracking-wider tabular-nums";
 
+// A workspace run's ready build says what still waits (its header's words); "Ready" only when nothing does.
+const HEADLINE_PILL: Partial<Record<NonNullable<BuildEntry["headline"]>["tone"], string>> = {
+  needs: "bg-bg-brand-subtle text-text-brand",
+  review: "bg-bg-warning-subtle text-text-warning",
+};
+
 function StatusPill({ row }: { row: BuildEntry }) {
+  const tone = row.status === "ready" && row.headline ? HEADLINE_PILL[row.headline.tone] : undefined;
+  if (tone && row.headline) {
+    return (
+      <span className={cn(PILL, tone)}>
+        <Icon icon={row.headline.tone === "needs" ? HandIcon : AlertCircleIcon} size={14} />
+        {row.headline.text}
+      </span>
+    );
+  }
   switch (row.status) {
     case "ready":
       return <span className={cn(PILL, "bg-bg-success-subtle text-text-success")}><Icon icon={CheckmarkBadge01Icon} size={14} />Ready</span>;
@@ -221,7 +239,7 @@ function useFacts(row: BuildEntry): string[] {
   const dates = useDates();
   const now = useMinuteClock();
   const facts: string[] = [];
-  if (row.startedAt) facts.push(`Started ${dates.date(row.startedAt, { style: "numeric" })} | ${dates.time(row.startedAt)}`);
+  if (row.startedAt) facts.push(`Started ${dates.stamp(row.startedAt)}`);
   if (row.status === "building" && row.startedAt) {
     const min = Math.floor((now - row.startedAt) / 60000);
     facts.push(min < 1 ? "Running for under a minute" : `Running for ${min} min`);

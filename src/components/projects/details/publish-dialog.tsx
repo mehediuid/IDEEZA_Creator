@@ -11,11 +11,18 @@
 //   when its mint came through the flow — or Sell → Earn › Sell's listing
 //   flow (`?list=1`), the way a minted project is listed.
 // The wallet is asked when the maker signs, never before.
+//
+// The plan's projects are counted here and only here (owner 2026-12-03): a Draft that goes out —
+// kept private, given or sold — uses one of them; a Private project going on to Give or Sell
+// already does. With every one in use, the plan's card takes the choices' place before any
+// wallet, video or form (report LSQUG71isiWGrHEKoGwH1v, design 4); otherwise one line under the
+// choices says what this uses.
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Button, ModalFrame } from "@/components/ideeza";
+import { Button, ModalFrame, Radio } from "@/components/ideeza";
 import { INTENTS } from "@/components/brief/step-choose";
+import { ProjectLimitCard, useProjectRoom } from "@/components/projects/project-limit";
 import { publishHrefOf, type PublishIntent } from "@/lib/manual/earn-route";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +53,9 @@ export function PublishDialog({
   const labelId = React.useId();
   const reasonId = React.useId();
   const items = INTENTS.filter((i) => options.includes(i.id as PublishIntent));
+  const room = useProjectRoom();
+  const usesProject = status === "draft";
+  const limited = usesProject && room.full;
 
   const go = () => {
     if (!pick) {
@@ -69,11 +79,14 @@ export function PublishDialog({
       size="md"
       title={`Publish ${projectName}`}
       description={
-        status === "draft"
-          ? "Choose how it goes out. Each one mints it to your name first."
-          : "It's minted and private. Choose how it goes out."
+        limited
+          ? undefined
+          : status === "draft"
+            ? "Choose how it goes out. Each one mints it to your name first."
+            : "It's minted and private. Choose how it goes out."
       }
       footer={
+        limited ? undefined : (
         <div className="ml-auto flex flex-col items-end gap-2">
           <div className="flex flex-wrap items-center justify-end gap-4">
             <Button type="button" hierarchy="ghost" size="lg" className={TAP} onClick={onClose}>
@@ -98,8 +111,13 @@ export function PublishDialog({
             </p>
           )}
         </div>
+        )
       }
     >
+      {limited ? (
+        <ProjectLimitCard projectName={projectName} onKeepDraft={onClose} />
+      ) : (
+      <>
       <p id={labelId} className="sr-only">
         How it goes out
       </p>
@@ -131,14 +149,18 @@ export function PublishDialog({
                 on ? "border-border-brand bg-bg-brand-subtle" : "border-border hover:bg-bg-subtle",
               )}
             >
-              <span
-                aria-hidden
-                className={cn(
-                  "inline-flex size-[36px] items-center justify-center rounded-lg",
-                  on ? "bg-bg-brand text-text-inverse" : "bg-bg-subtle text-text-secondary",
-                )}
-              >
-                {it.icon}
+              {/* A pick-one card shows it is one: the DS Radio beside its icon (review 2026-12-06). */}
+              <span className="flex w-full items-start justify-between gap-4">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "inline-flex size-[36px] items-center justify-center rounded-lg",
+                    on ? "bg-bg-brand text-text-inverse" : "bg-bg-subtle text-text-secondary",
+                  )}
+                >
+                  {it.icon}
+                </span>
+                <Radio checked={on} decorative size="sm" className="mt-1 shrink-0" />
               </span>
               <span className="text-md font-semibold text-text-primary">{it.label}</span>
               <span className="text-md leading-relaxed text-text-secondary">
@@ -149,6 +171,13 @@ export function PublishDialog({
           );
         })}
       </div>
+      {usesProject && room.ready && (
+        <p className="m-0 pt-6 text-md leading-md text-text-secondary">
+          {`Publishing takes 1 of the ${room.allowed} ${room.allowed === 1 ? "project" : "projects"} on your ${room.plan.name} plan, so ${room.held + 1} of ${room.allowed} will be in use; drafts never count.`}
+        </p>
+      )}
+      </>
+      )}
     </ModalFrame>
   );
 }

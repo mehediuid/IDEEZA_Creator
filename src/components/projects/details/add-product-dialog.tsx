@@ -24,7 +24,9 @@ import { AiMagicIcon, PencilEdit01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Button, ModalFrame, TextInput } from "@/components/ideeza";
 import { useProjectEditGate } from "@/components/projects/use-edit-gate";
-import { CONCEPT_COST, useCredits } from "@/lib/create/credits";
+import { useCredits } from "@/lib/create/credits";
+import { wholeProductCost } from "@/lib/create/pieces";
+import { beginRun } from "@/lib/ai-run/store";
 import { useCreateHistory } from "@/lib/create/history";
 import { editorHref } from "@/lib/manual/editor-scope";
 import { PROJECT_NAME_MAX, useManualProjects, type ManualProject } from "@/lib/manual/projects";
@@ -127,7 +129,9 @@ function BuildWithAi({ project, onBack }: { project: ManualProject; onBack: () =
     areaRef.current?.focus();
   }, []);
 
-  const canRender = !creditsHydrated || balance >= CONCEPT_COST;
+  // The AI workspace takes the new product's whole build at the start (owner 2026-12-03).
+  const price = wholeProductCost(quality);
+  const canRender = !creditsHydrated || balance >= price;
 
   // The Home's own Enhance: the rough idea rewritten into a concrete brief, dropped back in the box.
   const refine = async () => {
@@ -163,7 +167,8 @@ function BuildWithAi({ project, onBack }: { project: ManualProject; onBack: () =
     setStarting(true);
     try {
       const chat = createChat(prompt.trim(), { quality, addTo: project.id, ...image });
-      router.push(`/chat/${chat.id}`);
+      beginRun(chat.id);
+      router.push(`/ai/${chat.id}`);
     } catch {
       setStarting(false);
     }
@@ -188,15 +193,16 @@ function BuildWithAi({ project, onBack }: { project: ManualProject; onBack: () =
         onQuality={setQuality}
         sendLabel={`Generate a product for ${project.name}`}
         emptyHint="describe the product first"
+        price={price}
       />
       <p className="text-sm text-text-secondary">
         {canRender ? (
           <>
-            1 concept <CreditBadge credits={CONCEPT_COST} className="align-middle" />
+            The whole product, drawing included <CreditBadge credits={price} className="align-middle" />
             {creditsHydrated ? ` · you have ${balance}` : ""}
           </>
         ) : (
-          `You need ${CONCEPT_COST} credit to start. You have ${balance}.`
+          `You need ${price} credits to start. You have ${balance}.`
         )}
       </p>
       {!canRender && (

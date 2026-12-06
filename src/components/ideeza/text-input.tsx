@@ -146,10 +146,17 @@ export interface TextareaProps extends Omit<React.TextareaHTMLAttributes<HTMLTex
   onValueChange?: (value: string) => void;
   invalid?: boolean;
   containerClassName?: string;
+  /** Controls drawn inside the field, under the text — a prompt box's quality menu and Send (owner
+   *  2026-12-05: "quality and Send are best inside the text box"). The field stays one box and lights
+   *  while anything in it has focus. */
+  footer?: React.ReactNode;
+  /** What rides with the words, drawn inside the field above them — a prompt box's attached part tag
+   *  (owner 2026-12-06: a part picked in the 3D model goes with the message as a tag). */
+  header?: React.ReactNode;
 }
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { value, onValueChange, invalid, disabled, rows = 4, className, containerClassName, ...props },
+  { value, onValueChange, invalid, disabled, rows = 4, className, containerClassName, footer, header, ...props },
   ref,
 ) {
   const s = SIZES.md;
@@ -157,19 +164,21 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(fun
   // 14 across, 8 below. Height stays the caller's `rows`.
   return (
     <div
-      className={cn(shell(invalid, disabled), containerClassName)}
+      className={cn(shell(invalid, disabled), (footer != null || header != null) && "flex-col", containerClassName)}
       style={{ borderRadius: "var(--radius-xl)", borderWidth: "var(--border-width-1-5)" }}
     >
+      {header != null && <div className="flex flex-wrap items-center gap-[var(--spacing-2)] px-[var(--spacing-5)] pt-[var(--spacing-5)]">{header}</div>}
       <textarea
         ref={ref}
         value={value}
         rows={rows}
         disabled={disabled}
         onChange={(e) => onValueChange?.(e.target.value)}
-        className={cn(field(s), "resize-y pb-[var(--spacing-4)] pt-[var(--spacing-6)]", className)}
+        className={cn(field(s), "resize-y pb-[var(--spacing-4)]", header != null ? "pt-[var(--spacing-4)]" : "pt-[var(--spacing-6)]", className)}
         style={{ paddingInline: "var(--spacing-7)" }}
         {...props}
       />
+      {footer != null && <div className="flex items-center gap-[var(--spacing-2)] px-[var(--spacing-4)] pb-[var(--spacing-4)]">{footer}</div>}
     </div>
   );
 });

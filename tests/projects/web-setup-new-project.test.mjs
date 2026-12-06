@@ -1,35 +1,38 @@
-// The web's "Which project?" question (owner 2026-11-24, same as the phone f25da9e2): several
-// products from Home's AI always start a NEW project, so they are only asked its name; one product
-// gets two clear radio choices, New project (picked first, its name field inside) and A project I
-// have (the projects inside); a chat from a project's Add a product keeps that project. The Build
-// gate's plan card offers no "Use a project I have" for several products.
+// The web's project question (owner 2026-12-03, report LSQUG71isiWGrHEKoGwH1v): generation starts
+// on the prompt and nothing asks for a project before or while drawing. Save asks where it goes:
+// two radio cards, New project (picked first, its name inside) and A project I have (the list);
+// several products only start a new project unless the chat came from a project's Add a product,
+// which keeps that project. Whatever is saved stays a draft.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(`../../src/${path}`, import.meta.url), "utf8");
 
-test("setup question: several products only name a new project; one product picks New project or A project I have", () => {
+test("setup question: asks only what to build; one product answers itself; Add a product keeps its project", () => {
   const src = read("components/create/setup-turn.tsx");
-  assert.match(src, /const choosing = \(!multi && projects\.length > 0\) \|\| addTo !== null;/);
-  assert.match(src, /const mode = touchedMode \?\? \(addTo \? "existing" : "new"\);/, "New project is picked first, Add a product's project when there is one");
-  assert.match(src, /`\$\{extra\.length \+ 1\} products belong together, so they start one new project\.`/);
-  assert.doesNotMatch(src, /so they go in one project: one you have, or a new one/);
-  assert.doesNotMatch(src, /label: "\+ Start a new project"/);
-  assert.match(src, /"Start a new project with it, or add it to one you have\."/);
-  assert.match(src, /role="radiogroup"/);
-  assert.match(src, /title: "New project"/);
-  assert.match(src, /title: "A project I have"/);
-  assert.match(src, /<Radio checked=\{on\} decorative size="sm"/);
-  // The answer names a new project or an existing one, never both.
-  assert.match(src, /\? \{ projectId: "", projectName: projectName\.trim\(\), picked: extra\.map\(\(c\) => c\.id\) \}/);
-  assert.match(src, /: \{ projectId, projectName: "", picked: extra\.map\(\(c\) => c\.id\) \}/);
+  assert.doesNotMatch(src, /Which project is (this|these) for\?|What should the project be called\?/);
+  assert.match(src, /const answersItself = status === "asking" && companions\.length === 0;/);
+  assert.match(src, /onAnswer\(\{ projectId: addTo\?\.id \?\? "", projectName: "", picked: \[\] \}\)/);
+  assert.match(src, /It stays a draft: you pick its project when you save\./);
 });
 
-test("Build gate: no 'Use a project I have' for several products", () => {
+test("Build gate: no project question and no plan card", () => {
   const chat = read("components/create/concept-chat.tsx");
-  assert.match(chat, /return t\?\.role === "setup" && !!t\.answer && t\.answer\.picked\.length > 0;/);
-  assert.match(chat, /projects: gateMulti \? \[\] : setupProjects,/);
+  assert.doesNotMatch(chat, /gateLimit|gateNeedsRoom|projectLimit=/);
+  assert.doesNotMatch(read("components/create/confirm-build-dialog.tsx"), /projectLimit/);
+});
+
+test("Save: New project or A project I have, the draft line, a button that says what happens", () => {
+  const save = read("components/create/save-step.tsx");
+  assert.match(save, /<ProjectChoices/);
+  assert.match(save, /"It stays a draft until you publish it\. Saving doesn't use one of your plan's projects\."/);
+  assert.match(save, /: "Save as new project";/);
+  assert.match(save, /`Add to \$\{joinTarget\.name\}`/);
+  const choices = read("components/create/project-choices.tsx");
+  assert.match(choices, /role="radiogroup"/);
+  assert.match(choices, /title: "New project"/);
+  assert.match(choices, /title: "A project I have"/);
 });
 
 test("Save: several products never get to join a project at Save; a chosen project (Add a product) is kept", () => {
