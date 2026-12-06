@@ -144,7 +144,7 @@ function AudienceCard({ a }: { a: Audience }) {
                 {a.title}
               </h3>
               {/* Figma 18532:51844 / 18532:51905 — Body/LG, 409 wide. */}
-              <p className="w-full max-w-[409px] font-display text-xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
+              <p className="w-full max-w-[409px] font-display text-xl font-medium leading-xl tracking-normal text-[color:var(--color-text-secondary)]">
                 {a.lead}
               </p>
             </div>
@@ -188,7 +188,7 @@ function AudienceCard({ a }: { a: Audience }) {
                   />
                 </span>
                 {/* Body/LG Medium, text/secondary. */}
-                <span className="min-w-0 flex-1 font-display text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
+                <span className="min-w-0 flex-1 font-display text-xl font-medium leading-xl tracking-normal text-[color:var(--color-text-secondary)]">
                   {item}
                 </span>
               </div>
@@ -256,7 +256,7 @@ export function ForEveryone() {
 
       {/* Figma 18532:51826 "Frame 2147225490" — 1260 wide at y=150, heading
           then cards, 92 apart. */}
-      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-32 px-8 pb-48 pt-48 md:gap-48 md:pb-[170px] md:pt-[150px] xl:px-0">
+      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-24 px-8 py-40 xl:gap-32 xl:px-0 xl:py-48">
         {/* Figma 18532:51827. */}
         <LandingSectionHeader
           id="for-everyone-title"

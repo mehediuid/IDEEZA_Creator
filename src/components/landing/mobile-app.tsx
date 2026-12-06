@@ -99,7 +99,7 @@ export function MobileApp() {
     <section
       id="mobile-app"
       aria-labelledby="mobile-app-title"
-      className="relative scroll-mt-[80px] overflow-hidden bg-[var(--color-bg-page)] xl:h-[1159px]"
+      className="relative scroll-mt-[80px] overflow-hidden bg-[var(--color-bg-page)] xl:h-[1125px]"
     >
       {/* Decoration — the 1440 Figma canvas, centred. */}
       <div className="pointer-events-none absolute inset-y-0 left-[calc(50%_-_720px)] hidden w-[1440px] xl:block">
@@ -177,7 +177,7 @@ export function MobileApp() {
         </div>
 
         {/* Figma 18532:53948 "image 379" — the phone, top of the stack. */}
-        <div className="absolute left-0 top-[-211px] flex h-[1293.99px] w-[1475.003px] items-center justify-center">
+        <div className="absolute left-0 top-[-265px] flex h-[1293.99px] w-[1475.003px] items-center justify-center">
           <Phone className="h-[922.815px] w-[1230.42px] flex-none" />
         </div>
       </div>
@@ -185,7 +185,7 @@ export function MobileApp() {
       {/* Content — the 1260 column. */}
       <div className="relative mx-auto flex w-full max-w-[1260px] flex-col items-center gap-16 px-8 py-40 xl:block xl:h-full xl:px-0 xl:py-0">
         {/* Figma 18532:53865 — eyebrow + title, left aligned (gap 28). */}
-        <div className="flex w-full flex-col items-start gap-12 xl:absolute xl:left-1 xl:top-[150px] xl:w-[413px]">
+        <div className="flex w-full flex-col items-start gap-12 xl:absolute xl:left-1 xl:top-[96px] xl:w-[413px]">
           {/* Figma 18532:53866 */}
           <LandingEyebrow>Mobile Application</LandingEyebrow>
           {/* Figma 18532:53869 — Display/MD (48 / 56); "Mobile App" in raw #94a3b8 = gray-400. */}
@@ -213,7 +213,7 @@ export function MobileApp() {
         </div>
 
         {/* Figma 18532:53927 — rating, lead and store badges, centred (gap 56). */}
-        <div className="flex w-full flex-col items-center gap-24 xl:absolute xl:left-[322px] xl:top-[787px] xl:w-[616px]">
+        <div className="flex w-full flex-col items-center gap-24 xl:absolute xl:left-[322px] xl:top-[733px] xl:w-[616px]">
           {/* Figma 18532:53928 (gap 28) */}
           <div className="flex w-full flex-col items-center gap-12">
             {/* Figma 18532:53929 "Overlay+Border" — Figma's "4.7 rating (based on 125
@@ -225,7 +225,7 @@ export function MobileApp() {
               </p>
             </div>
             {/* Figma 18532:53933 — Body/XL (20 / 30; the DS has no 30 px line height). */}
-            <p className="w-full text-center text-2xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
+            <p className="w-full text-center text-2xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
               The full IDEEZA experience on iOS and Android. Design, manufacture, sell, and earn — all from your phone.
             </p>
           </div>

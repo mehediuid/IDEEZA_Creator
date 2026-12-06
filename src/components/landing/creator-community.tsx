@@ -169,7 +169,7 @@ const SLOTS: Record<SlotName, Slot> = {
     z: 1,
     overlay: "bg-[image:linear-gradient(-90deg,transparent_15.476%,color-mix(in_srgb,var(--color-icon-brand)_calc(var(--opacity-overlay)*100%),transparent)_93.61%)]",
     text: "left-[7.12px] top-[161.12px] w-[96px]",
-    label: "font-semibold text-sm leading-xs tracking-wide text-[color:var(--color-bg-ai-subtle)]",
+    label: "font-semibold text-sm leading-sm tracking-wide text-[color:var(--color-bg-ai-subtle)]",
   },
   // Figma 18714:24945 — the story in front, 188 × 257.
   center: {
@@ -269,7 +269,7 @@ export function CreatorCommunity() {
       </div>
 
       {/* Figma 18714:24930 — heading, then the bento 92 below. */}
-      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col items-center gap-48 px-8 pb-40 pt-40 xl:px-0 xl:pb-24 xl:pt-[150px]">
+      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col items-center gap-24 px-8 py-40 xl:gap-32 xl:px-0 xl:py-48">
         {/* Figma 18714:24931 — eyebrow, Display/MD title, Heading/H4 lead (two lines), centred. */}
         <LandingSectionHeader
           id="creator-community-title"

@@ -1,92 +1,247 @@
 "use client";
 
-// Client module only because buttonVariants lives in a "use client" module
-// (calling it from a server component fails); the section has no state.
+// Client module: the deck below plays with the page's scroll from 1280.
 //
-// Ownership & Monetization — Figma IDEEZA Website V-2, 18714:24830
-// (1440 × 1185). The centred section heading, the three ownership features on
-// the left with their tags, and the "Enter The IDZ NFT" card in its rings on
-// the right, with the two calls to action under it.
+// Ownership & Monetization — Figma IDEEZA Website V-2, 18714:24830: the
+// centred section heading over the section's glows and photo texture, and the
+// two calls to action at the foot.
 //
-// The glows and the photo texture are the file's own exports (Figma's SVGs
-// for the blurred shapes, the original photo for the texture) placed at their
-// Figma geometry; Figma's PNG exports of these layers come back flattened onto
-// the section fill, so they could not be stacked. The NFT card is artwork
-// (Michroma lettering over blurred colour shapes and a holographic frame), so
-// it ships as its Figma render.
+// 2026-12-06 (website study; owner: "use the design scale and the UX scale to
+// decide what these sections should really be, and build it"). The study's
+// finding: the section sold "Passive Income" and "Protected IP" beside an
+// "Enter The IDZ NFT" art card, and never said what IDEEZA actually sells. The
+// three ways to sell are what sets it apart, so the section shows them as
+// three cards:
+//   - Main NFT: the whole project; the buyer gets it as their own project.
+//   - Physical NFT: a copy others can build (1 unit for personal use, 50 for
+//     business, IDEEZA's rule); the units left go with a copy sold on.
+//   - Virtual NFT: the 3D model and preview, for visual use.
+// Each says who buys it and what happens when it sells again (the royalty),
+// and one plain line says selling runs on a test network today. Figma's
+// feature list, its tags and the art card with its rings gave way to the
+// cards; the heading, the glows and the two buttons stay.
 //
-// At 1280 px and wider the layout is the Figma frame: a 1440 stage centred in
-// the viewport, every block at its Figma x/y. Narrower, the blocks stack.
+// Then (owner: "make it more beautiful; the interaction is weird: two cards
+// lie there while the third slides over them. The first card should land, the
+// second land on it, the third on top, and then all three slide on together").
+// Each card's picture is a render made for this page in the page's own art
+// style (public/landing/ownership/kind-*.webp: the whole project in a glass
+// case, a finished lamp beside a stack of its boards, the lamp as a 3D
+// wireframe), with the real buy box on that tab standing on it. From 1280,
+// with motion allowed, the deck is pinned while you scroll: the second card
+// rises from below and lands on the first, then the third on the second (the
+// cards under it step back a little and dim, so the stack shows), and once
+// the third has landed the whole deck scrolls on as one. Narrower, or with
+// reduced motion, the cards simply stack down the page.
 
+import * as React from "react";
 import Link from "next/link";
-import { Badge, type BadgeTone } from "@/components/ideeza/badge";
 import { buttonVariants } from "@/components/ideeza/button";
+import { Icon } from "@/components/dashboard/icon";
+import { KIND_ICON } from "@/components/marketplace/kind-icon";
 import { LandingSectionHeader } from "@/components/landing/section-header";
-import { cn } from "@/lib/utils";
+import { CARD_GLASS } from "@/components/landing/what-you-can-do";
 import { LANDING_SECONDARY } from "@/components/landing/buttons";
+import { REDUCED_MOTION, WIDE, useMediaQuery } from "@/components/landing/use-media";
+import { cn } from "@/lib/utils";
 
 const ASSETS = "/landing/ownership";
 
-type Feature = { node: string; title: string; tag: string; tone: BadgeTone; tagInk?: string; body: string };
+type Kind = {
+  kind: "main" | "physical" | "virtual";
+  name: string;
+  title: string;
+  body: string;
+  facts: { term: string; detail: string }[];
+  /** The render the buy box stands on (made for this page, no words or people in it). */
+  picture: string;
+  /** The top of the Marketplace buy box on this kind's tab (public/landing/real), 2× of a 360 box. */
+  screen: { src: string; height: number; alt: string };
+};
 
-// The page pins data-theme="dark" on its wrapper, not on <html>. The
-// component-scoped aliases (color/badge/*, color/button/*) are declared on
-// :root as var(--role), so they resolve to the LIGHT role there and are
-// inherited that way. Where this section uses them, it names the role token
-// itself (redefined under [data-theme="dark"]) so the dark values show.
-
-// Figma 18772:50622 — three Heading/H3 + A17 Badge (Code/SM) rows over Body/LG.
-const FEATURES: Feature[] = [
+const KINDS: Kind[] = [
   {
-    node: "18772:50623",
-    title: "Secure Digital Ownership",
-    tag: "Protected IP", // A17 Badge 18772:50628 — color/badge/blue-* = bg/blue-subtle + text/blue
-    tone: "blue",
-    tagInk: "bg-[var(--color-bg-blue-subtle)] text-[color:var(--color-text-blue)]",
-    body: "Your product designs are securely registered with verifiable digital ownership, ensuring that no one else can claim or copy what you created.",
+    kind: "main",
+    name: "Main NFT",
+    title: "The Whole Project",
+    body: "Sell the project itself, with every product and file in it. The buyer gets it as their own project.",
+    facts: [
+      { term: "Who buys it", detail: "Someone who wants to own and run the project" },
+      { term: "How you sell it", detail: "At your price, or as an auction" },
+    ],
+    picture: `${ASSETS}/kind-main.webp`,
+    screen: {
+      src: "/landing/real/own-main.webp",
+      height: 500,
+      alt: "The Marketplace buy box of an air quality room sensor on the Main NFT tab: the whole project, 0.3 ETH, Buy now, 100% of the project.",
+    },
   },
   {
-    node: "18772:50630",
-    title: "Sell on the Marketplace",
-    tag: "Built-in Store", // A17 Badge 18772:50635 — color/badge/brand-* = bg/brand-subtle + text/brand
-    tone: "brand",
-    tagInk: "bg-[var(--color-bg-brand-subtle)] text-[color:var(--color-text-brand)]",
-    body: "List your hardware designs for sale. Other creators can buy and build them, while you earn revenue every time your design is used or purchased.",
+    kind: "physical",
+    name: "Physical NFT",
+    title: "A Copy Others Can Build",
+    body: "Each copy gives its buyer the files to build it: the board, the firmware, the wiring and the 3D model. A copy makes up to 1 unit for personal use, or 50 for business.",
+    facts: [
+      { term: "Who buys it", detail: "Makers and companies who want to build it" },
+      { term: "When it sells again", detail: "You get a royalty, and the units left go with the copy" },
+    ],
+    picture: `${ASSETS}/kind-physical.webp`,
+    screen: {
+      src: "/landing/real/own-physical.webp",
+      height: 740,
+      alt: "The Marketplace buy box on the Physical NFT tab: a licence to build the sensor, Personal use at 0.02 ETH making up to 1 unit, Business use at 0.04 ETH making up to 50 units.",
+    },
   },
   {
-    node: "18772:50637",
-    title: "Recurring Royalties",
-    tag: "Passive Income", // A17 Badge 18772:50642 — color/bg/subtle + color/text/secondary
-    tone: "neutral",
-    body: "Set royalty rates for your designs and earn passive income as your hardware gets licensed, built, and manufactured by creators worldwide.",
+    kind: "virtual",
+    name: "Virtual NFT",
+    title: "The 3D Model, for Visual Use",
+    body: "The 3D model and its preview, for games, films, renders and showcases. It holds no board or firmware files.",
+    facts: [
+      { term: "Who buys it", detail: "Studios, game makers and anyone who needs the model" },
+      { term: "When it sells again", detail: "You get a royalty" },
+    ],
+    picture: `${ASSETS}/kind-virtual.webp`,
+    screen: {
+      src: "/landing/real/own-virtual.webp",
+      height: 800,
+      alt: "The Marketplace buy box on the Virtual NFT tab: a licence to the sensor's digital twin with its 3D model and preview, Personal use at 0.0075 ETH, Business use at 0.015 ETH, and Buy now.",
+    },
   },
 ];
 
-// Figma 18714:24878–24885 — the 7 × 12 tick marks either side of the card.
-const TICKS: { node: string; left: number; top: number }[] = [
-  { node: "18714:24878", left: 1371, top: 584 },
-  { node: "18714:24879", left: 745, top: 584 },
-  { node: "18714:24880", left: 1371, top: 716 },
-  { node: "18714:24881", left: 745, top: 716 },
-  { node: "18714:24882", left: 1371, top: 627 },
-  { node: "18714:24883", left: 745, top: 627 },
-  { node: "18714:24884", left: 1371, top: 674 },
-  { node: "18714:24885", left: 745, top: 674 },
-];
+/** How far each card under the top one steps back: up (so its edge shows above), smaller, darker. */
+const STEP_PX = 24;
+const STEP_SCALE = 0.05;
+/** Where in the pinned scroll each card after the first rises and lands (share of the travel). */
+const LAND = [
+  [0, 0],
+  [0.06, 0.42],
+  [0.5, 0.86],
+] as const;
 
-// An outline in color/text/primary at a few percent, as the ring art's ticks
-// and rules are drawn (Figma 1.27 px strokes).
-const RULE = "absolute border-[1.27px] border-solid border-[var(--color-text-primary)]";
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+
+/** One kind's card: words on the left, the render with the real buy box on the right. */
+function KindCard({ k, cardRef, shadeRef }: { k: Kind; cardRef?: (el: HTMLElement | null) => void; shadeRef?: (el: HTMLDivElement | null) => void }) {
+  return (
+    <article
+      ref={cardRef}
+      aria-labelledby={`ownership-${k.kind}`}
+      className={cn(
+        "relative isolate grid overflow-hidden rounded-3xl bg-[var(--color-bg-page)] xl:h-full xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)]",
+        CARD_GLASS,
+      )}
+    >
+      <div className="flex flex-col items-start justify-center gap-12 p-8 md:p-16 xl:py-16 xl:pl-24 xl:pr-16">
+        <span className="flex items-center gap-4 rounded-full border border-solid border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-6 py-2">
+          <Icon icon={KIND_ICON[k.kind]} size={16} className="text-[color:var(--color-icon-brand)]" />
+          <span className="font-display text-md font-semibold leading-md tracking-normal text-[color:var(--color-text-primary)]">{k.name}</span>
+        </span>
+        <h3 id={`ownership-${k.kind}`} className="font-display text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)]">
+          {k.title}
+        </h3>
+        <p className="font-display text-xl font-medium leading-xl tracking-normal text-[color:var(--color-text-secondary)]">{k.body}</p>
+        <dl className="m-0 grid w-full gap-8 border-t border-solid border-[var(--color-border-subtle)] pt-12 md:grid-cols-2">
+          {k.facts.map((f) => (
+            <div key={f.term} className="flex flex-col gap-2">
+              <dt className="font-display text-md font-medium leading-md tracking-normal text-[color:var(--color-text-tertiary)]">{f.term}</dt>
+              <dd className="m-0 font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-primary)]">{f.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      {/* The render, faded into the card on its left, with the real buy box standing on it. */}
+      <div className="relative min-h-[420px] overflow-hidden md:min-h-[480px] xl:min-h-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={k.picture} width={1024} height={1280} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover object-[50%_30%]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_55%,var(--color-bg-page))] xl:bg-[linear-gradient(to_right,var(--color-bg-page),transparent_30%)]" />
+        <div className="absolute bottom-0 left-1/2 w-[min(300px,72%)] -translate-x-1/2 translate-y-[12%] overflow-hidden rounded-xl border border-solid border-[var(--color-border-strong)] bg-[var(--color-bg-page)] shadow-6 [mask-image:linear-gradient(to_bottom,var(--color-bg-page)_76%,transparent)] xl:left-auto xl:right-24 xl:translate-x-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={k.screen.src} width={720} height={k.screen.height} alt={k.screen.alt} loading="lazy" decoding="async" className="block w-full" />
+        </div>
+      </div>
+
+      {/* Darkens the card while others lie on it (set while the deck plays). */}
+      <div ref={shadeRef} aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[var(--color-bg-page)] opacity-0" />
+    </article>
+  );
+}
+
+/** From 1280 with motion: the deck pinned while the cards land one on another, then scrolling on as one. */
+function Deck() {
+  const track = React.useRef<HTMLDivElement>(null);
+  const cards = React.useRef<Array<HTMLElement | null>>([]);
+  const shades = React.useRef<Array<HTMLDivElement | null>>([]);
+
+  React.useEffect(() => {
+    let raf = 0;
+    const draw = () => {
+      raf = 0;
+      const t = track.current;
+      if (!t) return;
+      const vh = window.innerHeight;
+      const travel = t.offsetHeight - vh;
+      const p = travel > 0 ? clamp01(-t.getBoundingClientRect().top / travel) : 0;
+      const landed = LAND.map(([from, to], i) => (i === 0 ? 1 : easeOut(clamp01((p - from) / (to - from)))));
+      cards.current.forEach((card, i) => {
+        if (!card) return;
+        const above = landed.slice(i + 1).reduce((sum, e) => sum + e, 0);
+        const rise = i === 0 ? 0 : (1 - landed[i]) * vh;
+        card.style.transform = `translate3d(0, ${rise - above * STEP_PX}px, 0) scale(${1 - above * STEP_SCALE})`;
+        const shade = shades.current[i];
+        if (shade) shade.style.opacity = String(Math.min(0.6, above * 0.32));
+      });
+    };
+    const ask = () => {
+      if (!raf) raf = window.requestAnimationFrame(draw);
+    };
+    draw();
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    return () => {
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
+      if (raf) window.cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    // The track's extra height is the scroll the cards land over; the stage stays pinned through it.
+    <div ref={track} className="relative h-[300vh] w-full">
+      <div className="sticky top-0 flex h-screen items-center pt-40">
+        <ol className="relative m-0 h-[min(560px,calc(100vh-180px))] w-full list-none p-0">
+          {KINDS.map((k, i) => (
+            <li key={k.kind} className="absolute inset-0 origin-top will-change-transform" style={{ zIndex: i + 1 }}>
+              <KindCard
+                k={k}
+                cardRef={(el) => {
+                  cards.current[i] = el?.parentElement ?? null;
+                }}
+                shadeRef={(el) => {
+                  shades.current[i] = el;
+                }}
+              />
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
+}
 
 export function Ownership() {
+  const wide = useMediaQuery(WIDE);
+  const reduce = useMediaQuery(REDUCED_MOTION);
+  const deck = wide && !reduce;
+
   return (
     // Figma 18714:24830 — fill color/bg/page.
-    <section
-      aria-labelledby="ownership-title"
-      className="relative isolate overflow-hidden bg-[var(--color-bg-page)]"
-    >
+    <section aria-labelledby="ownership-title" className="relative isolate overflow-clip bg-[var(--color-bg-page)]">
       {/* Decoration: a 1440 stage centred on the viewport, layers at their Figma x/y, in Figma order. */}
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 ml-[-720px] h-full w-[1440px]">
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 -z-sticky ml-[-720px] h-full w-[1440px]">
         {/* Figma 18714:24831 "Color Ball" — two blurred ellipses added onto the page. */}
         <div className="hidden xl:block">
           {/* Figma 18714:24832 Ellipse 1665 */}
@@ -114,7 +269,7 @@ export function Ownership() {
         </div>
 
         {/* Figma 18714:24834 "2026-04-11_17-45-17 2" — the photo texture, a quarter turn, layer blur 54, 16 %.
-            Its metadata y=1465 is the rotation origin: the layer covers the whole frame (0–1465, clipped at 1185). */}
+            Its metadata y=1465 is the rotation origin: the layer covers the whole frame (0–1465). */}
         <div className="absolute left-0 top-0 flex h-[1465px] w-[1440px] items-center justify-center">
           <div className="flex-none -rotate-90">
             <div className="relative h-[1440px] w-[1465px] opacity-[var(--opacity-pressed)] blur-[27px]">
@@ -143,7 +298,7 @@ export function Ownership() {
           className="absolute left-[-285px] top-[-396px] h-[1026px] w-[2020px] max-w-none rotate-180"
         />
 
-        {/* Figma 18714:24836 "Rectangle 2337" — the dark fade into the next section (x 0, y 1016, mirrored). */}
+        {/* Figma 18714:24836 "Rectangle 2337" — the dark fade into the next section (mirrored). */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`${ASSETS}/glow-bottom.svg`}
@@ -152,112 +307,56 @@ export function Ownership() {
           height={1030}
           className="absolute bottom-[-601px] left-[-260px] h-[1030px] w-[1960px] max-w-none -scale-x-100"
         />
-
-        {/* Figma 18714:24867 "NFT Card" rings — Group 1000005222 + Group 1000005220. */}
-        <div className="hidden xl:block">
-          {/* Figma 18714:24868 */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ASSETS}/ring-987.svg`} alt="" width={987} height={987} className="absolute left-[568px] top-[162px] size-[987px] max-w-none" />
-          {/* Figma 18714:24871 Ellipse 1667 */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ASSETS}/ring-809.svg`} alt="" width={809} height={809} className="absolute left-[657px] top-[251px] size-[809px] max-w-none opacity-[var(--opacity-pressed)]" />
-          {/* Figma 18714:24872 Subtract */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ASSETS}/ring-subtract.svg`} alt="" width={685} height={540} className="absolute left-[719px] top-[386px] h-[539.737px] w-[685px] max-w-none opacity-[var(--opacity-pressed)]" />
-          {/* Figma 18714:24876 Ellipse 1670 */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ASSETS}/ring-490.svg`} alt="" width={490} height={490} className="absolute left-[816px] top-[411px] size-[490px] max-w-none opacity-[var(--opacity-pressed)] mix-blend-plus-lighter" />
-          {/* Figma 18714:24877 Ellipse 1669 */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ASSETS}/ring-382.svg`} alt="" width={382} height={382} className="absolute left-[870px] top-[460px] size-[382px] max-w-none opacity-[var(--opacity-pressed)]" />
-          {TICKS.map((t) => (
-            // Figma 18714:24878–24885
-            <span key={t.node} className={cn(RULE, "h-6 w-3 opacity-[var(--opacity-hover)]")} style={{ left: t.left, top: t.top }} />
-          ))}
-          {/* Figma 18714:24886 Ellipse 1668 */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${ASSETS}/ring-207.svg`} alt="" width={207} height={207} className="absolute left-[958px] top-[514px] size-[207px] max-w-none opacity-[var(--opacity-pressed)]" />
-          {/* Figma 18714:24887 Rectangle 42438 */}
-          <span className={cn(RULE, "left-[1066px] top-[354px] h-[64px] w-3 opacity-[var(--opacity-hover)]")} />
-          {/* Figma 18714:24888 Rectangle 42416 */}
-          <span className={cn(RULE, "left-[657px] top-[652px] h-3 w-[292px] opacity-[var(--opacity-hover)]")} />
-          {/* Figma 18714:24889 Rectangle 42417 */}
-          <span className={cn(RULE, "left-[1178px] top-[652px] h-3 w-[288px] opacity-[var(--opacity-hover)]")} />
-        </div>
       </div>
 
-      {/* Content: stacked below 1280; at 1280+ the Figma frame, centred, each block at its Figma x/y. */}
-      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col items-center gap-16 px-8 pb-40 pt-40 xl:left-1/2 xl:ml-[-720px] xl:block xl:h-[1185px] xl:w-[1440px] xl:max-w-none xl:p-0">
-        {/* Figma 18714:24859 — eyebrow, Display/MD title, Heading/H4 lead (790 wide, two lines), centred. */}
+      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col items-center gap-24 px-8 py-40 xl:gap-32 xl:px-0 xl:py-48">
+        {/* Figma 18714:24859 — eyebrow, Display/MD title, Heading/H4 lead, centred. */}
         <LandingSectionHeader
           id="ownership-title"
           eyebrow="Ownership & Monetization"
-          title="Your Design. Your Product.Your Revenue."
+          title="Your Design. Your Product. Your Revenue."
           lead={
-            <>
-              <span className="mx-auto block max-w-[790px]">
-                IDEEZA gives you real ownership of what you create-and the tools to turn
-                <br className="hidden xl:inline" /> that ownership into income.
-              </span>
-            </>
+            <span className="mx-auto block max-w-[790px]">
+              IDEEZA gives you real ownership of what you create, and three ways to sell it.
+            </span>
           }
-          className="w-full xl:absolute xl:left-[90px] xl:top-[150px] xl:w-[1260px]"
         />
 
-        {/* Figma 18772:50622 — the feature list, 455 wide, 56 apart. */}
-        <ul className="flex w-full max-w-[455px] flex-col gap-24 xl:absolute xl:left-[150px] xl:top-[443px] xl:w-[455px]">
-          {FEATURES.map((f) => (
-            <li key={f.node} className="flex flex-col gap-12">
-              <div className="flex flex-wrap items-center gap-6">
-                <h3 className="whitespace-nowrap font-display text-3xl font-semibold leading-3xl tracking-slight text-[color:var(--color-text-primary)]">
-                  {f.title}
-                </h3>
-                <Badge tone={f.tone} className={cn("rounded-sm px-4 py-2 font-mono text-sm leading-sm", f.tagInk)}>
-                  {f.tag}
-                </Badge>
-              </div>
-              <p className="font-display text-xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
-                {f.body}
-              </p>
-            </li>
-          ))}
-        </ul>
+        {deck ? (
+          <Deck />
+        ) : (
+          <ol className="m-0 flex w-full list-none flex-col gap-12 p-0">
+            {KINDS.map((k) => (
+              <li key={k.kind}>
+                <KindCard k={k} />
+              </li>
+            ))}
+          </ol>
+        )}
 
-        {/* Figma 18714:24890 "NFT " — the card (309 × 408, radius 10). */}
-        <div className="relative h-[408px] w-[309px] shrink-0 overflow-hidden rounded-lg xl:absolute xl:left-[906px] xl:top-[447px]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`${ASSETS}/nft-card.webp`}
-            alt="IDZ NFT card: Enter The IDZ NFT, NFT collection, 12 : 75, 2026"
-            width={309}
-            height={408}
-            className="block size-full"
-          />
-        </div>
-
-        {/* Figma 18714:24909 — A01 Button 2XL pair, 16 apart. */}
-        <div className="flex flex-wrap items-center justify-center gap-8 xl:absolute xl:left-[837px] xl:top-[915px]">
-          {/* Figma 18714:24910 — Primary. Publishing starts from one of your projects. */}
-          <Link
-            href="/projects"
-            className={cn(
-              buttonVariants({ hierarchy: "primary", size: "2xl" }),
-              // color/button/primary-bg (+ hover, pressed) by their role tokens — see the note on FEATURES.
-              "rounded-full bg-[var(--color-bg-brand)] hover:bg-[var(--color-bg-brand-hover)] active:bg-[var(--color-bg-brand-pressed)]",
-            )}
-          >
-            Publish as Digital Product
-          </Link>
-          {/* Figma 18714:24911 */}
-          <Link
-            href="/marketplace"
-            className={cn(
-              buttonVariants({ hierarchy: "secondary", size: "2xl" }),
-              LANDING_SECONDARY,
-            )}
-          >
-            Explore Marketplace
-          </Link>
+        <div className="flex flex-col items-center gap-12">
+          <p className="text-center font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-tertiary)]">
+            Selling runs on a test network today.
+          </p>
+          {/* Figma 18714:24909 — A01 Button 2XL pair, 16 apart. */}
+          <div className="flex flex-wrap items-center justify-center gap-8">
+            {/* Figma 18714:24910 — Primary. Publishing starts from one of your projects. */}
+            <Link
+              href="/projects"
+              className={cn(
+                buttonVariants({ hierarchy: "primary", size: "2xl" }),
+                // color/button/primary-bg (+ hover, pressed) by their role tokens: the page pins
+                // data-theme="dark" on its wrapper, so the component aliases on :root read light.
+                "rounded-full bg-[var(--color-bg-brand)] hover:bg-[var(--color-bg-brand-hover)] active:bg-[var(--color-bg-brand-pressed)]",
+              )}
+            >
+              Publish as Digital Product
+            </Link>
+            {/* Figma 18714:24911 */}
+            <Link href="/marketplace" className={cn(buttonVariants({ hierarchy: "secondary", size: "2xl" }), LANDING_SECONDARY)}>
+              Explore Marketplace
+            </Link>
+          </div>
         </div>
       </div>
     </section>

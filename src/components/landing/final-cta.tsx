@@ -61,7 +61,7 @@ export function FinalCta() {
   return (
     <section
       aria-labelledby="final-cta-title"
-      className="relative overflow-hidden bg-[var(--color-bg-page)] md:min-h-[791px] md:pt-[181px]"
+      className="relative overflow-hidden bg-[var(--color-bg-page)] md:py-48"
     >
       {/* Decoration — the 1440 Figma canvas, centred. */}
       <div aria-hidden className="pointer-events-none absolute inset-y-0 left-[calc(50%_-_720px)] hidden w-[1440px] md:block">
