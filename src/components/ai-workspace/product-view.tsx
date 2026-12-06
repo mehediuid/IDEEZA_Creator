@@ -205,7 +205,9 @@ function ProductTabs({
 }) {
   return (
     <div className="flex h-[48px] shrink-0 items-end border-b border-solid border-border">
-      <div className="flex shrink-0 items-center self-center pl-[var(--layout-gutter)]">
+      {/* The same box as a tab (36 tall, 44 on touch, a 2 px line under it), so the arrow sits on the tabs' text
+          line, not in the middle of the 48 px row (owner 2026-12-06: "back arrow er alignment thik nei"). */}
+      <div className="flex h-[36px] shrink-0 items-center self-end border-b-2 border-solid border-transparent pl-[var(--layout-gutter)] max-md:h-[var(--touch-min)] [@media(pointer:coarse)]:h-[var(--touch-min)]">
         <IconButton
           size="sm"
           className="-ml-4"

@@ -36,6 +36,7 @@ import {
   Cancel01Icon,
   CheckmarkCircle04Icon,
   CubeIcon,
+  HandIcon,
   HelpCircleIcon,
   Tick02Icon,
   UndoIcon,
@@ -48,8 +49,8 @@ import { useDates } from "@/lib/settings/use-dates";
 import { bubbleClass } from "@/components/messages/message-item";
 import { QUALITY_INFO } from "@/lib/create/quality";
 import { useCreateHistory, type BuildItemKind } from "@/lib/create/history";
-import { PIECE_NAME, STEP_ORDER, builtInOf, costLines, planWordsOf } from "@/lib/ai-run/status";
-import type { PickedPartTag, RunChange, RunQuestion, RunVersion, ThinkStep, TabKey } from "@/lib/ai-run/store";
+import { PIECE_NAME, STEP_ORDER, builtInOf, costLines, issueOfKey, issueReply, planWordsOf, questionReply } from "@/lib/ai-run/status";
+import type { PickedPartTag, ReplyTo, RunChange, RunMessage, RunQuestion, RunVersion, ThinkStep, TabKey } from "@/lib/ai-run/store";
 import { cn } from "@/lib/utils";
 import type { Run } from "./use-run";
 import type { ReviewAt, WorkspaceProduct } from "./types";
@@ -86,7 +87,7 @@ type Block =
   /** "Everything is built.", with what still waits said live, so it never goes stale. */
   | { kind: "done"; id: string };
 type AiTurnT = { kind: "ai"; id: string; at: number; blocks: Block[] };
-type Turn = { kind: "you"; id: string; text: string; part?: PickedPartTag } | AiTurnT;
+type Turn = { kind: "you"; id: string; text: string; part?: PickedPartTag; reply?: ReplyTo } | AiTurnT;
 
 /** Lines the build card shows for itself: the picture, the start, each piece ready or not. */
 const BUILD_LINES = [
@@ -105,10 +106,14 @@ const CHANGE_LINES = [
   /^(Redoing|Drawing) .+ · \d+ credits?\.$/,
   /^Drawing the new look of .+\. Its .+ (is|are) redone from the new picture\.$/,
 ];
-/** A question's answer: its own row says it. */
-const KEPT_LINE = /^Kept .+\. Ordering the board can go ahead\.$/;
-/** What the maker decided, said back as a small row. */
-const DECISION_LINES = [/: kept as it is\.$/, /: noted\. This check runs later\.$/, /^Restored version \d+ of /];
+/** What the maker decided, said back as a small row — after their answer, said as their own message (owner
+ *  2026-12-06), so a kept part is IDEEZA AI's reply too ("Kept … Ordering the board can go ahead."). */
+const DECISION_LINES = [
+  /: kept as it is\.$/,
+  /: noted\. This check runs later\.$/,
+  /^Restored version \d+ of /,
+  /^Kept .+\. Ordering the board can go ahead\.$/,
+];
 /** The build's end, said once (older records also said what waited then: that part is worked out live now). */
 const DONE_LINE = /^Everything is built\b/;
 
@@ -122,6 +127,49 @@ function questionWords(q: RunQuestion, one: boolean): string {
   if (q.status === "open") return `${q.topic}${of}: I need one answer from you. Everything else carries on.`;
   if (q.status === "kept") return `${q.topic}${of}: kept ${q.suggested.name}.`;
   return `${q.topic}${of}: switched to ${q.others.find((o) => o.id === q.pickedId)?.name ?? "another part"}.`;
+}
+
+const KEPT_PART = /^Kept (.+) for (.+)\. Ordering the board can go ahead\.$/;
+const KEPT_ISSUE = /^(.+) · (.+): (kept as it is|noted\. This check runs later)\.$/;
+
+/** Your answer on the card, read back from the record when only IDEEZA AI's reply to it was kept (answers given
+ *  before 2026-12-06, when the owner asked for them as messages): Use this part, Keep it as is / Got it, Fix it and
+ *  another part. Null when the message isn't the reply to an answer. */
+function answerBefore(m: RunMessage, r: Run, several: boolean): { text: string; reply: ReplyTo } | null {
+  const run = r.run;
+  if (!run) return null;
+  if (m.kind === "change") {
+    const c = run.changes.find((x) => x.id === m.changeId);
+    if (!c) return null;
+    if (c.issueKey) {
+      const i = issueOfKey(c.issueKey);
+      return i ? { text: "Fix it", reply: issueReply(c.productId, c.productName, i.place, i.problem, several) } : null;
+    }
+    const q = c.part?.replaces ? run.questions.find((x) => x.productId === c.productId && x.status === "picked") : undefined;
+    return q && c.part ? { text: `Use ${c.part.name}`, reply: questionReply(q, several) } : null;
+  }
+  if (m.kind !== "status") return null;
+  const part = KEPT_PART.exec(m.text);
+  if (part) {
+    const q = run.questions.find((x) => x.productName === part[2] && x.suggested.name === part[1]);
+    return q ? { text: `Use ${part[1]}`, reply: questionReply(q, several) } : null;
+  }
+  const kept = KEPT_ISSUE.exec(m.text);
+  if (kept) {
+    const [, productName, place, how] = kept;
+    const product = r.products.find((p) => p.name === productName);
+    const key = (run.reviewed ?? []).find((k) => {
+      const i = issueOfKey(k);
+      return i && i.productId === product?.id && i.place === place;
+    });
+    const i = key ? issueOfKey(key) : null;
+    if (!i || !product) return null;
+    return {
+      text: how === "kept as it is" ? "Keep it as is" : "Got it",
+      reply: issueReply(product.id, productName, i.place, i.problem, several),
+    };
+  }
+  return null;
 }
 
 /** The messages as turns: yours, then IDEEZA AI's — its work in cards, its words as words. */
@@ -149,10 +197,20 @@ export function turnsOf(r: Run): Turn[] {
     state.ai.blocks.push(b);
     state.lastAt = at;
   };
-  for (const m of msgs) {
+  const several = r.products.length > 1;
+  for (const [n, m] of msgs.entries()) {
+    // An answer on the card recorded before answers were kept as messages: your answer first, read back from the
+    // record, then IDEEZA AI's reply in its own turn — as newer records say it.
+    if (msgs[n - 1]?.kind !== "user") {
+      const said = answerBefore(m, r, several);
+      if (said) {
+        state.ai = null;
+        turns.push({ kind: "you", id: `you-${m.id}`, ...said });
+      }
+    }
     if (m.kind === "user") {
       state.ai = null;
-      turns.push({ kind: "you", id: m.id, text: m.text, ...(m.part ? { part: m.part } : null) });
+      turns.push({ kind: "you", id: m.id, text: m.text, ...(m.part ? { part: m.part } : null), ...(m.reply ? { reply: m.reply } : null) });
       continue;
     }
     if (m.kind === "question") {
@@ -177,7 +235,7 @@ export function turnsOf(r: Run): Turn[] {
       state.built = true;
       continue;
     }
-    if (CHANGE_LINES.some((re) => re.test(m.text)) || KEPT_LINE.test(m.text)) continue;
+    if (CHANGE_LINES.some((re) => re.test(m.text))) continue;
     if (DONE_LINE.test(m.text)) {
       add(m.at, { kind: "done", id: m.id });
       continue;
@@ -204,8 +262,10 @@ export function Conversation({ r, acts }: { r: Run; acts: Acts }) {
       <YourIdea r={r} />
       {turns.map((t) =>
         t.kind === "you" ? (
-          <YouSaid key={t.id}>
-            {/* The part picked in the 3D model rides with the words as a tag (owner 2026-12-06). */}
+          <YouSaid key={t.id} above={t.reply && <RepliedTo reply={t.reply} />}>
+            {/* An answer on the card above the composer says what it answered in a quiet line over the bubble (owner
+                2026-12-06: a tag inside the bubble stretched it and broke the look); the part picked in the 3D model
+                rides with the words as a tag. */}
             {t.part && <PartTag part={t.part} />}
             <span>{t.text}</span>
           </YouSaid>
@@ -227,13 +287,31 @@ export function Conversation({ r, acts }: { r: Run; acts: Acts }) {
   );
 }
 
-/** The maker's own words: the panel's chat bubble (web Messages, CL-075), on the right. */
-export function YouSaid({ children, note }: { children: React.ReactNode; note?: React.ReactNode }) {
+/** The maker's own words: the panel's chat bubble (web Messages, CL-075), on the right. `above` is a quiet line over
+ *  it (what an answer answered), `note` one under it. */
+export function YouSaid({ children, note, above }: { children: React.ReactNode; note?: React.ReactNode; above?: React.ReactNode }) {
   return (
     <li className="flex flex-col items-end gap-2 pl-10">
+      {above}
       <div className={cn(bubbleClass(true, true), "max-w-full gap-3")}>{children}</div>
       {note}
     </li>
+  );
+}
+
+/** What an answer on the card answered — the issue or the question, as the card headed it — as a quiet line over your
+ *  bubble, the way chat apps say what a reply answers: the card's mark, then its words in the caption size, two lines at
+ *  most, the bubble keeping the size of your words. */
+function RepliedTo({ reply }: { reply: ReplyTo }) {
+  return (
+    // One run of text, set to the right over the bubble: the mark goes with the words, two lines at most.
+    <p className="relative line-clamp-2 max-w-full text-right text-xs leading-xs text-text-tertiary" title={reply.label}>
+      <span aria-hidden className="mr-2 inline-flex h-[16px] items-center align-top text-[var(--color-icon-secondary)]">
+        <Icon icon={reply.kind === "issue" ? AlertCircleIcon : HandIcon} size={14} />
+      </span>
+      <span className="sr-only">Answering </span>
+      {reply.label}
+    </p>
   );
 }
 
