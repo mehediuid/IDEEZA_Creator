@@ -543,6 +543,8 @@ test("the whole flow says one thing: names, prices, Save, Publish, My projects, 
   assert.match(home, /PIECE_ORDER\.map\(\(kind, i\) =>/);
   assert.match(home, /\{PIECE_NAME\[kind\]\}/);
   assert.doesNotMatch(home, /ITEM_LABELS/);
+  // The plan in words agrees in number with what it keeps ("The 3D model stays as it is").
+  assert.match(read("lib/ai-run/status.ts"), /c\.keeps\.length === 1 \? "stays as it is" : "stay as they are"/);
   // No price on Generate (owner 2026-12-06, angry: "where did 8 / product come from?"): the button as on main.
   const card = read("components/dashboard/prompt-card.tsx");
   assert.doesNotMatch(card, /CreditBadge/, "Generate carries no credit badge");

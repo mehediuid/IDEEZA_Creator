@@ -373,7 +373,8 @@ export function planWordsOf(c: Pick<RunChange, "productName" | "redoes" | "keeps
   const first = c.drawing
     ? `I'll draw a new look for ${c.productName}${part ? ` with ${part} changed` : ""}, then redo the ${redo} from it.`
     : `I'll ${part ? `change ${part}` : "make the change"} and redo the ${redo || "pieces it touches"}.`;
-  const keep = c.keeps.length ? ` The ${pieceList(c.keeps)} stay as they are.` : "";
+  // One piece kept "stays as it is"; several "stay as they are".
+  const keep = c.keeps.length ? ` The ${pieceList(c.keeps)} ${c.keeps.length === 1 ? "stays as it is" : "stay as they are"}.` : "";
   return `${first}${keep} Nothing is charged until you say go.`;
 }
 
