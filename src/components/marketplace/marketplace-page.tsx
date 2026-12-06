@@ -20,6 +20,14 @@
 //   the tabs, filters by type, sorts and pages.
 // - Purchased is the active buyer's holdings, one card per project, their
 //   share summed over every purchase (P2-MARKETPLACE-19).
+// - A copy a holder bought and sells on (resales.ts, the details page's "From
+//   holders") is a For sale card of its own (design gap 36, 2026-12-06):
+//   `resaleItemsOf`, one per listing still held by its seller, its project's
+//   name and cover, a Physical copy's units left with its seller now. Search,
+//   Type (Buy now), sort and paging read it as any other item.
+// - A card whose Main NFT is on sale says where its token stands, "Minted" or
+//   "Lazy mint" (design gap 37): the project's mint record (`mintViewOf`), else
+//   its listing's minting type.
 // - Search matches the project name, product names and descriptions with
 //   My projects' own `matchProject`. The tab counts are over every item, as
 //   on My projects; the search narrows the grid.
@@ -49,11 +57,18 @@ import {
   marketItemsOf,
   marketQueryString,
   parseMarketQuery,
+  resaleItemsOf,
   type MarketItem,
+  type ResaleProjectLike,
   type MarketQuery,
 } from "@/lib/market/market-list";
 import { holdingOf } from "@/lib/market/sales";
-import { sampleMarketItemsOf, sampleMarketOf, sampleMatches } from "@/lib/market/sample-market";
+import { holderNowOf } from "@/lib/market/purchases";
+import { copyUnitsOf, unitsAllowanceOf } from "@/lib/market/units";
+import { mintViewOf } from "@/lib/wallet/mint";
+import { useResales } from "@/components/projects/purchased/resales-store";
+import { useUnitsLog } from "@/components/projects/purchased/units-store";
+import { sampleCoverOf, sampleMarketItemsOf, sampleMarketOf, sampleMatches } from "@/lib/market/sample-market";
 import { useSampleSales } from "@/components/mobile/project-earn/buyer/sample-sales-store";
 import { useActiveBuyer } from "@/lib/wallet/use-demo-wallet";
 import { cn } from "@/lib/utils";
@@ -118,6 +133,8 @@ export function MarketplacePage() {
   const { hydrated: buildsHydrated, builds } = useCreateHistory();
   const market = useMarket();
   const sampleSales = useSampleSales();
+  const resales = useResales();
+  const unitsLog = useUnitsLog();
   const { reactions } = useReactions();
   const me = useCreator();
   const { buyer } = useActiveBuyer();
@@ -149,10 +166,19 @@ export function MarketplacePage() {
   const allIds = React.useMemo(() => projects.map((p) => p.id), [projects]);
   const editions = useProjectsEditions(allIds);
   const ready = hydrated && buildsHydrated && market.hydrated && editions.hydrated;
+  // The copies holders sell on now: listed, and still held by whoever listed them.
+  const onResale = React.useMemo(
+    () => resales.filter((r) => r.status === "listed" && holderNowOf(r.copyKey, sampleSales, market.data.sales, resales) === r.sellerId),
+    [resales, sampleSales, market.data.sales],
+  );
   const listed = React.useMemo(() => {
-    const ids = new Set([...market.data.listings.map((l) => l.projectId), ...editions.record.filter((t) => t.listing).map((t) => t.projectId)]);
+    const ids = new Set([
+      ...market.data.listings.map((l) => l.projectId),
+      ...editions.record.filter((t) => t.listing).map((t) => t.projectId),
+      ...onResale.filter((r) => r.source === "own").map((r) => r.projectId),
+    ]);
     return projects.filter((p) => ids.has(p.id));
-  }, [projects, market.data.listings, editions.record]);
+  }, [projects, market.data.listings, editions.record, onResale]);
   // The grid reads a summary's name, cover, product count and products only — none of which the Brief
   // draft or the clips change — so it is derived without them.
   const summaries = React.useMemo(
@@ -165,18 +191,43 @@ export function MarketplacePage() {
       ),
     [listed, builds, now, projects, market.data],
   );
-  const items = React.useMemo(() => {
-    const like = [...summaries.values()].map(({ summary: s }) => ({
+  const base = React.useMemo(() => {
+    const like = [...summaries.values()].map(({ project: p, summary: s }) => ({
       id: s.id,
       name: s.name,
       cover: s.cover,
       productCount: s.productCount,
       locked: s.lock !== null,
+      mint: mintViewOf(p, null, market.data.sales).status,
     }));
     const all = marketItemsOf(market.data.listings, like, market.data.sales, market.data.bids, buyer.id, now, editions.record);
     const own = oneCardPerHolding(all, (id) => holdingOf(id, buyer.id, market.data.sales)?.sharePct ?? 0);
     return [...own, ...sampleMarketItemsOf(sampleSales, buyer.id)];
   }, [summaries, market.data, buyer.id, now, editions.record, sampleSales]);
+  // A holder's copy names its project as the grid does: this browser's summary, else the sample's post.
+  const items = React.useMemo(() => {
+    const projectOf = (id: string): ResaleProjectLike | null => {
+      const row = summaries.get(id);
+      if (row) {
+        const s = row.summary;
+        return { name: s.name, cover: s.cover, productCount: s.productCount, productIdOf: (n) => s.products.find((x) => x.name === n)?.id ?? null };
+      }
+      const m = sampleMarketOf(id);
+      if (!m) return null;
+      return {
+        name: m.post.title,
+        cover: sampleCoverOf(m.post),
+        productCount: m.post.products.length,
+        creator: m.post.creator.name,
+        productIdOf: (n) => m.post.products.find((x) => x.name === n)?.id ?? null,
+      };
+    };
+    const unitsOf = (r: (typeof onResale)[number]) => {
+      const u = copyUnitsOf(r.copyKey, unitsAllowanceOf(r.use), r.sellerId, unitsLog);
+      return { left: u.left, of: u.allowance };
+    };
+    return [...base, ...resaleItemsOf(onResale, (r) => r.sellerId, projectOf, unitsOf)];
+  }, [base, onResale, summaries, unitsLog]);
 
   const counts = React.useMemo(() => filterMarket(items, { ...view, q: "", page: 1 }).counts, [items, view]);
   const result = React.useMemo(() => {
@@ -323,7 +374,7 @@ export function MarketplacePage() {
           <>
             <ul role="list" className={cn(GRID, "mt-8")}>
               {result.items.map((item) => (
-                <li key={item.sale?.id ?? item.listing?.id ?? `copies:${item.projectId}`}>
+                <li key={item.resale?.id ?? item.sale?.id ?? item.listing?.id ?? `copies:${item.projectId}`}>
                   <ListingCard
                     item={item}
                     tab={view.tab}

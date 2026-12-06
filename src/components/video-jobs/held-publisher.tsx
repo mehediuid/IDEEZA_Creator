@@ -5,6 +5,8 @@
 // with Use this video — the Main listing onto Explore marketplace, a copy track's listing, a paused
 // listing relisted, the post onto Innovations. Nothing goes live with a missing, rendering, failed
 // or unreviewed video (D11). A project deleted, or sold in full meanwhile, takes its items with it.
+// A project in a presell campaign (gap item 17) is locked only for a while: its items wait, and go
+// live once the campaign ends and every video is ready.
 //
 // Mounted once at the app's root, inside the video jobs and the projects. One tab publishes an item
 // (Web Lock `ideeza-held:<id>`); the item is re-read before each write, so a second tab finds it gone.
@@ -18,6 +20,7 @@ import { listTrack } from "@/lib/market/editions";
 import { readHeld, useHeld, writeHeld, heldWhereOf, type HeldItem } from "@/lib/market/held";
 import { listingViewOf, relistListing } from "@/lib/market/listing";
 import { readMarketNow, writeListings } from "@/lib/market/market-store";
+import { presellLockOf, readPresellNow } from "@/lib/market/presell";
 import { subscribeStores, readStoredKey } from "@/lib/key-store";
 import { notifyBrowser } from "@/lib/video/notify-pref";
 import { readProjectVideos } from "@/lib/video/store";
@@ -63,6 +66,8 @@ export function HeldPublisher() {
       if (!project) continue; // a deleted project's items go above; one not loaded yet waits
       // Sold in full meanwhile: nothing more of it goes on sale (selling rules); its items go.
       if (guards.lockOf(project) !== null && item.kind !== "share") {
+        // A presell campaign's lock ends: its items wait for it.
+        if (presellLockOf(readPresellNow(), project.id, now)) continue;
         drop(item.id);
         continue;
       }

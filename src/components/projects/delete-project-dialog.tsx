@@ -30,6 +30,7 @@ import { editorWorkOfProject } from "@/lib/manual/editor-work";
 import { readJourney } from "@/lib/manual/journey-store";
 import { deleteBlockOf, type DeleteBlock } from "@/lib/manual/permissions";
 import { deleteFactsOf, type ProjectView } from "@/lib/manual/project-read";
+import { lockOf } from "@/lib/manual/guards";
 import { projectSummary } from "@/lib/manual/project-summary";
 import { normalizeProjects, PROJECTS_KEY, useManualProjects, type ManualProject } from "@/lib/manual/projects";
 import { readNetwork } from "@/lib/network/store";
@@ -65,6 +66,8 @@ function deleteBlockNow(project: ManualProject, view: ProjectView, draft: Stored
         sales: market.sales.filter((s) => s.projectId === p.id),
         ownership: summary.ownership,
         marketUnreadable: market.unreadable,
+        // A guard's lock as it is now (a presell campaign); the 100 % sale's is the "sold" rule's.
+        guardLock: lockOf(p),
       }),
     );
     if (block) return block;

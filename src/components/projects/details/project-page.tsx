@@ -33,6 +33,7 @@ import { useJourney } from "@/lib/manual/journey-store";
 import { productsTabView } from "@/lib/manual/products-tab-view";
 import { BuyerPreviewBanner, isBuyerPreview, previewQuery } from "./buyer-preview";
 import { ContributorPreviewBanner } from "./contributor-preview-banner";
+import { PresellBannerSlot } from "./presell-banner";
 import { ActivityCard } from "./activity/activity-card";
 import { ProjectHeader } from "./header";
 import { MediaTab } from "./media-tab";
@@ -153,10 +154,11 @@ function UtilityPillSlot(props: SlotProps) {
 
 // ─────────────────────────── the page's composition ───────────────────────────
 
-/** Exported for its `banners`, which the product page shows too, so a preview reads the same
- *  on both pages (P2-CONTRIB-13). */
+/** Exported for its `banners`, which the product page and Earn show too, so a preview reads the
+ *  same on both pages (P2-CONTRIB-13). The presell campaign's lock leads (gap item 17). */
 export const SLOTS: ProjectSlots = {
   banners: [
+    PresellBannerSlot,
     PreviewBannerSlot,
     ContributorPreviewBannerSlot,
   ],

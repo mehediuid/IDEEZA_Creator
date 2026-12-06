@@ -139,8 +139,12 @@ export function copyRowStateOf(f: {
   projectName: string;
   minted: boolean;
   given: boolean;
-  /** `can(viewer, "editions.manage", …)`: false once the project is sold in full. */
+  /** `can(viewer, "editions.manage", …)`: false once the project is sold in full, or while it is in a
+   *  presell campaign. */
   manage: boolean;
+  /** Set while a presell campaign locks the project (gap 17): the tile's line. Copies already on sale
+   *  stay on sale — only their controls wait — and the rest read this line instead of "Stopped". */
+  lockLine?: string | null;
   chainKnown: boolean;
   /** A product a later version dropped keeps its tracks but takes no new ones. */
   dropped: boolean;
@@ -152,7 +156,11 @@ export function copyRowStateOf(f: {
   if (gate.kind === "blocked") {
     return f.minted ? blocked("Given to the community, so copies aren't sold.") : blocked("Not minted yet", "mint");
   }
-  if (!f.manage) return blocked("Stopped · the project was sold");
+  if (!f.manage) {
+    if (!f.lockLine) return blocked("Stopped · the project was sold");
+    const selling = sellingLinesOf(f.productId, f.kind, f.tracks, f.sales);
+    return selling.length ? { kind: "manage", lines: selling, more: null } : blocked(f.lockLine);
+  }
   if (!f.chainKnown) return blocked("This mint's collection isn't known. Check it in the Brief.");
   const lines = sellingLinesOf(f.productId, f.kind, f.tracks, f.sales);
   if (lines.length) {

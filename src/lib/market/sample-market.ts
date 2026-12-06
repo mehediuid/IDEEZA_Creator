@@ -17,7 +17,8 @@
 // web a copy's sold count is per use (by the sale's name); the phone keeps
 // one row per kind and counts both. The rows are
 // the offers: the Main NFT is the whole project, sold once, and selling it
-// takes the copies off with it.
+// takes the copies off with it. Its grid card's Main NFT reads "Lazy mint"
+// (the listing's minting type, as its NFT details' "Minting: Lazy").
 //
 // Pure. Relative imports only (node:test loads the compiled module).
 
@@ -27,7 +28,7 @@ import type { InnovationPost } from "../innovations/types";
 import { fromMicros, toMicros } from "../wallet/money";
 import type { Amount, DemoBuyerId } from "../wallet/types";
 import { ideezaFeeOf } from "./fee";
-import { lowestOf, type CopyOffer, type MarketItem } from "./market-list";
+import { lowestOf, mainMintOf, type CopyOffer, type MarketItem } from "./market-list";
 import {
   offerStateOf,
   SAMPLE_NETWORK,
@@ -225,13 +226,16 @@ export function sampleMarketItemsOf(sales: readonly SampleSale[], buyerId: DemoB
     const copies = soldTo ? null : sampleCopiesOf(m, sales);
     if (!main && !copies) continue;
     const sale = soldTo ? saleOf(m, soldTo) : null;
+    const listing = main ? sampleListingOf(m, main) : null;
     out.push({
       projectId: m.feedId,
       name: m.post.title,
       cover: sampleCoverOf(m.post),
       productCount: m.post.products.length,
       creator: m.post.creator.name,
-      listing: main ? sampleListingOf(m, main) : null,
+      listing,
+      // Its "Minting" fact (Lazy): nothing of a sample is on chain until it first sells.
+      mint: listing ? mainMintOf(listing.mintingType, null) : null,
       copies,
       status: sale ? "sold" : "live",
       sale,
