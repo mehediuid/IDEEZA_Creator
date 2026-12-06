@@ -143,7 +143,23 @@ export type Gate = {
 
 export type GateResult = { gate: Gate } | { blocked: string } | null;
 
-export function useConceptFlow(chatId: string) {
+export type ConceptFlowOptions = {
+  /** The plan's projects at the build (CL-034). The web's AI workspace turns it
+   *  off: there the project counts only at Publish (owner 2026-12-03). */
+  planGate?: boolean;
+  /** A product's first drawing is part of its build price in the AI workspace
+   *  (one price per product, shown before anything moves): it isn't charged on
+   *  its own. Refines and new takes still are. */
+  firstDrawingIncluded?: boolean;
+  /** The AI workspace changes a product after its build (owner 2026-12-03, #16): a new look is
+   *  drawn from the built concept, so refine stays open once the build is booked. */
+  changesAfterBuild?: boolean;
+};
+
+export function useConceptFlow(chatId: string, options: ConceptFlowOptions = {}) {
+  const planGate = options.planGate !== false;
+  const firstDrawingIncluded = options.firstDrawingIncluded === true;
+  const changesAfterBuild = options.changesAfterBuild === true;
   const history = useCreateHistory();
   const {
     hydrated,
@@ -275,10 +291,10 @@ export function useConceptFlow(chatId: string) {
   }, [chat, answeredSetupId]);
   const gateLimit = React.useMemo(
     () =>
-      room.full && gateNeedsRoom && chat && answeredSetupId
+      planGate && room.full && gateNeedsRoom && chat && answeredSetupId
         ? { projects: gateMulti ? [] : setupProjects, onUse: (projectId: string) => setSetupProject(chat.id, answeredSetupId, projectId) }
         : null,
-    [room.full, gateNeedsRoom, gateMulti, chat, answeredSetupId, setupProjects, setSetupProject],
+    [planGate, room.full, gateNeedsRoom, gateMulti, chat, answeredSetupId, setupProjects, setSetupProject],
   );
 
   // ── renders ──────────────────────────────────────────────────────
@@ -288,16 +304,20 @@ export function useConceptFlow(chatId: string) {
       turnId: string,
       // `inspiration`: the idea's picture (CL-027) — the main product's fresh concepts only: a companion is
       // another product, and a refine evolves its parent (the web's runGeneration).
-      input: { prompt: string; kind: "fresh" | "refine"; parentImageUrl?: string; quality?: RenderQuality; inspiration?: string },
+      input: { prompt: string; kind: "fresh" | "refine"; parentImageUrl?: string; quality?: RenderQuality; inspiration?: string; first?: boolean },
     ) => {
       try {
-        if (overCap(CONCEPT_COST)) throw new FailedRender("cap");
-        if (!charge(turnId, CONCEPT_COST, "concept")) throw new FailedRender("credits");
+        // In the AI workspace a product's first drawing is in its build price.
+        const included = firstDrawingIncluded && input.kind === "fresh" && input.first === true;
+        if (!included && overCap(CONCEPT_COST)) throw new FailedRender("cap");
+        if (!included && !charge(turnId, CONCEPT_COST, "concept")) throw new FailedRender("credits");
         const draw = async (body: typeof input) => {
+          const { first: _first, ...sent } = body;
+          void _first;
           const res = await fetch("/api/concept/generate", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(readSettings().ai.volunteerPool ? body : { ...body, pool: "off" }),
+            body: JSON.stringify(readSettings().ai.volunteerPool ? sent : { ...sent, pool: "off" }),
           });
           const data = (await res.json().catch(() => ({}))) as { job?: string; reason?: ConceptFailReason };
           if (!res.ok) throw new FailedRender(data.reason);
@@ -321,7 +341,7 @@ export function useConceptFlow(chatId: string) {
         failAssistantTurn(cid, turnId, err instanceof FailedRender ? err.reason : undefined);
       }
     },
-    [charge, overCap, refund, setTurnJob, resolveAssistantTurn, failAssistantTurn],
+    [charge, overCap, refund, setTurnJob, resolveAssistantTurn, failAssistantTurn, firstDrawingIncluded],
   );
 
   const resumeGeneration = React.useCallback(
@@ -353,9 +373,15 @@ export function useConceptFlow(chatId: string) {
         void resumeGeneration(chat.id, turn.id, turn.renderJob);
         continue;
       }
+      // The product's first drawing: no earlier drawing of the same product in this chat.
+      // A picture that didn't come out doesn't count: drawing it again is still the first.
+      const first = !chat.turns.some(
+        (x) => x.role === "assistant" && x.id !== turn.id && x.status === "ready" && (x.companionOf ?? null) === (turn.companionOf ?? null),
+      );
       void runGeneration(chat.id, turn.id, {
         prompt: turn.prompt,
         kind: turn.kind,
+        first,
         parentImageUrl,
         quality: chat.quality,
         ...(chat.inspiration && turn.kind === "fresh" && !turn.companionOf ? { inspiration: chat.inspiration } : null),
@@ -502,7 +528,7 @@ export function useConceptFlow(chatId: string) {
   /** A change described in the Refine sheet, on that exact drawing. */
   const refine = React.useCallback(
     (turnId: string, text: string): boolean => {
-      if (!chat || !canRender || !online || held) return false;
+      if (!chat || !canRender || !online || (held && !changesAfterBuild)) return false;
       const parent = chat.turns.find((x) => x.id === turnId);
       if (!parent || parent.role !== "assistant" || parent.status !== "ready" || !parent.imageUrl) return false;
       appendUserTurn(chat.id, text);
@@ -510,7 +536,7 @@ export function useConceptFlow(chatId: string) {
       setFocusedProduct(parent.companionOf ?? "primary");
       return true;
     },
-    [chat, canRender, online, held, appendUserTurn, appendAssistantTurn],
+    [chat, canRender, online, held, changesAfterBuild, appendUserTurn, appendAssistantTurn],
   );
 
   /** A fresh take on the same product — Regenerate, and a failed card's Try again. */

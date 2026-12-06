@@ -29,7 +29,7 @@ const TAP = "max-md:min-h-[var(--touch-min)]";
 
 /** A bubble: DS Body 14/20 on the raised fill, radius 2xl; the group's last one draws its corner
  *  by the sender small (it points at them). */
-function bubbleClass(mine: boolean, tail: boolean): string {
+export function bubbleClass(mine: boolean, tail: boolean): string {
   return cn(
     "flex flex-col gap-1 whitespace-pre-wrap break-words rounded-[var(--radius-2xl)] bg-bg-subtle px-6 pb-3 pt-4 text-md leading-md text-text-primary [overflow-wrap:anywhere]",
     tail && (mine ? "rounded-br-[var(--radius-sm)]" : "rounded-bl-[var(--radius-sm)]"),

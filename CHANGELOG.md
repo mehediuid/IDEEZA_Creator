@@ -6,6 +6,7 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-080](#cl-080-web-design-system-values-on-every-screen) | Web: design-system values on every screen | 3 Dec 2026 | Not created yet | Not started |
 | [CL-079](#cl-079-website-styles-that-did-nothing-now-work) | Website: styles that did nothing now work | 2 Dec 2026 | Not created yet | Not started |
 | [CL-078](#cl-078-mobile-app-design-system-colours-layers-motion-and-sizes-on-every-screen) | Mobile app: design-system colours, layers, motion and sizes on every screen | 2 Dec 2026 | Not created yet | Not started |
 | [CL-077](#cl-077-mobile-app-popups-every-sheet-and-menu-in-one-quieter-style) | Mobile app popups: every sheet and menu in one quieter style | 2 Dec 2026 | [PR-9945](https://ideeza.atlassian.net/browse/PR-9945) | Ready for development |
@@ -109,6 +110,73 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-080 Web: design-system values on every screen
+
+**In the prototype:** 3 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** every web screen: the app after sign-in, Sign up and Sign in, the website pages (the landing page, Events, the hackathon pages) and the design-system components they are built from. Not the drawing areas (the PCB and 3D views, the Blockly code canvas, the network map's drawing, boards and wires). The mobile app had the same check in [CL-078](#cl-078-mobile-app-design-system-colours-layers-motion-and-sizes-on-every-screen). This changes the sign-in stage in [CL-002](#cl-002-sign-up-and-sign-in) and the landing top bar in [CL-003](#cl-003-landing-page-the-way-into-ideeza).
+
+Every value on the web was checked against the design system. Colours, see-through values, layers, shadows, timings, type, corners, box sizes and screen widths that weren't the design system's own are now taken from it. No words, steps or behaviour changed. Most changes are small; the ones you'll notice are the scrim behind dialogs, Home's softer glow, the landing top bar, and where layouts go side by side.
+
+### What to build
+
+**The design system's own defaults**
+
+- [ ] A border, focus ring, outline or transition written without a value takes the design system's: border width 1, focus ring 3, and 120 ms on the standard easing.
+
+**Colours and see-through values**
+
+- [ ] Every colour is a design-system meaning colour (text, icon, background, border, brand, AI, info, success, warning, error): no other palette, no colour typed by hand. The website pages are always dark, so they use the dark values.
+- [ ] Every see-through value is a design-system opacity: hover 0.08, pressed 0.12, disabled 0.4, muted 0.6, overlay 0.8. A see-through colour is a design-system colour at one of them.
+- [ ] Behind every dialog, the sidebar on a phone, the tour, the picture viewers and the code editor's switch dialog sits the design system's modal scrim (80 %), with no blur (it was 62 % with blur).
+- [ ] A disabled control dims to 0.4 (some dimmed to 0.5 or 0.6).
+- [ ] No glass blur anywhere (the marketplace card's badge, the landing top bar, the hackathon hero window): each keeps a design-system fill so its text stays readable.
+- [ ] The landing top bar is clear over the hero at the top of the page, as in the Figma. Once the page scrolls under it, it takes the page colour at the overlay opacity (0.8).
+- [ ] Home's violet glow (also behind the mobile app's Log In and Sign up) is at the pressed opacity (0.12), about half as bright as before.
+- [ ] The website's glows (the landing hero's prompt box, the footer's arrow button, Creator Community, the ecosystem; the hackathon hero, showcase and prizes) are made from the brand border colour at the disabled opacity (0.4), because the design system has no glow elevation. The soft glow shapes behind sections keep their blur.
+
+**Type, corners and sizes**
+
+- [ ] Type sizes, line heights, weights and letter spacing are the design system's. Text that was 13 px is 12 (a caption) or 14 (body): the profile menu, the code editor's menus and its text are 14.
+- [ ] Corners are design-system radii (2, 4, 6, 8, 12, 16, 24 or full). The hackathon hero window's corners are 24 (were 36).
+- [ ] Every box up to 96 px takes a size the design system uses, the nearest one, the smaller when two are as near:
+  - [ ] 48: the sidebar's top bar on a phone, thumbnails and play buttons that were 56, the email code boxes, the hackathon section bar on a phone (were 56).
+  - [ ] 64: the hackathon section bar from 768 wide (was 68), the code editor's package tool buttons (were 56; their labels don't fit in 48).
+  - [ ] 72: the website's big deck numbers (were 80).
+- [ ] Icons are 12, 14 to 24, or 32.
+- [ ] Spacing is the design system's scale. From 20 px up its steps are smaller below 768 px wide (20 → 16, 24 → 20, 32 → 24, 40 → 32, 48 → 40, 64 → 56, 80 → 64, 96 → 80), so phones are a little tighter. Box sizes and positions of 20 px or more stay the same at every width (the landing prompt box stays 64 tall on a phone).
+- [ ] Pictures, charts and content wider than 96 px keep their sizes.
+
+**Layers, shadows and motion**
+
+- [ ] Layers are the design system's: sticky, dropdown, overlay, sheet, modal, popover, toast and notification; something lifted above its neighbours uses the sticky layer.
+- [ ] Shadows are design-system elevations: 1 to 6, overlay for menus, modal for dialogs, tooltip.
+- [ ] Every animation uses a design-system duration (instant, fast, normal, slow, slower) and easing. Spinners and progress loops keep their steady pace.
+
+**Screen widths**
+
+- [ ] Only the design system's two widths change a layout: 768 and 1280.
+- [ ] Sign up and Sign in: the stage sits beside the form from 1280 wide. From 768 to 1279 it is the band above the form (it went beside the form from 1024).
+- [ ] The Network map's side panel and the New Package Symbol and Footprint editors' side panel sit beside the canvas from 1280 wide, under it below that (was from 1024).
+- [ ] The editor's save status shows its words from 1280 wide (was 1536). The Assembly toolbar's labels show from 1280 (was 1536).
+- [ ] Grids that went to two columns at 640 do so at 768. A profile's work cards stay compact up to 767.
+- [ ] The landing, Events and hackathon sections go side by side from 1280 wide and stack below it (they went side by side from 1024).
+
+### Design
+
+- Tokens: the meaning colours, opacity hover, pressed, disabled, muted and overlay, the modal scrim, layers (sticky to notification), elevations 1 to 6 with overlay, modal and tooltip, durations instant to slower with the standard and decelerate easings, radii xs to 3xl and full, the type scale with its line heights, border width 1, the spacing scale.
+- Box sizes the design system uses: its spacing scale (2 to 24, 32, 40, 48, 64, 80, 96), the A01 button heights 36, 44 and 48, the icon sizes 12, 14 to 24 and 32.
+- Breakpoints: 768 and 1280 only.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![Home on a 375 px phone: a 56 px top bar, the stronger violet glow, What will you build today?, the prompt box and the idea chips](docs/changelog/2026-12-03-web-ds-home-before.png) | ![Home on a 375 px phone: a 48 px top bar, the softer glow, the same heading, prompt box and chips with slightly tighter spacing](docs/changelog/2026-12-03-web-ds-home-after.png) |
+| ![Sign in at 1100 px wide: the violet stage with the 3D board and Describe it. We engineer it. on the left, the Welcome back form on the right](docs/changelog/2026-12-03-web-ds-sign-in-before.png) | ![Sign in at 1100 px wide: the stage is a band across the top with the board, the prompt and Describe it. We engineer it.; the Welcome back form sits under it](docs/changelog/2026-12-03-web-ds-sign-in-after.png) |
 
 ---
 
@@ -5252,6 +5320,8 @@ Settings › Plan & pricing (`/settings/plan`), Checkout and the invoice.
 
 **In the prototype:** 4 November 2026 · **Jira:** [PR-9009](https://ideeza.atlassian.net/browse/PR-9009) · **Production:** Ready for development
 
+**Changed by [CL-080](#cl-080-web-design-system-values-on-every-screen)** (3 December 2026): the top bar has no blur: it is clear over the hero at the top of the page and takes the page colour at the overlay opacity (0.8) once the page scrolls under it. The sections go side by side from 1280 px wide, and every value is the design system's. Build those from CL-080.
+
 **Screen:** the landing page (`/landing`, and `/` for anyone signed out), built
 from the Figma *IDEEZA Website V-2* (frame 18532:46268, 1440 wide, dark mode).
 Website and platform live on one domain: the landing page is the front door
@@ -5310,6 +5380,8 @@ and its buttons lead through Sign up / Sign in ([CL-002](#cl-002-sign-up-and-sig
 ## CL-002 Sign up and sign in
 
 **In the prototype:** 4 November 2026 · **Jira:** [PR-9011](https://ideeza.atlassian.net/browse/PR-9011) · **Production:** Ready for development
+
+**Changed by [CL-080](#cl-080-web-design-system-values-on-every-screen)** (3 December 2026): the stage sits beside the form from 1280 px wide; from 768 to 1279 it is the band above the form. Every value on these screens is the design system's (the email code boxes are 48). Build those from CL-080.
 
 **Changed by [CL-046](#cl-046-deactivate-or-delete-your-account-and-signing-in-makes-it-active-again)** (24 November 2026): Settings › Account › **Sign-in and security** has no **Sign out** any more (it stays in the account menus) and adds **Deactivate account** and **Delete account**; signing in to a deactivated account, or one waiting to be deleted, makes it active again. Build those from CL-046.
 

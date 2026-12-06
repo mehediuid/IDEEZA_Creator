@@ -200,7 +200,8 @@ test("the Add a product tile is the owner's first tile; it opens the dialog on t
   // The regular AI chat box, not a bare textarea (owner, 2026-11-16).
   assert.match(dialog, /<PromptCard\b/);
   assert.doesNotMatch(dialog, /<textarea\b/);
-  assert.match(dialog, /router\.push\(`\/chat\/\$\{chat\.id\}`\)/);
+  // A new product is drawn and built in the AI workspace (owner 2026-12-03).
+  assert.match(dialog, /beginRun\(chat\.id\);\s*router\.push\(`\/ai\/\$\{chat\.id\}`\)/);
   assert.match(dialog, /gate\.guard\("addProduct"/, "a manual product passes the listing's pause first");
   assert.match(dialog, /editorHref\(project, rowId, "pcb"\)/);
   assert.match(read(DETAILS + "project-page.tsx"), /canAddProduct=\{can\(viewer, "product\.add", view\.canCtx\)\}/);

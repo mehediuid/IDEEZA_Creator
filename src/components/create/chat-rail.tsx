@@ -268,6 +268,33 @@ export function RailAnnouncer({
 // ─────────────────────────────── header ──────────────────────────────────
 
 function RailHeader({ model }: { model: RailModel }) {
+  return (
+    <RailHead
+      title={model.title}
+      balance={model.balance}
+      stage={model.stage}
+      idea={model.idea}
+      countPhrase={model.countPhrase}
+    />
+  );
+}
+
+/** The rail's head: the name, the credits, where the work is, the idea. The
+ *  AI workspace's rail wears the same one. */
+export function RailHead({
+  title,
+  balance,
+  stage,
+  idea,
+  countPhrase,
+}: {
+  title: string;
+  balance: number | null;
+  stage: Stage;
+  idea?: string | null;
+  countPhrase: string;
+}) {
+  const model = { title, balance, stage, idea, countPhrase };
   const line = model.idea
     ? `“${model.idea}” · ${model.countPhrase}`
     : model.countPhrase;
@@ -313,7 +340,7 @@ const STEPS: { id: Exclude<Stage, "saved">; label: string }[] = [
 
 // Where the project is, not a way to move it: the next-step line is the way
 // forward, so the steps take no hover and no cursor.
-function Stepper({ stage }: { stage: Stage }) {
+export function Stepper({ stage }: { stage: Stage }) {
   const at =
     stage === "saved" ? STEPS.length : STEPS.findIndex((s) => s.id === stage);
   return (
@@ -370,7 +397,7 @@ function Stepper({ stage }: { stage: Stage }) {
 // Every "take me there" button in the rail. It moves focus to the canvas
 // control that does the thing; it is never that control. It draws 28 px and
 // takes a 44 px tap, and scrolls clear of the sticky header when focused.
-const SHOW_BUTTON =
+export const SHOW_BUTTON =
   "relative inline-flex h-[28px] shrink-0 scroll-mt-[120px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-text-secondary outline-none transition-colors duration-normal ease-decelerate motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-4 after:content-[''] hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus";
 
 function NextStepLine({
@@ -961,7 +988,7 @@ function BuildLogList({
   );
 }
 
-function EntryGlyph({ tone }: { tone: BuildLogEntry["tone"] }) {
+export function EntryGlyph({ tone }: { tone: BuildLogEntry["tone"] }) {
   if (tone === "waiting") {
     // Not started yet: a still dot, never a spinner that doesn't spin.
     return (

@@ -27,37 +27,47 @@ import {
 import { Icon } from "@/components/dashboard/icon";
 import { cn } from "@/lib/utils";
 
-// M01's Severity: every tone is the same box (its subtle fill and its edge),
-// and the tone lives in the 18 px badge and the action. The words take the
-// page's ink, as M01 sets them.
+// M01's Severity, redrawn 2026-12-05 (owner, on the AI workspace's warning: "this design looks very
+// bad — improve the warnings; we'll update the design system if needed"). Before, each tone filled the
+// box with its subtle colour at full strength, drew a bright tone edge and set a solid disc behind the
+// icon, so in the dark theme a warning was a loud brown slab and an error a red one, and the icon sat
+// in the middle of a long message. Now the box is a faint wash of the tone's own colour (its icon
+// colour at the DS pressed opacity, 12 %) with the tone's edge at the disabled opacity (40 %), both
+// mixed toward transparent so the box sits quietly on any surface; the tone lives in the icon, with
+// no disc, beside the title's first line; the title takes the page's ink, the message under it the
+// secondary ink at the same Body size, and the actions sit under the words with room between them.
 const TONES = {
   good: {
-    box: "border-[var(--color-border-success)] bg-[var(--color-bg-success-subtle)]",
-    badge: "bg-[var(--color-icon-success)]",
+    box: "border-[color:color-mix(in_srgb,var(--color-border-success)_calc(var(--opacity-disabled)*100%),transparent)] bg-[color:color-mix(in_srgb,var(--color-icon-success)_calc(var(--opacity-pressed)*100%),transparent)]",
+    icon: "text-[color:var(--color-icon-success)]",
     action: "text-[color:var(--color-icon-success)]",
     glyph: CheckmarkCircle04Icon,
   },
   attention: {
-    box: "border-[var(--color-border-warning)] bg-[var(--color-bg-warning-subtle)]",
-    badge: "bg-[var(--color-icon-warning)]",
+    box: "border-[color:color-mix(in_srgb,var(--color-border-warning)_calc(var(--opacity-disabled)*100%),transparent)] bg-[color:color-mix(in_srgb,var(--color-icon-warning)_calc(var(--opacity-pressed)*100%),transparent)]",
+    icon: "text-[color:var(--color-icon-warning)]",
     action: "text-[color:var(--color-icon-warning)]",
     glyph: AlertCircleIcon,
   },
   info: {
-    box: "border-[var(--color-border-blue)] bg-[var(--color-bg-info-subtle)]",
-    badge: "bg-[var(--color-icon-blue)]",
+    box: "border-[color:color-mix(in_srgb,var(--color-border-blue)_calc(var(--opacity-disabled)*100%),transparent)] bg-[color:color-mix(in_srgb,var(--color-icon-blue)_calc(var(--opacity-pressed)*100%),transparent)]",
+    icon: "text-[color:var(--color-icon-blue)]",
     action: "text-[color:var(--color-icon-blue)]",
     glyph: InformationCircleIcon,
   },
   error: {
-    box: "border-[var(--color-border-error)] bg-[var(--color-bg-error-subtle)]",
-    badge: "bg-[var(--color-icon-error)]",
+    box: "border-[color:color-mix(in_srgb,var(--color-border-error)_calc(var(--opacity-disabled)*100%),transparent)] bg-[color:color-mix(in_srgb,var(--color-icon-error)_calc(var(--opacity-pressed)*100%),transparent)]",
+    icon: "text-[color:var(--color-icon-error)]",
     action: "text-[color:var(--color-icon-error)]",
     glyph: CancelCircleHalfDotIcon,
   },
 } as const;
 
 export type BannerTone = keyof typeof TONES;
+
+/** Each tone's wash + edge, icon ink and glyph, for a DS notice of another shape (the AI workspace's
+ *  credit notice tucked under its chat box, 2026-12-05) so it never draws a tone of its own. */
+export const BANNER_TONES: Record<BannerTone, { box: string; icon: string; action: string; glyph: (typeof TONES)[BannerTone]["glyph"] }> = TONES;
 
 export interface BannerProps {
   tone: BannerTone;
@@ -83,32 +93,27 @@ export function Banner({ tone, title, children, action, className }: BannerProps
       aria-live="polite"
       className={cn(
         // M01 SM pads 12 / 14 inside its stroke; the CSS border sits outside, so it comes off the padding.
-        "flex items-center gap-[var(--spacing-5)] rounded-[var(--radius-lg)] border-[length:var(--border-width-1)] border-solid",
+        "flex items-start gap-[var(--spacing-5)] rounded-[var(--radius-xl)] border-[length:var(--border-width-1)] border-solid",
         "px-[calc(var(--spacing-7)_-_var(--border-width-1))] py-[calc(var(--spacing-6)_-_var(--border-width-1))]",
         "font-[family-name:var(--font-family-body)] text-[length:var(--font-size-md)] leading-md text-[color:var(--color-text-primary)]",
         t.box,
         className,
       )}
     >
-      <span
-        aria-hidden
-        className={cn(
-          "inline-flex size-[var(--spacing-9)] shrink-0 items-center justify-center rounded-full text-[color:var(--color-icon-on-brand)]",
-          t.badge,
-        )}
-      >
-        <Icon icon={t.glyph} size={12} />
+      {/* The tone's icon, no disc, on the first line's height. */}
+      <span aria-hidden className={cn("inline-flex h-[var(--line-height-md)] shrink-0 items-center", t.icon)}>
+        <Icon icon={t.glyph} size={18} />
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-[var(--spacing-1)]">
+      <div className="flex min-w-0 flex-1 flex-col gap-[var(--spacing-2)]">
         {title ? (
           <>
-            <div className="font-medium">{title}</div>
-            {children != null && <div className="text-[length:var(--font-size-sm)] leading-xs text-[color:var(--color-text-secondary)]">{children}</div>}
+            <div className="font-semibold">{title}</div>
+            {children != null && <div className="text-[color:var(--color-text-secondary)]">{children}</div>}
           </>
         ) : (
           <div className="font-medium">{children}</div>
         )}
-        {action && <div className={cn("flex flex-wrap items-center font-medium", t.action)}>{action}</div>}
+        {action && <div className={cn("flex flex-wrap items-center gap-[var(--spacing-4)] pt-[var(--spacing-2)] font-medium", t.action)}>{action}</div>}
       </div>
     </div>
   );

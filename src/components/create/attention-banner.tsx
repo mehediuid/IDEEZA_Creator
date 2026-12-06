@@ -27,6 +27,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { isWorkspaceChat } from "@/lib/ai-run/store";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -43,6 +44,11 @@ import { BuyCreditsButton } from "@/components/credits/buy-credits";
 // "PCB" · "PCB and Firmware code" — the build page's own join rule, so
 // the two surfaces can't word one list two ways.
 import { joinLabels } from "./build-status";
+
+/** When this page was opened: a build that was already "ready to review" by then is old news, so it is not toasted
+ *  (it stays in the bell and History). Review 2026-12-06: old runs' "Build ready" toasts queued one after another
+ *  and sat over a new run's work, and over Home's heading. */
+const OPENED_AT = Date.now();
 
 function failedLabels(items: BuildItem[]): string[] {
   return items.filter((i) => i.status === "failed").map((i) => ITEM_LABELS[i.kind]);
@@ -79,10 +85,18 @@ export function BuildAttentionBanner() {
   const pathname = usePathname();
   const { attentionBuilds, dismissAttention, getChat } = useCreateHistory();
   const allowed = useToastGate();
+  const onWorkspace = pathname.startsWith("/ai/");
   const topAttention = React.useMemo(
     () =>
-      attentionBuilds.find((a) => !a.job.attentionDismissedAt && allowed(buildNotices([a], (id) => !!getChat(id))[0])) ?? null,
-    [attentionBuilds, allowed, getChat],
+      attentionBuilds.find(
+        (a) =>
+          !a.job.attentionDismissedAt &&
+          // "Ready to review" only for a build that finished while this page was open, and never over the AI workspace,
+          // whose own build is on screen and whose other runs are one menu away; a retry or a pause still shows.
+          (a.reason !== "review" || (!onWorkspace && (a.job.endedAt ?? a.job.updatedAt) >= OPENED_AT - 30_000)) &&
+          allowed(buildNotices([a], (id) => !!getChat(id))[0]),
+      ) ?? null,
+    [attentionBuilds, allowed, getChat, onWorkspace],
   );
   useLayerOverMain();
 
@@ -122,6 +136,8 @@ export function BuildAttentionBanner() {
   // to take the maker somewhere else, is offering them the page they are
   // already standing on.
   if (job.chatId && pathname === `/chat/${job.chatId}`) return null;
+  // The AI workspace shows its own build (owner 2026-12-03): no toast over it.
+  if (job.chatId && pathname === `/ai/${job.chatId}`) return null;
 
   // A system failure (the whole job died on our side, not the maker's)
   // gets its own tone and copy — it is not "a piece failed", it's
@@ -169,7 +185,8 @@ export function BuildAttentionBanner() {
   // pipeline and its output are. /build/<id> stays as the destination for a
   // job whose chat this browser no longer holds. A paused build's way out is
   // the Buy credits dialog, in place: the build starts once it's covered.
-  const ctaHref = job.chatId ? `/chat/${job.chatId}` : `/build/${job.id}`;
+  // A build from the AI workspace opens there; /chat/<id> would also send it on (chat-route.tsx).
+  const ctaHref = job.chatId ? (isWorkspaceChat(job.chatId) ? `/ai/${job.chatId}` : `/chat/${job.chatId}`) : `/build/${job.id}`;
   const ctaClass =
     "inline-flex h-[36px] shrink-0 items-center gap-4 rounded-lg bg-bg-brand px-7 text-sm font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus";
 

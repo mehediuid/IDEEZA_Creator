@@ -102,6 +102,9 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
       return { page: q.get("tab") === "builds" ? "History · Builds" : "History", route: "/history" };
     case "chat":
       return { page: "AI chat", route: "/chat/[chatId]" };
+    case "ai":
+      // The AI workspace (owner 2026-12-03): every new idea is drawn, built and changed here.
+      return { page: "IDEEZA AI", route: "/ai/[chatId]" };
     case "build":
       return c === "brief"
         ? { page: "Mint", route: "/build/[jobId]/brief" }

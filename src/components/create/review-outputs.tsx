@@ -626,7 +626,7 @@ function ReviewPanel({
   );
 }
 
-function DeliverablePanel({
+export function DeliverablePanel({
   kind,
   product,
 }: {

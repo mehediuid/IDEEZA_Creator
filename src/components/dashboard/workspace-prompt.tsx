@@ -17,13 +17,13 @@ import {
   Refresh01Icon,
   ViewIcon,
 } from "@hugeicons/core-free-icons";
-import {
-  ITEM_KINDS,
-  ITEM_LABELS,
-  useCreateHistory,
-} from "@/lib/create/history";
-import { CONCEPT_COST, useCredits } from "@/lib/create/credits";
+import { useCreateHistory } from "@/lib/create/history";
+import { PIECE_NAME, PIECE_ORDER } from "@/lib/ai-run/status";
+import { useCredits } from "@/lib/create/credits";
+import { wholeProductCost } from "@/lib/create/pieces";
+import { beginRun } from "@/lib/ai-run/store";
 import { OutOfCreditsLine } from "@/components/credits/out-of-credits";
+import { DraftLimitCard, useDraftRoom } from "@/components/projects/project-limit";
 import { useManualProjects } from "@/lib/manual/projects";
 import { formatCount, PROJECTS, type Project } from "@/lib/feed";
 import { MintedBadge } from "@/components/newsfeed/minted-badge";
@@ -90,6 +90,10 @@ export function WorkspacePrompt() {
   const [addToDropped, setAddToDropped] = React.useState(false);
   const addTo =
     !addToDropped && addToId && projectsHydrated ? (projects.find((p) => p.id === addToId) ?? null) : null;
+  // Drafts (owner 2026-12-03): a new idea checks them before any credit moves; adding a product to
+  // a project makes no new draft, so it never waits on them.
+  const draftRoom = useDraftRoom();
+  const draftsFull = !addToId && draftRoom.full;
   const dropAddTo = () => {
     setAddToDropped(true);
     router.replace("/", { scroll: false });
@@ -100,13 +104,16 @@ export function WorkspacePrompt() {
   // The rendered balance, not canAfford(): the provider refreshes that ref
   // in its own effect, which runs after this child's.
   const { hydrated: creditsHydrated, balance } = useCredits();
-  const canRender = !creditsHydrated || balance >= CONCEPT_COST;
   const [mode, setMode] = React.useState<Mode>("ai");
   const [prompt, setPrompt] = React.useState("");
   // Quality goes with the idea into its chat: every concept rendered there
   // uses it, and each product is built at it unless its card changes it
   // (lib/create/quality.ts). The next idea starts at the one picked last.
   const [quality, setQuality] = useLastQuality();
+  // Generate starts the AI workspace's run, which takes a whole product's build at once
+  // (owner 2026-12-03): its price is on the button, and a balance that can't cover it holds it.
+  const price = wholeProductCost(quality);
+  const canRender = !creditsHydrated || balance >= price;
   const [refining, setRefining] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   // Manual-mode modal lives at this level so a click on "Create
@@ -141,7 +148,7 @@ export function WorkspacePrompt() {
       taRef.current?.focus();
       return;
     }
-    if (!canRender) return;
+    if (!canRender || draftsFull) return;
     // Busy, and it STAYS busy. The clear used to sit in a `finally` beside
     // a `router.push` that is not awaited, so both updates landed in one
     // tick, React resolved the queue back to false and bailed out: the
@@ -158,7 +165,8 @@ export function WorkspacePrompt() {
         ...image,
         ...(addTo ? { addTo: addTo.id } : null),
       });
-      router.push(`/chat/${session.id}`);
+      beginRun(session.id);
+      router.push(`/ai/${session.id}`);
     } catch {
       setSubmitting(false);
     }
@@ -258,12 +266,17 @@ export function WorkspacePrompt() {
               canRender={canRender}
               quality={quality}
               onQuality={setQuality}
+              blockedHint={draftsFull ? "every draft on your plan is in use" : undefined}
+              price={price}
             />
           ) : (
             <BuildManuallyInfo onCreate={() => setProjectModalOpen(true)} />
           )}
           {/* Upgrade plan C1: out of credits, said under the prompt with both ways out. */}
-          {mode === "ai" && creditsHydrated && !canRender && <OutOfCreditsLine className="mt-6" />}
+          {mode === "ai" && creditsHydrated && !canRender && <OutOfCreditsLine className="mt-6" need={price} />}
+          {/* A new idea with every draft in use (owner 2026-12-03, report design 3): the card under
+              the box, Generate held, the idea kept. Adding to a project makes no new draft. */}
+          {mode === "ai" && draftsFull && <DraftLimitCard className="mt-6" />}
         </div>
 
         {/* Chips suggest prompts — only meaningful in AI mode. */}
@@ -407,15 +420,17 @@ function Chips({
   );
 }
 
+// Named and ordered as the AI workspace names them (3D model · Parts · Schematic · Board · Code ·
+// Assembly), so what Home promises is what the build's tabs and list say.
 function WhatYouGet() {
   return (
     <div
       data-tour="home-get"
-      aria-label={`Each build delivers: ${ITEM_KINDS.map((k) => ITEM_LABELS[k]).join(", ")}`}
+      aria-label={`Each build delivers: ${PIECE_ORDER.map((k) => PIECE_NAME[k]).join(", ")}`}
       className="flex flex-wrap items-center justify-center gap-3"
     >
       <span className="text-sm text-text-tertiary">You&apos;ll get</span>
-      {ITEM_KINDS.map((kind, i) => (
+      {PIECE_ORDER.map((kind, i) => (
         <React.Fragment key={kind}>
           {i > 0 && (
             <span aria-hidden className="text-text-tertiary">
@@ -426,7 +441,7 @@ function WhatYouGet() {
             <span aria-hidden className="text-text-tertiary">
               <Icon icon={DELIVERABLE_ICON[kind]} size={14} />
             </span>
-            <span className="text-text-primary">{ITEM_LABELS[kind]}</span>
+            <span className="text-text-primary">{PIECE_NAME[kind]}</span>
           </span>
         </React.Fragment>
       ))}

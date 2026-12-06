@@ -115,7 +115,17 @@ export function BuildRail({
   );
 }
 
-export function PipelineRow({ item }: { item: BuildItem }) {
+export function PipelineRow({
+  item,
+  cost,
+  label,
+}: {
+  item: BuildItem;
+  /** What the piece cost, after its state (the AI workspace's Steps and costs). */
+  cost?: React.ReactNode;
+  /** The piece's name where a surface names it its own way (the AI workspace: "3D model"). */
+  label?: string;
+}) {
   // Left out of the build by the maker: in its place, quiet, addable later.
   if (isLeftOut(item)) {
     return (
@@ -123,7 +133,7 @@ export function PipelineRow({ item }: { item: BuildItem }) {
         <span aria-hidden className="inline-flex shrink-0">
           <Icon icon={Add01Icon} size={14} />
         </span>
-        <span className="min-w-0 flex-1 truncate">{ITEM_LABELS[item.kind]}</span>
+        <span className="min-w-0 flex-1 truncate">{label ?? ITEM_LABELS[item.kind]}</span>
         <span className="shrink-0 text-sm text-text-tertiary">Not in this build</span>
       </li>
     );
@@ -176,7 +186,7 @@ export function PipelineRow({ item }: { item: BuildItem }) {
           />
         </span>
       )}
-      <span className="min-w-0 flex-1 truncate">{ITEM_LABELS[item.kind]}</span>
+      <span className="min-w-0 flex-1 truncate">{label ?? ITEM_LABELS[item.kind]}</span>
       <span className="shrink-0 tabular-nums text-sm text-text-tertiary">
         {item.status === "ready"
           ? "Ready"
@@ -186,6 +196,7 @@ export function PipelineRow({ item }: { item: BuildItem }) {
               ? `${Math.round(item.progress)}%`
               : "Waiting"}
       </span>
+      {cost !== undefined && <span className="inline-flex shrink-0">{cost}</span>}
     </li>
   );
 }

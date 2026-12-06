@@ -17,6 +17,10 @@
 //   the mouse only — never Tab stops and hidden from assistive tech, since
 //   the arrow keys already reach every tab — and absent on a touch screen,
 //   where the strip is swiped.
+// - No scroll bar under the tabs (owner 2026-12-06: "the scroll bar isn't even
+//   needed, the mouse scrolls it"): the fade and the chevrons say there is
+//   more, and a mouse wheel over the strip moves it sideways while it can go
+//   that way (at an end the page scrolls as usual); a trackpad swipes it.
 // - The page owns the URL and the one tabpanel: tabs are id="tab-{id}" and
 //   the panel is id="panel-{id}".
 // - Its tab, selected and fade classes are exported for a strip of page links
@@ -29,8 +33,15 @@ import { moveTab, revealDelta } from "@/lib/ui/tab-keys";
 import { cn } from "@/lib/utils";
 import { motionReduced } from "@/lib/settings/appearance";
 
-/** `icon` is a picture before the label (the Innovations post's locked pieces wear a lock); the label stays the name. */
-export type TabDef<T extends string> = { id: T; label: string; icon?: React.ReactNode };
+/** `icon` is a picture before the label (the Innovations post's locked pieces wear a lock); the label stays the name.
+ *  `mark` sits after the label: the AI workspace's piece state (✓ ready, a spinner while it builds), with its words for
+ *  a screen reader inside it. */
+export type TabDef<T extends string> = {
+  id: T;
+  label: string;
+  icon?: React.ReactNode;
+  mark?: React.ReactNode;
+};
 
 export const TAB =
   "inline-flex h-[36px] shrink-0 items-center whitespace-nowrap rounded-t-lg border-b-2 border-solid px-8 text-md font-semibold leading-md outline-none transition-colors duration-normal ease-decelerate motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus max-md:h-[var(--touch-min)] [@media(pointer:coarse)]:h-[var(--touch-min)]";
@@ -52,15 +63,65 @@ const REVEAL_PAD = 44;
 
 type Edges = { start: boolean; end: boolean };
 
+/** One tab button, as the strip draws it. */
+function TabButton<T extends string>({
+  tab,
+  on,
+  idOf,
+  panelOf,
+  onSelect,
+}: {
+  tab: TabDef<T>;
+  on: boolean;
+  idOf: (id: T) => string;
+  panelOf: (id: T) => string;
+  onSelect: (id: T) => void;
+}) {
+  const { id, label: text, icon, mark } = tab;
+  return (
+    <button
+      id={idOf(id)}
+      type="button"
+      role="tab"
+      aria-selected={on}
+      aria-controls={on ? panelOf(id) : undefined}
+      tabIndex={on ? 0 : -1}
+      data-tab={id}
+      onClick={() => onSelect(id)}
+      className={cn(TAB, on ? TAB_ON : TAB_OFF, icon || mark ? "gap-2" : null)}
+    >
+      {icon ? (
+        <span aria-hidden className="inline-flex shrink-0">
+          {icon}
+        </span>
+      ) : null}
+      {text}
+      {mark}
+    </button>
+  );
+}
+
+/** One row that scrolls, with fades and ‹ › for a pointer, no scroll bar, and a mouse wheel that moves it sideways. */
 export function TabStrip<T extends string>({
   label,
   groups,
   active,
   onSelect,
   tour,
+  className,
+  rowClassName,
+  idOf = (id) => `tab-${id}`,
+  panelOf = (id) => `panel-${id}`,
 }: {
   /** The tablist's accessible name: "Project sections", "Product sections". */
   label: string;
+  /** The strip's own box: the AI workspace runs it edge to edge in a row of its own (no hairline of its own). */
+  className?: string;
+  /** The scrolling row: the AI workspace insets the tabs by the page gutter. */
+  rowClassName?: string;
+  /** Each tab's id and the panel it controls: `tab-{id}` / `panel-{id}` on a page, the workspace's own ids there. */
+  idOf?: (id: T) => string;
+  panelOf?: (id: T) => string;
   /** The Tour Guide's id for the strip (components/tour). */
   tour?: string;
   /** The tabs in strip order, in groups; a hairline sits between two non-empty groups. */
@@ -105,6 +166,25 @@ export function TabStrip<T extends string>({
     strip.scrollBy({ left: delta, behavior: still ? "auto" : "smooth" });
   }, [active]);
 
+  // A mouse wheel moves the strip sideways while it can go that way; at an end, or on a strip that fits, the wheel
+  // scrolls the page as usual. A sideways swipe (trackpad, Shift + wheel) is the browser's own.
+  React.useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      const max = strip.scrollWidth - strip.clientWidth;
+      if (max <= 0) return;
+      const step = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? strip.clientWidth : 1);
+      const next = Math.max(0, Math.min(max, strip.scrollLeft + step));
+      if (Math.abs(next - strip.scrollLeft) < 1) return;
+      e.preventDefault();
+      strip.scrollLeft = next;
+    };
+    strip.addEventListener("wheel", onWheel, { passive: false });
+    return () => strip.removeEventListener("wheel", onWheel);
+  }, []);
+
   const page = (dir: 1 | -1) => {
     const strip = stripRef.current;
     if (!strip) return;
@@ -115,7 +195,7 @@ export function TabStrip<T extends string>({
   const fade = edges.start && edges.end ? FADE.both : edges.start ? FADE.start : edges.end ? FADE.end : null;
 
   return (
-    <div className="relative border-b border-solid border-border">
+    <div className={cn("relative border-b border-solid border-border", className)}>
       {edges.start && (
         <button
           type="button"
@@ -136,37 +216,20 @@ export function TabStrip<T extends string>({
         data-tour={tour}
         onKeyDown={(e) => moveTab(e, ids, active, onSelect)}
         onScroll={measure}
-        className={cn("flex flex-nowrap items-end gap-2 overflow-x-auto overflow-y-hidden", fade)}
+        className={cn(
+          // relative: a tab's screen-reader words (sr-only, absolute) stay inside the scrolling row; without it they sit
+          // past its end and gave the page around it a sideways scroll bar (owner 2026-12-06).
+          "relative flex flex-nowrap items-end gap-2 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          fade,
+          rowClassName,
+        )}
       >
         {shown.map((group, g) => (
           <React.Fragment key={g}>
-            {g > 0 && (
-              <span aria-hidden data-divider className="mx-4 mb-3 h-[20px] w-px shrink-0 self-end bg-border-strong" />
-            )}
-            {group.map(({ id, label: text, icon }) => {
-              const on = id === active;
-              return (
-                <button
-                  key={id}
-                  id={`tab-${id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  aria-controls={on ? `panel-${id}` : undefined}
-                  tabIndex={on ? 0 : -1}
-                  data-tab={id}
-                  onClick={() => onSelect(id)}
-                  className={cn(TAB, on ? TAB_ON : TAB_OFF, icon ? "gap-2" : null)}
-                >
-                  {icon ? (
-                    <span aria-hidden className="inline-flex shrink-0">
-                      {icon}
-                    </span>
-                  ) : null}
-                  {text}
-                </button>
-              );
-            })}
+            {g > 0 && <span aria-hidden data-divider className="mx-4 mb-3 h-[20px] w-px shrink-0 self-end bg-border-strong" />}
+            {group.map((t) => (
+              <TabButton key={t.id} tab={t} on={t.id === active} idOf={idOf} panelOf={panelOf} onSelect={onSelect} />
+            ))}
           </React.Fragment>
         ))}
       </div>

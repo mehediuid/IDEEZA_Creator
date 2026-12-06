@@ -13,7 +13,7 @@
 // Pure, relative imports only.
 
 import { discountFor, type BillingCycle } from "./credit-pricing";
-import { PLANS, planOf, priceOf, type Plan, type PlanTier, type Subscription } from "./plans";
+import { DRAFTS_PER_PROJECT, PLANS, planOf, priceOf, type Plan, type PlanTier, type Subscription } from "./plans";
 import { ACQUIRED_PREFIX } from "../demo/acquired-projects";
 import { DEMO_PROJECT_PREFIX } from "../demo/demo-projects";
 
@@ -99,7 +99,6 @@ export function fitsYou(usage: { credits: number; projects: number }): PlanTier 
   return (fit ?? PLANS[PLANS.length - 1]).tier;
 }
 
-/** C5 — whether one more project fits the plan. */
 /** Whether a project uses one of the plan's slots. The demo projects every account starts
  *  with (lib/demo, prototype only) don't: a new Free account has four of them and three slots.
  *  Nor does a project bought whole (its Main NFT; decision open: plan 6rPKBgwzQ6r6woYmjfE6Td). */
@@ -107,8 +106,25 @@ export function takesPlanSlot(projectId: string): boolean {
   return !projectId.startsWith(DEMO_PROJECT_PREFIX) && !projectId.startsWith(ACQUIRED_PREFIX);
 }
 
+/** C5 — whether one more PUBLISHED project fits the plan. Since 2026-12-03 (owner) a project
+ *  counts only once it is published — Keep private, Give or Sell; a draft never does. `held` is
+ *  the published projects that take a slot. */
 export function projectRoom(tier: PlanTier, held: number): { allowed: number; held: number; full: boolean } {
   const allowed = planOf(tier).projects;
+  return { allowed, held, full: held >= allowed };
+}
+
+/** Drafts a plan keeps: twice its projects (owner 2026-12-03, report LSQUG71isiWGrHEKoGwH1v D6) —
+ *  Free 6 · Tinkerer 10 · Builder 40 · Disruptor 100. Checked only when a new idea is sent, never
+ *  while something is being made, and a draft is never removed for it. */
+export { DRAFTS_PER_PROJECT };
+
+export function draftsAllowed(tier: PlanTier): number {
+  return planOf(tier).projects * DRAFTS_PER_PROJECT;
+}
+
+export function draftRoom(tier: PlanTier, held: number): { allowed: number; held: number; full: boolean } {
+  const allowed = draftsAllowed(tier);
   return { allowed, held, full: held >= allowed };
 }
 

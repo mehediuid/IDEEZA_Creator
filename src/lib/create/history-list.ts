@@ -8,6 +8,10 @@
 //             same chat is `older`; a build whose chat was deleted (a project
 //             kept it) opens /build/<id>.
 //
+// A chat that is an AI workspace run (it has a record in ideeza:ai:runs) opens
+// /ai/<chatId> instead of /chat/<chatId>, from both lists; the caller passes
+// those chat ids in.
+//
 // Pure, relative imports only (node:test loads it). The caller reads each build's
 // rollup, attention and queue place off the history store.
 
@@ -50,7 +54,16 @@ export type PromptEntry = {
   builds: number;
   ts: number;
   href: string;
+  /** An AI workspace run's one status ("Needs you: …", "Ready · Checked"). */
+  status?: RunHeadline;
+  /** How many products the run builds, said when it is more than one ("2 products", S1). */
+  products?: number;
+  /** A workspace run built but not saved to a project yet. */
+  unsaved?: boolean;
 };
+
+/** An AI workspace run's one status, as its header says it. */
+export type RunHeadline = { tone: "needs" | "error" | "busy" | "review" | "ok"; text: string };
 
 // ───────────────────────────── builds ──────────────────────────────
 
@@ -75,6 +88,9 @@ export type HistoryBuildInput = {
   projectId?: string;
   projectName?: string;
   attention: boolean;
+  /** An AI workspace run's build: the run's status, and whether it is saved yet. */
+  headline?: RunHeadline;
+  unsaved?: boolean;
   /** Queued builds ahead of this one. */
   ahead: number;
   products: { id: string; name: string; items: HistoryItemInput[] }[];
@@ -102,6 +118,10 @@ export type BuildEntry = {
   /** 0–100 while building. */
   progress?: number;
   attention: boolean;
+  /** An AI workspace run's status, said on its pill in place of Ready (the newest build only). */
+  headline?: RunHeadline;
+  /** A workspace run built but not saved to a project yet. */
+  unsaved?: boolean;
   /** A newer build of the same chat replaced this one in the chat. */
   older: boolean;
   ahead: number;
@@ -128,9 +148,15 @@ function newestByChat(builds: readonly HistoryBuildInput[]): Map<string, History
   return newest;
 }
 
+/** Where a chat opens: the AI workspace for a workspace run, else its old page. */
+export function chatHref(chatId: string, workspace?: ReadonlySet<string>): string {
+  return workspace?.has(chatId) ? `/ai/${chatId}` : `/chat/${chatId}`;
+}
+
 export function promptEntries(
   chats: readonly HistoryChatInput[],
   builds: readonly HistoryBuildInput[],
+  workspace?: ReadonlySet<string>,
 ): PromptEntry[] {
   const newest = newestByChat(builds);
   return chats
@@ -145,13 +171,17 @@ export function promptEntries(
         projectName: b?.projectName,
         builds: builds.filter((x) => x.chatId === c.id).length,
         ts: Math.max(c.updatedAt, b?.updatedAt ?? 0),
-        href: `/chat/${c.id}`,
+        href: chatHref(c.id, workspace),
       };
     })
     .sort((a, b) => b.ts - a.ts);
 }
 
-export function buildEntries(builds: readonly HistoryBuildInput[], chatIds: ReadonlySet<string>): BuildEntry[] {
+export function buildEntries(
+  builds: readonly HistoryBuildInput[],
+  chatIds: ReadonlySet<string>,
+  workspace?: ReadonlySet<string>,
+): BuildEntry[] {
   const newest = newestByChat(builds);
   return builds
     .map((b) => {
@@ -169,6 +199,8 @@ export function buildEntries(builds: readonly HistoryBuildInput[], chatIds: Read
         status,
         progress: status === "building" ? Math.round(b.progress) : undefined,
         attention: !older && b.attention,
+        headline: older ? undefined : b.headline,
+        unsaved: older ? undefined : b.unsaved,
         older,
         ahead: status === "waiting" ? b.ahead : 0,
         createdAt: b.createdAt,
@@ -191,7 +223,7 @@ export function buildEntries(builds: readonly HistoryBuildInput[], chatIds: Read
             failed: steps.filter((s) => s.status === "failed").length,
           };
         }),
-        href: hasChat ? `/chat/${b.chatId}` : `/build/${b.id}`,
+        href: hasChat ? chatHref(b.chatId, workspace) : `/build/${b.id}`,
       };
     })
     .sort((a, b) => b.createdAt - a.createdAt);
