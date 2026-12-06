@@ -32,6 +32,7 @@ import type { TabKey } from "@/lib/ai-run/store";
 import { REVIEW_ANCHOR, WorkspaceCanvas } from "./canvas";
 import { PartPickProvider, type PickedPart } from "./part-pick";
 import { NEED_ANCHOR, WorkspaceRail } from "./conversation";
+import { ChatResizeHandle, useChatWidth } from "./chat-resize";
 import { issueNeedKey, needsInView, needsOf, needsWordsOf, type Need } from "./needs";
 import { WorkspaceHeader } from "./header";
 import { StepsDrawer } from "./steps-drawer";
@@ -67,6 +68,9 @@ export function AiWorkspace({ chatId }: { chatId: string }) {
   const [pane, setPane] = React.useState<Pane>("work");
   const [steps, setSteps] = React.useState(false);
   const [chatShown, setChatShown] = React.useState(true);
+  // The conversation is as wide as the maker drags it (owner 2026-12-06), else the panel's rail width.
+  const chatRef = React.useRef<HTMLElement>(null);
+  const { width: chatWidth, setWidth: setChatWidth } = useChatWidth();
   // The item of the one list of what needs you (needs.ts) the maker went to; its card takes the place above the composer.
   const [needFocus, setNeedFocus] = React.useState<string | null>(null);
   const wide = useColumns();
@@ -184,18 +188,20 @@ export function AiWorkspace({ chatId }: { chatId: string }) {
   // The right rail is a column of its own from 768 once there is a build and a product is in view (All products
   // has no right rail, as the dev flow's s2): open (280) or hidden to a 64 px strip; the product takes the rest.
   const side = wide && !!r.job && !(many && productId === "all");
-  const left = chatShown ? "var(--layout-rail)" : "64px";
+  const left = chatShown ? "var(--chat-w)" : "64px";
   const cols = !side
     ? chatShown
-      ? "md:grid-cols-[var(--layout-rail)_minmax(0,1fr)]"
+      ? "md:grid-cols-[var(--chat-w)_minmax(0,1fr)]"
       : "md:grid-cols-[64px_minmax(0,1fr)]"
     : left === "64px"
       ? railShown
         ? "md:grid-cols-[64px_minmax(0,1fr)_var(--layout-card-min)]"
         : "md:grid-cols-[64px_minmax(0,1fr)_64px]"
       : railShown
-        ? "md:grid-cols-[var(--layout-rail)_minmax(0,1fr)_var(--layout-card-min)]"
-        : "md:grid-cols-[var(--layout-rail)_minmax(0,1fr)_64px]";
+        ? "md:grid-cols-[var(--chat-w)_minmax(0,1fr)_var(--layout-card-min)]"
+        : "md:grid-cols-[var(--chat-w)_minmax(0,1fr)_64px]";
+  // The right column's width, as `cols` sets it: the conversation's dragged width leaves the product at least as much.
+  const rightCol = !side ? "0px" : railShown ? "var(--layout-card-min)" : "64px";
   const openSteps = () => {
     setSteps(true);
     if (side) setRailShown(true);
@@ -203,7 +209,16 @@ export function AiWorkspace({ chatId }: { chatId: string }) {
 
   return (
     <PartPickProvider value={partPick}>
-      <div className={`grid h-full grid-cols-1 grid-rows-[auto_auto_minmax(0,1fr)] md:grid-rows-[auto_minmax(0,1fr)] ${cols}`}>
+      <div
+        className={`grid h-full grid-cols-1 grid-rows-[auto_auto_minmax(0,1fr)] md:grid-rows-[auto_minmax(0,1fr)] ${cols}`}
+        // A width dragged on a wider screen never takes more than the product has: at most half of what the two share
+        // once the right rail (or its strip) has its own.
+        style={
+          {
+            "--chat-w": chatWidth ? `min(${chatWidth}px, calc((100% - ${rightCol}) / 2))` : "var(--layout-rail)",
+          } as React.CSSProperties
+        }
+      >
         {/* The header runs across every column, as the dev flow's. */}
         <div className="min-w-0 md:col-span-full md:row-start-1">
           <WorkspaceHeader
@@ -247,12 +262,15 @@ export function AiWorkspace({ chatId }: { chatId: string }) {
         </div>
 
         <aside
+          ref={chatRef}
           aria-label="IDEEZA AI"
           className={[
-            "min-h-0 flex-col border-solid border-border bg-bg-surface md:col-start-1 md:row-start-2 md:border-r",
+            // relative: the resize handle sits on its right edge.
+            "relative min-h-0 flex-col border-solid border-border bg-bg-surface md:col-start-1 md:row-start-2 md:border-r",
             pane === "chat" ? "flex" : "hidden md:flex",
           ].join(" ")}
         >
+          {chatShown && <ChatResizeHandle column={chatRef} width={chatWidth} onWidth={setChatWidth} />}
           {chatShown ? (
             <WorkspaceRail
               r={r}

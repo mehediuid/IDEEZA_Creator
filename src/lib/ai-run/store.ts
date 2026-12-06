@@ -33,9 +33,14 @@ export type RunMessage =
   | { id: string; kind: "result"; at: number; text: string; productId: string; tab: TabKey }
   /** What the maker typed in the composer, with the part picked in the 3D model when there was one
    *  (owner 2026-12-06: the picked part rides with the message as a tag). */
-  | { id: string; kind: "user"; at: number; text: string; part?: PickedPartTag }
+  | { id: string; kind: "user"; at: number; text: string; part?: PickedPartTag; reply?: ReplyTo }
   | { id: string; kind: "question"; at: number; questionId: string }
   | { id: string; kind: "change"; at: number; changeId: string };
+
+/** What an answer given on the card above the composer answered (Fix it, Keep it as is, Got it, Use this part, Use
+ *  another part): it shows in the conversation as your own message, with what it answered (owner 2026-12-06: "Fix it
+ *  starts the work, but nothing shows the answer I gave"). */
+export type ReplyTo = { kind: "issue" | "question"; label: string; productId: string };
 
 /** A part picked in the 3D model, as it rides with a message and its change. */
 export type PickedPartTag = {

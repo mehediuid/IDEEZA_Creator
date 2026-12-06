@@ -29,7 +29,10 @@ import {
   useAiRun,
   type AiRun,
   type PickedPartTag,
+  type ReplyTo,
   type RunChange,
+  type RunMessage,
+  type RunQuestion,
   type RunVersion,
   type TabKey,
 } from "@/lib/ai-run/store";
@@ -42,6 +45,7 @@ import {
   bookedItems,
   changeKindFor,
   headlineOf,
+  issueReply,
   issueRows,
   keepsOf,
   thinkingOf,
@@ -49,6 +53,7 @@ import {
   powerLabel,
   powerQuestion,
   productLine,
+  questionReply,
   redoCost,
 } from "@/lib/ai-run/status";
 import type { WorkspaceProduct } from "./types";
@@ -64,6 +69,19 @@ function latestTurn(turns: AssistantTurn[], productId: string): AssistantTurn | 
 }
 
 const FLOW_OPTIONS = { planGate: false, firstDrawingIncluded: true, changesAfterBuild: true } as const;
+
+// ── your answer on the card above the composer, said as your own message ──────────
+// Owner 2026-12-06: "Fix it starts the work, but nothing shows the answer I gave — it should show like writing in the
+// chat". Each choice on the card goes into the conversation as your message, with what it answered, before IDEEZA
+// AI's reply (the change it runs, or what it noted). With several products the product is named, as on the card.
+
+function youAnswered(text: string, reply: ReplyTo, at = Date.now()): RunMessage {
+  return { id: newId("m"), kind: "user", at, text, reply };
+}
+
+const replyToIssue = (row: IssueRow, several: boolean): ReplyTo =>
+  issueReply(row.productId, row.productName, row.place, row.problem, several);
+const replyToQuestion = (q: RunQuestion, several: boolean): ReplyTo => questionReply(q, several);
 
 export function useRun(chatId: string) {
   const flow = useConceptFlow(chatId, FLOW_OPTIONS);
@@ -340,25 +358,29 @@ export function useRun(chatId: string) {
   }, [runHydrated, chat, setup, chosenIds, drawings, products, job, stage, quality, update]);
 
   // ── answering a question ─────────────────────────────────────────
+  const several = products.length > 1;
   const keepSuggested = React.useCallback(
     (questionId: string) => {
       update((r) => {
         const q = r.questions.find((x) => x.id === questionId);
         if (!q || q.status !== "open") return r;
+        const at = Date.now();
+        // Your answer first, as your own message; IDEEZA AI's line after it is its reply.
+        const withYou = say(r, youAnswered(`Use ${q.suggested.name}`, replyToQuestion(q, several), at));
         const next = {
-          ...r,
-          questions: r.questions.map((x) => (x.id === questionId ? { ...x, status: "kept" as const, answeredAt: Date.now() } : x)),
+          ...withYou,
+          questions: withYou.questions.map((x) => (x.id === questionId ? { ...x, status: "kept" as const, answeredAt: at } : x)),
         };
         return say(next, {
           id: newId("m"),
           kind: "status",
-          at: Date.now(),
+          at,
           text: `Kept ${q.suggested.name} for ${q.productName}. Ordering the board can go ahead.`,
           productId: q.productId,
         });
       });
     },
-    [update],
+    [update, several],
   );
 
   /** Changes a product's power: the spec and parts as they will be, the pieces made from them redone. */
@@ -388,7 +410,7 @@ export function useRun(chatId: string) {
   const [shortBy, setShortBy] = React.useState<number | null>(null);
 
   const runChange = React.useCallback(
-    (change: RunChange, power?: BatteryKey) => {
+    (change: RunChange, power?: BatteryKey, you?: RunMessage) => {
       if (!job) return false;
       if (!canAfford(change.credits)) {
         setShortBy(change.credits);
@@ -413,8 +435,11 @@ export function useRun(chatId: string) {
           ? r.changes.map((c) => (c.id === change.id ? { ...c, status: "running" as const, at } : c))
           : [...r.changes, { ...change, status: "running" as const, at }];
         // The change card itself says it is running; no second line for it. A part picked on a
-        // question card had no card yet: it gets one here, so the run shows it working.
-        return exists ? { ...r, changes } : say({ ...r, changes }, { id: newId("m"), kind: "change", at, changeId: change.id });
+        // question card had no card yet: it gets one here, so the run shows it working — after your answer
+        // (`you`), said as your own message, only once the change really starts (not when credits fall short).
+        if (exists) return { ...r, changes };
+        const said = you ? say({ ...r, changes }, { ...you, at }) : { ...r, changes };
+        return say(said, { id: newId("m"), kind: "change", at, changeId: change.id });
       });
       return true;
     },
@@ -442,7 +467,7 @@ export function useRun(chatId: string) {
         at: Date.now(),
         part: { name: opt.name, replaces: q.suggested.name },
       };
-      if (!runChange(change, optionId as BatteryKey)) return;
+      if (!runChange(change, optionId as BatteryKey, youAnswered(`Use ${opt.name}`, replyToQuestion(q, several)))) return;
       update((r) => ({
         ...r,
         questions: r.questions.map((x) =>
@@ -450,7 +475,7 @@ export function useRun(chatId: string) {
         ),
       }));
     },
-    [run, job, runChange, update],
+    [run, job, runChange, update, several],
   );
 
   // ── an issue (#15 #17): fix it, or keep it as it is ──────────────
@@ -486,9 +511,9 @@ export function useRun(chatId: string) {
         at: Date.now(),
         issueKey: key,
       };
-      return runChange(change);
+      return runChange(change, undefined, youAnswered("Fix it", replyToIssue(row, several)));
     },
-    [issues, issueFix, runChange],
+    [issues, issueFix, runChange, several],
   );
 
   /** Keep it as is (or Got it, for a check that hasn't run): it stops waiting, the conversation says so. */
@@ -498,12 +523,15 @@ export function useRun(chatId: string) {
       if (!row) return;
       update((r) => {
         if (r.reviewed?.includes(key)) return r;
+        const at = Date.now();
+        // Your answer (the button's own words), then IDEEZA AI's reply.
+        const withYou = say(r, youAnswered(row.fix ? "Keep it as is" : "Got it", replyToIssue(row, several), at));
         return say(
-          { ...r, reviewed: [...(r.reviewed ?? []), key] },
+          { ...withYou, reviewed: [...(withYou.reviewed ?? []), key] },
           {
             id: newId("m"),
             kind: "status",
-            at: Date.now(),
+            at,
             text: row.fix
               ? `${row.productName} · ${row.place}: kept as it is.`
               : `${row.productName} · ${row.place}: noted. This check runs later.`,
@@ -512,7 +540,7 @@ export function useRun(chatId: string) {
         );
       });
     },
-    [issues, update],
+    [issues, update, several],
   );
 
   // ── the composer: a change, worked out, then priced before it runs (#16) ─────────

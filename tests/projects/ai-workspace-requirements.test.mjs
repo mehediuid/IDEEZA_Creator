@@ -192,7 +192,7 @@ test("issues in plain words, versions free to restore, steps and costs named (#1
 test("the dev flow's layout: header across, conversation | product | right rail, question pinned above the composer (S2 S3 #6 #7 #26)", () => {
   const w = ws("workspace.tsx");
   assert.match(w, /md:col-span-full md:row-start-1/, "the header runs across every column, as the dev flow's");
-  assert.match(w, /md:grid-cols-\[var\(--layout-rail\)_minmax\(0,1fr\)_var\(--layout-card-min\)\]/, "three columns with the right rail");
+  assert.match(w, /md:grid-cols-\[var\(--chat-w\)_minmax\(0,1fr\)_var\(--layout-card-min\)\]/, "three columns with the right rail");
   // Owner 2026-12-05: Ready to explore fell under the product whenever the screen was a little smaller. From 768
   // the right rail is always a column beside the product, folded like the conversation: open, the product takes
   // what is left; hidden to a strip, the product has the whole width.
@@ -271,7 +271,7 @@ test("the dev flow's layout: header across, conversation | product | right rail,
 
 test("the panel's design: 64 px header, DS parts, Chat · Product below 768 (#25 #26)", () => {
   const w = ws("workspace.tsx");
-  assert.match(w, /md:grid-cols-\[var\(--layout-rail\)_minmax\(0,1fr\)\]/);
+  assert.match(w, /md:grid-cols-\[var\(--chat-w\)_minmax\(0,1fr\)\]/);
   assert.match(w, /\["chat", "Chat"\]/);
   assert.match(w, /\["work", "Product"\]/);
   assert.match(ws("header.tsx"), /min-h-\[64px\]/);
@@ -543,6 +543,10 @@ test("the whole flow says one thing: names, prices, Save, Publish, My projects, 
   assert.match(home, /PIECE_ORDER\.map\(\(kind, i\) =>/);
   assert.match(home, /\{PIECE_NAME\[kind\]\}/);
   assert.doesNotMatch(home, /ITEM_LABELS/);
+  // The ‹ back to All products sits in a tab's own box, so it is on the tabs' text line (owner 2026-12-06).
+  assert.match(read("components/ai-workspace/product-view.tsx"), /h-\[36px\] shrink-0 items-center self-end border-b-2 border-solid border-transparent/);
+  // The plan in words agrees in number with what it keeps ("The 3D model stays as it is").
+  assert.match(read("lib/ai-run/status.ts"), /c\.keeps\.length === 1 \? "stays as it is" : "stay as they are"/);
   // No price on Generate (owner 2026-12-06, angry: "where did 8 / product come from?"): the button as on main.
   const card = read("components/dashboard/prompt-card.tsx");
   assert.doesNotMatch(card, /CreditBadge/, "Generate carries no credit badge");
@@ -614,4 +618,58 @@ test("a change is worked out in the open, and a part picked in the 3D model ride
   assert.match(mp, /\{!failed && \(!bare \|\| pickable\) && \(/, "the Explode card shows in the workspace");
   assert.match(mp, /\{!fullscreen && !bare && rail\("side"\)\}/, "no side panel in the workspace");
   assert.match(read("components/ideeza/text-input.tsx"), /header\?: React\.ReactNode;/);
+});
+
+test("an answer on the card above the composer shows in the conversation as your own message (owner 2026-12-06)", () => {
+  // "Fix it starts the work, but nothing shows the answer I gave — it should show like writing in the chat."
+  const store = read("lib/ai-run/store.ts");
+  assert.match(store, /reply\?: ReplyTo \}/, "your message can say what it answered");
+  assert.match(store, /export type ReplyTo = \{ kind: "issue" \| "question"; label: string; productId: string \};/);
+  const run = ws("use-run.ts");
+  // Every choice on the card says your answer in the button's words, with what it answered.
+  assert.match(run, /youAnswered\("Fix it", replyToIssue\(row, several\)\)/, "Fix it");
+  assert.match(run, /youAnswered\(row\.fix \? "Keep it as is" : "Got it", replyToIssue\(row, several\), at\)/, "Keep it as is / Got it");
+  assert.match(run, /youAnswered\(`Use \$\{q\.suggested\.name\}`, replyToQuestion\(q, several\), at\)/, "Use this part");
+  assert.match(run, /youAnswered\(`Use \$\{opt\.name\}`, replyToQuestion\(q, several\)\)/, "another part");
+  // A priced answer is said only once its change really starts, and before the change card.
+  assert.match(run, /\(change: RunChange, power\?: BatteryKey, you\?: RunMessage\) =>/);
+  assert.match(run, /const said = you \? say\(\{ \.\.\.r, changes \}, \{ \.\.\.you, at \}\) : \{ \.\.\.r, changes \};\s*return say\(said, \{ id: newId\("m"\), kind: "change"/);
+  const turns = ws("turns.tsx");
+  // What it answered is a quiet line over the bubble, not a tag inside it (owner 2026-12-06: the tag stretched the
+  // bubble and broke the look): the bubble keeps the size of your words.
+  assert.match(turns, /<YouSaid key=\{t\.id\} above=\{t\.reply && <RepliedTo reply=\{t\.reply\} \/>\}>/, "your bubble says what it answered");
+  assert.match(turns, /function RepliedTo\(\{ reply \}: \{ reply: ReplyTo \}\)[\s\S]*?line-clamp-2[\s\S]*?text-right text-xs leading-xs text-text-tertiary[\s\S]*?reply\.kind === "issue" \? AlertCircleIcon : HandIcon/, "the card's mark with its words, caption size, two lines at most");
+  assert.doesNotMatch(turns, /function ReplyTag/);
+  // IDEEZA AI's line after a kept part is its reply, no longer hidden.
+  assert.doesNotMatch(turns, /KEPT_LINE/);
+  const conv = ws("conversation.tsx");
+  assert.match(conv, /<QuestionCard key=\{need\.key\} q=\{need\.q\} r=\{r\} onAct=\{follow\} \/>/, "a question's answer follows to the bottom too");
+  // Answers recorded before 2026-12-06 kept only IDEEZA AI's reply: yours is read back from the record and shown first.
+  assert.match(turns, /function answerBefore\(m: RunMessage, r: Run, several: boolean\)/);
+  assert.match(turns, /if \(msgs\[n - 1\]\?\.kind !== "user"\) \{\s*const said = answerBefore\(m, r, several\);/);
+  for (const words of ['text: "Fix it"', "text: `Use ${c.part.name}`", "text: `Use ${part[1]}`", 'how === "kept as it is" ? "Keep it as is" : "Got it"']) {
+    assert.ok(turns.includes(words), `an older answer reads back as ${words}`);
+  }
+  const status = read("lib/ai-run/status.ts");
+  assert.match(status, /export function issueOfKey\(key: string\)/);
+  assert.match(status, /export function issueReply\(/);
+  assert.match(status, /export function questionReply\(/);
+});
+
+test("the conversation column is dragged wider or narrower (owner 2026-12-06)", () => {
+  const rs = ws("chat-resize.tsx");
+  assert.match(rs, /role="separator"/);
+  assert.match(rs, /aria-orientation="vertical"/);
+  assert.match(rs, /aria-label="Resize the conversation"/);
+  assert.match(rs, /onPointerDown=\{onPointerDown\}/, "mouse and touch drag it");
+  assert.match(rs, /onDoubleClick=\{\(\) => \{\s*onWidth\(null\);/, "a double click puts it back to the rail width");
+  assert.match(rs, /ArrowRight: STEP, ArrowLeft: -STEP/, "the keyboard moves it too");
+  assert.match(rs, /const MIN = 280;/, "never narrower than the DS card minimum");
+  assert.match(rs, /return Math\.max\(MIN, Math\.floor\(shared \/ 2\)\);/, "the product keeps at least as much room");
+  assert.match(rs, /const KEY = "ideeza:ai:chat-width";/, "kept in this browser");
+  assert.match(rs, /hidden w-\[8px\][\s\S]*?md:block/, "only where the columns sit side by side");
+  const w = ws("workspace.tsx");
+  assert.match(w, /\{chatShown && <ChatResizeHandle column=\{chatRef\} width=\{chatWidth\} onWidth=\{setChatWidth\} \/>\}/);
+  assert.match(w, /"--chat-w": chatWidth \? `min\(\$\{chatWidth\}px, calc\(\(100% - \$\{rightCol\}\) \/ 2\)\)` : "var\(--layout-rail\)"/);
+  assert.doesNotMatch(w, /grid-cols-\[var\(--layout-rail\)/, "every layout reads the dragged width");
 });

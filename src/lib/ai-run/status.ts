@@ -28,6 +28,7 @@ import {
   type AiRun,
   type PartOption,
   type PickedPartTag,
+  type ReplyTo,
   type RunChange,
   type RunQuestion,
   type TabKey,
@@ -373,7 +374,8 @@ export function planWordsOf(c: Pick<RunChange, "productName" | "redoes" | "keeps
   const first = c.drawing
     ? `I'll draw a new look for ${c.productName}${part ? ` with ${part} changed` : ""}, then redo the ${redo} from it.`
     : `I'll ${part ? `change ${part}` : "make the change"} and redo the ${redo || "pieces it touches"}.`;
-  const keep = c.keeps.length ? ` The ${pieceList(c.keeps)} stay as they are.` : "";
+  // One piece kept "stays as it is"; several "stay as they are".
+  const keep = c.keeps.length ? ` The ${pieceList(c.keeps)} ${c.keeps.length === 1 ? "stays as it is" : "stay as they are"}.` : "";
   return `${first}${keep} Nothing is charged until you say go.`;
 }
 
@@ -415,6 +417,29 @@ const PLACE: Record<Issue["group"], string> = {
   assembly: "Assembly",
   compatibility: "Works with your other products",
 };
+
+// ---- your answer on the card, as your own message (owner 2026-12-06) ----
+
+/** What an answer to an issue answered: its place and the check's headline (its sentence up to " — "); the product
+ *  too with several products, as the card names it. */
+export function issueReply(productId: string, productName: string, place: string, problem: string, several: boolean): ReplyTo {
+  const head = problem.split(" — ")[0];
+  return { kind: "issue", label: `${several ? `${productName} · ` : ""}${place}: ${head}`, productId };
+}
+
+/** What an answer to a question answered: its topic and the question. */
+export function questionReply(q: RunQuestion, several: boolean): ReplyTo {
+  return { kind: "question", label: `${several ? `${q.productName} · ` : ""}${q.topic}: ${q.text}`, productId: q.productId };
+}
+
+/** An issue's key read back ("product|group|text"): its product, its place and the check's sentence. Lets an answer
+ *  recorded before answers were kept as messages still show what it answered. */
+export function issueOfKey(key: string): { productId: string; place: string; problem: string } | null {
+  const [productId, group, ...rest] = key.split("|");
+  const place = PLACE[group as Issue["group"]];
+  if (!productId || !place) return null;
+  return { productId, place, problem: rest.join("|") };
+}
 
 function todoOf(issue: Issue): string {
   if (issue.notRun) return "Nothing to do now. This check runs once the board is routed in the PCB editor.";
