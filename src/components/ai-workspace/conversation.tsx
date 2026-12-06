@@ -111,7 +111,7 @@ export function WorkspaceRail({
   // Answered questions and fixed or kept issues leave the list; All products has no card.
   const need = currentNeedOf(needs, needFocus);
   const at = need ? needs.indexOf(need) : -1;
-  /** Fix it / Keep it as is say so in the conversation: follow it to the bottom. */
+  /** Every answer on the card goes into the conversation as your message (owner 2026-12-06): follow it to the bottom. */
   const follow = () => {
     pinned.current = true;
   };
@@ -166,7 +166,7 @@ export function WorkspaceRail({
                 {need.kind === "issue" ? (
                   <IssueCard key={need.key} row={need.row} r={r} onOpen={onOpen} onAct={follow} />
                 ) : (
-                  <QuestionCard key={need.key} q={need.q} r={r} />
+                  <QuestionCard key={need.key} q={need.q} r={r} onAct={follow} />
                 )}
               </div>
             </div>
@@ -247,7 +247,7 @@ const CHOICE = "grow [@container(min-width:480px)]:grow-0";
 
 // ─────────────────────────── a question (#6, #7) ────────────────────────────
 
-function QuestionCard({ q, r }: { q: RunQuestion; r: Run }) {
+function QuestionCard({ q, r, onAct }: { q: RunQuestion; r: Run; onAct: () => void }) {
   const [why, setWhy] = React.useState(false);
   const [others, setOthers] = React.useState(false);
   const product = r.job ? r.products.find((p) => p.id === q.productId)?.booked : undefined;
@@ -269,7 +269,14 @@ function QuestionCard({ q, r }: { q: RunQuestion; r: Run }) {
         }
         action={
           <Choices>
-            <Button size="sm" className={CHOICE} onClick={() => r.keepSuggested(q.id)}>
+            <Button
+              size="sm"
+              className={CHOICE}
+              onClick={() => {
+                onAct();
+                r.keepSuggested(q.id);
+              }}
+            >
               Use this part
               <CreditBadge credits={0} />
             </Button>
@@ -308,7 +315,14 @@ function QuestionCard({ q, r }: { q: RunQuestion; r: Run }) {
                         <span className="font-medium text-text-primary">{o.name}</span>
                         <span>{o.detail}</span>
                       </span>
-                      <Button size="sm" hierarchy="secondary" onClick={() => r.pickOther(q.id, o.id)}>
+                      <Button
+                        size="sm"
+                        hierarchy="secondary"
+                        onClick={() => {
+                          onAct();
+                          r.pickOther(q.id, o.id);
+                        }}
+                      >
                         Use this
                         <CreditBadge credits={o.credits} />
                       </Button>
