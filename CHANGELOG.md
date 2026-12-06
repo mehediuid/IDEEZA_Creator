@@ -269,6 +269,7 @@ This is the AI build flow the product has today (the conversation with the lead,
 
 - [ ] The header runs across the top on one line: the product's picture, the run's name ▾ (your newest 6 AI runs and See all in History), with several products a switcher (All products and each product), "Built in 1 min", **Steps and costs**, "{n} need you" (information, not a button), **Download** (every ready file as one .zip), then **Save** → **Publish** → **Open project**. Save or Publish is the only primary.
 - [ ] From 768 px: IDEEZA AI on the left (360 px), the product in the middle, a right rail (Ready to explore, Downloads, Issues to review, Versions). Each side has a hide button that folds it to a 64 px strip; the conversation's strip shows how many questions wait. With both hidden the product fills the screen.
+- [ ] The conversation is as wide as you drag it: its right edge is a handle (280 px at least, never wider than the product). The arrow keys move it 16 px; a double click or Enter puts it back to 360. The width is kept in this browser.
 - [ ] Below 768 px: a **Chat · Product** switch (the Chat tab counts what needs you), the rail's blocks under the product, Steps and costs as a drawer.
 
 **The conversation**
@@ -302,13 +303,14 @@ This is the AI build flow the product has today (the conversation with the lead,
 - [ ] A question: its place (Power), "Use USB powered for Touch-Dim USB-C Lamp?", the part's line with "Why this one?" at the end, **Use this part · Free** and **Pick another part** (priced).
 - [ ] An issue: its place as a link ("Board ›", opens that tab), its headline, why in two lines with More, what to do, **Fix it · {n} credits** and **Keep it as is**. A check that hasn't run: **Got it**.
 - [ ] Two buttons at most: on one row when both fit, else both full width, the main one on top.
+- [ ] Each answer shows in the conversation as your own message in the button's words ("Fix it", "Keep it as is", "Got it", "Use 1S Li-Po 400 mAh"), with a quiet line over the bubble saying what it answered (the product first when there are several; two lines at most). Then IDEEZA AI's reply: the change it starts, or the line it noted.
 - [ ] Every mark leads there: a tab's issue mark, a card's "1 issue", the build card's Review, an Issues to review row. On a phone the Chat tab opens on it.
 - [ ] Words: "1 question", "1 issue"; the header's "3 need you".
 
 **The product**
 
 - [ ] All products (two or more): "{run} · 2 products", then a card per product: picture, name, two-line description, "✋ 1 question" and "⚠ 1 issue" when it has them (nothing when it needs nothing), its pieces with their marks and "All 6 pieces built".
-- [ ] Inside a product of several: ‹ back to All products and a tab per product with its mark.
+- [ ] Inside a product of several: ‹ back to All products, on the tabs' line, and a tab per product with its mark.
 - [ ] The pieces' tabs: 3D model, Schematic, Board, Picture, Code, Parts, each with ✓ when ready or its mark; one row that slides ([CL-083](#cl-083-design-system-the-banner-a-text-box-with-its-controls-inside-quiet-scroll-bars-and-tab-rows-that-slide)).
 - [ ] Right rail: **Ready to explore** (See the picture · Turn the 3D model, Version 1 · Read the schematic · Inspect the board, 61 × 45 mm · 5 parts), **Downloads** (count; each file with its format, "1 issue" when it has one, download or why it can't yet), **Issues to review**, **Versions** (Restore · Free).
 - [ ] **Steps and costs**: every step with its time and credits, "{n} credits spent", "Built in 1 min · waited 1 min for you", "1 issue · Show it" under a step whose check noted something.
@@ -319,8 +321,10 @@ This is the AI build flow the product has today (the conversation with the lead,
 
 ### Design
 
-- Layout: header 64; conversation 360 on bg-surface with border-r; product on bg-page with the layout gutter; right rail 280 on bg-surface with border-l; heads 48 with a hairline.
+- Layout: header 64; conversation 360 (dragged: 280 to the product's width) on bg-surface with border-r; product on bg-page with the layout gutter; right rail 280 on bg-surface with border-l; heads 48 with a hairline.
 - A01 Button (primary, secondary, ghost) and IconButton, A16 Avatar for IDEEZA AI, Badge for piece states and needs, Tag for the picked part and Try asking, M01 Banner for the question and issue cards, Text Area with its controls inside, ProgressBar, Spinner 16, the underline tab row, Drawer for Steps and costs below 768.
+- The conversation's resize handle: an 8 px grip over its edge; a 2 px border/focus line shows on hover, while dragging and on keyboard focus.
+- The line over an answer: xs 11/16 in text/tertiary, right-aligned, with a 14 px hand (question) or alert (issue) icon in icon/secondary.
 - Bubbles as in web Messages ([CL-075](#cl-075-web-messages-laid-out-like-the-ai-chat-page-drawn-from-the-design-system)); scroll bars as in [CL-083](#cl-083-design-system-the-banner-a-text-box-with-its-controls-inside-quiet-scroll-bars-and-tab-rows-that-slide).
 
 ### Screenshots
@@ -332,6 +336,7 @@ A new feature, so there is no before.
 | ![The workspace for Touch-Dim USB-C Lamp: header with Built in 1 min, Steps and costs, 2 need you, Download and Save; IDEEZA AI on the left with the build card and the question card above the chat box; the 3D model in the middle with its tabs; Ready to explore and Downloads on the right](docs/changelog/2026-12-06-ai-workspace-question-after.png) | ![The Board tab open with its issue mark; the issue card above the chat box: Board ›, Design rule checks have not run, More, Got it; the Netlist download tagged 1 issue](docs/changelog/2026-12-06-ai-workspace-issue-after.png) |
 | ![All products for Home Weather Station: two product cards with their pictures, 1 issue and 1 question badges and every piece with its mark; on the left a priced change card for Indoor display, Make the change 4 and Cancel](docs/changelog/2026-12-06-ai-workspace-all-products-after.png) | ![The 3D model exploded with the Microcontroller ringed; the chat box shows the tag Microcontroller · U2 and asks What should change on Microcontroller?; under the model: Microcontroller picked · it goes with your next message · Esc to clear](docs/changelog/2026-12-06-ai-workspace-explode-pick-after.png) |
 | ![Your message with the Microcontroller · U2 tag; IDEEZA AI Thinking: Reading what you asked ticked, Finding Microcontroller in the 3D model in progress; Send has become Stop](docs/changelog/2026-12-06-ai-workspace-thinking-after.png) | ![After thinking: the plan in words, then the change card Microcontroller: Use a smaller one that fits beside the touch pad, Redoes Parts, Board, Schematic, Code and Assembly, Keeps 3D model, Make the change 6 and Cancel](docs/changelog/2026-12-06-ai-workspace-change-price-after.png) |
+| ![The owner's answers as their own messages: Got it under the line Remote Controller · Board: Design rule checks have not run, and Fix it under Remote Controller · Works with your other products; IDEEZA AI's reply after each](docs/changelog/2026-12-06-ai-workspace-answers-after.png) | ![The conversation dragged wider (488 px) with the resize handle's violet line on its edge; the product cards beside it](docs/changelog/2026-12-06-ai-workspace-resize-after.png) |
 
 ---
 
