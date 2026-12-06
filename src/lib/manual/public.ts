@@ -29,7 +29,7 @@ export type {
 } from "./guards";
 export { NO_UNDO, registerDeleteGuard, registerWriteGuard } from "./guards";
 export type { DeleteBlock } from "./permissions";
-export { deleteBlockOf } from "./permissions";
+export { deleteBlockOf, lockedDeleteBlockOf } from "./permissions";
 export { deleteFactsOf } from "./project-read";
 
 // Shared shapes and the derivations commerce composes over.

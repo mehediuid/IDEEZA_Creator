@@ -200,6 +200,8 @@ export type ProductDeleteFacts = {
   main: { sold: boolean; auction: boolean; listed: boolean };
   /** This product's copies, and the whole project's — each of those holds this product too. */
   copies: { sold: number; listed: number; projectSold: number; projectListed: number };
+  /** A guard's lock on the project (a presell campaign): its line. Absent = none. */
+  locked?: string;
 };
 
 export function productDeleteFactsOf(input: ProductDeleteFactsInput, productId: string): ProductDeleteFacts {
@@ -217,6 +219,7 @@ export function productDeleteFactsOf(input: ProductDeleteFactsInput, productId: 
       projectSold: soldOf(PROJECT_SCOPE),
       projectListed: listedOf(PROJECT_SCOPE),
     },
+    ...(f.locked ? { locked: f.locked.reason } : null),
   };
 }
 
@@ -227,7 +230,8 @@ export type ProductDeleteBlockId =
   | "copiesListed"
   | "mainSold"
   | "mainAuction"
-  | "mainListed";
+  | "mainListed"
+  | "locked";
 /** `reason` is the whole line: the menu item's second line and the dialog's banner. */
 export type ProductDeleteBlock = { id: ProductDeleteBlockId; reason: string };
 
@@ -280,6 +284,12 @@ const PRODUCT_DELETE_RULES: readonly {
     id: "mainListed",
     applies: (f) => f.main.listed,
     reason: () => `The project's Main NFT is listed. Remove the listing in ${SELL} first.`,
+  },
+  {
+    // A guard's lock (a presell campaign, gap item 17): last, so a sold project keeps its own line.
+    id: "locked",
+    applies: (f) => f.locked != null,
+    reason: (f) => f.locked!,
   },
 ];
 

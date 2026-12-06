@@ -188,6 +188,8 @@ export type DeleteFacts = {
   /** Edition tracks still listed (absent = none): they block delete too, whatever Main's state. */
   editionsListed?: number;
   otherOwners: OtherOwner[];
+  /** A guard's lock that isn't the 100 % sale (a presell campaign, gap item 17): its line. Absent = none. */
+  locked?: { reason: string };
 };
 
 export type LegalRightKind = "patent" | "copyright" | "trademark";

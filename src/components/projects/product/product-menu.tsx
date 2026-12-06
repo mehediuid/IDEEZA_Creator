@@ -10,11 +10,13 @@
 // - Send to manufacturing (D3, A12) — a manufacturing draft of this product's
 //   built board and 3D part, opening its Manufacturing Details (a draft of the
 //   project still waiting opens instead); with nothing built it stays,
-//   aria-disabled, saying so;
+//   aria-disabled, saying so — and while the project is in a presell campaign
+//   (gap item 17) it waits with the campaign's line;
 // - Delete product… — set apart at the end, in the error colour
 //   (delete-product-dialog.tsx). While a rule blocks it (the project's only
 //   product, its copies listed or sold, the Main NFT listed, in an auction
-//   or sold) it stays in the menu, aria-disabled, with the reason under it.
+//   or sold, a presell campaign's lock) it stays in the menu, aria-disabled,
+//   with the reason under it.
 // The menu button is the project menu's (WAI-ARIA APG keys, Escape back to ⋯).
 
 import * as React from "react";
@@ -27,6 +29,7 @@ import type { ProjectProductLike } from "@/lib/manufacturing/from-project";
 import { productDeleteBlockOf, productDeleteFactsOf } from "@/lib/manual/delete-plan";
 import { can } from "@/lib/manual/permissions";
 import { productRowsOf } from "@/lib/manual/project-read";
+import { usePresell } from "@/lib/market/presell";
 import { cn } from "@/lib/utils";
 import { DeleteProductDialog } from "./delete-product-dialog";
 import type { ProductSlotProps } from "./product-slots";
@@ -72,13 +75,16 @@ export function ProductMenu({
   // Send to manufacturing (D3): this product, with the build behind it.
   const send = useSendToManufacturing();
   const [sendRefused, setSendRefused] = React.useState<string | null>(null);
+  // `presell`: sendBlockOf reads the presell campaign's lock, so the item follows it.
+  const { store: presell } = usePresell();
   const manufacture = React.useMemo(() => {
+    void presell;
     const mfgProject = { id: project.id, name: project.name, image: null };
     const products: ProjectProductLike[] = [{ id: product.id, name: product.name, job: product.built?.ref.job ?? null, bp: product.built?.product ?? null }];
     // In a project of several products this is the product's own draft, apart from the project's (U42).
     const only = productRowsOf(project).length > 1 ? { productId: product.id, productName: product.name } : null;
     return { project: mfgProject, products, only, block: sendBlockOf(mfgProject, products, null, only) };
-  }, [project, product.id, product.name, product.built]);
+  }, [project, product.id, product.name, product.built, presell]);
 
   const items: Item[][] = [
     [

@@ -327,6 +327,7 @@ function opensWord(tile: DeskTile): string {
     case "Sold in full":
       return "Receipt";
     case "Stopped":
+    case "Locked":
     case "Given":
     case "Can't sell":
       return "Details";
@@ -388,7 +389,7 @@ function Tile({
 }
 
 function noPriceOf(tile: DeskTile): string {
-  if (tile.chip.label === "Stopped" || tile.chip.label === "Given") return "Not on sale";
+  if (tile.chip.label === "Stopped" || tile.chip.label === "Locked" || tile.chip.label === "Given") return "Not on sale";
   if (tile.chip.label === "Not minted yet") return "Mint first";
   return "No price yet";
 }

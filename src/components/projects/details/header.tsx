@@ -30,7 +30,8 @@
 //
 // Every string here is `headerText()`'s (project-summary.ts) or
 // project-header.ts's. Every `can()` passes `view.canCtx`, so the 100 % lock
-// refuses editing here as everywhere (§3.8.5). There is no Open in editor: it
+// — and a presell campaign's lock (gap item 17) — refuses editing here as
+// everywhere (§3.8.5); Publish hides while either holds. There is no Open in editor: it
 // lives on the product page (P2-EDITOR-12).
 //
 // The h1's arrival focus (COR-7) and the page's one polite live region
@@ -188,7 +189,8 @@ export function ProjectHeader({
   const edit = useEditDetails({ project, canEdit: engineering && owner && canEdit, announce, fallbackFocus });
   const menu = engineering && owner;
   // Publish (owner, 2026-10-12): how a Draft or a Private project goes out, chosen here once.
-  const publishOptions = menu && view.lock === null ? publishOptionsOf(summary.status, brief?.state.mintedAt != null) : null;
+  // Not while it is locked: sold in full, or in a presell campaign (`canCtx.locked`).
+  const publishOptions = menu && !canCtx.locked ? publishOptionsOf(summary.status, brief?.state.mintedAt != null) : null;
   const [publishing, setPublishing] = React.useState(false);
   // What the maker signed while videos were still being made (owner, 2026-11-18).
   const { store: heldStore } = useHeld();

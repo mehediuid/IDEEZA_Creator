@@ -16,9 +16,15 @@
 // - Send to manufacturing (D3, A12) — makes a manufacturing draft of every built
 //   board and 3D part and opens its Manufacturing Details; with nothing built it
 //   stays, aria-disabled, saying so;
-// - Delete project… — set apart at the end, in the error colour. While a rule
-//   blocks it (§3.8.4: a sale, an auction, a listing, a co-owner) it stays in
-//   the menu, aria-disabled, with the reason under it.
+// - Delete project… — set apart, in the error colour. While a rule
+//   blocks it (§3.8.4: a sale, an auction, a listing, a co-owner, a presell
+//   campaign's lock) it stays in the menu, aria-disabled, with the reason under it;
+// - Put in a presell campaign / Take out of the presell campaign — Prototype
+//   only (gap item 17: the prototype has no presell campaign of its own), the
+//   last group, set apart. It writes the demo record (market/presell.ts) straight,
+//   not through a guard, so it works while the project is locked: it is the
+//   demo's only way out. While locked, Send to manufacturing waits with the
+//   campaign's line, and Edit and Publish are gone (`canCtx.locked`).
 //
 // A menu button (WAI-ARIA APG): Enter, Space or ↓ opens it on the first item,
 // ↑ on the last; ↑ ↓ Home End move; Escape and Tab close it, Escape back to ⋯;
@@ -33,6 +39,8 @@ import {
   MoreHorizontalIcon,
   News01Icon,
   PencilEdit01Icon,
+  SquareLock02Icon,
+  SquareUnlock02Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { IconButton } from "@/components/ideeza";
@@ -47,6 +55,8 @@ import { outcomeView } from "@/lib/manual/rail-copy";
 import { shareAnnouncement } from "@/lib/manual/showcase-copy";
 import { videosBlockerOf } from "@/lib/manual/readiness";
 import { hold, heldId, heldOf, useHeld } from "@/lib/market/held";
+import { presellLockOf, presellMenuLabel, togglePresell, usePresell } from "@/lib/market/presell";
+import { WRITE_ERROR_MESSAGE } from "@/lib/storage-status";
 import { openVideosPanel } from "@/components/video-jobs/videos-panel-store";
 import { mineSlugOf, postHref } from "@/lib/innovations/slug";
 import { cn } from "@/lib/utils";
@@ -69,6 +79,7 @@ export function ProjectMenu({
   view,
   viewer,
   brief,
+  now,
   announce,
   canEdit,
   onEdit,
@@ -102,16 +113,22 @@ export function ProjectMenu({
   const { store: held } = useHeld();
   const waitingShare = heldOf(held, project.id).some((i) => i.kind === "share");
 
+  // The presell campaign (gap item 17), and the demo's switch for it (Prototype only).
+  const { store: presell } = usePresell();
+  const presellLocked = presellLockOf(presell, project.id, now) !== null;
+
   // Send to manufacturing (D3): the products in the project now, each with the build behind it.
+  // `presell`: sendBlockOf reads the campaign's lock, so the item follows it.
   const send = useSendToManufacturing();
   const [sendRefused, setSendRefused] = React.useState<string | null>(null);
   const manufacture = React.useMemo(() => {
+    void presell;
     const mfgProject = { id: project.id, name: project.name, image: null };
     const products: ProjectProductLike[] = view.products
       .filter((p) => p.dropped === null)
       .map((p) => ({ id: p.id, name: p.name, job: p.built?.ref.job ?? null, bp: p.built?.product ?? null }));
     return { project: mfgProject, products, block: sendBlockOf(mfgProject, products) };
-  }, [project.id, project.name, view.products]);
+  }, [project.id, project.name, view.products, presell]);
 
   const items: Item[][] = [
     [
@@ -160,6 +177,20 @@ export function ProjectMenu({
           },
         ]
       : [],
+    // Prototype only: the last group, set apart. Only the owner sees this menu.
+    [
+      {
+        id: "presell",
+        label: presellMenuLabel(presellLocked),
+        sub: "Prototype only",
+        icon: presellLocked ? SquareUnlock02Icon : SquareLock02Icon,
+        run: () => {
+          const wrote = togglePresell(project.id);
+          if (!wrote.ok) announce(WRITE_ERROR_MESSAGE);
+          else announce(presellLocked ? "Taken out of the presell campaign." : "Put in the presell campaign. The project is locked.");
+        },
+      },
+    ],
   ].filter((g) => g.length > 0);
 
   const menuItems = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);

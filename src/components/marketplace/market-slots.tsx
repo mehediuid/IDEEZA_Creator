@@ -5,7 +5,8 @@
 // components as the project page (SLOTS, project-page.tsx), so a buyer reads
 // exactly what Preview as buyer shows, with:
 // - banners: the Testnet demo banner and its Shopping as switch, in the
-//   Preview-as-buyer banner's place;
+//   Preview-as-buyer banner's place; then, while the project is in a presell
+//   campaign (gap item 17), the buyer's "In a presell campaign" banner;
 // - the header in its "market" context (market-header.tsx);
 // - tabs as a buyer sees them (`projectTabsFor`): Products, whose cards open
 //   `/marketplace/<id>/products/<productId>` and say what of the product's
@@ -28,6 +29,7 @@ import { SLOTS } from "@/components/projects/details/project-page";
 import type { ProjectSlots, SlotProps } from "@/components/projects/details/slots";
 import { BuyerRail } from "./buyer-rail";
 import { saleLineOf } from "./copy-panel";
+import { PresellBuyerBannerSlot } from "@/components/projects/details/presell-banner";
 import { DemoBuyerBanner } from "./demo-buyer-banner";
 import { MarketHeader } from "./market-header";
 import { CreatorRailBlock, StoryRailBlock } from "./market-rail";
@@ -77,7 +79,7 @@ function MarketLead(props: SlotProps) {
 }
 
 export const MARKET_SLOTS: ProjectSlots = {
-  banners: [DemoBannerSlot],
+  banners: [DemoBannerSlot, PresellBuyerBannerSlot],
   header: MarketHeader,
   tabs: {
     products: MarketProductsSlot,

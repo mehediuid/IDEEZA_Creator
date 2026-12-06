@@ -4,13 +4,21 @@
 // without a Main listing (owner, 2026-10-11: copies are listed on their own). Pages hold 12 items, the My projects rule (LST-28): the
 // URL only ever carries a param that differs from its default.
 //
+// Two facts a buyer reads off a card before opening it (design gaps 36, 37, 2026-12-06):
+// - a For sale card's Main NFT says whether its token is already on the blockchain ("Minted") or is minted only
+//   when it first sells ("Lazy mint"): `mainMintOf`, from the project's mint record, else the listing's minting
+//   type (a sample's listing is lazy, as its "Minting" fact says);
+// - a copy a holder bought and sells on is a card of its own in For sale (`resaleItemsOf`): "Resale", its kind's
+//   tag lit, its price, and for a Physical copy its units left ("40 of 50").
+//
 // Pure, relative imports only, so node:test loads the compiled module.
 
-import type { Amount, DemoBuyerId } from "../wallet/types";
+import type { Amount, DemoBuyerId, MintStatus, MintType } from "../wallet/types";
 import type { Token } from "../brief/types";
 import { compareAmounts, formatAmount } from "../wallet/money";
 import { auctionStateOf, timeLeftLabel } from "./auction";
 import { liveTracksOf } from "./editions";
+import type { Resale } from "./resales";
 import { PROJECT_SCOPE, type AuctionState, type Bid, type EditionKind, type EditionTrack, type Listing, type Sale } from "./types";
 import { formatDate, formatDateTime } from "../manual/public";
 
@@ -26,7 +34,23 @@ export type MarketProjectLike = {
   productCount: number;
   /** Sold in full (`summary.lock !== null`): its copies are off the marketplace. */
   locked?: boolean;
+  /** Its mint record's status (wallet/mint.ts `mintViewOf`), when it has one: it outranks the listing's type. */
+  mint?: MintStatus | null;
 };
+
+/** Where a Main NFT's token stands: already on the blockchain, or minted when it first sells. */
+export type MainMint = "minted" | "lazy";
+
+/** The words on a card's mint badge. */
+export const MINT_BADGE: Record<MainMint, string> = { minted: "Minted", lazy: "Lazy mint" };
+
+/** A Main NFT's mint, as the details page reads it (offer-parts.tsx `isLazy`): a record lazy minted is lazy, one on
+ *  chain is minted; with neither, the listing's minting type says. */
+export function mainMintOf(mintingType: MintType, status: MintStatus | null | undefined): MainMint {
+  if (status === "lazyMinted") return "lazy";
+  if (status === "onChain") return "minted";
+  return mintingType === "instant" ? "minted" : "lazy";
+}
 
 /** A project's copies on sale now, of the whole project or of its products: listed, not sold out. */
 export type CopyOffer = {
@@ -74,7 +98,78 @@ export type MarketItem = {
   holding: { sharePct: number } | null;
   /** What "newest" sorts by: the sale time once sold, else the listing time. */
   sortAt: number;
+  /** The Main NFT's mint, on a card with a Main listing; absent on a copies-only or a resale card. */
+  mint?: MainMint | null;
+  /** A copy a holder sells on: the card is that one copy. */
+  resale?: ResaleOffer | null;
 };
+
+/** One holder's copy on sale, as its card reads it. */
+export type ResaleOffer = {
+  /** The resale listing's id (lib/market/resales.ts). */
+  id: string;
+  kind: EditionKind;
+  price: Amount;
+  token: Token;
+  /** A Physical copy's units: left of its allowance; null for a Virtual copy. */
+  units: { left: number; of: number } | null;
+  /** A product's own copy: that product's id, so the card opens the product's page; null for the whole project. */
+  productId: string | null;
+};
+
+/** What a resale card needs of its project: this browser's own (its summary) or a sample's. `productIdOf` turns a
+ *  product's name (what a resale records) into its id. */
+export type ResaleProjectLike = {
+  name: string;
+  cover: string | null;
+  productCount: number;
+  creator?: string;
+  productIdOf: (productName: string) => string | null;
+};
+
+/** One card per copy a holder has on sale now (the details page's "From holders"): listed, and still held by the
+ *  one who listed it. `projectOf` names its project (null: the card is left out); `unitsOf` is a Physical copy's
+ *  units with its seller now. */
+export function resaleItemsOf(
+  resales: readonly Resale[],
+  holderNow: (r: Resale) => DemoBuyerId | null,
+  projectOf: (projectId: string) => ResaleProjectLike | null,
+  unitsOf: (r: Resale) => { left: number; of: number } | null,
+): MarketItem[] {
+  const out: MarketItem[] = [];
+  for (const r of resales) {
+    if (r.status !== "listed" || holderNow(r) !== r.sellerId) continue;
+    const p = projectOf(r.projectId);
+    if (!p) continue;
+    const productId = r.product ? p.productIdOf(r.product) : null;
+    if (r.product && !productId) continue;
+    out.push({
+      projectId: r.projectId,
+      name: p.name,
+      cover: p.cover,
+      productCount: p.productCount,
+      ...(p.creator ? { creator: p.creator } : {}),
+      listing: null,
+      copies: null,
+      status: "live",
+      sale: null,
+      auction: null,
+      holding: null,
+      sortAt: r.listedAt,
+      resale: { id: r.id, kind: r.kind, price: r.price, token: r.token, units: r.kind === "physical" ? unitsOf(r) : null, productId },
+    });
+  }
+  return out;
+}
+
+/** Where a card opens: the details page (a product's own copy: its product page), on the tab `nft` names — a
+ *  resale on its own kind's. `param` is the details page's tab param (marketplace/offer-tab.ts NFT_PARAM). */
+export function cardHrefOf(item: Pick<MarketItem, "projectId" | "resale">, nft: CardTagKind | null, param: string): string {
+  const r = item.resale;
+  const base = `/marketplace/${item.projectId}${r?.productId ? `/products/${encodeURIComponent(r.productId)}` : ""}`;
+  const tab = r ? r.kind : nft;
+  return `${base}${tab ? `?${param}=${tab}` : ""}`;
+}
 
 /** The copies a project has on sale, or null. None once it's sold in full (R1-2). */
 export function copyOfferOf(tracks: readonly EditionTrack[], sales: Sale[], locked: boolean): CopyOffer | null {
@@ -147,6 +242,7 @@ export function marketItemsOf(
       auction,
       holding,
       sortAt: sale ? sale.at : listing.listedAt,
+      mint: mainMintOf(listing.mintingType, project.mint),
     });
   }
   for (const [projectId, copies] of offers) {
@@ -186,13 +282,14 @@ export type MarketFilterResult = {
 };
 
 function priceAmountOf(item: MarketItem): Amount {
+  if (item.resale) return item.resale.price;
   if (!item.listing) return item.copies?.from.amount ?? "0";
   if (item.listing.type === "buyNow") return item.listing.price ?? "0";
   return item.auction?.top?.amount ?? item.listing.minBid ?? "0";
 }
 
 function priceTokenOf(item: MarketItem): Token {
-  return item.listing?.token ?? item.copies?.from.token ?? "ETH";
+  return item.resale?.token ?? item.listing?.token ?? item.copies?.from.token ?? "ETH";
 }
 
 /** A copies card is bought now, at a fixed price. */
@@ -271,6 +368,9 @@ export type ListingCardFacts = {
   price: { label: string; amount: string; token: string };
   side: { label: string; value: string } | null;
   action: "View details" | "View auction";
+  /** The Main NFT's mint badge ("Minted", "Lazy mint"): only on a For sale card whose Main NFT is on sale, while
+   *  its Main NFT tag is the lit one; null everywhere else. */
+  mint: string | null;
 };
 
 export const CARD_TAG_LABEL: Record<CardTagKind, string> = { main: "Main NFT", physical: "Physical NFT", virtual: "Virtual NFT" };
@@ -305,6 +405,18 @@ export function listingCardFacts(
       price: { label: kindOffer.count > 1 ? "From" : "Current price", ...priceParts(kindOffer.amount, kindOffer.token) },
       side: null,
       action: "View details",
+      mint: null,
+    };
+  }
+  if (item.resale) {
+    const r = item.resale;
+    return {
+      badge: "Resale",
+      tags: tagsOf([r.kind], r.kind),
+      price: { label: "Current price", ...priceParts(r.price, r.token) },
+      side: r.units ? { label: "Units left", value: `${r.units.left} of ${r.units.of}` } : null,
+      action: "View details",
+      mint: null,
     };
   }
   if (tab === "purchased" && item.holding) {
@@ -314,6 +426,7 @@ export function listingCardFacts(
       price: { label: "You own", amount: `${item.holding.sharePct}%`, token: "" },
       side: item.sale ? { label: "Bought", value: formatDate(item.sale.at) } : null,
       action: "View details",
+      mint: null,
     };
   }
   if (item.sale) {
@@ -325,6 +438,7 @@ export function listingCardFacts(
       price: { label: pct >= 100 ? "Sold for" : `Sold for ${pct}%`, ...priceParts(s.price, s.token) },
       side: { label: "Bought by", value: buyerName(s.buyerId) },
       action: "View details",
+      mint: null,
     };
   }
   if (!l) {
@@ -335,9 +449,12 @@ export function listingCardFacts(
       price: { label: c.count > 1 ? "From" : "Current price", ...priceParts(c.from.amount, c.from.token) },
       side: null,
       action: "View details",
+      mint: null,
     };
   }
   const kinds: CardTagKind[] = ["main", ...copyKinds];
+  // The Main NFT is on sale here: say where its token stands, on For sale only, never once its auction has ended.
+  const mint = tab === "forSale" && item.status === "live" && item.mint ? MINT_BADGE[item.mint] : null;
   if (l.type === "auction") {
     const state = item.auction ?? auctionStateOf(l, [], now);
     const ended = state.phase === "ended";
@@ -347,6 +464,7 @@ export function listingCardFacts(
       price: { label: state.top ? (ended ? "Winning bid" : "Current bid") : "Starting bid", ...priceParts(state.top?.amount ?? l.minBid ?? "0", l.token) },
       side: { label: ended ? "Ended" : "Ends", value: formatDateTime(l.endsAt ?? now) },
       action: "View auction",
+      mint,
     };
   }
   const side =
@@ -355,7 +473,7 @@ export function listingCardFacts(
       : heldPct !== null && heldPct > 0
         ? { label: "You own", value: `${heldPct}%` }
         : null;
-  return { badge: "Buy now", tags: tagsOf(kinds, "main"), price: { label: "Current price", ...priceParts(l.price ?? "0", l.token) }, side, action: "View details" };
+  return { badge: "Buy now", tags: tagsOf(kinds, "main"), price: { label: "Current price", ...priceParts(l.price ?? "0", l.token) }, side, action: "View details", mint };
 }
 
 // ───────────────────────── the URL codec ─────────────────────────
