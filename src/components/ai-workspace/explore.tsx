@@ -16,19 +16,25 @@ import type { WorkspaceProduct } from "./types";
 
 type Row = { tab: TabKey; icon: IconValue; title: string; line: string };
 
-export function rowsToExplore(product: WorkspaceProduct, version: number | undefined): Row[] {
-  const ready = (k: "3d" | "wiring" | "pcb") => product.booked?.items.some((i) => i.kind === k && i.status === "ready");
+/** `built`: the product has a first version, so a piece a change is redoing stays listed and says so
+ *  (review 2026-12-06: "Turn the 3D model" went missing while a change ran). */
+export function rowsToExplore(product: WorkspaceProduct, version: number | undefined, built = false): Row[] {
+  const item = (k: "3d" | "wiring" | "pcb") => product.booked?.items.find((i) => i.kind === k && i.status !== "skipped");
+  const ready = (k: "3d" | "wiring" | "pcb") => item(k)?.status === "ready";
+  const redoing = (k: "3d" | "wiring" | "pcb") => built && !!item(k) && !ready(k) && item(k)?.status !== "failed";
+  const shown = (k: "3d" | "wiring" | "pcb") => ready(k) || redoing(k);
+  const line = (k: "3d" | "wiring" | "pcb", words: string) => (redoing(k) ? "Being redone…" : words);
   const rows: Row[] = [];
   if (product.imageUrl) rows.push({ tab: "concept", icon: Image01Icon, title: "See the picture", line: "Ready" });
-  if (ready("3d")) rows.push({ tab: "3d", icon: KIND_ICON["3d"], title: "Turn the 3D model", line: `Version ${version ?? 1}` });
-  if (ready("wiring")) rows.push({ tab: "wiring", icon: KIND_ICON.wiring, title: "Read the schematic", line: "Ready" });
-  if (ready("pcb")) {
+  if (shown("3d")) rows.push({ tab: "3d", icon: KIND_ICON["3d"], title: "Turn the 3D model", line: line("3d", `Version ${version ?? 1}`) });
+  if (shown("wiring")) rows.push({ tab: "wiring", icon: KIND_ICON.wiring, title: "Read the schematic", line: line("wiring", "Ready") });
+  if (shown("pcb")) {
     const board = product.booked?.spec?.board;
     rows.push({
       tab: "pcb",
       icon: KIND_ICON.pcb,
       title: "Inspect the board",
-      line: board ? `${board.w} × ${board.h} mm · ${board.parts} ${board.parts === 1 ? "part" : "parts"}` : "Ready",
+      line: line("pcb", board ? `${board.w} × ${board.h} mm · ${board.parts} ${board.parts === 1 ? "part" : "parts"}` : "Ready"),
     });
   }
   return rows;
@@ -37,16 +43,19 @@ export function rowsToExplore(product: WorkspaceProduct, version: number | undef
 export function ReadyToExplore({
   product,
   version,
+  built,
   onTab,
   variant,
 }: {
   product: WorkspaceProduct;
   version: number | undefined;
+  /** It has a first version: pieces a change is redoing stay listed. */
+  built?: boolean;
   onTab: (tab: TabKey) => void;
   variant: "rail" | "page";
 }) {
   const id = React.useId();
-  const rows = rowsToExplore(product, version);
+  const rows = rowsToExplore(product, version, built);
   if (rows.length === 0) return null;
   const rail = variant === "rail";
   return (

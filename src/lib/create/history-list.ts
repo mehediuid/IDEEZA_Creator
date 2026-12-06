@@ -55,10 +55,15 @@ export type PromptEntry = {
   ts: number;
   href: string;
   /** An AI workspace run's one status ("Needs you: …", "Ready · Checked"). */
-  status?: { tone: "needs" | "error" | "busy" | "review" | "ok"; text: string };
+  status?: RunHeadline;
   /** How many products the run builds, said when it is more than one ("2 products", S1). */
   products?: number;
+  /** A workspace run built but not saved to a project yet. */
+  unsaved?: boolean;
 };
+
+/** An AI workspace run's one status, as its header says it. */
+export type RunHeadline = { tone: "needs" | "error" | "busy" | "review" | "ok"; text: string };
 
 // ───────────────────────────── builds ──────────────────────────────
 
@@ -83,6 +88,9 @@ export type HistoryBuildInput = {
   projectId?: string;
   projectName?: string;
   attention: boolean;
+  /** An AI workspace run's build: the run's status, and whether it is saved yet. */
+  headline?: RunHeadline;
+  unsaved?: boolean;
   /** Queued builds ahead of this one. */
   ahead: number;
   products: { id: string; name: string; items: HistoryItemInput[] }[];
@@ -110,6 +118,10 @@ export type BuildEntry = {
   /** 0–100 while building. */
   progress?: number;
   attention: boolean;
+  /** An AI workspace run's status, said on its pill in place of Ready (the newest build only). */
+  headline?: RunHeadline;
+  /** A workspace run built but not saved to a project yet. */
+  unsaved?: boolean;
   /** A newer build of the same chat replaced this one in the chat. */
   older: boolean;
   ahead: number;
@@ -187,6 +199,8 @@ export function buildEntries(
         status,
         progress: status === "building" ? Math.round(b.progress) : undefined,
         attention: !older && b.attention,
+        headline: older ? undefined : b.headline,
+        unsaved: older ? undefined : b.unsaved,
         older,
         ahead: status === "waiting" ? b.ahead : 0,
         createdAt: b.createdAt,

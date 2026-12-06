@@ -45,6 +45,11 @@ import { BuyCreditsButton } from "@/components/credits/buy-credits";
 // the two surfaces can't word one list two ways.
 import { joinLabels } from "./build-status";
 
+/** When this page was opened: a build that was already "ready to review" by then is old news, so it is not toasted
+ *  (it stays in the bell and History). Review 2026-12-06: old runs' "Build ready" toasts queued one after another
+ *  and sat over a new run's work, and over Home's heading. */
+const OPENED_AT = Date.now();
+
 function failedLabels(items: BuildItem[]): string[] {
   return items.filter((i) => i.status === "failed").map((i) => ITEM_LABELS[i.kind]);
 }
@@ -80,10 +85,18 @@ export function BuildAttentionBanner() {
   const pathname = usePathname();
   const { attentionBuilds, dismissAttention, getChat } = useCreateHistory();
   const allowed = useToastGate();
+  const onWorkspace = pathname.startsWith("/ai/");
   const topAttention = React.useMemo(
     () =>
-      attentionBuilds.find((a) => !a.job.attentionDismissedAt && allowed(buildNotices([a], (id) => !!getChat(id))[0])) ?? null,
-    [attentionBuilds, allowed, getChat],
+      attentionBuilds.find(
+        (a) =>
+          !a.job.attentionDismissedAt &&
+          // "Ready to review" only for a build that finished while this page was open, and never over the AI workspace,
+          // whose own build is on screen and whose other runs are one menu away; a retry or a pause still shows.
+          (a.reason !== "review" || (!onWorkspace && (a.job.endedAt ?? a.job.updatedAt) >= OPENED_AT - 30_000)) &&
+          allowed(buildNotices([a], (id) => !!getChat(id))[0]),
+      ) ?? null,
+    [attentionBuilds, allowed, getChat, onWorkspace],
   );
   useLayerOverMain();
 

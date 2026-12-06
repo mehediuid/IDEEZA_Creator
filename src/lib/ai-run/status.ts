@@ -23,7 +23,16 @@ import { checkBuild, type Issue } from "@/lib/create/confidence";
 import { BATTERIES, batteryOf, USB_BUDGET_MA } from "@/lib/spec/batteries";
 import { pieceCost, type PieceQuality } from "@/lib/create/pieces";
 import type { BatteryKey } from "@/lib/spec/types";
-import { openQuestions, type AiRun, type PartOption, type RunQuestion, type TabKey } from "./store";
+import {
+  openQuestions,
+  type AiRun,
+  type PartOption,
+  type PickedPartTag,
+  type RunChange,
+  type RunQuestion,
+  type TabKey,
+  type ThinkStep,
+} from "./store";
 
 /** The pieces in the order the workspace names them. */
 export const PIECE_ORDER: BuildItemKind[] = ["3d", "parts", "wiring", "pcb", "code", "assembly"];
@@ -98,10 +107,10 @@ export function productLine(input: {
   }
   if (done === total) return { phase: "ready", text: "Ready", done, total, progress: 100 };
   if (input.jobQueued) return { phase: "queued", text: "Waiting for the build before it to finish", done, total, progress };
-  const now = PIECE_ORDER.map((k) => booked.find((i) => i.kind === k)).find((i): i is BuildItem => !!i && i.status !== "ready");
+  // The pieces are built side by side, so no one of them is "the" piece being built (review 2026-12-06).
   return {
     phase: "building",
-    text: `Building the ${now ? PIECE_NAME[now.kind] : "pieces"} · ${done} of ${total} ready`,
+    text: `Building · ${done} of ${total} pieces ready`,
     done,
     total,
     progress,
@@ -144,7 +153,21 @@ export function headlineOf(input: {
   if (input.stage === "building") return { tone: "busy", text: input.building ?? "Building" };
   if (input.issues) return { tone: "review", text: `Ready · ${plural(input.issues, "issue")}` };
   if (input.reviewed) return { tone: "ok", text: `Ready · ${plural(input.reviewed, "issue")} reviewed` };
+  // "Checked" only with no issue at all: a check that hasn't run is an issue (open, or reviewed with Got it).
   return { tone: "ok", text: "Ready · Checked" };
+}
+
+/** A run's one name (review 2026-12-06: History called the lamp by its idea, the workspace by its product),
+ *  the same in its header, the header's run menu and History: the project it was saved to; else its one
+ *  product's name; else (several products, or nothing built yet) the idea's title. */
+export function runNameOf(f: { chatTitle?: string; job?: BuildJob | null; savedName?: string }): string {
+  const many = (f.job?.companions?.length ?? 0) > 0;
+  return f.savedName || (f.job && !many ? f.job.title : "") || f.chatTitle || "Untitled idea";
+}
+
+/** Saved to a project yet? Only a finished build can be: before that the question doesn't arise. */
+export function runUnsaved(job: BuildJob | null): boolean {
+  return !!job && statusOf(job) === "ready" && !job.projectId;
 }
 
 /** A run's one status where it is listed (History, S1 + #7 #14): the question
@@ -152,7 +175,12 @@ export function headlineOf(input: {
  *  stands. Null when there is nothing to say yet. */
 export function runStatusOf(run: AiRun | null, job: BuildJob | null, chat?: ChatSession | null): Headline | null {
   const open = openQuestions(run);
-  if (open.length) return headlineOf({ stage: "done", open, failed: [], issues: 0 });
+  if (open.length) {
+    const asked = headlineOf({ stage: "done", open, failed: [], issues: 0 });
+    // A built run says its issues beside its question (review 2026-12-06: "1 question" hid them).
+    const issues = job && statusOf(job) === "ready" ? issueRows(job, run).filter((i) => i.state === "open").length : 0;
+    return issues ? { ...asked, text: `${asked.text} · ${plural(issues, "issue")}` } : asked;
+  }
   if (!job) {
     const setup = chat?.turns.find((t) => t.role === "setup");
     if (setup?.role === "setup" && setup.status === "asking" && setup.companions.length > 0) {
@@ -267,6 +295,88 @@ export function keepsOf(redoes: BuildItemKind[], booked: BuildItemKind[]): Build
   return PIECE_ORDER.filter((k) => booked.includes(k) && !redoes.includes(k));
 }
 
+/** What a change touches when it is about a part picked in the 3D model: the case is its look, the power
+ *  parts are its power, anything else is the board's — or the code, when the words are only about behaviour. */
+export function changeKindFor(text: string, part?: Pick<PickedPartTag, "system"> | null): ChangeKind {
+  const kind = changeKindOf(text);
+  if (!part) return kind;
+  if (part.system === "enclosure") return "look";
+  if (part.system === "power") return "power";
+  return kind === "code" ? "code" : "board";
+}
+
+const pieceList = (kinds: BuildItemKind[]) => {
+  const n = kinds.map((k) => (k === "3d" ? "3D model" : PIECE_NAME[k].toLowerCase()));
+  return n.length <= 1 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
+};
+
+const TOUCHES: Record<ChangeKind, string> = {
+  look: "The case, and how the board and parts sit in it",
+  power: "The battery, the power circuit and everything wired to it",
+  board: "The parts on the board and how they're wired",
+  code: "The firmware only: no part or board changes",
+};
+
+/** How IDEEZA AI works a change out before it says the price (owner 2026-12-06: "it thinks, checks the part
+ *  or the 3D model, then tells me what it costs"): read the ask, find the part (or look over the 3D model),
+ *  see what it touches, what to redo, the price. Each step with what it found; a few seconds in all. */
+export function thinkingOf(f: {
+  ask: string;
+  productName: string;
+  kind: ChangeKind;
+  part?: PickedPartTag | null;
+  /** How many parts the product's model has, and its size, when there is no picked part. */
+  modelParts: number;
+  modelSize?: string;
+  redoes: BuildItemKind[];
+  keeps: BuildItemKind[];
+  drawing: boolean;
+  credits: number;
+  qualityLabel: string;
+}): ThinkStep[] {
+  const { part } = f;
+  const about = part ? `${part.name} (${part.ref}) on ${f.productName}` : f.productName;
+  const what = f.kind === "look" ? "its look" : f.kind === "power" ? "its power" : f.kind === "board" ? "its electronics" : "its code";
+  const redo = `${f.drawing ? "Draw the new look, then redo" : "Redo"} the ${pieceList(f.redoes) || "nothing"}`;
+  return [
+    { text: "Reading what you asked", detail: part ? `A change to ${about}` : `A change to ${what} on ${about}`, ms: 900 },
+    part
+      ? {
+          text: `Finding ${part.name} in the 3D model`,
+          detail: [part.ref, part.size, part.material].filter(Boolean).join(" · "),
+          ms: 1400,
+        }
+      : {
+          text: `Looking over the 3D model of ${f.productName}`,
+          detail: [`${f.modelParts} ${f.modelParts === 1 ? "part" : "parts"}`, f.modelSize].filter(Boolean).join(" · "),
+          ms: 1400,
+        },
+    {
+      text: "Checking what it touches",
+      detail: part && f.kind === "board" ? `${part.name} and the board it sits on` : TOUCHES[f.kind],
+      ms: 1300,
+    },
+    { text: "Working out what to redo", detail: f.keeps.length ? `${redo} · keep the ${pieceList(f.keeps)}` : redo, ms: 1100 },
+    {
+      text: "Working out the price",
+      detail: `${f.credits} ${f.credits === 1 ? "credit" : "credits"} at ${f.qualityLabel} quality`,
+      ms: 800,
+    },
+  ];
+}
+
+/** What IDEEZA AI says once it has worked a change out: what it will do, what stays, and that nothing is
+ *  charged until the maker says go. */
+export function planWordsOf(c: Pick<RunChange, "productName" | "redoes" | "keeps" | "drawing" | "target">): string {
+  const part = c.target ? `${c.target.name} (${c.target.ref})` : null;
+  const redo = pieceList(c.redoes);
+  const first = c.drawing
+    ? `I'll draw a new look for ${c.productName}${part ? ` with ${part} changed` : ""}, then redo the ${redo} from it.`
+    : `I'll ${part ? `change ${part}` : "make the change"} and redo the ${redo || "pieces it touches"}.`;
+  const keep = c.keeps.length ? ` The ${pieceList(c.keeps)} stay as they are.` : "";
+  return `${first}${keep} Nothing is charged until you say go.`;
+}
+
 // ---- issues in plain words (#17) ----
 
 export type IssueRow = {
@@ -284,7 +394,9 @@ export type IssueRow = {
   /** What IDEEZA AI redoes to fix it (Fix it on the issue card); none for a check that hasn't run. */
   fix?: { summary: string; redoes: BuildItemKind[] };
   /** Open = waits for the maker (it pins above the composer and says "Needs review");
-   *  fixing / fixed = a Fix it change is running / done; kept = the maker kept it as it is. */
+   *  fixing / fixed = a Fix it change is running / done; kept = the maker kept it as it is.
+   *  A check that hasn't run yet (the board's design rules run once it is routed) is open too, until Got it:
+   *  its product's card and its piece's tab show it (owner 2026-12-06, after it was taken out of the count). */
   state: IssueState;
 };
 
@@ -382,7 +494,6 @@ export function costLines(run: AiRun | null, job: BuildJob | null): { lines: Cos
   return { lines, spent: lines.reduce((s, l) => s + l.credits, 0) };
 }
 
-/** "Built in 3 min" — from the first piece starting to the last one ending. */
 /** A length of time in plain words: "12 min", "5 h", "2 days". */
 function spanWords(ms: number): string {
   const min = Math.max(1, Math.round(ms / 60_000));
@@ -392,11 +503,19 @@ function spanWords(ms: number): string {
   return plural(Math.round(h / 24), "day");
 }
 
-/** How long the build took, and how long it waited for the maker's answers (#3):
- *  "Built in 38 min · waited 2 days for you". The longest a question stayed open. */
-export function builtInOf(job: BuildJob | null, run?: AiRun | null, now = Date.now()): string | null {
-  if (!job?.startedAt || !job.endedAt) return null;
-  const built = `Built in ${spanWords(job.endedAt - job.startedAt)}`;
+/** How long the first build took (#3): "Built in 38 min". Measured to when every product's first version was
+ *  ready, so a later change never stretches it, and it stays said while a change runs (review 2026-12-06). */
+export function builtInOf(job: BuildJob | null, run?: AiRun | null): string | null {
+  if (!job?.startedAt) return null;
+  const firsts = (run?.versions ?? []).filter((v) => v.n === 1).map((v) => v.at);
+  const end = firsts.length ? Math.max(...firsts) : job.endedAt;
+  if (!end || end < job.startedAt) return null;
+  return `Built in ${spanWords(end - job.startedAt)}`;
+}
+
+/** How long the run waited for the maker's answers: the longest a question stayed open (#3). Said in Steps
+ *  and costs only — in the header it read as blame and kept growing (review 2026-12-06). */
+export function waitedOf(run: AiRun | null | undefined, now = Date.now()): string | null {
   const waited = Math.max(0, ...(run?.questions ?? []).map((q) => (q.answeredAt ?? now) - q.askedAt));
-  return waited >= 60_000 ? `${built} · waited ${spanWords(waited)} for you` : built;
+  return waited >= 60_000 ? `waited ${spanWords(waited)} for your answer` : null;
 }

@@ -36,6 +36,7 @@ test("Banner: a faint wash of the tone, a soft tone edge, the tone in the icon o
 test("Textarea: a footer for controls inside the box", () => {
   const t = read("text-input.tsx");
   assert.match(t, /footer\?: React\.ReactNode;/);
-  assert.match(t, /footer != null && "flex-col"/, "the box stacks the text over its controls");
+  assert.match(t, /\(footer != null \|\| header != null\) && "flex-col"/, "the box stacks the text over its controls (and a header over the text)");
+  assert.match(t, /header\?: React\.ReactNode;/, "a header slot above the text, inside the box (a picked part's tag)");
   assert.match(t, /\{footer != null && <div className="flex items-center/, "the controls render inside the same box");
 });

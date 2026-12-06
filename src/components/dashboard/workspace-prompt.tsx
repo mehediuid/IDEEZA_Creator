@@ -17,11 +17,8 @@ import {
   Refresh01Icon,
   ViewIcon,
 } from "@hugeicons/core-free-icons";
-import {
-  ITEM_KINDS,
-  ITEM_LABELS,
-  useCreateHistory,
-} from "@/lib/create/history";
+import { useCreateHistory } from "@/lib/create/history";
+import { PIECE_NAME, PIECE_ORDER } from "@/lib/ai-run/status";
 import { useCredits } from "@/lib/create/credits";
 import { wholeProductCost } from "@/lib/create/pieces";
 import { beginRun } from "@/lib/ai-run/store";
@@ -423,15 +420,17 @@ function Chips({
   );
 }
 
+// Named and ordered as the AI workspace names them (3D model · Parts · Schematic · Board · Code ·
+// Assembly), so what Home promises is what the build's tabs and list say.
 function WhatYouGet() {
   return (
     <div
       data-tour="home-get"
-      aria-label={`Each build delivers: ${ITEM_KINDS.map((k) => ITEM_LABELS[k]).join(", ")}`}
+      aria-label={`Each build delivers: ${PIECE_ORDER.map((k) => PIECE_NAME[k]).join(", ")}`}
       className="flex flex-wrap items-center justify-center gap-3"
     >
       <span className="text-sm text-text-tertiary">You&apos;ll get</span>
-      {ITEM_KINDS.map((kind, i) => (
+      {PIECE_ORDER.map((kind, i) => (
         <React.Fragment key={kind}>
           {i > 0 && (
             <span aria-hidden className="text-text-tertiary">
@@ -442,7 +441,7 @@ function WhatYouGet() {
             <span aria-hidden className="text-text-tertiary">
               <Icon icon={DELIVERABLE_ICON[kind]} size={14} />
             </span>
-            <span className="text-text-primary">{ITEM_LABELS[kind]}</span>
+            <span className="text-text-primary">{PIECE_NAME[kind]}</span>
           </span>
         </React.Fragment>
       ))}

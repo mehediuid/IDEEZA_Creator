@@ -11,7 +11,7 @@ import { Icon } from "@/components/dashboard/icon";
 import { Badge, Button } from "@/components/ideeza";
 import { CreditBadge } from "@/components/credits/credit-badge";
 import { useMinuteClock } from "@/components/create/build-status";
-import { relativeLabel } from "@/components/create/use-clock";
+import { useDates } from "@/lib/settings/use-dates";
 import type { IssueRow, IssueState } from "@/lib/ai-run/status";
 import type { RunVersion } from "@/lib/ai-run/store";
 import { cn } from "@/lib/utils";
@@ -93,7 +93,7 @@ export function Issues({
     );
   }
   return (
-    <Block variant={variant} title="Issues to review" lead="This is a complete result. Credits aren't returned for issues.">
+    <Block variant={variant} title="Issues to review" lead="Every fix is priced before it runs.">
       <ul role="list" className={listClass(variant)}>
         {rows.map((row, i) => (
           <li key={`${row.key}-${i}`} className={cn("flex flex-col items-start gap-2", rowClass(variant))}>
@@ -148,6 +148,7 @@ export function Versions({
   onRestore: (v: RunVersion) => void;
 }) {
   const now = useMinuteClock();
+  const dates = useDates();
   // The page shows them once there is something to go back to; the rail always lists them.
   if (!versions.length || (variant === "page" && versions.length < 2)) return null;
   const on = current ?? versions[0].n;
@@ -166,7 +167,7 @@ export function Versions({
                 <span className="text-md font-semibold text-text-primary">
                   Version {v.n} · {v.label}
                 </span>
-                <span className="text-sm text-text-tertiary">{relativeLabel(v.at, now)}</span>
+                <span className="text-sm text-text-tertiary">{dates.stamp(v.at, now)}</span>
               </div>
               {isOn ? (
                 <Badge tone="neutral">On screen</Badge>

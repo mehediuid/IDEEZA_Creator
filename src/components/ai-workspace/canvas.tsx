@@ -9,6 +9,10 @@
 // words (#17) and the versions the changes made (#16).
 
 import * as React from "react";
+import { CoinsDollarIcon } from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/dashboard/icon";
+import { StateCard, Spinner, buttonVariants } from "@/components/ideeza";
+import { BuyCreditsButton } from "@/components/credits/buy-credits";
 import { SetupTurn } from "@/components/create/setup-turn";
 import { ImageTurn } from "@/components/create/image-turn";
 import { BuiltFrom, conceptLabels, type BuiltConcept } from "@/components/create/chat-thread";
@@ -58,8 +62,42 @@ export function WorkspaceCanvas({
 
   // ── before the build ───────────────────────────────────────────
   if (!r.job) {
-    // The question of what to draw, while the idea is read and when it has more than one product.
-    if (!setup || setup.status === "loading" || (setup.status === "asking" && setup.companions.length > 0)) {
+    // While the idea is read: the canvas says so, and what comes next, in its middle (review 2026-12-06: a small
+    // line in an empty canvas for half a minute).
+    if (!setup || setup.status === "loading" || (setup.status === "asking" && setup.companions.length === 0)) {
+      // Too few credits to start it: said here, with the way out (review 2026-12-06: it waited on "Reading your
+      // idea" for ever, saying nothing). It starts by itself once the credits are there.
+      if (r.short && setup?.status === "asking") {
+        const name = setup.productName?.trim() || chat.title;
+        return (
+          <div className="flex min-h-[100cqh] w-full items-center justify-center p-[var(--layout-gutter)]">
+            <StateCard
+              tone="empty"
+              icon={<Icon icon={CoinsDollarIcon} size={24} />}
+              title="This needs more credits"
+              body={`Drawing and building ${name} needs ${r.perProduct} credits. You have ${r.balance}. It starts as soon as you have them.`}
+              action={
+                <BuyCreditsButton need={Math.max(1, r.perProduct - r.balance)} className={buttonVariants({ size: "md" })}>
+                  Buy credits
+                </BuyCreditsButton>
+              }
+            />
+          </div>
+        );
+      }
+      return (
+        <div className="flex min-h-[100cqh] w-full items-center justify-center p-[var(--layout-gutter)]">
+          <StateCard
+            tone="empty"
+            icon={<Spinner size={24} />}
+            title="Reading your idea"
+            body="Next, IDEEZA AI draws its picture, then builds the 3D model, parts, schematic, board, code and assembly."
+          />
+        </div>
+      );
+    }
+    // The question of what to draw, when the idea has more than one product.
+    if (setup.status === "asking" && setup.companions.length > 0) {
       return (
         <div className="p-[var(--layout-gutter)]">
           <SetupTurn
@@ -96,7 +134,8 @@ export function WorkspaceCanvas({
           parts: [],
           pairs: [],
         };
-        return <BuiltFrom key={id} items={[c]} />;
+        // The idea is already said in the conversation beside it: no second "Prompt:" here.
+        return <BuiltFrom key={id} items={[c]} showPrompt={false} />;
       }
       return (
         <ImageTurn
@@ -111,12 +150,14 @@ export function WorkspaceCanvas({
         />
       );
     });
+    // One product's drawing sits in the canvas's middle, as the work in view (review 2026-12-06: a small card in a
+    // corner of an empty canvas); several share the width.
     return (
       <div
         className={
           ids.length > 1
             ? "grid w-full grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] items-start gap-10 p-[var(--layout-gutter)]"
-            : "flex w-full max-w-[640px] flex-col p-[var(--layout-gutter)]"
+            : "flex min-h-[100cqh] w-full flex-col items-center justify-center p-[var(--layout-gutter)] [&>*]:w-full [&>*]:max-w-[640px]"
         }
       >
         {cards}
@@ -148,7 +189,6 @@ export function WorkspaceCanvas({
           onProduct={onProduct}
           tab={tab}
           onTab={onTab}
-          side={side}
           title={title}
           reviewOf={reviewOf}
         />

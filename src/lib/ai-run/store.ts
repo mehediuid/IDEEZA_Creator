@@ -31,10 +31,29 @@ export type RunMessage =
   | { id: string; kind: "status"; at: number; text: string; productId?: string; tone?: "error" }
   /** A piece landed: says what, with a way to look at it. */
   | { id: string; kind: "result"; at: number; text: string; productId: string; tab: TabKey }
-  /** What the maker typed in the composer. */
-  | { id: string; kind: "user"; at: number; text: string }
+  /** What the maker typed in the composer, with the part picked in the 3D model when there was one
+   *  (owner 2026-12-06: the picked part rides with the message as a tag). */
+  | { id: string; kind: "user"; at: number; text: string; part?: PickedPartTag }
   | { id: string; kind: "question"; at: number; questionId: string }
   | { id: string; kind: "change"; at: number; changeId: string };
+
+/** A part picked in the 3D model, as it rides with a message and its change. */
+export type PickedPartTag = {
+  /** The assembly part's id in that product's model. */
+  id: string;
+  name: string;
+  /** Its reference on the board or in the case: "BT1", "Lid". */
+  ref: string;
+  /** Which of the model's systems it is in: what a change to it redoes follows from this. */
+  system: "enclosure" | "board" | "compute" | "sensing" | "motion" | "power" | "interface" | "passives";
+  /** "42 × 18 × 12 mm". */
+  size: string;
+  material?: string;
+};
+
+/** One step of IDEEZA AI working a change out before it says the price (owner 2026-12-06: "it should feel
+ *  real — it thinks, checks the part or the 3D model, then tells me what it costs"). */
+export type ThinkStep = { text: string; detail: string; ms: number };
 
 export type PartOption = {
   id: string;
@@ -76,8 +95,17 @@ export type RunChange = {
   redoes: BuildItemKind[];
   keeps: BuildItemKind[];
   credits: number;
-  status: "proposed" | "running" | "done" | "cancelled";
+  /** thinking = IDEEZA AI is still working it out (its steps below); proposed = priced, waiting for the go-ahead. */
+  status: "thinking" | "proposed" | "running" | "done" | "cancelled";
   at: number;
+  /** How IDEEZA AI worked it out, step by step; the card shows them live, then folds them ("Thought for 5 s"). */
+  thinking?: ThinkStep[];
+  /** When it finished working it out (the steps' time added up), so the folded line can say how long. */
+  thoughtAt?: number;
+  /** The part picked in the 3D model this change is about. */
+  target?: PickedPartTag;
+  /** Stopped while it was still being worked out. */
+  stopped?: boolean;
   /** For a part change: the part as it will be, applied when the maker agrees. */
   part?: { name: string; replaces: string };
   /** A new look draws the concept again first (1 credit, in `credits`). */

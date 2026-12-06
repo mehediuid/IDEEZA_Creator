@@ -116,7 +116,13 @@ export function ProductBlocks({
   const versions = versionsOf(r.run, product.id);
   return (
     <>
-      <ReadyToExplore product={product} version={r.run?.current[product.id]} onTab={onTab} variant={variant} />
+      <ReadyToExplore
+        product={product}
+        version={r.run?.current[product.id]}
+        built={(r.run?.versions ?? []).some((v) => v.productId === product.id)}
+        onTab={onTab}
+        variant={variant}
+      />
       <Downloads rows={files} review={review} variant={variant} />
       <Issues rows={issues} variant={variant} state={r.stage === "done" ? "passed" : "checking"} onReview={(key) => onReview({ key })} />
       <Versions versions={versions} current={r.run?.current[product.id]} many={many} variant={variant} onRestore={(v) => r.restore(v)} />

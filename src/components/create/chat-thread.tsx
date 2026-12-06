@@ -558,7 +558,7 @@ export type BuiltConcept = {
  *  with. A record, not a workspace: no tick, no remove, no Refine, no
  *  Regenerate, no spec button — the build above is the thing to look at, and
  *  the rail's row opens the full spec. */
-export function BuiltFrom({ items }: { items: BuiltConcept[] }) {
+export function BuiltFrom({ items, showPrompt = true }: { items: BuiltConcept[]; showPrompt?: boolean }) {
   return (
     <ul
       role="list"
@@ -566,7 +566,7 @@ export function BuiltFrom({ items }: { items: BuiltConcept[] }) {
     >
       {items.map((c) => (
         <li key={c.productId} className="min-w-0">
-          <BuiltConceptCard concept={c} />
+          <BuiltConceptCard concept={c} showPrompt={showPrompt} />
         </li>
       ))}
     </ul>
@@ -577,7 +577,8 @@ export function BuiltFrom({ items }: { items: BuiltConcept[] }) {
  *  200 px and the words beside it — and stacked where it doesn't. The card
  *  is the container, so a docked sheet's narrow column stacks it too. The
  *  variants are written out whole: Tailwind only finds a class it can read. */
-function BuiltConceptCard({ concept: c }: { concept: BuiltConcept }) {
+/** `showPrompt` off where the idea is already said beside the card (the AI workspace's conversation). */
+function BuiltConceptCard({ concept: c, showPrompt }: { concept: BuiltConcept; showPrompt: boolean }) {
   const [imgOk, setImgOk] = React.useState(true);
   // Re-read on the minute clock, so "just now" does not stay "just now".
   const now = useMinuteClock();
@@ -615,7 +616,7 @@ function BuiltConceptCard({ concept: c }: { concept: BuiltConcept }) {
             <h3 className="truncate text-md font-semibold text-text-primary">{c.name}</h3>
             {meta && <p className="truncate text-sm text-text-tertiary">{meta}</p>}
           </div>
-          {c.prompt && (
+          {showPrompt && c.prompt && (
             <p title={c.prompt} className="line-clamp-2 text-sm text-text-tertiary">
               <span className="font-semibold text-text-secondary">Prompt: </span>
               {c.prompt}

@@ -20,7 +20,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Button, ModalFrame } from "@/components/ideeza";
+import { Button, ModalFrame, Radio } from "@/components/ideeza";
 import { INTENTS } from "@/components/brief/step-choose";
 import { ProjectLimitCard, useProjectRoom } from "@/components/projects/project-limit";
 import { publishHrefOf, type PublishIntent } from "@/lib/manual/earn-route";
@@ -149,14 +149,18 @@ export function PublishDialog({
                 on ? "border-border-brand bg-bg-brand-subtle" : "border-border hover:bg-bg-subtle",
               )}
             >
-              <span
-                aria-hidden
-                className={cn(
-                  "inline-flex size-[36px] items-center justify-center rounded-lg",
-                  on ? "bg-bg-brand text-text-inverse" : "bg-bg-subtle text-text-secondary",
-                )}
-              >
-                {it.icon}
+              {/* A pick-one card shows it is one: the DS Radio beside its icon (review 2026-12-06). */}
+              <span className="flex w-full items-start justify-between gap-4">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "inline-flex size-[36px] items-center justify-center rounded-lg",
+                    on ? "bg-bg-brand text-text-inverse" : "bg-bg-subtle text-text-secondary",
+                  )}
+                >
+                  {it.icon}
+                </span>
+                <Radio checked={on} decorative size="sm" className="mt-1 shrink-0" />
               </span>
               <span className="text-md font-semibold text-text-primary">{it.label}</span>
               <span className="text-md leading-relaxed text-text-secondary">
@@ -169,7 +173,7 @@ export function PublishDialog({
       </div>
       {usesProject && room.ready && (
         <p className="m-0 pt-6 text-md leading-md text-text-secondary">
-          {`Uses 1 of your ${room.allowed} ${room.allowed === 1 ? "project" : "projects"} on ${room.plan.name} · ${room.held + 1} of ${room.allowed} used after this. Drafts don't count until they're published.`}
+          {`Publishing takes 1 of the ${room.allowed} ${room.allowed === 1 ? "project" : "projects"} on your ${room.plan.name} plan, so ${room.held + 1} of ${room.allowed} will be in use; drafts never count.`}
         </p>
       )}
       </>

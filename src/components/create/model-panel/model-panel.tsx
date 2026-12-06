@@ -10,7 +10,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import type { Assembly, SystemId } from "@/lib/three/assembly";
+import type { Assembly, AssemblyPart, SystemId } from "@/lib/three/assembly";
 import { AssemblyViewer } from "./assembly-viewer";
 import { OverviewRail, PartRail, SkeletonRail, type ShellNote } from "./model-rail";
 import { Grounds, IsolatedBadge, Rings } from "./model-overlays";
@@ -123,6 +123,7 @@ export function ModelPanel({
   onRetryMesh,
   bare = false,
   fill = false,
+  pick,
 }: {
   assembly: Assembly;
   shellNote?: ShellNote;
@@ -133,7 +134,12 @@ export function ModelPanel({
   /** With `bare`: the viewer fills the space it is given, edge to edge, with no box round it (the AI
    *  workspace's product column, owner 2026-12-05: "out of the box, a full layout"). */
   fill?: boolean;
+  /** With `bare`: the explode card and part picking come back (owner 2026-12-06: "explode, then grab every
+   *  single part; what I grab goes with my next message as a tag"). The pick is the caller's — it lives in the
+   *  chat box as a tag — so it is read from here and set through `onSelect`; no side panel opens. */
+  pick?: { selectedId: string | null; onSelect: (part: AssemblyPart | null) => void };
 }) {
+  const pickable = bare && !!pick;
   const systemOf = React.useCallback(
     (id: string) => assembly.parts.find((p) => p.id === id)?.system,
     [assembly.parts],
@@ -156,7 +162,9 @@ export function ModelPanel({
   const partById = React.useMemo(() => new Map(assembly.parts.map((p) => [p.id, p])), [assembly.parts]);
   const visibleParts = assembly.parts.filter((p) => !view.hidden.has(p.system));
   const allHidden = visibleParts.length === 0;
-  const selected = view.selectedId ? partById.get(view.selectedId) ?? null : null;
+  // Picking for the chat, the pick is the caller's (the tag in the chat box).
+  const selectedId = pickable ? (pick?.selectedId ?? null) : view.selectedId;
+  const selected = selectedId ? partById.get(selectedId) ?? null : null;
   const hovered = view.hoverId ? partById.get(view.hoverId) ?? null : null;
   const loading = !ready && !failed && !allHidden;
 
@@ -195,7 +203,11 @@ export function ModelPanel({
 
   // ── Esc, wherever focus is on the page: isolated → selected → fullscreen.
   // A field being typed in keeps its own Esc.
-  const hasEscape = Boolean(view.isolatedId || view.selectedId || view.fullscreen);
+  const hasEscape = Boolean(view.isolatedId || selectedId || view.fullscreen);
+  const pickRef = React.useRef(pick);
+  React.useEffect(() => {
+    pickRef.current = pick;
+  }, [pick]);
   React.useEffect(() => {
     if (!hasEscape) return;
     const onKey = (e: KeyboardEvent) => {
@@ -203,6 +215,10 @@ export function ModelPanel({
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (t?.closest('[role="dialog"]')) return;
+      if (pickRef.current?.selectedId) {
+        pickRef.current.onSelect(null);
+        return;
+      }
       dispatch({ t: "escape" });
     };
     window.addEventListener("keydown", onKey);
@@ -212,7 +228,7 @@ export function ModelPanel({
   // ── The viewer from the keyboard: ←/→ step through the visible parts in
   // the rail's order, Enter picks the one named.
   const onViewerKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (bare) return;
+    if (bare && !pickable) return;
     const list = view.isolatedId ? visibleParts.filter((p) => p.id === view.isolatedId) : visibleParts;
     if (!list.length) return;
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -223,7 +239,8 @@ export function ModelPanel({
       dispatch({ t: "hover", id: next.id });
     } else if (e.key === "Enter" && view.hoverId) {
       e.preventDefault();
-      dispatch({ t: "select", id: view.hoverId });
+      if (pickable) pick?.onSelect(partById.get(view.hoverId) ?? null);
+      else dispatch({ t: "select", id: view.hoverId });
     }
   };
 
@@ -231,6 +248,12 @@ export function ModelPanel({
     if (loading) return "This usually takes a few seconds";
     if (view.isolatedId) return "Isolated view · Esc to return to the model";
     if (allHidden) return `0 of ${assembly.parts.length} parts visible`;
+    // Picking for the chat: what the pick is for, said where it is made.
+    if (pickable) {
+      if (selected) return `${selected.name} picked · it goes with your next message · Esc to clear`;
+      if (view.explode > 0) return "Drag to pan · Click a part to pick it for a change";
+      return "Click a part to pick it for a change";
+    }
     if (view.selectedId) return "1 part selected · Esc to clear";
     if (view.fullscreen) return "Fullscreen · press Esc to exit";
     if (view.hidden.size > 0) {
@@ -253,7 +276,7 @@ export function ModelPanel({
   const fullscreen = view.fullscreen;
   // The picked part is named in the rail; the tooltip is for the one the
   // pointer is on otherwise (3D-04 shows none over the selection).
-  const tooltip = hovered && hovered.id !== view.selectedId ? `${hovered.name} · ${hovered.ref}` : undefined;
+  const tooltip = hovered && hovered.id !== selectedId ? `${hovered.name} · ${hovered.ref}` : undefined;
   const announced = hovered ? `${hovered.name} · ${hovered.ref}` : "";
 
   const rail = (face: "side" | "float") => {
@@ -323,7 +346,7 @@ export function ModelPanel({
       >
         {/* Behind the model: the grounds under a hovered or picked part. */}
         {/* Isolated, the part is the whole view: no rings round it (3D-07). */}
-        {!bare && ready && !allHidden && !view.isolatedId && <Grounds hover={boxes.hover} selected={boxes.selected} />}
+        {(!bare || pickable) && ready && !allHidden && !view.isolatedId && <Grounds hover={boxes.hover} selected={boxes.selected} />}
 
         {!allHidden && !failed && (
           <AssemblyViewer
@@ -333,16 +356,17 @@ export function ModelPanel({
             hidden={view.hidden}
             isolatedId={view.isolatedId}
             hoverId={view.hoverId}
-            selectedId={view.selectedId}
+            selectedId={selectedId}
             preset={view.preset}
             cameraNonce={view.cameraNonce}
             cameraCommand={view.cameraCommand}
             panWithLeft={view.explode > 0 && !view.isolatedId}
             onHover={(id) => {
-              if (!bare) dispatch({ t: "hover", id });
+              if (!bare || pickable) dispatch({ t: "hover", id });
             }}
             onPick={(id) => {
-              if (!bare) dispatch({ t: "select", id });
+              if (pickable) pick?.onSelect(id ? (partById.get(id) ?? null) : null);
+              else if (!bare) dispatch({ t: "select", id });
             }}
             onBoxes={setBoxes}
             onMounted={() => setMounted(true)}
@@ -352,7 +376,7 @@ export function ModelPanel({
         )}
 
         {/* In front of it: the rings, the tooltip, the isolated badge. */}
-        {!bare && ready && !allHidden && !view.isolatedId && (
+        {(!bare || pickable) && ready && !allHidden && !view.isolatedId && (
           <Rings hover={boxes.hover} selected={boxes.selected} tooltip={tooltip} />
         )}
         {view.isolatedId && (
@@ -385,7 +409,7 @@ export function ModelPanel({
 
         {/* The explode card and the hint, bottom-centre. Isolation hides the
             card (one part has nothing to spread) and keeps the hint. */}
-        {!failed && !bare && (
+        {!failed && (!bare || pickable) && (
           <div
             className={cn(
               "absolute bottom-[7px] flex flex-col items-center gap-4",

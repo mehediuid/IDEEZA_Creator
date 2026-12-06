@@ -541,7 +541,11 @@ function ProjectsUsage() {
   return (
     <p className="m-0 text-md leading-md tabular-nums text-text-secondary">
       Projects: {room.held} of {room.allowed} used on {room.plan.name} · Drafts: {drafts.held} of {drafts.allowed}
-      <span className="text-text-tertiary"> — a draft uses a project only when you publish it</span>
+      {/* The cards above also show samples and bought projects, which never take a slot (review 2026-12-06). */}
+      <span className="text-text-tertiary">
+        {" "}
+        — only projects you made and published count; drafts, samples and projects you bought don’t
+      </span>
       {full && room.pitch && room.upgradeHref && (
         <>
           {" · "}

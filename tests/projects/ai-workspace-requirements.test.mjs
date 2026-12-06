@@ -12,6 +12,12 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../../src/", import.meta.url));
 const read = (rel) => readFileSync(join(root, rel), "utf8");
 const ws = (f) => read(`components/ai-workspace/${f}`);
+/** A file's code without its comment lines. */
+const code = (src) =>
+  src
+    .split("\n")
+    .filter((l) => !/^\s*(\/\/|\*|\/\*\*)/.test(l))
+    .join("\n");
 
 test("header: every part of the dev flow's top bar, with its fixes (s2 s3 #3 #4 #5 #10 #13 #14 #20 #21)", () => {
   const h = ws("header.tsx");
@@ -34,7 +40,7 @@ test("header: every part of the dev flow's top bar, with its fixes (s2 s3 #3 #4 
   assert.match(t, /costLines\(null, r\.job\)\.spent/, "the build as charged, the same lines Steps and costs adds up");
   assert.match(
     ws("steps-drawer.tsx"),
-    /\[builtInOf\(r\.job, r\.run\), `\$\{credits\(spent\)\} spent`\]/,
+    /\[builtInOf\(r\.job, r\.run\), waitedOf\(r\.run\), `\$\{credits\(spent\)\} spent`\]/,
     "the total is in Steps and costs, not the balance",
   );
   const c = ws("conversation.tsx");
@@ -141,7 +147,11 @@ test("product view: the dev flow's tab row, no stepper, All products cards (s2 s
   assert.match(p, /function ProductGrid/);
   assert.match(p, /<ProgressBar/, "a product card shows a bar while it builds (#8)");
   assert.match(p, /p\.description/, "a product card says what the product is in one line");
-  assert.match(p, /<Badge tone="neutral">Draft<\/Badge>/, "the dev flow's card tag; Draft = not published (#11)");
+  // Owner 2026-12-06: no "Draft" tag on a product's card or beside its tabs; a card says only what it needs.
+  assert.doesNotMatch(code(p), />Draft</, "no Draft tag in the product view");
+  assert.match(p, /if \(needs\.length === 0\) return null;/);
+  // Each card marks the piece with an open issue (owner 2026-12-06: it went missing once).
+  assert.match(p, /<PieceMark item=\{i\} review=\{review\.includes\(i\.kind\)\} \/>/);
   const st = read("lib/ai-run/status.ts");
   // The dev flow's Model · Schematic · Board · Picture, then Code · Parts (#19).
   const labels = [...st.slice(st.indexOf("export const TABS")).matchAll(/label: "([^"]+)"/g)].slice(0, 6).map((m) => m[1]);
@@ -162,7 +172,9 @@ test("product view: the dev flow's tab row, no stepper, All products cards (s2 s
 test("issues in plain words, versions free to restore, steps and costs named (#15 #16 #17 #21)", () => {
   const blocks = ws("review-blocks.tsx");
   assert.match(blocks, /Issues to review/);
-  assert.match(blocks, /This is a complete result\. Credits aren't returned for issues\./);
+  // Review 2026-12-06: "Credits aren't returned for issues" read as a defence; the lead says what a fix costs.
+  assert.match(blocks, /lead="Every fix is priced before it runs\."/);
+  assert.doesNotMatch(blocks, /Credits aren't returned/);
   assert.match(blocks, /What to do:/);
   assert.match(blocks, /Technical details/);
   assert.match(blocks, /Restore/);
@@ -170,8 +182,11 @@ test("issues in plain words, versions free to restore, steps and costs named (#1
   const steps = ws("steps-drawer.tsx");
   assert.match(steps, /<Drawer/);
   assert.match(steps, /Spent on this idea/);
-  assert.match(steps, /builtInOf\(r\.job, r\.run\)/, "steps and costs say how long it waited for you (#3)");
-  assert.match(read("lib/ai-run/status.ts"), /waited \$\{spanWords\(waited\)\} for you/);
+  assert.match(steps, /builtInOf\(r\.job, r\.run\), waitedOf\(r\.run\)/, "steps and costs say how long it waited for you (#3)");
+  // Review 2026-12-06: the wait is said once, in Steps and costs, never in the header, and "Built in" is the first build only.
+  assert.match(read("lib/ai-run/status.ts"), /waited \$\{spanWords\(waited\)\} for your answer/);
+  assert.match(read("lib/ai-run/status.ts"), /const firsts = \(run\?\.versions \?\? \[\]\)\.filter\(\(v\) => v\.n === 1\)/);
+  assert.doesNotMatch(ws("header.tsx"), /waitedOf/);
 });
 
 test("the dev flow's layout: header across, conversation | product | right rail, question pinned above the composer (S2 S3 #6 #7 #26)", () => {
@@ -181,7 +196,10 @@ test("the dev flow's layout: header across, conversation | product | right rail,
   // Owner 2026-12-05: Ready to explore fell under the product whenever the screen was a little smaller. From 768
   // the right rail is always a column beside the product, folded like the conversation: open, the product takes
   // what is left; hidden to a strip, the product has the whole width.
-  assert.match(w, /function useColumns/, "from 768 the workspace is columns");
+  assert.match(w, /const useColumns = \(\) => useMedia\("\(min-width: 768px\)"\)/, "from 768 the workspace is columns");
+  // Review 2026-12-06: at 1024 the product got ~320 px; the right rail opens by itself only from 1280.
+  assert.match(w, /const useRoomy = \(\) => useMedia\("\(min-width: 1280px\)"\)/);
+  assert.match(w, /const railShown = railChoice \?\? roomy;/, "the rail starts hidden under 1280, the maker's own choice wins");
   assert.doesNotMatch(w, /useRoomForThree/, "the rail no longer drops under the product on a smaller screen");
   assert.match(w, /aria-label="Hide the side panel"/);
   assert.match(w, /aria-label="Show the side panel"/);
@@ -209,11 +227,14 @@ test("the dev flow's layout: header across, conversation | product | right rail,
   assert.match(c, /Hide the conversation/);
   assert.match(c, /const need = currentNeedOf\(needs, needFocus\)/);
   assert.match(c, /<QuestionCard key=\{need\.key\} q=\{need\.q\}/, "the open question is pinned above the composer");
-  assert.match(
-    ws("turns.tsx"),
-    /I need one answer from you\. It.s just below; everything else carries on\./,
-    "the conversation points at the question below",
-  );
+  // Review 2026-12-06: "It's just below" was wrong on All products, where no card shows. The line says what waits
+  // and its Answer link opens the product whose question it is; the build's end is worked out live (doneWords).
+  const t = ws("turns.tsx");
+  assert.match(t, /I need one answer from you\. Everything else carries on\./);
+  assert.doesNotMatch(t, /It.s just below/);
+  assert.match(t, /acts\.onGoTo\(b\.go/, "the question line's Answer opens the product whose question it is");
+  assert.match(t, /function doneWords/, "the build's end line counts what still waits now, questions included");
+  assert.match(c, /onGoTo/);
   assert.match(
     ws("canvas.tsx"),
     /\{!side && product && \([\s\S]{0,120}<ProductBlocks/,
@@ -245,7 +266,6 @@ test("the dev flow's layout: header across, conversation | product | right rail,
     "the edge-to-edge viewer's toolbar is the quiet one",
   );
   assert.match(pv, /<ModelFill[\s\S]*?\bbare\b[\s\S]*?\bfill\b/, "the 3D model fills the space, edge to edge");
-  assert.match(ws("product-view.tsx"), /draft=\{many && !side\}/, "the card doesn't repeat what the right rail says");
   assert.match(ws("header.tsx"), /AiMagicIcon/, "the header's tile: the product's picture, else the AI mark");
 });
 
@@ -290,14 +310,16 @@ test("the rest of the dev screens: run switcher, card description, tab icons, st
 
 test("nothing the dev screens or the fixes don't ask for (owner 2026-12-03: requirement only, then improvements)", () => {
   const p = ws("product-view.tsx");
-  assert.match(p, /<ModelFill[\s\S]*?\bbare\b/, "the 3D view is the model only: no side panel, explode, part picking or fullscreen");
+  // The 3D view is the model with no side panel or fullscreen; Explode and picking a part came back by the
+  // owner's word (2026-12-06), the pick going to the chat box as a tag.
+  assert.match(p, /<ModelFill[\s\S]*?\bbare\b/, "the 3D view: no side panel or fullscreen");
   assert.doesNotMatch(p, /What this covers|coversFor|PartsSummary/, "no side column beside a piece");
   assert.doesNotMatch(p, /FirstBuildNudge/, "no upgrade nudge in the workspace");
   assert.doesNotMatch(p, /The engineered model may differ/);
   assert.doesNotMatch(p, /Open one to see its pieces and files/);
   const mp = read("components/create/model-panel/model-panel.tsx");
   assert.match(mp, /!fullscreen && !bare && rail\("side"\)/);
-  assert.match(mp, /!failed && !bare &&/, "bare hides the explode card and its hint");
+  assert.match(mp, /withFullscreen=\{!bare\}/, "no fullscreen in the workspace");
   const c = ws("conversation.tsx");
   assert.doesNotMatch(c, /Mic01Icon|MagicWand01Icon|Enhance/, "the composer is the box and Send, as the dev flow's (no voice, no Enhance)");
   assert.doesNotMatch(c, /You see the price before anything is redone/, "prices live on each change card, not under the box");
@@ -458,11 +480,6 @@ test('short copy everywhere: the count, never "Needs you · " / "Needs review ·
   // Owner on the All products cards: "Needs review · 1 issue, Needs you · 1 question — not good copy; small information
   // is enough", then "Yes, everywhere": cards, the conversation's pieces, the stepper, Downloads, Issues to review,
   // the card above the composer, Steps and costs and History say "1 question" / "1 issue" with the mark beside it.
-  const code = (src) =>
-    src
-      .split("\n")
-      .filter((l) => !/^\s*(\/\/|\*|\/\*\*)/.test(l))
-      .join("\n");
   for (const f of [
     "turns.tsx",
     "product-view.tsx",
@@ -516,4 +533,85 @@ test("the card's buttons: two at most, one row or stacked full width, never a ra
   assert.match(c, /\[container-type:inline-size\]/, "the choices measure the card, not the window");
   // "Why this one?" ends the spec line as a link that opens the reason in place.
   assert.match(c, /\{q\.suggested\.detail\}\s*\{" · "\}\s*<button type="button" aria-expanded=\{why\}/);
+});
+
+// Owner 2026-12-06: "review the whole flow again, UX and UI issues" → "fix every issue". The places outside
+// the workspace that the run reaches: Home, Save, Publish, My projects and History say what the workspace says.
+test("the whole flow says one thing: names, prices, Save, Publish, My projects, History (review 2026-12-06)", () => {
+  // Home's "You'll get" names the pieces as the workspace's tabs do, and Generate shows no price.
+  const home = read("components/dashboard/workspace-prompt.tsx");
+  assert.match(home, /PIECE_ORDER\.map\(\(kind, i\) =>/);
+  assert.match(home, /\{PIECE_NAME\[kind\]\}/);
+  assert.doesNotMatch(home, /ITEM_LABELS/);
+  // No price on Generate (owner 2026-12-06, angry: "where did 8 / product come from?"): the button as on main.
+  const card = read("components/dashboard/prompt-card.tsx");
+  assert.doesNotMatch(card, /CreditBadge/, "Generate carries no credit badge");
+  assert.doesNotMatch(card, /credits a product/);
+  // Saved from the workspace: stay here, Publish is at the top of this page (no chat to go back to).
+  assert.match(read("components/create/save-step.tsx"), /workspace \? "Keep working here"/);
+  assert.match(read("components/projects/saved-dialog.tsx"), /press Publish at the top of this page/);
+  // Publish's pick-one cards show they are one, as Save's do; its usage is one sentence.
+  const pub = read("components/projects/details/publish-dialog.tsx");
+  assert.match(pub, /<Radio checked=\{on\} decorative size="sm"/);
+  assert.doesNotMatch(pub, /used after this/);
+  // A draft's next step is Publish; samples and bought projects never take a slot.
+  assert.match(read("lib/manual/project-summary.ts"), /: "Next: publish";/);
+  assert.match(read("components/projects/my-projects.tsx"), /drafts, samples and projects you bought don’t/);
+  // History: a run's name and picture as its header shows them, its own status on the pill, "Not saved".
+  const status = read("lib/ai-run/status.ts");
+  assert.match(status, /export function runNameOf\(/);
+  assert.match(status, /export function runUnsaved\(/);
+  const page = read("components/create/history-page.tsx");
+  assert.match(page, /name: runNameOf\(\{ chatTitle: e\.name, job, savedName \}\)/);
+  assert.match(page, /imageUrl: job\?\.conceptImageUrl \|\| e\.imageUrl/);
+  assert.match(page, /attention: run \? !!headline && \["needs", "review", "error"\]\.includes\(headline\.tone\)/);
+  const builds = read("components/create/history-builds.tsx");
+  assert.match(builds, /row\.unsaved && <span className="shrink-0 text-text-tertiary">Not saved<\/span>/);
+  assert.match(builds, /\{row\.headline\.text\}/, "a ready run with a question or an issue says so, not READY");
+  assert.match(builds, /\{dates\.stamp\(row\.createdAt\)\}/, "one stamp across History and the workspace");
+  assert.match(ws("header.tsx"), /otherName\(c\.id, c\.title\)/, "the run menu names other runs as History does");
+  assert.match(ws("turns.tsx"), /\{dates\.stamp\(at, now\)\}/);
+  // A check that hasn't run is an issue like any other, open until Got it: its card and tab show it (owner
+  // 2026-12-06: taking it out of the count hid the Board's mark on the card).
+  assert.match(status, /state: issueStateOf\(key, run\),/);
+  assert.doesNotMatch(code(status), /"later"/);
+  // Old runs' "Build ready" toasts don't queue over a new run's work.
+  assert.match(read("components/create/attention-banner.tsx"), /const OPENED_AT = Date\.now\(\);/);
+});
+
+test("a change is worked out in the open, and a part picked in the 3D model rides with the message (owner 2026-12-06)", () => {
+  // "It should feel real: it thinks, checks the part or the 3D model, then tells me what it costs."
+  const store = read("lib/ai-run/store.ts");
+  assert.match(store, /status: "thinking" \| "proposed" \| "running" \| "done" \| "cancelled";/);
+  assert.match(store, /thinking\?: ThinkStep\[\];/);
+  assert.match(store, /target\?: PickedPartTag;/);
+  assert.match(store, /kind: "user"; at: number; text: string; part\?: PickedPartTag/);
+  const status = read("lib/ai-run/status.ts");
+  assert.match(status, /export function thinkingOf\(/);
+  assert.match(status, /export function planWordsOf\(/);
+  assert.match(status, /export function changeKindFor\(/);
+  assert.match(status, /Finding \$\{part\.name\} in the 3D model/, "a picked part is looked up in the model");
+  assert.match(status, /Looking over the 3D model of/, "with no part, the model is looked over");
+  assert.match(status, /Working out the price/);
+  const run = ws("use-run.ts");
+  assert.match(run, /status: "thinking",/, "a typed change starts by being worked out, never priced at once");
+  assert.match(run, /const stopChange = /);
+  const turns = ws("turns.tsx");
+  assert.match(turns, /function ThinkingChange\(/);
+  assert.match(turns, /`Thought for \$\{secs\} s`/, "the steps fold once it is worked out");
+  assert.match(turns, /planWordsOf\(c\)/, "IDEEZA AI says what it will do before the card");
+  assert.match(turns, /\{t\.part && <PartTag part=\{t\.part\} \/>\}/, "your message shows the part it is about");
+  const conv = ws("conversation.tsx");
+  assert.match(conv, /header=\{part \? <PartTag part=\{part\} onDismiss=/, "the picked part is a tag in the chat box");
+  assert.match(conv, /r\.propose\(words, target\.id, part\)/);
+  assert.match(conv, /icon=\{<Icon icon=\{StopIcon\} \/>\}/, "Send is Stop while it is worked out");
+  // Explode and picking in the workspace's 3D model, no side panel.
+  const pv = ws("product-view.tsx");
+  assert.match(pv, /pick=\{\{/);
+  assert.match(pv, /usePartPick\(\)/);
+  const mp = read("components/create/model-panel/model-panel.tsx");
+  assert.match(mp, /const pickable = bare && !!pick;/);
+  assert.match(mp, /\{!failed && \(!bare \|\| pickable\) && \(/, "the Explode card shows in the workspace");
+  assert.match(mp, /\{!fullscreen && !bare && rail\("side"\)\}/, "no side panel in the workspace");
+  assert.match(read("components/ideeza/text-input.tsx"), /header\?: React\.ReactNode;/);
 });

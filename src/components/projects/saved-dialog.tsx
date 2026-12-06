@@ -108,6 +108,9 @@ function Footer({ start, children }: { start?: React.ReactNode; children: React.
   );
 }
 
+/** Where to publish when the page Save was pressed on has its own Publish (the AI workspace). */
+const PUBLISH_HERE_LINE = "When it’s ready, press Publish at the top of this page: keep it private, give it away or sell it.";
+
 const FOOT_BUTTON = cn(TOUCH, "w-full [@container(min-width:360px)]:w-auto");
 
 export function SavedDialog({
@@ -118,6 +121,7 @@ export function SavedDialog({
   version = 0,
   savedAt,
   stayLabel,
+  publishHere = false,
   onStay,
   onName,
 }: {
@@ -132,6 +136,8 @@ export function SavedDialog({
   savedAt: number;
   /** Back to where Save was pressed: "Keep editing", "Back to chat", "Back to the build". */
   stayLabel: string;
+  /** Saved from the AI workspace, whose header has Publish: the line points there. */
+  publishHere?: boolean;
   onStay: () => void;
   /** The editor's product is still "Not named yet": Name it closes the dialog and opens its name. */
   onName?: () => void;
@@ -208,7 +214,7 @@ export function SavedDialog({
             Your product is still “Not named yet”.
           </Banner>
         )}
-        {notice.publishLine && <p className="text-sm text-text-secondary">{notice.publishLine}</p>}
+        {notice.publishLine && <p className="text-sm text-text-secondary">{publishHere ? PUBLISH_HERE_LINE : notice.publishLine}</p>}
       </div>
     </ModalFrame>
   );

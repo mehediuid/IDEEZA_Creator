@@ -19,7 +19,6 @@ import { Badge, IconButton } from "@/components/ideeza";
 import { fileFor, modelFileOf, saveBlob, type DownloadFile } from "@/components/projects/product/product-deliverables";
 import { isSampleModel } from "@/lib/create/build-artifacts";
 import type { BuildItem, BuildItemKind, BuildJob, BuildProduct } from "@/lib/create/history";
-import { PIECE_NAME } from "@/lib/ai-run/status";
 import { makeZip, type ZipEntry } from "@/lib/data/zip";
 import { cn } from "@/lib/utils";
 import { issuesWords } from "./needs";
@@ -44,14 +43,24 @@ function sizeOf(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024)).toLocaleString("en-GB")} KB`;
 }
 
+/** A piece named inside a sentence ("the board", "the parts list"): PIECE_NAME is a tab's word. */
+const PIECE_PHRASE: Record<BuildItem["kind"], string> = {
+  "3d": "the 3D model",
+  pcb: "the board",
+  code: "the code",
+  wiring: "the schematic",
+  assembly: "the assembly",
+  parts: "the parts list",
+};
+
 /** Why a file made from a piece isn't there yet, or null once the piece is ready. */
 function waitingOn(item: BuildItem | undefined): string | null {
   if (!item) return null;
-  const name = PIECE_NAME[item.kind];
+  const name = PIECE_PHRASE[item.kind];
   if (item.status === "ready") return null;
-  if (item.status === "failed") return `The ${name} didn't finish. Try it again on its tab.`;
-  if (item.status === "building") return `Ready when the ${name} is built.`;
-  return `Ready when the ${name} is built. It hasn't started yet.`;
+  if (item.status === "failed") return `${name.charAt(0).toUpperCase()}${name.slice(1)} didn't finish. Try it again on its tab.`;
+  if (item.status === "building") return `Ready once ${name} is built.`;
+  return `Ready once ${name} is built. It hasn't started yet.`;
 }
 
 export function fileRowsOf(job: BuildJob, product: BuildProduct, powerWaits: boolean): FileRow[] {

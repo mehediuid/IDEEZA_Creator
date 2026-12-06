@@ -14,17 +14,18 @@ import { EntryGlyph } from "@/components/create/chat-rail";
 import { PipelineRow } from "@/components/create/build-rail";
 import { isLeftOut } from "@/lib/create/pieces";
 import { productsOf } from "@/lib/create/history";
-import { builtInOf, costLines, PIECE_NAME, PIECE_ORDER } from "@/lib/ai-run/status";
+import { builtInOf, costLines, PIECE_NAME, PIECE_ORDER, waitedOf } from "@/lib/ai-run/status";
 import type { Run } from "./use-run";
 import { issuesWords } from "./needs";
 
 const credits = (n: number) => `${n.toLocaleString("en-GB")} ${n === 1 ? "credit" : "credits"}`;
 
-/** The line under the title: how long it took, how long it waited for you, the money. */
+/** The line under the title: how long it took, how long it waited for your answers, the money. */
 export function stepsSummaryOf(r: Run): string {
   const { spent } = costLines(r.run, r.job);
-  // What this idea has spent in all; your balance is in the account menu (owner 2026-12-05).
-  return [builtInOf(r.job, r.run), `${credits(spent)} spent`].filter(Boolean).join(" · ");
+  // What this idea has spent in all; your balance is in the account menu (owner 2026-12-05). The wait is said
+  // here only (review 2026-12-06: in the header it read as blame and kept growing).
+  return [builtInOf(r.job, r.run), waitedOf(r.run), `${credits(spent)} spent`].filter(Boolean).join(" · ");
 }
 
 /** Without the right rail: the DS drawer. With it, the rail shows `StepsBody` in its place. */
@@ -47,7 +48,9 @@ function StepNotes({ notes }: { notes: Run["issues"] }) {
     <li className="px-3 pb-2">
       <details className="group pl-[calc(var(--spacing-7)+var(--spacing-4))]">
         <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-md text-sm outline-none focus-visible:ring-2 focus-visible:ring-border-focus [&::-webkit-details-marker]:hidden">
-          <span className={waiting ? "text-text-warning" : "text-text-secondary"}>{waiting ? issuesWords(open) : "Reviewed"}</span>
+          <span className={waiting ? "text-text-warning" : "text-text-secondary"}>
+            {waiting ? issuesWords(open) : "Reviewed"}
+          </span>
           <span className="text-text-tertiary group-hover:text-text-secondary">
             ·{" "}
             <span className="group-open:hidden">
@@ -96,6 +99,12 @@ export function StepsBody({ r }: { r: Run }) {
           <section key={p.id} aria-label={`${name}: steps`} className="flex flex-col gap-3">
             <h3 className="text-md font-semibold text-text-primary">{name}</h3>
             <ul role="list" className="flex flex-col gap-1">
+              {/* The picture comes first and is in the build's price (review 2026-12-06: it wasn't listed). */}
+              <li className="flex items-center gap-4 rounded-lg px-3 py-2 text-sm text-text-secondary">
+                <EntryGlyph tone="done" />
+                <span className="min-w-0 flex-1">Picture</span>
+                <span className="text-text-tertiary">In the build price</span>
+              </li>
               {PIECE_ORDER.map((k) => {
                 const item = p.items.find((i) => i.kind === k);
                 if (!item || (item.status === "skipped" && !isLeftOut(item))) return null;

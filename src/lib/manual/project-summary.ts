@@ -660,7 +660,7 @@ function metaTextOf(parts: MetaPart[]): string {
  * | status | hint |
  * |---|---|
  * | draft, a newer version ready | Next: review version {n} |
- * | draft | Next: mint |
+ * | draft | Next: publish |
  * | private, the maker can sell | Next: sell |
  * | private, the maker holds 0 % | Minted privately |
  * | given | Given to the community |
@@ -670,14 +670,16 @@ function metaTextOf(parts: MetaPart[]): string {
  * | sold in full | Sold out |
  * | minted, record unreadable | Record not in this browser |
  *
- * A draft whose products lack a ready video still reads "Next: mint": the summary carries no
- * video facts, and the Brief's readiness gate says what is missing when the maker gets there.
+ * A draft's next step is Publish (keep it private, give it away or sell it; the project counts
+ * toward the plan only then), not "mint", which only selling needs. A draft whose products lack a
+ * ready video still reads "Next: publish": the summary carries no video facts, and the readiness
+ * gate says what is missing when the maker gets there.
  */
 export function hintOf(s: Pick<ProjectSummary, "status" | "next" | "pendingVersion">): string {
   const first = s.next.first;
   switch (s.status) {
     case "draft":
-      return s.pendingVersion?.status === "ready" ? `Next: review version ${s.pendingVersion.n}` : "Next: mint";
+      return s.pendingVersion?.status === "ready" ? `Next: review version ${s.pendingVersion.n}` : "Next: publish";
     case "private":
       return first?.kind === "add-to-marketplace" && !first.blocked ? "Next: sell" : "Minted privately";
     case "given":

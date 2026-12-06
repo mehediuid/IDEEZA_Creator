@@ -16,7 +16,7 @@
 // Textarea with DS Buttons beside it, as the web Messages composer is.
 
 import * as React from "react";
-import { ArrowLeft01Icon, ArrowRight01Icon, CheckListIcon, SentIcon, SidebarLeft01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, ArrowRight01Icon, CheckListIcon, SentIcon, SidebarLeft01Icon, StopIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { BANNER_TONES, Banner, Button, Divider, IconButton, Textarea, linkVariants } from "@/components/ideeza";
 import { cn } from "@/lib/utils";
@@ -31,7 +31,8 @@ import type { BuildItemKind } from "@/lib/create/history";
 import { PIECE_NAME, type IssueRow } from "@/lib/ai-run/status";
 import type { RunQuestion, TabKey } from "@/lib/ai-run/store";
 import { currentNeedOf, type Need } from "./needs";
-import { Conversation } from "./turns";
+import { Conversation, PartTag } from "./turns";
+import { usePartPick } from "./part-pick";
 import type { Run } from "./use-run";
 import type { ReviewAt } from "./types";
 
@@ -52,11 +53,14 @@ export function WorkspaceRail({
   onHide,
   onSteps,
   onReview,
+  onGoTo,
   needs,
   needFocus,
   onNeed,
 }: {
   r: Run;
+  /** Brings one item that needs you up here, opening its product first (a question's Answer in the conversation). */
+  onGoTo: (key: string, productId: string) => void;
   /** What the product in view needs from you: its questions, then its issues (needs.ts); none on All products. */
   needs: Need[];
   /** The item the maker went to (a Needs review, ‹ ›). */
@@ -114,6 +118,7 @@ export function WorkspaceRail({
   const acts = {
     onOpen,
     onReview,
+    onGoTo,
     // A suggestion opens a priced change card for the product in view, at the bottom.
     onSuggest: target
       ? (text: string) => {
@@ -156,7 +161,7 @@ export function WorkspaceRail({
         {need && (
           <div className="flex flex-col gap-3">
             {needs.length > 1 && <NeedsPager needs={needs} at={at} onNeed={onNeed} />}
-            <div className="ds-scroll flex max-h-[50vh] flex-col overflow-y-auto">
+            <div className="ds-scroll flex max-h-[40vh] flex-col overflow-y-auto">
               <div id={NEED_ANCHOR} tabIndex={-1} className={ANCHOR}>
                 {need.kind === "issue" ? (
                   <IssueCard key={need.key} row={need.row} r={r} onOpen={onOpen} onAct={follow} />
@@ -284,8 +289,10 @@ function QuestionCard({ q, r }: { q: RunQuestion; r: Run }) {
               Why this one?
             </button>
           </span>
+          {/* Why, and what waits on the answer, open together: the card stays the question, the part and the choices
+              (review 2026-12-06: card and composer took over half the column). */}
           {why && <span>{q.reason}</span>}
-          <span className="text-text-tertiary">{q.waits}</span>
+          {why && <span className="text-text-tertiary">{q.waits}</span>}
           {others && (
             <span className="flex flex-col gap-4 pt-3">
               <span className="text-text-tertiary">
@@ -337,18 +344,6 @@ function IssueCard({
   const piece = row.piece;
   const { head, rest } = splitLine(row.problem);
   const [more, setMore] = React.useState(false);
-  // More only when two lines really cut the why short (it fits whole on a wide column).
-  const why = React.useRef<HTMLSpanElement>(null);
-  const [long, setLong] = React.useState(false);
-  React.useLayoutEffect(() => {
-    const el = why.current;
-    if (!el || more || typeof ResizeObserver === "undefined") return;
-    const check = () => setLong(el.scrollHeight > el.clientHeight + 1);
-    check();
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [more, rest]);
 
   return (
     <section aria-label={`Issue on ${row.productName}`}>
@@ -406,22 +401,20 @@ function IssueCard({
         }
       >
         <span className="flex flex-col gap-2">
-          {rest && (
-            <span className="text-text-tertiary">
-              <span ref={why} className={cn(!more && "line-clamp-2")}>
-                {rest}
-              </span>
-              {(long || more) && (
-                <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className={linkVariants({ size: "sm" })}>
-                  {more ? "Less" : "More"}
-                </button>
-              )}
+          {/* The why in two lines; what to do and what Fix it redoes come with More (review 2026-12-06: the card and
+              the composer took over half the column). */}
+          <span className="text-text-tertiary">
+            {rest && <span className={cn(!more && "line-clamp-2")}>{rest}</span>}
+            <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className={linkVariants({ size: "sm" })}>
+              {more ? "Less" : "More"}
+            </button>
+          </span>
+          {more && (
+            <span>
+              {row.todo}
+              {plan && ` Fix it redoes the ${names(plan.redoes)}${plan.keeps.length ? ` and keeps the ${names(plan.keeps)}` : ""}.`}
             </span>
           )}
-          <span>
-            {row.todo}
-            {plan && ` Fix it redoes the ${names(plan.redoes)}${plan.keeps.length ? ` and keeps the ${names(plan.keeps)}` : ""}.`}
-          </span>
         </span>
       </Banner>
     </section>
@@ -436,24 +429,35 @@ function IssueCard({
 function Composer({ r, target, onSteps }: { r: Run; target: { id: string; name: string } | null; onSteps: () => void }) {
   const [text, setText] = React.useState("");
   const [held, setHeld] = React.useState<string | null>(null);
+  // A part picked in the 3D model of the product in view goes with the next message as a tag (owner 2026-12-06).
+  const { picked, setPicked } = usePartPick();
+  const part = picked && target && picked.productId === target.id ? picked : null;
+  // A change still being worked out: Send is Stop until it is priced, as AI chats do.
+  const thinking = r.run?.changes.find((c) => c.status === "thinking");
   const blocked = !r.job
     ? "Changes open once the build starts"
     : r.stage === "building"
       ? "Changes open once this build finishes"
       : undefined;
   const words = text.trim();
-  const can = !!words && !blocked && !!target;
+  const can = !!words && !blocked && !!target && !thinking;
   const send = () => {
     if (!words) return;
+    if (thinking) {
+      setHeld("IDEEZA AI is still working out your last change. Your words are kept.");
+      return;
+    }
     if (!target || blocked) {
       setHeld(`${blocked ?? "Open a product first: a change is made to one product"}. Your words are kept.`);
       return;
     }
-    r.propose(words, target.id);
+    r.propose(words, target.id, part);
     setText("");
     setHeld(null);
+    if (part) setPicked(null);
   };
-  const why = blocked ?? (!target ? "Open a product first" : words ? undefined : "Type a change first");
+  const why =
+    blocked ?? (!target ? "Open a product first" : words ? undefined : part ? `Say what to change on ${part.name}` : "Type a change first");
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col">
@@ -473,8 +477,25 @@ function Composer({ r, target, onSteps }: { r: Run; target: { id: string; name: 
               send();
             }
           }}
-          aria-label={target ? `Ask for a change to ${target.name}` : "Ask for a change: open a product first"}
-          placeholder={target ? `Ask for a change to ${target.name}…` : "Open a product to ask for a change to it…"}
+          aria-label={
+            part
+              ? `Ask for a change to ${part.name}`
+              : target
+                ? `Ask for a change to ${target.name}`
+                : "Ask for a change: open a product first"
+          }
+          // Before changes open the box says so itself, instead of looking ready (review 2026-12-06).
+          placeholder={
+            blocked
+              ? `${blocked}…`
+              : part
+                ? `What should change on ${part.name}?`
+                : target
+                  ? `Ask for a change to ${target.name}…`
+                  : "Open a product to ask for a change to it…"
+          }
+          // The part picked in the 3D model, as a tag above the words; ✕ takes it off (and out of the model).
+          header={part ? <PartTag part={part} onDismiss={() => setPicked(null)} /> : undefined}
           className="max-h-[200px] resize-none overflow-y-auto"
           // Quality, Steps and costs and Send sit inside the box, under the words (owner 2026-12-05).
           footer={
@@ -492,23 +513,35 @@ function Composer({ r, target, onSteps }: { r: Run; target: { id: string; name: 
                 />
               )}
               <span className="flex-1" />
-              <IconButton
-                type="button"
-                size="md"
-                hierarchy={can ? "primary" : "ghost"}
-                aria-label={why ? `Send — ${why.toLowerCase()}` : "Send"}
-                title={why ?? "Send (Enter)"}
-                aria-disabled={!can || undefined}
-                icon={<Icon icon={SentIcon} />}
-                className={cn(!can && "cursor-default text-[color:var(--color-icon-disabled)] hover:bg-transparent")}
-                onClick={send}
-              />
+              {thinking ? (
+                <IconButton
+                  type="button"
+                  size="md"
+                  hierarchy="secondary"
+                  aria-label="Stop working out this change"
+                  title="Stop"
+                  icon={<Icon icon={StopIcon} />}
+                  onClick={() => r.stopChange(thinking.id)}
+                />
+              ) : (
+                <IconButton
+                  type="button"
+                  size="md"
+                  hierarchy={can ? "primary" : "ghost"}
+                  aria-label={why ? `Send — ${why.toLowerCase()}` : "Send"}
+                  title={why ?? "Send (Enter)"}
+                  aria-disabled={!can || undefined}
+                  icon={<Icon icon={SentIcon} />}
+                  className={cn(!can && "cursor-default text-[color:var(--color-icon-disabled)] hover:bg-transparent")}
+                  onClick={send}
+                />
+              )}
             </>
           }
         />
       </div>
       {/* Each change shows its price on its own card before it runs (#1 #16); here only what stops a send. */}
-      <p role="status" className={cn("text-sm text-text-tertiary", !held && !blocked && r.balance >= 1 && "sr-only")}>
+      <p role="status" className={cn("text-sm text-text-tertiary", !held && "sr-only")}>
         {held ?? (blocked ? `${blocked}.` : "")}
       </p>
     </div>
@@ -525,7 +558,8 @@ function CreditNotice({ r }: { r: Run }) {
   const { hydrated, sub } = useCreatePlan();
   const [now] = React.useState(() => Date.now());
   if (!r.creditsReady) return null;
-  const need = r.shortBy !== null && r.shortBy > r.balance ? r.shortBy : null;
+  // A change or part it can't pay for, or the first build it can't start (use-run's `short`).
+  const need = r.shortBy !== null && r.shortBy > r.balance ? r.shortBy : r.short && r.perProduct > r.balance ? r.perProduct : null;
   const out = r.balance < 1;
   if (need === null && !out && !runningLow(r.balance, lowAt)) return null;
   const nextAt = out && hydrated ? nextCreditsAt(sub, now) : null;

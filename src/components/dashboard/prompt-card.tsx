@@ -27,7 +27,6 @@ import {
 } from "@/lib/create/quality";
 import { creditsLabel, defaultPick, pickCost } from "@/lib/create/pieces";
 import { CONCEPT_COST } from "@/lib/create/credits";
-import { CreditBadge } from "@/components/credits/credit-badge";
 import { QualityMenu } from "@/components/create/quality-menu";
 import { INSPIRATION_TYPES, pickProblem } from "@/lib/create/inspiration";
 import { shrinkInspiration, uploadInspiration } from "@/lib/create/inspiration-client";
@@ -99,8 +98,8 @@ export const PromptCard = React.forwardRef<
     /** Why Generate waits for something other than text or credits — every draft in use
      *  (Home; the card saying so sits under the box). Absent: nothing else holds it. */
     blockedHint?: string;
-    /** What Generate spends, on its badge. The AI workspace takes a whole product's build at
-     *  the start (owner 2026-12-03): 5, 8 or 11 by Quality, the first drawing included. */
+    /** What one product spends: Generate waits while the balance can't cover it. No price on the
+     *  button itself (owner 2026-12-06: the "8 / product" badge removed, Generate as on main). */
     price?: number;
   }
 >(function PromptCard(
@@ -531,7 +530,7 @@ function SendButton({
   if (!hasText || !canRender || blockedHint) {
     const why = !hasText
       ? emptyHint
-      : blockedHint ?? `not enough credits: it needs ${price}`;
+      : blockedHint ?? `not enough credits: each product needs ${price}`;
     return (
       <button
         type="button"
@@ -567,9 +566,6 @@ function SendButton({
           strokeWidth={1.8}
         />
       </span>
-      {/* The first concept's price on the button that spends it (owner rule: a price before
-          credits move). The drawing starts on Generate: no project is asked first (2026-12-03). */}
-      {!submitting && <CreditBadge credits={price} onBrand />}
     </button>
   );
 }

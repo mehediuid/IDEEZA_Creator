@@ -8,15 +8,17 @@
 // (the scroll box is a size container) gives the piece the rest of the column.
 // No stepper under it (owner 2026-12-06: it repeated the tabs' marks; the
 // conversation's build card and Downloads say the rest). Each tab shows the piece
-// alone — no side column, no 3D side panel or explode, no upgrade nudge (owner
-// 2026-12-03).
+// alone — no side column, no 3D side panel, no upgrade nudge (owner 2026-12-03).
+// The 3D model has its Explode card at the bottom and every part can be picked
+// (owner 2026-12-06): the pick is a tag in the chat box (part-pick.tsx).
 //
 //   • All products — the run's name and how many products over one card per
-//     product: picture, name, a two-line description, then what it needs (the
-//     dev flow's "Needs you" / "Draft", and "Needs review" beside it when it has
-//     both), its own line while it builds and a bar (#8), and the pieces it was
-//     built with, each with its mark ("All 6 pieces ready") — so it is plain that
-//     everything of every product was made (owner 2026-12-05).
+//     product: picture, name, a two-line description, then what it needs ("1
+//     question", "1 issue"; nothing when it needs nothing — no "Draft" tag, owner
+//     2026-12-06), its own line while it builds and a bar (#8), and the pieces it
+//     was built with, each with its mark ("All 6 pieces built", a warning on the
+//     piece with an issue) — so it is plain that everything of every product was
+//     made and where something waits (owner 2026-12-05).
 //   • A product of several — over it (owner 2026-12-05): ‹ back to the cards,
 //     then a tab per product, so it is plain which one you are in and how many
 //     there are, each with a mark where it needs you (a hand: a question; a
@@ -50,6 +52,7 @@ import type { TabKey } from "@/lib/ai-run/store";
 import { cn } from "@/lib/utils";
 import type { WorkspaceProduct } from "./types";
 import { issuesWords, questionsWords } from "./needs";
+import { tagOf, usePartPick } from "./part-pick";
 
 /** All products' cards on the canvas. */
 const CARD = "overflow-hidden rounded-2xl border border-solid border-border bg-bg-surface [container-type:inline-size]";
@@ -75,7 +78,6 @@ export function ProductView({
   onProduct,
   tab,
   onTab,
-  side = false,
   title,
   reviewOf,
 }: {
@@ -86,8 +88,6 @@ export function ProductView({
   onProduct: (id: string) => void;
   tab: TabKey;
   onTab: (tab: TabKey) => void;
-  /** The right rail is shown: it already lists this product's issues, so the card doesn't repeat them. */
-  side?: boolean;
   /** The run's name, over the All products cards (the dev flow's "RC Car"). */
   title: string;
   /** A product's pieces whose checks noted something, one entry per open issue (its tab marks it). */
@@ -104,9 +104,7 @@ export function ProductView({
     );
   }
   if (!product) return null;
-  const card = (
-    <ProductCard job={job} product={product} draft={many && !side} nested={many} tab={tab} onTab={onTab} review={reviewOf(product.id)} />
-  );
+  const card = <ProductCard job={job} product={product} nested={many} tab={tab} onTab={onTab} review={reviewOf(product.id)} />;
   if (!many) return card;
   // A product of several: back to all of them and a tab per product over it, then the product taking the rest of the column.
   return (
@@ -160,7 +158,8 @@ function needsOf(product: WorkspaceProduct): { tone: "brand" | "warning"; words:
  *  its Board issue, so the cards didn't add up to the conversation's "2 issues to review"). */
 function NeedsBadges({ product }: { product: WorkspaceProduct }) {
   const needs = needsOf(product);
-  if (needs.length === 0) return product.line.phase === "ready" ? <Badge tone="neutral">Draft</Badge> : null;
+  // Nothing to say when it needs nothing (owner 2026-12-06: no "Draft" tag here).
+  if (needs.length === 0) return null;
   return (
     <span className="flex flex-wrap gap-2">
       {needs.map((n) => (
@@ -183,10 +182,11 @@ function piecesOf(product: WorkspaceProduct): BuildItem[] {
   });
 }
 
-/** "All 6 pieces ready" / "5 of 6 pieces ready". */
+/** "All 6 pieces built" / "5 of 6 pieces built": built, not "ready" — a piece can be built and still have an issue
+ *  marked beside it (review 2026-12-06). The picture is the card's own, not one of the pieces. */
 function piecesLineOf(items: BuildItem[]): string {
   const ready = items.filter((i) => i.status === "ready").length;
-  return ready === items.length ? `All ${items.length} pieces ready` : `${ready} of ${items.length} pieces ready`;
+  return ready === items.length ? `All ${items.length} pieces built` : `${ready} of ${items.length} pieces built`;
 }
 
 // ───────────────────────────── the products' tabs ─────────────────────────────
@@ -378,7 +378,6 @@ function ProductGrid({
 function ProductCard({
   job,
   product,
-  draft,
   nested = false,
   tab,
   onTab,
@@ -386,8 +385,6 @@ function ProductCard({
 }: {
   job: BuildJob;
   product: WorkspaceProduct;
-  /** Say "Draft" beside its tabs once it is ready with nothing open (several products, no right rail; #11). */
-  draft: boolean;
   /** Under the products' strip (several products): it takes the rest of the column's height. */
   nested?: boolean;
   tab: TabKey;
@@ -443,13 +440,6 @@ function ProductCard({
             className="min-w-0 flex-1 border-b-0"
             rowClassName={GUTTER}
           />
-        )}
-        {/* Several products: ready with nothing open = "Draft", not published (#11, the dev flow's card tag). What it
-            needs from you is on its tab and in the header's count (owner 2026-12-05). Under 560 px the pieces need the room. */}
-        {draft && product.line.phase === "ready" && product.openQuestions === 0 && product.issues === 0 && (
-          <div className="flex shrink-0 items-center self-center pr-[var(--layout-gutter)] [@container(max-width:559px)]:hidden">
-            <Badge tone="neutral">Draft</Badge>
-          </div>
         )}
       </div>
 
@@ -614,6 +604,8 @@ function PieceNotReady({ job, product, item }: { job: BuildJob; product: BuildPr
 /** A finished piece, exactly as the review card shows it: the model, or the artifact with what it covers. */
 function ReadyPiece({ job, product, kind }: { job: BuildJob; product: BuildProduct; kind: BuildItemKind }) {
   const { setBuildModelFailed } = useCreateHistory();
+  // Explode, then pick any part: it goes with the next message as a tag (owner 2026-12-06).
+  const { picked, setPicked } = usePartPick();
   const isPrimary = product.id === "primary";
   const assembly = React.useMemo(
     () =>
@@ -638,6 +630,10 @@ function ReadyPiece({ job, product, kind }: { job: BuildJob; product: BuildProdu
         assembly={shellOnly ? enclosureOnly(assembly) : assembly}
         shellNote={shellNote}
         onRetryMesh={() => setBuildModelFailed(job.id, false)}
+        pick={{
+          selectedId: picked?.productId === product.id ? picked.id : null,
+          onSelect: (part) => setPicked(part ? tagOf(part, product.id) : null),
+        }}
       />
     );
   }

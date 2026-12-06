@@ -22,17 +22,29 @@ import { summaryFromParts } from "@/lib/create/concept";
 import { deriveSpec, partsForBuild } from "@/lib/spec/derive";
 import { asConceptSummary } from "@/lib/spec/hints";
 import type { BatteryKey } from "@/lib/spec/types";
-import { newId, openQuestions, say, useAiRun, type AiRun, type RunChange, type RunVersion, type TabKey } from "@/lib/ai-run/store";
+import {
+  newId,
+  openQuestions,
+  say,
+  useAiRun,
+  type AiRun,
+  type PickedPartTag,
+  type RunChange,
+  type RunVersion,
+  type TabKey,
+} from "@/lib/ai-run/store";
+import { QUALITY_INFO } from "@/lib/create/quality";
 import {
   CHANGE_REDOES,
   PIECE_NAME,
   PIECE_ORDER,
   POWER_REDOES,
   bookedItems,
-  changeKindOf,
+  changeKindFor,
   headlineOf,
   issueRows,
   keepsOf,
+  thinkingOf,
   type IssueRow,
   powerLabel,
   powerQuestion,
@@ -318,15 +330,9 @@ export function useRun(chatId: string) {
             `chgdone:${c.id}`,
           );
         }
-        if (stage === "done") {
-          const n = issueRows(job).length;
-          status(
-            `done:${job.id}`,
-            n
-              ? `Everything is built. ${n === 1 ? "1 issue" : `${n} issues`} to review before manufacturing.`
-              : "Everything is built and checked.",
-          );
-        }
+        // Said once; what still waits is added to it live where it is shown (turns.tsx), so it never goes stale
+        // after an answer or a review (review 2026-12-06).
+        if (stage === "done") status(`done:${job.id}`, "Everything is built.");
       }
       return r;
     });
@@ -509,24 +515,44 @@ export function useRun(chatId: string) {
     [issues, update],
   );
 
-  // ── the composer: a change, priced before it runs (#16) ─────────
+  // ── the composer: a change, worked out, then priced before it runs (#16) ─────────
+  // Owner 2026-12-06: "it should feel real" — IDEEZA AI first thinks it through in the open (reads the ask,
+  // finds the picked part or looks over the 3D model, sees what it touches, what to redo, the price), then
+  // says what it will do and what it costs. A part picked in the 3D model rides with the message as a tag.
   const propose = React.useCallback(
-    (text: string, productId: string) => {
+    (text: string, productId: string, part?: PickedPartTag | null) => {
       if (!job) return;
       const p = productsOf(job).find((x) => x.id === productId) ?? productsOf(job)[0];
-      const kind = changeKindOf(text);
+      const kind = changeKindFor(text, part);
       const booked = bookedItems(p.items).map((i) => i.kind);
       const redoes = CHANGE_REDOES[kind].filter((k) => booked.includes(k));
       const credits = redoCost(redoes, changeQuality) + (kind === "look" ? CONCEPT_COST : 0);
       const name = p.title || p.name;
-      const summary =
-        kind === "look"
+      const summary = part
+        ? `${part.name}: ${text.trim()}`
+        : kind === "look"
           ? `New look: ${text.trim()}`
           : kind === "power"
             ? `Power: ${text.trim()}`
             : kind === "board"
               ? `Board: ${text.trim()}`
               : `Code: ${text.trim()}`;
+      const keeps = keepsOf(redoes, booked);
+      const size = p.spec?.size;
+      const thinking = thinkingOf({
+        ask: text.trim(),
+        productName: name,
+        kind,
+        part,
+        modelParts: p.parts?.length ?? 0,
+        modelSize: size ? `${size.l} × ${size.w} × ${size.h} mm` : undefined,
+        redoes,
+        keeps,
+        drawing: kind === "look",
+        credits,
+        qualityLabel: QUALITY_INFO[changeQuality].label,
+      });
+      const at = Date.now();
       const change: RunChange = {
         id: newId("chg"),
         productId: p.id,
@@ -534,14 +560,34 @@ export function useRun(chatId: string) {
         ask: text.trim(),
         summary,
         redoes,
-        keeps: keepsOf(redoes, booked),
+        keeps,
         credits,
-        status: "proposed",
-        at: Date.now(),
+        status: "thinking",
+        at,
+        thinking,
+        thoughtAt: at + thinking.reduce((s, x) => s + x.ms, 0),
+        ...(part
+          ? {
+              target: {
+                id: part.id,
+                name: part.name,
+                ref: part.ref,
+                system: part.system,
+                size: part.size,
+                ...(part.material ? { material: part.material } : null),
+              },
+            }
+          : null),
         ...(kind === "look" ? { drawing: true } : null),
       };
       update((r) => {
-        const withUser = say(r, { id: newId("m"), kind: "user", at: Date.now(), text: text.trim() });
+        const withUser = say(r, {
+          id: newId("m"),
+          kind: "user",
+          at,
+          text: text.trim(),
+          ...(change.target ? { part: change.target } : null),
+        });
         return say(
           { ...withUser, changes: [...withUser.changes, change] },
           { id: newId("m"), kind: "change", at: Date.now(), changeId: change.id },
@@ -601,6 +647,43 @@ export function useRun(chatId: string) {
     },
     [update],
   );
+
+  /** Stop: a change still being worked out ends there; nothing was charged. */
+  const stopChange = React.useCallback(
+    (changeId: string) => {
+      update((r) => ({
+        ...r,
+        changes: r.changes.map((c) =>
+          c.id === changeId && c.status === "thinking" ? { ...c, status: "cancelled" as const, stopped: true } : c,
+        ),
+      }));
+    },
+    [update],
+  );
+
+  // A change being worked out is priced once its steps are through (also after a reload part way).
+  const thinkingIds = (run?.changes ?? [])
+    .filter((c) => c.status === "thinking")
+    .map((c) => `${c.id}@${c.thoughtAt ?? c.at}`)
+    .join(",");
+  React.useEffect(() => {
+    if (!thinkingIds) return;
+    const due = thinkingIds.split(",").map((s) => {
+      const [id, at] = s.split("@");
+      return { id, at: Number(at) };
+    });
+    const timers = due.map(({ id, at }) =>
+      window.setTimeout(
+        () =>
+          update((r) => ({
+            ...r,
+            changes: r.changes.map((c) => (c.id === id && c.status === "thinking" ? { ...c, status: "proposed" as const } : c)),
+          })),
+        Math.max(0, at - Date.now()),
+      ),
+    );
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [thinkingIds, update]);
 
   // A new look lands: the product takes the new picture, then its pieces are redone from it.
   // A drawing that didn't come out redoes nothing and gives the pieces' credits back.
@@ -722,6 +805,7 @@ export function useRun(chatId: string) {
     propose,
     confirmChange,
     cancelChange,
+    stopChange,
     issueFix,
     fixIssue,
     keepIssue,

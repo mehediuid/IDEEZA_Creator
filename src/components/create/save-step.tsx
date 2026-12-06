@@ -48,6 +48,7 @@ import { ProjectRow, SavedDialog } from "@/components/projects/saved-dialog";
 import { ProjectChoices } from "./project-choices";
 import { useProjectBrief } from "@/lib/brief/project-brief";
 import { useCreateHistory, type BuildJob } from "@/lib/create/history";
+import { isWorkspaceChat } from "@/lib/ai-run/store";
 import { can } from "@/lib/manual/permissions";
 import { buildsOf, coverOf } from "@/lib/manual/project-read";
 import { formatShortDate, projectStatus } from "@/lib/manual/project-summary";
@@ -408,6 +409,8 @@ function SaveDialog({ job, info: infoProp, onClose }: { job: BuildJob; info: Sav
   // browser by then leaves nothing to show.
   if (saved) {
     const project = projects.find((p) => p.id === saved.projectId);
+    // Saved from the AI workspace (/ai/<chat>): its header has Publish, and there is no chat to go back to.
+    const workspace = isWorkspaceChat(job.chatId);
     if (!project) return null;
     return (
       <SavedDialog
@@ -417,7 +420,8 @@ function SaveDialog({ job, info: infoProp, onClose }: { job: BuildJob; info: Sav
         many={!single}
         version={n}
         savedAt={saved.at}
-        stayLabel={getChat(job.chatId) ? "Back to chat" : "Back to the build"}
+        stayLabel={workspace ? "Keep working here" : getChat(job.chatId) ? "Back to chat" : "Back to the build"}
+        publishHere={workspace}
         onStay={onClose}
       />
     );

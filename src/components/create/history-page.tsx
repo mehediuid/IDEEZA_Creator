@@ -46,7 +46,7 @@ import {
 } from "@/lib/create/history-list";
 import { useManualProjects } from "@/lib/manual/projects";
 import { useAiRuns } from "@/lib/ai-run/store";
-import { runStatusOf } from "@/lib/ai-run/status";
+import { runNameOf, runStatusOf, runUnsaved } from "@/lib/ai-run/status";
 import { Icon } from "@/components/dashboard/icon";
 import { buttonVariants, ConfirmDialog, IconButton, SearchInput, Spinner } from "@/components/ideeza";
 import { useDates } from "@/lib/settings/use-dates";
@@ -105,6 +105,16 @@ export function HistoryListPage() {
     const attention = new Set(attentionBuilds.map((a) => a.job.id));
     const inputs = builds.map((b) => {
       const rollup = rollupBuild(b);
+      // A workspace run's build says the run's own status (review 2026-12-06: "Needs attention" rows read
+      // READY): what waits for the maker — a question, an issue, a failure — not "ready and unsaved".
+      const run = runs[b.chatId];
+      const headline = run
+        ? runStatusOf(
+            run,
+            b,
+            chats.find((c) => c.id === b.chatId),
+          )
+        : null;
       return {
         id: b.id,
         chatId: b.chatId,
@@ -121,7 +131,9 @@ export function HistoryListPage() {
         progress: rollup.progress,
         projectId: b.projectId,
         projectName: b.projectId ? projectName.get(b.projectId) : undefined,
-        attention: attention.has(b.id),
+        attention: run ? !!headline && ["needs", "review", "error"].includes(headline.tone) : attention.has(b.id),
+        headline: run ? (headline ?? undefined) : undefined,
+        unsaved: run ? runUnsaved(b) : undefined,
         ahead: queuedAhead(b, builds),
         products: [
           { id: "primary", name: b.title, items: b.items },
@@ -148,7 +160,16 @@ export function HistoryListPage() {
         if (!run) return e;
         const job = newestJob(e.chatId);
         const status = runStatusOf(run, job, chats.find((c) => c.id === e.chatId));
-        return { ...e, status: status ?? undefined, products: job ? 1 + (job.companions?.length ?? 0) : undefined };
+        // The run's one name and its build's picture, as its header shows them (review 2026-12-06).
+        const savedName = job?.projectId ? projectName.get(job.projectId) : undefined;
+        return {
+          ...e,
+          name: runNameOf({ chatTitle: e.name, job, savedName }),
+          imageUrl: job?.conceptImageUrl || e.imageUrl,
+          status: status ?? undefined,
+          unsaved: runUnsaved(job),
+          products: job ? 1 + (job.companions?.length ?? 0) : undefined,
+        };
       }),
       buildRows: buildEntries(inputs, new Set(chats.map((c) => c.id)), workspace),
     };
@@ -408,6 +429,8 @@ function PromptRow({ entry: e, onDelete }: { entry: PromptEntry; onDelete: () =>
               </Link>
               {" · "}
             </>
+          ) : e.unsaved ? (
+            "Not saved · "
           ) : null}
           {e.prompt}
         </p>
