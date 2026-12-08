@@ -144,7 +144,7 @@ function AudienceCard({ a }: { a: Audience }) {
                 {a.title}
               </h3>
               {/* Figma 18532:51844 / 18532:51905 — Body/LG, 409 wide. */}
-              <p className="w-full max-w-[409px] font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)] xl:text-xl xl:leading-xl">
+              <p className="w-full max-w-[409px] font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-secondary)] xl:text-xl xl:leading-xl">
                 {a.lead}
               </p>
             </div>
@@ -188,7 +188,7 @@ function AudienceCard({ a }: { a: Audience }) {
                   />
                 </span>
                 {/* Body/LG Medium, text/secondary. */}
-                <span className="min-w-0 flex-1 font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)] xl:text-xl xl:leading-xl">
+                <span className="min-w-0 flex-1 font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-secondary)] xl:text-xl xl:leading-xl">
                   {item}
                 </span>
               </div>

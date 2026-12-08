@@ -375,7 +375,7 @@ export function CreatorCommunity() {
                       Follow creators
                     </h3>
                     {/* Figma 18714:24973 */}
-                    <p className="text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)]">
+                    <p className="text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-secondary)]">
                       See every new build from the makers you follow.
                     </p>
                   </div>
@@ -558,7 +558,7 @@ export function CreatorCommunity() {
               </h3>
               {/* Figma 18714:25003 */}
               <div className="absolute left-[18.71px] top-[227.71px] w-[344px] max-w-[calc(100%-37.42px)] font-display">
-                <p className="text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-primary)]">
+                <p className="text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-primary)]">
                   Post what you build to the feed and let makers around the world see it.
                 </p>
               </div>

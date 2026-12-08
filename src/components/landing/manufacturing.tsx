@@ -308,7 +308,7 @@ export function Manufacturing() {
                     <StepChip step={s} />
                     <div className="flex flex-col gap-12">
                       <h3 className="font-display text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)]">{s.title}</h3>
-                      <p className="font-display text-xl font-medium leading-xl tracking-normal text-[color:var(--color-text-secondary)]">{s.body}</p>
+                      <p className="font-display text-xl font-regular leading-xl tracking-normal text-[color:var(--color-text-secondary)]">{s.body}</p>
                     </div>
                   </div>
                   <div className="flex h-full items-center justify-end">
@@ -382,7 +382,7 @@ export function Manufacturing() {
               >
                 <div className="flex flex-col gap-8">
                   <h3 className="font-display text-3xl font-semibold leading-3xl tracking-close text-[color:var(--color-text-primary)]">{s.title}</h3>
-                  <p className="font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)] md:max-w-[640px]">{s.body}</p>
+                  <p className="font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-secondary)] md:max-w-[640px]">{s.body}</p>
                 </div>
                 <StepScreen step={s} className="w-full" />
               </div>

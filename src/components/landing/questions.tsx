@@ -69,7 +69,7 @@ export function Questions() {
                     className="shrink-0 text-[color:var(--color-text-secondary)] transition-transform duration-normal ease-decelerate group-open:rotate-180 motion-reduce:transition-none"
                   />
                 </summary>
-                <p className="px-12 pb-10 font-display text-xl font-medium leading-xl tracking-normal text-[color:var(--color-text-secondary)]">{item.a}</p>
+                <p className="px-12 pb-10 font-display text-xl font-regular leading-xl tracking-normal text-[color:var(--color-text-secondary)]">{item.a}</p>
               </details>
             </li>
           ))}

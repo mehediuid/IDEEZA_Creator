@@ -41,7 +41,7 @@ export function StartFree() {
                   <h3 className="font-display text-3xl font-semibold leading-3xl tracking-slight text-[color:var(--color-text-primary)]">{p.name}</h3>
                   {p.popular ? <Badge tone="brand">Most popular</Badge> : null}
                 </div>
-                <p className="font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)]">{p.tagline}</p>
+                <p className="font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-secondary)]">{p.tagline}</p>
               </div>
               <p className="flex flex-col items-end font-display md:flex-row md:items-baseline md:gap-3">
                 <span className="text-5xl font-semibold leading-5xl tracking-snug text-[color:var(--color-text-primary)] md:text-6xl md:leading-6xl">${p.monthly}</span>
@@ -50,7 +50,7 @@ export function StartFree() {
                 ) : null}
               </p>
               <div aria-hidden className="col-span-2 h-px w-full shrink-0 bg-[var(--color-border-subtle)]" />
-              <ul className="col-span-2 m-0 flex list-none flex-col gap-4 p-0 font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)]">
+              <ul className="col-span-2 m-0 flex list-none flex-col gap-4 p-0 font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-secondary)]">
                 <li>{creditsWordsOf(p)}</li>
                 <li>
                   {p.projects} published {p.projects === 1 ? "project" : "projects"}
@@ -61,7 +61,7 @@ export function StartFree() {
         </ul>
 
         <div className="flex flex-col items-center gap-12">
-          <p className="max-w-[760px] text-center font-display text-xl font-medium leading-xl tracking-normal text-[color:var(--color-text-secondary)]">
+          <p className="max-w-[760px] text-center font-display text-xl font-regular leading-xl tracking-normal text-[color:var(--color-text-secondary)]">
             A whole product uses {WHOLE_PRODUCT_COSTS} AI credits, at Low, Medium or High quality.
           </p>
           <Link href="/pricing" className={cn(buttonVariants({ hierarchy: "secondary", size: "2xl" }), LANDING_SECONDARY)}>

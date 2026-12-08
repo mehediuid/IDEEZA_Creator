@@ -143,12 +143,12 @@ function KindCard({ k, cardRef, shadeRef }: { k: Kind; cardRef?: (el: HTMLElemen
         <h3 id={`ownership-${k.kind}`} className="font-display text-3xl font-semibold leading-3xl tracking-close text-[color:var(--color-text-primary)] xl:text-5xl xl:leading-5xl">
           {k.title}
         </h3>
-        <p className="font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)] xl:text-xl xl:leading-xl">{k.body}</p>
+        <p className="font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-secondary)] xl:text-xl xl:leading-xl">{k.body}</p>
         <dl className="m-0 grid w-full gap-8 border-t border-solid border-[var(--color-border-subtle)] pt-12 xl:grid-cols-2">
           {k.facts.map((f) => (
             <div key={f.term} className="flex flex-col gap-2">
               <dt className="font-display text-md font-medium leading-md tracking-normal text-[color:var(--color-text-tertiary)]">{f.term}</dt>
-              <dd className="m-0 font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-primary)]">{f.detail}</dd>
+              <dd className="m-0 font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-primary)]">{f.detail}</dd>
             </div>
           ))}
         </dl>
@@ -337,7 +337,7 @@ export function Ownership() {
         )}
 
         <div className="flex flex-col items-center gap-12">
-          <p className="text-center font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-tertiary)]">
+          <p className="text-center font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-tertiary)]">
             Selling runs on a test network today.
           </p>
           {/* Figma 18714:24909 — A01 Button 2XL pair, 16 apart. */}

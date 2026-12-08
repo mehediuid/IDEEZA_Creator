@@ -238,7 +238,7 @@ export function EventDetail({ event }: { event: IdeezaEvent }) {
           >
             {event.title}
           </h1>
-          <p className="text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)] xl:text-2xl">
+          <p className="text-xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-secondary)] xl:text-2xl">
             {event.description}
           </p>
         </div>

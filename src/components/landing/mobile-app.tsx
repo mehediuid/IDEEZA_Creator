@@ -226,7 +226,7 @@ export function MobileApp() {
               </p>
             </div>
             {/* Figma 18532:53933 — Body/XL (20 / 30; the DS has no 30 px line height). */}
-            <p className="w-full text-center text-2xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
+            <p className="w-full text-center text-2xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
               The full IDEEZA experience on iOS and Android. Design, manufacture, sell, and earn — all from your phone.
             </p>
           </div>

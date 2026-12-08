@@ -127,9 +127,9 @@ function EcoCard({ card }: { card: Card }) {
         className="pointer-events-none absolute left-[-482px] top-[-186px] h-[684px] w-[1181px] max-w-none -scale-y-100"
       />
       {m ? (
-        <p className={cn("absolute left-[23px] top-[31px] w-[276px] font-display text-lg font-medium leading-lg text-[color:var(--color-text-ai)]", TRIM)}>{card.body}</p>
+        <p className={cn("absolute left-[23px] top-[31px] w-[276px] font-display text-lg font-regular leading-lg text-[color:var(--color-text-ai)]", TRIM)}>{card.body}</p>
       ) : (
-        <p className="absolute left-[23px] top-[25px] w-[276px] font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-tag-neutral-text)]">
+        <p className="absolute left-[23px] top-[25px] w-[276px] font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-tag-neutral-text)]">
           {card.body}
         </p>
       )}

@@ -35,11 +35,14 @@
 // six stages (Idea · Schematic · Board · Code · 3D Module · Marketplace; owner:
 // "Picture should be Idea", "drop Parts, keep the 3D Module there") sit under
 // it as names over a thin line each (no numbers: "remove
-// the numbers"; the line is the timeline he asked for: the shown stage's line
-// fills over 4 s and the next stage comes when it is full). The fill runs only
-// while the window is on screen, holds while the pointer or focus is on the
-// stages and carries on from there, stops for good once one is picked (that
-// line stays full), and never moves with reduced motion.
+// the numbers"; the line is the timeline he asked for).
+// 2026-12-08 (owner: "they work as tabs, it shouldn't be like this: as the
+// visitor scrolls, the section stays locked and Idea, Schematic … change with
+// the scroll, as Manufacturing Network already does — hook them on what the
+// platform really has"): the window and its stages are held under the nav
+// while the page scrolls through six stretches, one per stage; each stage's
+// line fills as you pass through it and the next screen comes in. No timer any
+// more: nothing moves unless the visitor scrolls or picks a stage.
 //
 // The prompt bar is real: typing an idea and pressing Enter or the button
 // opens the app Home with the idea filled in (/?prompt=…) — signed out, by way
@@ -53,7 +56,7 @@ import { AiMagicIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ideeza/button";
 import { useEntry } from "@/components/auth/use-entry";
 import { cn } from "@/lib/utils";
-import { TABLET, useMediaQuery } from "./use-media";
+import { REDUCED_MOTION, TABLET, useMediaQuery } from "./use-media";
 
 const ASSET = "/landing/hero/";
 const PLACEHOLDER = "Describe your hardware idea...";
@@ -101,35 +104,6 @@ const STAGES: readonly Stage[] = [
     alt: "A project's page on the IDEEZA Marketplace with its buy box: Main NFT, Physical NFT and Virtual NFT.",
   },
 ];
-
-/** How long each stage stays before the next one comes, while nobody has picked one. */
-const STAGE_MS = 4000;
-
-/** Whether the visitor asked for less motion. */
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = React.useState(false);
-  React.useEffect(() => {
-    const q = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const on = () => setReduced(q.matches);
-    on();
-    q.addEventListener("change", on);
-    return () => q.removeEventListener("change", on);
-  }, []);
-  return reduced;
-}
-
-/** Whether a good part of the element is on screen. */
-function useOnScreen(ref: React.RefObject<HTMLElement | null>) {
-  const [on, setOn] = React.useState(false);
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setOn(entry.isIntersecting), { threshold: 0.35 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ref]);
-  return on;
-}
 
 /** Sends a typed idea to the app Home; an empty submit focuses the field instead. */
 function usePromptSubmit() {
@@ -335,68 +309,99 @@ function HeroPromptBar() {
   );
 }
 
+/** The nav is fixed and 80 px tall; the held window keeps at least this far from the top. */
+const NAV_ROOM = 96;
+/** Below this screen height the window and its stages can't be held on screen together, so they don't pin. */
+const PIN_QUERY = "(min-height: 560px)";
+
 /**
  * The glass window — one frame with the DS glass rim, the stage's screen
- * inside and nothing over it — and under it the run's six stages as a quiet
- * numbered line of words (a tab list: arrows, Home and End move along it).
+ * inside and nothing over it — and under it the run's six stages, a name over
+ * a thin line each (a tab list: arrows, Home and End move along it).
+ *
+ * The window and its stages are held on screen, under the nav, while the page
+ * scrolls on through them: each stage takes an even stretch of that scroll,
+ * its line fills as you pass through it, and the next stage's screen comes in
+ * at the end of it — Idea, Schematic, Board, Code, 3D Module, Marketplace —
+ * then the page moves on. Picking a stage scrolls to its stretch. The window
+ * is sized to the screen's height so it and the stages always fit while held.
+ * On a screen too short to hold them they don't pin, and a stage shows where
+ * it is. Nothing moves on its own.
  */
-function ProductStages() {
-  const wrapRef = React.useRef<HTMLDivElement>(null);
+function ProductStages({ backdrop }: { backdrop?: React.ReactNode }) {
+  const pin = useMediaQuery(PIN_QUERY);
+  const track = React.useRef<HTMLDivElement>(null);
+  const held = React.useRef<HTMLDivElement>(null);
   const tabRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
-  const onScreen = useOnScreen(wrapRef);
-  const reduced = usePrefersReducedMotion();
+  const lineRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
   const [active, setActive] = React.useState(0);
-  const [picked, setPicked] = React.useState(false);
-  const [hovered, setHovered] = React.useState(false);
-  const [focused, setFocused] = React.useState(false);
 
-  const fillRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
-  const runRef = React.useRef<Animation | null>(null);
+  /** Where the held block sticks (centred under the nav when there's room), and how far through the track it is, 0–1. */
+  const measure = React.useCallback(() => {
+    const t = track.current;
+    const p = held.current;
+    if (!t || !p) return null;
+    const stick = Math.max(NAV_ROOM, Math.round(80 + (window.innerHeight - 80 - p.offsetHeight) / 2));
+    const travel = t.offsetHeight - p.offsetHeight;
+    const top = t.getBoundingClientRect().top;
+    return { stick, travel, top, done: travel > 0 ? Math.min(1, Math.max(0, (stick - top) / travel)) : 0 };
+  }, []);
 
-  // The shown stage's line fills over STAGE_MS, and the fill is the clock: when
-  // it is full the next stage comes. Once a stage is picked, or with reduced
-  // motion, the shown stage's line is simply full and nothing moves on.
+  // While held, the stage follows the scroll and each line fills through its stretch.
   React.useEffect(() => {
-    const fill = fillRefs.current[active];
-    if (!fill || reduced || picked) return;
-    const run = fill.animate([{ transform: "translateX(-100%)" }, { transform: "translateX(0)" }], {
-      duration: STAGE_MS,
-      easing: "linear",
-      fill: "forwards",
-    });
-    run.pause();
-    run.onfinish = () => setActive((i) => (i + 1) % STAGES.length);
-    runRef.current = run;
-    return () => {
-      run.onfinish = null;
-      run.cancel();
-      runRef.current = null;
+    if (!pin) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const m = measure();
+      if (!m) return;
+      if (held.current) held.current.style.top = `${m.stick}px`;
+      const at = m.done * STAGES.length;
+      const i = Math.min(STAGES.length - 1, Math.floor(at));
+      setActive(i);
+      lineRefs.current.forEach((line, k) => {
+        if (line) line.style.transform = `scaleX(${k < i ? 1 : k === i ? Math.min(1, at - i) : 0})`;
+      });
     };
-  }, [active, reduced, picked]);
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    const lines = lineRefs.current;
+    const block = held.current;
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      lines.forEach((line) => {
+        if (line) line.style.transform = "";
+      });
+      if (block) block.style.top = "";
+    };
+  }, [pin, measure]);
 
-  // The clock runs only while the window is on screen and nobody is pointing at
-  // or focused on it; it picks up where it stopped.
-  const running = onScreen && !hovered && !focused;
-  React.useEffect(() => {
-    const run = runRef.current;
-    if (!run) return;
-    if (running) run.play();
-    else run.pause();
-  }, [running, active, reduced, picked]);
-
-  const pick = (i: number, focus = false) => {
-    setActive(i);
-    setPicked(true);
-    if (focus) tabRefs.current[i]?.focus();
+  /** Held: a stage scrolls to the middle of its stretch. Not held: it shows where it is. */
+  const go = (i: number, focus = false) => {
+    const next = (i + STAGES.length) % STAGES.length;
+    const m = pin ? measure() : null;
+    if (m) {
+      const trackTop = m.top + window.scrollY;
+      const reduce = window.matchMedia(REDUCED_MOTION).matches;
+      window.scrollTo({ top: trackTop - m.stick + ((next + 0.5) / STAGES.length) * m.travel, behavior: reduce ? "auto" : "smooth" });
+    }
+    setActive(next);
+    if (focus) tabRefs.current[next]?.focus({ preventScroll: true });
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const last = STAGES.length - 1;
     const to =
       event.key === "ArrowRight" || event.key === "ArrowDown"
-        ? (active + 1) % STAGES.length
+        ? active + 1
         : event.key === "ArrowLeft" || event.key === "ArrowUp"
-          ? (active + last) % STAGES.length
+          ? active - 1
           : event.key === "Home"
             ? 0
             : event.key === "End"
@@ -404,108 +409,109 @@ function ProductStages() {
               : null;
     if (to === null) return;
     event.preventDefault();
-    pick(to, true);
+    go(to, true);
   };
 
   const stage = STAGES[active];
 
   return (
-    <div
-      ref={wrapRef}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
-      }}
-    >
-      <div
-        id="hero-stage-panel"
-        role="tabpanel"
-        aria-labelledby={`hero-stage-tab-${stage.id}`}
-        className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[var(--color-bg-page)] shadow-6 md:rounded-3xl"
-      >
-        {STAGES.map((s, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            key={s.id}
-            src={s.src}
-            alt={i === active ? s.alt : ""}
-            aria-hidden={i === active ? undefined : true}
-            width={1800}
-            height={1013}
-            decoding="async"
-            loading={i === 0 ? "eager" : "lazy"}
-            className={cn(
-              "absolute inset-0 block size-full object-cover object-top transition-opacity duration-slow ease-standard motion-reduce:transition-none",
-              i === active ? "opacity-100" : "opacity-0",
-            )}
-          />
-        ))}
-        {/* The Glass effect's lit rim (light from the top left), a 1px DS glass border */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-[inherit] border border-solid border-b-[color:var(--color-glass-border-default)] border-l-[color:var(--color-glass-border-strong)] border-r-[color:var(--color-glass-highlight)] border-t-[color:var(--color-glass-border-default)]"
-        />
-      </div>
-
-      {/* The run's stages under the screen: a name over a thin line each, no boxes. The shown
-          stage's line fills with violet while it waits, so you can see when the next one comes. */}
-      <div
-        role="tablist"
-        aria-label="One IDEEZA AI run, stage by stage"
-        onKeyDown={onKeyDown}
-        className="mt-12 grid grid-cols-3 gap-x-8 gap-y-8 md:mt-16 md:grid-cols-6"
-      >
-        {STAGES.map((s, i) => {
-          const on = i === active;
-          return (
-            <button
-              key={s.id}
-              ref={(el) => {
-                tabRefs.current[i] = el;
-              }}
-              id={`hero-stage-tab-${s.id}`}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              aria-controls="hero-stage-panel"
-              tabIndex={on ? 0 : -1}
-              onClick={() => pick(i)}
-              className="group flex flex-col gap-6 rounded-sm pb-2 text-left font-display focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-border-focus)]"
-            >
-              <span aria-hidden className="relative block h-1 w-full overflow-hidden rounded-full bg-[var(--color-border-default)]">
-                <span
-                  ref={(el) => {
-                    fillRefs.current[i] = el;
-                  }}
-                  className={cn(
-                    "absolute inset-0 block rounded-full bg-[var(--color-bg-brand)]",
-                    on && (picked || reduced) ? "translate-x-0" : "-translate-x-full",
-                  )}
-                />
-              </span>
-              <span
+    <div ref={track} className="relative">
+      <div ref={held} className={pin ? "sticky" : "relative"}>
+        {backdrop}
+        {/* As wide as the screen's height lets the window and its stages fit while held. */}
+        <div className="relative mx-auto w-[min(1058px,calc(100%-32px),calc((100svh-260px)*16/9))] md:w-[min(1058px,calc(100%-32px),calc((100svh-220px)*16/9))]">
+          <div
+            id="hero-stage-panel"
+            role="tabpanel"
+            aria-labelledby={`hero-stage-tab-${stage.id}`}
+            className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[var(--color-bg-page)] shadow-6 md:rounded-3xl"
+          >
+            {STAGES.map((s, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={s.id}
+                src={s.src}
+                alt={i === active ? s.alt : ""}
+                aria-hidden={i === active ? undefined : true}
+                width={1800}
+                height={1013}
+                decoding="async"
+                loading={i === 0 ? "eager" : "lazy"}
                 className={cn(
-                  "text-lg font-medium leading-lg transition-colors duration-fast ease-standard motion-reduce:transition-none",
-                  on
-                    ? "text-[color:var(--color-text-primary)]"
-                    : "text-[color:var(--color-text-tertiary)] group-hover:text-[color:var(--color-text-secondary)]",
+                  "absolute inset-0 block size-full object-cover object-top transition-opacity duration-slow ease-standard motion-reduce:transition-none",
+                  i === active ? "opacity-100" : "opacity-0",
                 )}
-              >
-                {s.label}
-              </span>
-            </button>
-          );
-        })}
+              />
+            ))}
+            {/* The Glass effect's lit rim (light from the top left), a 1px DS glass border */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-[inherit] border border-solid border-b-[color:var(--color-glass-border-default)] border-l-[color:var(--color-glass-border-strong)] border-r-[color:var(--color-glass-highlight)] border-t-[color:var(--color-glass-border-default)]"
+            />
+          </div>
+
+          {/* The run's stages under the screen: a name over a thin line each, no boxes. Every
+              stage passed keeps a full violet line; the shown one's fills as you scroll through it. */}
+          <div
+            role="tablist"
+            aria-label="One IDEEZA AI run, stage by stage"
+            onKeyDown={onKeyDown}
+            className="mt-12 grid grid-cols-3 gap-x-8 gap-y-8 md:mt-16 md:grid-cols-6"
+          >
+            {STAGES.map((s, i) => {
+              const on = i === active;
+              return (
+                <button
+                  key={s.id}
+                  ref={(el) => {
+                    tabRefs.current[i] = el;
+                  }}
+                  id={`hero-stage-tab-${s.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  aria-controls="hero-stage-panel"
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => go(i)}
+                  className="group flex flex-col gap-6 rounded-sm pb-2 text-left font-display focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-border-focus)]"
+                >
+                  <span aria-hidden className="relative block h-1 w-full overflow-hidden rounded-full bg-[var(--color-border-default)]">
+                    <span
+                      ref={(el) => {
+                        lineRefs.current[i] = el;
+                      }}
+                      className={cn(
+                        "absolute inset-0 block origin-left rounded-full bg-[var(--color-bg-brand)]",
+                        // Held, the scroll sets each line; not held, the shown stage's line is full.
+                        !pin && on ? "scale-x-100" : "scale-x-0",
+                      )}
+                    />
+                  </span>
+                  <span
+                    className={cn(
+                      "text-lg font-medium leading-lg transition-colors duration-fast ease-standard motion-reduce:transition-none",
+                      on
+                        ? "text-[color:var(--color-text-primary)]"
+                        : "text-[color:var(--color-text-tertiary)] group-hover:text-[color:var(--color-text-secondary)]",
+                    )}
+                  >
+                    {s.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
+      {/* The scroll the held window plays through: 40 % of the screen's height for each stage. */}
+      {pin ? <div aria-hidden className="h-[240vh]" /> : null}
     </div>
   );
 }
 
 export function LandingHero() {
   return (
-    <section aria-labelledby="landing-hero-title" className="relative isolate overflow-hidden bg-[var(--color-bg-page)]">
+    <section aria-labelledby="landing-hero-title" className="relative isolate overflow-clip bg-[var(--color-bg-page)]">
       {/* ── Block 1: hero y 0–669 ─────────────────────────────────────── */}
       <div className="relative">
         {/* Layers under the headline, in Figma coordinates */}
@@ -544,7 +550,7 @@ export function LandingHero() {
               Speed of Software
             </h1>
             {/* Figma 18532:50396 — Body/XL Medium */}
-            <p className="w-full max-w-[708px] font-display text-2xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
+            <p className="w-full max-w-[708px] font-display text-2xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
               Describe your idea in plain language. IDEEZA AI generates a full 3D<FigmaBreak />
               hardware prototype, PCB, and the code that runs it, all from<FigmaBreak />
               one prompt. No engineering background needed.
@@ -584,42 +590,42 @@ export function LandingHero() {
           (it was at Figma y 1245, under the drone; website plan 2026-12-06 puts the
           product on the first screen). Its two glows come along with it. */}
       <div className="relative pt-16 md:pt-24">
-        <div aria-hidden className="pointer-events-none absolute left-[calc(50%-720px)] top-0 h-full w-[1440px]">
-          {/* Figma 18532:50465 "image 302" — 842 × 1440 laid on its side (Figma matrix), blur 64, 30%; from the window's top edge */}
-          <div className="absolute left-0 top-0 h-[1440px] w-[842px] origin-top-left overflow-hidden opacity-[var(--opacity-disabled)] blur-[32px] [transform:matrix(0,1,1,0,0,0)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`${ASSET}image-302.jpg`}
-              alt=""
-              width={1200}
-              height={2134}
-              className="absolute left-[-0.02%] top-[-2.01%] h-[104.03%] w-[100.04%] max-w-none"
-            />
-          </div>
-          {/* Figma 18532:50467 "image 297" — lavender 40% and black 50% over the photo, blur 164, 30%; behind the window */}
-          <div className="absolute left-[372px] top-[215px] h-[412px] w-[686px] opacity-[var(--opacity-disabled)] blur-[82px]">
-            <div className="absolute inset-0 overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`${ASSET}image-297.png`}
-                alt=""
-                width={2000}
-                height={1121}
-                className="absolute left-[-9.93%] top-[-11.97%] h-[111.97%] w-[119.86%] max-w-none"
-              />
-            </div>
-            <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)]" />
-            <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-disabled)*100%),transparent)]" />
-          </div>
-        </div>
-
         {/* Figma 18532:50469 "Frame 2147224631" — the glass window, now the product's screen
             itself, with the run's stages under it. Its second prompt bar, star texture and
             colour balls are not drawn: the page's prompt bar is right above it (owner,
             2026-12-06: "there is a prompt box above, why another one here?"). */}
-        <div className="relative mx-auto w-[1058px] max-w-[calc(100%-32px)]">
-          <ProductStages />
-        </div>
+        <ProductStages
+          backdrop={
+            <div aria-hidden className="pointer-events-none absolute left-[calc(50%-720px)] top-0 h-full w-[1440px]">
+              {/* Figma 18532:50465 "image 302" — 842 × 1440 laid on its side (Figma matrix), blur 64, 30%; from the window's top edge */}
+              <div className="absolute left-0 top-0 h-[1440px] w-[842px] origin-top-left overflow-hidden opacity-[var(--opacity-disabled)] blur-[32px] [transform:matrix(0,1,1,0,0,0)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`${ASSET}image-302.jpg`}
+                  alt=""
+                  width={1200}
+                  height={2134}
+                  className="absolute left-[-0.02%] top-[-2.01%] h-[104.03%] w-[100.04%] max-w-none"
+                />
+              </div>
+              {/* Figma 18532:50467 "image 297" — lavender 40% and black 50% over the photo, blur 164, 30%; behind the window */}
+              <div className="absolute left-[372px] top-[215px] h-[412px] w-[686px] opacity-[var(--opacity-disabled)] blur-[82px]">
+                <div className="absolute inset-0 overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`${ASSET}image-297.png`}
+                    alt=""
+                    width={2000}
+                    height={1121}
+                    className="absolute left-[-9.93%] top-[-11.97%] h-[111.97%] w-[119.86%] max-w-none"
+                  />
+                </div>
+                <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)]" />
+                <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-disabled)*100%),transparent)]" />
+              </div>
+            </div>
+          }
+        />
       </div>
 
       {/* ── Block 3: the drone over the globe, now after the window (Figma y 669–1245,

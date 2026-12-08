@@ -23,6 +23,10 @@
 //     design (an NFT proves who holds it; it doesn't stop copies). The fix to
 //     Figma's words: "firmware a matching" → "firmware and a matching".
 // Figma's slider and pager went with the grid: nothing hides off to the side.
+//
+// 2026-12-08 (owner: "too text heavy, the paragraphs look bold and are hard to
+// read"): every card's words are Regular (were Medium), one or two short
+// sentences, at most 560 px wide; the screens carry the detail.
 
 import Link from "next/link";
 import { FactoryIcon, LaptopIcon, ShoppingBag01Icon } from "@hugeicons/core-free-icons";
@@ -57,7 +61,7 @@ const CARDS: Card[] = [
     node: "18532:51968",
     icon: { file: "icon-ai-design.svg" }, // Figma 18532:51970
     title: "AI Design Generation", // Figma 18532:51975
-    body: "Create complete hardware designs using AI. Describe your idea and instantly generate PCB layouts, firmware and a matching 3D enclosure. Then ask for a change in plain words: you see what it will redo and what it costs before anything is charged.",
+    body: "Create complete hardware designs using AI. Describe your idea and instantly generate PCB layouts, firmware and a matching 3D enclosure.", // Figma's words
     stage: { src: `${ASSETS}/stage-ai.webp`, width: 1672, height: 941, position: "object-right" },
     screen: {
       src: "/landing/real/ui-ai.webp",
@@ -87,7 +91,7 @@ const CARDS: Card[] = [
     node: "18532:51990",
     icon: { file: "icon-digital-ownership.svg" }, // Figma 18532:51992
     title: "Digital Ownership", // Figma 18532:51997
-    body: "Mint your project as an NFT. Its record on the blockchain shows the collection, the token and who holds it, and goes with it when it sells.",
+    body: "Mint your project as an NFT. Its record on the blockchain shows who holds it, and goes with it when it sells.",
     stage: { src: `${ASSETS}/stage-ownership.webp`, width: 1536, height: 1024 },
     screen: {
       src: "/landing/real/ui-ownership.webp",
@@ -101,7 +105,7 @@ const CARDS: Card[] = [
     id: "marketplace",
     icon: { app: ShoppingBag01Icon },
     title: "Sell on the Marketplace",
-    body: "List the whole project or copies of it as Main, Physical or Virtual NFTs, at your price or as an auction, and earn a royalty each time a copy sells again.",
+    body: "Sell the whole project or its copies as Main, Physical or Virtual NFTs, and earn a royalty on every resale.",
     stage: { src: `${ASSETS}/stage-marketplace.webp`, width: 1536, height: 1024 },
     screen: {
       src: "/landing/real/ui-market.webp",
@@ -115,7 +119,7 @@ const CARDS: Card[] = [
     id: "freelance",
     icon: { app: LaptopIcon },
     title: "Hire Freelancers",
-    body: "Post a job for a board, firmware or a 3D model. Compare the proposals, pay into escrow, and release each milestone when the work is in.",
+    body: "Post a job, compare the proposals, and pay through escrow one milestone at a time.",
     stage: { src: `${ASSETS}/stage-freelance.webp`, width: 1536, height: 1024 },
     screen: {
       src: "/landing/real/ui-freelance.webp",
@@ -129,7 +133,7 @@ const CARDS: Card[] = [
     id: "manufacturing",
     icon: { app: FactoryIcon },
     title: "Get It Manufactured",
-    body: "Send your board to manufacturers who show whether they can build it, compare their quotes side by side, and follow the order until it reaches your door. The manufacturers shown are samples.",
+    body: "Compare quotes from manufacturers side by side, then follow your order until it reaches your door.", // the screen marks each one a sample manufacturer
     stage: { src: `${ASSETS}/stage-manufacturing.webp`, width: 1672, height: 941, position: "object-right" },
     screen: {
       src: "/landing/real/ui-mfg.webp",
@@ -217,7 +221,8 @@ function CardHead({ card, size }: { card: Card; size: "lg" | "md" }) {
   );
 }
 
-const BODY = "font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)]";
+/** A card's words: Regular, one or two short sentences, kept to a readable measure. */
+const BODY = "max-w-[560px] font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-secondary)]";
 const FRAME = "group relative flex flex-col gap-12 rounded-2xl p-8 md:p-12";
 
 export function WhatYouCanDo() {

@@ -49,7 +49,7 @@ function Featured({ e }: { e: IdeezaEvent }) {
             <h2 className="text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)] xl:text-6xl xl:leading-6xl xl:tracking-snug">
               {e.title}
             </h2>
-            <p className="text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">{e.line}</p>
+            <p className="text-xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">{e.line}</p>
           </div>
           <ViewAll big />
         </div>
@@ -69,7 +69,7 @@ function Row({ e }: { e: IdeezaEvent }) {
           <h2 className="text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)] xl:text-6xl xl:leading-6xl xl:tracking-snug">
             {e.title}
           </h2>
-          <p className="text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-tertiary)]">{e.line}</p>
+          <p className="text-xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-tertiary)]">{e.line}</p>
         </div>
         {e.stops ? (
           /* Figma 18542:23914 — the tour's stops, 20 apart, a quiet rule under each but the last. */

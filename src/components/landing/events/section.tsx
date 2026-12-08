@@ -57,7 +57,7 @@ export function Events() {
                   <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_44.568%,var(--color-bg-page)_107.21%)]" />
                   <div className="relative flex flex-col gap-2 font-display">
                     <h3 className="text-3xl font-semibold leading-3xl tracking-slight text-[color:var(--color-text-primary)]">{e.title}</h3>
-                    <p className="text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)]">{e.line}</p>
+                    <p className="text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-secondary)]">{e.line}</p>
                   </div>
                 </div>
               </li>

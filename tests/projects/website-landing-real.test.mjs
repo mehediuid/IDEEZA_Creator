@@ -45,7 +45,8 @@ test("every real screen the landing page names exists, and each section says wha
   assert.ok(srcs.size >= 16, `found ${srcs.size} real screens`);
   for (const src of srcs) assert.ok(existsSync(new URL(`../../public${src}`, import.meta.url)), `${src} exists`);
 
-  assert.match(files["what-you-can-do.tsx"], /before anything is charged/);
+  // The AI card's words are short now (owner 2026-12-08); its screen says nothing is charged until you say go.
+  assert.match(files["what-you-can-do.tsx"], /nothing charged until they say go/);
   assert.match(files["ownership.tsx"], /Selling runs on a test network today\./);
   assert.match(files["manufacturing.tsx"], /The manufacturers shown are samples\./);
 });
@@ -65,11 +66,10 @@ test("the sections no longer carry invented proof or the Figma typo", () => {
 test("the hero's window comes right after the prompt bar, and the drone stage after the window", () => {
   const hero = read("src/components/landing/hero.tsx");
   const bar = hero.indexOf("<HeroPromptBar />");
-  const window = hero.indexOf("<ProductStages />");
+  const window = hero.indexOf("<ProductStages");
   const drone = hero.indexOf("drone.png");
   assert.ok(bar > 0 && window > bar && drone > window, "prompt bar → product window → drone");
-  assert.match(hero, /usePrefersReducedMotion/);
-  assert.match(hero, /useOnScreen/);
+  assert.match(hero, /useMediaQuery\(PIN_QUERY\)/, "held only on a screen tall enough for the window and its stages");
   assert.match(hero, /function HeroPromptBar/);
 });
 
@@ -82,8 +82,7 @@ test("the hero has one prompt bar and no caption; the run's six stages sit under
   const stages = [...hero.matchAll(/label: "([A-Za-z0-9 ]+)",\n\s+src: "\/landing\/real\//g)].map((m) => m[1]);
   assert.deepEqual(stages, ["Idea", "Schematic", "Board", "Code", "3D Module", "Marketplace"]);
   assert.doesNotMatch(drawn, /padStart/, "the stages carry no numbers (owner 2026-12-06)");
-  assert.match(drawn, /\.animate\(\[\{ transform: "translateX\(-100%\)" \}/, "the shown stage's line fills over time");
-  assert.match(drawn, /run\.onfinish = \(\) => setActive/, "the next stage comes when the line is full");
+  assert.match(drawn, /line\.style\.transform = `scaleX\(\$\{k < i \? 1 : k === i \? Math\.min\(1, at - i\) : 0\}\)`/, "the shown stage's line fills as the page scrolls through it (owner 2026-12-08: the scroll, not a timer)");
   const panel = drawn.indexOf('role="tabpanel"');
   const list = drawn.indexOf('role="tablist"');
   assert.ok(panel > 0 && list > panel, "the stages come under the screen, not under the prompt bar");
@@ -195,4 +194,28 @@ test("the top bar shows its links from 768, as many as fit, and only the rest un
   assert.match(nav, /new ResizeObserver\(fit\)/, "measured again on every resize");
   assert.match(nav, /allShown && "md:hidden"/, "the ☰ is there from 768 only while something waits in it");
   assert.match(nav, /inBar\(g\) && "md:hidden"/, "the ☰ menu holds only what the bar couldn't");
+});
+
+test("the hero window is held while the page scrolls through its six stages", () => {
+  const hero = read("src/components/landing/hero.tsx");
+  // Owner 2026-12-08: "the section stays locked and Idea, Schematic … change with the scroll, as Manufacturing Network does".
+  assert.match(hero, /className=\{pin \? "sticky" : "relative"\}/, "the window and its stages stick while the page scrolls");
+  assert.match(hero, /const at = m\.done \* STAGES\.length;/, "each stage takes an even stretch of the scroll");
+  assert.match(hero, /className="h-\[240vh\]"/, "the scroll the window plays through");
+  assert.doesNotMatch(hero, /STAGE_MS|useOnScreen|\.animate\(/, "no timer: nothing moves unless the visitor scrolls or picks a stage");
+  assert.match(hero, /className="relative isolate overflow-clip bg-/, "the hero clips without becoming a scroll box, so the window can stick");
+  assert.match(hero, /window\.scrollTo\(\{ top: trackTop - m\.stick \+ \(\(next \+ 0\.5\) \/ STAGES\.length\) \* m\.travel/, "picking a stage scrolls to its stretch");
+});
+
+test("the landing's paragraphs are Regular, and What You Can Do says each thing in a sentence or two", () => {
+  // Owner 2026-12-08: "the paragraphs look bold and are hard to read; too text heavy".
+  assert.match(read("src/components/landing/section-header.tsx"), /<p className="w-full text-2xl font-regular /, "every section's lead is Regular (it was Semibold)");
+  const wycd = read("src/components/landing/what-you-can-do.tsx");
+  assert.match(wycd, /const BODY = "max-w-\[560px\] font-display text-lg font-regular /, "card words are Regular, at a readable measure");
+  for (const body of [...wycd.matchAll(/^\s+body: "([^"]+)"/gm)].map((m) => m[1])) {
+    assert.ok(body.split(/\s+/).length <= 22, `short enough to read at a glance: ${body}`);
+  }
+  for (const f of ["hero.tsx", "ownership.tsx", "for-everyone.tsx", "manufacturing.tsx", "questions.tsx", "start-free.tsx", "mobile-app.tsx", "ecosystem.tsx"]) {
+    assert.doesNotMatch(read(`src/components/landing/${f}`), /<p className="(?![^"]*whitespace-nowrap)[^"]*\bfont-medium\b/, `${f}: no Medium paragraph (one-line chip labels keep Medium)`);
+  }
 });
