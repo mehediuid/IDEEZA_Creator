@@ -127,9 +127,9 @@ function EcoCard({ card }: { card: Card }) {
         className="pointer-events-none absolute left-[-482px] top-[-186px] h-[684px] w-[1181px] max-w-none -scale-y-100"
       />
       {m ? (
-        <p className={cn("absolute left-[23px] top-[31px] w-[276px] font-display text-lg font-medium leading-lg text-[color:var(--color-text-ai)]", TRIM)}>{card.body}</p>
+        <p className={cn("absolute left-[23px] top-[31px] w-[276px] font-display text-lg font-regular leading-lg text-[color:var(--color-text-ai)]", TRIM)}>{card.body}</p>
       ) : (
-        <p className="absolute left-[23px] top-[25px] w-[276px] font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-tag-neutral-text)]">
+        <p className="absolute left-[23px] top-[25px] w-[276px] font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-tag-neutral-text)]">
           {card.body}
         </p>
       )}
@@ -137,7 +137,7 @@ function EcoCard({ card }: { card: Card }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={card.icon} alt="" width={28} height={28} className="size-[28px] shrink-0" />
         {m ? (
-          <h3 className={cn("whitespace-nowrap font-display text-2xl font-bold leading-2xl text-[color:var(--color-text-ai)]", TRIM)}>{card.name}</h3>
+          <h3 className={cn("whitespace-nowrap font-display text-2xl font-semibold leading-2xl text-[color:var(--color-text-ai)]", TRIM)}>{card.name}</h3>
         ) : (
           <h3 className="whitespace-nowrap font-display text-2xl font-semibold leading-2xl tracking-normal text-[color:var(--color-text-primary)]">{card.name}</h3>
         )}
@@ -196,7 +196,7 @@ export function Ecosystem() {
   const next = CARDS[(front - 1 + count) % count];
 
   return (
-    <section aria-labelledby="ecosystem-title" className="relative overflow-hidden bg-[var(--color-bg-page)] py-40 xl:pb-[154px] xl:pt-[150px]">
+    <section aria-labelledby="ecosystem-title" className="relative overflow-hidden bg-[var(--color-bg-page)] py-40 xl:py-48">
       {/* Figma 18532:53763 "BG 3" — Union grid, mirrored on y */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -215,7 +215,7 @@ export function Ecosystem() {
       </div>
 
       {/* Figma 18532:53766 */}
-      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-24 px-8 xl:gap-48 xl:px-0">
+      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-24 px-8 xl:gap-32 xl:px-0">
         {/* Figma 18532:53767 */}
         <LandingSectionHeader
           id="ecosystem-title"

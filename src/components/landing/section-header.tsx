@@ -41,7 +41,7 @@ export function LandingSectionHeader({
           {title}
         </h2>
         {lead ? (
-          <p className="w-full text-2xl leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
+          <p className="w-full text-2xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
             {lead}
           </p>
         ) : null}

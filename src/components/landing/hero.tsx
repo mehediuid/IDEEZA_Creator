@@ -20,7 +20,39 @@
 // carries the Figma image adjustments (saturation −0.39, tint, exposure,
 // shadows), fitted from the Figma render.
 //
-// Both prompt bars are real: typing an idea and pressing Enter or the button
+// The glass window (Figma's empty window with the second prompt bar) now holds
+// the product itself and sits right under the prompt bar, so the first screen
+// already shows it (website plan 2026-12-06). It is one real screen of the AI
+// workspace — a run of a desk companion robot — in one frame with the DS
+// glass rim. The drone over the globe, every glow and
+// the chips are kept; the drone stage follows the window.
+// Owner on that window (2026-12-06): first "messy, what are all these lines"
+// (it had four frames and the star texture's edges showed as lines), then
+// "there is a prompt box above, why another one?", "why say 'real screens'?"
+// and the stage buttons under the prompt box "are very weird" — but the stages
+// themselves stay ("it may come lower, or be shown another way"). So: no
+// second prompt bar, no caption; the window is just the screen, and the run's
+// six stages (Idea · Schematic · Board · Code · 3D Module · Marketplace; owner:
+// "Picture should be Idea", "drop Parts, keep the 3D Module there") sit under
+// it as names over a thin line each (no numbers: "remove
+// the numbers"; the line is the timeline he asked for).
+// 2026-12-09 (owner: "the whole site shows a lamp; it needs an innovative,
+// aesthetic product that draws people in, the same one through Idea,
+// Schematic, Board, 3D Module and the Marketplace — consistency"): every stage
+// is one product, Desk Companion Robot, a real run of the app on main
+// (Schematic, PCB, Firmware drawn by the app from its parts). The Concept
+// picture and the 3D Module's exploded view are ChatGPT renders of the same
+// robot (context/samples/website-generated-2026-12-09), and the Marketplace
+// stage is that robot's listing.
+// 2026-12-08 (owner: "they work as tabs, it shouldn't be like this: as the
+// visitor scrolls, the section stays locked and Idea, Schematic … change with
+// the scroll, as Manufacturing Network already does — hook them on what the
+// platform really has"): the window and its stages are held under the nav
+// while the page scrolls through six stretches, one per stage; each stage's
+// line fills as you pass through it and the next screen comes in. No timer any
+// more: nothing moves unless the visitor scrolls or picks a stage.
+//
+// The prompt bar is real: typing an idea and pressing Enter or the button
 // opens the app Home with the idea filled in (/?prompt=…) — signed out, by way
 // of Sign up or Sign in, which then carry on to it (useEntry); an empty submit
 // only puts the cursor in the field.
@@ -32,9 +64,54 @@ import { AiMagicIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ideeza/button";
 import { useEntry } from "@/components/auth/use-entry";
 import { cn } from "@/lib/utils";
+import { REDUCED_MOTION, TABLET, useMediaQuery } from "./use-media";
 
 const ASSET = "/landing/hero/";
 const PLACEHOLDER = "Describe your hardware idea...";
+/** On a phone the bar is narrow beside Generate: the same ask, short enough to show whole. */
+const PLACEHOLDER_PHONE = "Describe your idea...";
+
+/** One stage of the run in the glass window: a real screen of the app (public/landing/real). */
+type Stage = { id: string; label: string; src: string; alt: string };
+
+const STAGES: readonly Stage[] = [
+  {
+    id: "idea",
+    label: "Idea",
+    src: "/landing/real/idea.webp",
+    alt: "The IDEEZA AI workspace for Desk Companion Robot: the piece tabs across the top, IDEEZA AI's conversation on the left, and the Concept tab with the AI's picture of the robot, a white desk robot with glowing eyes on a black glass face.",
+  },
+  {
+    id: "schematic",
+    label: "Schematic",
+    src: "/landing/real/schematic.webp",
+    alt: "The workspace's Schematic tab: the robot's sheet in four titled blocks, Connectors, Power, Controller and Peripherals, with USB-C power and charging, an ESP32-S3 module, a round display, a microphone, a speaker and two gear motors. Electrical check: no problems.",
+  },
+  {
+    id: "board",
+    label: "Board",
+    src: "/landing/real/board.webp",
+    alt: "The workspace's PCB tab: the robot's two-layer board, 59 × 50 mm, with its parts in their real packages, placed and routed. Design check: no problems.",
+  },
+  {
+    id: "code",
+    label: "Code",
+    src: "/landing/real/code.webp",
+    alt: "The workspace's Firmware tab: the robot's PlatformIO project, a module for the display, microphone, speaker and motors in its include and src folders, beside src/main.cpp, read only.",
+  },
+  {
+    id: "model",
+    label: "3D Module",
+    src: "/landing/real/model.webp",
+    alt: "The workspace's 3D Module tab, exploded: the robot's face panel, display, head shell, neck servo, circuit board, battery, two wheel motors, glowing waist ring and lower shell. Assembly check: no problems.",
+  },
+  {
+    id: "market",
+    label: "Marketplace",
+    src: "/landing/real/market.webp",
+    alt: "Desk Companion Robot's page on the IDEEZA Marketplace: the robot's picture and its buy box, Main NFT, the whole project, 0.2 ETH, with Physical NFT and Virtual NFT beside it.",
+  },
+];
 
 /** Sends a typed idea to the app Home; an empty submit focuses the field instead. */
 function usePromptSubmit() {
@@ -205,6 +282,7 @@ const FOCUS_RING =
 /** Figma "Frame 1171276462" 18532:50455 — the first prompt bar with the Generate button. */
 function HeroPromptBar() {
   const { inputRef, onSubmit } = usePromptSubmit();
+  const tablet = useMediaQuery(TABLET);
   return (
     <form
       aria-label="Describe your hardware idea"
@@ -222,8 +300,8 @@ function HeroPromptBar() {
         autoComplete="off"
         enterKeyHint="go"
         aria-label="Describe your hardware idea"
-        placeholder={PLACEHOLDER}
-        className="h-[28px] min-w-0 flex-1 bg-transparent font-display text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-primary)] outline-none placeholder:text-[color:var(--color-text-primary)]"
+        placeholder={tablet ? PLACEHOLDER : PLACEHOLDER_PHONE}
+        className="h-[28px] min-w-0 flex-1 bg-transparent font-display text-lg font-medium leading-lg tracking-normal md:text-xl md:leading-xl text-[color:var(--color-text-primary)] outline-none placeholder:text-[color:var(--color-text-primary)]"
       />
       {/* Figma 18532:50459 — A01 Button, Primary XL, icon/ai-magic */}
       <Button
@@ -239,45 +317,209 @@ function HeroPromptBar() {
   );
 }
 
-/** Figma "Frame 1171276462" 18532:51744 — the prompt bar inside the glass window. */
-function WindowPromptBar() {
-  const { inputRef, onSubmit } = usePromptSubmit();
+/** The nav is fixed and 80 px tall; the held window keeps at least this far from the top. */
+const NAV_ROOM = 96;
+/** Below this screen height the window and its stages can't be held on screen together, so they don't pin. */
+const PIN_QUERY = "(min-height: 560px)";
+
+/**
+ * The glass window — one frame with the DS glass rim, the stage's screen
+ * inside and nothing over it — and under it the run's six stages, a name over
+ * a thin line each (a tab list: arrows, Home and End move along it).
+ *
+ * The window and its stages are held on screen, under the nav, while the page
+ * scrolls on through them: each stage takes an even stretch of that scroll,
+ * its line fills as you pass through it, and the next stage's screen comes in
+ * at the end of it — Idea, Schematic, Board, Code, 3D Module, Marketplace —
+ * then the page moves on. Picking a stage scrolls to its stretch. The window
+ * is sized to the screen's height so it and the stages always fit while held.
+ * On a screen too short to hold them they don't pin, and a stage shows where
+ * it is. Nothing moves on its own.
+ */
+function ProductStages({ backdrop }: { backdrop?: React.ReactNode }) {
+  const pin = useMediaQuery(PIN_QUERY);
+  const track = React.useRef<HTMLDivElement>(null);
+  const held = React.useRef<HTMLDivElement>(null);
+  const tabRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
+  const lineRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
+  const [active, setActive] = React.useState(0);
+
+  /** Where the held block sticks (centred under the nav when there's room), and how far through the track it is, 0–1. */
+  const measure = React.useCallback(() => {
+    const t = track.current;
+    const p = held.current;
+    if (!t || !p) return null;
+    const stick = Math.max(NAV_ROOM, Math.round(80 + (window.innerHeight - 80 - p.offsetHeight) / 2));
+    const travel = t.offsetHeight - p.offsetHeight;
+    const top = t.getBoundingClientRect().top;
+    return { stick, travel, top, done: travel > 0 ? Math.min(1, Math.max(0, (stick - top) / travel)) : 0 };
+  }, []);
+
+  // While held, the stage follows the scroll and each line fills through its stretch.
+  React.useEffect(() => {
+    if (!pin) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const m = measure();
+      if (!m) return;
+      if (held.current) held.current.style.top = `${m.stick}px`;
+      const at = m.done * STAGES.length;
+      const i = Math.min(STAGES.length - 1, Math.floor(at));
+      setActive(i);
+      lineRefs.current.forEach((line, k) => {
+        if (line) line.style.transform = `scaleX(${k < i ? 1 : k === i ? Math.min(1, at - i) : 0})`;
+      });
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    const lines = lineRefs.current;
+    const block = held.current;
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      lines.forEach((line) => {
+        if (line) line.style.transform = "";
+      });
+      if (block) block.style.top = "";
+    };
+  }, [pin, measure]);
+
+  /** Held: a stage scrolls to the middle of its stretch. Not held: it shows where it is. */
+  const go = (i: number, focus = false) => {
+    const next = (i + STAGES.length) % STAGES.length;
+    const m = pin ? measure() : null;
+    if (m) {
+      const trackTop = m.top + window.scrollY;
+      const reduce = window.matchMedia(REDUCED_MOTION).matches;
+      window.scrollTo({ top: trackTop - m.stick + ((next + 0.5) / STAGES.length) * m.travel, behavior: reduce ? "auto" : "smooth" });
+    }
+    setActive(next);
+    if (focus) tabRefs.current[next]?.focus({ preventScroll: true });
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const last = STAGES.length - 1;
+    const to =
+      event.key === "ArrowRight" || event.key === "ArrowDown"
+        ? active + 1
+        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+          ? active - 1
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? last
+              : null;
+    if (to === null) return;
+    event.preventDefault();
+    go(to, true);
+  };
+
+  const stage = STAGES[active];
+
   return (
-    <form
-      aria-label="Describe your hardware idea"
-      onSubmit={onSubmit}
-      className={cn(
-        "absolute left-1/2 top-1/2 flex h-[64px] w-[574px] max-w-[calc(100%-32px)] -translate-x-1/2 -translate-y-1/2 items-center gap-6 rounded-2xl bg-[var(--color-bg-page)] py-7 pl-12 pr-12",
-        FOCUS_RING,
-      )}
-    >
-      {/* Figma 18532:51747 — Heading/H3, color/text/ai */}
-      <input
-        ref={inputRef}
-        type="text"
-        name="prompt"
-        autoComplete="off"
-        enterKeyHint="go"
-        aria-label="Describe your hardware idea"
-        placeholder={PLACEHOLDER}
-        className="h-[32px] min-w-0 flex-1 bg-transparent font-display text-3xl font-semibold leading-3xl tracking-slight text-[color:var(--color-text-ai)] outline-none placeholder:text-[color:var(--color-text-ai)]"
-      />
-      {/* Figma 18532:51748 — the sparkle, the bar's send button */}
-      <button
-        type="submit"
-        aria-label="Generate"
-        className="flex size-[28px] shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity duration-fast hover:opacity-[var(--opacity-overlay)] focus-visible:shadow-focus-brand focus-visible:outline-none"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${ASSET}prompt-sparkle.svg`} alt="" width={29.647} height={29.647} className="block size-full max-w-none" />
-      </button>
-    </form>
+    <div ref={track} className="relative">
+      <div ref={held} className={pin ? "sticky" : "relative"}>
+        {backdrop}
+        {/* As wide as the screen's height lets the window and its stages fit while held. */}
+        <div className="relative mx-auto w-[min(1058px,calc(100%-32px),calc((100svh-260px)*16/9))] md:w-[min(1058px,calc(100%-32px),calc((100svh-220px)*16/9))]">
+          <div
+            id="hero-stage-panel"
+            role="tabpanel"
+            aria-labelledby={`hero-stage-tab-${stage.id}`}
+            className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[var(--color-bg-page)] shadow-6 md:rounded-3xl"
+          >
+            {STAGES.map((s, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={s.id}
+                src={s.src}
+                alt={i === active ? s.alt : ""}
+                aria-hidden={i === active ? undefined : true}
+                width={1800}
+                height={1013}
+                decoding="async"
+                loading={i === 0 ? "eager" : "lazy"}
+                className={cn(
+                  "absolute inset-0 block size-full object-cover object-top transition-opacity duration-slow ease-standard motion-reduce:transition-none",
+                  i === active ? "opacity-100" : "opacity-0",
+                )}
+              />
+            ))}
+            {/* The Glass effect's lit rim (light from the top left), a 1px DS glass border */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-[inherit] border border-solid border-b-[color:var(--color-glass-border-default)] border-l-[color:var(--color-glass-border-strong)] border-r-[color:var(--color-glass-highlight)] border-t-[color:var(--color-glass-border-default)]"
+            />
+          </div>
+
+          {/* The run's stages under the screen: a name over a thin line each, no boxes. Every
+              stage passed keeps a full violet line; the shown one's fills as you scroll through it. */}
+          <div
+            role="tablist"
+            aria-label="One IDEEZA AI run, stage by stage"
+            onKeyDown={onKeyDown}
+            className="mt-12 grid grid-cols-3 gap-x-8 gap-y-8 md:mt-16 md:grid-cols-6"
+          >
+            {STAGES.map((s, i) => {
+              const on = i === active;
+              return (
+                <button
+                  key={s.id}
+                  ref={(el) => {
+                    tabRefs.current[i] = el;
+                  }}
+                  id={`hero-stage-tab-${s.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  aria-controls="hero-stage-panel"
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => go(i)}
+                  className="group flex flex-col gap-6 rounded-sm pb-2 text-left font-display focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-border-focus)]"
+                >
+                  <span aria-hidden className="relative block h-1 w-full overflow-hidden rounded-full bg-[var(--color-border-default)]">
+                    <span
+                      ref={(el) => {
+                        lineRefs.current[i] = el;
+                      }}
+                      className={cn(
+                        "absolute inset-0 block origin-left rounded-full bg-[var(--color-bg-brand)]",
+                        // Held, the scroll sets each line; not held, the shown stage's line is full.
+                        !pin && on ? "scale-x-100" : "scale-x-0",
+                      )}
+                    />
+                  </span>
+                  <span
+                    className={cn(
+                      "text-lg font-medium leading-lg transition-colors duration-fast ease-standard motion-reduce:transition-none",
+                      on
+                        ? "text-[color:var(--color-text-primary)]"
+                        : "text-[color:var(--color-text-tertiary)] group-hover:text-[color:var(--color-text-secondary)]",
+                    )}
+                  >
+                    {s.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      {/* The scroll the held window plays through: 40 % of the screen's height for each stage. */}
+      {pin ? <div aria-hidden className="h-[240vh]" /> : null}
+    </div>
   );
 }
 
 export function LandingHero() {
   return (
-    <section aria-labelledby="landing-hero-title" className="relative isolate overflow-hidden bg-[var(--color-bg-page)]">
+    <section aria-labelledby="landing-hero-title" className="relative isolate overflow-clip bg-[var(--color-bg-page)]">
       {/* ── Block 1: hero y 0–669 ─────────────────────────────────────── */}
       <div className="relative">
         {/* Layers under the headline, in Figma coordinates */}
@@ -316,7 +558,7 @@ export function LandingHero() {
               Speed of Software
             </h1>
             {/* Figma 18532:50396 — Body/XL Medium */}
-            <p className="w-full max-w-[708px] font-display text-2xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
+            <p className="w-full max-w-[708px] font-display text-2xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
               Describe your idea in plain language. IDEEZA AI generates a full 3D<FigmaBreak />
               hardware prototype, PCB, and the code that runs it, all from<FigmaBreak />
               one prompt. No engineering background needed.
@@ -352,9 +594,53 @@ export function LandingHero() {
         </div>
       </div>
 
-      {/* ── Block 2: hero y 669–2194 (layers at Figma y − 669) ──────────── */}
-      <div className="relative pb-[229px] pt-[576px]">
-        <div aria-hidden className="pointer-events-none absolute left-[calc(50%-720px)] top-0 h-full w-[1440px]">
+      {/* ── Block 2: the product window, right under the prompt bar ─────────
+          (it was at Figma y 1245, under the drone; website plan 2026-12-06 puts the
+          product on the first screen). Its two glows come along with it. */}
+      <div className="relative pt-16 md:pt-24">
+        {/* Figma 18532:50469 "Frame 2147224631" — the glass window, now the product's screen
+            itself, with the run's stages under it. Its second prompt bar, star texture and
+            colour balls are not drawn: the page's prompt bar is right above it (owner,
+            2026-12-06: "there is a prompt box above, why another one here?"). */}
+        <ProductStages
+          backdrop={
+            <div aria-hidden className="pointer-events-none absolute left-[calc(50%-720px)] top-0 h-full w-[1440px]">
+              {/* Figma 18532:50465 "image 302" — 842 × 1440 laid on its side (Figma matrix), blur 64, 30%; from the window's top edge */}
+              <div className="absolute left-0 top-0 h-[1440px] w-[842px] origin-top-left overflow-hidden opacity-[var(--opacity-disabled)] blur-[32px] [transform:matrix(0,1,1,0,0,0)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`${ASSET}image-302.jpg`}
+                  alt=""
+                  width={1200}
+                  height={2134}
+                  className="absolute left-[-0.02%] top-[-2.01%] h-[104.03%] w-[100.04%] max-w-none"
+                />
+              </div>
+              {/* Figma 18532:50467 "image 297" — lavender 40% and black 50% over the photo, blur 164, 30%; behind the window */}
+              <div className="absolute left-[372px] top-[215px] h-[412px] w-[686px] opacity-[var(--opacity-disabled)] blur-[82px]">
+                <div className="absolute inset-0 overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`${ASSET}image-297.png`}
+                    alt=""
+                    width={2000}
+                    height={1121}
+                    className="absolute left-[-9.93%] top-[-11.97%] h-[111.97%] w-[119.86%] max-w-none"
+                  />
+                </div>
+                <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)]" />
+                <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-disabled)*100%),transparent)]" />
+              </div>
+            </div>
+          }
+        />
+      </div>
+
+      {/* ── Block 3: the drone over the globe, now after the window (Figma y 669–1245,
+          layers at Figma y − 669). Its glows sit under everything, so they reach up
+          behind the window without covering it. ─────────────────────────────── */}
+      <div aria-hidden className="pointer-events-none relative h-[640px]">
+        <div className="absolute left-[calc(50%-720px)] top-0 h-full w-[1440px]">
           {/* Figma 18532:46270 "Frame 2147224629" / Layer_1 — the globe line art (70%), exported.
               The frame's bottom layer, so it sits under everything (below z 0 in the section). */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -372,7 +658,7 @@ export function LandingHero() {
             alt=""
             width={1009}
             height={938}
-            className="absolute left-[217px] top-[-139px] h-[938px] w-[1009px] max-w-none"
+            className="absolute left-[217px] top-[-139px] -z-sticky h-[938px] w-[1009px] max-w-none"
           />
           {/* Figma 18532:50463 "Ellipse 1657" — #030612, blur 270 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -381,7 +667,7 @@ export function LandingHero() {
             alt=""
             width={1823}
             height={938}
-            className="absolute left-[-203px] top-[291px] h-[938px] w-[1823px] max-w-none"
+            className="absolute left-[-203px] top-[291px] -z-sticky h-[938px] w-[1823px] max-w-none"
           />
           {/* Figma 18532:50464 — the drone, 482 × 482 rotated −6.37° about its top-left */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -392,17 +678,6 @@ export function LandingHero() {
             height={482}
             className="absolute left-[497.455px] top-[9px] size-[482px] max-w-none origin-top-left rotate-[6.367deg]"
           />
-          {/* Figma 18532:50465 "image 302" — 842 × 1440 laid on its side (Figma matrix), blur 64, 30% */}
-          <div className="absolute left-0 top-0 h-[1440px] w-[842px] origin-top-left overflow-hidden opacity-[var(--opacity-disabled)] blur-[32px] [transform:matrix(0,1,1,0,0,514)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`${ASSET}image-302.jpg`}
-              alt=""
-              width={1200}
-              height={2134}
-              className="absolute left-[-0.02%] top-[-2.01%] h-[104.03%] w-[100.04%] max-w-none"
-            />
-          </div>
           {/* Figma 18532:50466 "Rectangle 42389" — dark band, 70%, blur 34 (its 3px background blur is not drawn) */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -411,72 +686,6 @@ export function LandingHero() {
             width={1508}
             height={456.5}
             className="absolute left-[-34px] top-[523.5px] h-[456.5px] w-[1508px] max-w-none"
-          />
-          {/* Figma 18532:50467 "image 297" — lavender 40% and black 50% over the photo, blur 164, 30% */}
-          <div className="absolute left-[372px] top-[743px] h-[412px] w-[686px] opacity-[var(--opacity-disabled)] blur-[82px]">
-            <div className="absolute inset-0 overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`${ASSET}image-297.png`}
-                alt=""
-                width={2000}
-                height={1121}
-                className="absolute left-[-9.93%] top-[-11.97%] h-[111.97%] w-[119.86%] max-w-none"
-              />
-            </div>
-            <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)]" />
-            <div className="absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-disabled)*100%),transparent)]" />
-          </div>
-        </div>
-
-        {/* Figma 18532:50469 "Frame 2147224631" — the glass window: white 2%, radius 36, Glass (frost 74).
-            Drawn without the frost and the 2% fill (the DS has no blur), at the DS 3xl radius; what
-            shows through is already blurred art. */}
-        <div className="relative mx-auto h-[720px] w-[1058px] max-w-[calc(100%-32px)] overflow-hidden rounded-3xl max-md:h-[480px]">
-          <div aria-hidden className="pointer-events-none absolute left-[calc(50%-529px)] top-[calc(50%-360px)] h-[720px] w-[1058px]">
-            {/* Figma 18532:50470 "Star texture" — exported */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`${ASSET}star-texture.png`}
-              alt=""
-              width={1000.5}
-              height={720}
-              className="absolute left-[28.995px] top-0 h-[720px] w-[1000.5px] max-w-none mix-blend-plus-lighter"
-            />
-            {/* Figma 18532:51721 "Color Ball" — Ellipse 1665 (violet) and 1666 (blue, mirrored) */}
-            <Glow className="left-[215px] top-[258px] h-[231px] w-[293px]" bleed="inset-[-96.97%_-76.45%]" src="colorball-1665.svg" w={741} h={679} />
-            <Glow flip className="left-[549px] top-[258px] h-[231px] w-[293px]" bleed="inset-[-96.97%_-76.45%]" src="colorball-1666.svg" w={741} h={679} />
-            {/* Figma 18532:51724 / 18532:51734 — the glowing ends of the bar: 5 visible strokes each
-                (the 4 rectangles at 0% opacity in each group are not drawn) */}
-            <div className="max-md:hidden">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <Glow
-                  key={`l${i}`}
-                  className="left-[245.29px] top-[327px] h-[64px] w-[187.412px]"
-                  bleed="inset-[-29.8%_-10.17%]"
-                  src="edge-left-b.svg"
-                  w={226}
-                  h={101}
-                />
-              ))}
-              {[0, 1, 2, 3, 4].map((i) => (
-                <Glow
-                  key={`r${i}`}
-                  flip
-                  className="left-[624.35px] top-[327px] h-[64px] w-[187.412px]"
-                  bleed="inset-[-29.8%_-10.17%]"
-                  src="edge-right-b.svg"
-                  w={226}
-                  h={101}
-                />
-              ))}
-            </div>
-          </div>
-          <WindowPromptBar />
-          {/* The Glass effect's lit rim (light from the top left), a 1px DS glass border */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[inherit] border border-solid border-b-[color:var(--color-glass-border-default)] border-l-[color:var(--color-glass-border-strong)] border-r-[color:var(--color-glass-highlight)] border-t-[color:var(--color-glass-border-default)]"
           />
         </div>
       </div>

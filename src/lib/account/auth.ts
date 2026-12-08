@@ -168,23 +168,71 @@ export function signedOutPath(pathname: string, search: string, accounts: Accoun
   return `${signedOutHome(accounts)}?next=${encodeURIComponent(pathname + search)}`;
 }
 
-/** A path to return to after signing in: this app's own, never Sign in or Sign up again. */
+/** A path to return to after signing in: this app's own, never Sign in or Sign up
+ *  again (those would send you round in a loop). An open page is kept, so Join on a
+ *  hackathon page (`/hackathons/<slug>?join=1`) comes back there to join. */
 export function safeNext(raw: string | null | undefined): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) return "";
-  return isOpenPath(raw.split(/[?#]/)[0]) ? "" : raw;
+  return isWayInPath(raw.split(/[?#]/)[0]) ? "" : raw;
+}
+
+/** Sign up and Sign in (and the pages inside them), on the web and the phone. */
+export function isWayInPath(pathname: string): boolean {
+  return /^(\/m)?\/(sign-up|sign-in)(\/|$)/.test(pathname);
 }
 
 /** The pages anyone can open: Sign up, Sign in and the public website — the
- *  landing page (/landing) and the Events pages (/events, /events/<slug>).
+ *  landing page (/landing), Pricing (/pricing), the Events pages (/events,
+ *  /events/<slug>) and the Hackathon pages.
  *  Every other page needs you signed in. */
 export function isOpenPath(pathname: string): boolean {
-  return /^\/(sign-up|sign-in|landing|events|hackathons)(\/|$)/.test(pathname);
+  return /^\/(sign-up|sign-in|landing|pricing|events|hackathons)(\/|$)/.test(pathname);
 }
 
 /** The mobile prototype (/m) runs its own way in: Welcome, guest Feed and its
  *  own Sign in, so the web's gate leaves its pages alone. */
 export function isMobilePath(pathname: string): boolean {
   return /^\/m(\/|$)/.test(pathname);
+}
+
+/** The app's pages that need you signed in, by the first part of their address: the page
+ *  folders of src/app with the route groups opened up ("" is Home), less the open ones, the
+ *  mobile prototype and the API. A guard test keeps it equal to the folders. */
+export const APP_SECTIONS = [
+  "",
+  "3d",
+  "ai",
+  "balance",
+  "blog",
+  "brief",
+  "build",
+  "chat",
+  "code",
+  "creators",
+  "freelance",
+  "history",
+  "innovations",
+  "manufacturing",
+  "marketplace",
+  "messages",
+  "notifications",
+  "parts",
+  "pcb",
+  "preview",
+  "project",
+  "projects",
+  "settings",
+  "tutorials",
+  "wiring",
+] as const;
+
+const APP_SECTION = new RegExp(`^/(?:$|(?:${APP_SECTIONS.filter(Boolean).join("|")})(?:/|$))`);
+
+/** Whether a page asks a signed-out visitor to sign in: one of the app's own pages. An
+ *  address that is no page of the app (a typo such as /landing-x) is left alone, so it shows
+ *  "This page doesn't exist" instead of sending the visitor to Sign up. */
+export function needsSignIn(pathname: string): boolean {
+  return !isOpenPath(pathname) && !isMobilePath(pathname) && APP_SECTION.test(pathname);
 }
 
 /** The one question is asked once, right after verifying, when the link didn't say. */
@@ -741,5 +789,6 @@ export function useAuth(): {
  *  visitor to Home's own address (nothing but utm_ tags) sees the landing page;
  *  to any other page but the open ones (`isOpenPath`) and the mobile
  *  prototype's (`isMobilePath`), Sign in, or Sign up when this browser has no
- *  account, carrying the page they opened (`next`). */
-export const AUTH_PREPAINT = `(function(){try{var p=location.pathname;if(/^\\/(sign-up|sign-in|landing|events|hackathons|m)(\\/|$)/.test(p))return;var a=JSON.parse(localStorage.getItem("${ACCOUNTS_KEY}")||"[]"),s=JSON.parse(localStorage.getItem("${SESSION_KEY}")||"null");if(!Array.isArray(a))a=[];var e=s&&typeof s.email==="string"?s.email.trim().toLowerCase():"";for(var i=0;i<a.length;i++)if(a[i]&&e&&a[i].email===e&&a[i].verifiedAt)return;document.documentElement.style.visibility="hidden";var q=location.search,t=!q||q.slice(1).split("&").every(function(k){return k.indexOf("utm_")===0});location.replace(p==="/"&&t?"/landing"+q:(a.length?"/sign-in":"/sign-up")+"?next="+encodeURIComponent(p+q));}catch(x){}})();`;
+ *  account, carrying the page they opened (`next`). An address that is no page
+ *  of the app (`needsSignIn`) is left alone: it shows the not-found page. */
+export const AUTH_PREPAINT = `(function(){try{var p=location.pathname;if(/^\\/(sign-up|sign-in|landing|pricing|events|hackathons|m)(\\/|$)/.test(p))return;if(!/^\\/(?:$|(?:${APP_SECTIONS.filter(Boolean).join("|")})(?:\\/|$))/.test(p))return;var a=JSON.parse(localStorage.getItem("${ACCOUNTS_KEY}")||"[]"),s=JSON.parse(localStorage.getItem("${SESSION_KEY}")||"null");if(!Array.isArray(a))a=[];var e=s&&typeof s.email==="string"?s.email.trim().toLowerCase():"";for(var i=0;i<a.length;i++)if(a[i]&&e&&a[i].email===e&&a[i].verifiedAt)return;document.documentElement.style.visibility="hidden";var q=location.search,t=!q||q.slice(1).split("&").every(function(k){return k.indexOf("utm_")===0});location.replace(p==="/"&&t?"/landing"+q:(a.length?"/sign-in":"/sign-up")+"?next="+encodeURIComponent(p+q));}catch(x){}})();`;

@@ -212,8 +212,8 @@ function TopCards({ board }: { board: Row[] }) {
             </div>
             <div className="flex flex-1 flex-col gap-6 px-8 pb-8 pt-8 md:px-10 md:pb-10">
               <div className="flex flex-col gap-2">
-                <span className="flex min-w-0 items-center gap-3">
-                  <h3 className="truncate text-2xl font-semibold leading-2xl text-[color:var(--color-text-primary)]">{r.p.name}</h3>
+                <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                  <h3 className="max-w-full truncate text-2xl font-semibold leading-2xl text-[color:var(--color-text-primary)]">{r.p.name}</h3>
                   <ModeChip rank={r.rank} />
                 </span>
                 <WhereLine r={r} />
@@ -292,8 +292,8 @@ function People({ board, open }: { board: Row[]; open: boolean }) {
             <span className="w-[28px] shrink-0 text-center font-display text-lg font-semibold tabular-nums text-[color:var(--color-text-secondary)]">{r.rank}</span>
             <Initials name={r.p.name} className="size-[44px] text-md" />
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="flex min-w-0 items-center gap-3">
-                <span className="truncate text-xl font-medium leading-xl text-[color:var(--color-text-primary)]">{r.p.name}</span>
+              <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="max-w-full truncate text-xl font-medium leading-xl text-[color:var(--color-text-primary)]">{r.p.name}</span>
                 {r.p.moved ? (
                   <span className={cn("shrink-0 text-md font-medium leading-md tabular-nums", r.p.moved > 0 ? "text-[color:var(--color-text-success)]" : "text-[color:var(--color-text-error)]")} aria-label={r.p.moved > 0 ? `up ${r.p.moved} places` : `down ${-r.p.moved} places`}>
                     {r.p.moved > 0 ? "▲" : "▼"}

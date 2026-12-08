@@ -4,6 +4,7 @@ import { LandingNav } from "@/components/landing/nav";
 import { EventDetail } from "@/components/landing/events/event-detail";
 import { LandingFooter } from "@/components/landing/footer";
 import { EVENTS, eventBySlug } from "@/components/landing/events/data";
+import { shareMetaOf } from "@/lib/site/meta";
 
 export function generateStaticParams() {
   return EVENTS.map((e) => ({ slug: e.slug }));
@@ -11,7 +12,9 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const event = eventBySlug((await params).slug);
-  return event ? { title: `${event.title} · IDEEZA`, description: event.line } : {};
+  if (!event) return {};
+  const title = `${event.title} · IDEEZA`;
+  return { title, description: event.line, ...shareMetaOf(title, event.line, `/events/${event.slug}`) };
 }
 
 // One event's page — Figma IDEEZA Website V-2, "Event for Join Waitlist- Details

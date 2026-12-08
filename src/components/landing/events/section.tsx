@@ -30,7 +30,7 @@ import { EVENTS } from "./data";
 export function Events() {
   return (
     <section aria-labelledby="events-title" className="relative bg-[var(--color-bg-page)]">
-      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-24 px-8 py-40 xl:gap-48 xl:px-0 xl:py-[150px]">
+      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-24 px-8 py-40 xl:gap-32 xl:px-0 xl:py-48">
         {/* Figma 18542:23874 — the eyebrow, Display/MD title and lead (centred, as every landing section). */}
         <LandingSectionHeader
           id="events-title"
@@ -56,8 +56,8 @@ export function Events() {
                   />
                   <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_44.568%,var(--color-bg-page)_107.21%)]" />
                   <div className="relative flex flex-col gap-2 font-display">
-                    <h3 className="text-4xl font-semibold leading-4xl tracking-close text-[color:var(--color-text-primary)]">{e.title}</h3>
-                    <p className="text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">{e.line}</p>
+                    <h3 className="text-3xl font-semibold leading-3xl tracking-slight text-[color:var(--color-text-primary)]">{e.title}</h3>
+                    <p className="text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-secondary)]">{e.line}</p>
                   </div>
                 </div>
               </li>

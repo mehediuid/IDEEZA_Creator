@@ -11,6 +11,8 @@ import { Events } from "@/components/landing/events/section";
 import { Manufacturing } from "@/components/landing/manufacturing";
 import { Ecosystem } from "@/components/landing/ecosystem";
 import { MobileApp } from "@/components/landing/mobile-app";
+import { StartFree } from "@/components/landing/start-free";
+import { Questions } from "@/components/landing/questions";
 import { FinalCta } from "@/components/landing/final-cta";
 import { LandingFooter } from "@/components/landing/footer";
 
@@ -41,6 +43,9 @@ export default function LandingPage() {
         <Ecosystem />
         <Events />
         <MobileApp />
+        {/* Added 2026-12-06 (website plan): what it costs, and the questions a visitor asks. */}
+        <StartFree />
+        <Questions />
         <FinalCta />
       </main>
       <LandingFooter />

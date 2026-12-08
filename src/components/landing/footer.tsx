@@ -44,7 +44,7 @@ const COLUMNS: { title: string; node: string; width: string; links: FooterLink[]
       { label: "Air Drop" },
       { label: "I'm Manufacturer" },
       { label: "NFT Marketplace", href: "/marketplace" },
-      { label: "Pricing", href: "/settings/plan" },
+      { label: "Pricing", href: "/pricing" },
       { label: "Mobile App", href: "#mobile-app" },
       { label: "Success Story" },
       { label: "Sign In", href: "/sign-in" },
@@ -150,7 +150,7 @@ function Newsletter() {
       {/* Figma I18590:19178;18590:16594 (gap 16) */}
       <div className="flex w-full flex-col gap-8">
         <h2 className="text-md font-semibold leading-md tracking-wide text-[color:var(--color-text-primary)]">Newsletter</h2>
-        <p className="text-md font-medium leading-md tracking-normal text-[color:var(--color-text-tertiary)]">
+        <p className="text-md font-regular leading-md tracking-normal text-[color:var(--color-text-tertiary)]">
           A monthly digest of the latest news, articles, and resources.
         </p>
       </div>
@@ -262,7 +262,7 @@ export function LandingFooter() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`${ASSET}/logo.svg`} alt="IDEEZA" width={68.8} height={28.868} className="mt-2 block h-auto w-[64px]" />
               </Link>
-              <p className="text-md font-medium leading-md tracking-normal text-[color:var(--color-text-tertiary)] md:whitespace-nowrap">
+              <p className="text-md font-regular leading-md tracking-normal text-[color:var(--color-text-tertiary)] md:whitespace-nowrap">
                 © 2026 ideeza.com Technology Limited. All rights reserved.
               </p>
             </div>
