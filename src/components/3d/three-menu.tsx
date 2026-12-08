@@ -7,6 +7,7 @@
 
 import * as React from "react";
 import { C } from "@/lib/pcb/colors";
+import { useEditorPlace } from "@/components/manual/editor-place";
 import { dispatchThreeAction, THREE_NOT_BUILT, type ThreeAction } from "./three-menu-bar";
 import { openReportProblem } from "@/lib/support/open-report";
 import { openTourGuide, openTutorialTab, startTourChapter } from "@/lib/tour/open";
@@ -95,6 +96,7 @@ const MENUS: Record<string, MenuItem[]> = {
 export function ThreeMenu() {
   const [open, setOpen] = React.useState<string | null>(null);
   const ref = React.useRef<HTMLDivElement>(null);
+  const place = useEditorPlace();
 
   React.useEffect(() => {
     if (!open) return;
@@ -122,7 +124,8 @@ export function ThreeMenu() {
         display: "flex",
         alignItems: "center",
         gap: "var(--spacing-7)",
-        marginLeft: "var(--spacing-12)",
+        // Inside IDEEZA AI's canvas the editor's name sits in the workspace header: the menus start at the edge.
+        marginLeft: place && !place.title ? 0 : "var(--spacing-12)",
       }}
     >
       {Object.keys(MENUS).map((label) => (

@@ -8,6 +8,8 @@
 
 import type { BuildJob, BuildProduct } from "../create/history";
 import {
+  CODE_LAYOUT,
+  PCB_LAYOUT,
   SEED_FAILED_MESSAGE,
   SEED_KEYS,
   decideSeed,
@@ -148,7 +150,10 @@ export function ensureSeeded(
   const rawRecord = read(storage, recKey);
   if (rawRecord !== null) {
     const existing = normalizeSeed(rawRecord);
-    if (existing) return { status: "exists", record: existing };
+    if (existing) {
+      const due = { pcb: relayoutDue(scope, built, existing, storage), code: codeRelayoutDue(scope, built, existing, storage) };
+      return due.pcb || due.code ? relayout(scope, built, existing, storage, due) : { status: "exists", record: existing };
+    }
   }
 
   const plan = seedPlanOf(job, built.product, built.ref.version);
@@ -200,6 +205,77 @@ export function ensureSeeded(
   } catch {
     tx.rollback();
     return { status: "failed", record: null, message: SEED_FAILED_MESSAGE };
+  }
+}
+
+/** A seed whose PCB document is still the build's, untouched since it was written, but drawn with an older sheet and
+ *  board layout than PCB_LAYOUT (owner 2026-12-07: "arrange the parts so it looks real"): it is drawn again from the
+ *  same build and version. A document the maker changed, or one from another build or version, is never touched. */
+export function relayoutDue(scope: EditorScope, built: SeedBuilt | null, record: EditorSeed, storage: SeedStorage): boolean {
+  const job = built?.ref.job;
+  const r = record.reports.pcb;
+  if (!built || !job || !r || r.units === 0 || r.layout === PCB_LAYOUT) return false;
+  if (record.from.buildId !== job.id || record.from.productId !== built.product.id) return false;
+  if (versionOfKey(record, "pcb") !== built.ref.version) return false;
+  const seeded = record.seeded.pcb;
+  const raw = read(storage, editorDocKey("pcb", scope));
+  return seeded !== undefined && raw !== null && fingerprintOf("pcb", raw) === seeded;
+}
+
+/** A seed whose firmware was written in an older way (the one-file sketch, before the firmware was a project with its
+ *  folders — CODE_LAYOUT; owner 2026-12-08) and is untouched since: it is written again from the same build and
+ *  version. Files the maker changed, or from another build or version, are never touched. */
+export function codeRelayoutDue(scope: EditorScope, built: SeedBuilt | null, record: EditorSeed, storage: SeedStorage): boolean {
+  const job = built?.ref.job;
+  const r = record.reports.code;
+  if (!built || !job || !r || "noMcu" in r || r.layout === CODE_LAYOUT) return false;
+  if (record.from.buildId !== job.id || record.from.productId !== built.product.id) return false;
+  if (versionOfKey(record, "code.files") !== built.ref.version) return false;
+  const seeded = record.seeded["code.files"];
+  const raw = read(storage, editorDocKey("code.files", scope));
+  return seeded !== undefined && raw !== null && fingerprintOf("code.files", raw) === seeded;
+}
+
+/** The PCB document drawn again in the current layout (settings kept, as a seed keeps them), and the firmware written
+ *  again as a project — each only where `due` says — with the record's fingerprints and reports; a refused write leaves
+ *  all of them as they were. */
+function relayout(
+  scope: EditorScope,
+  built: SeedBuilt,
+  existing: EditorSeed,
+  storage: SeedStorage,
+  due: { pcb: boolean; code: boolean },
+): EnsureResult {
+  const plan = seedPlanOf(built.ref.job!, built.product, built.ref.version);
+  const pcb = due.pcb && plan.docs.pcb !== undefined && !!plan.reports.pcb;
+  const code = due.code && plan.docs["code.files"] !== undefined && !!plan.reports.code;
+  if (!pcb && !code) return { status: "exists", record: existing };
+  const writes: Array<[string, string]> = [];
+  const seeded = { ...existing.seeded };
+  const reports = { ...existing.reports };
+  if (pcb) {
+    const docKey = editorDocKey("pcb", scope);
+    const raw = serializeSeedDoc("pcb", plan.docs.pcb, read(storage, docKey));
+    writes.push([docKey, raw]);
+    seeded.pcb = fingerprintOf("pcb", raw)!;
+    reports.pcb = plan.reports.pcb;
+  }
+  if (code) {
+    const docKey = editorDocKey("code.files", scope);
+    const raw = serializeSeedDoc("code.files", plan.docs["code.files"], read(storage, docKey));
+    writes.push([docKey, raw]);
+    seeded["code.files"] = fingerprintOf("code.files", raw)!;
+    reports.code = plan.reports.code;
+  }
+  const record: EditorSeed = { ...existing, seeded, reports };
+  const tx = new Tx(storage);
+  try {
+    for (const [k, raw] of writes) tx.set(k, raw);
+    tx.set(seedRecordKey(scope), JSON.stringify(record));
+    return { status: "exists", record };
+  } catch {
+    tx.rollback();
+    return { status: "exists", record: existing };
   }
 }
 

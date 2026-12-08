@@ -69,6 +69,8 @@ export function Tag(props: TagProps) {
       : cn("bg-bg-surface-raised text-text-primary ring-border", interactive && "hover:bg-bg-subtle hover:ring-border-strong"),
     disabled && "opacity-[var(--opacity-disabled)]",
     interactive ? "cursor-pointer" : disabled && props.onClick ? "cursor-not-allowed" : undefined,
+    // Disabled from outside (a disabled <fieldset> around it) looks the same as the prop.
+    props.onClick && "disabled:cursor-not-allowed disabled:opacity-[var(--opacity-disabled)] disabled:hover:bg-bg-surface-raised disabled:hover:ring-border",
     className,
   );
 

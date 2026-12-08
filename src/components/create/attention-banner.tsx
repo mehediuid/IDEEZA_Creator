@@ -18,29 +18,27 @@
 //     sidebar's History row stays on independently (until the user
 //     actually resolves the situation), so dismiss never hides the
 //     underlying signal.
-//   • Sits top-centre of the page (frame 20) so it can't occlude
-//     the prompt bar — via the shared `ToastLayer` (src/app/layout.tsx),
-//     portalled into its "attention" slot so it can never overlap the
-//     video-render toasts, which live in the same layer's "render" slot.
-//     The page is main, not the window: the layer spans main's edges,
-//     which this measures, so the toast centres beside the sidebar too.
+//   • Sits in the bottom-right corner as one quiet card (CornerNotice;
+//     owner 2026-12-08: top-centre it covered Home's heading and prompt —
+//     "it shouldn't cover the content; show it elsewhere, simply, minimal,
+//     premium"), portalled into the shared `ToastLayer`'s "attention" slot
+//     (src/app/layout.tsx), stacked over the video renders' slot in the same
+//     corner. "Ready to review" only tells, so it goes to the bell after a
+//     few seconds (held while pointed at or focused, kept by "Keep notices
+//     until I close them"); a retry or a pause stays until it is dealt with.
 
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { isWorkspaceChat } from "@/lib/ai-run/store";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  ArrowRight01Icon,
-  Cancel01Icon,
-  Notification03Icon,
-} from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/dashboard/icon";
 import { CREDIT_ALERTS_HREF } from "@/lib/create/credit-limits";
 import { jobCost, useCreateHistory, ITEM_LABELS, type BuildItem } from "@/lib/create/history";
 import { buildNotices } from "@/lib/notifications/sources";
 import { useToastGate } from "@/components/notifications/use-notices";
 import { BuyCreditsButton } from "@/components/credits/buy-credits";
+import { CORNER_ACTION, CORNER_HIDE_MS, CornerNotice, type CornerTone } from "@/components/notifications/corner-notice";
+import { useSettings } from "@/lib/settings/use-settings";
 // "PCB" · "PCB and Firmware code" — the build page's own join rule, so
 // the two surfaces can't word one list two ways.
 import { joinLabels } from "./build-status";
@@ -54,32 +52,12 @@ function failedLabels(items: BuildItem[]): string[] {
   return items.filter((i) => i.status === "failed").map((i) => ITEM_LABELS[i.kind]);
 }
 
-/** Lays the toast layer over main (the sidebar's width off one side, measured
- *  as blog/editor/phone-bar.tsx does), so its toast centres on the page rather
- *  than 140 px left of it. Data, not design values: written as the two custom
- *  properties the layer's own classes read, and taken off again on the way out. */
-function useLayerOverMain() {
-  React.useEffect(() => {
-    const main = document.getElementById("main-content");
-    const layer = document.getElementById("ideeza-toast-layer");
-    if (!main || !layer) return;
-    const on = () => {
-      const r = main.getBoundingClientRect();
-      layer.style.setProperty("--toast-main-left", `${Math.max(0, Math.round(r.left))}px`);
-      layer.style.setProperty("--toast-main-right", `${Math.max(0, Math.round(window.innerWidth - r.right))}px`);
-    };
-    on();
-    const ro = new ResizeObserver(on);
-    ro.observe(main);
-    window.addEventListener("resize", on);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", on);
-      layer.style.removeProperty("--toast-main-left");
-      layer.style.removeProperty("--toast-main-right");
-    };
-  }, []);
+const noSubscribe = () => () => {};
+function subscribeVisibility(onChange: () => void) {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
 }
+const attentionSlot = () => document.getElementById("ideeza-toast-layer-attention");
 
 export function BuildAttentionBanner() {
   const pathname = usePathname();
@@ -98,28 +76,31 @@ export function BuildAttentionBanner() {
       ) ?? null,
     [attentionBuilds, allowed, getChat, onWorkspace],
   );
-  useLayerOverMain();
+  const keep = useSettings().appearance.keepNotices;
 
-  // Re-plays the enter transition each time a new attention item takes
-  // the slot (a different job id, or the same job's reason changing).
-  const [entered, setEntered] = React.useState(false);
-  const attentionKey = topAttention
-    ? `${topAttention.job.id}:${topAttention.reason}`
-    : null;
+  // "Ready to review" only tells: it goes to the bell after a few seconds, never while the pointer or the keyboard
+  // is on it. Gone = dismissed, so it doesn't come back on the next page; the bell and History still have it.
+  const [heldId, setHeldId] = React.useState<string | null>(null);
+  const shownJob = topAttention?.job;
+  const shownHere =
+    !!shownJob &&
+    !pathname.startsWith("/build/") &&
+    !(shownJob.chatId && (pathname === `/chat/${shownJob.chatId}` || pathname === `/ai/${shownJob.chatId}`));
+  const telling = shownHere && topAttention?.reason === "review" && shownJob?.failure !== "system";
+  const toldId = telling && shownJob ? shownJob.id : null;
+  const held = !!toldId && heldId === toldId;
+  // Its seconds count only while the tab is in view: a build that finished in a hidden tab is still there on return.
+  const inView = React.useSyncExternalStore(subscribeVisibility, () => document.visibilityState === "visible", () => false);
   React.useEffect(() => {
-    if (!attentionKey) return;
-    setEntered(false);
-    const raf = requestAnimationFrame(() => setEntered(true));
-    return () => cancelAnimationFrame(raf);
-  }, [attentionKey]);
+    if (!toldId || keep || held || !inView) return;
+    const t = window.setTimeout(() => dismissAttention(toldId), CORNER_HIDE_MS);
+    return () => window.clearTimeout(t);
+  }, [toldId, keep, held, inView, dismissAttention]);
 
   // The shared toast layer's "attention" slot — queried after mount so this
   // never touches `document` during SSR; the portal is skipped until it's
   // found.
-  const [slot, setSlot] = React.useState<HTMLElement | null>(null);
-  React.useEffect(() => {
-    setSlot(document.getElementById("ideeza-toast-layer-attention"));
-  }, []);
+  const slot = React.useSyncExternalStore(noSubscribe, attentionSlot, () => null);
 
   if (!topAttention || !slot) return null;
 
@@ -149,12 +130,6 @@ export function BuildAttentionBanner() {
   // Paused by the monthly spending limit rather than the balance: its way
   // out is the limit, not Buy credits.
   const capped = job.blocked === "cap";
-  const tone: "brand" | "warning" | "error" = systemFailure
-    ? "error"
-    : reason === "review"
-      ? "brand"
-      : "warning";
-
   const eyebrow = systemFailure
     ? "Build stopped"
     : reason === "retry"
@@ -165,21 +140,11 @@ export function BuildAttentionBanner() {
 
   // The work is called by its project's name, as it is everywhere else.
   const name = job.projectChoiceName?.trim() || job.title;
-  const message = systemFailure
-    ? `${name} · the build stopped on our side${
-        job.creditsRefunded ? " — your credits were refunded" : ""
-      }`
-    : reason === "retry"
-      ? (() => {
-          const labels = failedLabels(job.items);
-          const step = labels.length <= 1 ? "step" : "steps";
-          return `${name} · the ${joinLabels(labels)} ${step} failed`;
-        })()
-      : reason === "credits"
-        ? capped
-          ? `${name} is paused: you reached your monthly limit`
-          : `${name} is paused — buy credits to start it`
-        : `${name} is ready`;
+  // A piece that failed is named, the build page's own join rule ("PCB and Firmware code").
+  const failedWords = () => {
+    const labels = failedLabels(job.items);
+    return `${name} · the ${joinLabels(labels)} ${labels.length <= 1 ? "step" : "steps"} failed`;
+  };
 
   // The build's home is the chat it was started from — that is where its
   // pipeline and its output are. /build/<id> stays as the destination for a
@@ -187,69 +152,49 @@ export function BuildAttentionBanner() {
   // the Buy credits dialog, in place: the build starts once it's covered.
   // A build from the AI workspace opens there; /chat/<id> would also send it on (chat-route.tsx).
   const ctaHref = job.chatId ? (isWorkspaceChat(job.chatId) ? `/ai/${job.chatId}` : `/chat/${job.chatId}`) : `/build/${job.id}`;
-  const ctaClass =
-    "inline-flex h-[36px] shrink-0 items-center gap-4 rounded-lg bg-bg-brand px-7 text-sm font-semibold text-text-on-brand outline-none transition-colors duration-fast hover:bg-bg-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus";
+  const tone: CornerTone = systemFailure ? "error" : reason === "review" ? "done" : "warning";
+  const cornerTitle = systemFailure
+    ? `${name} stopped`
+    : reason === "retry"
+      ? failedWords()
+      : reason === "credits"
+        ? `${name} is paused`
+        : `${name} is ready`;
+  const cornerLine = systemFailure
+    ? job.creditsRefunded
+      ? "The build stopped on our side. Your credits were refunded."
+      : "The build stopped on our side."
+    : reason === "credits"
+      ? capped
+        ? "You reached your monthly limit"
+        : "Buy credits to start it"
+      : eyebrow;
 
   return createPortal(
-    <div
-      role="status"
-      aria-live="polite"
-      className={[
-        "pointer-events-auto w-[540px] max-w-full",
-        "flex items-center gap-6 rounded-2xl border bg-bg-surface px-8 py-6 shadow-3",
-        tone === "error"
-          ? "border-[var(--color-border-error)]"
-          : tone === "warning"
-            ? "border-[var(--color-border-warning)]"
-            : "border-border-brand",
-        "transition-[transform,opacity] duration-normal ease-decelerate motion-reduce:transition-none",
-        entered ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0 md:-translate-y-4",
-      ].join(" ")}
-    >
-      <span
-        aria-hidden
-        className={[
-          "inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-lg",
-          tone === "error"
-            ? "bg-bg-error-subtle text-text-error"
-            : tone === "warning"
-              ? "bg-bg-warning-subtle text-text-warning"
-              : "bg-bg-brand-subtle text-text-brand",
-        ].join(" ")}
-      >
-        <Icon icon={Notification03Icon} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm text-text-tertiary">{eyebrow}</p>
-        <p className="mt-1 line-clamp-2 text-md font-semibold text-text-primary">
-          {message}
-        </p>
-      </div>
-      {reason === "credits" && capped ? (
-        <Link href={CREDIT_ALERTS_HREF} className={ctaClass}>
-          Change limit
-          <Icon icon={ArrowRight01Icon} />
-        </Link>
-      ) : reason === "credits" ? (
-        <BuyCreditsButton need={jobCost(job)} className={ctaClass}>
-          Buy credits
-          <Icon icon={ArrowRight01Icon} />
-        </BuyCreditsButton>
-      ) : (
-        <Link href={ctaHref} className={ctaClass}>
-          Open build
-          <Icon icon={ArrowRight01Icon} />
-        </Link>
-      )}
-      <button
-        type="button"
-        aria-label="Dismiss this notification"
-        onClick={() => dismissAttention(job.id)}
-        className="inline-flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-lg text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
-      >
-        <Icon icon={Cancel01Icon} />
-      </button>
-    </div>,
+    <CornerNotice
+      key={`${job.id}:${reason}`}
+      tone={tone}
+      title={cornerTitle}
+      line={cornerLine}
+      onHold={(on) => setHeldId(on ? job.id : null)}
+      closeLabel="Dismiss this notification"
+      onClose={() => dismissAttention(job.id)}
+      action={
+        reason === "credits" && capped ? (
+          <Link href={CREDIT_ALERTS_HREF} className={CORNER_ACTION}>
+            Change limit
+          </Link>
+        ) : reason === "credits" ? (
+          <BuyCreditsButton need={jobCost(job)} className={CORNER_ACTION}>
+            Buy credits
+          </BuyCreditsButton>
+        ) : (
+          <Link href={ctaHref} className={CORNER_ACTION}>
+            Open build
+          </Link>
+        )
+      }
+    />,
     slot,
   );
 }

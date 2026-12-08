@@ -5,7 +5,7 @@
 // (selectable instances), so the board looks identical in the two places.
 
 import * as React from "react";
-import { Outlines } from "@react-three/drei";
+import { Line, Outlines } from "@react-three/drei";
 import * as THREE from "three";
 import type { Pcb3DBoard, Pcb3DComponent } from "@/lib/pcb/pcb-3d";
 import type {
@@ -297,6 +297,32 @@ export function PcbViaMesh({ v, thickness, color = PAD_GOLD }: { v: Pcb3DVia; th
 // Copper pad — a flat plated rectangle flush on the top surface. Plating
 // colour follows the Pad Plating Color selection.
 export function PcbPadMesh({ p, thickness, color = PAD_GOLD, lift = 0 }: { p: Pcb3DPad; thickness: number; color?: string; lift?: number }) {
+  // A through-hole pin's pad: a plated ring around its drill, the hole dark.
+  if (p.round || p.hole) {
+    const r = Math.min(p.w, p.d) / 2;
+    const y = thickness + EPS - 0.003 + lift;
+    return (
+      <group position={[p.x, y, p.z]} rotation={[0, -p.rot, 0]}>
+        {p.round ? (
+          <mesh castShadow>
+            <cylinderGeometry args={[r, r, 0.02, 20]} />
+            <meshStandardMaterial color={color} roughness={0.3} metalness={0.9} />
+          </mesh>
+        ) : (
+          <mesh castShadow>
+            <boxGeometry args={[p.w, 0.02, p.d]} />
+            <meshStandardMaterial color={color} roughness={0.3} metalness={0.9} />
+          </mesh>
+        )}
+        {p.hole ? (
+          <mesh position={[0, 0.002, 0]}>
+            <cylinderGeometry args={[p.hole / 2, p.hole / 2, 0.022, 16]} />
+            <meshStandardMaterial color={VIA_HOLE} roughness={0.7} metalness={0.2} />
+          </mesh>
+        ) : null}
+      </group>
+    );
+  }
   return (
     <mesh position={[p.x, thickness + EPS - 0.003 + lift, p.z]} rotation={[0, -p.rot, 0]} castShadow>
       <boxGeometry args={[p.w, 0.02, p.d]} />
@@ -396,6 +422,121 @@ export function PcbBodyMesh({ b, thickness, lift = 0 }: { b: Pcb3DBody; thicknes
     );
   }
 
+  // ── real packages (build-land.ts), each as the part looks ──
+  if (shape === "usb") {
+    // A USB-C receptacle: a rounded steel shell, its mouth (the left end, on the board's edge) dark inside.
+    const r = Math.min(b.h, b.d) * 0.48;
+    return (
+      <group position={[b.x, y, b.z]} rotation={[0, -b.rot, 0]}>
+        <mesh position={[0, b.h / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[b.w, b.h, b.d - r * 0.4]} />
+          <meshStandardMaterial color={b.color} roughness={0.28} metalness={0.92} />
+        </mesh>
+        <mesh position={[-b.w / 2 - 0.001, b.h / 2, 0]} rotation={[0, -Math.PI / 2, 0]}>
+          <planeGeometry args={[b.d * 0.78, b.h * 0.5]} />
+          <meshStandardMaterial color={VIA_HOLE} roughness={0.8} metalness={0.1} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (shape === "module") {
+    // A radio module: its own small board, a steel shield over the chip, the antenna end bare with its trace.
+    const base = Math.min(b.h * 0.25, 0.04);
+    const ant = Math.min(b.antenna ?? 0, b.d * 0.4);
+    const shieldD = b.d - ant - b.d * 0.06;
+    return (
+      <group position={[b.x, y, b.z]} rotation={[0, -b.rot, 0]}>
+        <mesh position={[0, base / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[b.w, base, b.d]} />
+          <meshStandardMaterial color="#1d2a3a" roughness={0.6} metalness={0.1} />
+        </mesh>
+        <mesh position={[0, base + (b.h - base) / 2, (b.d - shieldD) / 2 - b.d * 0.03]} castShadow receiveShadow>
+          <boxGeometry args={[b.w * 0.9, b.h - base, shieldD]} />
+          <meshStandardMaterial color={b.color} roughness={0.32} metalness={0.88} />
+        </mesh>
+        {ant > 0 && (
+          <mesh position={[0, base + 0.001, -b.d / 2 + ant / 2]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[b.w * 0.7, ant * 0.45]} />
+            <meshStandardMaterial color={TERMINAL} roughness={0.35} metalness={0.7} />
+          </mesh>
+        )}
+      </group>
+    );
+  }
+
+  if (shape === "led") {
+    // A 5050 / 0805 LED: white lead frame, a clear round lens on top.
+    const lens = Math.min(b.w, b.d) * 0.36;
+    return (
+      <group position={[b.x, y, b.z]} rotation={[0, -b.rot, 0]}>
+        <mesh position={[0, b.h / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[b.w, b.h, b.d]} />
+          <meshStandardMaterial color={b.color} roughness={0.5} metalness={0.05} />
+        </mesh>
+        <mesh position={[0, b.h + 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[lens, 24]} />
+          <meshStandardMaterial color="#fff6d6" roughness={0.15} metalness={0} transparent opacity={0.85} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (shape === "header" || shape === "jst") {
+    // A wire-to-board connector: its housing, open on top, a pin standing in it for every pad.
+    const jst = shape === "jst";
+    const pinH = b.h * (jst ? 0.8 : 1.35);
+    const pin = Math.max(0.01, Math.min(b.w, b.d) * 0.08);
+    return (
+      <group position={[b.x, y, b.z]} rotation={[0, -b.rot, 0]}>
+        <mesh position={[0, (jst ? b.h : b.h * 0.3) / 2, 0]} castShadow receiveShadow>
+          <boxGeometry args={[b.w, jst ? b.h : b.h * 0.3, b.d]} />
+          <meshStandardMaterial color={b.color} roughness={0.75} metalness={0.02} />
+        </mesh>
+        {jst && (
+          <mesh position={[b.w * 0.08, b.h + 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[b.w * 0.6, b.d * 0.86]} />
+            <meshStandardMaterial color="#5a5448" roughness={0.9} metalness={0} />
+          </mesh>
+        )}
+        {(b.pins ?? []).map(([px, pz], i) => (
+          <mesh key={i} position={[px, pinH / 2, pz]} castShadow>
+            <boxGeometry args={[pin, pinH, pin]} />
+            <meshStandardMaterial color="#d8b25a" roughness={0.3} metalness={0.9} />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+
+  if (shape === "crystal" || shape === "buzzer" || shape === "button" || shape === "coin") {
+    // A crystal's steel can, a buzzer's round black body with its sound hole, a switch with its round button, a coin
+    // cell in its steel holder.
+    const round = shape === "buzzer" || shape === "coin";
+    const metal = shape === "crystal" || shape === "coin";
+    const r = Math.min(b.w, b.d) / 2;
+    return (
+      <group position={[b.x, y, b.z]} rotation={[0, -b.rot, 0]}>
+        <mesh position={[0, (shape === "button" ? b.h * 0.45 : b.h) / 2, 0]} castShadow receiveShadow>
+          {round ? <cylinderGeometry args={[r, r, b.h, 28]} /> : <boxGeometry args={[b.w, shape === "button" ? b.h * 0.45 : b.h, b.d]} />}
+          <meshStandardMaterial color={b.color} roughness={metal ? 0.3 : 0.6} metalness={metal ? 0.85 : 0.05} />
+        </mesh>
+        {shape === "buzzer" && (
+          <mesh position={[0, b.h + 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[r * 0.14, 16]} />
+            <meshStandardMaterial color={VIA_HOLE} roughness={0.9} metalness={0} />
+          </mesh>
+        )}
+        {shape === "button" && (
+          <mesh position={[0, b.h * 0.45 + (b.h * 0.55) / 2, 0]} castShadow>
+            <cylinderGeometry args={[r * 0.55, r * 0.55, b.h * 0.55, 20]} />
+            <meshStandardMaterial color="#111317" roughness={0.6} metalness={0.05} />
+          </mesh>
+        )}
+      </group>
+    );
+  }
+
   if (shape === "connector") {
     // A housing: base plus a raised wall along one side, so it reads as
     // something you plug into rather than a block.
@@ -456,7 +597,118 @@ export function PcbRegionMesh({ r, thickness, lift = 0 }: { r: Pcb3DRegion; thic
 // the layer stack apart vertically (top copper up, bottom copper down, bodies
 // highest). The group is offset by the board's PCB-Height-from-Bottom, and
 // `expose` (Layer Expose) raises the exposed copper proud of the mask.
-export function PcbSceneMeshes({ scene, explode = false, outline = false }: { scene: Pcb3DScene; explode?: boolean; outline?: boolean }) {
+/** Picking a part's body in the 3D view (the AI workspace's PCB, owner 2026-12-08: "PCB 2D and 3D get the same
+ *  controls"): what is picked — the same ids the 2D drawing picks — drawn in a box in the selection colour, and a click on
+ *  a body (not a drag) picks it. */
+export type PcbScenePick = {
+  selected: readonly string[];
+  color: string;
+  /** A design-check finding picked on the board: the place it is about (canvas px), framed as the flat drawing frames
+   *  it. Its copper is among `selected`. */
+  frame?: { minX: number; minY: number; maxX: number; maxY: number } | null;
+  onPick: (id: string) => void;
+  onHover?: (id: string | null) => void;
+};
+
+/** How far a press may move and still be a click, not an orbit (px). */
+const CLICK_SLOP_PX = 4;
+
+/** A picked body's box: a faint fill and its edges in the selection colour, seen through the parts in front of it. */
+function PickBox({ b, y, color }: { b: Pcb3DBody; y: number; color: string }) {
+  const pad = Math.max(0.03, 0.06 * Math.max(b.w, b.d));
+  const edges = React.useMemo(
+    () => new THREE.EdgesGeometry(new THREE.BoxGeometry(b.w + pad, b.h + pad, b.d + pad)),
+    [b.w, b.h, b.d, pad],
+  );
+  React.useEffect(() => () => edges.dispose(), [edges]);
+  return (
+    <group position={[b.x, y + b.h / 2, b.z]} rotation={[0, -b.rot, 0]} renderOrder={10}>
+      <mesh renderOrder={10}>
+        <boxGeometry args={[b.w + pad, b.h + pad, b.d + pad]} />
+        <meshBasicMaterial color={color} transparent opacity={0.16} depthWrite={false} depthTest={false} />
+      </mesh>
+      <lineSegments geometry={edges} renderOrder={11}>
+        <lineBasicMaterial color={color} transparent depthTest={false} />
+      </lineSegments>
+    </group>
+  );
+}
+
+/** Picked copper (a design-check finding's net): drawn over the board in the selection colour, as the flat drawing draws
+ *  it, seen through the parts in front of it. */
+function PickCopper({ scene, selected, y, color }: { scene: Pcb3DScene; selected: readonly string[]; y: number; color: string }) {
+  const on = (id: string) => selected.includes(id);
+  const mat = <meshBasicMaterial color={color} transparent opacity={0.9} depthTest={false} depthWrite={false} />;
+  return (
+    <group renderOrder={10}>
+      {scene.tracks.filter((t) => on(t.id)).map((t) => {
+        const dx = t.x2 - t.x1;
+        const dz = t.z2 - t.z1;
+        const len = Math.hypot(dx, dz);
+        if (len < 1e-4) return null;
+        return (
+          <mesh key={t.id} position={[(t.x1 + t.x2) / 2, y, (t.z1 + t.z2) / 2]} rotation={[0, -Math.atan2(dz, dx), 0]} renderOrder={10}>
+            {/* As long as the track and half its width past each end, so the joins close as the flat drawing's do. */}
+            <boxGeometry args={[len + t.width, 0.024, t.width]} />
+            {mat}
+          </mesh>
+        );
+      })}
+      {scene.vias.filter((v) => on(v.id)).map((v) => (
+        <mesh key={v.id} position={[v.x, y, v.z]} renderOrder={10}>
+          <cylinderGeometry args={[v.outer / 2, v.outer / 2, 0.024, 20]} />
+          {mat}
+        </mesh>
+      ))}
+      {scene.pads.filter((p) => on(p.id)).map((p) => (
+        <mesh key={p.id} position={[p.x, y, p.z]} rotation={[0, -p.rot, 0]} renderOrder={10}>
+          <boxGeometry args={[p.w, 0.024, p.d]} />
+          {mat}
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+/** The finding's frame on the board: the flat drawing's dashed line in the selection colour, round the place it is
+ *  about. */
+function PickFrame({ scene, box, y, color }: { scene: Pcb3DScene; box: NonNullable<PcbScenePick["frame"]>; y: number; color: string }) {
+  const { scale: s, center: c } = scene;
+  const x1 = (box.minX - c.x) / s;
+  const x2 = (box.maxX - c.x) / s;
+  const z1 = (box.minY - c.y) / s;
+  const z2 = (box.maxY - c.y) / s;
+  return (
+    <Line
+      points={[
+        [x1, y, z1],
+        [x2, y, z1],
+        [x2, y, z2],
+        [x1, y, z2],
+        [x1, y, z1],
+      ]}
+      color={color}
+      lineWidth={1.8}
+      dashed
+      dashSize={8 / s}
+      gapSize={6 / s}
+      depthTest={false}
+      renderOrder={12}
+    />
+  );
+}
+
+export function PcbSceneMeshes({
+  scene,
+  explode = false,
+  outline = false,
+  pick,
+}: {
+  scene: Pcb3DScene;
+  explode?: boolean;
+  outline?: boolean;
+  pick?: PcbScenePick;
+}) {
   const th = scene.board.thickness;
   const gap = explode ? 0.7 : 0; // vertical separation between stack levels
   const exp = scene.expose; // extra copper proudness above/below the mask
@@ -478,7 +730,7 @@ export function PcbSceneMeshes({ scene, explode = false, outline = false }: { sc
   });
   return (
     <group ref={groupRef} name="pcb-scene" position={[0, scene.board.yOffset, 0]}>
-      <PcbSlabMesh board={scene.board} />
+      {!scene.board.hidden && <PcbSlabMesh board={scene.board} />}
       {scene.silk.map((s) => (
         <PcbSilkMesh key={s.id} s={s} thickness={th} color={scene.silkColor} glossy={scene.silkGlossy} lift={gap} />
       ))}
@@ -494,9 +746,32 @@ export function PcbSceneMeshes({ scene, explode = false, outline = false }: { sc
       {scene.vias.map((v) => (
         <PcbViaMesh key={v.id} v={v} thickness={th} color={scene.padColor} />
       ))}
-      {scene.bodies.map((b) => (
-        <PcbBodyMesh key={b.id} b={b} thickness={th} lift={gap * 2.2} />
-      ))}
+      {scene.bodies.map((b) =>
+        pick ? (
+          <group
+            key={b.id}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (e.delta <= CLICK_SLOP_PX) pick.onPick(b.id);
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              pick.onHover?.(b.id);
+            }}
+            onPointerOut={() => pick.onHover?.(null)}
+          >
+            <PcbBodyMesh b={b} thickness={th} lift={gap * 2.2} />
+          </group>
+        ) : (
+          <PcbBodyMesh key={b.id} b={b} thickness={th} lift={gap * 2.2} />
+        ),
+      )}
+      {pick &&
+        scene.bodies
+          .filter((b) => pick.selected.includes(b.id))
+          .map((b) => <PickBox key={`pick-${b.id}`} b={b} y={th + EPS + gap * 2.2} color={pick.color} />)}
+      {pick && pick.selected.length > 0 && <PickCopper scene={scene} selected={pick.selected} y={th + EPS * 2 + gap} color={pick.color} />}
+      {pick?.frame && <PickFrame scene={scene} box={pick.frame} y={th + EPS * 2 + gap} color={pick.color} />}
     </group>
   );
 }

@@ -63,10 +63,10 @@ export function ReadyToExplore({
       aria-labelledby={id}
       className={cn(
         "flex w-full flex-col",
-        rail ? "gap-6 border-b border-solid border-border px-[var(--spacing-9)] py-8" : "items-start gap-10",
+        rail ? "gap-4 border-b border-solid border-border px-[var(--spacing-6)] py-6" : "items-start gap-6",
       )}
     >
-      <h2 id={id} className={cn("font-semibold text-text-primary", rail ? "text-md" : "text-lg")}>
+      <h2 id={id} className={cn("font-semibold text-text-primary", rail ? "text-sm" : "text-sm")}>
         Ready to explore
       </h2>
       <ul role="list" className={cn("grid w-full gap-4", !rail && "grid-cols-[repeat(auto-fill,minmax(min(240px,100%),1fr))]")}>
@@ -84,7 +84,7 @@ export function ReadyToExplore({
                 <Icon icon={row.icon} size={20} />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="text-md font-semibold text-text-primary">{row.title}</span>
+                <span className="text-sm font-semibold text-text-primary">{row.title}</span>
                 <span className="truncate text-sm text-text-tertiary">{row.line}</span>
               </span>
               <Icon icon={ArrowRight01Icon} size={16} className="shrink-0 text-[var(--color-icon-secondary)]" />

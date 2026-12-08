@@ -6,7 +6,7 @@ import type { DelObjName } from "./types";
 export const DEL_SYMBOL_KINDS = new Set([
   "component", "resistor", "resistorBox", "capacitor", "inductor", "diode",
   "currentSource", "opamp", "ic", "connector", "transistor", "led", "crystal",
-  "fp0805", "fpSOD123", "fpSOT23", "fpSOIC8",
+  "fp0805", "fpSOD123", "fpSOT23", "fpSOIC8", "fpLand",
   "vcc5v", "vcc3v3", "vcc", "gnd", "pgnd", "agnd",
 ]);
 

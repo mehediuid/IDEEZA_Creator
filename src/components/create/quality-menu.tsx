@@ -21,6 +21,7 @@ export function QualityMenu({
   variant,
   price,
   name,
+  fold,
 }: {
   value: RenderQuality;
   onChange: (q: RenderQuality) => void;
@@ -32,6 +33,9 @@ export function QualityMenu({
   price?: (q: RenderQuality) => string;
   /** Whose Quality this is, for a reader on a card with several beside it. */
   name?: string;
+  /** `button` only: inside a `composer` container narrower than 320 px the button is its icon alone, still the
+   *  menu (owner 2026-12-06: in a chat column dragged small, "Medium quality" pushed Send out of the box). */
+  fold?: boolean;
 }) {
   const label = QUALITY_INFO[value].label;
   return (
@@ -51,13 +55,29 @@ export function QualityMenu({
             {...props}
             type="button"
             hierarchy="ghost"
-            size="md"
+            // The DS's small button (Label 12), as the card's buttons above the box: a control in the chat box, not a
+            // heading (owner 2026-12-06: at MD it was the loudest words in the column).
+            size="sm"
             aria-label={name ? `Quality for ${name}: ${label}` : `Quality: ${label}`}
+            title={fold ? `Quality: ${label}` : undefined}
             iconLeading={<Icon icon={DashboardSpeed02Icon} />}
-            iconTrailing={<Icon icon={ArrowDown01Icon} />}
-            className={cn(open && "bg-bg-subtle text-text-primary")}
+            iconTrailing={fold ? undefined : <Icon icon={ArrowDown01Icon} />}
+            className={cn(
+              open && "bg-bg-subtle text-text-primary",
+              // Narrow: a square icon button, the size of the box's other small controls.
+              fold && "[@container_composer_(max-width:319px)]:w-[32px] [@container_composer_(max-width:319px)]:justify-center [@container_composer_(max-width:319px)]:px-0",
+            )}
           >
-            {`${label} quality`}
+            {fold ? (
+              <span className="hidden items-center gap-[var(--spacing-3)] [@container_composer_(min-width:320px)]:inline-flex">
+                {`${label} quality`}
+                <span aria-hidden className="inline-flex size-[var(--btn-icon-size)] shrink-0 [&_svg]:size-full">
+                  <Icon icon={ArrowDown01Icon} />
+                </span>
+              </span>
+            ) : (
+              `${label} quality`
+            )}
           </Button>
         ) : (
         <button

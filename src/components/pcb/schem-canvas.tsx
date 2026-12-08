@@ -8,20 +8,7 @@
 
 import * as React from "react";
 import { usePcbState } from "@/lib/pcb/store";
-
-// Approximate page sizes in pixels (landscape). A4 ≈ 920×640 was the original
-// hardcoded value; other sizes scale proportionally.
-const PAGE_SIZES: Record<string, { w: number; h: number }> = {
-  A0: { w: 1840, h: 1280 },
-  A1: { w: 1480, h: 1040 },
-  A2: { w: 1160, h: 820 },
-  A3: { w: 1040, h: 720 },
-  A4: { w: 920, h: 640 },
-  A5: { w: 740, h: 520 },
-  Letter: { w: 920, h: 700 },
-  Legal: { w: 920, h: 1180 },
-  Tabloid: { w: 1180, h: 720 },
-};
+import { sheetPageOf } from "@/lib/pcb/sheet-page";
 
 function toLetters(n: number): string {
   // 0 → A, 1 → B, ... 25 → Z, 26 → AA, ...
@@ -63,7 +50,7 @@ function resolveStroke(color: string): string {
 export function SchematicCanvas() {
   const state = usePcbState();
   const b = state.schemBorder;
-  const page = PAGE_SIZES[b.size] ?? PAGE_SIZES.A4;
+  const page = sheetPageOf(b.size);
   const stroke = resolveStroke(b.color);
   const xN = Math.max(1, Math.min(40, parseInt(b.xRegion, 10) || 1));
   const yN = Math.max(1, Math.min(40, parseInt(b.yRegion, 10) || 1));

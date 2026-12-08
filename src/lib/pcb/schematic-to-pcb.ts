@@ -20,6 +20,8 @@
 //                  angle) so airwires/tracks land on actual pads.
 //   6. ratsnest  — per signal net, an MST of pad-to-pad airwires.
 
+import { landOf, type Land } from "./build-land";
+import { icSymbolOf, pinTipOf } from "./ic-symbol";
 import { SCHEM_FILTER_ROWS, type CanvasObject } from "./types";
 
 // Physical part kind → footprint reference + land-pattern glyph.
@@ -65,6 +67,66 @@ export const PAD_OFFSETS: Record<string, Pt[]> = {
     { x: 14, y: 13.5 }, { x: 14, y: 4.5 }, { x: 14, y: -4.5 }, { x: 14, y: -13.5 },
   ],
 };
+
+/** The stand-in land patterns' copper and bodies (glyphs.tsx), px around the footprint's centre: what a router keeps
+ *  clear of. */
+const STAND_IN: Record<string, { pad: { w: number; h: number }; body: { w: number; h: number } }> = {
+  fp0805: { pad: { w: 10, h: 16 }, body: { w: 10, h: 18 } },
+  fpSOD123: { pad: { w: 9, h: 14 }, body: { w: 12, h: 16 } },
+  fpSOT23: { pad: { w: 9, h: 7 }, body: { w: 20, h: 10 } },
+  fpSOIC8: { pad: { w: 8, h: 6 }, body: { w: 18, h: 36 } },
+};
+
+/** The land a sheet part asks for by its package (a build's part, lib/pcb/build-land.ts), or null. */
+export function landOfPart(o: CanvasObject): Land | null {
+  return landOf((o.props as Record<string, unknown> | undefined)?.pkg);
+}
+
+/** Whether a sheet object becomes a footprint on the board: a part with a land pattern, the converter's own or one
+ *  its package names. */
+export function isBoardPart(o: CanvasObject): boolean {
+  return !!FOOTPRINT[o.kind] || !!landOfPart(o);
+}
+
+/** A footprint's shape as a router and a placer need it: every pad (px offsets from the centre, with its size), the
+ *  body, any copper keep-out, the board edge it belongs on and the way its tracks leave its pads. */
+export type FootprintShape = {
+  pads: Array<{ x: number; y: number; w: number; h: number; drill?: number }>;
+  body: { x: number; y: number; w: number; h: number };
+  /** Whether copper keeps out from under the body on the top: a surface part's does; a through-hole connector's
+   *  housing stands over its own pins, and tracks reach them under it. */
+  bodyBlocks: boolean;
+  keepout: Array<{ x: number; y: number; w: number; h: number }>;
+  edge?: Land["edge"];
+  fan?: Land["fan"];
+  /** Pads of one net on this part are joined inside it (a SOT-223's tab and pin 2): one track reaches them all. */
+  tie?: boolean;
+};
+
+/** The shape of the footprint a sheet part becomes (unrotated). */
+export function footprintShapeOf(o: CanvasObject): FootprintShape | null {
+  const land = landOfPart(o);
+  if (land) {
+    return {
+      pads: land.pads.map(({ x, y, w, h, drill }) => ({ x, y, w, h, ...(drill ? { drill } : {}) })),
+      body: land.body,
+      bodyBlocks: !land.pads.every((q) => q.drill),
+      keepout: land.keepout ?? [],
+      ...(land.edge ? { edge: land.edge } : {}),
+      ...(land.fan ? { fan: land.fan } : {}),
+      ...(land.tie ? { tie: true } : {}),
+    };
+  }
+  const info = FOOTPRINT[o.kind];
+  if (!info) return null;
+  const s = STAND_IN[info.glyph] ?? { pad: { w: 8, h: 8 }, body: { w: 0, h: 0 } };
+  return {
+    pads: (PAD_OFFSETS[info.glyph] ?? []).map((p) => ({ ...p, ...s.pad })),
+    body: { x: 0, y: 0, ...s.body },
+    bodyBlocks: true,
+    keepout: [],
+  };
+}
 
 const ATTACH_R = 30; // px — how close a wire vertex must be to a part terminal
 // px — how close a net label must be to a wire to name it: ERC's own node
@@ -141,6 +203,64 @@ function matchPinsToPads(pins: Array<{ off: Pt; root: string }>, pads: Pt[]): Ar
   return padNet;
 }
 
+const norm = (s: string) => s.trim().toUpperCase().replace(/^\+/, "");
+const SUPPLY_PIN = /^(VCC|VDD|VDDIO|VLOGIC|3V3|5V|VIN|VBUS|VBAT|VM|VSYS|\d+V\d*)$/;
+const GROUND_PIN = /^(GND|VSS|PGND|AGND|DGND)$/;
+
+/** A build part's pins onto its real land: each pin to the pad named for it (VBUS to the VBUS pads, SDA to the
+ *  module's SDA pin), a supply or a ground to the pad that takes any, a signal to the nearest free I/O pin, and what is
+ *  left to the nearest pad that names nothing. A wire-to-board connector takes its pins in order. */
+function matchPinsToLand(pins: Array<{ off: Pt; root: string; name?: string }>, land: Land): Array<string | undefined> {
+  const pads = land.pads;
+  const net: Array<string | undefined> = new Array(pads.length).fill(undefined);
+  const used = new Array(pads.length).fill(false);
+  const fns = pads.map((q) => (q.fn ?? []).map(norm));
+  const take = (k: number, root: string) => {
+    used[k] = true;
+    net[k] = root;
+    // A socket's two VBUS (or GND) pads are one pin twice over.
+    if (land.tie && fns[k].length) fns.forEach((f, j) => { if (!used[j] && f[0] === fns[k][0]) { used[j] = true; net[j] = root; } });
+  };
+  const ang = (p: Pt) => Math.atan2(p.y, p.x);
+  const nearest = (pin: { off: Pt }, ok: (k: number) => boolean) => {
+    const pa = ang(pin.off);
+    let best = -1, bd = Infinity;
+    pads.forEach((q, k) => {
+      if (used[k] || !ok(k)) return;
+      let d = Math.abs(pa - ang(q));
+      if (d > Math.PI) d = 2 * Math.PI - d;
+      if (d < bd) { bd = d; best = k; }
+    });
+    return best;
+  };
+  if (land.seq) {
+    const order = pads.map((q, k) => ({ n: q.n, k })).sort((a, b) => a.n - b.n);
+    pins.forEach((pin, i) => { if (order[i]) take(order[i].k, pin.root); });
+    return net;
+  }
+  const left: typeof pins = [];
+  for (const pin of pins) {
+    const name = pin.name ? norm(pin.name) : "";
+    const k = name ? fns.findIndex((f, j) => !used[j] && f.includes(name)) : -1;
+    if (k >= 0) take(k, pin.root);
+    else left.push(pin);
+  }
+  const rest: typeof pins = [];
+  for (const pin of left) {
+    const name = pin.name ? norm(pin.name) : "";
+    const tag = SUPPLY_PIN.test(name) ? "VCC" : GROUND_PIN.test(name) ? "GND" : name ? "IO" : "";
+    const k = tag ? nearest(pin, (j) => fns[j].includes(tag)) : -1;
+    if (k >= 0) take(k, pin.root);
+    else rest.push(pin);
+  }
+  for (const pin of rest) {
+    let k = nearest(pin, (j) => fns[j].length === 0);
+    if (k < 0) k = nearest(pin, () => true);
+    if (k >= 0) take(k, pin.root);
+  }
+  return net;
+}
+
 // BFS-ordered compact grid placement (connected parts adjacent). Deterministic.
 function autoPlace(n: number, edges: Array<[number, number]>): Pt[] {
   const { x0, y0, W, H } = REGION;
@@ -208,6 +328,21 @@ export interface ConvertResult {
   plan: ConvertPlan;
 }
 
+/** One placed footprint's pads, as convertSchematicToPcb lands them, with its shape (sizes, body, keep-out). */
+export interface ConvertPads {
+  designator: string;
+  glyph: string;
+  at: Pt;
+  pads: Array<Pt & { net?: string; power: boolean; w: number; h: number; drill?: number }>;
+  shape: FootprintShape;
+}
+
+export interface ConvertOpts {
+  /** Where each part lands, in place of the compact grid — the sheet's part and its index among the parts. A
+   *  build's seeded board lays its parts out the way its schematic reads (lib/pcb/seed-board.ts). */
+  placeAt?: (part: CanvasObject, index: number) => Pt;
+}
+
 /**
  * Build PCB 2D objects (footprints + pad-to-pad ratsnest) from the schematic.
  * Only schematic-scoped objects are read; the result is scope:"pcb" tagged
@@ -216,10 +351,27 @@ export interface ConvertResult {
  * `sheetId` is on the first, and a local net sharing its name with another
  * net is named with its sheet's number, as buildNetlist names it.
  */
-export function convertSchematicToPcb(src: CanvasObject[], sheets: readonly { id: string }[] = []): ConvertResult {
+export function convertSchematicToPcb(
+  src: CanvasObject[],
+  sheets: readonly { id: string }[] = [],
+  opts: ConvertOpts = {},
+): ConvertResult {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { pads, ...result } = convertWithPads(src, sheets, opts);
+  return result;
+}
+
+/** convertSchematicToPcb, plus every footprint's pads where they landed, each with the net it carries (power nets
+ *  too, by their supply's name; a signal net by its airwires' name) — what a router needs beyond the airwires,
+ *  which skip power. */
+export function convertWithPads(
+  src: CanvasObject[],
+  sheets: readonly { id: string }[] = [],
+  opts: ConvertOpts = {},
+): ConvertResult & { pads: ConvertPads[] } {
   const sch = src.filter((o) => (o.scope ?? "schematic") === "schematic");
   const wires = sch.filter((o) => o.kind === "wire" || o.kind === "bus");
-  const parts = sch.filter((o) => FOOTPRINT[o.kind]);
+  const parts = sch.filter(isBoardPart);
   const powerSyms = sch.filter((o) => POWER[o.kind]);
   const sheetOf = (o: CanvasObject) => o.sheetId ?? sheets[0]?.id ?? "";
 
@@ -308,8 +460,27 @@ export function convertSchematicToPcb(src: CanvasObject[], sheets: readonly { id
 
   // 3. pins — for each part, the nearest wire vertex per net-root at its
   //    terminals becomes a pin carrying that net.
-  const partPins: Array<Array<{ off: Pt; root: string }>> = parts.map((p) => {
-    const best = new Map<string, { d: number; v: Pt }>(); // root → closest vertex
+  const partPins: Array<Array<{ off: Pt; root: string; name?: string }>> = parts.map((p) => {
+    const best = new Map<string, { d: number; v: Pt; name?: string }>(); // root → closest vertex
+    // An IC drawn as a full symbol (ic-symbol.ts) has its pins at its leads' tips, farther out than ATTACH_R:
+    // each tip takes the wire that starts on it.
+    const sym = icSymbolOf(p.props as Record<string, unknown> | undefined);
+    if (sym) {
+      const a = ((p.rotation ?? 0) * Math.PI) / 180;
+      const c = Math.cos(a), sn = Math.sin(a);
+      for (const pin of sym.pins) {
+        const t = pinTipOf(sym, pin);
+        const tip = { x: p.x + t.dx * c - t.dy * sn, y: p.y + t.dx * sn + t.dy * c };
+        for (const v of verts) {
+          const d = (v.x - tip.x) ** 2 + (v.y - tip.y) ** 2;
+          if (d > LABEL_R * LABEL_R) continue;
+          const root = uf.find(key(v.x, v.y));
+          const prev = best.get(root);
+          if (!prev || d < prev.d) best.set(root, { d, v, name: pin.name });
+        }
+      }
+      return [...best.entries()].map(([root, { v, name }]) => ({ off: { x: v.x - p.x, y: v.y - p.y }, root, ...(name ? { name } : {}) }));
+    }
     for (const v of verts) {
       const d = (v.x - p.x) ** 2 + (v.y - p.y) ** 2;
       if (d > ATTACH_R * ATTACH_R) continue;
@@ -346,7 +517,7 @@ export function convertSchematicToPcb(src: CanvasObject[], sheets: readonly { id
     if (best >= 0) edges.push([i, best]);
   });
 
-  const pos = autoPlace(parts.length, edges);
+  const pos = opts.placeAt ? parts.map((p, i) => opts.placeAt!(p, i)) : autoPlace(parts.length, edges);
 
   // 5. footprints + pad→net table.
   const out: CanvasObject[] = [];
@@ -354,30 +525,36 @@ export function convertSchematicToPcb(src: CanvasObject[], sheets: readonly { id
   const padNet: Array<Array<string | undefined>> = []; // per part → net per pad
   const planRows: ConvertPlanRow[] = [];
   let autoNamed = 0;
+  const glyphs: string[] = [];
   parts.forEach((p, i) => {
+    const land = landOfPart(p);
     const info = FOOTPRINT[p.kind];
     const named = !!(p.text && p.text.trim());
     if (!named) autoNamed++;
     const desig = (p.text && p.text.trim()) || `${p.kind[0].toUpperCase()}${i + 1}`;
-    planRows.push({ designator: desig, symbol: info.name, footprint: info.fp });
-    const pads = PAD_OFFSETS[info.glyph] ?? [];
-    padNet.push(matchPinsToPads(partPins[i], pads));
+    const fp = land ? land.fp : info.fp;
+    const glyph = land ? "fpLand" : info.glyph;
+    glyphs.push(glyph);
+    planRows.push({ designator: desig, symbol: info?.name ?? PART_NAME[p.kind] ?? "Part", footprint: fp });
+    const pads: Pt[] = land ? land.pads : PAD_OFFSETS[info.glyph] ?? [];
+    padNet.push(land ? matchPinsToLand(partPins[i], land) : matchPinsToPads(partPins[i], pads));
     padAbs.push(pads.map((o) => ({ x: pos[i].x + o.x, y: pos[i].y + o.y })));
     out.push({
       id: `pcb-fp-${desig}-${i}`,
-      kind: info.glyph,
+      kind: glyph,
       x: pos[i].x,
       y: pos[i].y,
       rotation: 0,
       text: desig,
-      footprint: info.fp,
+      footprint: fp,
       comment: desig,
       side: "top",
       layer: "top",
       scope: "pcb",
       // Cross-probe link back to the schematic symbol this footprint came from.
       sourceId: p.id,
-      props: { gen: "convert", value: desig, footprint: info.fp },
+      // A real land carries its own pads, body and silkscreen, so every view draws the one the board was routed to.
+      props: { gen: "convert", value: desig, footprint: fp, ...(land ? { land, package: land.name } : {}) },
     });
   });
 
@@ -392,10 +569,12 @@ export function convertSchematicToPcb(src: CanvasObject[], sheets: readonly { id
   // Airwires carry their net's label, else an automatic N1, N2… (counted
   // over the unnamed nets only, so a label-free sheet reads as before).
   let airwires = 0, netNo = 0, unnamed = 0;
+  const signalName = new Map<string, string>();
   for (const [root, pts] of netPads) {
     if (pts.length < 2) continue;
     netNo++;
     const netName = rootName.get(root) ?? `N${++unnamed}`;
+    signalName.set(root, netName);
     for (const [a, b] of mst(pts)) {
       out.push({
         id: `pcb-rats-${root}-${airwires}`,
@@ -414,14 +593,32 @@ export function convertSchematicToPcb(src: CanvasObject[], sheets: readonly { id
   const partKinds = new Set(SCHEM_FILTER_ROWS.find((r) => r.key === "fsPart")?.kinds ?? []);
   const missing = new Map<string, number>();
   for (const o of sch) {
-    if (partKinds.has(o.kind) && !FOOTPRINT[o.kind]) {
+    if (partKinds.has(o.kind) && !isBoardPart(o)) {
       const name = PART_NAME[o.kind] ?? o.kind;
       missing.set(name, (missing.get(name) ?? 0) + 1);
     }
   }
 
+  const pads: ConvertPads[] = parts.map((p, i) => {
+    const shape = footprintShapeOf(p)!;
+    return {
+      designator: planRows[i].designator,
+      glyph: glyphs[i],
+      at: pos[i],
+      shape,
+      pads: padAbs[i].map((pt, k) => {
+        const root = padNet[i][k];
+        const power = !!root && rootPower.has(root);
+        const net = !root ? undefined : power ? rootPower.get(root) : signalName.get(root);
+        const { w, h, drill } = shape.pads[k];
+        return { x: pt.x, y: pt.y, w, h, ...(drill ? { drill } : {}), ...(net ? { net } : {}), power };
+      }),
+    };
+  });
+
   return {
     objects: out,
+    pads,
     parts: parts.length,
     nets: netNo,
     airwires,

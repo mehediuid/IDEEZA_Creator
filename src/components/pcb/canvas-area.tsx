@@ -12,6 +12,8 @@ import { useStepNav } from "@/components/manual/use-step-nav";
 import { Icon } from "@/lib/pcb/icons";
 import { buildCanvas } from "@/lib/pcb/content";
 import { buildModeTabs, buildPcbViewTabs } from "@/lib/pcb/data";
+import { modeTabLockReason, useHandLock } from "@/components/manual/hand-edit-lock";
+import { useEditorPlace, useEditorRail } from "@/components/manual/editor-place";
 import { AXIS_SVG, NEXT_SVG } from "@/lib/pcb/markup";
 import { SchematicCanvas } from "@/components/pcb/schem-canvas";
 import { PcbCanvas } from "@/components/pcb/pcb-canvas";
@@ -24,6 +26,7 @@ import { pinsOf } from "@/lib/pcb/nets";
 import { glyphFor } from "@/components/pcb/placed-objects";
 import { buildToolLabels, toolLabel, toolHint } from "@/lib/pcb/tool-labels";
 import { usePcbActions, usePcbState } from "@/lib/pcb/store";
+import { partAt } from "@/lib/pcb/part-of";
 import { singleKeyShortcutsAllowed } from "@/lib/settings/keys";
 import { PCB_KEYS, singleKeyOf, type ShortcutId } from "@/lib/settings/shortcuts";
 
@@ -670,27 +673,34 @@ export function toolCommandList(mode: string): Array<{ group: string; label: str
 export function CanvasArea() {
   const state = usePcbState();
   const actions = usePcbActions();
-  const { go: goStep } = useStepNav();
+  const { go: goStep, lockedOf } = useStepNav();
+  // Opened from IDEEZA AI's Edit manually on one part: the other part's tab is shut, with the reason.
+  const handLock = useHandLock();
+  // The AI workspace's Schematic and PCB tabs (editor-place.tsx): only the drawing, filling the canvas — no rulers,
+  // hints, axis, zoom badge or Continue pill, and no keys taken from the page.
+  const place = useEditorPlace();
+  const view = !!place?.view;
   const modeTabs = buildModeTabs(state, actions);
   const pcbViewTabs = buildPcbViewTabs(state, actions);
   const v = state.viewTog;
   // Breadcrumb + old MenuBar strips removed; everything that used to sit at
   // 225/142 now starts at 145/62 (just below the TopBar, optionally below the
   // toolbar). Same 80px delta as left-panel / left-rail / right-panel.
-  const showRulers = state.mode !== "schematic";
+  const showRulers = !view && state.mode !== "schematic";
   const frameRef = React.useRef<HTMLDivElement>(null);
   // Tool feedback: the palette's own labels name the tool, and the armed tool
   // gets a hint chip + (for one-click placers) a ghost of what will land.
   const toolLabels = React.useMemo(() => buildToolLabels(SCHEM_TOOLS, PCB_TOOLS), []);
   const armedPlace = PLACE_TOOLS.includes(state.tool);
   const armedDraft = isDraftTool(state.tool);
-  const showHint = state.tool !== "select" && (state.mode === "schematic" || state.mode === "pcb");
-  const top = v["Top Toolbar"] !== false ? 108 : 62;
-  // 74 = the module rail; the panel's own width is draggable (state.panelSizes).
-  const left = v["Left-Side panel"] !== false ? 74 + state.panelSizes.left : 74;
+  const showHint = !view && state.tool !== "select" && (state.mode === "schematic" || state.mode === "pcb");
+  const top = view ? 0 : v["Top Toolbar"] !== false ? 108 : 62;
+  // The module rail (none inside IDEEZA AI's canvas); the panel's own width is draggable (state.panelSizes).
+  const rail = useEditorRail();
+  const left = view ? 0 : v["Left-Side panel"] !== false ? rail + state.panelSizes.left : rail;
   // Same number the panel and the toolbar use — a hardcoded 292 here meant a
   // dragged right panel either covered the canvas or left a dead strip.
-  const right = v["Right-Side Panel"] !== false ? state.panelSizes.right : 0;
+  const right = view ? 0 : v["Right-Side Panel"] !== false ? state.panelSizes.right : 0;
 
   const canvasRef = React.useRef<HTMLDivElement>(null);
   const panRef = React.useRef<{ x: number; y: number } | null>(null);
@@ -699,12 +709,51 @@ export function CanvasArea() {
   const suppressClickRef = React.useRef(false);
   const [isPanning, setIsPanning] = React.useState(false);
   const [spaceHeld, setSpaceHeld] = React.useState(false);
-  const handMode = state.tool === "hand" || spaceHeld;
+  // A view only looks: a drag moves the drawing, a click picks nothing.
+  const handMode = view || state.tool === "hand" || spaceHeld;
+
+  // A view shows the whole drawing: fitted once the canvas has its size and the product's documents are in, and
+  // again when the canvas is resized (the conversation dragged wider, the window, full screen).
+  const viewObjects = state.objects.length;
+  React.useEffect(() => {
+    const el = canvasRef.current;
+    if (!view || !el || state.mode === "3d") return;
+    let frame = 0;
+    const fit = () => {
+      window.cancelAnimationFrame(frame);
+      // Room round it for the workspace's bars laid over the canvas (Edit manually at the top, the view bar below).
+      // A design-check finding picked (the Design check panel): its place, else the whole drawing.
+      frame = window.requestAnimationFrame(() => actions.zoomFit("view", 160));
+    };
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    fit();
+    return () => {
+      watch.disconnect();
+      window.cancelAnimationFrame(frame);
+    };
+  }, [view, state.mode, viewObjects, actions]);
+  // Edit manually in the AI workspace: the editor opens with the whole drawing in view, once (after that the zoom is
+  // the maker's own).
+  const inPlace = !!place;
+  React.useEffect(() => {
+    if (!inPlace || view) return;
+    let b = 0;
+    const a = window.requestAnimationFrame(() => {
+      b = window.requestAnimationFrame(() => actions.zoomFit("drawing"));
+    });
+    return () => {
+      window.cancelAnimationFrame(a);
+      window.cancelAnimationFrame(b);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the editor opens on its part
+  }, [inPlace, view]);
 
   // Global key handlers — Delete / Escape / Ctrl+C/X/V / Ctrl+A / Ctrl+Z/Y,
   // the single keys of PCB_KEYS (H, V, R) and temporary hand-mode while Space is held.
   // Skips when focus is inside an editable text field so typing works normally.
   React.useEffect(() => {
+    if (view) return;
     const handler = (e: KeyboardEvent) => {
       // Settings › Appearance › Single-key shortcuts off: H, V, R… do nothing.
       if (!singleKeyShortcutsAllowed(e)) return;
@@ -779,7 +828,7 @@ export function CanvasArea() {
       window.removeEventListener("keydown", handler);
       window.removeEventListener("keyup", release);
     };
-  }, [state.selectedIds, state.draftWire, state.draftPoly, state.rubberBand, state.lasso, state.tool, state.movePick, actions]);
+  }, [view, state.selectedIds, state.draftWire, state.draftPoly, state.rubberBand, state.lasso, state.tool, state.movePick, actions]);
 
   // Grab-move (right-click ▸ Move): the picked-up selection follows the cursor;
   // the next mousedown drops it (committing one undo step), Escape cancels.
@@ -1019,6 +1068,12 @@ export function CanvasArea() {
         // A plain click on an object (no drag, no shift) → sole selection.
         actions.selectPlaced(clickedObjectId, false);
       }
+      // A view only looks, but a click that didn't drag picks a part — the symbol a pin belongs to, the footprint —
+      // for IDEEZA AI's canvas to name under the drawing (owner 2026-12-08); a click on anything else lets it go.
+      if (view && isLeft && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < DRAG_THRESHOLD && (state.mode === "schematic" || state.mode === "pcb")) {
+        const part = partAt(state.objects, clickedObjectId, state.mode);
+        actions.selectPlaced(part ? part.id : null);
+      }
       panRef.current = null;
       setIsPanning(false);
       window.removeEventListener("mousemove", move);
@@ -1031,13 +1086,13 @@ export function CanvasArea() {
   return (
     <div
       ref={frameRef}
-      onContextMenu={actions.openCanvasCtx}
+      onContextMenu={view ? (e) => e.preventDefault() : actions.openCanvasCtx}
       style={{
         position: "absolute",
         top,
         // #141 — the layer strip lives between the canvas and the status bar in
         // board modes, so the canvas gives it its 30px rather than sitting under it.
-        bottom: state.mode === "schematic" || state.mode === "3d" ? 36 : 66,
+        bottom: view ? 0 : state.mode === "schematic" || state.mode === "3d" ? 36 : 66,
         left,
         right,
         background: "var(--color-bg-page)",
@@ -1049,12 +1104,12 @@ export function CanvasArea() {
           reference (A-D / 1-4) on the frame and measures in sheet space, so px
           rulers there were noise; the status bar still shows live X/Y. */}
       {/* crosshair guides — the schematic's answer to the board's rulers */}
-      {state.mode === "schematic" && <Crosshair hostRef={frameRef} />}
+      {!view && state.mode === "schematic" && <Crosshair hostRef={frameRef} />}
 
       {/* armed-tool feedback */}
       {/* Move is waiting to be told what to move — the prompt stays on screen
           until it is answered, rather than flashing past in a toast (UIUX-94). */}
-      {state.movePick ? (
+      {view ? null : state.movePick ? (
         <ToolHint label="Move" hint="Nothing selected — click the object to move · Esc cancels" />
       ) : showHint && (
         <ToolHint
@@ -1090,7 +1145,7 @@ export function CanvasArea() {
       {/* mode segmented control — the Schematic|PCB toggle now lives in the
           top toolbar; only fall back to this centered control when the top
           toolbar is hidden, so the toggle is never duplicated. */}
-      {state.viewTog["Top Toolbar"] === false && (
+      {!view && state.viewTog["Top Toolbar"] === false && (
         <div
           data-tour="pcb-mode"
           style={{
@@ -1107,25 +1162,30 @@ export function CanvasArea() {
             zIndex: 12,
           }}
         >
-          {modeTabs.map((mt) => (
+          {modeTabs.map((mt) => {
+            const shut = modeTabLockReason(handLock, mt.key);
+            return (
             <div
               key={mt.label}
               className="ix-seg"
-              onClick={mt.onClick}
-              title={mt.title}
+              onClick={shut ? undefined : mt.onClick}
+              title={shut ?? mt.title}
+              aria-disabled={shut ? true : undefined}
               style={{
+                opacity: shut ? "var(--opacity-disabled)" : undefined,
                 padding: "var(--spacing-3) var(--spacing-10)",
                 borderRadius: "var(--radius-lg)",
                 fontSize: "var(--font-size-md)",
                 fontWeight: 600,
-                cursor: "pointer",
+                cursor: shut ? "not-allowed" : "pointer",
                 background: mt.active ? "var(--color-violet-600)" : "transparent",
                 color: mt.active ? "var(--color-text-on-brand)" : "var(--color-text-secondary)",
               }}
             >
               {mt.label}
             </div>
-          ))}
+            );
+          })}
           {(state.mode === "pcb" || state.mode === "3d") && (
             <>
               <span style={{ width: 1, alignSelf: "stretch", margin: "var(--spacing-1) var(--spacing-2)", background: "var(--color-border-subtle)" }} />
@@ -1153,9 +1213,11 @@ export function CanvasArea() {
       )}
 
       {/* 3D axis glyph */}
-      <div style={{ position: "absolute", top: 34, right: 24, color: "var(--color-text-tertiary)", width: 26, height: 26 }}>
-        <Icon html={AXIS_SVG} />
-      </div>
+      {!view && (
+        <div style={{ position: "absolute", top: 34, right: 24, color: "var(--color-text-tertiary)", width: 26, height: 26 }}>
+          <Icon html={AXIS_SVG} />
+        </div>
+      )}
 
       {/* zoomable viewport */}
       <div
@@ -1285,15 +1347,15 @@ export function CanvasArea() {
 
       {/* left tool palette — vertical, docked at the left of the canvas.
           Schematic and PCB 2D each get their own tool set, same UI. */}
-      {state.mode === "schematic" && v["Floating Tool"] !== false && (
+      {!view && state.mode === "schematic" && v["Floating Tool"] !== false && (
         <ToolPalette tools={SCHEM_TOOLS} />
       )}
-      {state.mode === "pcb" && v["Floating Tool"] !== false && (
+      {!view && state.mode === "pcb" && v["Floating Tool"] !== false && (
         <ToolPalette tools={PCB_TOOLS} />
       )}
 
       {/* floating tools (2D editor · View ▸ Floating Tool) — Drawing / Wiring / Preview */}
-      {state.mode === "2d" && v["Floating Tool"] !== false && (
+      {!view && state.mode === "2d" && v["Floating Tool"] !== false && (
         <>
           <Tool2DPanel title="Drawing Tools" initial={{ x: 70, y: 60 }} />
           <Tool2DPanel title="Drawing Tools" startCollapsed initial={{ x: 268, y: 60 }} />
@@ -1304,10 +1366,12 @@ export function CanvasArea() {
 
 
       {/* Zoom indicator */}
-      <ZoomBadge zoom={state.zoom} />
+      {!view && <ZoomBadge zoom={state.zoom} />}
 
       {/* Continue pill — explicit destination label so the user always knows
-          which step comes next (we no longer rely on a separate stepper CTA). */}
+          which step comes next (we no longer rely on a separate stepper CTA).
+          Not while Edit manually holds this part: Save or Cancel is the way on. */}
+      {!view && !lockedOf("code") && (
       <div
         className="ix-btn"
         onClick={() => goStep("code")}
@@ -1329,6 +1393,7 @@ export function CanvasArea() {
         <span style={{ fontSize: "var(--font-size-md)", fontWeight: 600, color: "var(--color-text-on-brand)" }}>Continue to Code</span>
         <Icon html={NEXT_SVG} size={16} />
       </div>
+      )}
     </div>
   );
 }

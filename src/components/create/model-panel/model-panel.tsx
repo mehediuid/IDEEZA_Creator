@@ -16,7 +16,20 @@ import { OverviewRail, PartRail, SkeletonRail, type ShellNote } from "./model-ra
 import { Grounds, IsolatedBadge, Rings } from "./model-overlays";
 import { LoadingCard, NothingToShow, ViewerFailed } from "./model-states";
 import { ExitFullscreen, ExplodeCard, Hint, Presets, Toolbar } from "./viewer-controls";
-import type { CameraCommand, ScreenBox, ViewPreset } from "./viewer-types";
+import type { CameraCommand, ModelLook, ScreenBox, ViewPreset } from "./viewer-types";
+
+/** The view, driven from outside the panel: the AI workspace's own bars (owner 2026-12-08, on the dev team's 3D Module:
+ *  the views and Materials at the top left, Explode and zoom in the view bar; the camera column at the top left gone). */
+export type ModelControl = {
+  explode: number;
+  preset: ViewPreset;
+  look: ModelLook;
+  /** Bumped with each camera command so repeating one still runs it. */
+  cameraNonce: number;
+  cameraCommand: CameraCommand | null;
+  /** How near the camera is, as a percentage of the whole model's fit, each time it changes. */
+  onZoom: (pct: number) => void;
+};
 
 export type View = {
   explode: number;
@@ -124,6 +137,8 @@ export function ModelPanel({
   bare = false,
   fill = false,
   pick,
+  bar,
+  control,
 }: {
   assembly: Assembly;
   shellNote?: ShellNote;
@@ -135,11 +150,17 @@ export function ModelPanel({
    *  workspace's product column, owner 2026-12-05: "out of the box, a full layout"). */
   fill?: boolean;
   /** With `bare`: the explode card and part picking come back (owner 2026-12-06: "explode, then grab every
-   *  single part; what I grab goes with my next message as a tag"). The pick is the caller's — it lives in the
-   *  chat box as a tag — so it is read from here and set through `onSelect`; no side panel opens. */
+   *  single part"). The pick is the caller's — it names the part in `bar`, whose Add to chat puts it in the chat
+   *  box — so it is read from here and set through `onSelect`; no side panel opens. */
   pick?: { selectedId: string | null; onSelect: (part: AssemblyPart | null) => void };
+  /** With `pick`: what the picked part offers (its Add to chat, owner 2026-12-08: picking names it, adding it to the
+   *  chat is a choice), in the hint's place under the explode card. */
+  bar?: React.ReactNode;
+  /** With `pick`: the view is the caller's, set from its own bars; the panel draws no toolbar, explode card or hint. */
+  control?: ModelControl;
 }) {
   const pickable = bare && !!pick;
+  const outside = pickable ? control : undefined;
   const systemOf = React.useCallback(
     (id: string) => assembly.parts.find((p) => p.id === id)?.system,
     [assembly.parts],
@@ -203,6 +224,7 @@ export function ModelPanel({
 
   // ── Esc, wherever focus is on the page: isolated → selected → fullscreen.
   // A field being typed in keeps its own Esc.
+  const explode = outside ? outside.explode : view.explode;
   const hasEscape = Boolean(view.isolatedId || selectedId || view.fullscreen);
   const pickRef = React.useRef(pick);
   React.useEffect(() => {
@@ -250,9 +272,9 @@ export function ModelPanel({
     if (allHidden) return `0 of ${assembly.parts.length} parts visible`;
     // Picking for the chat: what the pick is for, said where it is made.
     if (pickable) {
-      if (selected) return `${selected.name} picked · it goes with your next message · Esc to clear`;
-      if (view.explode > 0) return "Drag to pan · Click a part to pick it for a change";
-      return "Click a part to pick it for a change";
+      if (selected) return `${selected.name} picked · Esc to let it go`;
+      if (explode > 0) return "Drag to pan · Click a part to pick it";
+      return "Click a part to pick it";
     }
     if (view.selectedId) return "1 part selected · Esc to clear";
     if (view.fullscreen) return "Fullscreen · press Esc to exit";
@@ -352,15 +374,17 @@ export function ModelPanel({
           <AssemblyViewer
             key={attempt}
             assembly={assembly}
-            explode={view.explode}
+            explode={explode}
             hidden={view.hidden}
             isolatedId={view.isolatedId}
             hoverId={view.hoverId}
             selectedId={selectedId}
-            preset={view.preset}
-            cameraNonce={view.cameraNonce}
-            cameraCommand={view.cameraCommand}
-            panWithLeft={view.explode > 0 && !view.isolatedId}
+            preset={outside ? outside.preset : view.preset}
+            cameraNonce={outside ? outside.cameraNonce : view.cameraNonce}
+            cameraCommand={outside ? outside.cameraCommand : view.cameraCommand}
+            panWithLeft={explode > 0 && !view.isolatedId}
+            look={outside?.look}
+            onZoom={outside?.onZoom}
             onHover={(id) => {
               if (!bare || pickable) dispatch({ t: "hover", id });
             }}
@@ -387,7 +411,7 @@ export function ModelPanel({
           </div>
         )}
 
-        {!fullscreen && !loading && !failed && (
+        {!fullscreen && !loading && !failed && !outside && (
           <div className="absolute left-[15px] top-[15px]">
             <Toolbar onCamera={(c) => dispatch({ t: "camera", c })} onFullscreen={enterFullscreen} withFullscreen={!bare} quiet={fill} />
           </div>
@@ -409,7 +433,7 @@ export function ModelPanel({
 
         {/* The explode card and the hint, bottom-centre. Isolation hides the
             card (one part has nothing to spread) and keeps the hint. */}
-        {!failed && (!bare || pickable) && (
+        {!failed && (!bare || pickable) && !outside && (
           <div
             className={cn(
               "absolute bottom-[7px] flex flex-col items-center gap-4",
@@ -423,7 +447,7 @@ export function ModelPanel({
                 onReset={() => dispatch({ t: "reset" })}
               />
             )}
-            {!loading && <Hint>{hint}</Hint>}
+            {!loading && (pickable && selected && bar ? bar : <Hint>{hint}</Hint>)}
           </div>
         )}
 

@@ -32,6 +32,7 @@ import { CONCEPT_COST, useCredits } from "@/lib/create/credits";
 import type { RenderQuality } from "@/lib/create/quality";
 import { cleanPick, pickCost, withQuality, type PiecePick, type PieceQuality } from "@/lib/create/pieces";
 import { companionId as slugFor, parseProductRequest, type Companion } from "@/lib/create/companions";
+import { briefByRule, parseBrief } from "@/lib/create/questions";
 import {
   buildHolds,
   companionNameOf,
@@ -65,10 +66,12 @@ import { useBuildModel } from "@/components/create/use-build-model";
 import { useProjectRoom } from "@/components/projects/project-limit";
 import { buildMakesNewProject } from "@/lib/create/upsell";
 import { useOnline } from "../kit/states";
+import { postJson } from "@/lib/create/post-json";
+import { RENDER_POLL_CEILING_MS } from "@/lib/create/render-wait";
 
 const POLL_MS = 2_500;
-/** Longer than the generator's own budget, so the server gives up first. */
-const POLL_CEILING_MS = 180_000;
+/** Longer than the generator's own budget, so the server gives up first (render-wait.ts). */
+const POLL_CEILING_MS = RENDER_POLL_CEILING_MS;
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const NO_CHAT: ChatSession = { id: "", title: "", turns: [], createdAt: 0, updatedAt: 0 };
 const REREAD_SESSION_KEY = "ideeza:create:reread";
@@ -154,12 +157,20 @@ export type ConceptFlowOptions = {
   /** The AI workspace changes a product after its build (owner 2026-12-03, #16): a new look is
    *  drawn from the built concept, so refine stays open once the build is booked. */
   changesAfterBuild?: boolean;
+  /** The AI workspace asks before it draws (owner 2026-12-08): the idea's reading also asks
+   *  /api/concept/questions, and the setup turn carries the brief. The phone starts as before. */
+  askFirst?: boolean;
 };
+
+/** What the answers before the drawing change about the start (the AI workspace's questions): the idea as the
+ *  picture and the parts are made from, and the products the answers brought. */
+export type StartWith = { prompt?: string; companions?: Companion[] };
 
 export function useConceptFlow(chatId: string, options: ConceptFlowOptions = {}) {
   const planGate = options.planGate !== false;
   const firstDrawingIncluded = options.firstDrawingIncluded === true;
   const changesAfterBuild = options.changesAfterBuild === true;
+  const askFirst = options.askFirst === true;
   const history = useCreateHistory();
   const {
     hydrated,
@@ -403,30 +414,33 @@ export function useConceptFlow(chatId: string, options: ConceptFlowOptions = {})
       const tid = turn.id;
       const prompt = turn.prompt;
       void (async () => {
-        const ask = async (path: string) => {
-          try {
-            const res = await fetch(path, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ prompt }),
-            });
-            return res.ok ? ((await res.json()) as Record<string, unknown>) : null;
-          } catch {
-            return null;
-          }
-        };
-        const [plan, summary] = await Promise.all([ask("/api/concept/companions"), ask("/api/concept/summarize")]);
+        // A dropped connection (the server restarting) is tried again before the catalog stands in (post-json.ts).
+        const ask = (path: string) => postJson(path, { prompt });
+        const [plan, summary, asked] = await Promise.all([
+          ask("/api/concept/companions"),
+          ask("/api/concept/summarize"),
+          askFirst ? ask("/api/concept/questions") : Promise.resolve(null),
+        ]);
         const companions = (plan?.companions as Companion[] | undefined) ?? [];
         const network = asNetworkReply(plan?.network) ?? undefined;
+        const productName = typeof summary?.title === "string" ? summary.title : undefined;
+        // The questions as the model wrote them; the catalog's are read from the catalog itself (they carry what a
+        // reply over the wire doesn't: follow-up questions, several picks); asking never waits on a second try.
+        const brief = askFirst
+          ? asked?.by === "rule"
+            ? briefByRule(prompt, productName)
+            : (parseBrief(asked) ?? briefByRule(prompt, productName))
+          : undefined;
         setSetupDetails(cid, tid, {
           companions,
           ...(network ? { network } : null),
-          productName: typeof summary?.title === "string" ? summary.title : undefined,
+          productName,
           productSummary: typeof summary?.description === "string" ? summary.description : undefined,
+          ...(brief ? { brief } : null),
         });
       })();
     }
-  }, [hydrated, chat, online, setSetupDetails]);
+  }, [hydrated, chat, online, setSetupDetails, askFirst]);
 
   // ── background reads ─────────────────────────────────────────────
   const reading = React.useRef(new Set<string>());
@@ -471,15 +485,22 @@ export function useConceptFlow(chatId: string, options: ConceptFlowOptions = {})
 
   // ── the question ─────────────────────────────────────────────────
   const answerSetup = React.useCallback(
-    (answer: SetupAnswer) => {
+    (answer: SetupAnswer, start?: StartWith) => {
       if (!chat || !online) return;
       const setup = chat.turns.find((t): t is SetupTurn => t.role === "setup");
       if (!setup || setup.status !== "asking") return;
-      answerSetupTurn(chat.id, setup.id, answer, answer.projectName.trim() || projects.find((p) => p.id === answer.projectId)?.name);
-      appendAssistantTurn(chat.id, { prompt: setup.prompt, kind: "fresh" });
+      // The answers asked before the drawing (AI workspace): the picture and the parts are made from the idea with
+      // them in it, and the products they brought join the list.
+      const prompt = start?.prompt?.trim() || setup.prompt;
+      const extra = (start?.companions ?? []).filter((c) => !setup.companions.some((o) => o.id === c.id));
+      const all = [...setup.companions, ...extra];
+      answerSetupTurn(chat.id, setup.id, answer, answer.projectName.trim() || projects.find((p) => p.id === answer.projectId)?.name, extra);
+      appendAssistantTurn(chat.id, { prompt, kind: "fresh" });
       for (const id of answer.picked) {
-        const companion = setup.companions.find((c) => c.id === id);
+        const companion = all.find((c) => c.id === id);
         if (!companion) continue;
+        // A product that goes with it is drawn from the idea itself: the answers describe the main product (its size,
+        // its lights), not the remote that drives it.
         appendAssistantTurn(chat.id, { prompt: `${companion.name} for ${asPhrase(setup.prompt)}`, kind: "fresh", companionOf: companion.id });
       }
     },

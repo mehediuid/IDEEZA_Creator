@@ -156,6 +156,17 @@ export function enclosureOnly(assembly: Assembly): Assembly {
   };
 }
 
+/** The board with what sits on it, no case — the Board tab's 3D view in the AI workspace (owner 2026-12-06: the
+ *  dev screen's Board 2D | 3D). */
+export function boardOnly(assembly: Assembly): Assembly {
+  const parts = assembly.parts.filter((p) => p.system !== "enclosure");
+  return {
+    ...assembly,
+    parts,
+    systems: assembly.systems.filter((s) => s.id !== "enclosure"),
+  };
+}
+
 export function deriveAssembly(input: {
   title: string;
   /** The product's build parts — BuildProduct.parts. */

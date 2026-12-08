@@ -34,6 +34,8 @@ import {
   type TabKey,
   type ThinkStep,
 } from "./store";
+import { boardCheckOf, withBoardCheck } from "./board-check";
+import { answersKey, askedOf, liveRoundsOf, pendingOf, roundsOf } from "@/lib/create/questions";
 
 /** The pieces in the order the workspace names them. */
 export const PIECE_ORDER: BuildItemKind[] = ["3d", "parts", "wiring", "pcb", "code", "assembly"];
@@ -41,21 +43,28 @@ export const PIECE_ORDER: BuildItemKind[] = ["3d", "parts", "wiring", "pcb", "co
 /** One name per piece (#19), the dev flow's names: the same on the tab, the
  *  conversation, Ready to explore and the cost list. */
 export const PIECE_NAME: Record<BuildItemKind, string> = {
-  "3d": "3D model",
-  pcb: "Board",
+  // Named as the editors name them (owner 2026-12-06: "Board" → PCB, "3D" → 3D Module).
+  "3d": "3D Module",
+  pcb: "PCB",
   code: "Code",
   wiring: "Schematic",
   assembly: "Assembly",
   parts: "Parts",
 };
 
+/** A piece's name inside a sentence: "the schematic", "the PCB" (an initialism keeps its capitals). */
+export function pieceInSentence(k: BuildItemKind): string {
+  const n = PIECE_NAME[k];
+  return n === n.toUpperCase() ? n : n.toLowerCase();
+}
+
 /** The product's tab row: the dev flow's Model · Schematic · Board · Picture, in its order,
  *  then Code and Parts, which it had no tab for (#19). Always named. */
 export const TABS: { key: TabKey; label: string }[] = [
-  { key: "3d", label: "3D model" },
+  { key: "3d", label: "3D Module" },
   { key: "wiring", label: "Schematic" },
-  { key: "pcb", label: "Board" },
-  { key: "concept", label: "Picture" },
+  { key: "pcb", label: "PCB" },
+  { key: "concept", label: "Concept" },
   { key: "code", label: "Code" },
   { key: "parts", label: "Parts" },
 ];
@@ -184,6 +193,14 @@ export function runStatusOf(run: AiRun | null, job: BuildJob | null, chat?: Chat
   }
   if (!job) {
     const setup = chat?.turns.find((t) => t.role === "setup");
+    // IDEEZA AI's questions before it draws (owner 2026-12-08): the run waits in Draft, nothing charged.
+    if (setup?.role === "setup" && setup.status === "asking" && setup.brief && !run?.brief?.startedAt) {
+      // In rounds: "Ready to start" once the plan was made for the answers there are now.
+      const answers = run?.brief?.answers ?? {};
+      const rounds = liveRoundsOf(roundsOf(setup.brief, run?.brief?.rounds), answers);
+      if (askedOf(rounds).length > 0)
+        return { tone: "needs", text: run?.brief?.planned === answersKey(answers) && !pendingOf(rounds, answers).length ? "Ready to start" : "Waiting for your answers" };
+    }
     if (setup?.role === "setup" && setup.status === "asking" && setup.companions.length > 0) {
       return headlineOf({ stage: "choosing", open: [], failed: [], issues: 0 });
     }
@@ -307,7 +324,7 @@ export function changeKindFor(text: string, part?: Pick<PickedPartTag, "system">
 }
 
 const pieceList = (kinds: BuildItemKind[]) => {
-  const n = kinds.map((k) => (k === "3d" ? "3D model" : PIECE_NAME[k].toLowerCase()));
+  const n = kinds.map((k) => (k === "3d" ? "3D model" : pieceInSentence(k)));
   return n.length <= 1 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
 };
 
@@ -340,10 +357,16 @@ export function thinkingOf(f: {
   const what = f.kind === "look" ? "its look" : f.kind === "power" ? "its power" : f.kind === "board" ? "its electronics" : "its code";
   const redo = `${f.drawing ? "Draw the new look, then redo" : "Redo"} the ${pieceList(f.redoes) || "nothing"}`;
   return [
-    { text: "Reading what you asked", detail: part ? `A change to ${about}` : `A change to ${what} on ${about}`, ms: 900 },
-    part
+    {
+      text: "Reading what you asked",
+      detail: part?.finding ? `A fix for “${part.name}” on ${f.productName}` : part ? `A change to ${about}` : `A change to ${what} on ${about}`,
+      ms: 900,
+    },
+    part?.finding
+      ? { text: `Finding ${part.ref} on the PCB`, detail: part.name, ms: 1400 }
+      : part
       ? {
-          text: `Finding ${part.name} in the 3D model`,
+          text: `Finding ${part.name} ${part.from === "schematic" ? "on the schematic" : part.from === "pcb" ? "on the PCB" : "in the 3D model"}`,
           detail: [part.ref, part.size, part.material].filter(Boolean).join(" · "),
           ms: 1400,
         }
@@ -354,7 +377,7 @@ export function thinkingOf(f: {
         },
     {
       text: "Checking what it touches",
-      detail: part && f.kind === "board" ? `${part.name} and the board it sits on` : TOUCHES[f.kind],
+      detail: part?.finding ? `${part.ref} and the copper round it` : part && f.kind === "board" ? `${part.name} and the board it sits on` : TOUCHES[f.kind],
       ms: 1300,
     },
     { text: "Working out what to redo", detail: f.keeps.length ? `${redo} · keep the ${pieceList(f.keeps)}` : redo, ms: 1100 },
@@ -442,7 +465,8 @@ export function issueOfKey(key: string): { productId: string; place: string; pro
 }
 
 function todoOf(issue: Issue): string {
-  if (issue.notRun) return "Nothing to do now. This check runs once the board is routed in the PCB editor.";
+  if (issue.notRun && issue.group === "design-rule") return "Open the PCB: the design check runs there on the board.";
+  if (issue.notRun) return "Nothing to do now. This check runs later.";
   if (issue.group === "design-rule") return "IDEEZA AI can redo the board to fix it.";
   if (issue.group === "assembly") {
     return /brown out/.test(issue.text)
@@ -469,8 +493,10 @@ export function issueRows(job: BuildJob | null, run?: AiRun | null): IssueRow[] 
   const products = productsOf(job);
   const conf = checkBuild(job, products);
   return conf.byProduct.flatMap((p) =>
-    p.issues.map((i) => {
-      const key = `${p.productId}|${i.group}|${i.text}`;
+    withBoardCheck(p.issues, boardCheckOf(run, p.productId)).map((i) => {
+      // A "has not run" line keeps the key it was answered under, whatever it now says.
+      const said = i.notRun && i.group === "design-rule" ? p.issues.find((x) => x.notRun && x.group === "design-rule")?.text : null;
+      const key = `${p.productId}|${i.group}|${said ?? i.text}`;
       const fix = fixOf(i);
       return {
         key,

@@ -42,54 +42,31 @@ export const metadata: Metadata = {
 // BuildAttentionBanner live in different React subtrees (one hangs off the
 // root, the other off the app shell around the pages), so each portals its card
 // into its own labelled slot here instead of self-positioning with `fixed`.
-// The attention toast is top-centre: it asks for something and goes away. A
-// video render reports for minutes, and parked top-centre it sat over every
-// page's heading and Back link for the whole render, so it has the
-// bottom-right corner instead — where a background job's progress usually is.
+// Both live in the bottom-right corner, where a background job's progress
+// usually is: a video render reports for minutes, and top-centre it sat over
+// every page's heading and Back link; the attention card (a build ready, a
+// retry, a pause; the daily summary) sat over Home's heading and prompt
+// (owner 2026-12-08: "it shouldn't cover the content; show it elsewhere,
+// simply, minimal, premium"), so it stands on top of the render cards in the
+// same corner (components/notifications/corner-notice.tsx). On a phone the
+// column is the screen's width at its foot.
 function ToastLayer() {
   return (
-    <>
-      {/* At phone width it docks at the foot instead: top-centre it covered
-          the menu button and the Canvas/Chat tabs, so nothing could be
-          reached until the toast was dismissed. There it shares the foot
-          with a render toast, so it stands on top of one when one is up
-          (and of its "+N more videos" line under it, when there is one).
-          From `md` it used to sit at top-16px, which the project page's own
-          header then had to fit under — its title, action pair and Preview
-          as buyer all sit on that same first row (spec §3.3, COR-8), and a
-          two-line attention message reached as far as the button (COR-103,
-          "the attention toast never covers the header primary"). No
-          (create) page has a separate app bar above its own header (the
-          shell is sidebar + `main`, `components/dashboard/app-shell.tsx`), so 132px clears
-          every page's first row instead of measuring one page at a time.
-          It spans main, not the window — attention-banner.tsx writes main's
-          edges — so the toast centres on the page beside the sidebar. */}
+    <div
+      id="ideeza-toast-layer"
+      className="pointer-events-none fixed bottom-8 left-8 right-8 z-toast flex flex-col items-end gap-4 md:left-auto"
+    >
       <div
-        id="ideeza-toast-layer"
-        className="pointer-events-none fixed bottom-8 left-[var(--toast-main-left,0px)] right-[var(--toast-main-right,0px)] z-toast flex flex-col items-center gap-4 px-8 max-md:[body:has(.ix-render-toast)_&]:bottom-[88px] max-md:[body:has(.ix-render-toast):has(.ix-render-more)_&]:bottom-[120px] md:bottom-auto md:top-[132px]"
-      >
-        <div
-          id="ideeza-toast-layer-attention"
-          data-slot="attention"
-          className="flex max-w-full flex-col items-center gap-4"
-        />
-      </div>
+        id="ideeza-toast-layer-attention"
+        data-slot="attention"
+        className="flex w-full flex-col items-end gap-4 md:w-auto"
+      />
       <div
         id="ideeza-toast-layer-render"
         data-slot="render"
-        style={{
-          position: "fixed",
-          bottom: 16,
-          right: 16,
-          zIndex: "var(--z-toast)",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-end",
-          gap: "var(--spacing-4)",
-          pointerEvents: "none",
-        }}
+        className="flex flex-col items-end gap-4"
       />
-    </>
+    </div>
   );
 }
 

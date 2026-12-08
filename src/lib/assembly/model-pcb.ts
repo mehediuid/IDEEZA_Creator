@@ -11,7 +11,8 @@
 // Pure. Relative imports only (node:test).
 
 import { PAD_OFFSETS } from "../pcb/schematic-to-pcb";
-import { BOARD_COLOR_HEX, PAD_COLOR_HEX, componentBodyColor } from "../pcb/pcb-3d";
+import { landFrom } from "../pcb/build-land";
+import { BOARD_COLOR_HEX, LAND_BODY_HEX, PAD_COLOR_HEX, componentBodyColor } from "../pcb/pcb-3d";
 import type { CanvasObject } from "../pcb/types";
 import { axisAngle, Q0, type Vec3 } from "./math";
 import type { AsmPart, Feature, Pin, Port, SlabRender, Solid } from "./types";
@@ -178,6 +179,55 @@ export function pcbPart(doc: PcbDocLike, netlist?: NetlistLike): AsmPart {
 
   for (const o of objects) {
     const desig = (o.text ?? "").trim();
+    // A part the build placed in its real package: its body and every pad as the land has them, true size.
+    const land = o.kind === "fpLand" ? landFrom((o.props as Record<string, unknown> | undefined)?.land) : null;
+    if (land && desig) {
+      const deg = o.rotation ?? 0;
+      const bottom = o.side === "bottom";
+      const at = rotatePx({ x: land.body.x, y: land.body.y }, deg);
+      const x = localX(o.x + at.x), z = localZ(o.y + at.y);
+      const w = mm(land.body.w), d = mm(land.body.h), h = land.height;
+      solids.push({
+        id: `part:${o.id}`,
+        name: desig,
+        shape: { kind: "box", center: [x, bottom ? -h / 2 : t + h / 2, z], size: [w, h, d], q: yaw(deg) },
+        color: LAND_BODY_HEX[land.look] ?? componentBodyColor(desig),
+      });
+      for (const pad of land.pads) {
+        const r = rotatePx(pad, deg);
+        const net = netOf(desig, pad.n, o.x + r.x, o.y + r.y);
+        const id = `pad:${o.id}:${pad.n}`;
+        pins.push({
+          id,
+          label: `${desig}.${pad.n}`,
+          point: [localX(o.x + r.x), bottom ? 0 : t, localZ(o.y + r.y)],
+          dir: [0, bottom ? -1 : 1, 0],
+          ...(net ? { net } : {}),
+        });
+        if (!solids.some((q) => q.id === id))
+          solids.push({
+            id,
+            name: `${desig}.${pad.n}`,
+            shape: { kind: "box", center: [localX(o.x + r.x), bottom ? -0.02 : t + 0.02, localZ(o.y + r.y)], size: [mm(pad.w), 0.04, mm(pad.h)], q: yaw(deg) },
+            color: padColor,
+            collide: false,
+          });
+      }
+      const letter = designatorLetter(desig);
+      if (land.look === "usb" || letter.startsWith("J") || letter.startsWith("CN") || letter.startsWith("USB") || letter === "P") {
+        // A socket faces the board edge it sits on (or the nearest): that is the way a plug comes in.
+        const edges: Array<[number, Vec3, Vec3]> = [
+          [land.edge?.side === "left" ? -1 : x - b.x0, [-1, 0, 0], [x - w / 2, t + h / 2, z]],
+          [b.x1 - x, [1, 0, 0], [x + w / 2, t + h / 2, z]],
+          [land.edge?.side === "top" ? -1 : z - b.z0, [0, 0, -1], [x, t + h / 2, z - d / 2]],
+          [b.z1 - z, [0, 0, 1], [x, t + h / 2, z + d / 2]],
+        ];
+        edges.sort((p, q) => p[0] - q[0]);
+        const [, dir, center] = edges[0];
+        ports.push({ id: `port:${o.id}`, label: desig, center, dir, size: [dir[0] !== 0 ? d : w, h] });
+      }
+      continue;
+    }
     const isFootprint = !!BODY[o.kind] || (o.kind === "component" && !!o.footprint);
     if (isFootprint && desig) {
       const spec = BODY[o.kind] ?? PLACEHOLDER;

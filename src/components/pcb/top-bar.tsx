@@ -22,6 +22,7 @@ import {
   type FlowStep,
 } from "@/components/product-flow/product-flow-provider";
 import { MenuBar } from "@/components/pcb/menu-bar";
+import { useEditorPlace } from "@/components/manual/editor-place";
 import { CodeMenu } from "@/components/code/code-menu";
 import { ThreeMenu } from "@/components/3d/three-menu";
 import { EditorHelpMenu } from "@/components/support/editor-help-menu";
@@ -96,7 +97,10 @@ const MODULE_ROW_H: Partial<Record<FlowStep, number>> = { pcb: 46, three: 38, co
 export function TopBar() {
   const me = useMe();
   const pathname = usePathname();
-  const currentStep = stepFromPath(pathname);
+  // Inside the AI workspace's canvas (Edit manually): the step is the place's, the bar names what is being edited
+  // and ends with Cancel · Save, in place of the logo, the product chip and the account's buttons.
+  const place = useEditorPlace();
+  const currentStep = place?.step ?? stepFromPath(pathname);
   const onFlowPage = currentStep !== null;
   const menu = pickMenu(currentStep);
   const { activeProject } = useManualProjects();
@@ -117,6 +121,10 @@ export function TopBar() {
         zIndex: 30,
       }}
     >
+      {place ? (
+        <div style={{ display: "flex", alignItems: "center", minWidth: 0, flexShrink: 1 }}>{place.title}</div>
+      ) : (
+      <>
       {/* logo + caret — the editor's way Home (it looked clickable and did nothing) */}
       <Link href="/" aria-label="Home" className="ix-pill" style={{ display: "flex", alignItems: "center", gap: "var(--spacing-3)", cursor: "pointer", paddingRight: "var(--spacing-5)", textDecoration: "none" }}>
         <IdeezaLogo height={26} />
@@ -198,6 +206,8 @@ export function TopBar() {
           {currentStep !== "brief" && <EditorSaveStatus project={activeProject} />}
         </div>
       )}
+      </>
+      )}
 
       {/* Middle slot. On flow routes the app menu lives here (Earn IDZ +
           Connect Wallet relocate into the profile dropdown). On home / other
@@ -223,6 +233,9 @@ export function TopBar() {
           chip (visible on every flow page; lives only in TopBar now, the
           per-module strips were removed). Followed by the help / cart /
           notifications / profile / collapse icons. */}
+      {place ? (
+        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "var(--spacing-4)", flexShrink: 0 }}>{place.actions}</div>
+      ) : (
       <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "var(--spacing-8)" }}>
         {onFlowPage && <PremiumPartsChip />}
         {/* The Help "?" lives in the editor's own menu row (⚙ Settings · ? Help),
@@ -259,6 +272,7 @@ export function TopBar() {
           <HugeiconsIcon icon={SidebarLeft01Icon} size={16} color="var(--color-text-tertiary)" strokeWidth={2} />
         </ToolBtn>
       </div>
+      )}
 
       {/* The editor's banner slot (P2-EDITOR-5, BUILDLOAD's notices), in this
           bar's layer: over the panels and canvas, under the editor's modals.

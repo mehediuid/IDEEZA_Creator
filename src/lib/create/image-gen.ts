@@ -28,6 +28,7 @@
 
 import { HORDE_STEPS, POLLINATIONS_SIZE, cleanQuality, type RenderQuality } from "./quality";
 import { INSPIRATION_STRENGTH } from "./inspiration";
+import { RENDER_BUDGET_MS } from "./render-wait";
 
 export type Rendered = {
   bytes: Uint8Array;
@@ -109,9 +110,11 @@ export function startRender(prompt: string, seed: string, opts: RenderOptions = 
   return hordeStart(prompt, seed, quality, opts.source);
 }
 
-/** Has it landed? Throws RenderError when it never will. */
-export function pollRender(job: RenderJob): Promise<RenderProgress> {
+/** Has it landed? Throws RenderError when it never will. A render past the budget is given up — and cancelled on
+ *  the horde, so no volunteer draws a picture nobody will collect. */
+export async function pollRender(job: RenderJob): Promise<RenderProgress> {
   if (Date.now() - job.startedAt > HORDE_BUDGET_MS) {
+    if (job.provider === "aihorde" && job.ref) await hordeCancel(job.ref);
     throw new RenderError("busy", "the queue did not finish in time");
   }
   return job.provider === "pollinations" ? pollinationsPoll(job) : hordePoll(job);
@@ -198,8 +201,11 @@ const HORDE = "https://stablehorde.net/api/v2";
  *  -50, and the horde sorts the queue by kudos — so an anonymous job waits
  *  behind every registered user, and the horde may refuse anonymous work
  *  outright under heavy load. HORDE_BUDGET_MS is what keeps that from
- *  becoming an endless spinner: past two minutes the render fails as "busy"
- *  and the card says so.
+ *  becoming an endless spinner: past it the render fails as "busy" and the
+ *  card says so. It is ten minutes (render-wait.ts), not the two it was: the
+ *  queue's speed swings with the world's load, and a render given up at two
+ *  minutes was still drawn by the pool — and its Try again joined the back
+ *  of the queue.
  *
  *  The fix costs nothing: aihorde.net/register issues a pseudonymous key for
  *  a display name alone — no email, no OAuth, no card — and kudos cannot be
@@ -232,8 +238,8 @@ const MODELS = [
   "Deliberate",
   "stable_diffusion",
 ];
-/** Past this the user has been watching a progress card for too long. */
-const HORDE_BUDGET_MS = 120_000;
+/** Past this the render is given up (render-wait.ts says why it is ten minutes). */
+const HORDE_BUDGET_MS = RENDER_BUDGET_MS;
 const POLL_MS = 2_000;
 
 type HordeCheck = {
@@ -372,6 +378,16 @@ async function hordeStart(
     startedAt: Date.now(),
     quality,
   };
+}
+
+/** Withdraws a render from the horde's queue. Best effort: a cancel that does not get through leaves the job to
+ *  expire there on its own, which is no worse than before. */
+async function hordeCancel(ref: string): Promise<void> {
+  try {
+    await hordeFetch(`/generate/status/${ref}`, { method: "DELETE", timeoutMs: 5_000 });
+  } catch {
+    // Nothing to tell the person: the render was already given up.
+  }
 }
 
 async function hordePoll(job: RenderJob): Promise<RenderProgress> {

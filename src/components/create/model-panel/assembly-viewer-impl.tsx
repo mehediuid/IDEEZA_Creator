@@ -18,8 +18,8 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { OrbitControls } from "@react-three/drei";
 import { partPosition, type AssemblyPart, type Vec3 } from "@/lib/three/assembly";
 import { useTokens } from "@/lib/three/use-tokens";
-import { PartMesh, type PartColors } from "./part-mesh";
-import type { AssemblyViewerProps, ScreenBox, ViewPreset } from "./viewer-types";
+import { PartMesh, type LookInks, type PartColors } from "./part-mesh";
+import type { AssemblyViewerProps, ModelLook, ScreenBox, ViewPreset } from "./viewer-types";
 import { recordCaught } from "@/lib/support/recent-errors";
 import { useSettings } from "@/lib/settings/use-settings";
 
@@ -69,6 +69,8 @@ function PartNode({
   reduced,
   registry,
   dragging,
+  look,
+  inks,
   onHover,
   onPick,
 }: {
@@ -78,6 +80,8 @@ function PartNode({
   colors: PartColors;
   wallMm: number;
   bosses?: Vec3[];
+  look: ModelLook;
+  inks: LookInks;
   reduced: boolean;
   registry: React.RefObject<Registry>;
   dragging: React.RefObject<boolean>;
@@ -136,17 +140,22 @@ function PartNode({
         if (e.delta <= CLICK_SLOP_PX) onPick(part.id);
       }}
     >
-      <PartMesh part={part} scale={scale} colors={colors} wallMm={wallMm} bosses={bosses} />
+      <PartMesh part={part} scale={scale} colors={colors} wallMm={wallMm} bosses={bosses} look={look} inks={inks} />
     </group>
   );
 }
 
-/** Frames `box` from `dir`, fitting the narrower of the two fields of view. */
-function frameFor(box: THREE.Box3, dir: THREE.Vector3, aspect: number) {
+/** How far from `box`'s centre the camera stands to fit it, the narrower of the two fields of view. */
+function fitDistance(box: THREE.Box3, aspect: number) {
   const sphere = box.getBoundingSphere(new THREE.Sphere());
   const v = THREE.MathUtils.degToRad(FOV) / 2;
   const h = Math.atan(Math.tan(v) * aspect);
-  const d = (sphere.radius / Math.sin(Math.min(v, h))) * 1.08;
+  return { sphere, d: (sphere.radius / Math.sin(Math.min(v, h))) * 1.08 };
+}
+
+/** Frames `box` from `dir`, fitting the narrower of the two fields of view. */
+function frameFor(box: THREE.Box3, dir: THREE.Vector3, aspect: number) {
+  const { sphere, d } = fitDistance(box, aspect);
   return { target: sphere.center.clone(), position: sphere.center.clone().addScaledVector(dir, d) };
 }
 
@@ -160,6 +169,7 @@ function CameraRig({
   reduced,
   controls,
   dragging,
+  onZoom,
 }: {
   bounds: THREE.Box3;
   selectedBounds: THREE.Box3 | null;
@@ -171,9 +181,12 @@ function CameraRig({
   reduced: boolean;
   controls: React.RefObject<OrbitControlsImpl | null>;
   dragging: React.RefObject<boolean>;
+  onZoom?: (pct: number) => void;
 }) {
   const { camera, size, invalidate } = useThree();
   const goal = React.useRef<{ position: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  const presetRef = React.useRef(preset);
+  const zoomed = React.useRef<number | null>(null);
   const aspect = size.width / Math.max(1, size.height);
   const boundsRef = React.useRef(bounds);
   const selectedRef = React.useRef(selectedBounds);
@@ -181,6 +194,7 @@ function CameraRig({
   React.useLayoutEffect(() => {
     boundsRef.current = bounds;
     selectedRef.current = selectedBounds;
+    presetRef.current = preset;
   });
 
   // A preset or Home frames everything visible from that direction.
@@ -200,18 +214,26 @@ function CameraRig({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reframe on shape change only
   }, [frameKey, aspect]);
 
+  // Presses since the last run: two quick presses that land in one render are two steps of zoom. A viewer mounted
+  // again (Try again) starts from the command it was given, without running it again.
+  const applied = React.useRef(nonce);
   React.useEffect(() => {
-    if (!command) return;
+    const steps = nonce - applied.current;
+    applied.current = nonce;
+    if (!command || steps <= 0) return;
     const c = controls.current;
-    const target = c ? c.target.clone() : new THREE.Vector3();
-    const from = camera.position.clone();
+    // Where the camera is going, if it is on its way: two quick presses of zoom count as two.
+    const target = goal.current ? goal.current.target.clone() : c ? c.target.clone() : new THREE.Vector3();
+    const from = goal.current ? goal.current.position.clone() : camera.position.clone();
     if (command === "home") {
       goal.current = frameFor(boundsRef.current, PRESET_DIR.iso, aspect);
-    } else if (command === "fit") {
+    } else if (command === "view") {
+      goal.current = frameFor(boundsRef.current, PRESET_DIR[presetRef.current], aspect);
+    } else if (command === "fit" || command === "fit-all") {
       const dir = from.clone().sub(target).normalize();
-      goal.current = frameFor(selectedRef.current ?? boundsRef.current, dir, aspect);
+      goal.current = frameFor((command === "fit" && selectedRef.current) || boundsRef.current, dir, aspect);
     } else {
-      const k = command === "zoom-in" ? 0.8 : 1.25;
+      const k = (command === "zoom-in" ? 0.8 : 1.25) ** steps;
       goal.current = { target, position: target.clone().add(from.sub(target).multiplyScalar(k)) };
     }
     invalidate();
@@ -241,6 +263,15 @@ function CameraRig({
       }
     }
     c.update();
+    // How near the camera is to the whole model's fit, said when the whole percentage changes.
+    if (onZoom) {
+      const { d } = fitDistance(boundsRef.current, aspect);
+      const pct = Math.round((d / Math.max(1e-6, camera.position.distanceTo(c.target))) * 100);
+      if (pct !== zoomed.current) {
+        zoomed.current = pct;
+        onZoom(pct);
+      }
+    }
   });
   return null;
 }
@@ -365,6 +396,8 @@ export function AssemblyViewerImpl(props: AssemblyViewerProps) {
     cameraNonce,
     cameraCommand,
     panWithLeft,
+    look = "solid",
+    onZoom,
     onHover,
     onPick,
     onBoxes,
@@ -381,7 +414,7 @@ export function AssemblyViewerImpl(props: AssemblyViewerProps) {
   const controls = React.useRef<OrbitControlsImpl | null>(null);
   const down = React.useRef<{ x: number; y: number } | null>(null);
 
-  const [shell, metal, can, box, chip, ic, board, mark] = useTokens([
+  const [shell, metal, can, box, chip, ic, board, mark, edge, line] = useTokens([
     "--color-gray-200",
     "--color-gray-300",
     "--color-gray-400",
@@ -390,8 +423,12 @@ export function AssemblyViewerImpl(props: AssemblyViewerProps) {
     "--color-gray-800",
     "--color-pcb-substrate",
     "--color-gray-100",
+    // Outline: the edges over the parts' greys; wireframe and glass: lines on the viewer's ground, in either theme.
+    "--color-gray-950",
+    "--color-text-secondary",
   ]);
   const colors: PartColors = { shell, metal, can, box, chip, ic, board, mark };
+  const inks = React.useMemo<LookInks>(() => ({ edge, line }), [edge, line]);
 
   const maxDim = Math.max(assembly.size.l, assembly.size.w, assembly.size.h);
   const scale = SCENE_SPAN / maxDim;
@@ -493,6 +530,8 @@ export function AssemblyViewerImpl(props: AssemblyViewerProps) {
                 reduced={reduced}
                 registry={registry}
                 dragging={dragging}
+                look={look}
+                inks={inks}
                 onHover={onHover}
                 onPick={onPick}
               />
@@ -510,6 +549,7 @@ export function AssemblyViewerImpl(props: AssemblyViewerProps) {
           reduced={reduced}
           controls={controls}
           dragging={dragging}
+          onZoom={onZoom}
         />
         <BoxTracker registry={registry} hoverId={hoverId} selectedId={selectedId} onBoxes={onBoxes} />
         <OrbitControls

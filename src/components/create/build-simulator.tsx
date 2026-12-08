@@ -198,6 +198,8 @@ export function BuildSimulator() {
       // be no build page open at all.
       for (const b of buildsRef.current) {
         if (!isWorkingBuild(b)) continue;
+        // Paused from the AI workspace (Stop): its pieces wait where they are, and it doesn't hold the worker.
+        if (b.pausedAt) continue;
         running = true;
         // Every product's artifacts, not just the primary's: a
         // multi-product build (§4.4) is not finished until the companion

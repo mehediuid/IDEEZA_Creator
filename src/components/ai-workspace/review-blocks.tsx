@@ -37,11 +37,11 @@ function Block({
       aria-labelledby={id}
       className={cn(
         "flex w-full flex-col",
-        rail ? "gap-6 border-b border-solid border-border px-[var(--spacing-9)] py-8" : "items-start gap-10",
+        rail ? "gap-4 border-b border-solid border-border px-[var(--spacing-6)] py-6" : "items-start gap-6",
       )}
     >
       <header className="flex flex-col gap-1">
-        <h2 id={id} className={cn("font-semibold text-text-primary", rail ? "text-md" : "text-lg")}>
+        <h2 id={id} className={cn("font-semibold text-text-primary", rail ? "text-sm" : "text-sm")}>
           {title}
         </h2>
         {lead && <p className="text-sm text-text-tertiary">{lead}</p>}
@@ -102,10 +102,10 @@ export function Issues({
               {/* An open one is said by its Review and What to do (the list is "Issues to review"); a done one by its tag. */}
               {row.state !== "open" && <Badge tone={ISSUE_STATE[row.state].tone}>{ISSUE_STATE[row.state].words}</Badge>}
             </div>
-            <p className="text-md text-text-primary">{row.problem}</p>
+            <p className="text-sm text-text-primary">{row.problem}</p>
             {/* What to do only while it waits; a fixed or kept one says so in its badge. */}
             {row.state === "open" && (
-              <p className="text-md text-text-secondary">
+              <p className="text-sm text-text-secondary">
                 <span className="font-semibold text-text-primary">What to do:</span> {row.todo}
               </p>
             )}
@@ -164,7 +164,7 @@ export function Versions({
           return (
             <li key={`${v.productId}-${v.n}`} className={cn("flex items-center gap-6", rowClass(variant))}>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className="text-md font-semibold text-text-primary">
+                <span className="text-sm font-semibold text-text-primary">
                   Version {v.n} · {v.label}
                 </span>
                 <span className="text-sm text-text-tertiary">{dates.stamp(v.at, now)}</span>

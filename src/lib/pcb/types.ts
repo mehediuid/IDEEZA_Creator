@@ -277,6 +277,11 @@ export interface PcbLayer {
   transparency: number; // 0..100
 }
 
+/** Is a PCB layer drawn now: shown in the document, and not hidden for looking (`viewHiddenLayers`). */
+export function layerShown(s: { viewHiddenLayers?: string[] }, l: { id: string; visible: boolean }): boolean {
+  return l.visible && !(s.viewHiddenLayers ?? []).includes(l.id);
+}
+
 export const DEFAULT_PCB_LAYERS: PcbLayer[] = [
   // Colors reference design tokens (see tokens.css --color-pcb-*). Copper hue
   // is a locked identity: Top = red, Bottom = blue.
@@ -551,7 +556,7 @@ export const OBJECT_FAMILIES: ReadonlyArray<{ label: string; kinds: readonly str
   // tools read, so the tree can't fall behind when an area kind is added.
   ...AREA_KINDS.map((a) => ({ label: a.label, kinds: [a.kind] as readonly string[] })),
   { label: "Outline", kinds: ["boardOutline"] },
-  { label: "Footprint", kinds: ["fp0805", "fpSOD123", "fpSOT23", "fpSOIC8"] },
+  { label: "Footprint", kinds: ["fp0805", "fpSOD123", "fpSOT23", "fpSOIC8", "fpLand"] },
 ];
 export const familyOf = (kind: string): string =>
   OBJECT_FAMILIES.find((f) => f.kinds.includes(kind))?.label ?? "Other";
@@ -669,6 +674,12 @@ export interface PcbState {
     preset: "iso" | "top" | "bottom" | "front" | "back" | "left" | "right";
     fitNonce: number;
     presetNonce: number;
+    /** The camera's distance from the board against the fitted view's (1 = fitted), as the viewer last stood: the
+     *  view bar's zoom percentage in 3D. */
+    zoom: number;
+    /** A zoom step asked of the viewer (− or + in the view bar): the factor, and a nonce so a repeat step runs again. */
+    zoomStep: number;
+    zoomNonce: number;
   };
   settingsPage: SettingsPage;
   notif: number;
@@ -697,7 +708,17 @@ export interface PcbState {
   focusedIssue: number | null;
   /** Cross Probe — the object just jumped to, pulsed briefly so the eye finds
    *  it in the other view. `nonce` restarts the pulse on a repeat probe. */
-  probe: { id: string; nonce: number } | null;
+  probe: { id: string; nonce: number; at?: { x: number; y: number } } | null;
+  /** A design-check finding picked on the drawing (the AI workspace's Design check panel): the copper it picked, and the
+   *  place it is about framed the way a picked part is (a dashed line in the selection colour). Drawn while that pick
+   *  holds; any other pick, a click on nothing or Esc ends it. Never saved. */
+  findingMark: {
+    ids: string[];
+    box: { minX: number; minY: number; maxX: number; maxY: number };
+    frame: boolean;
+    /** What it is about: the bar under the drawing names it as it names a picked part. */
+    about?: FindingAbout;
+  } | null;
   /** Save feedback. The document auto-saves (debounced) to this browser; the
    *  chip in the toolbar reads these, so "saved" is never a guess. */
   /** Draggable panel sizes (px). One source: the panels use them, and the canvas
@@ -813,6 +834,9 @@ export interface PcbState {
   lasso: { x: number; y: number }[] | null;
   // PCB layer stack — Phase 1 foundation
   pcbLayers: PcbLayer[];
+  /** Layers hidden for looking only (IDEEZA AI's PCB tab, its Layers menu): never part of the document, so the board,
+   *  its 3D view and Edit manually still show every layer as saved. */
+  viewHiddenLayers: string[];
   activePcbLayer: string;
   pcbBoard: { width: number; height: number };
   // PCB nets (Phase 2) — coloring + class assignment
@@ -1774,7 +1798,7 @@ export const initialState: PcbState = {
   ctxX: "0px",
   ctxY: "0px",
   settingsOpen: false,
-  pcb3d: { projection: "perspective", explode: false, preset: "iso", fitNonce: 0, presetNonce: 0 },
+  pcb3d: { projection: "perspective", explode: false, preset: "iso", fitNonce: 0, presetNonce: 0, zoom: 1, zoomStep: 1, zoomNonce: 0 },
   settingsPage: "system",
   notif: 3,
   tool: "select",
@@ -1834,6 +1858,7 @@ export const initialState: PcbState = {
   drcMarkers: true,
   focusedIssue: null,
   probe: null,
+  findingMark: null,
   panelSizes: { left: 292, right: 292, bottom: 248 },
   focusActiveLayer: false,
   renderStyle: "normal",
@@ -1887,6 +1912,7 @@ export const initialState: PcbState = {
   rubberBand: null,
   lasso: null,
   pcbLayers: DEFAULT_PCB_LAYERS,
+  viewHiddenLayers: [],
   activePcbLayer: "top",
   pcbBoard: { width: 720, height: 480 },
   pcbNets: DEFAULT_PCB_NETS,
@@ -1979,4 +2005,17 @@ export const initialState: PcbState = {
   routingCorner: "line45",
   routingWidth: 10,
   boardSettings: {},
+};
+
+/** A design-check finding picked on the drawing, in the words the bar under it needs: what it found and where ("Net
+ *  DIN"), its part or net, its spot (mm from the board's corner) and the copper it names — enough to show it again on
+ *  the other drawing. */
+export type FindingAbout = {
+  key: string;
+  title: string;
+  place?: string;
+  net?: string;
+  partId?: string;
+  at?: { x: number; y: number };
+  ids?: string[];
 };

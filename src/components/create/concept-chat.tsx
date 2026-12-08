@@ -114,11 +114,12 @@ import {
 import { motionReduced } from "@/lib/settings/appearance";
 import { readSettings } from "@/lib/settings/prefs";
 import { askForPopupsAtBuild } from "@/components/notifications/browser-popups";
+import { RENDER_POLL_CEILING_MS } from "@/lib/create/render-wait";
 
 const POLL_MS = 2_500;
 /** Longer than the generator’s own budget, so the server is what gives up
  *  first and the card gets a reason rather than this bare timeout. */
-const POLL_CEILING_MS = 180_000;
+const POLL_CEILING_MS = RENDER_POLL_CEILING_MS;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
