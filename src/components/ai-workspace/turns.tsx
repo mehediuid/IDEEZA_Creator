@@ -10,7 +10,7 @@
 //     – ONE build card for the run: the product's picture and name, where it stands with a DS
 //       ProgressBar, and its pieces — Picture, 3D model, Parts, Schematic, Board, Code, Assembly;
 //       a ready piece opens its tab, anything else says so in a DS Badge (Building n %, Waiting,
-//       ⚠ 1 issue · Review, Didn't finish · Try again · Free). Several products: a row per
+//       ⚠ 1 issue · Review, Didn't finish · Try again). Several products: a row per
 //       product, each opening its pieces. Open while it works, folded once built;
 //     – a change as ONE card that moves on: priced (Make the change · Cancel, #16) → redoing its
 //       pieces with a bar → the version it made (Version n, what it redid and kept, View, Restore ·
@@ -84,6 +84,10 @@ const CARD = "flex flex-col overflow-hidden rounded-xl bg-bg-subtle";
 
 type Block =
   | { kind: "say"; id: string; text: string }
+  /** What IDEEZA AI did before it spoke, "✓ Read your idea · ✓ Checked what an RC car needs": a quiet line. */
+  | { kind: "steps"; id: string; text: string }
+  /** What it said after thinking about your answers, its thinking folded over it ("Thought for 4 s"). */
+  | { kind: "thought"; id: string; text: string; steps: ThinkStep[] }
   | { kind: "build"; id: string }
   | { kind: "change"; id: string; change: RunChange }
   | { kind: "decision"; id: string; text: string; waiting?: boolean; go?: { key: string; productId: string } }
@@ -102,7 +106,8 @@ const BUILD_LINES = [
   /: the picture didn't come out\./,
   /^Building .+: the 3D model/,
   /: the .+ (is|are) ready\.$/,
-  /: the .+ didn't finish\. Try again/,
+  // Older records said "Try again on its tab", now "Trying it again … uses no more credits": both start "Try".
+  /: the .+ didn't finish\. Try/,
 ];
 /** Lines a change's card shows: its new look drawn or not, its version. */
 const CHANGE_LINES = [
@@ -251,6 +256,10 @@ export function turnsOf(r: Run): Turn[] {
       add(m.at, { kind: "stopped", id: m.id, at: m.at });
       continue;
     }
+    if (m.kind === "status" && m.thinking?.length) {
+      add(m.at, { kind: "thought", id: m.id, text: plain(m.text), steps: m.thinking });
+      continue;
+    }
     if (BUILD_LINES.some((re) => re.test(m.text))) {
       if (!state.built) add(m.at, { kind: "build", id: `build-${m.id}` });
       state.built = true;
@@ -263,6 +272,10 @@ export function turnsOf(r: Run): Turn[] {
     }
     if (DECISION_LINES.some((re) => re.test(m.text))) {
       add(m.at, { kind: "decision", id: m.id, text: plain(m.text) });
+      continue;
+    }
+    if (m.text.startsWith("✓ ")) {
+      add(m.at, { kind: "steps", id: m.id, text: m.text });
       continue;
     }
     add(m.at, { kind: "say", id: m.id, text: plain(m.text) });
@@ -310,6 +323,7 @@ export function Conversation({ r, acts }: { r: Run; acts: Acts }) {
           </p>
         </li>
       )}
+      {r.ask?.thinking && <ThinkingAnswers thinking={r.ask.thinking} />}
       {r.stage === "done" && r.open.length === 0 && !busy && <Suggestions r={r} acts={acts} />}
     </PausedContext.Provider>
   );
@@ -434,6 +448,25 @@ function usedIn(turn: AiTurnT, r: Run): number {
   }, 0);
 }
 
+/** IDEEZA AI's words with what it stresses in `**…**` drawn semibold ("I have **4 quick questions**"). */
+function Words({ text }: { text: string }) {
+  const parts = text.split(/\*\*(.+?)\*\*/g);
+  if (parts.length === 1) return <>{text}</>;
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 ? (
+          <strong key={i} className="font-semibold">
+            {part}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
 function AiTurn({ turn, r, acts }: { turn: AiTurnT; r: Run; acts: Acts }) {
   return (
     <li className="flex flex-col gap-4">
@@ -442,6 +475,18 @@ function AiTurn({ turn, r, acts }: { turn: AiTurnT; r: Run; acts: Acts }) {
         {turn.blocks.map((b) =>
           b.kind === "say" ? (
             <p key={b.id} className="text-sm leading-sm text-text-primary">
+              <Words text={b.text} />
+            </p>
+          ) : b.kind === "thought" ? (
+            <div key={b.id} className="flex flex-col gap-4">
+              <ThoughtFor id={`thought-${b.id}`} steps={b.steps} />
+              <p className="text-sm leading-sm text-text-primary">
+                <Words text={b.text} />
+              </p>
+            </div>
+          ) : b.kind === "steps" ? (
+            // Right under the name, as AI chats show the work done before the words.
+            <p key={b.id} className="-mt-3 text-sm leading-sm text-text-tertiary">
               {b.text}
             </p>
           ) : b.kind === "build" ? (
@@ -654,6 +699,7 @@ function BuildCard({ r, acts }: { r: Run; acts: Acts }) {
 
   if (tasks.length === 1) {
     const t = tasks[0];
+    const bar = !t.built && !t.failed && t.booked;
     return (
       <section aria-label={`Build of ${t.p.name}`} className={CARD}>
         <CardHead
@@ -666,14 +712,12 @@ function BuildCard({ r, acts }: { r: Run; acts: Acts }) {
           subTone={t.failed ? "error" : undefined}
           mark={<TaskMark t={t} />}
         />
-        {!t.built && !t.failed && t.booked && (
-          <div className="px-5 pb-4">
-            <ProgressBar value={t.progress} label={`Build of ${t.p.name}`} />
-          </div>
-        )}
+        {/* How far it is: a thin line under the head (owner 2026-12-08: "so thick in such a small place"), standing
+            where the card's rule would be, so the rule itself fills up. */}
+        {bar && <ProgressBar size="sm" value={t.progress} label={`Build of ${t.p.name}`} />}
         {open && (
           <div id={id}>
-            <Divider />
+            {!bar && <Divider />}
             <PieceList rows={t.rows} productId={t.p.id} name={t.p.name} acts={acts} />
           </div>
         )}
@@ -685,6 +729,7 @@ function BuildCard({ r, acts }: { r: Run; acts: Acts }) {
   // Several products: a row per product, each opening its own pieces.
   const done = tasks.filter((t) => t.built).length;
   const progress = Math.round(tasks.reduce((s, t) => s + t.progress, 0) / tasks.length);
+  const bar = working && tasks.every((t) => t.booked);
   return (
     <section aria-label="The build" className={CARD}>
       <CardHead
@@ -714,15 +759,11 @@ function BuildCard({ r, acts }: { r: Run; acts: Acts }) {
         subTone={failed ? "error" : undefined}
         mark={working ? tasks.every((t) => t.booked) ? <Percent value={progress} /> : <Spinner size={16} /> : null}
       />
-      {working && tasks.every((t) => t.booked) && (
-        <div className="px-5 pb-4">
-          <ProgressBar value={progress} label="The build" />
-        </div>
-      )}
+      {bar && <ProgressBar size="sm" value={progress} label="The build" />}
       {open && (
         <ul id={id} role="list" className="flex flex-col">
-          {tasks.map((t) => (
-            <ProductTask key={t.p.id} t={t} builtIn={builtIn} acts={acts} />
+          {tasks.map((t, i) => (
+            <ProductTask key={t.p.id} t={t} builtIn={builtIn} acts={acts} ruled={i === 0 && bar} />
           ))}
         </ul>
       )}
@@ -731,7 +772,8 @@ function BuildCard({ r, acts }: { r: Run; acts: Acts }) {
 }
 
 /** One product of several: its row opens its pieces. */
-function ProductTask({ t, builtIn, acts }: { t: Task; builtIn: string | null; acts: Acts }) {
+/** `ruled`: the line above it is already drawn (the build's thin progress line over the first row). */
+function ProductTask({ t, builtIn, acts, ruled = false }: { t: Task; builtIn: string | null; acts: Acts; ruled?: boolean }) {
   const needs = (!t.built && !t.failed) || t.failed || t.issues > 0;
   const [open, setOpen] = React.useState(needs);
   const touched = React.useRef(false);
@@ -741,7 +783,7 @@ function ProductTask({ t, builtIn, acts }: { t: Task; builtIn: string | null; ac
   const id = React.useId();
   return (
     <li className="flex flex-col">
-      <Divider />
+      {!ruled && <Divider />}
       <CardHead
         open={open}
         controls={id}
@@ -863,7 +905,8 @@ function TaskActions({ t, acts, bare }: { t: Task; acts: Acts; bare?: boolean })
 }
 
 /** The pieces as a list: a ready piece opens its tab; any other says where it stands in a DS Badge,
- *  with what can be done about it (Review, Try again · Free). Only what isn't ready is marked. */
+ *  with what can be done about it (Review, Try again — no price tag on it, owner 2026-12-08). Only what isn't ready is
+ *  marked. */
 function PieceList({
   rows,
   productId,
@@ -946,7 +989,6 @@ function PieceEnd({ row, productId, acts }: { row: PieceRow; productId: string; 
         {row.retry && (
           <Button size="sm" hierarchy="ghost" className={ROW_BUTTON} onClick={row.retry}>
             Try again
-            <CreditBadge credits={0} />
           </Button>
         )}
       </span>
@@ -1056,13 +1098,31 @@ function ThinkingChange({ c }: { c: RunChange }) {
   );
 }
 
+/** IDEEZA AI thinking about the answers of a round (owner 2026-12-08: "it takes the answers, thinks, and asks again
+ *  if it needs to"): its own turn at the end of the conversation, the steps appearing one by one; the last stays at
+ *  work until it knows what is still open. */
+function ThinkingAnswers({ thinking }: { thinking: { at: number; steps: ThinkStep[] } }) {
+  const now = useTick(true);
+  const { done } = stepsAt(thinking.steps, thinking.at, now);
+  return (
+    <li className="flex flex-col gap-4">
+      <AiHead at={thinking.at} />
+      <section aria-label="Thinking about your answers" className="flex flex-col gap-4">
+        <p role="status" className="flex items-center gap-4 text-sm font-semibold text-text-secondary">
+          <Spinner size={16} />
+          Thinking about your answers
+        </p>
+        <ThinkSteps steps={thinking.steps} done={Math.min(done, thinking.steps.length - 1)} live />
+      </section>
+    </li>
+  );
+}
+
 /** "Thought for 5 s": how it was worked out, folded once it was, as AI chats keep their thinking. */
-function ThoughtFor({ c }: { c: RunChange }) {
+function ThoughtFor({ id, steps }: { id: string; steps: ThinkStep[] }) {
   const [open, setOpen] = React.useState(false);
-  const steps = c.thinking ?? [];
   if (!steps.length) return null;
   const secs = Math.max(1, Math.round(steps.reduce((s, x) => s + x.ms, 0) / 1000));
-  const id = `thought-${c.id}`;
   return (
     <div className="flex flex-col gap-4">
       <button
@@ -1103,7 +1163,7 @@ function ProposedChange({ c, r }: { c: RunChange; r: Run }) {
   const { shown, done } = useReveal(planWordsOf(c), fresh);
   return (
     <div className="flex flex-col gap-4">
-      <ThoughtFor c={c} />
+      <ThoughtFor id={`thought-${c.id}`} steps={c.thinking ?? []} />
       <p className="text-sm leading-sm text-text-primary">
         {shown}
         <span className="sr-only">{done ? "" : " (writing)"}</span>
@@ -1190,10 +1250,7 @@ function RunningChange({ c, r, acts }: { c: RunChange; r: Run; acts: Acts }) {
         </span>
         <Percent value={progress} />
       </div>
-      <div className="px-5 pb-4">
-        <ProgressBar value={progress} label={`Change to ${c.productName}`} />
-      </div>
-      <Divider />
+      <ProgressBar size="sm" value={progress} label={`Change to ${c.productName}`} />
       <PieceList rows={rows} productId={c.productId} name={c.productName} acts={acts} />
     </section>
   );

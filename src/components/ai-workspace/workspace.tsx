@@ -82,6 +82,14 @@ export function AiWorkspace({ chatId }: { chatId: string }) {
   // null until the maker picks: several products open on All products (#8), one on itself.
   const [picked, setPicked] = React.useState<string | null>(null);
   const [pane, setPane] = React.useState<Pane>("work");
+  // On a phone IDEEZA AI's questions before the drawing open the Chat tab, where the card is (they are what waits), and
+  // so does the plan once it is ready: its ticks and Start are on that card too (owner 2026-12-08).
+  const asking = !r.job && !!r.ask && (r.ask.pending.length > 0 || r.ask.done);
+  const [wasAsking, setWasAsking] = React.useState(asking);
+  if (asking !== wasAsking) {
+    setWasAsking(asking);
+    if (asking) setPane("chat");
+  }
   const [steps, setSteps] = React.useState(false);
   const [chatShown, setChatShown] = React.useState(true);
   // The conversation is as wide as the maker drags it (owner 2026-12-06), else the panel's rail width.
@@ -487,7 +495,7 @@ export function AiWorkspace({ chatId }: { chatId: string }) {
               >
                 {label}
                 {/* The one list waits in the Chat pane, above the composer. */}
-                {id === "chat" && <NeedsBadge needs={mine} />}
+                {id === "chat" && <NeedsBadge needs={mine} asks={r.ask?.pending.length} />}
               </button>
             ))}
           </div>
@@ -630,7 +638,15 @@ export function AiWorkspace({ chatId }: { chatId: string }) {
 }
 
 /** How many of the product in view's needs wait in the Chat pane: brand while a question is open (it holds things up), else warning. */
-function NeedsBadge({ needs }: { needs: Need[] }) {
+function NeedsBadge({ needs, asks = 0 }: { needs: Need[]; asks?: number }) {
+  // IDEEZA AI's questions before the drawing wait in the Chat pane too.
+  if (!needs.length && asks > 0)
+    return (
+      <Badge tone="brand">
+        {asks}
+        <span className="sr-only"> {asks === 1 ? "question waits" : "questions wait"}</span>
+      </Badge>
+    );
   if (!needs.length) return null;
   return (
     <Badge tone={needs.some((n) => n.kind === "question") ? "brand" : "warning"}>

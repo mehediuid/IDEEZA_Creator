@@ -35,6 +35,7 @@ import {
   type ThinkStep,
 } from "./store";
 import { boardCheckOf, withBoardCheck } from "./board-check";
+import { answersKey, askedOf, liveRoundsOf, pendingOf, roundsOf } from "@/lib/create/questions";
 
 /** The pieces in the order the workspace names them. */
 export const PIECE_ORDER: BuildItemKind[] = ["3d", "parts", "wiring", "pcb", "code", "assembly"];
@@ -192,6 +193,14 @@ export function runStatusOf(run: AiRun | null, job: BuildJob | null, chat?: Chat
   }
   if (!job) {
     const setup = chat?.turns.find((t) => t.role === "setup");
+    // IDEEZA AI's questions before it draws (owner 2026-12-08): the run waits in Draft, nothing charged.
+    if (setup?.role === "setup" && setup.status === "asking" && setup.brief && !run?.brief?.startedAt) {
+      // In rounds: "Ready to start" once the plan was made for the answers there are now.
+      const answers = run?.brief?.answers ?? {};
+      const rounds = liveRoundsOf(roundsOf(setup.brief, run?.brief?.rounds), answers);
+      if (askedOf(rounds).length > 0)
+        return { tone: "needs", text: run?.brief?.planned === answersKey(answers) && !pendingOf(rounds, answers).length ? "Ready to start" : "Waiting for your answers" };
+    }
     if (setup?.role === "setup" && setup.status === "asking" && setup.companions.length > 0) {
       return headlineOf({ stage: "choosing", open: [], failed: [], issues: 0 });
     }

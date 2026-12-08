@@ -86,9 +86,9 @@ test("IDEEZA AI rail: named, your idea first, question and change cards (priced)
   assert.match(t, /function AiHead/, "IDEEZA AI's mark, name and time once per turn");
   assert.match(t, /function BuildCard/, "ONE build card for the run, not a line per piece");
   assert.match(t, /const BUILD_LINES = \[/, "the lines the build card shows for itself are not said again");
-  assert.match(t, /<ProgressBar value=\{t\.progress\}/, "a bar while it builds");
+  assert.match(t, /<ProgressBar size="sm" value=\{t\.progress\}/, "a bar while it builds: a thin line (owner 2026-12-08)");
   assert.match(t, /function PieceList/, "its pieces as a list, each one's state in a DS Badge");
-  assert.match(t, /Try again · Free/, "a piece that didn't finish can be tried again from its row");
+  assert.match(t, /Didn&apos;t finish<\/Badge>\s*\{row\.retry && \(\s*<Button[^>]*onClick=\{row\.retry\}>\s*Try again\s*<\/Button>/, "a piece that didn't finish can be tried again from its row, with no price tag (owner 2026-12-08)");
   assert.match(t, /function ProductTask/, "several products: a row per product, each opening its pieces");
   assert.match(
     t,
@@ -703,7 +703,8 @@ test("Start on the products card: the credit warning over the chat box, Start he
   assert.match(cv, /balance=\{r\.creditsReady \? r\.balance : undefined\}/, "the workspace passes the balance once it has loaded");
   assert.match(cv, /onCost=\{r\.setStartCost\}/);
   const run = code(ws("use-run.ts"));
-  assert.match(run, /startCost: stage === "choosing" \? startCost : null,/);
+  // The questions before the drawing (owner 2026-12-08) price what Start makes the same way.
+  assert.match(run, /startCost: ask \? ask\.cost : stage === "choosing" \? startCost : null,/);
   const cn = code(ws("conversation.tsx"));
   assert.match(cn, /: r\.startCost !== null && r\.startCost > r\.balance\s*\? r\.startCost/, "the notice's need is the ticked products' cost");
   assert.match(cn, /`This needs \$\{credits\(need\)\}\. You have \$\{credits\(r\.balance\)\}\.`/, "in the notice's own words");

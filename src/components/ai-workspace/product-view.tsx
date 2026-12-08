@@ -36,12 +36,10 @@ import * as React from "react";
 import { AlertCircleIcon, ArrowLeft01Icon, HandIcon, Image01Icon, Refresh01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Badge, Button, Divider, IconButton, ProgressBar, Segmented, Spinner } from "@/components/ideeza";
-import { CreditBadge } from "@/components/credits/credit-badge";
 import { KIND_ICON } from "@/components/create/build-status";
 import dynamic from "next/dynamic";
 import { DeliverablePanel } from "@/components/create/review-outputs";
 import {
-  ITEM_SUBTITLES,
   useCreateHistory,
   type BuildItem,
   type BuildItemKind,
@@ -66,6 +64,8 @@ import { DesignCheckPanel } from "./design-check-panel";
 import { EditManually, EditedByHand, useHandEdit } from "./hand-edit";
 import { FirmwareView } from "./firmware-view";
 import { DrawingZoom, PieceEditor } from "./piece-editor";
+import { DotField } from "./reading-field";
+import { PIECE_DOING, PieceForming, pieceLabelOf, type FormingState } from "./piece-forming";
 import type { HandPiece } from "@/lib/ai-run/hand-edit";
 
 /** All products' cards on the canvas. */
@@ -487,6 +487,9 @@ function ProductCard({
 /** The views that fill the space edge to edge: the picture and a ready 3D model (a piece still on its way is a note). */
 function fills(tab: TabKey, booked: BuildProduct | undefined): boolean {
   if (tab === "concept") return true;
+  // A piece on its way, stopped or not finished is the forming canvas, edge to edge.
+  const status = booked?.items.find((i) => i.kind === tab)?.status;
+  if (status && status !== "ready") return true;
   // The agent view: the PCB and the Schematic sit in their zoom frame, which keeps its own gutter; the Firmware is
   // the code editor's own view, edge to edge.
   if (!SHOW.tabRows && (tab === "pcb" || tab === "wiring" || tab === "code")) return booked?.items.find((i) => i.kind === tab)?.status === "ready";
@@ -571,20 +574,32 @@ function ConceptPanel({ product }: { product: WorkspaceProduct }) {
 }
 
 function ConceptFigure({ product }: { product: WorkspaceProduct }) {
-  return (
-    <figure className="relative flex min-h-[320px] flex-1 items-center justify-center overflow-hidden bg-bg-subtle">
-      {product.imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
+  if (product.imageUrl) {
+    return (
+      <figure className="relative flex min-h-[320px] flex-1 items-center justify-center overflow-hidden bg-bg-subtle">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={product.imageUrl} alt={`Concept of ${product.name}`} className="absolute inset-0 block size-full object-contain" />
-      ) : product.conceptStatus === "failed" ? (
-        <p className="p-8 text-center text-sm text-text-secondary">The picture didn&apos;t come out.</p>
-      ) : (
-        <p role="status" className="flex items-center gap-4 p-8 text-sm text-text-secondary">
-          <Spinner size={20} />
-          Drawing the concept picture
+      </figure>
+    );
+  }
+  return <ConceptWaiting failed={product.conceptStatus === "failed"} />;
+}
+
+/** The picture on its way, or one that didn't come out: the drawing cards' dot field over the canvas (the same
+ *  language as every piece's forming canvas), its words in the middle; still when it didn't come out. */
+function ConceptWaiting({ failed }: { failed: boolean }) {
+  const words = React.useRef<HTMLDivElement>(null);
+  return (
+    <div className="relative flex min-h-[320px] flex-1 items-center justify-center overflow-hidden p-[var(--layout-gutter)]">
+      <DotField around={words} rest={failed} />
+      <div ref={words} role="status" className="relative flex max-w-[400px] flex-col items-center gap-2 text-center">
+        <p className="flex items-center gap-2 text-sm font-medium leading-sm text-text-primary">
+          {failed && <Icon icon={AlertCircleIcon} size={16} className="text-[var(--color-icon-error)]" />}
+          {failed ? "The picture didn't come out" : "Drawing the picture"}
         </p>
-      )}
-    </figure>
+        {!failed && <p className="text-xs leading-xs text-text-tertiary">It shows here as soon as it&apos;s drawn.</p>}
+      </div>
+    </div>
   );
 }
 
@@ -595,57 +610,70 @@ function PiecePanel({ job, product, kind, onTab }: { job: BuildJob; product: Bui
   return <ReadyPiece job={job} product={product} kind={kind} onTab={onTab} />;
 }
 
-/** A piece not there yet, or one that didn't finish — the review card's own frame (#15). */
+/** A piece not there yet, or one that didn't finish: the canvas itself, the piece taking shape on its dot grid
+ *  (piece-forming.tsx; owner 2026-12-08: the old box was the same on every tab, "not worth looking at"). Its words sit
+ *  under the drawing: what it is doing and how far it is, stopped and how to carry on, or why it didn't finish. */
 function PieceNotReady({ job, product, item }: { job: BuildJob; product: BuildProduct; item: BuildItem }) {
   const { retryBuildItem, retryBuild } = useCreateHistory();
-  const name = PIECE_NAME[item.kind];
-  const frame =
-    "flex min-h-[280px] flex-col items-center justify-center gap-4 rounded-xl border border-solid border-border bg-bg-subtle p-10 text-center";
-
-  if (item.status === "failed") {
-    const whole = job.failure === "system";
-    return (
-      <div className={frame}>
-        <Icon icon={AlertCircleIcon} size={24} className="text-[var(--color-icon-error)]" />
-        <p className="text-sm font-semibold text-text-primary">{whole ? "The build didn't finish." : `The ${name} didn't finish.`}</p>
-        <p className="max-w-[44ch] text-sm text-text-secondary">
-          {whole
-            ? job.creditsRefunded
-              ? "It stopped on our side. Your credits are back."
-              : "It stopped on our side. Your credits go back to you."
-            : "The other pieces aren't affected. Trying again costs nothing."}
-        </p>
-        <Button
-          type="button"
-          hierarchy="secondary"
-          size="md"
-          iconLeading={<Icon icon={Refresh01Icon} size={16} />}
-          onClick={() => (whole ? retryBuild(job.id) : retryBuildItem(job.id, item.kind, product.id))}
-        >
-          Try again
-          <CreditBadge credits={0} />
-        </Button>
-      </div>
-    );
-  }
-
+  const name = pieceLabelOf(item.kind);
+  const stage = React.useRef<HTMLDivElement>(null);
+  const words = React.useRef<HTMLDivElement>(null);
+  const failed = item.status === "failed";
   const busy = item.status === "building";
   // Stopped from the conversation (D8): it says so and how to carry on, never "Building" while nothing moves.
-  const stopped = !!job.pausedAt;
+  const stopped = !failed && !!job.pausedAt;
+  const state: FormingState = failed ? "failed" : stopped ? "stopped" : busy ? "building" : "waiting";
+  const whole = failed && job.failure === "system";
+  const pct = Math.round(item.progress);
+  const title = failed
+    ? whole
+      ? "The build didn't finish"
+      : `The ${name} didn't finish`
+    : stopped
+      ? `The ${name} is stopped`
+      : busy
+        ? `Building the ${name}`
+        : `The ${name} starts soon`;
   return (
-    <div className={frame} role="status">
-      {busy && !stopped && <Spinner size={20} />}
-      <p className="text-sm font-semibold text-text-primary">
-        {stopped ? `The ${name} is stopped` : busy ? `Building the ${name}` : `The ${name} starts soon`}
-      </p>
-      {busy && (
-        <ProgressBar value={item.progress} label={stopped ? `The ${name}, stopped` : `Building the ${name}`} className="w-full max-w-[320px]" />
-      )}
-      <p className="max-w-[44ch] text-sm text-text-secondary">
-        {stopped
-          ? "You stopped it. Say continue in the conversation to carry on."
-          : `${ITEM_SUBTITLES[item.kind]}. It shows here as soon as it's ready.`}
-      </p>
+    <div className="relative flex min-h-[360px] flex-1 flex-col items-center justify-center gap-8 overflow-hidden px-[var(--layout-gutter)] py-12">
+      <PieceForming kind={item.kind} progress={item.progress} state={state} stage={stage} words={words} />
+      <div
+        ref={stage}
+        className="relative aspect-[20/11] w-full max-w-[520px] shrink-0"
+        {...(busy || stopped
+          ? { role: "progressbar", "aria-label": title, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pct }
+          : { "aria-hidden": true })}
+      />
+      <div ref={words} role="status" className="relative flex max-w-[400px] flex-col items-center gap-2 text-center">
+        <p className="flex items-center gap-2 text-sm font-medium leading-sm text-text-primary">
+          {failed && <Icon icon={AlertCircleIcon} size={16} className="text-[var(--color-icon-error)]" />}
+          {title}
+          {(busy || stopped) && <span className="font-regular tabular-nums text-text-tertiary">· {pct} %</span>}
+        </p>
+        <p className="text-xs leading-xs text-text-tertiary">
+          {failed
+            ? whole
+              ? job.creditsRefunded
+                ? "It stopped on our side. Your credits are back."
+                : "It stopped on our side. Your credits go back to you."
+              : "The other pieces aren't affected. Trying again uses no more credits."
+            : stopped
+              ? "You stopped it. Say continue in the conversation to carry on."
+              : PIECE_DOING[item.kind]}
+        </p>
+        {failed && (
+          <Button
+            type="button"
+            hierarchy="secondary"
+            size="sm"
+            className="mt-2"
+            iconLeading={<Icon icon={Refresh01Icon} size={16} />}
+            onClick={() => (whole ? retryBuild(job.id) : retryBuildItem(job.id, item.kind, product.id))}
+          >
+            Try again
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

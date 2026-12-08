@@ -364,8 +364,8 @@ function entriesOf(r: Run, now: number): Entry[] {
         key: m.id,
         at: m.at,
         tone: "error",
-        text: `The **picture**${one ? "" : ` of ${pic[1]}`} didn't come out.${still ? " Say **try again** — it's free." : ""}`,
-        acts: still && p ? [{ key: "retry", label: "Try again", credits: 0, run: () => r.talk("try again", { productId: p.id }) }] : undefined,
+        text: `The **picture**${one ? "" : ` of ${pic[1]}`} didn't come out. No credits were used.${still ? " Say **try again** to draw it again." : ""}`,
+        acts: still && p ? [{ key: "retry", label: "Try again", run: () => r.talk("try again", { productId: p.id }) }] : undefined,
       });
       continue;
     }
@@ -378,8 +378,8 @@ function entriesOf(r: Run, now: number): Entry[] {
         key: m.id,
         at: m.at,
         tone: "error",
-        text: `The **${fail[2]}**${one ? "" : ` of ${fail[1]}`} didn't finish.${still ? " Say **try again** — it's free, the other pieces aren't touched." : ""}`,
-        acts: p && still ? [{ key: "retry", label: "Try again", credits: 0, run: () => r.talk("try again", { productId: p.id }) }] : undefined,
+        text: `The **${fail[2]}**${one ? "" : ` of ${fail[1]}`} didn't finish.${still ? " Say **try again**: it uses no more credits, and the other pieces aren't touched." : ""}`,
+        acts: p && still ? [{ key: "retry", label: "Try again", run: () => r.talk("try again", { productId: p.id }) }] : undefined,
       });
       continue;
     }

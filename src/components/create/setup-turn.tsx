@@ -294,7 +294,10 @@ function Footer({
   reason,
   buy,
   onGo,
+  id,
 }: {
+  /** The Start button's id, so another part of the page can bring the focus to it (the AI workspace's questions). */
+  id?: string;
   note: string;
   /** What drawing these concepts costs — on the button that spends it, or
    *  beside the note on a step before that one (Continue). */
@@ -334,6 +337,7 @@ function Footer({
           </BuyCreditsButton>
         )}
         <button
+          id={id}
           type="button"
           aria-disabled={!ready}
           aria-describedby={blocked ? reasonId : undefined}
@@ -437,3 +441,6 @@ export function titleFromPrompt(prompt: string): string {
   const short = first.length > 52 ? `${first.slice(0, 52).trimEnd()}…` : first;
   return short.charAt(0).toUpperCase() + short.slice(1);
 }
+
+/** The card's parts, for the AI workspace's "What I'll make" (owner 2026-12-08): the same question, rows and Start. */
+export { Card as SetupCard, Question as SetupQuestion, Row as SetupRow, Footer as SetupFooter, shortWords };

@@ -18,6 +18,7 @@ import { reportWrite } from "../storage-status";
 import { stampItemTimes } from "./item-times";
 import { BUILD_COST } from "./credits";
 import type { Companion } from "./companions";
+import type { IdeaBrief } from "./questions";
 import type { RenderQuality } from "./quality";
 import type { LinkEdit, NetworkEdits, NetworkReply } from "./network-reply";
 import {
@@ -125,6 +126,10 @@ export type ChatTurn =
       /** How the model said the products talk, from the same call as the
        *  companions. Absent when it didn't answer; the rule answers then. */
       network?: NetworkReply;
+      /** What IDEEZA AI asks before it draws (the AI workspace, owner 2026-12-08): what the idea already
+       *  says, the questions it leaves open, IDEEZA AI's own picks (lib/create/questions.ts). Absent on
+       *  older chats and on the phone, which start as before. */
+      brief?: IdeaBrief;
       answer?: SetupAnswer;
       /** The project this chat was started for, from its page's "Add a
        *  product" (`/?addTo=<id>`, P2-TABS-29). The question opens on it, so
@@ -829,6 +834,7 @@ type Ctx = {
       productName?: string;
       productSummary?: string;
       network?: NetworkReply;
+      brief?: IdeaBrief;
     },
   ) => void;
   answerSetupTurn: (
@@ -838,6 +844,9 @@ type Ctx = {
     /** The project's name, which the chat then goes by — in History and
      *  everywhere else — instead of the maker's opening sentence. */
     title?: string,
+    /** Products the answers brought that the reading didn't offer (a remote for a handheld remote),
+     *  joined to the turn's list so every part of the flow names them. */
+    companions?: Companion[],
   ) => void;
   addSetupPick: (chatId: string, turnId: string, companionId: string) => void;
   addSetupProduct: (chatId: string, turnId: string, companion: Companion) => void;
@@ -1170,6 +1179,7 @@ export function CreateHistoryProvider({
         productName?: string;
         productSummary?: string;
         network?: NetworkReply;
+        brief?: IdeaBrief;
       },
     ) => {
       setChats((arr) =>
@@ -1193,7 +1203,7 @@ export function CreateHistoryProvider({
   // The maker has answered. The card stops asking and starts reading the
   // decision back; the orchestrator watches for this and starts the renders.
   const answerSetupTurn = React.useCallback(
-    (chatId: string, turnId: string, answer: SetupAnswer, title?: string) => {
+    (chatId: string, turnId: string, answer: SetupAnswer, title?: string, companions?: Companion[]) => {
       setChats((arr) =>
         arr.map((c) =>
           c.id !== chatId
@@ -1204,7 +1214,14 @@ export function CreateHistoryProvider({
                 updatedAt: Date.now(),
                 turns: c.turns.map((t) =>
                   t.id === turnId && t.role === "setup"
-                    ? { ...t, answer, status: "answered" as const }
+                    ? {
+                        ...t,
+                        answer,
+                        status: "answered" as const,
+                        ...(companions?.length
+                          ? { companions: [...t.companions, ...companions.filter((x) => !t.companions.some((o) => o.id === x.id))] }
+                          : null),
+                      }
                     : t,
                 ),
               },

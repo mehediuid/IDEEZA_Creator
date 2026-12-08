@@ -86,7 +86,8 @@ test("the conversation's own chat box carries the extras: answers, continue, cha
   const c = ws("conversation.tsx");
   const own = c.slice(c.indexOf("function Composer("), c.indexOf("function AgentComposer("));
   assert.match(own, /r\.talk\(words, \{ productId: target\.id, piece: pieceTag, part \}\)/, "the words go to talk()");
-  assert.match(own, /if \(v === "\/" && items\.length\)/, "typing / opens the pieces");
+  // While IDEEZA AI's questions wait (owner 2026-12-08) "/" is just a character of the answer.
+  assert.match(own, /if \(v === "\/" && items\.length && !asking\)/, "typing / opens the pieces");
   assert.match(own, /label="Pieces to talk about"/);
   assert.match(own, /<PieceTag piece=\{pieceTag\} onDismiss=/, "the piece picked is a tag in the box");
   assert.match(own, /onClick=\{\(\) => \(thinking \? r\.stopChange\(thinking\.id\) : r\.stop\(\)\)\}/, "Stop while IDEEZA AI works");
@@ -115,7 +116,7 @@ test("the conversation's own chat box carries the extras: answers, continue, cha
   assert.match(read("components/create/build-simulator.tsx"), /if \(b\.pausedAt\) continue;/, "a stopped build doesn't move");
   // Stopped is said as stopped: the canvas and the tabs never show "Building" or a spinner while nothing moves.
   const pv = ws("product-view.tsx");
-  assert.match(pv, /stopped \? `The \$\{name\} is stopped`/);
+  assert.match(pv, /stopped\s*\?\s*`The \$\{name\} is stopped`/);
   assert.match(pv, /Say continue in the conversation to carry on\./);
   assert.match(ws("piece-tabs.tsx"), /status === "building" && paused/, "the tab's stop mark");
   assert.match(ws("header.tsx"), /paused=\{r\.paused\}/);
@@ -260,7 +261,8 @@ test("the card above the chat box and the box's Quality keep the conversation's 
 
 test("while a piece is edited by hand the chat can be read, not used: every control in the turns, the card and the box is off (owner 2026-12-06)", () => {
   const c = ws("conversation.tsx");
-  assert.equal(c.match(/<fieldset disabled=\{!!held\} className="contents">/g)?.length, 2, "the turns, and the card + chat box");
+  assert.equal(c.match(/<fieldset disabled=\{!!held\} className="contents">/g)?.length, 1, "the turns");
+  assert.match(c, /<fieldset disabled=\{!!held\} className="flex min-w-0 shrink-0 flex-col border-t/, "the card + chat box");
   assert.match(c, /disabled=\{!!offWords\}\s+placeholder=\{\s+offWords\s+\? offWords/, "the box says why in place of its prompt");
   assert.match(ws("workspace.tsx"), /held=\{editing \? `The chat waits until you Save or Cancel the \$\{HAND_NAME\[editing\.piece\]\} edit\.` : undefined\}/);
   // The DS draws a link-button and a tag-button disabled from outside (the fieldset) as it does with the prop.
@@ -270,8 +272,11 @@ test("while a piece is edited by hand the chat can be read, not used: every cont
 
 test("a narrow chat box keeps Send: Quality folds to its icon, still the menu (owner 2026-12-07)", () => {
   const conv = ws("conversation.tsx");
-  // Both chat boxes are a size container, and the Quality button inside folds below 320 px of it.
-  assert.equal((conv.match(/\[container:composer\/inline-size\]/g) ?? []).length, 2);
+  // The card + chat box wrapper (as wide as the chat box) is the size container, and the Quality button inside folds
+  // below 320 px of it. Never the chat box itself: it only moves when the questions card mounts, and Chrome then left
+  // its insides undrawn (2026-12-08).
+  assert.equal((conv.match(/\[container:composer\/inline-size\]/g) ?? []).length, 1);
+  assert.match(conv, /<div className="flex min-w-0 flex-col gap-4 \[container:composer\/inline-size\]">/);
   assert.equal((conv.match(/<QualityMenu[^>]*variant="button"[^>]*\bfold\b/g) ?? []).length, 2);
   const menu = read("components/create/quality-menu.tsx");
   assert.match(menu, /fold\?: boolean/);

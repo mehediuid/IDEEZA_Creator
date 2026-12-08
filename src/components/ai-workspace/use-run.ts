@@ -57,7 +57,38 @@ import {
   redoCost,
 } from "@/lib/ai-run/status";
 import { replyIntentOf } from "@/lib/ai-run/agent-words";
+import {
+  alsoMakesOf,
+  answerWords,
+  answersKey,
+  askWords,
+  readWords,
+  askedOf,
+  batteryOfPower,
+  briefPowerOf,
+  briefPromptOf,
+  briefRowsOf,
+  liveRoundsOf,
+  moreByRule,
+  moreWords,
+  parseMore,
+  pendingOf,
+  planWords,
+  roomOf,
+  roundsOf,
+  thinkStepsOf,
+  thoughtSteps,
+  typedAnswersOf,
+  withMyPicks,
+  type AlsoMakes,
+  type BriefAnswer,
+  type BriefAnswers,
+  type BriefQuestion,
+  type BriefRounds,
+  type IdeaBrief,
+} from "@/lib/create/questions";
 import type { WorkspaceProduct } from "./types";
+import { postJson } from "@/lib/create/post-json";
 
 const listNames = (names: string[]) =>
   names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
@@ -69,7 +100,31 @@ function latestTurn(turns: AssistantTurn[], productId: string): AssistantTurn | 
   return null;
 }
 
-const FLOW_OPTIONS = { planGate: false, firstDrawingIncluded: true, changesAfterBuild: true } as const;
+const FLOW_OPTIONS = { planGate: false, firstDrawingIncluded: true, changesAfterBuild: true, askFirst: true } as const;
+
+const EMPTY_ANSWERS: BriefAnswers = {};
+
+/** The next round after a round is answered (owner 2026-12-08): the app's text model thinks about the answers when it
+ *  wrote the questions; else, or when it can't be reached, the catalog's rule (what an answer opened, what there was no
+ *  room for). Empty: nothing more to ask, the plan comes. */
+async function nextRoundOf(prompt: string, brief: IdeaBrief, rounds: BriefRounds, answers: BriefAnswers): Promise<BriefQuestion[]> {
+  const room = roomOf(rounds);
+  if (!room) return [];
+  const rule = moreByRule(brief, rounds, answers);
+  if (brief.by !== "model") return rule;
+  const asked = askedOf(rounds);
+  // A dropped connection is tried again first (post-json.ts); no answer at all, the catalog's rule.
+  const reply = await postJson("/api/concept/questions", {
+    prompt,
+    more: {
+      product: brief.product,
+      answered: asked.filter((q) => answers[q.id]).map((q) => ({ header: q.header, text: q.text, answer: answerWords(q, answers[q.id]) })),
+      open: brief.asks.filter((q) => !asked.some((x) => x.id === q.id)).map((q) => q.text),
+      room,
+    },
+  });
+  return (reply && parseMore(reply, rounds)) ?? rule;
+}
 
 // ── your answer on the card above the composer, said as your own message ──────────
 // Owner 2026-12-06: "Fix it starts the work, but nothing shows the answer I gave — it should show like writing in the
@@ -122,6 +177,46 @@ export function useRun(chatId: string) {
     return ["primary", ...setup.answer.picked.filter((id) => !(setup.answer!.leftOut ?? []).includes(id))];
   }, [setup]);
 
+  // ── IDEEZA AI's questions before it draws (owner 2026-12-08) ──────
+  // The questions ride the setup turn (`brief`); the answers, and the question in view, the run's record. Until Start
+  // nothing is drawn or charged.
+  const brief: IdeaBrief | null = setup?.brief ?? null;
+  const briefRec = run?.brief;
+  const answers = briefRec?.answers ?? EMPTY_ANSWERS;
+  // In rounds (owner 2026-12-08): four asked at a time; once a round is answered IDEEZA AI thinks about the answers
+  // and asks what is still open, or makes the plan — which is ready while the answers are the ones it was made for.
+  const ask = React.useMemo(() => {
+    if (!brief || !setup || setup.status !== "asking" || briefRec?.startedAt) return null;
+    const rounds = liveRoundsOf(roundsOf(brief, briefRec?.rounds), answers);
+    const asked = askedOf(rounds);
+    const pending = pendingOf(rounds, answers);
+    const key = answersKey(answers);
+    const thinking = !pending.length && briefRec?.thinking?.key === key ? briefRec.thinking : null;
+    const also = alsoMakesOf(brief, rounds, answers, setup.companions);
+    // A chat from a project's Add a product makes that one product: the others start off (as its setup card did).
+    const off = briefRec?.off ?? (setup.addTo ? also.map((c) => c.id) : []);
+    const making = also.filter((c) => !off.includes(c.id));
+    const at = briefRec?.at && asked.some((q) => q.id === briefRec.at) ? briefRec.at : (pending[0]?.id ?? "plan");
+    return {
+      brief,
+      answers,
+      rounds,
+      /** The round in view: the last one asked. */
+      round: rounds[rounds.length - 1] ?? [],
+      asked,
+      pending,
+      rows: briefRowsOf(brief, rounds, answers),
+      also,
+      off,
+      making,
+      at,
+      key,
+      thinking,
+      done: pending.length === 0 && !thinking && briefRec?.planned === key,
+      cost: perProduct * (1 + making.length),
+    };
+  }, [brief, setup, briefRec, answers, perProduct]);
+
   const stage: "reading" | "choosing" | "drawing" | "building" | "done" =
     !setup || setup.status === "loading"
       ? "reading"
@@ -139,18 +234,64 @@ export function useRun(chatId: string) {
   /** What the products card's ticked products cost to start, so the credit notice over the chat box
    *  warns before Start (owner 2026-12-08: the warning never came for several products). */
   const [startCost, setStartCost] = React.useState<number | null>(null);
+  /** Start with the answers: the picture, the parts and the code are made from the idea with them in it, the products
+   *  they bring are drawn beside it, a power answer sets the battery. */
+  const beginWith = React.useCallback(
+    (b: IdeaBrief, rounds: BriefRounds, a: BriefAnswers, making: AlsoMakes[], asked: boolean) => {
+      if (!setup || setup.status !== "asking") return false;
+      const cost = perProduct * (1 + making.length);
+      if (!canAfford(cost)) {
+        setShort(true);
+        return false;
+      }
+      answered.current = true;
+      const battery = batteryOfPower(briefPowerOf(b, rounds, a));
+      flow.answerSetup(
+        {
+          projectId: setup.addTo ?? "",
+          projectName: "",
+          picked: making.map((c) => c.id),
+          ...(battery ? { specs: { primary: { battery } } } : null),
+        },
+        { prompt: briefPromptOf(setup.prompt, rounds, a), companions: making.map(({ id, name, why }) => ({ id, name, why })) },
+      );
+      update((r) => {
+        const at = Date.now();
+        const next: AiRun = {
+          ...r,
+          chosen: ["primary", ...making.map((c) => c.id)],
+          startedAt: at,
+          brief: { ...(r.brief ?? { answers: a }), answers: a, thinking: undefined, startedAt: at },
+        };
+        return asked ? say(next, { id: newId("m"), kind: "status", at, text: "Starting with what you chose." }, "brief-start") : next;
+      });
+      return true;
+    },
+    [setup, perProduct, canAfford, flow, update],
+  );
+
   React.useEffect(() => {
     if (!chat || !setup || setup.status !== "asking" || answered.current || !creditsHydrated) return;
+    // Questions wait for Start. An idea that says enough asks nothing and starts by itself, as before (D4), with
+    // whatever its words bring (a remote it names).
+    if (setup.brief) {
+      const rounds = roundsOf(setup.brief, null);
+      if (!runHydrated || run?.brief?.startedAt || askedOf(rounds).length > 0) return;
+      const also = alsoMakesOf(setup.brief, rounds, EMPTY_ANSWERS, setup.companions);
+      const making = setup.addTo ? [] : also;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- starts at once when the idea asks nothing (D4)
+      beginWith(setup.brief, rounds, EMPTY_ANSWERS, making, false);
+      return;
+    }
     if (setup.companions.length > 0) return;
     if (!canAfford(perProduct)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- the balance is read from the credits store once it loads
       setShort(true);
       return;
     }
     answered.current = true;
     flow.answerSetup({ projectId: setup.addTo ?? "", projectName: "", picked: [] });
     update((r) => ({ ...r, chosen: ["primary"], startedAt: Date.now() }));
-  }, [chat, setup, creditsHydrated, canAfford, perProduct, flow, update]);
+  }, [chat, setup, creditsHydrated, canAfford, perProduct, flow, update, runHydrated, run?.brief?.startedAt, beginWith]);
 
   /** Start, from the products card: the extra products ticked. */
   const start = React.useCallback(
@@ -170,8 +311,110 @@ export function useRun(chatId: string) {
   );
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- credits bought in the Buy credits dialog clear the note
-    if (short && canAfford(perProduct) && setup?.companions.length === 0) setShort(false);
-  }, [short, canAfford, perProduct, setup]);
+    if (short && (ask ? canAfford(ask.cost) : canAfford(perProduct) && setup?.companions.length === 0)) setShort(false);
+  }, [short, canAfford, perProduct, setup, ask]);
+
+  // ── answering IDEEZA AI's questions ──────────────────────────────
+  /** Writes answers, says them as your message ("Size" over it, as the card's answers are said), and moves the card to
+   *  the next question waiting (or Review). */
+  const putAnswers = React.useCallback(
+    (next: BriefAnswers, said: string, label: string, opts?: { at?: string }) => {
+      if (!brief || !ask) return;
+      update((r) => {
+        const now = Date.now();
+        const left = pendingOf(liveRoundsOf(ask.rounds, next), next);
+        const rec = { ...(r.brief ?? { answers: {} }), answers: next, at: opts?.at ?? left[0]?.id ?? "plan" };
+        return say({ ...r, brief: rec }, {
+          id: newId("m"),
+          kind: "user",
+          at: now,
+          text: said,
+          reply: { kind: "question", label, productId: "primary" },
+        });
+      });
+    },
+    [brief, ask, update],
+  );
+  /** An answer from the card: the options picked, and your own words for "Something else…". */
+  const answerAsk = React.useCallback(
+    (questionId: string, picked: string[], other?: string) => {
+      if (!ask) return;
+      const q = ask.asked.find((x) => x.id === questionId);
+      if (!q) return;
+      const a: BriefAnswer = { picked, ...(other?.trim() ? { other: other.trim() } : null), by: "you" };
+      putAnswers({ ...ask.answers, [q.id]: a }, answerWords(q, a), q.header);
+    },
+    [ask, putAnswers],
+  );
+  /** "Use my picks" (Esc): every question left takes IDEEZA AI's pick. */
+  const myPicks = React.useCallback(() => {
+    if (!ask || !ask.pending.length) return;
+    const next = withMyPicks(ask.rounds, ask.answers);
+    putAnswers(next, "Use your picks", ask.pending.map((q) => q.header).join(", "), { at: "plan" });
+  }, [ask, putAnswers]);
+  /** Words typed in the chat box while questions wait: each question they name is answered (ChatGPT's way). */
+  const answerTyped = React.useCallback(
+    (text: string): boolean => {
+      if (!ask) return false;
+      const res = typedAnswersOf(ask.rounds, ask.answers, text, ask.at === "plan" ? undefined : ask.at);
+      if (!res.answered.length) return false;
+      const label = res.answered.map((id) => ask.asked.find((q) => q.id === id)?.header ?? id).join(", ");
+      putAnswers(res.answers, text.trim(), label);
+      return true;
+    },
+    [ask, putAnswers],
+  );
+  /** Brings a question onto the card again (a Change, a tab). */
+  const openAsk = React.useCallback(
+    (id: string) => update((r) => ({ ...r, brief: { ...(r.brief ?? { answers: {} }), at: id } })),
+    [update],
+  );
+  /** A product of "Also makes" in or out. */
+  const toggleAlso = React.useCallback(
+    (id: string) => {
+      if (!ask) return;
+      const off = ask.off.includes(id) ? ask.off.filter((x) => x !== id) : [...ask.off, id];
+      update((r) => ({ ...r, brief: { ...(r.brief ?? { answers: {} }), off } }));
+    },
+    [ask, update],
+  );
+  /** Start, from What I'll make, once every question has its answer. */
+  const startAsk = React.useCallback(() => {
+    if (!ask || !ask.done) return false;
+    return beginWith(ask.brief, ask.rounds, ask.answers, ask.making, ask.asked.length > 0);
+  }, [ask, beginWith]);
+
+  // ── thinking about the answers, once a round is in (owner 2026-12-08) ──
+  // Its steps show as it works (your answers, what they change, what is still open); then it asks the next round, or
+  // says the plan. An answer changed later (a Change on the plan) is thought about again the same way.
+  const thinkingFor = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (!ask || !setup || ask.pending.length || ask.done || !ask.asked.length) return;
+    if (thinkingFor.current === ask.key) return;
+    thinkingFor.current = ask.key;
+    const { key, rounds, answers: given } = ask;
+    const steps = thinkStepsOf(rounds, given);
+    const started = Date.now();
+    const again = !!run?.brief?.planned;
+    const names = [setup.productName?.trim() || ask.brief.product, ...ask.making.map((c) => c.name)];
+    update((r) => ({ ...r, brief: { ...(r.brief ?? { answers: given }), thinking: { at: started, key, steps } } }));
+    void (async () => {
+      const next = await nextRoundOf(setup.prompt, ask.brief, rounds, given);
+      const wait = started + steps.reduce((t, x) => t + x.ms, 0) - Date.now();
+      if (wait > 0) await new Promise((done) => window.setTimeout(done, wait));
+      update((r) => {
+        const rec = r.brief;
+        if (!rec || rec.startedAt || rec.thinking?.key !== key) return r;
+        if (answersKey(rec.answers) !== key) return { ...r, brief: { ...rec, thinking: undefined } };
+        const n = (rec.thoughts ?? 0) + 1;
+        const text = next.length ? moreWords(next) : planWords(names, again);
+        const brief2 = next.length
+          ? { ...rec, thinking: undefined, thoughts: n, rounds: [...rounds, next], at: next[0].id }
+          : { ...rec, thinking: undefined, thoughts: n, planned: key, at: "plan" };
+        return say({ ...r, brief: brief2 }, { id: newId("m"), kind: "status", at: Date.now(), text, thinking: thoughtSteps(steps, next) }, `think:${n}`);
+      });
+    })();
+  }, [ask, setup, run?.brief?.planned, update]);
 
   // ── the build starts by itself once every chosen picture is ready ──
   const booking = React.useRef(false);
@@ -226,7 +469,9 @@ export function useRun(chatId: string) {
   }, [job, chosenIds, drawings, setup, chat, run, openIssues]);
 
   const open = openQuestions(run);
-  const headline = headlineOf({
+  const headline = ask
+    ? { tone: "needs" as const, text: ask.done ? "Ready to start" : ask.thinking ? "Thinking about your answers" : "Waiting for your answers" }
+    : headlineOf({
     stage,
     open,
     failed: products
@@ -256,7 +501,18 @@ export function useRun(chatId: string) {
       const result = (key: string, text: string, productId: string, tab: TabKey) => {
         r = say(r, { id: newId("m"), kind: "result", at: now, text, productId, tab }, key);
       };
-      if (setup && setup.status !== "loading") {
+      if (setup && setup.status !== "loading" && setup.brief) {
+        // The questions before the drawing: what IDEEZA AI read, then what it asks (or that it needs nothing).
+        // The rounds after it are said by its thinking (`think:n`), each once.
+        const b = setup.brief;
+        status("read", readWords(b));
+        const first = roundsOf(b, null)[0];
+        if (first.length) status("asks", askWords(b, first.length));
+        else {
+          const also = setup.addTo ? [] : alsoMakesOf(b, [first], EMPTY_ANSWERS, setup.companions);
+          status("asks", `Your idea says what I need. I'll make ${listNames([b.product, ...also.map((c) => c.name)])}.`);
+        }
+      } else if (setup && setup.status !== "loading") {
         const main = setup.productName || chat.title;
         if (setup.companions.length && setup.status === "asking") {
           status(
@@ -275,7 +531,7 @@ export function useRun(chatId: string) {
         if (t.status === "pending") status(`draw:${t.id}`, `Drawing the concept picture of ${name}.`, id);
         if (t.status === "ready") result(`drawn:${t.id}`, `${name}: the concept picture is ready.`, id, "concept");
         if (t.status === "failed")
-          status(`drawfail:${t.id}`, `${name}: the picture didn't come out. Press Try again on its card; it's free.`, id, "error");
+          status(`drawfail:${t.id}`, `${name}: the picture didn't come out. No credits were used. Press Try again on its card.`, id, "error");
       }
       if (job) {
         const names = productsOf(job).map((p) => p.title || p.name);
@@ -294,14 +550,19 @@ export function useRun(chatId: string) {
             if (it.status === "failed")
               status(
                 `fail:${p.id}:${it.kind}:${it.startedAt ?? 0}`,
-                `${name}: the ${PIECE_NAME[it.kind]} didn't finish. Try again on its tab — it's free.`,
+                `${name}: the ${PIECE_NAME[it.kind]} didn't finish. Trying it again on its tab uses no more credits.`,
                 p.id,
                 "error",
               );
           }
           // The power question, once its parts are ready. The run carries on.
           const parts = p.items.find((i) => i.kind === "parts");
-          if (parts?.status === "ready" && !r.questions.some((q) => q.productId === p.id)) {
+          // Asked before the drawing (or said in the idea): never asked twice (D7).
+          const powerSaid =
+            p.id === "primary" &&
+            !!setup?.brief &&
+            briefPowerOf(setup.brief, roundsOf(setup.brief, r.brief?.rounds), r.brief?.answers ?? EMPTY_ANSWERS) !== null;
+          if (parts?.status === "ready" && !powerSaid && !r.questions.some((q) => q.productId === p.id)) {
             const q = powerQuestion(p, quality, now);
             if (q) {
               r = { ...r, questions: [...r.questions, q] };
@@ -1006,11 +1267,19 @@ export function useRun(chatId: string) {
     creditsReady: creditsHydrated,
     short,
     shortBy,
-    startCost: stage === "choosing" ? startCost : null,
+    startCost: ask ? ask.cost : stage === "choosing" ? startCost : null,
     setStartCost,
     blockedProduct,
     hydrated: flow.hydrated && runHydrated,
     start,
+    /** IDEEZA AI's questions before it draws, while they wait for Start; null otherwise. */
+    ask,
+    answerAsk,
+    answerTyped,
+    myPicks,
+    openAsk,
+    toggleAlso,
+    startAsk,
     keepSuggested,
     pickOther,
     propose,

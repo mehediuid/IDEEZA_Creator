@@ -20,6 +20,7 @@ import * as React from "react";
 import type { BuildItemKind } from "@/lib/create/history";
 import type { ConceptPart } from "@/lib/create/concept";
 import type { ResolvedSpec } from "@/lib/spec/types";
+import type { BriefAnswers, BriefRounds } from "@/lib/create/questions";
 
 export const AI_RUNS_KEY = "ideeza:ai:runs";
 
@@ -37,6 +38,8 @@ export type RunMessage =
       tone?: "error";
       /** The maker pressed Stop here (D8): the conversation says "stopped: stopped by the person". */
       stopped?: true;
+      /** What IDEEZA AI went through before saying it (its thinking about your answers): "Thought for n s". */
+      thinking?: ThinkStep[];
     }
   /** A piece landed: says what, with a way to look at it. */
   | { id: string; kind: "result"; at: number; text: string; productId: string; tab: TabKey }
@@ -170,6 +173,27 @@ export type RunVersion = {
  *  the maker chose to ignore (the design check panel's Ignore) is kept by its key and no longer counted. */
 export type BoardCheck = { v: number; at: number; problems: string[] };
 
+/** The answers to IDEEZA AI's questions before it draws (owner 2026-12-08: an idea that leaves the product open is
+ *  asked about first, the way CLIs ask). The questions themselves ride the chat's setup turn (`brief`). */
+export type RunBrief = {
+  answers: BriefAnswers;
+  /** The question the card shows: the next one waiting, or one a Change opened again; "plan" once none waits. */
+  at?: string;
+  /** The rounds asked so far (owner 2026-12-08: four at a time, then think, then ask what is still needed). Absent:
+   *  the reading's first four. */
+  rounds?: BriefRounds;
+  /** IDEEZA AI thinking about the answers now: since when, for which answers, and its steps. */
+  thinking?: { at: number; key: string; steps: ThinkStep[] };
+  /** The answers the plan was made for (`answersKey`): the plan is ready while they are the answers now. */
+  planned?: string;
+  /** How many times it thought about answers: each thinking is said once in the conversation. */
+  thoughts?: number;
+  /** Products of the plan left out, by id. */
+  off?: string[];
+  /** Start was pressed: the run draws what was chosen. */
+  startedAt?: number;
+};
+
 export type AiRun = {
   chatId: string;
   createdAt: number;
@@ -184,6 +208,8 @@ export type AiRun = {
   questions: RunQuestion[];
   changes: RunChange[];
   versions: RunVersion[];
+  /** IDEEZA AI's questions before the drawing, as answered so far. */
+  brief?: RunBrief;
   /** Each product's version now on screen. */
   current: Record<string, number>;
   /** Milestones already said in the conversation, so each is said once. */

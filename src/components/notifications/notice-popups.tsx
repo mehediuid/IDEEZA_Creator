@@ -15,8 +15,6 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Cancel01Icon, Notification03Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/dashboard/icon";
 import { useCreateHistory } from "@/lib/create/history";
 import { parseStored, useStoredKey, writeStoredKey } from "@/lib/key-store";
 import {
@@ -34,6 +32,7 @@ import { useNoticeReads } from "@/lib/notifications/read-store";
 import { buildNotices } from "@/lib/notifications/sources";
 import type { Notice } from "@/lib/notifications/types";
 import { popupPermission, showBrowserPopup } from "./browser-popups";
+import { CornerNotice } from "./corner-notice";
 import { markRead, useNoticeClock, useNotices } from "./use-notices";
 
 /** At most this many browser pop-ups at once; the bell holds the rest. */
@@ -113,27 +112,13 @@ export function NoticePopups() {
 
   if (!say || !slot) return null;
   return createPortal(
-    <div
-      role="status"
-      aria-live="polite"
-      className="pointer-events-auto flex w-[540px] max-w-full items-start gap-6 rounded-2xl border border-solid border-border-brand bg-bg-surface px-8 py-6 shadow-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-normal"
-    >
-      <span aria-hidden className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-lg bg-bg-brand-subtle text-text-brand">
-        <Icon icon={Notification03Icon} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="m-0 text-sm leading-sm text-text-tertiary">Your daily summary</p>
-        <p className="m-0 mt-1 text-md leading-md text-text-primary">{summaryLine(say)} They&apos;re in the bell.</p>
-      </div>
-      <button
-        type="button"
-        aria-label="Dismiss the daily summary"
-        onClick={() => setSay(null)}
-        className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-lg text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:size-[var(--touch-min)]"
-      >
-        <Icon icon={Cancel01Icon} />
-      </button>
-    </div>,
+    <CornerNotice
+      tone="info"
+      title={summaryLine(say)}
+      line="Your daily summary · in the bell"
+      closeLabel="Dismiss the daily summary"
+      onClose={() => setSay(null)}
+    />,
     slot,
   );
 }

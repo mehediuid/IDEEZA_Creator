@@ -25,12 +25,28 @@ import {
   SentIcon,
   SidebarLeft01Icon,
   StopIcon,
+  Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { BANNER_TONES, Banner, Button, Divider, IconButton, Menu, Textarea, linkVariants } from "@/components/ideeza";
+import {
+  BANNER_TONES,
+  Badge,
+  Banner,
+  Button,
+  Checkbox,
+  Divider,
+  IconButton,
+  Menu,
+  Radio,
+  TextInput,
+  Textarea,
+  linkVariants,
+} from "@/components/ideeza";
+import { recommendedOf, type BriefQuestion } from "@/lib/create/questions";
 import type { MenuItem } from "@/components/ideeza/menu";
 import { cn } from "@/lib/utils";
 import { CreditBadge } from "@/components/credits/credit-badge";
+import { shortWords } from "@/components/create/setup-turn";
 import { BuyCreditsButton } from "@/components/credits/buy-credits";
 import { useCreatePlan } from "@/lib/create/plan";
 import { nextCreditsAt } from "@/lib/create/plans";
@@ -57,6 +73,8 @@ const names = (kinds: BuildItemKind[]) => {
 
 /** The card pinned above the composer: one item of the list of what needs you at a time (needs.ts). */
 export const NEED_ANCHOR = "ai-need";
+/** The card of IDEEZA AI's questions before it draws. */
+export const ASK_ANCHOR = "ai-ask";
 
 // ───────────────────────────── the rail ─────────────────────────────
 
@@ -181,11 +199,23 @@ export function WorkspaceRail({
           </fieldset>
         </section>
       </div>
-      <div className="flex shrink-0 flex-col gap-4 border-t border-solid border-border px-6 py-4">
-        {/* The card and the chat box: off too while a piece is edited by hand. */}
-        <fieldset disabled={!!held} className="contents">
+      {/* The card and the chat box: off too while a piece is edited by hand. */}
+      <fieldset disabled={!!held} className="flex min-w-0 shrink-0 flex-col border-t border-solid border-border px-6 py-4">
+        {/* The container the Quality button reads, as wide as the chat box. Not the chat box itself: when the questions
+            card mounted above it the box only moved, kept its size, and Chrome left everything inside it undrawn
+            (0 px tall until something re-laid it out). This one grows with the card, so it is always laid out again. */}
+        <div className="flex min-w-0 flex-col gap-4 [container:composer/inline-size]">
         {/* What the product in view needs from you stays in sight above the composer, where the dev flow keeps its
             card (#6, #7, #17): one item at a time, "1 of 2" with ‹ › when there are more. */}
+        {/* IDEEZA AI's questions before it draws (owner 2026-12-08), one at a time, where the dev flow keeps its card. */}
+        {/* While it thinks about a round's answers the card steps aside: the thinking is in the conversation. */}
+        {!SHOW.agentChat && !r.job && r.ask && r.ask.asked.length > 0 && !r.ask.thinking && (r.ask.done || r.ask.at !== "plan") && (
+          <div className="ds-scroll flex max-h-[60vh] min-h-0 flex-col overflow-y-auto">
+            <div id={ASK_ANCHOR} className={cn(ANCHOR, "rounded-2xl")}>
+              <AskCard r={r} onAct={follow} />
+            </div>
+          </div>
+        )}
         {!SHOW.agentChat && need && (
           <div className="flex flex-col gap-2">
             {needs.length > 1 && <NeedsPager needs={needs} at={at} onNeed={onNeed} />}
@@ -203,10 +233,16 @@ export function WorkspaceRail({
         {SHOW.agentChat ? (
           <AgentComposer r={r} target={target ?? null} onProduct={onProduct} />
         ) : (
-          <Composer r={r} target={target ?? null} onSteps={onSteps} onProduct={onProduct} offWords={held} />
+          <Composer r={r}
+          target={target ?? null}
+          onSteps={onSteps}
+          onProduct={onProduct}
+          // While IDEEZA AI thinks about a round's answers the box waits, saying so (owner 2026-12-08).
+          offWords={held ?? (!r.job && r.ask?.thinking ? "IDEEZA AI is thinking about your answers…" : undefined)}
+        />
         )}
-        </fieldset>
-      </div>
+        </div>
+      </fieldset>
     </>
   );
 }
@@ -268,11 +304,12 @@ function splitLine(text: string): { head: string; rest?: string } {
 
 /** The Banner's choices, two at most (owner 2026-12-06: three buttons made the card messy): one row while both fit,
  *  else both full width, one under the other, the main one on top; never a ragged wrap. In a narrow column the pair
- *  fills the row; from a 480 px card they keep their own widths. Each Button gets CHOICE. */
+ *  fills the row; from a 480 px card they keep their own widths. The main one (the first child) sits on the right
+ *  (owner 2026-12-08: "the action button always on the right"). Each Button gets CHOICE. */
 function Choices({ children }: { children: React.ReactNode }) {
   return (
     <div className="w-full [container-type:inline-size]">
-      <div className="flex flex-wrap gap-2 pt-1">{children}</div>
+      <div className="flex flex-row-reverse flex-wrap gap-2 pt-1">{children}</div>
     </div>
   );
 }
@@ -281,6 +318,453 @@ const CHOICE = "grow [@container(min-width:480px)]:grow-0";
  *  DS Banner's own look at 10 / 8 px inside and Body 12 throughout, its headline set apart by weight alone. */
 const COMPACT_CARD =
   "gap-[var(--spacing-4)] px-[calc(var(--spacing-5)_-_var(--border-width-1))] py-[calc(var(--spacing-4)_-_var(--border-width-1))] text-[length:var(--font-size-sm)] leading-sm [&>span:first-child]:h-[var(--line-height-sm)]";
+
+// ─────────────────── IDEEZA AI's questions before it draws ───────────────────
+// Owner 2026-12-08 (plan AyZJkdXpwW6DLcyHfkrg8s): the questions an idea leaves open, asked the way CLIs ask — one at a
+// time with a tab per question (✓ once answered) and Review last; the options as radio rows (checkboxes for extras),
+// IDEEZA AI's pick first, marked Recommended and already picked, a line under each on what it changes; "Something
+// else…" for your own words. ↑↓ choose, Enter next, ← → the questions, Esc my picks for the rest. Each answer is said
+// in the conversation as your message; the chat box answers too.
+// Drawn as the plan's picture (owner 2026-12-08: "make it as beautiful as the artifact"; the Banner's info wash, its
+// icon and two full-width buttons looked bad): a card of its own on the page's ground with a quiet brand edge, pill
+// tabs, the picked option in a brand-tinted box, and one Next on the right (owner: "the action button always on the
+// right"), the keys on the left. No "Use my
+// picks" button: every question already starts on IDEEZA AI's pick, so Next takes it; Esc stays the keyboard's way to
+// take every pick at once.
+
+/** The card's frame: the page's ground inside the column, the brand edge at the DS disabled opacity, radius 2xl. */
+const ASK_FRAME =
+  "flex flex-col rounded-2xl border border-solid border-[color:color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)] bg-bg-page";
+/** A picked option's box: the same quiet brand edge on the brand's subtle fill at the DS muted opacity. */
+const ASK_PICKED =
+  "border-[color:color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)] bg-[color:color-mix(in_srgb,var(--color-bg-brand-subtle)_calc(var(--opacity-muted)*100%),transparent)]";
+
+function AskCard({ r, onAct }: { r: Run; onAct: () => void }) {
+  const ask = r.ask!;
+  const q = ask.at === "plan" ? null : (ask.asked.find((x) => x.id === ask.at) ?? null);
+  // The tabs: this round's questions (owner 2026-12-08: four at a time, then it thinks), and one from an earlier round
+  // while a Change has it open. No Review: the last answer of a round goes to IDEEZA AI, which thinks about it.
+  const tabs = q ? [...ask.round, ...(ask.round.includes(q) ? [] : [q])] : [];
+  const go = (id: string) => r.openAsk(id);
+  const step = (by: 1 | -1) => {
+    const i = tabs.findIndex((t) => t.id === ask.at);
+    const to = tabs[Math.min(tabs.length - 1, Math.max(0, i + by))];
+    if (to && to.id !== ask.at) go(to.id);
+  };
+  return (
+    <section
+      aria-label={q ? "IDEEZA AI's questions" : "The plan"}
+      className={ASK_FRAME}
+      onKeyDown={(e) => {
+        const typing = (e.target as HTMLElement).tagName === "INPUT";
+        if (e.key === "Escape" && ask.pending.length) {
+          e.preventDefault();
+          onAct();
+          r.myPicks();
+        } else if (!typing && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+          e.preventDefault();
+          step(e.key === "ArrowRight" ? 1 : -1);
+        }
+      }}
+    >
+      {tabs.length > 0 && <AskTabs tabs={tabs} at={ask.at} answered={(id) => !!ask.answers[id]} onGo={go} />}
+      <div className={cn("flex flex-col gap-4 px-6 pb-6", tabs.length ? "pt-4" : "pt-5")}>
+        {q ? <AskQuestion key={q.id} r={r} q={q} onAct={onAct} /> : <AskPlan r={r} />}
+      </div>
+    </section>
+  );
+}
+
+/** The plan, once nothing more is needed (owner 2026-12-08: "show what is in the plan here — the drone the main product,
+ *  the other products, all ticked; untick what you don't want and submit"): a row per product as the questions' own
+ *  checkbox rows — the main one always made, each other with why it is there — then Start with its price. The canvas
+ *  says the same plan in its words; nothing is drawn or charged before Start. Space ticks a row, Enter starts. */
+function AskPlan({ r }: { r: Run }) {
+  const ask = r.ask!;
+  const name = r.setup?.productName?.trim() || ask.brief.product;
+  const several = ask.also.length > 0;
+  const chosen = 1 + ask.making.length;
+  const short = r.creditsReady && ask.cost > r.balance;
+  const list = React.useRef<HTMLDivElement>(null);
+  const start = () => {
+    if (!short) r.startAsk();
+  };
+  const keys = [name, ...ask.also.map((c) => c.id)].map((k, i) => (i === 0 ? "__main" : k));
+  const move = (from: string, by: 1 | -1) => {
+    const i = keys.indexOf(from);
+    const to = keys[(i + by + keys.length) % keys.length];
+    list.current?.querySelector<HTMLElement>(`[data-key="${to}"]`)?.focus();
+  };
+  return (
+    <>
+      <div className="flex flex-col gap-1">
+        <h3 className="flex items-center gap-2 text-sm font-semibold leading-sm text-text-primary">
+          <Icon icon={Tick02Icon} size={16} className="text-text-brand" />
+          The plan is ready
+        </h3>
+        <p className="text-sm leading-sm text-text-secondary">
+          {several
+            ? "Untick what you don't need. Nothing is drawn or charged until you press Start."
+            : "Nothing is drawn or charged until you press Start."}
+        </p>
+      </div>
+      <div
+        ref={list}
+        role="group"
+        aria-label="What I'll make"
+        className="-mt-1 flex flex-col gap-1"
+        onKeyDown={(e) => {
+          const key = (e.target as HTMLElement).dataset.key;
+          if (!key) return;
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            move(key, e.key === "ArrowDown" ? 1 : -1);
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            start();
+          }
+        }}
+      >
+        <AskOption
+          id="__main"
+          multi
+          on
+          locked
+          plain
+          focusable
+          focusMark={false}
+          label={name}
+          tag={several ? "Main product" : undefined}
+          detail={sentence(r.setup?.productSummary?.trim() || "The product your idea describes.")}
+          onPick={() => {}}
+        />
+        {ask.also.map((c) => {
+          const on = !ask.off.includes(c.id);
+          return (
+            <AskOption
+              key={c.id}
+              id={c.id}
+              multi
+              on={on}
+              plain
+              focusable
+              focusMark={false}
+              label={c.name}
+              detail={sentence(c.why)}
+              note={on ? c.because : "Left out: not drawn or charged"}
+              onPick={() => r.toggleAlso(c.id)}
+            />
+          );
+        })}
+      </div>
+      <div className="flex items-center justify-end gap-4">
+        {short ? (
+          <span className="mr-auto text-xs leading-xs text-text-secondary">{shortWords(chosen, r.balance, r.perProduct)}</span>
+        ) : (
+          <span className="mr-auto hidden flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-xs text-text-tertiary [@media(pointer:fine)]:flex">
+            {several && (
+              <>
+                <Kbd>Space</Kbd> tick ·{" "}
+              </>
+            )}
+            <Kbd>Enter</Kbd> start
+          </span>
+        )}
+        <Button size="sm" className="shrink-0" data-ask-focus aria-disabled={short || undefined} onClick={start}>
+          Start
+          <CreditBadge credits={ask.cost} onBrand />
+        </Button>
+      </div>
+    </>
+  );
+}
+
+const sentence = (text: string) => {
+  const t = text.trim();
+  if (!t) return t;
+  const cap = `${t.charAt(0).toUpperCase()}${t.slice(1)}`;
+  return /[.!?]$/.test(cap) ? cap : `${cap}.`;
+};
+
+/** The card's tabs, as pills: the one in view on the brand's subtle fill, an answered one with its ✓ in front. */
+function AskTabs({
+  tabs,
+  at,
+  answered,
+  onGo,
+}: {
+  tabs: BriefQuestion[];
+  at: string;
+  answered: (id: string) => boolean;
+  onGo: (id: string) => void;
+}) {
+  const items = tabs.map((t) => ({ id: t.id, label: t.header, done: answered(t.id) }));
+  const row = React.useRef<HTMLDivElement>(null);
+  // In a narrow column the pills scroll sideways (no bar, as the plan draws them): the one in view is always shown.
+  React.useEffect(() => {
+    const box = row.current;
+    const on = box?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!box || !on) return;
+    const left = on.offsetLeft - box.offsetLeft;
+    const pad = 8;
+    if (left < box.scrollLeft + pad) box.scrollLeft = Math.max(0, left - pad);
+    else if (left + on.offsetWidth > box.scrollLeft + box.clientWidth - pad)
+      box.scrollLeft = left + on.offsetWidth - box.clientWidth + pad;
+  }, [at]);
+  return (
+    <div
+      ref={row}
+      role="group"
+      aria-label="Questions"
+      className="flex gap-1 overflow-x-auto px-5 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {items.map((t) => {
+        const on = t.id === at;
+        return (
+          <button
+            key={t.id}
+            type="button"
+            aria-current={on ? "step" : undefined}
+            aria-label={`${t.label}${t.done ? ", answered" : ""}`}
+            onClick={() => onGo(t.id)}
+            className={cn(
+              "inline-flex h-[24px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+              on
+                ? "bg-bg-brand-subtle font-semibold text-text-brand"
+                : t.done
+                  ? "font-regular text-text-primary hover:bg-bg-subtle"
+                  : "font-regular text-text-tertiary hover:bg-bg-subtle hover:text-text-primary",
+            )}
+          >
+            {t.done && <Icon icon={Tick02Icon} size={12} className="text-[var(--color-icon-success)]" />}
+            {t.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** A key on the keyboard, in the hint under the options. */
+function Kbd({ children }: { children: React.ReactNode }) {
+  return (
+    <kbd className="inline-flex h-[18px] items-center rounded-sm border border-solid border-border px-2 font-mono text-2xs font-medium leading-2xs text-text-secondary">
+      {children}
+    </kbd>
+  );
+}
+
+/** The question in view: its options (the answer already given, else IDEEZA AI's pick, picked), Something else…, and
+ *  Next with the keys beside it. */
+function AskQuestion({ r, q, onAct }: { r: Run; q: BriefQuestion; onAct: () => void }) {
+  const ask = r.ask!;
+  const given = ask.answers[q.id];
+  const [picked, setPicked] = React.useState<string[]>(() => given?.picked ?? recommendedOf(q));
+  const [own, setOwn] = React.useState(given?.other ?? "");
+  const [ownOn, setOwnOn] = React.useState(!!given?.other);
+  const list = React.useRef<HTMLDivElement>(null);
+  const recommended = recommendedOf(q);
+  const ready = q.multi ? !ownOn || !!own.trim() : (picked.length > 0 && !ownOn) || (ownOn && !!own.trim());
+  const keys = [...q.options.map((o) => o.id), "__own"];
+  // The round's last answer (or a Change) goes to IDEEZA AI to think about: "Done", not "Next".
+  const last = ask.pending.every((x) => x.id === q.id);
+
+  // On a new question the focus goes to its picked option, if it was on the card already (never out of the chat box).
+  React.useEffect(() => {
+    const box = list.current;
+    const inCard = box?.closest("section")?.contains(document.activeElement);
+    if (!box || (!inCard && document.activeElement !== document.body)) return;
+    // Only for keys: on a touch screen the focus ring would only make the picked box louder.
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    box.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
+  }, []);
+
+  const choose = (id: string) => {
+    if (id === "__own") {
+      if (q.multi) setOwnOn((v) => !v);
+      else {
+        setOwnOn(true);
+        setPicked([]);
+      }
+      return;
+    }
+    if (q.multi) setPicked((was) => (was.includes(id) ? was.filter((x) => x !== id) : [...was, id]));
+    else {
+      setPicked([id]);
+      setOwnOn(false);
+    }
+  };
+  const submit = () => {
+    if (!ready) return;
+    onAct();
+    r.answerAsk(q.id, q.multi || !ownOn ? picked : [], ownOn ? own : undefined);
+  };
+  const move = (from: string, by: 1 | -1) => {
+    const i = keys.indexOf(from);
+    const to = keys[(i + by + keys.length) % keys.length];
+    if (!q.multi) choose(to);
+    list.current?.querySelector<HTMLElement>(`[data-key="${to}"]`)?.focus();
+  };
+
+  return (
+    <>
+      <h3 className="text-sm font-semibold leading-sm text-text-primary">{q.text}</h3>
+      <div
+        ref={list}
+        role={q.multi ? "group" : "radiogroup"}
+        aria-label={q.text}
+        className="-mt-1 flex flex-col gap-1"
+        onKeyDown={(e) => {
+          const key = (e.target as HTMLElement).dataset.key;
+          if (!key) return;
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            move(key, e.key === "ArrowDown" ? 1 : -1);
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            if (!q.multi && key !== picked[0]) choose(key);
+            submit();
+          } else if (e.key === " " && q.multi) {
+            e.preventDefault();
+            choose(key);
+          }
+        }}
+      >
+        {q.options.map((o) => {
+          const on = picked.includes(o.id);
+          return (
+            <AskOption
+              key={o.id}
+              id={o.id}
+              multi={!!q.multi}
+              on={on}
+              focusable={q.multi || on || (!picked.length && !ownOn && o.id === q.options[0].id)}
+              label={o.label}
+              detail={o.detail}
+              recommended={recommended.includes(o.id)}
+              onPick={() => choose(o.id)}
+            />
+          );
+        })}
+        <AskOption
+          id="__own"
+          multi={!!q.multi}
+          on={ownOn}
+          focusable={q.multi || ownOn}
+          label="Something else…"
+          detail={q.multi ? "Add your own." : "Say it in your own words."}
+          quiet
+          onPick={() => choose("__own")}
+        />
+        {ownOn && (
+          <TextInput
+            size="sm"
+            autoFocus
+            value={own}
+            onValueChange={setOwn}
+            aria-label={`Your own answer: ${q.text}`}
+            placeholder="Type it here"
+            containerClassName="ml-[calc(var(--spacing-4)+16px+var(--spacing-4))]"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                submit();
+              }
+            }}
+          />
+        )}
+      </div>
+      {/* The keys on the left, the action on the right (owner 2026-12-08: "the action button always on the right"). */}
+      <div className="flex items-center justify-end gap-4">
+        <span className="mr-auto hidden flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-xs text-text-tertiary [@media(pointer:fine)]:flex">
+          <Kbd>↑↓</Kbd> choose · <Kbd>Enter</Kbd> {last ? "done" : "next"}
+          {ask.pending.length > 0 && (
+            <>
+              {" · "}
+              <Kbd>Esc</Kbd> my picks for the rest
+            </>
+          )}
+        </span>
+        <Button size="sm" className="shrink-0" aria-disabled={!ready || undefined} onClick={submit}>
+          {last ? "Done" : "Next"}
+        </Button>
+      </div>
+    </>
+  );
+}
+
+/** One option row: the DS Radio (or Checkbox), its label, Recommended on IDEEZA AI's pick, and what it changes; the
+ *  picked one in a brand-tinted box. */
+function AskOption({
+  id,
+  multi,
+  on,
+  focusable,
+  label,
+  detail,
+  recommended,
+  tag,
+  note,
+  locked,
+  focusMark,
+  plain,
+  quiet,
+  onPick,
+}: {
+  id: string;
+  multi: boolean;
+  on: boolean;
+  /** One Tab stop in a radio group: the picked row. */
+  focusable: boolean;
+  label: string;
+  detail: string;
+  recommended?: boolean;
+  /** A badge of its own beside the label (the plan's "Main product"). */
+  tag?: string;
+  /** A last line in the quietest ink (the plan: why a product is there, or that it is left out). */
+  note?: string;
+  /** Ticked and can't be unticked (the plan's main product). */
+  locked?: boolean;
+  /** Whether the card's focus lands here when it opens (a question: its picked row; the plan: never, its Start does). */
+  focusMark?: boolean;
+  /** No box round a ticked row (the plan, owner 2026-12-08: "the colour and borders hit the eye; keep it minimal"):
+   *  the tick says it. */
+  plain?: boolean;
+  /** Something else…: its line in the quietest ink. */
+  quiet?: boolean;
+  onPick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role={multi ? "checkbox" : "radio"}
+      aria-checked={on}
+      aria-disabled={locked || undefined}
+      data-key={id}
+      data-ask-focus={(focusMark ?? on) || undefined}
+      tabIndex={focusable ? 0 : -1}
+      onClick={locked ? undefined : onPick}
+      className={cn(
+        "flex w-full items-start gap-4 rounded-lg border border-solid px-4 py-3 text-left text-sm leading-sm outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+        on && !plain ? ASK_PICKED : "border-transparent",
+        locked ? "cursor-default" : (!on || plain) && "hover:bg-bg-subtle",
+      )}
+    >
+      <span aria-hidden className="inline-flex h-[var(--line-height-sm)] shrink-0 items-center">
+        {multi ? <Checkbox size="sm" checked={on} disabled={locked} decorative /> : <Radio size="sm" checked={on} decorative />}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className={cn("font-medium", on ? "text-text-primary" : "text-text-secondary")}>{label}</span>
+          {recommended && <Badge tone="brand">Recommended</Badge>}
+          {tag && <Badge tone="brand">{tag}</Badge>}
+        </span>
+        <span className={cn(quiet ? "text-text-tertiary" : "text-text-secondary", plain && "line-clamp-2")}>{detail}</span>
+        {note && <span className="text-text-tertiary">{note}</span>}
+      </span>
+    </button>
+  );
+}
 
 // ─────────────────────────── a question (#6, #7) ────────────────────────────
 
@@ -510,7 +994,13 @@ function Composer({
   const slash = React.useRef<HTMLSpanElement>(null);
   // A change still being worked out: Send is Stop until it is priced, as AI chats do.
   const thinking = r.run?.changes.find((c) => c.status === "thinking");
-  const blocked = !r.job
+  // IDEEZA AI's questions before the drawing: typed words answer them (ChatGPT's way), nothing else goes yet.
+  const asking = !r.job && !!r.ask && r.ask.asked.length > 0;
+  const blocked = asking
+    ? r.ask!.thinking
+      ? "IDEEZA AI is thinking about your answers"
+      : undefined
+    : !r.job
     ? "Changes open once the build starts"
     : r.paused
       ? "The build is stopped. Say continue to carry on"
@@ -520,9 +1010,22 @@ function Composer({
   const words = text.trim();
   // While the build works an empty box offers Stop (D8); typed words still go (an answer, or "continue").
   const stoppable = !!thinking || (r.working && !words);
-  const can = !!words && !!target && !thinking && !!r.job;
+  const can = !!words && ((asking && !r.ask!.thinking) || (!!target && !thinking && !!r.job));
   const send = () => {
     if (!words) return;
+    if (asking) {
+      if (r.ask!.thinking) {
+        setHeld("IDEEZA AI is thinking about your answers. Your words are kept.");
+        return;
+      }
+      if (r.answerTyped(words)) {
+        setText("");
+        setHeld(null);
+        return;
+      }
+      setHeld("Press Start on the plan, or name the answer you want instead. Your words are kept.");
+      return;
+    }
     if (thinking) {
       setHeld("IDEEZA AI is still working out your last change. Your words are kept.");
       return;
@@ -572,7 +1075,11 @@ function Composer({
       : []),
   ];
   const about = part?.name ?? (pieceTag ? (agentTabsOf(target).find((t) => t.key === pieceTag)?.label ?? null) : null);
-  const why = !target
+  const why = asking
+    ? words
+      ? undefined
+      : "Type an answer first"
+    : !target
     ? "Open a product first"
     : !r.job
       ? "Changes open once the build starts"
@@ -591,9 +1098,10 @@ function Composer({
       </div>
     ) : undefined;
   return (
-    // A container the Quality button reads: in a narrow chat column it folds to its icon so Send always shows
-    // (owner 2026-12-06: dragged smaller, "Medium quality" pushed Send out of the box).
-    <div className="flex flex-col gap-2 [container:composer/inline-size]">
+    // The Quality button reads the `composer` container around the card and this box (in the conversation column):
+    // in a narrow chat column it folds to its icon so Send always shows (owner 2026-12-06: dragged smaller, "Medium
+    // quality" pushed Send out of the box).
+    <div className="flex shrink-0 flex-col gap-2">
       <div className="flex flex-col">
         <CreditNotice r={r} />
         <Textarea
@@ -603,7 +1111,7 @@ function Composer({
           value={text}
           onValueChange={(v) => {
             // "/" as the first thing typed opens the pieces, as slash menus do.
-            if (v === "/" && items.length) {
+            if (v === "/" && items.length && !asking) {
               setText("");
               // After the key's own events, or the menu closes as soon as it opens.
               window.setTimeout(() => slash.current?.querySelector("button")?.click(), 0);
@@ -619,7 +1127,9 @@ function Composer({
             }
           }}
           aria-label={
-            part?.finding
+            asking
+              ? "Answer IDEEZA AI's question"
+              : part?.finding
               ? `Ask for a fix: ${about}`
               : about
               ? `Ask for a change to ${about}`
@@ -632,6 +1142,10 @@ function Composer({
           placeholder={
             offWords
               ? offWords
+              : asking
+                ? r.ask!.done
+                  ? "Change an answer in your words, or press Start…"
+                  : "Or type your answer…"
               : blocked
                 ? `${blocked}…`
                 : part?.finding
@@ -660,7 +1174,7 @@ function Composer({
                   onClick={onSteps}
                 />
               )}
-              {items.length > 0 && (
+              {items.length > 0 && !asking && (
                 <span ref={slash} className="inline-flex">
                   <Menu
                     label="Pieces to talk about"
@@ -801,9 +1315,10 @@ function AgentComposer({
       </div>
     ) : undefined;
   return (
-    // A container the Quality button reads: in a narrow chat column it folds to its icon so Send always shows
-    // (owner 2026-12-06: dragged smaller, "Medium quality" pushed Send out of the box).
-    <div className="flex flex-col gap-2 [container:composer/inline-size]">
+    // The Quality button reads the `composer` container around the card and this box (in the conversation column):
+    // in a narrow chat column it folds to its icon so Send always shows (owner 2026-12-06: dragged smaller, "Medium
+    // quality" pushed Send out of the box).
+    <div className="flex shrink-0 flex-col gap-2">
       <div className="flex flex-col">
         <CreditNotice r={r} />
         <Textarea

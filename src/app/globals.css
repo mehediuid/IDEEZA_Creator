@@ -352,3 +352,31 @@ html[data-sidebar="collapsed"] aside[data-collapsed="false"] {
     transform: none;
   }
 }
+
+/* The AI workspace while it reads an idea (components/ai-workspace/reading-field.tsx): the idea's
+ * letters wait dim, light in the brand colour as the reading reaches them, settle in the text
+ * colour, rest, then dim again for the next reading. Each letter is delayed by its place; the
+ * page sets the length so a long idea and a short one read at the same pace. Colours only, no
+ * movement; at rest (reduced motion ends the animation) every letter is in the text colour. */
+@keyframes ix-ai-read {
+  0% {
+    color: var(--color-text-tertiary);
+  }
+  4% {
+    color: var(--color-text-brand);
+  }
+  10%,
+  62% {
+    color: var(--color-text-primary);
+  }
+  70%,
+  100% {
+    color: var(--color-text-tertiary);
+  }
+}
+.ix-ai-read {
+  animation-name: ix-ai-read;
+  animation-timing-function: var(--motion-easing-standard);
+  animation-iteration-count: infinite;
+  animation-fill-mode: backwards;
+}
