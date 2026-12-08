@@ -9,7 +9,7 @@ export function ProblemSolution() {
   return (
     <section
       aria-labelledby="problem-solution-title"
-      className="relative isolate flex min-h-[640px] items-center overflow-hidden bg-[var(--color-bg-page)] py-40 xl:py-48"
+      className="relative isolate flex min-h-[440px] items-center md:min-h-[640px] overflow-hidden bg-[var(--color-bg-page)] py-40 xl:py-48"
     >
       {/* Figma 18532:52001 — "Rectangle 2336", the faint blurred haze turned
           180° over the top of the section (export of its visible 1440 x 649,
@@ -27,7 +27,8 @@ export function ProblemSolution() {
       />
 
       {/* Figma 18532:52002 — the header, centred. Figma's band is 1024 tall (380 empty above and
-          below); the page keeps one rhythm (owner 2026-12-06: "spacing problems"), so it is 640. */}
+          below); the page keeps one rhythm (owner 2026-12-06: "spacing problems"), so it is 640
+          (440 on a phone, where the heading alone would float in a screen of stars). */}
       <div className="relative mx-auto w-full max-w-[1260px] px-8 xl:px-0">
         {/* Figma 18532:52003 */}
         <LandingSectionHeader

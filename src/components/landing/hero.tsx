@@ -53,9 +53,12 @@ import { AiMagicIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ideeza/button";
 import { useEntry } from "@/components/auth/use-entry";
 import { cn } from "@/lib/utils";
+import { TABLET, useMediaQuery } from "./use-media";
 
 const ASSET = "/landing/hero/";
 const PLACEHOLDER = "Describe your hardware idea...";
+/** On a phone the bar is narrow beside Generate: the same ask, short enough to show whole. */
+const PLACEHOLDER_PHONE = "Describe your idea...";
 
 /** One stage of the run in the glass window: a real screen of the app (public/landing/real). */
 type Stage = { id: string; label: string; src: string; alt: string };
@@ -297,6 +300,7 @@ const FOCUS_RING =
 /** Figma "Frame 1171276462" 18532:50455 — the first prompt bar with the Generate button. */
 function HeroPromptBar() {
   const { inputRef, onSubmit } = usePromptSubmit();
+  const tablet = useMediaQuery(TABLET);
   return (
     <form
       aria-label="Describe your hardware idea"
@@ -314,8 +318,8 @@ function HeroPromptBar() {
         autoComplete="off"
         enterKeyHint="go"
         aria-label="Describe your hardware idea"
-        placeholder={PLACEHOLDER}
-        className="h-[28px] min-w-0 flex-1 bg-transparent font-display text-xl font-medium leading-xl tracking-normal text-[color:var(--color-text-primary)] outline-none placeholder:text-[color:var(--color-text-primary)]"
+        placeholder={tablet ? PLACEHOLDER : PLACEHOLDER_PHONE}
+        className="h-[28px] min-w-0 flex-1 bg-transparent font-display text-lg font-medium leading-lg tracking-normal md:text-xl md:leading-xl text-[color:var(--color-text-primary)] outline-none placeholder:text-[color:var(--color-text-primary)]"
       />
       {/* Figma 18532:50459 — A01 Button, Primary XL, icon/ai-magic */}
       <Button

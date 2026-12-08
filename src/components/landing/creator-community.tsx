@@ -122,11 +122,14 @@ function GlowLayers({ layers }: { layers: GlowLayer[] }) {
 // Every card: radius 24, a DS glass hairline, a navy fill over a lilac wash
 // (DS colours at DS opacities), and an inner lilac glow on top of its content.
 
+// On a phone a card is one slide of the row (85 %, the next one peeking); from a tablet a grid cell.
 const CARD =
-  "relative block w-full overflow-clip rounded-3xl border-solid border-[var(--color-glass-border-subtle)] text-left transition-colors duration-fast ease-standard xl:absolute";
+  "relative block w-[85%] max-w-[360px] shrink-0 snap-start overflow-clip rounded-3xl md:w-full md:max-w-none border-solid border-[var(--color-glass-border-subtle)] text-left transition-colors duration-fast ease-standard xl:absolute";
 const INNER_GLOW =
   "pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0px_-4px_7px_-2px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent),inset_3px_4px_19px_-2px_color-mix(in_srgb,var(--color-border-brand)_calc(var(--opacity-disabled)*100%),transparent)]";
 const TEXT_PRIMARY = "text-[color:var(--color-text-primary)]";
+/** The creator orbit's layers: on the card's right edge; on a phone's narrower slide pushed past it, so the top avatar clears "Worldwide". */
+const ORBIT = "pointer-events-none absolute right-[-72px] top-0 h-full w-[440.416px] md:right-0";
 
 // ── Creators Story (Figma 18714:24939) ──────────────────────────────────────
 // Three stories as the Figma draws them, the middle one in front. Each names
@@ -288,16 +291,18 @@ export function CreatorCommunity() {
 
         {/* The bento, then 48 below it the section's button. */}
         <div className="flex w-full flex-col items-center gap-24">
-          {/* Figma 18714:24938 — the bento, 1260 × 776. */}
-          <div className="grid w-full grid-cols-1 gap-8 md:grid-cols-2 xl:relative xl:block xl:h-[776px]">
+          {/* Figma 18714:24938 — the bento, 1260 × 776; two columns on a tablet, a row you swipe on a
+              phone (as the Events cards), so six tall cards don't run five screens down the page. */}
+          <div className="-mx-8 flex w-[calc(100%+var(--spacing-16))] snap-x snap-mandatory scroll-px-8 gap-8 overflow-x-auto px-8 pb-4 md:mx-0 md:grid md:w-full md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 xl:relative xl:block xl:h-[776px]">
             {/* Figma 18714:25035 — creator count with the avatar orbit. */}
             <div className={cn(CARD, "h-[334px] border-[1.292px] xl:left-[1px] xl:top-0 xl:w-[443px]")}>
               <div
                 aria-hidden
                 className="pointer-events-none absolute inset-0 bg-[image:linear-gradient(148.95deg,color-mix(in_srgb,var(--color-bg-page)_calc(var(--opacity-overlay)*100%),transparent)_0.89%,color-mix(in_srgb,var(--color-bg-info-subtle)_calc(var(--opacity-muted)*100%),transparent)_90.04%),linear-gradient(184.65deg,transparent_17.7%,color-mix(in_srgb,var(--color-text-ai)_calc(var(--opacity-disabled)*100%),transparent)_101.83%)]"
               />
-              {/* The orbit keeps to the card's right edge, so a narrower card trims its left. */}
-              <div aria-hidden className="pointer-events-none absolute right-0 top-0 h-full w-[440.416px]">
+              {/* The orbit keeps to the card's right edge, so a narrower card trims its left
+                  (on a phone's slide it sits further right, clear of the words). */}
+              <div aria-hidden className={ORBIT}>
                 {/* Figma 18714:25036 Group 1000005191 — three rings */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`${ASSETS}/orbit-rings.svg`} alt="" width={413} height={413} className="absolute left-[92.99px] top-[-11.63px] size-[413.294px] max-w-none" />
@@ -309,7 +314,7 @@ export function CreatorCommunity() {
                 <br />
                 creators
               </p>
-              <div aria-hidden className="pointer-events-none absolute right-0 top-0 h-full w-[440.416px]">
+              <div aria-hidden className={ORBIT}>
                 {/* Figma 18714:25041 Ellipse 10 */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`${ASSETS}/avatar-orbit-center.png`} alt="" width={66} height={66} className="absolute left-[266.71px] top-[161.71px] size-[64px] max-w-none" />
@@ -324,7 +329,7 @@ export function CreatorCommunity() {
                 <img src={`${ASSETS}/avatar-orbit-left.png`} alt="" width={45} height={45} className="absolute left-[135.71px] top-[141.71px] size-[44px] max-w-none" />
               </div>
               <GlowLayers layers={STATS_GLOW} />
-              <div aria-hidden className="pointer-events-none absolute right-0 top-0 h-full w-[440.416px]">
+              <div aria-hidden className={ORBIT}>
                 {/* Figma 18714:25060 Ellipse 14 */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`${ASSETS}/avatar-orbit-bottom.png`} alt="" width={41} height={41} className="absolute left-[209.71px] top-[269.71px] size-[40px] max-w-none" />

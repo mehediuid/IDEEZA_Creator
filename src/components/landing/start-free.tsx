@@ -34,7 +34,8 @@ export function StartFree() {
 
         <ul className="m-0 grid w-full list-none grid-cols-1 gap-12 p-0 md:grid-cols-2 xl:grid-cols-4">
           {PLANS.map((p) => (
-            <li key={p.tier} className={cn("relative flex flex-col gap-12 rounded-2xl p-12", CARD_GLASS)}>
+            // On a phone the price sits beside the plan's name (the card a third shorter); from a tablet under it.
+            <li key={p.tier} className={cn("relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-8 gap-y-12 rounded-2xl p-12 md:flex md:flex-col", CARD_GLASS)}>
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-4">
                   <h3 className="font-display text-3xl font-semibold leading-3xl tracking-slight text-[color:var(--color-text-primary)]">{p.name}</h3>
@@ -42,14 +43,14 @@ export function StartFree() {
                 </div>
                 <p className="font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)]">{p.tagline}</p>
               </div>
-              <p className="flex items-baseline gap-3 font-display">
-                <span className="text-6xl font-semibold leading-6xl tracking-snug text-[color:var(--color-text-primary)]">${p.monthly}</span>
+              <p className="flex flex-col items-end font-display md:flex-row md:items-baseline md:gap-3">
+                <span className="text-5xl font-semibold leading-5xl tracking-snug text-[color:var(--color-text-primary)] md:text-6xl md:leading-6xl">${p.monthly}</span>
                 {p.monthly > 0 ? (
-                  <span className="text-xl font-medium leading-xl tracking-normal text-[color:var(--color-text-tertiary)]">a month</span>
+                  <span className="text-md font-medium leading-md tracking-normal text-[color:var(--color-text-tertiary)] md:text-xl md:leading-xl">a month</span>
                 ) : null}
               </p>
-              <div aria-hidden className="h-px w-full shrink-0 bg-[var(--color-border-subtle)]" />
-              <ul className="m-0 flex list-none flex-col gap-4 p-0 font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)]">
+              <div aria-hidden className="col-span-2 h-px w-full shrink-0 bg-[var(--color-border-subtle)]" />
+              <ul className="col-span-2 m-0 flex list-none flex-col gap-4 p-0 font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)]">
                 <li>{creditsWordsOf(p)}</li>
                 <li>
                   {p.projects} published {p.projects === 1 ? "project" : "projects"}

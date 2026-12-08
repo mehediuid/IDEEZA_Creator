@@ -89,7 +89,7 @@ test("the hero has one prompt bar and no caption; the run's six stages sit under
   assert.ok(panel > 0 && list > panel, "the stages come under the screen, not under the prompt bar");
 });
 
-test("Ownership's deck and Manufacturing's steps play only from 1280 with motion allowed, and stack below it", () => {
+test("Ownership's deck and Manufacturing's steps play only from 1280 with motion allowed, and lay out flat below it", () => {
   assert.match(read("src/components/landing/use-media.ts"), /min-width: 1280px/);
   const ownership = read("src/components/landing/ownership.tsx");
   assert.match(ownership, /useMediaQuery\(WIDE\)/);
@@ -121,4 +121,40 @@ test("Start Free and Questions take their numbers from the plan data, never type
     assert.match(src, /WHOLE_PRODUCT_COSTS/, f);
     assert.doesNotMatch(src, /\$(8|10|20)\b/, `${f} types no plan price`);
   }
+});
+
+// Owner 2026-12-08: "responsive is the site's biggest problem; once I leave the
+// desktop, sections that sat side by side show up huge on a tablet". Below 1280
+// the side-by-side layouts stay side by side from 768 (the DS tablet step), and
+// the long stacks fold: Manufacturing's steps become in-place tabs, the Creator
+// Feed a swipe row on a phone.
+test("on a tablet the side-by-side sections stay side by side, and the long stacks fold", () => {
+  const forEveryone = read("src/components/landing/for-everyone.tsx");
+  assert.match(forEveryone, /md:flex-row md:items-stretch/, "the two audience cards sit side by side from 768");
+
+  const ownership = read("src/components/landing/ownership.tsx");
+  assert.match(ownership, /md:grid-cols-\[minmax\(0,1fr\)_minmax\(0,44%\)\]/, "a kind's words beside its render from 768");
+  assert.match(ownership, /relative m-px min-h-\[340px\] overflow-hidden rounded-\[inherit\]/, "the render stays inside the card's lit edge");
+
+  const manufacturing = read("src/components/landing/manufacturing.tsx");
+  assert.match(manufacturing, /id=\{`manufacturing-step-\$\{s\.id\}`\}/, "below 1280 the four steps are tabs");
+  assert.match(manufacturing, /col-start-1 row-start-1/, "one step shown in place, the section one height");
+  assert.doesNotMatch(manufacturing, /Below 1280: the four steps, one under another/);
+
+  const feed = read("src/components/landing/creator-community.tsx");
+  assert.match(feed, /snap-x snap-mandatory/, "the Creator Feed is a swipe row on a phone");
+  assert.match(feed, /md:grid md:w-full md:grid-cols-2/, "and a two-column grid from 768");
+
+  const can = read("src/components/landing/what-you-can-do.tsx");
+  assert.match(can, /md:col-span-2 md:flex-row md:items-center/, "Get It Manufactured: words beside the picture from 768");
+  assert.match(can, /md:grid-cols-\[minmax\(0,1fr\)_280px\]/, "the AI card's words beside what one prompt makes from 768");
+
+  const events = read("src/components/landing/events/events-list.tsx");
+  assert.match(events, /md:flex-row md:items-start md:justify-between/, "an event's words beside its photo from 768");
+
+  const rules = read("src/components/hackathons/sections.tsx");
+  assert.match(rules, /grid grid-cols-1 gap-24 md:grid-cols-2 md:gap-0/, "who can join beside how the winner is decided from 768");
+
+  const mobile = read("src/components/landing/mobile-app.tsx");
+  assert.match(mobile, /items-center gap-12 text-center xl:absolute/, "the app heading is centred with the words under it below 1280");
 });

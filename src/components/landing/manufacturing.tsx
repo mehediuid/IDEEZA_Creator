@@ -24,8 +24,10 @@
 // From 1280 (the DS wide breakpoint) the tab bar and the step pin under the
 // nav while the section scrolls by, and the step follows the scroll: a line
 // fills under each tab through its stretch (the study's "pinned scroll"). A tab
-// still picks its step, by scrolling to it. Narrower, the four steps simply
-// stack, each with its screen. Nothing moves on its own.
+// still picks its step, by scrolling to it. Narrower (tablet and phone), the
+// same four tabs pick the step in place, one step and its screen at a time
+// (they used to stack, four screens tall, which read huge on a tablet).
+// Nothing moves on its own.
 
 import * as React from "react";
 import { WIDE, useMediaQuery } from "@/components/landing/use-media";
@@ -129,6 +131,9 @@ function StepScreen({ step, className }: { step: Step; className?: string }) {
 export function Manufacturing() {
   const wide = useMediaQuery(WIDE);
   const [active, setActive] = React.useState(0);
+  /** Below 1280: the step the tabs show in place (no scroll). */
+  const [shown, setShown] = React.useState(0);
+  const stepRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const track = React.useRef<HTMLDivElement>(null);
   const pinned = React.useRef<HTMLDivElement>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
@@ -184,6 +189,21 @@ export function Manufacturing() {
     }
     setActive(next);
     if (focus) tabRefs.current[next]?.focus();
+  };
+
+  /** Below 1280: a tab shows its step where it is. */
+  const show = (i: number, focus = false) => {
+    const next = (i + STEPS.length) % STEPS.length;
+    setShown(next);
+    if (focus) stepRefs.current[next]?.focus();
+  };
+
+  const onStepKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const keys: Record<string, number> = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: STEPS.length - 1 };
+    if (e.key in keys) {
+      e.preventDefault();
+      show(keys[e.key], true);
+    }
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, i: number) => {
@@ -300,17 +320,75 @@ export function Manufacturing() {
           </div>
         </div>
 
-        {/* Below 1280: the four steps, one under another. */}
-        <ol aria-label="From design to delivery" className="m-0 flex list-none flex-col gap-32 p-0 xl:hidden">
-          {STEPS.map((s) => (
-            <li key={s.id} className="flex flex-col gap-12">
-              <StepChip step={s} />
-              <h3 className="font-display text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)]">{s.title}</h3>
-              <p className="font-display text-xl font-medium leading-xl tracking-normal text-[color:var(--color-text-secondary)]">{s.body}</p>
-              <StepScreen step={s} className="w-full" />
-            </li>
-          ))}
-        </ol>
+        {/* Below 1280: the same four tabs (2 × 2 on a phone), the step they pick shown in place. */}
+        <div className="flex flex-col gap-16 xl:hidden">
+          <div
+            role="tablist"
+            aria-label="From design to delivery"
+            className="grid grid-cols-2 gap-4 rounded-2xl border-2 border-solid border-[var(--color-glass-border-subtle)] bg-[color-mix(in_srgb,var(--color-bg-surface)_calc(var(--opacity-hover)*100%),transparent)] p-4 md:grid-cols-4"
+          >
+            {STEPS.map((s, i) => {
+              const on = i === shown;
+              return (
+                <button
+                  key={s.id}
+                  ref={(el) => {
+                    stepRefs.current[i] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`manufacturing-step-${s.id}`}
+                  aria-selected={on}
+                  aria-controls={`manufacturing-step-panel-${s.id}`}
+                  tabIndex={on ? 0 : -1}
+                  onClick={() => show(i)}
+                  onKeyDown={(e) => onStepKeyDown(e, i)}
+                  className={cn(
+                    "flex min-h-[48px] cursor-pointer items-center justify-center gap-4 rounded-xl border border-solid px-6 py-4 outline-none transition-colors duration-normal ease-decelerate focus-visible:shadow-focus-brand",
+                    on
+                      ? "border-[var(--color-text-ai)] bg-[var(--color-bg-surface)]"
+                      : "border-transparent hover:bg-[color-mix(in_srgb,var(--color-text-primary)_calc(var(--opacity-hover)*100%),transparent)]",
+                  )}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.icon} alt="" width={20} height={20} className="size-[20px] shrink-0" />
+                  <span
+                    className={cn(
+                      "text-left font-display text-md font-medium leading-md tracking-normal",
+                      on ? "text-[color:var(--color-text-primary)]" : "text-[color:var(--color-text-secondary)]",
+                    )}
+                  >
+                    {s.label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Every step in the same place, so the section keeps one height while the tabs change it. */}
+          <div className="grid">
+            {STEPS.map((s, i) => (
+              <div
+                key={s.id}
+                role="tabpanel"
+                id={`manufacturing-step-panel-${s.id}`}
+                aria-labelledby={`manufacturing-step-${s.id}`}
+                aria-hidden={i !== shown}
+                inert={i !== shown}
+                className={cn(
+                  "col-start-1 row-start-1 flex flex-col gap-12 transition-opacity duration-normal ease-decelerate motion-reduce:transition-none",
+                  i === shown ? "opacity-100" : "opacity-0",
+                )}
+              >
+                <div className="flex flex-col gap-8">
+                  <h3 className="font-display text-3xl font-semibold leading-3xl tracking-close text-[color:var(--color-text-primary)]">{s.title}</h3>
+                  <p className="font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)] md:max-w-[640px]">{s.body}</p>
+                </div>
+                <StepScreen step={s} className="w-full" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

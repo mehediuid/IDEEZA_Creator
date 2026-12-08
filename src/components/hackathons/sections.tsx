@@ -182,9 +182,9 @@ export function WhoAndJudging() {
   const who = whoCan(unit);
   return (
     <section id="who" aria-label="Who can participate and how the winner is decided" className={SECTION}>
-      <div className="grid grid-cols-1 gap-24 xl:grid-cols-2 xl:gap-0">
-        <div className="flex flex-col gap-12 xl:pr-24">
-          <h2 className="font-display text-5xl font-semibold leading-5xl tracking-snug text-[color:var(--color-text-primary)] md:text-6xl md:leading-6xl">Who can participate</h2>
+      <div className="grid grid-cols-1 gap-24 md:grid-cols-2 md:gap-0">
+        <div className="flex flex-col gap-12 md:pr-16 xl:pr-24">
+          <h2 className="font-display text-5xl font-semibold leading-5xl tracking-snug text-[color:var(--color-text-primary)] xl:text-6xl xl:leading-6xl">Who can participate</h2>
           <ul className="m-0 flex list-none flex-col gap-8 p-0">
             {who.map((w) => (
               <li key={w} className="flex items-start gap-5 text-xl leading-xl text-[color:var(--color-text-secondary)]">
@@ -197,8 +197,8 @@ export function WhoAndJudging() {
           </ul>
         </div>
 
-        <div className="flex flex-col gap-12 border-0 border-solid border-[color:var(--color-glass-border-subtle)] xl:border-l xl:pl-24">
-          <h2 className="font-display text-5xl font-semibold leading-5xl tracking-snug text-[color:var(--color-text-primary)] md:text-6xl md:leading-6xl">How the winner is decided</h2>
+        <div className="flex flex-col gap-12 border-0 border-solid border-[color:var(--color-glass-border-subtle)] md:border-l md:pl-16 xl:pl-24">
+          <h2 className="font-display text-5xl font-semibold leading-5xl tracking-snug text-[color:var(--color-text-primary)] xl:text-6xl xl:leading-6xl">How the winner is decided</h2>
           {/* The campaign's Winner setting: the board's top N to the judges, judges and votes
               mixed by weight, or points alone (then there are no judges). */}
           <p className="text-xl leading-xl text-[color:var(--color-text-secondary)]">{decided}</p>

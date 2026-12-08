@@ -184,8 +184,9 @@ export function MobileApp() {
 
       {/* Content — the 1260 column. */}
       <div className="relative mx-auto flex w-full max-w-[1260px] flex-col items-center gap-16 px-8 py-40 xl:block xl:h-full xl:px-0 xl:py-0">
-        {/* Figma 18532:53865 — eyebrow + title, left aligned (gap 28). */}
-        <div className="flex w-full flex-col items-start gap-12 xl:absolute xl:left-1 xl:top-[96px] xl:w-[413px]">
+        {/* Figma 18532:53865 — eyebrow + title, left aligned (gap 28) from 1280; centred
+            above the phone narrower, in line with the words and badges under it. */}
+        <div className="flex w-full flex-col items-center gap-12 text-center xl:absolute xl:left-1 xl:top-[96px] xl:w-[413px] xl:items-start xl:text-left">
           {/* Figma 18532:53866 */}
           <LandingEyebrow>Mobile Application</LandingEyebrow>
           {/* Figma 18532:53869 — Display/MD (48 / 56); "Mobile App" in raw #94a3b8 = gray-400. */}

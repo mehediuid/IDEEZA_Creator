@@ -32,7 +32,8 @@
 // rises from below and lands on the first, then the third on the second (the
 // cards under it step back a little and dim, so the stack shows), and once
 // the third has landed the whole deck scrolls on as one. Narrower, or with
-// reduced motion, the cards simply stack down the page.
+// reduced motion, the cards simply stack down the page: words beside the
+// render from a tablet, the render under the words on a phone.
 
 import * as React from "react";
 import Link from "next/link";
@@ -123,27 +124,27 @@ const LAND = [
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
-/** One kind's card: words on the left, the render with the real buy box on the right. */
+/** One kind's card: words on the left, the render with the real buy box on the right (from a tablet; on a phone the render under the words). */
 function KindCard({ k, cardRef, shadeRef }: { k: Kind; cardRef?: (el: HTMLElement | null) => void; shadeRef?: (el: HTMLDivElement | null) => void }) {
   return (
     <article
       ref={cardRef}
       aria-labelledby={`ownership-${k.kind}`}
       className={cn(
-        "relative isolate grid overflow-hidden rounded-3xl bg-[var(--color-bg-page)] xl:h-full xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)]",
+        "relative isolate grid overflow-hidden rounded-3xl bg-[var(--color-bg-page)] md:grid-cols-[minmax(0,1fr)_minmax(0,44%)] xl:h-full xl:grid-cols-[minmax(0,1fr)_minmax(0,560px)]",
         CARD_GLASS,
       )}
     >
-      <div className="flex flex-col items-start justify-center gap-12 p-8 md:p-16 xl:py-16 xl:pl-24 xl:pr-16">
+      <div className="flex flex-col items-start justify-center gap-8 p-12 md:gap-12 md:p-16 xl:py-16 xl:pl-24 xl:pr-16">
         <span className="flex items-center gap-4 rounded-full border border-solid border-[var(--color-border-default)] bg-[var(--color-bg-surface)] px-6 py-2">
           <Icon icon={KIND_ICON[k.kind]} size={16} className="text-[color:var(--color-icon-brand)]" />
           <span className="font-display text-md font-semibold leading-md tracking-normal text-[color:var(--color-text-primary)]">{k.name}</span>
         </span>
-        <h3 id={`ownership-${k.kind}`} className="font-display text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)]">
+        <h3 id={`ownership-${k.kind}`} className="font-display text-3xl font-semibold leading-3xl tracking-close text-[color:var(--color-text-primary)] xl:text-5xl xl:leading-5xl">
           {k.title}
         </h3>
-        <p className="font-display text-xl font-medium leading-xl tracking-normal text-[color:var(--color-text-secondary)]">{k.body}</p>
-        <dl className="m-0 grid w-full gap-8 border-t border-solid border-[var(--color-border-subtle)] pt-12 md:grid-cols-2">
+        <p className="font-display text-lg font-medium leading-lg tracking-normal text-[color:var(--color-text-secondary)] xl:text-xl xl:leading-xl">{k.body}</p>
+        <dl className="m-0 grid w-full gap-8 border-t border-solid border-[var(--color-border-subtle)] pt-12 xl:grid-cols-2">
           {k.facts.map((f) => (
             <div key={f.term} className="flex flex-col gap-2">
               <dt className="font-display text-md font-medium leading-md tracking-normal text-[color:var(--color-text-tertiary)]">{f.term}</dt>
@@ -153,12 +154,13 @@ function KindCard({ k, cardRef, shadeRef }: { k: Kind; cardRef?: (el: HTMLElemen
         </dl>
       </div>
 
-      {/* The render, faded into the card on its left, with the real buy box standing on it. */}
-      <div className="relative min-h-[420px] overflow-hidden md:min-h-[480px] xl:min-h-0">
+      {/* The render, faded into the card (on its left beside the words, at its top under them), with
+          the real buy box standing on it. Held 1px inside the card so the card's lit edge stays whole. */}
+      <div className="relative m-px min-h-[340px] overflow-hidden rounded-[inherit] md:min-h-[440px] xl:min-h-0">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={k.picture} width={1024} height={1280} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover object-[50%_30%]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_55%,var(--color-bg-page))] xl:bg-[linear-gradient(to_right,var(--color-bg-page),transparent_30%)]" />
-        <div className="absolute bottom-0 left-1/2 w-[min(300px,72%)] -translate-x-1/2 translate-y-[12%] overflow-hidden rounded-xl border border-solid border-[var(--color-border-strong)] bg-[var(--color-bg-page)] shadow-6 [mask-image:linear-gradient(to_bottom,var(--color-bg-page)_76%,transparent)] xl:left-auto xl:right-24 xl:translate-x-0">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,var(--color-bg-page),transparent_20%,transparent_60%,var(--color-bg-page))] md:bg-[linear-gradient(to_right,var(--color-bg-page),transparent_30%)]" />
+        <div className="absolute bottom-0 left-1/2 w-[min(300px,72%)] -translate-x-1/2 translate-y-[12%] overflow-hidden rounded-xl border border-solid border-[var(--color-border-strong)] bg-[var(--color-bg-page)] shadow-6 [mask-image:linear-gradient(to_bottom,var(--color-bg-page)_76%,transparent)] md:w-[min(300px,80%)] xl:left-auto xl:right-24 xl:translate-x-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={k.screen.src} width={720} height={k.screen.height} alt={k.screen.alt} loading="lazy" decoding="async" className="block w-full" />
         </div>

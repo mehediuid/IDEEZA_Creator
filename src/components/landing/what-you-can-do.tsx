@@ -252,17 +252,18 @@ export function WhatYouCanDo() {
           lead={
             <>
               From idea to product — design, develop, protect, and manufacture your hardware in{" "}
-              <br className="hidden md:inline" />
+              <br className="hidden xl:inline" />
               one seamless workflow.
             </>
           }
         />
 
         <ul aria-label="What you can do" className="m-0 grid list-none grid-cols-1 gap-12 p-0 md:grid-cols-2 xl:grid-cols-3">
-          {/* AI Design Generation — two columns wide: the picture, then its words beside what one prompt makes. */}
+          {/* AI Design Generation — two columns wide: the picture, then its words beside what one prompt makes
+              (side by side from a tablet; the picture a wide band there so the card isn't a screen tall). */}
           <li data-figma={ai.node} className={cn(FRAME, "md:col-span-2", CARD_GLASS)}>
-            <Stage card={ai} className="aspect-[16/10] md:aspect-[2/1]" />
-            <div className="grid gap-12 px-2 xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-16">
+            <Stage card={ai} className="aspect-[16/10] md:aspect-[21/9] xl:aspect-[2/1]" />
+            <div className="grid gap-12 px-2 md:grid-cols-[minmax(0,1fr)_280px] md:gap-16">
               <div className="flex flex-col gap-8">
                 <CardHead card={ai} size="lg" />
                 <p className={BODY}>{ai.body}</p>
@@ -297,7 +298,7 @@ export function WhatYouCanDo() {
 
           {middle.map((card) => (
             <li key={card.id} data-figma={card.node} className={cn(FRAME, CARD_GLASS)}>
-              <Stage card={card} className="aspect-[4/3]" />
+              <Stage card={card} className="aspect-[16/10] xl:aspect-[4/3]" />
               <div className="flex flex-col gap-8 px-2">
                 <CardHead card={card} size="md" />
                 <p className={BODY}>{card.body}</p>
@@ -305,13 +306,13 @@ export function WhatYouCanDo() {
             </li>
           ))}
 
-          {/* Get It Manufactured across the foot: its words beside the picture from 1280. */}
-          <li className={cn(FRAME, "md:col-span-2 xl:col-span-3 xl:flex-row xl:items-center xl:gap-24", CARD_GLASS)}>
-            <div className="order-2 flex flex-col gap-8 px-2 xl:order-1 xl:w-[380px] xl:shrink-0 xl:pl-6">
+          {/* Get It Manufactured across the foot: its words beside the picture from a tablet. */}
+          <li className={cn(FRAME, "md:col-span-2 md:flex-row md:items-center md:gap-16 xl:col-span-3 xl:gap-24", CARD_GLASS)}>
+            <div className="order-2 flex flex-col gap-8 px-2 md:order-1 md:w-[38%] md:shrink-0 xl:w-[380px] xl:pl-6">
               <CardHead card={manufacturing} size="lg" />
               <p className={BODY}>{manufacturing.body}</p>
             </div>
-            <Stage card={manufacturing} className="order-1 aspect-[16/10] md:aspect-[2/1] xl:order-2 xl:aspect-[21/9] xl:flex-1" />
+            <Stage card={manufacturing} className="order-1 aspect-[16/10] md:order-2 md:flex-1 md:aspect-[4/3] xl:aspect-[21/9]" />
           </li>
         </ul>
       </div>

@@ -17,4 +17,6 @@ export function useMediaQuery(query: string): boolean {
 
 /** The landing's wide layout (the DS 1280 breakpoint), where sections pin and play as you scroll. */
 export const WIDE = "(min-width: 1280px)";
+/** From a tablet (the DS 768 breakpoint). */
+export const TABLET = "(min-width: 768px)";
 export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
