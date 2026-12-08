@@ -25,9 +25,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AiMagicIcon, ArrowDown01Icon, Download04Icon, HandIcon, Moon02Icon, SlidersHorizontalIcon, Sun03Icon } from "@hugeicons/core-free-icons";
+import { AiMagicIcon, ArrowDown01Icon, Download04Icon, HandIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { Badge, Button, IconButton, Menu, buttonVariants, linkVariants } from "@/components/ideeza";
+import { Badge, Button, IconButton, Menu, buttonVariants, linkVariants, type MenuItem } from "@/components/ideeza";
 import { SaveStep } from "@/components/create/save-step";
 import { PublishDialog } from "@/components/projects/details/publish-dialog";
 import { useStatusOf } from "@/components/projects/saved-dialog";
@@ -39,15 +39,13 @@ import { useManualProjects } from "@/lib/manual/projects";
 import { useAiRuns } from "@/lib/ai-run/store";
 import { useCreateHistory } from "@/lib/create/history";
 import { cn } from "@/lib/utils";
-import { useTheme } from "@/components/theme-provider";
 import type { IssueRow } from "@/lib/ai-run/status";
 import type { TabKey } from "@/lib/ai-run/store";
 import type { Run } from "./use-run";
 import { SHOW } from "./view";
-import { PieceTabs } from "./piece-tabs";
-import { waitsOnYou } from "./sliders-drawer";
-import { needsWordsOf } from "./needs";
-import { downloadAllFiles, fileRowsOf, readyCount } from "./downloads";
+import { PieceTabs, tabIconOf } from "./piece-tabs";
+import { issuesWords, needsWordsOf } from "./needs";
+import { downloadAllFiles, downloadFile, fileRowsOf, readyCount, type FileRow } from "./downloads";
 import { HAND_BAR_ID, useHandEdit } from "./hand-edit";
 
 export function WorkspaceHeader({
@@ -57,7 +55,6 @@ export function WorkspaceHeader({
   onSteps,
   tab,
   onTab,
-  onSliders,
   onIssue,
 }: {
   r: Run;
@@ -68,13 +65,10 @@ export function WorkspaceHeader({
   /** The agent view (D2): the piece in view, picked from the header's tabs. */
   tab?: TabKey;
   onTab?: (tab: TabKey) => void;
-  /** The sliders (D1): Steps and costs, Versions and Issues in a drawer. */
-  onSliders?: () => void;
   /** A tab's warning pressed: its explanation in the conversation, its piece in the chat box. */
   onIssue?: (row: IssueRow, tab: TabKey) => void;
 }) {
   const [saving, setSaving] = React.useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
   const handEditing = !!useHandEdit()?.editing;
   const info = r.flow.saveInfo;
   const saved = info?.mode.kind === "saved" ? info.mode.project : null;
@@ -115,16 +109,50 @@ export function WorkspaceHeader({
   const waitsOnPower = (inView?.openQuestions ?? 0) > 0;
   const files = React.useMemo(() => (job && booked ? fileRowsOf(job, booked, waitsOnPower) : []), [job, booked, waitsOnPower]);
   const readyFiles = readyCount(files);
-  const [zipping, setZipping] = React.useState<"idle" | "busy" | "partial">("idle");
+  // What a download couldn't take: the 3D model is fetched first, the rest are made here.
+  const [lost, setLost] = React.useState<"all" | "one" | null>(null);
   const [publishing, setPublishing] = React.useState(false);
-  const downloadLabel =
-    readyFiles === 0 ? "Download: nothing is ready yet" : `Download ${readyFiles} ${readyFiles === 1 ? "file" : "files"} as a .zip`;
-  const download = async () => {
-    if (!inView?.booked || zipping === "busy") return;
-    setZipping("busy");
+  const zipping = React.useRef(false);
+  const downloadAll = async () => {
+    if (!inView?.booked || zipping.current) return;
+    zipping.current = true;
     const whole = await downloadAllFiles(files, inView.booked);
-    setZipping(whole ? "idle" : "partial");
+    zipping.current = false;
+    setLost(whole ? null : "all");
   };
+  const downloadOne = async (row: FileRow) => setLost((await downloadFile(row)) ? null : "one");
+  // Download is the icon alone (owner 2026-12-09: "Download 3 files" took the bar's room); it opens the product's files
+  // as a list: each its piece's icon, name and what it is, taken on its own; one not ready says why and waits; Download
+  // all, set apart under them, takes every ready one in one .zip.
+  const issueOn = (row: FileRow) =>
+    inView && row.piece
+      ? r.openIssues.filter((i) => i.productId === inView.id && (i.piece === "assembly" ? "3d" : i.piece) === row.piece).length
+      : 0;
+  const fileItems: MenuItem[] = [
+    ...files.map((row): MenuItem => {
+      const ready = !!(row.text || row.bundle || row.glb);
+      const what = [row.format, row.glb ? null : row.size];
+      const issues = ready ? issueOn(row) : 0;
+      return {
+        id: row.key,
+        label: row.name,
+        icon: <Icon icon={tabIconOf(row.piece ?? "parts")} size={20} />,
+        disabled: !ready,
+        hint: ready ? [...what, issues ? issuesWords(issues) : null].filter(Boolean).join(" · ") : row.reason,
+        onSelect: () => void downloadOne(row),
+      };
+    }),
+    {
+      id: "all",
+      label: "Download all",
+      icon: <Icon icon={Download04Icon} size={20} />,
+      divider: true,
+      disabled: readyFiles === 0,
+      hint: readyFiles === 0 ? "Nothing is ready yet." : `${readyFiles} ${readyFiles === 1 ? "file" : "files"} in one .zip`,
+      onSelect: () => void downloadAll(),
+    },
+  ];
+  const downloadLabel = `Download files, ${readyFiles} of ${files.length} ready`;
   // The dev flow's "1 needs you", as plain info, not a button (owner 2026-12-05): on All products every product's
   // questions and issues; inside a product only its own — the card above the composer is where they are acted on.
   const inScope = <T extends { productId: string }>(list: T[]) => (one && many ? list.filter((x) => x.productId === productId) : list);
@@ -309,73 +337,40 @@ export function WorkspaceHeader({
           {/* While a piece is edited by hand the editor's Cancel · Save (at the end) are the only ones: Download and Save wait. */}
           {one && r.job && !handEditing && (
             <>
-              {/* A phone: the icon alone, so the name keeps the line (its label says the rest). */}
-              <IconButton
-                size="sm"
-                hierarchy="secondary"
-                className={cn(BAR_ICON, "md:hidden")}
-                disabled={readyFiles === 0}
-                aria-label={downloadLabel}
-                icon={<Icon icon={Download04Icon} />}
-                onClick={download}
-              />
-              {/* The word says it: no icon beside it (owner 2026-12-08: nothing extra up here). */}
-              <Button
-                type="button"
-                hierarchy="secondary"
-                size="sm"
-                className={cn(BAR_BUTTON, "hidden md:inline-flex")}
-                disabled={readyFiles === 0}
-                loading={zipping === "busy"}
-                aria-label={downloadLabel}
-                onClick={download}
-              >
-                Download
-                {/* The dev screen's count of files (s1). */}
-                {!SHOW.headerFacts && readyFiles > 0 && <span className="text-xs font-medium tabular-nums text-text-tertiary">{readyFiles}</span>}
-              </Button>
-            </>
-          )}
-          {!SHOW.headerFacts && (
-            <>
-              {/* The theme, as Settings › Appearance sets it. */}
-              <IconButton
-                size="sm"
-                hierarchy="ghost"
-                className={BAR_ICON}
-                aria-label={resolvedTheme === "dark" ? "Switch to the light theme" : "Switch to the dark theme"}
-                title={resolvedTheme === "dark" ? "Light theme" : "Dark theme"}
-                icon={<Icon icon={resolvedTheme === "dark" ? Sun03Icon : Moon02Icon} />}
-                onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-              />
-              {/* The sliders (D1): Steps and costs, Versions and Issues; a dot while something waits on you. Not while a
-                piece is edited by hand: none of it is about the piece's editor (owner 2026-12-06). */}
-              {r.job && onSliders && !handEditing && (
-                <span className="relative inline-flex">
-                  <IconButton
-                    size="sm"
-                    hierarchy="ghost"
-                    className={BAR_ICON}
-                    aria-haspopup="dialog"
-                    aria-label={waitsOnYou(r) ? "Steps and costs, versions and issues: something waits for you" : "Steps and costs, versions and issues"}
-                    title="Steps and costs"
-                    icon={<Icon icon={SlidersHorizontalIcon} />}
-                    onClick={onSliders}
-                  />
-                  {waitsOnYou(r) && (
-                    <span aria-hidden className="pointer-events-none absolute right-1 top-1 size-[6px] rounded-full bg-[var(--color-icon-brand)]" />
+              {/* The icon alone at every width (owner 2026-12-09); the list says what each file is. It opens even with
+                  nothing ready, to say why each one waits. */}
+              {files.length > 0 && (
+                <Menu
+                  label={`Files of ${inView?.name ?? "the product"}`}
+                  align="end"
+                  items={fileItems}
+                  trigger={(props) => (
+                    <IconButton
+                      {...props}
+                      size="sm"
+                      hierarchy="secondary"
+                      className={BAR_ICON}
+                      aria-label={downloadLabel}
+                      title="Download"
+                      icon={<Icon icon={Download04Icon} />}
+                    />
                   )}
-                </span>
+                />
               )}
             </>
           )}
+          {/* No theme switch and no sliders up here (owner 2026-12-09, "Yes, fix them"): the theme is the app's own setting
+              (the account menu, Settings › Appearance), and the sliders opened the same drawer as the chat box's Steps and
+              costs — two buttons for one thing. The header's end is the work's own: Download and Save. */}
           {/* While a piece is edited by hand: what is edited · Cancel · Save, from the editor (HAND_BAR_ID). */}
           {handEditing ? <div id={HAND_BAR_ID} className="flex min-w-0 items-center gap-4" /> : next}
         </div>
       </div>
-      {zipping === "partial" && (
+      {lost && (
         <p role="alert" className="text-sm text-text-error [grid-column:1/-1]">
-          The 3D model couldn&apos;t be added; the other files are in the .zip.
+          {lost === "all"
+            ? "The 3D model couldn't be added; the other files are in the .zip."
+            : "The 3D model couldn't be downloaded. Try again."}
         </p>
       )}
 

@@ -107,7 +107,7 @@ test("the workspace: a pick waits for Add to chat; View on PCB, Jump to section 
   const frame = readFileSync(new URL("../../src/components/ai-workspace/zoom-frame.tsx", import.meta.url), "utf8");
   assert.match(
     frame,
-    /"pointer-events-auto min-w-0 justify-self-end",\s*wideBar \? "\[@container\(max-width:899px\)\]:hidden" : "\[@container\(max-width:600px\)\]:hidden",\s*\)\}\s*>\s*\{side\}/,
+    /"pointer-events-auto min-w-0 justify-self-end",\s*wideBar \? "\[@container\(max-width:1023px\)\]:hidden" : "\[@container\(max-width:767px\)\]:hidden",\s*\)\}\s*>\s*\{side\}/,
   );
   // The read-only drawing picks a part on a click that didn't drag.
   const canvas = readFileSync(new URL("../../src/components/pcb/canvas-area.tsx", import.meta.url), "utf8");

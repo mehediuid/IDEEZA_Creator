@@ -107,10 +107,10 @@ export function DesignCheckPanel({
             <p className="text-sm font-semibold leading-sm text-text-primary">
               {design ? `Design rules: ${count(design, "problem", "problems")}` : "Design rules: no problems"}
             </p>
-            <p className="text-xs leading-xs text-text-secondary">
+            <p className="text-sm leading-sm text-text-secondary">
               {making ? `Manufacturing check: ${count(making, "problem", "problems")}.` : "Manufacturing check passed."}
             </p>
-            <p className="text-xs leading-xs text-text-tertiary">
+            <p className="text-sm leading-sm text-text-tertiary">
               {checkedWordsOf(ran, now)} · {count(check.rules, "rule", "rules")}
             </p>
           </div>
@@ -145,7 +145,7 @@ export function DesignCheckPanel({
       />
 
       {rows.length === 0 ? (
-        <p className="text-xs leading-xs text-text-tertiary">
+        <p className="text-sm leading-sm text-text-tertiary">
           {filter === "problems" ? "Nothing to fix: every rule passed." : "Nothing here."}
         </p>
       ) : (
@@ -171,20 +171,20 @@ export function DesignCheckPanel({
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={st.tone}>{st.label}</Badge>
-                  <span className="text-xs leading-xs text-text-tertiary">{row.category}</span>
-                  <code className="rounded-sm bg-bg-subtle px-2 font-[family-name:var(--font-family-mono)] text-xs leading-xs text-text-secondary">
+                  <span className="text-sm leading-sm text-text-tertiary">{row.category}</span>
+                  <code className="rounded-sm bg-bg-subtle px-2 font-[family-name:var(--font-family-mono)] text-sm leading-sm text-text-secondary">
                     {row.rule}
                   </code>
                 </div>
                 {row.state === "passed" ? (
-                  row.detail && <p className="text-xs leading-xs text-text-secondary">{row.detail}</p>
+                  row.detail && <p className="text-sm leading-sm text-text-secondary">{row.detail}</p>
                 ) : (
                   /* Where it is, and a way to pick it there. */
                   <div className="flex items-center gap-4 rounded-md bg-bg-subtle py-2 pl-6 pr-2">
                     <div className="flex min-w-0 flex-1 flex-col">
-                      <p className="truncate text-xs leading-xs text-text-primary">{row.place ?? "On the board"}</p>
+                      <p className="truncate text-sm leading-sm text-text-primary">{row.place ?? "On the board"}</p>
                       {row.at && (
-                        <p className="truncate font-[family-name:var(--font-family-mono)] text-xs leading-xs text-text-tertiary">
+                        <p className="truncate font-[family-name:var(--font-family-mono)] text-sm leading-sm text-text-tertiary">
                           {placeWordsOf(row.at)}
                         </p>
                       )}

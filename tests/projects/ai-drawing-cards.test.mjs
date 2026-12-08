@@ -51,7 +51,7 @@ test("DRAW-2: the workspace canvas gives each product one frame in the picture's
   const caption = card.slice(card.indexOf("The caption"));
   assert.ok(card.indexOf("const FRAME") < card.indexOf("The caption"));
   assert.match(caption, /<h3 className="truncate text-sm font-semibold/);
-  assert.match(caption, /text-xs leading-xs tabular-nums text-text-tertiary">\{elapsedLabel\(state\.since, now\)\}/);
+  assert.match(caption, /text-sm leading-sm tabular-nums text-text-tertiary">\{elapsedLabel\(state\.since, now\)\}/);
   assert.match(card, /"Drawing the picture"/);
   assert.match(card, /"The image service is busy, still drawing"/);
   assert.doesNotMatch(card, /<Spinner|30–60 seconds|rounded-full border/);

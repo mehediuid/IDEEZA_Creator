@@ -290,11 +290,20 @@ export function withWords(names: string[], bold = false): string {
 
 /** What IDEEZA AI says once nothing is left to ask: the products it will make, each in bold. The plan is picked from in
  *  the card above the chat box (owner 2026-12-08): every product ticked, the main one always. */
+/** The plan's ask of the maker, said while Start waits. */
+const PLAN_NEXT = { several: "Untick what you don't need, then press Start.", one: "Press Start when you're ready." } as const;
+
 export function planWords(names: string[], again: boolean): string {
   const [main, ...rest] = names;
   const what = rest.length ? `**${main}**, ${withWords(rest, true)}` : `**${main}**`;
-  const next = rest.length ? "Untick what you don't need, then press Start." : "Press Start when you're ready.";
+  const next = rest.length ? PLAN_NEXT.several : PLAN_NEXT.one;
   return `${again ? "I've made the plan again with your change" : "I have everything I need"}. The plan: ${what}. ${next}`;
+}
+
+/** The plan's words once Start was pressed: its ask is done, so it isn't read as still waiting (owner 2026-12-09, "Yes,
+ *  fix them": "Press Start when you're ready." stayed in the conversation long after the build). Older words too. */
+export function planWordsStarted(text: string): string {
+  return text.replace(` ${PLAN_NEXT.several}`, "").replace(` ${PLAN_NEXT.one}`, "");
 }
 
 // ───────────────────────── the products it makes (D5) ─────────────────────────

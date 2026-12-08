@@ -327,7 +327,7 @@ function ReadWords({ text }: { text: string }) {
 export function ReadingField({
   idea,
   label = "Reading your idea",
-  line = "Next, IDEEZA AI draws its picture, then builds the 3D model, parts, schematic, board, code and assembly.",
+  line = "Next, IDEEZA AI draws its concept, then builds the 3D Module, schematic, PCB, BOM, firmware and assembly.",
   lead,
   busy = true,
   done = false,

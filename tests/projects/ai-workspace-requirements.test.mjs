@@ -167,7 +167,10 @@ test("product view: the dev flow's tab row, no stepper, All products cards (s2 s
   // The stepper under the piece was REMOVED by the owner (2026-12-06, "Yes, remove it"): it repeated the tabs' marks;
   // the conversation's build card lists every piece (Assembly included) and Downloads counts the files (#23).
   assert.doesNotMatch(p, /function BuildStepper|Build steps of|function StepDot/, "no stepper under the piece");
-  assert.match(st, /STEP_ORDER[^\n]*\["concept", "3d", "parts", "wiring", "pcb", "code", "assembly"\]/, "the pieces' order");
+  // One order on every list of pieces: the header tabs' (D2), Assembly last (owner 2026-12-09, "Yes, fix them": the
+  // tabs and the build card listed the same pieces in two orders on one screen).
+  assert.match(st, /STEP_ORDER[^\n]*\["wiring", "pcb", "3d", "concept", "parts", "code", "assembly"\]/, "the pieces' order");
+  assert.match(st, /PIECE_ORDER[^\n]*\["wiring", "pcb", "3d", "parts", "code", "assembly"\]/, "the same order without the concept");
   assert.match(p, /Try again/);
   assert.match(ws("workspace.tsx"), /has3d \? "3d"/, "the build opens on the 3D model once there is one (#18)");
 });
@@ -359,7 +362,9 @@ test("an issue is worked on, not only shown: its card above the composer, reache
     c,
     /open=\{piece \? \{ label: `Show the \$\{pieceInSentence\(piece\)\}`, go: \(\) => onOpen\(row\.productId, piece\) \}/,
   );
-  assert.match(c, /<CreditBadge credits=\{plan\.credits\} onBrand \/>/, "Fix it says its price; pressing it is the go-ahead");
+  assert.match(c, /\{plan && <CreditBadge credits=\{plan\.credits\} \/>\}/, "Fix it says its price; pressing it is the go-ahead");
+  // A design check that hasn't run is not left at Got it: Open the PCB runs it (owner 2026-12-09).
+  assert.match(c, /row\.notRun && piece === "pcb"\s*\? \{ label: "Open the PCB", go: \(\) => onOpen\(row\.productId, "pcb"\) \}/);
   const run = ws("use-run.ts");
   assert.match(run, /const fixIssue = /);
   assert.match(run, /issueKey: key/, "the fix runs as a change in the conversation, tied to its issue");
@@ -529,9 +534,11 @@ test("the card's buttons: two at most, one row or stacked full width, never a ra
   for (const name of ["QuestionCard", "IssueCard"]) {
     const row = choicesOf(card(name));
     const buttons = row.match(/<Button\b/g) ?? [];
-    assert.ok(buttons.length >= 2 && buttons.length <= 3, `${name}: its Buttons (the issue's Fix it / Got it are one or the other)`);
+    assert.equal(buttons.length, 2, `${name}: two Buttons, the way forward and the other way`);
     assert.equal((row.match(/className=\{CHOICE\}/g) ?? []).length, buttons.length, `${name}: every choice fills the row or stacks`);
-    assert.doesNotMatch(row, /hierarchy="ghost"/, `${name}: no third, quiet button`);
+    // Neither is the brand fill: the page's one primary is Save / Publish (owner 2026-12-09: four primaries at once).
+    assert.equal((row.match(/hierarchy="secondary"/g) ?? []).length, 1, `${name}: the way forward is secondary`);
+    assert.equal((row.match(/hierarchy="ghost"/g) ?? []).length, 1, `${name}: the other way is quiet`);
     assert.doesNotMatch(row, /Why this one\?|Show the /, `${name}: Why and Show are links, not buttons`);
   }
   assert.match(c, /const CHOICE = "grow \[@container\(min-width:480px\)\]:grow-0";/);
@@ -653,7 +660,7 @@ test("an answer on the card above the composer shows in the conversation as your
   // What it answered is a quiet line over the bubble, not a tag inside it (owner 2026-12-06: the tag stretched the
   // bubble and broke the look): the bubble keeps the size of your words.
   assert.match(turns, /<YouSaid\s*key=\{t\.id\}\s*above=\{t\.reply && <RepliedTo reply=\{t\.reply\} \/>\}/, "your bubble says what it answered");
-  assert.match(turns, /function RepliedTo\(\{ reply \}: \{ reply: ReplyTo \}\)[\s\S]*?line-clamp-2[\s\S]*?text-right text-xs leading-xs text-text-tertiary[\s\S]*?reply\.kind === "issue" \? AlertCircleIcon : HandIcon/, "the card's mark with its words, caption size, two lines at most");
+  assert.match(turns, /function RepliedTo\(\{ reply \}: \{ reply: ReplyTo \}\)[\s\S]*?line-clamp-2[\s\S]*?text-right text-sm leading-sm text-text-tertiary[\s\S]*?reply\.kind === "issue" \? AlertCircleIcon : HandIcon/, "the card's mark with its words, caption size, two lines at most");
   assert.doesNotMatch(turns, /function ReplyTag/);
   // IDEEZA AI's line after a kept part is its reply, no longer hidden.
   assert.doesNotMatch(turns, /KEPT_LINE/);

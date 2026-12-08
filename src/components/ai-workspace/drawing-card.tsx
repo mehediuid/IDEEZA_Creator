@@ -148,11 +148,11 @@ export function ConceptFrame({
       <div className="flex min-h-[var(--spacing-16)] min-w-0 items-center gap-4 px-1">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h3 className="truncate text-sm font-semibold leading-sm text-text-primary">{name}</h3>
-          {words && <p className={cn("truncate text-xs leading-xs", failed ? "text-text-error" : "text-text-tertiary")}>{words}</p>}
+          {words && <p className={cn("truncate text-sm leading-sm", failed ? "text-text-error" : "text-text-tertiary")}>{words}</p>}
         </div>
         {state.kind === "drawing" && (
           // Not a live region: the clock moves every second. The conversation says when the picture lands.
-          <span className="shrink-0 text-xs leading-xs tabular-nums text-text-tertiary">{elapsedLabel(state.since, now)}</span>
+          <span className="shrink-0 text-sm leading-sm tabular-nums text-text-tertiary">{elapsedLabel(state.since, now)}</span>
         )}
         {failed && (
           // No price tag on it (owner 2026-12-08: "who told you to put Free on Try again?"): what happened to the

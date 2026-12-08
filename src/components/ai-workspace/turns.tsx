@@ -52,6 +52,7 @@ import { bubbleClass } from "@/components/messages/message-item";
 import { QUALITY_INFO } from "@/lib/create/quality";
 import { useCreateHistory, type BuildItemKind } from "@/lib/create/history";
 import { PIECE_NAME, STEP_ORDER, builtInOf, costLines, issueOfKey, issueReply, planWordsOf, questionReply, pieceInSentence } from "@/lib/ai-run/status";
+import { planWordsStarted } from "@/lib/create/questions";
 import type { PickedPartTag, ReplyTo, RunChange, RunMessage, RunQuestion, RunVersion, ThinkStep, TabKey } from "@/lib/ai-run/store";
 import { cn } from "@/lib/utils";
 import type { Run } from "./use-run";
@@ -62,6 +63,8 @@ import { AGENT_TABS } from "./piece-tabs";
 type Opener = (productId: string, tab: TabKey) => void;
 type Acts = {
   onOpen: Opener;
+  /** The piece already on the canvas beside the conversation (from 768), if any. */
+  inView?: { productId: string; tab: TabKey } | null;
   onReview: (at?: ReviewAt) => void;
   /** Brings one item that needs the maker up above the composer, opening its product first (with several). */
   onGoTo: (key: string, productId: string) => void;
@@ -73,8 +76,8 @@ type Acts = {
 const listOf = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const names = (kinds: BuildItemKind[]) => listOf(kinds.map((k) => PIECE_NAME[k]));
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-/** A piece's name inside a sentence: "the 3D model", "the board". */
-const pieceWord = (k: "concept" | BuildItemKind) => (k === "concept" ? "concept" : k === "3d" ? "3D model" : pieceInSentence(k));
+/** A piece's name inside a sentence, as its tab names it: "the 3D Module", "the PCB", "the concept". */
+const pieceWord = (k: "concept" | BuildItemKind) => (k === "concept" ? "concept" : pieceInSentence(k));
 
 /** The kit card: the DS has no card for a step of work, so it is drawn once, here, from DS tokens
  *  (the conversation column's raised fill, radius xl), and every card in the conversation uses it. */
@@ -104,7 +107,7 @@ type Turn =
 const BUILD_LINES = [
   /^Drawing the concept picture of /,
   /: the picture didn't come out\./,
-  /^Building .+: the 3D model/,
+  /^Building .+: the 3D (model|Module)/,
   /: the .+ (is|are) ready\.$/,
   // Older records said "Try again on its tab", now "Trying it again … uses no more credits": both start "Try".
   /: the .+ didn't finish\. Try/,
@@ -317,14 +320,15 @@ export function Conversation({ r, acts }: { r: Run; acts: Acts }) {
       {r.stage === "reading" && (
         <li className="flex flex-col gap-4">
           <AiHead />
-          <p role="status" className="flex items-center gap-4 text-sm text-text-secondary">
+          <p role="status" className="flex items-center gap-4 text-md leading-md text-text-secondary">
             <Spinner size={16} />
             Reading your idea…
           </p>
         </li>
       )}
       {r.ask?.thinking && <ThinkingAnswers thinking={r.ask.thinking} />}
-      {r.stage === "done" && r.open.length === 0 && !busy && <Suggestions r={r} acts={acts} />}
+      {/* Ideas only while nothing waits for the maker: no question and no issue open (owner 2026-12-09). */}
+      {r.stage === "done" && r.open.length === 0 && r.openIssues.length === 0 && !busy && <Suggestions r={r} acts={acts} />}
     </PausedContext.Provider>
   );
 }
@@ -335,7 +339,7 @@ export function YouSaid({ children, note, above }: { children: React.ReactNode; 
   return (
     <li className="flex flex-col items-end gap-2 pl-10">
       {above}
-      <div className={cn(bubbleClass(true, true), "max-w-full gap-3 px-5 pb-2 pt-3 text-sm leading-sm")}>{children}</div>
+      <div className={cn(bubbleClass(true, true), "max-w-full gap-3 px-5 pb-2 pt-3 text-md leading-md")}>{children}</div>
       {note}
     </li>
   );
@@ -347,8 +351,8 @@ export function YouSaid({ children, note, above }: { children: React.ReactNode; 
 export function RepliedTo({ reply }: { reply: ReplyTo }) {
   return (
     // One run of text, set to the right over the bubble: the mark goes with the words, two lines at most.
-    <p className="relative line-clamp-2 max-w-full text-right text-xs leading-xs text-text-tertiary" title={reply.label}>
-      <span aria-hidden className="mr-2 inline-flex h-[16px] items-center align-top text-[var(--color-icon-secondary)]">
+    <p className="relative line-clamp-2 max-w-full text-right text-sm leading-sm text-text-tertiary" title={reply.label}>
+      <span aria-hidden className="mr-2 inline-flex h-[var(--line-height-sm)] items-center align-top text-[var(--color-icon-secondary)]">
         <Icon icon={reply.kind === "issue" ? AlertCircleIcon : HandIcon} size={14} />
       </span>
       <span className="sr-only">Answering </span>
@@ -375,7 +379,7 @@ export function PartTag({ part, onDismiss }: { part: PickedPartTag; onDismiss?: 
 /** A piece picked with "/" or a tab's warning (D5), as a DS Tag: its icon and the header tab's name. */
 export function PieceTag({ piece, onDismiss }: { piece: TabKey; onDismiss?: () => void }) {
   // The header's tab names (D2): BOM, Firmware.
-  const name = AGENT_TABS.find((t) => t.key === piece)?.label ?? (piece === "concept" ? "Picture" : PIECE_NAME[piece as BuildItemKind]);
+  const name = AGENT_TABS.find((t) => t.key === piece)?.label ?? (piece === "concept" ? "Concept" : PIECE_NAME[piece as BuildItemKind]);
   const icon = <Icon icon={piece === "concept" ? Image01Icon : KIND_ICON[piece as BuildItemKind]} size={14} />;
   return onDismiss ? (
     <Tag size="sm" icon={icon} onDismiss={onDismiss} dismissLabel={`Take ${name} off this message`} className="max-w-full self-start">
@@ -474,14 +478,15 @@ function AiTurn({ turn, r, acts }: { turn: AiTurnT; r: Run; acts: Acts }) {
       <div className="flex flex-col gap-4">
         {turn.blocks.map((b) =>
           b.kind === "say" ? (
-            <p key={b.id} className="text-sm leading-sm text-text-primary">
+            <p key={b.id} className="text-md leading-md text-text-primary">
               <Words text={b.text} />
             </p>
           ) : b.kind === "thought" ? (
             <div key={b.id} className="flex flex-col gap-4">
               <ThoughtFor id={`thought-${b.id}`} steps={b.steps} />
-              <p className="text-sm leading-sm text-text-primary">
-                <Words text={b.text} />
+              <p className="text-md leading-md text-text-primary">
+                {/* Once the build started, the plan's "press Start" is done: not said as still waiting. */}
+                <Words text={r.job ? planWordsStarted(b.text) : b.text} />
               </p>
             </div>
           ) : b.kind === "steps" ? (
@@ -494,7 +499,7 @@ function AiTurn({ turn, r, acts }: { turn: AiTurnT; r: Run; acts: Acts }) {
           ) : b.kind === "change" ? (
             <ChangeBlock key={b.id} c={b.change} r={r} acts={acts} />
           ) : b.kind === "done" ? (
-            <p key={b.id} className="text-sm leading-sm text-text-primary">
+            <p key={b.id} className="text-md leading-md text-text-primary">
               {doneWords(r)}
             </p>
           ) : b.kind === "stopped" ? (
@@ -532,7 +537,7 @@ function doneWords(r: Run): string {
  *  its card up above the composer. */
 function Decision({ text, waiting, onGo }: { text: string; waiting?: boolean; onGo?: () => void }) {
   return (
-    <p className="flex items-start gap-4 text-sm leading-sm text-text-secondary">
+    <p className="flex items-start gap-4 text-md leading-md text-text-secondary">
       <span
         aria-hidden
         className={cn(
@@ -547,7 +552,7 @@ function Decision({ text, waiting, onGo }: { text: string; waiting?: boolean; on
         {onGo && (
           <>
             {" "}
-            <button type="button" onClick={onGo} className={linkVariants({ size: "sm" })}>
+            <button type="button" onClick={onGo} className={linkVariants({ size: "md" })}>
               Answer
             </button>
           </>
@@ -563,7 +568,7 @@ function Stopped({ at, r }: { at: number; r: Run }) {
   const later = (r.run?.messages ?? []).some((m) => m.kind === "status" && m.stopped && m.at > at);
   const live = !!r.job?.pausedAt && !later;
   return (
-    <p className="flex items-start gap-4 text-sm leading-sm text-text-tertiary">
+    <p className="flex items-start gap-4 text-md leading-md text-text-tertiary">
       <span aria-hidden className="inline-flex shrink-0 pt-[var(--spacing-1)]">
         <Icon icon={StopIcon} size={16} />
       </span>
@@ -572,7 +577,7 @@ function Stopped({ at, r }: { at: number; r: Run }) {
         {live && (
           <>
             {" "}
-            <button type="button" onClick={() => r.resume("Continue")} className={linkVariants({ size: "sm" })}>
+            <button type="button" onClick={() => r.resume("Continue")} className={linkVariants({ size: "md" })}>
               Continue
             </button>
           </>
@@ -627,7 +632,7 @@ function useTasks(r: Run): Task[] {
           built || p.imageUrl ? "ready" : p.conceptStatus === "failed" ? "failed" : p.conceptStatus === "pending" ? "building" : "waiting";
         rows.push({
           key: k,
-          label: "Picture",
+          label: "Concept",
           state,
           progress: 0,
           tab: "concept",
@@ -892,12 +897,16 @@ function TaskMark({ t }: { t: Task }) {
 /** A built product's next step: look at it. What its checks noted is reviewed from its piece's row. */
 function TaskActions({ t, acts, bare }: { t: Task; acts: Acts; bare?: boolean }) {
   const has3d = t.rows.some((x) => x.key === "3d");
+  const goes: TabKey = has3d ? "3d" : "concept";
+  // Already on the canvas beside it: a button that changes nothing isn't offered (owner 2026-12-09, "Yes, fix them").
+  // On a phone the canvas is the other tab, so it stays the way there.
+  if (acts.inView?.productId === t.p.id && acts.inView.tab === goes) return null;
   return (
     <>
       {!bare && <Divider />}
       <div className={cn("flex flex-wrap items-center gap-4", bare ? "px-4 pb-2" : "px-5 py-4")}>
-        <Button size="sm" hierarchy="secondary" onClick={() => acts.onOpen(t.p.id, has3d ? "3d" : "concept")}>
-          {has3d ? "Open the 3D model" : "Open the picture"}
+        <Button size="sm" hierarchy="secondary" onClick={() => acts.onOpen(t.p.id, goes)}>
+          {has3d ? "Open the 3D Module" : "Open the concept"}
         </Button>
       </div>
     </>
@@ -1006,7 +1015,7 @@ function ChangeBlock({ c, r, acts }: { c: RunChange; r: Run; acts: Acts }) {
   if (c.status === "proposed") return <ProposedChange c={c} r={r} />;
   if (c.status === "cancelled" && c.stopped) {
     return (
-      <p className="flex items-center gap-4 text-sm text-text-tertiary">
+      <p className="flex items-center gap-4 text-md leading-md text-text-tertiary">
         <Icon icon={Cancel01Icon} size={16} />
         Stopped. Nothing was charged.
       </p>
@@ -1014,7 +1023,7 @@ function ChangeBlock({ c, r, acts }: { c: RunChange; r: Run; acts: Acts }) {
   }
   if (c.status === "cancelled" && !c.failed) {
     return (
-      <p className="flex items-center gap-4 text-sm text-text-tertiary">
+      <p className="flex items-center gap-4 text-md leading-md text-text-tertiary">
         <Icon icon={Cancel01Icon} size={16} />
         Change cancelled. Nothing was charged.
       </p>
@@ -1164,7 +1173,7 @@ function ProposedChange({ c, r }: { c: RunChange; r: Run }) {
   return (
     <div className="flex flex-col gap-4">
       <ThoughtFor id={`thought-${c.id}`} steps={c.thinking ?? []} />
-      <p className="text-sm leading-sm text-text-primary">
+      <p className="text-md leading-md text-text-primary">
         {shown}
         <span className="sr-only">{done ? "" : " (writing)"}</span>
       </p>
@@ -1194,9 +1203,10 @@ function ChangeCard({ c, r }: { c: RunChange; r: Run }) {
         )}
       </dl>
       <div className="flex flex-wrap items-center gap-4">
-        <Button size="sm" onClick={() => r.confirmChange(c.id)}>
+        {/* Secondary: once built the page's one primary is Save / Publish (owner 2026-12-09: four brand fills at once). */}
+        <Button size="sm" hierarchy="secondary" onClick={() => r.confirmChange(c.id)}>
           Make the change
-          <CreditBadge credits={c.credits} onBrand />
+          <CreditBadge credits={c.credits} />
         </Button>
         <Button size="sm" hierarchy="ghost" onClick={() => r.cancelChange(c.id)}>
           Cancel

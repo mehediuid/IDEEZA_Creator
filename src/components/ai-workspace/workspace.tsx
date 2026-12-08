@@ -33,6 +33,7 @@ import { REVIEW_ANCHOR, WorkspaceCanvas } from "./canvas";
 import { PartPickProvider, type PickedPart, type PickedPiece } from "./part-pick";
 import { BoardCheckProvider, type BoardCheckLink } from "./part-bar";
 import { boardCheckOf } from "@/lib/ai-run/board-check";
+import { builtBoardProblems } from "@/lib/ai-run/built-board-check";
 import { NEED_ANCHOR, WorkspaceRail } from "./conversation";
 import { ChatResizeHandle, useChatWidth } from "./chat-resize";
 import { issueNeedKey, needsInView, needsOf, needsWordsOf, type Need } from "./needs";
@@ -214,6 +215,49 @@ export function AiWorkspace({ chatId }: { chatId: string }) {
     }
     return out;
   }, [r.job, chatId, saved, builds, rowOf, onScreen]);
+
+  // The board's design check runs as soon as the build has drawn it (owner 2026-12-09, "Yes, fix them": "Design rule
+  // checks have not run" made a finished build read as broken, and said so five times, until the PCB was opened). The
+  // PCB tab's own check, on the board the build seeded (built-board-check.ts): the conversation says how it went, and
+  // a real problem is the PCB's issue as before. Not on a board edited by hand (its tab checks that one), nor on a saved
+  // project's board once its editor has written it (it may differ from what the build drew); once per version.
+  const autoChecked = React.useRef(new Set<string>());
+  const boardChecked = r.boardChecked;
+  React.useEffect(() => {
+    const run = r.run;
+    if (r.stage !== "done" || !run) return;
+    const newest = (id: string) => Math.max(0, ...(versions ?? []).filter((v) => v.productId === id).map((v) => v.at));
+    const due = Object.entries(hosts).filter(([id, host]) => {
+      if (autoChecked.current.has(`${id}:${run.current[id] ?? 1}`)) return false;
+      if (!(versions ?? []).some((v) => v.productId === id) || boardCheckOf(run, id)) return false;
+      if (handViewOf(handViews, id, "pcb", newest(id))) return false;
+      if (!host.run) {
+        try {
+          if (window.localStorage.getItem(editorDocKey("pcb", host.scope)) !== null) return false;
+        } catch {
+          return false;
+        }
+      }
+      return true;
+    });
+    if (!due.length) return;
+    // A moment after the page settles: routing a board takes a little while, and the first paint comes first.
+    const t = window.setTimeout(() => {
+      for (const [id, host] of due) {
+        autoChecked.current.add(`${id}:${run.current[id] ?? 1}`);
+        const job = host.built?.ref.job;
+        if (!job || !host.built) continue;
+        let problems: string[] | null = null;
+        try {
+          problems = builtBoardProblems(job, host.built.product, host.built.ref.version);
+        } catch {
+          problems = null;
+        }
+        if (problems) boardChecked(id, problems);
+      }
+    }, 800);
+    return () => window.clearTimeout(t);
+  }, [r.stage, r.run, hosts, versions, handViews, boardChecked]);
 
   // Saved: what the run held for each product (looked at, or edited by hand) goes to its project's row.
   const pcb = usePcbActions();
@@ -466,7 +510,6 @@ export function AiWorkspace({ chatId }: { chatId: string }) {
                   router.replace(`/ai/${chatId}?tab=${t}`, { scroll: false });
                 });
               }}
-              onSliders={() => setSteps(true)}
               onIssue={(row) => showIssue(row)}
             />
           </div>
@@ -523,6 +566,7 @@ export function AiWorkspace({ chatId }: { chatId: string }) {
                 onReview={review}
                 onGoTo={(key, id) => goTo({ key, productId: id })}
                 onProduct={pickProduct}
+                inView={wide && productId !== "all" ? { productId, tab } : null}
                 // While a piece is edited by hand the chat can't act on anything (owner 2026-12-06): read only.
                 held={editing ? `The chat waits until you Save or Cancel the ${HAND_NAME[editing.piece]} edit.` : undefined}
               />
