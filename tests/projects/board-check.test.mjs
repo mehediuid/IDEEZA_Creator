@@ -167,9 +167,10 @@ test("BOARD-CHECK-8: the PCB tab shows Layers and the design check, and reports 
   // A net in pieces opens picked and lit; Esc lets it go.
   assert.match(bar, /if \(row\.net && copper\.length\) actions\.highlightNet\(row\.net\);/);
   assert.match(bar, /useLetGoOnEscape\(ready && findingHeld, \(\) => \{\s+actions\.highlightNet\(null\);/);
-  // The facts give way beside the wider PCB bar: parts under 1024, the size from 601 to 899; the check stays.
-  assert.match(bar, /truncate \[@container\(max-width:1023px\)\]:hidden/);
-  assert.match(bar, /\[@container\(min-width:601px\)_and_\(max-width:899px\)\]:hidden/);
+  // The facts give way beside the wider PCB bar, at 12 px (owner 2026-12-09): parts under 1080, the size from 768 to
+  // 959; the check stays.
+  assert.match(bar, /truncate \[@container\(max-width:1079px\)\]:hidden/);
+  assert.match(bar, /\[@container\(min-width:768px\)_and_\(max-width:959px\)\]:hidden/);
 });
 
 test("BOARD-CHECK-9: on every board IDEEZA AI draws, every rule passes — the manufacturing check too", () => {
@@ -401,4 +402,23 @@ test("BOARD-CHECK-15: a finding picked on the flat board stays picked in 3D (own
   // Every zoom press counts, two before a render too.
   assert.match(three, /const steps = zoomNonce - applied\.current;/);
   assert.match(three, /const factor = zoomStep \*\* steps;/);
+});
+
+test("BOARD-CHECK-AUTO: the build's board is checked as soon as it is drawn, as the PCB tab checks it (owner 2026-12-09)", async () => {
+  const { builtBoardProblems } = await import(L + "ai-run/built-board-check.js");
+  for (const [fixture, job] of Object.entries(ALL)) {
+    for (const p of productsOf(job)) {
+      const doc = seedPlanOf(job, p, 1).docs.pcb;
+      const got = builtBoardProblems(job, p, 1);
+      if (!doc || !doc.objects?.some((o) => o.scope === "pcb")) {
+        assert.equal(got, null, `${fixture} · ${p.name}: no board, nothing to say`);
+        continue;
+      }
+      assert.deepEqual(got, designCheckListOf(boardOf(doc)).problems.map((r) => r.title), `${fixture} · ${p.name}: the PCB tab's own result`);
+      assert.deepEqual(got, [], `${fixture} · ${p.name}: passes`);
+    }
+  }
+  const { planWords, planWordsStarted } = await import(L + "create/questions.js");
+  assert.equal(planWordsStarted(planWords(["Lamp"], false)), "I have everything I need. The plan: **Lamp**.");
+  assert.equal(planWordsStarted(planWords(["Drone", "Remote"], false)), "I have everything I need. The plan: **Drone**, with a **Remote**.");
 });

@@ -237,7 +237,7 @@ export function DrawingPartBar({
 export function PickHint({ scope }: { scope: DrawingScope }) {
   const state = usePcbState();
   if (!inView(state.mode, scope) || pickedPart(state.objects, state.selectedIds, scope) || heldFindingOf(state, scope)) return null;
-  return <p className="truncate text-xs leading-xs text-text-tertiary">Click a part to pick it</p>;
+  return <p className="truncate text-sm leading-sm text-text-tertiary">Click a part to pick it</p>;
 }
 
 /** Jump to section: the schematic's titled blocks, each fitted to the canvas; the whole sheet first. */
@@ -512,20 +512,21 @@ function BoardFacts({ productId, of, check }: { productId?: string; of?: EditorS
   // (A finding let go by a click takes its lit net with it: the bar over the view bar sees to that, on either drawing.)
   if (!ready) return null;
   const errors = problems.some((r) => r.state === "error");
-  // The PCB's view bar is wider than the Schematic's (2D · 3D), so its facts give way sooner: the parts under a 1024 px
-  // canvas, the size while the facts share the line with the bar (601–899 px); the check always stays.
+  // The PCB's view bar is wider than the Schematic's (2D · 3D), so its facts give way sooner, at 12 px (2026-12-09): the
+  // parts under a 1080 px canvas, the size while the facts share a tight line with the bar (768–959 px); the check
+  // always stays.
   return (
-    <div className="flex min-w-0 items-center gap-2 text-xs leading-xs text-text-tertiary">
-      <p className="truncate [@container(max-width:1023px)]:hidden">
+    <div className="flex min-w-0 items-center gap-2 text-sm leading-sm text-text-tertiary">
+      <p className="truncate [@container(max-width:1079px)]:hidden">
         {parts} {parts === 1 ? "part" : "parts"}
       </p>
-      <span aria-hidden className="[@container(max-width:1023px)]:hidden">
+      <span aria-hidden className="[@container(max-width:1079px)]:hidden">
         ·
       </span>
-      <p className="shrink-0 whitespace-nowrap [@container(min-width:601px)_and_(max-width:899px)]:hidden">
+      <p className="shrink-0 whitespace-nowrap [@container(min-width:768px)_and_(max-width:959px)]:hidden">
         {boardSizeWordsOf(state.pcbBoard)}
       </p>
-      <span aria-hidden className="[@container(min-width:601px)_and_(max-width:899px)]:hidden">
+      <span aria-hidden className="[@container(min-width:768px)_and_(max-width:959px)]:hidden">
         ·
       </span>
       {/* The check opens its panel at the canvas's right: every rule it ran, passed or with what it found. */}
@@ -536,7 +537,7 @@ function BoardFacts({ productId, of, check }: { productId?: string; of?: EditorS
         onClick={check?.onToggle}
         className={cn(
           buttonVariants({ hierarchy: "ghost", size: "sm" }),
-          "-my-2 min-w-0 text-xs",
+          "-my-2 min-w-0 text-sm",
           check?.open && "bg-bg-subtle text-text-primary",
         )}
       >
@@ -566,13 +567,13 @@ function SchematicFacts() {
   if (state.mode !== scope || facts.parts === 0) return null;
   const check = facts.check;
   return (
-    <div className="flex min-w-0 items-center gap-2 text-xs leading-xs text-text-tertiary">
-      <p className="truncate [@container(max-width:768px)]:hidden">
+    <div className="flex min-w-0 items-center gap-2 text-sm leading-sm text-text-tertiary">
+      <p className="truncate [@container(max-width:799px)]:hidden">
         {facts.parts} {facts.parts === 1 ? "part" : "parts"} · {facts.nets} {facts.nets === 1 ? "net" : "nets"}
       </p>
       {check && (
         <>
-          <span aria-hidden className="[@container(max-width:768px)]:hidden">
+          <span aria-hidden className="[@container(max-width:799px)]:hidden">
             ·
           </span>
           {check.length === 0 ? (
@@ -598,7 +599,7 @@ function SchematicFacts() {
                 <button
                   type="button"
                   {...t}
-                  className={cn(buttonVariants({ hierarchy: "ghost", size: "sm" }), "-my-2 whitespace-nowrap text-xs")}
+                  className={cn(buttonVariants({ hierarchy: "ghost", size: "sm" }), "-my-2 whitespace-nowrap text-sm")}
                 >
                   <Icon
                     icon={Alert02Icon}

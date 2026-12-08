@@ -4,7 +4,7 @@
 // screen is where the plan puts it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -36,14 +36,14 @@ test("the extras hide behind one switch, and their code stays (H1–H3, H10, H11
   assert.match(ws("canvas.tsx"), /SHOW\.sideRail && !side && product/, "nor its blocks under the product");
 });
 
-test("header: piece tabs with their state and no pencil, Download n, theme, sliders (D1, D2)", () => {
+test("header: piece tabs with their state and no pencil, Download as an icon with its list of files; no theme, no sliders (D1, D2; owner 2026-12-09)", () => {
   const tabs = ws("piece-tabs.tsx");
   assert.match(
     tabs,
-    /\{ key: "wiring", label: "Schematic" \},\s*\{ key: "pcb", label: "PCB" \},\s*\{ key: "3d", label: "3D Module" \},\s*\{ key: "concept", label: "Concept" \},\s*\{ key: "parts", label: "BOM" \},\s*\{ key: "code", label: "Firmware" \},/,
-    "the dev screen's tabs, in its order, named as the editors name them (owner 2026-12-06)",
+    /\{ key: "wiring", label: "Schematic", tip: "[^"]+" \},\s*\{ key: "pcb", label: "PCB", tip: "[^"]+" \},\s*\{ key: "3d", label: "3D Module", tip: "[^"]+" \},\s*\{ key: "concept", label: "Concept", tip: "[^"]+" \},\s*\{ key: "parts", label: "BOM", tip: "[^"]+" \},\s*\{ key: "code", label: "Firmware", tip: "[^"]+" \},/,
+    "the dev screen's tabs, in its order (owner 2026-12-09: the order stays), named as the editors name them, with what each is",
   );
-  assert.match(tabs, /bg-bg-brand text-text-on-brand/, "the tab in view is filled");
+  assert.match(tabs, /on \? "bg-bg-brand-subtle text-text-brand"/, "the tab in view is the DS A02 pill on the brand tint (owner 2026-12-09)");
   assert.match(tabs, /function IssueMark/, "a check's warning on its tab");
   assert.match(tabs, /fixed z-popover/, "its tooltip is placed on the page, never cut by the row's scroll");
   // Owner 2026-12-06: a pencil beside the tick misled ("edit what?"); Edit manually sits inside the piece's canvas.
@@ -54,10 +54,22 @@ test("header: piece tabs with their state and no pencil, Download n, theme, slid
   assert.match(h, /\[grid-template-areas:'name_actions'_'tabs_tabs'\]/, "narrower, the tabs on a row of their own");
   // Edit manually needs no Save first (owner 2026-12-06: "no popup"): the editor opens in the canvas on the run's own documents.
   assert.doesNotMatch(h, /setEditAfterSave|handEditorHref/);
-  assert.match(h, /readyFiles > 0 && <span/, "Download says how many files");
-  assert.match(h, /setTheme\(resolvedTheme === "dark" \? "light" : "dark"\)/, "the theme");
-  assert.match(h, /SlidersHorizontalIcon/, "the sliders");
-  assert.match(h, /waitsOnYou\(r\) &&/, "with a dot while something waits on you");
+  // Download is the icon alone (owner 2026-12-09: "Download 3 files" took the bar's room); it opens the files as a list,
+  // each taken on its own, and Download all, set apart under them, takes every ready one in one .zip.
+  assert.match(h, /<Menu\s+label=\{`Files of \$\{inView\?\.name \?\? "the product"\}`\}\s+align="end"\s+items=\{fileItems\}/);
+  assert.match(h, /hierarchy="secondary"\s+className=\{BAR_ICON\}\s+aria-label=\{downloadLabel\}\s+title="Download"\s+icon=\{<Icon icon=\{Download04Icon\} \/>\}/);
+  assert.doesNotMatch(h, /readyFiles === 1 \? "file" : "files"\}\s*<\/span>/, "no file count beside it");
+  assert.match(h, /onSelect: \(\) => void downloadOne\(row\)/, "a file on its own");
+  assert.match(h, /label: "Download all",\s+icon: <Icon icon=\{Download04Icon\} size=\{20\} \/>,\s+divider: true,/, "Download all, set apart");
+  assert.match(h, /onSelect: \(\) => void downloadAll\(\)/);
+  assert.match(h, /disabled: !ready,\s+hint: ready \? [^\n]+ : row\.reason,/, "a file not ready says why and waits");
+  assert.match(ws("downloads.tsx"), /export async function downloadFile\(row: FileRow\): Promise<boolean>/);
+  assert.match(read("components/ideeza/menu.tsx"), /\{item\.divider && <div role="separator" className="my-1 h-\[var\(--border-width-1\)\] shrink-0 bg-border-subtle" \/>\}/);
+  // Owner 2026-12-09, "Yes, fix them": the theme is the app's own setting, and the sliders opened the same drawer as the
+  // chat box's Steps and costs. The header's end is Download and Save.
+  assert.doesNotMatch(h, /setTheme|useTheme/, "no theme switch in the work's header");
+  assert.doesNotMatch(h, /SlidersHorizontalIcon|onSliders/, "no second button for Steps and costs");
+  assert.match(ws("conversation.tsx"), /aria-label="Steps and costs"/, "Steps and costs stays in the chat box");
   const d = ws("sliders-drawer.tsx");
   assert.match(d, /title="Steps and costs"/);
   assert.match(d, /<Issues/);
@@ -239,7 +251,6 @@ test("while a piece is edited by hand the canvas is only that piece's: no editor
   // The header: no piece tabs, no sliders, and the run's and product's names are words, not menus that lead away.
   const h = ws("header.tsx");
   assert.match(h, /\{!SHOW\.tabRows && inView && tab && onTab && !handEditing && \(/);
-  assert.match(h, /\{r\.job && onSliders && !handEditing && \(/);
   assert.match(h, /\{handEditing \? \(\s+<span className="truncate text-md font-semibold leading-md text-text-primary">\{name\}<\/span>/);
   // The app's sidebar (and the phone bar) can't be used until Cancel or Save.
   assert.match(ws("workspace.tsx"), /React\.useEffect\(\(\) => \(isEditing \? holdNav\(\) : undefined\), \[isEditing\]\);/);
@@ -249,11 +260,15 @@ test("while a piece is edited by hand the canvas is only that piece's: no editor
   assert.match(sb, /held \? "opacity-\[var\(--opacity-disabled\)\]" : ""/);
 });
 
-test("the card above the chat box and the box's Quality keep the conversation's sizes: only the question or headline is Body 14 (owner 2026-12-06)", () => {
+test("the card above the chat box reads at the conversation's Body 14, its controls small (owner 2026-12-06, 2026-12-09)", () => {
   const c = ws("conversation.tsx");
-  // Under the question / headline: the detail, Why this one?, More at the conversation's 12, as the card's buttons.
-  assert.equal(c.match(/<span className="flex flex-col gap-2 text-sm leading-sm">/g)?.length, 2, "question and issue cards");
-  assert.match(c, /className=\{linkVariants\(\{ size: "sm" \}\)\}>\s+Why this one\?/);
+  // Under the question / headline: the detail, Why this one?, More at the conversation's 14 (owner 2026-12-09: 12 was
+  // too small to read); the headline by weight alone, the kicker and the buttons at 12.
+  assert.equal(c.match(/<span className="flex flex-col gap-2 text-md leading-md">/g)?.length, 2, "question and issue cards");
+  assert.match(c, /className=\{linkVariants\(\{ size: "md" \}\)\}>\s+Why this one\?/);
+  assert.match(c, /className=\{linkVariants\(\{ size: "md" \}\)\}>\s+\{more \? "Less" : "More"\}/);
+  assert.match(c, /const COMPACT_CARD =\s+"[^"]*text-\[length:var\(--font-size-md\)\] leading-md \[&>span:first-child\]:h-\[var\(--line-height-sm\)\]"/);
+  assert.match(c, /<span className="block text-sm font-regular leading-sm text-text-tertiary">\{words\}<\/span>/, "the kicker stays 12 / 18");
   assert.doesNotMatch(c, /text-lg font-semibold leading-lg">\s+\//, "the / key is not the loudest glyph in the box");
   // Quality in the chat box is the DS small button (Label 12), not a heading.
   assert.match(read("components/create/quality-menu.tsx"), /hierarchy="ghost"\s+\/\/[^\n]*\n[^\n]*\n\s+size="sm"/);
@@ -324,38 +339,91 @@ test("the build's ICs are drawn as real schematic symbols: body, named pins, des
   assert.match(sheet, /props: \{ source: "build", owner: symbol\.id, pin: p\.name, lead: true \}/);
 });
 
-test("the workspace is compact: small top bar, small controls, Body 12 in the conversation (owner 2026-12-08)", () => {
+test("the workspace is compact: small top bar, small controls; the conversation reads at Body 14, nothing under 12 (owner 2026-12-08, 2026-12-09)", () => {
   // "spacing kom, font size joto minimal, top bar joto choto" with readability kept: DS values only.
   const read = (f) => readFileSync(new URL(`../../src/components/ai-workspace/${f}`, import.meta.url), "utf8");
   const h = read("header.tsx");
   assert.match(h, /min-h-\[40px\][^"]*py-1/, "a 40 px top bar");
   assert.doesNotMatch(h, /size="md"/, "every control in the top bar is the DS small size");
   const tabs = read("piece-tabs.tsx");
-  assert.match(tabs, /h-\[28px\] items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-semibold/, "piece tabs 28 px, 12 px words");
+  assert.match(tabs, /inline-flex h-\[28px\] items-center gap-3 whitespace-nowrap rounded-full px-5 text-sm font-semibold/, "piece tabs 28 px pills, 12 px words");
   const c = read("conversation.tsx");
   assert.match(c, /h-\[40px\] shrink-0 items-center gap-2 border-b/, "the conversation's head 40 px");
   assert.match(c, /className=\{COMPACT_CARD\}/, "the card above the chat box is compact");
-  assert.doesNotMatch(c, /size="md"|text-md\b/, "small controls and Body 12 in the chat column");
+  assert.doesNotMatch(c, /size="md"/, "small controls in the chat column");
+  // What is read in the conversation is Body 14 (owner 2026-12-09, "Yes, do that"): IDEEZA AI's words, your bubble,
+  // the cards' words above the chat box and the words you type; labels, times, cards of work and controls stay 12.
+  assert.equal(c.match(/resize-none overflow-y-auto pt-\[var\(--spacing-4\)\] text-md leading-md/g)?.length, 2, "the chat box");
   const t = read("turns.tsx");
-  assert.doesNotMatch(t, /\btext-md\b|\btext-lg\b/, "the turns read at Body 12");
+  assert.doesNotMatch(t, /\btext-lg\b/);
+  assert.match(t, /bubbleClass\(true, true\), "max-w-full gap-3 px-5 pb-2 pt-3 text-md leading-md"/, "your bubble");
+  assert.equal(t.match(/<p key=\{b\.id\} className="text-md leading-md text-text-primary">/g)?.length, 2, "IDEEZA AI's words and its end line");
+  assert.match(t, /<span className="text-sm font-semibold text-text-primary">IDEEZA AI<\/span>/, "the turn's name stays a 12 label");
+  assert.doesNotMatch(t, /linkVariants\(\{ size: "sm" \}\)/, "a link inside the words (Answer, Continue) at their 14");
+  assert.match(t, /<span className="text-sm font-semibold text-text-primary">\{c\.summary\}<\/span>/, "a card of work stays 12");
+  // Nothing in the workspace is drawn under the DS's 12 (owner 2026-12-09: 11 px on the dark canvas was hard to see).
+  for (const f of readdirSync(new URL("../../src/components/ai-workspace/", import.meta.url)))
+    assert.doesNotMatch(read(f), /\btext-(?:xs|2xs)\b|font-size-(?:xs|2xs)\b/, `${f}: no 11 / 10 px words`);
   assert.match(t, /min-h-\[28px\] items-center gap-4/, "piece rows 28 px (owner 2026-12-08)");
   const z = read("zoom-frame.tsx");
   assert.match(z, /top-0 z-sticky flex items-start justify-between gap-4 p-4/);
 });
 
-test("the top bar is one line of names: no ticks, no icons, buttons at the tabs' size (owner 2026-12-08)", () => {
+test("the top bar is one line: tabs with their piece's icon and a hairline between, no ticks, buttons at the tabs' size (owner 2026-12-08, 2026-12-09)", () => {
   const read = (f) => readFileSync(new URL(`../../src/components/ai-workspace/${f}`, import.meta.url), "utf8");
   const tabs = read("piece-tabs.tsx");
-  assert.doesNotMatch(tabs, /Tick02Icon|KIND_ICON|Image01Icon/, "no tick on a ready piece, no icon before a name");
+  assert.doesNotMatch(tabs, /Tick02Icon/, "no tick on a ready piece");
+  // Owner 2026-12-09, after an editor's file tabs: "a small icon before each, then a divider, a set distance".
+  assert.match(tabs, /export const tabIconOf = \(key: TabKey\): IconValue => \(key === "concept" \|\| key === "files" \? Image01Icon : KIND_ICON\[key\]\);/, "the piece's own icon, as in the build card");
+  assert.match(tabs, /icon=\{tabIconOf\(t\.key\)\}\s+size=\{16\}/);
+  assert.match(tabs, /"shrink-0 \[@container\(max-width:589px\)\]:hidden",\s+on \? "text-\[var\(--color-icon-brand\)\]" : "text-\[var\(--color-icon-secondary\)\]"/, "icons go where the header is too narrow for them");
+  assert.match(tabs, /"h-\[16px\] w-\[var\(--border-width-1\)\] shrink-0 bg-border",\s+\(on \|\| tabs\[i - 1\]\.key === shown\) && "opacity-0"/, "a hairline between two tabs, unseen beside the tab in view");
+  assert.match(tabs, /className="flex min-w-0 items-center gap-2 overflow-x-auto py-1/, "a set 4 px either side of the hairline");
   assert.doesNotMatch(tabs, /hidden \[@container\(min-width:640px\)\]:inline/, "every tab says its name");
   const h = read("header.tsx");
   assert.match(h, /const BAR_BUTTON = "h-\[28px\] rounded-\[var\(--radius-md\)\] px-3";/);
   assert.match(h, /size="sm"\s+className=\{BAR_BUTTON\}\s+aria-haspopup="dialog"/, "Save at the tabs' size");
-  assert.doesNotMatch(h, /iconLeading=\{<Icon icon=\{Download04Icon\}/, "Download says it in words only");
+  assert.doesNotMatch(h, /iconLeading=\{<Icon icon=\{Download04Icon\}/, "no icon-and-word Download");
   assert.match(h, /\[@container\(min-width:880px\)\]:\[grid-template-areas:'name_tabs_actions'\]/, "one line from an 880 px bar");
   assert.doesNotMatch(h, /xl:\[grid-template-areas/, "by the bar's own width, not the screen's");
   assert.match(read("workspace.tsx"), /<div className="min-w-0 \[container-type:inline-size\] md:col-span-full md:row-start-1">/);
   const t = read("turns.tsx");
   assert.match(t, /flex min-h-\[28px\] items-center gap-4 \[@media\(pointer:coarse\)\]:min-h-\[32px\]/, "piece rows 28 px");
   assert.match(t, /const ROW_ICON = "size-\[24px\] \[@media\(pointer:coarse\)\]:size-\[32px\]";/);
+});
+
+// Owner 2026-12-09 on the 3D Module tab: "4 primary action buttons — Save, Got it, 3D Module, 3/4: two buttons, two tabs,
+// all primary; how confusing that is. Schematic, PCB are hard to understand. Think about the full page's UX."
+test("one primary on the page, tabs that read as tabs, one name for each piece (owner 2026-12-09)", () => {
+  const tabs = ws("piece-tabs.tsx");
+  assert.doesNotMatch(tabs, /bg-bg-brand(?![-\w])|text-text-on-brand/, "no tab is filled with the brand colour");
+  assert.match(tabs, /on \? "bg-bg-brand-subtle text-text-brand"/, "the tab in view is a pill on the brand tint (DS A02)");
+  assert.doesNotMatch(tabs, /TAB_ON|border-b-2/, "not underlined (owner 2026-12-09: the underline looked weird)");
+  assert.match(tabs, /useTip\(400\)/, "each tab says what it is after a moment's hover");
+  for (const f of ["product-view.tsx", "module-canvas.tsx"]) {
+    assert.match(ws(f), /<Segmented\s+size="sm"\s+tone="tint"/, `${f}: a view switch's choice on the brand tint, not a brand fill`);
+  }
+  // The subtle fill tried first sank into the canvas (owner 2026-12-09: "3/4 blends with the background").
+  assert.match(read("components/ideeza/segmented.tsx"), /tone === "tint"\s*\? on\s*\? "bg-\[var\(--color-bg-brand-subtle\)\] font-semibold text-\[color:var\(--color-text-brand\)\]"/);
+  assert.match(ws("turns.tsx"), /<Button size="sm" hierarchy="secondary" onClick=\{\(\) => r\.confirmChange\(c\.id\)\}>/, "Make the change is secondary");
+  assert.match(ws("turns.tsx"), /r\.open\.length === 0 && r\.openIssues\.length === 0 && !busy && <Suggestions/, "no ideas while an issue waits");
+  const st = read("lib/ai-run/status.ts");
+  assert.match(st, /code: "Firmware",/);
+  assert.match(st, /parts: "BOM",/);
+  assert.match(st, /"design-rule": "PCB",/, "an issue's place is named as its tab");
+  for (const f of ["turns.tsx", "use-run.ts"]) assert.doesNotMatch(ws(f), /"Picture"/, `${f}: the concept is called Concept`);
+});
+
+// Owner 2026-12-09, "Yes, fix them" on the page review: the board's check runs by itself, a button that changes nothing
+// isn't offered, "/" says what it does, and the plan's "press Start" isn't left waiting after the build.
+test("the page review's fixes: the board checked after the build, no idle button, the / hint, the plan's Start said done", () => {
+  const w = ws("workspace.tsx");
+  assert.match(w, /builtBoardProblems\(job, host\.built\.product, host\.built\.ref\.version\)/, "the build's board is checked as it is drawn");
+  assert.match(w, /if \(handViewOf\(handViews, id, "pcb", newest\(id\)\)\) return false;/, "not a board edited by hand");
+  assert.match(w, /autoChecked\.current\.has\(/, "once per version");
+  assert.match(w, /inView=\{wide && productId !== "all" \? \{ productId, tab \} : null\}/);
+  const t = ws("turns.tsx");
+  assert.match(t, /if \(acts\.inView\?\.productId === t\.p\.id && acts\.inView\.tab === goes\) return null;/, "Open the 3D Module not offered while it is open");
+  assert.match(t, /r\.job \? planWordsStarted\(b\.text\) : b\.text/, "the plan's ask is done once the build started");
+  assert.match(ws("conversation.tsx"), /or type \/ to pick a piece…/, "the chat box says what / does");
 });

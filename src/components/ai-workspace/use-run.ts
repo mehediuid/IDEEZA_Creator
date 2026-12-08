@@ -47,6 +47,7 @@ import {
   headlineOf,
   issueReply,
   issueRows,
+  pieceInSentence,
   keepsOf,
   thinkingOf,
   type IssueRow,
@@ -535,7 +536,7 @@ export function useRun(chatId: string) {
       }
       if (job) {
         const names = productsOf(job).map((p) => p.title || p.name);
-        status(`book:${job.id}`, `Building ${listNames(names)}: the 3D model, PCB, code, wiring, assembly and parts list.`);
+        status(`book:${job.id}`, `Building ${listNames(names)}: the 3D Module, schematic, PCB, BOM, firmware and assembly.`);
         for (const p of productsOf(job)) {
           const name = p.title || p.name;
           for (const it of bookedItems(p.items)) {
@@ -543,14 +544,14 @@ export function useRun(chatId: string) {
             if (it.status === "ready")
               result(
                 `ready:${p.id}:${it.kind}:${at}`,
-                `${name}: ${it.kind === "parts" ? "the parts list is" : `the ${PIECE_NAME[it.kind]} is`} ready.`,
+                `${name}: the ${pieceInSentence(it.kind)} is ready.`,
                 p.id,
                 it.kind as TabKey,
               );
             if (it.status === "failed")
               status(
                 `fail:${p.id}:${it.kind}:${it.startedAt ?? 0}`,
-                `${name}: the ${PIECE_NAME[it.kind]} didn't finish. Trying it again on its tab uses no more credits.`,
+                `${name}: the ${pieceInSentence(it.kind)} didn't finish. Trying it again on its tab uses no more credits.`,
                 p.id,
                 "error",
               );
@@ -834,13 +835,13 @@ export function useRun(chatId: string) {
       const summary = part
         ? `${part.name}: ${text.trim()}`
         : piece
-          ? `${piece === "concept" ? "Picture" : PIECE_NAME[piece as BuildItemKind]}: ${text.trim()}`
+          ? `${piece === "concept" ? "Concept" : PIECE_NAME[piece as BuildItemKind]}: ${text.trim()}`
           : kind === "look"
           ? `New look: ${text.trim()}`
           : kind === "power"
             ? `Power: ${text.trim()}`
             : kind === "board"
-              ? `Board: ${text.trim()}`
+              ? `PCB: ${text.trim()}`
               : `Code: ${text.trim()}`;
       const keeps = keepsOf(redoes, booked);
       const size = p.spec?.size;

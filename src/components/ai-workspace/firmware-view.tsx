@@ -234,7 +234,7 @@ export function FirmwareView({ productId, source }: { productId: string; source:
         </div>
       </div>
       {/* What the firmware is, and how many files it has. */}
-      <div className="flex h-[28px] shrink-0 items-center gap-4 border-t border-solid border-border px-6 text-xs leading-xs text-text-tertiary">
+      <div className="flex h-[28px] shrink-0 items-center gap-4 border-t border-solid border-border px-6 text-sm leading-sm text-text-tertiary">
         <p className="min-w-0 flex-1 truncate">{status.join(" · ")}</p>
         <p className="shrink-0">
           {facts.files} {facts.files === 1 ? "file" : "files"} · Read only
@@ -292,7 +292,7 @@ function Explorer({
   const focusAt = Math.max(0, rows.findIndex((r) => r.node.path === openPath));
   return (
     <nav aria-label="Firmware files" className={cn("flex w-[240px] shrink-0 flex-col border-r border-solid border-border", className)}>
-      <p className="flex h-[40px] shrink-0 items-center truncate border-b border-solid border-border px-6 text-xs font-semibold uppercase leading-xs tracking-caps text-text-secondary">
+      <p className="flex h-[40px] shrink-0 items-center truncate border-b border-solid border-border px-6 text-sm font-semibold uppercase leading-sm tracking-caps text-text-secondary">
         {title}
       </p>
       <ul role="tree" aria-label={`Files of ${title}`} className="ds-scroll min-h-0 flex-1 overflow-y-auto py-2">

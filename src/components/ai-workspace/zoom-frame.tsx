@@ -69,7 +69,7 @@ export function ZoomFrame({
   side?: React.ReactNode;
   /** At the right, the full height: a panel the piece opened (the PCB's design check), with its title and ✕. */
   panel?: FramePanel | null;
-  /** The view bar is wide (the 3D Module's Explode and zoom): below a 900 px canvas, not 600, the facts take their own
+  /** The view bar is wide (the 3D Module's Explode and zoom): below a 1024 px canvas, not 768, the facts take their own
    *  line over it and the quiet line at the right folds away. */
   wideBar?: boolean;
   children: React.ReactNode;
@@ -147,11 +147,12 @@ export function ZoomFrame({
         )}
       >
         {above && <div className="pointer-events-auto flex max-w-full justify-center">{above}</div>}
-        {/* Side by side down to a 600 px canvas (900 beside a wide bar); narrower the facts take their own line over it. */}
+        {/* Side by side down to a 768 px canvas (1024 beside a wide bar): the facts at 12 px need it (owner 2026-12-09);
+            narrower the facts take their own line over it. */}
         <div
           className={cn(
             "grid w-full items-center gap-x-4 gap-y-2",
-            wideBar ? "[@container(max-width:899px)]:grid-cols-1" : "[@container(max-width:600px)]:grid-cols-1",
+            wideBar ? "[@container(max-width:1023px)]:grid-cols-1" : "[@container(max-width:767px)]:grid-cols-1",
             barAt === "end" ? "grid-cols-[1fr_auto]" : "grid-cols-[1fr_auto_1fr]",
           )}
         >
@@ -159,8 +160,8 @@ export function ZoomFrame({
           className={cn(
             "pointer-events-auto min-w-0 justify-self-start",
             wideBar
-              ? "[@container(max-width:899px)]:justify-self-center [@container(max-width:899px)]:empty:hidden"
-              : "[@container(max-width:600px)]:justify-self-center [@container(max-width:600px)]:empty:hidden",
+              ? "[@container(max-width:1023px)]:justify-self-center [@container(max-width:1023px)]:empty:hidden"
+              : "[@container(max-width:767px)]:justify-self-center [@container(max-width:767px)]:empty:hidden",
           )}
         >
           {foot}
@@ -221,7 +222,7 @@ export function ZoomFrame({
           <div
             className={cn(
               "pointer-events-auto min-w-0 justify-self-end",
-              wideBar ? "[@container(max-width:899px)]:hidden" : "[@container(max-width:600px)]:hidden",
+              wideBar ? "[@container(max-width:1023px)]:hidden" : "[@container(max-width:767px)]:hidden",
             )}
           >
             {side}

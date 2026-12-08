@@ -6,7 +6,8 @@
 // and a download button where it can be taken now. A file that can't be taken
 // says why in words (#23): the piece is still building or didn't finish, the
 // board files are made in the PCB editor, or they wait for the maker's answer
-// about the power. The header's Download takes every ready file in one .zip.
+// about the power. The header's Download opens the list of files: each one on
+// its own, or Download all in one .zip (owner 2026-12-09).
 //
 // The files are the ones the product page offers (product-deliverables.tsx
 // `fileFor`), made from this product's own parts in this browser, plus the
@@ -163,6 +164,28 @@ export async function downloadAllFiles(rows: FileRow[], product: BuildProduct): 
   }
   saveBlob(new Blob([makeZip(entries) as BlobPart], { type: "application/zip" }), `${slugOf(product)}-files.zip`);
   return !lost;
+}
+
+/** One ready file on its own (the header's list): a file as it is, the firmware project as its .zip, the 3D model
+ *  fetched first. False when the 3D model couldn't be fetched. */
+export async function downloadFile(row: FileRow): Promise<boolean> {
+  if (row.text) {
+    saveBlob(new Blob([row.text.text()], { type: row.text.type }), row.text.filename);
+    return true;
+  }
+  if (row.bundle) {
+    saveBlob(new Blob([makeZip(row.bundle.entries()) as BlobPart], { type: "application/zip" }), row.bundle.filename);
+    return true;
+  }
+  if (!row.glb) return false;
+  try {
+    const res = await fetch(row.glb.url);
+    if (!res.ok) throw new Error(String(res.status));
+    saveBlob(await res.blob(), row.glb.filename);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 const slugOf = (product: BuildProduct) =>

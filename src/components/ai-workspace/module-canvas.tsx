@@ -86,6 +86,7 @@ export function ModuleCanvas({
         <div className="flex flex-wrap items-center gap-2">
           <Segmented
             size="sm"
+            tone="tint"
             label="View"
             value={preset}
             options={VIEWS}
@@ -147,7 +148,7 @@ export function ModuleCanvas({
       foot={<ModelFacts assembly={assembly} productId={productId} />}
       side={
         picked ? undefined : (
-          <p className="truncate text-xs leading-xs text-text-tertiary">
+          <p className="truncate text-sm leading-sm text-text-tertiary">
             {explode > 0 ? "Drag to pan · Click a part to pick it" : "Click a part to pick it"}
           </p>
         )
@@ -163,7 +164,8 @@ const headOf = (row: IssueRow) => row.problem.split(" — ")[0];
 
 /** The model's facts in quiet words, at the bottom left: its parts, its size, and the run's assembly check (whether its
  *  parts fit the size set and its power covers what it draws). The parts count folds away while the facts share a
- *  narrow line with the view bar (900–1023 px) and on a phone; the size and the check stay. */
+ *  narrow line with the view bar (a 1024–1139 px canvas, at 12 px since 2026-12-09) and on a phone; the size and the
+ *  check stay. Under 1024 the facts have a line of their own over the bar (ZoomFrame wideBar). */
 function ModelFacts({ assembly, productId }: { assembly: Assembly; productId: string }) {
   const link = useBoardCheckLink();
   const rows = link?.issuesOf?.(productId, "assembly") ?? null;
@@ -174,11 +176,11 @@ function ModelFacts({ assembly, productId }: { assembly: Assembly; productId: st
   const problems = (rows ?? []).filter((r) => !/not run/.test(r.technical) && (r.state === "open" || r.state === "fixing"));
   const show = (row: IssueRow) => link?.showIssue?.(row);
   return (
-    <div className="flex min-w-0 items-center gap-2 text-xs leading-xs text-text-tertiary">
-      <p className="truncate [@container(max-width:479px)]:hidden [@container(min-width:900px)_and_(max-width:1023px)]:hidden">
+    <div className="flex min-w-0 items-center gap-2 text-sm leading-sm text-text-tertiary">
+      <p className="truncate [@container(max-width:479px)]:hidden [@container(min-width:1024px)_and_(max-width:1139px)]:hidden">
         {parts} {parts === 1 ? "part" : "parts"}
       </p>
-      <span aria-hidden className="[@container(max-width:479px)]:hidden [@container(min-width:900px)_and_(max-width:1023px)]:hidden">
+      <span aria-hidden className="[@container(max-width:479px)]:hidden [@container(min-width:1024px)_and_(max-width:1139px)]:hidden">
         ·
       </span>
       <p className="shrink-0 whitespace-nowrap">{size}</p>
@@ -189,7 +191,7 @@ function ModelFacts({ assembly, productId }: { assembly: Assembly; productId: st
             <button
               type="button"
               onClick={() => show(notRun)}
-              className={cn(buttonVariants({ hierarchy: "ghost", size: "sm" }), "-my-2 whitespace-nowrap text-xs")}
+              className={cn(buttonVariants({ hierarchy: "ghost", size: "sm" }), "-my-2 whitespace-nowrap text-sm")}
             >
               <Icon icon={Alert02Icon} size={14} className="shrink-0 text-[var(--color-icon-secondary)]" />
               Assembly check: not run yet
@@ -207,7 +209,7 @@ function ModelFacts({ assembly, productId }: { assembly: Assembly; productId: st
                 <button
                   type="button"
                   {...t}
-                  className={cn(buttonVariants({ hierarchy: "ghost", size: "sm" }), "-my-2 min-w-0 text-xs")}
+                  className={cn(buttonVariants({ hierarchy: "ghost", size: "sm" }), "-my-2 min-w-0 text-sm")}
                 >
                   <Icon icon={Alert02Icon} size={14} className="shrink-0 text-[var(--color-icon-warning)]" />
                   <span className="truncate">

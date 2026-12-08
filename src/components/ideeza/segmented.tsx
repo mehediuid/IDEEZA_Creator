@@ -57,6 +57,11 @@ export interface SegmentedProps<T extends string> {
   /** A required choice not yet made: the group reads invalid and names its error. */
   invalid?: boolean;
   describedBy?: string;
+  /** "brand" (default): the chosen option filled with the brand colour, as Figma's _Button group segment.
+   *  "tint" (code-only): the chosen option on the brand tint in brand ink, as A02's current tab, the others in secondary
+   *  ink — for a view switch on a page whose one brand-filled control is its main action (owner 2026-12-09: the AI
+   *  workspace showed four brand fills, "all of them look primary"; the subtle fill tried first sank into the canvas). */
+  tone?: "brand" | "tint";
 }
 
 export function Segmented<T extends string>({
@@ -69,6 +74,7 @@ export function Segmented<T extends string>({
   className,
   invalid,
   describedBy,
+  tone = "brand",
 }: SegmentedProps<T>) {
   const s = SIZES[size];
   const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
@@ -160,9 +166,13 @@ export function Segmented<T extends string>({
               i > 0 && "border-l border-solid border-[var(--color-border-default)]",
               isOff
                 ? "cursor-not-allowed bg-[var(--color-bg-subtle)] text-[color:var(--color-text-disabled)]"
-                : on
-                  ? "bg-[var(--color-bg-brand)] text-[color:var(--color-text-on-brand)]"
-                  : "bg-[var(--color-bg-surface)] text-[color:var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)]",
+                : tone === "tint"
+                  ? on
+                    ? "bg-[var(--color-bg-brand-subtle)] font-semibold text-[color:var(--color-text-brand)]"
+                    : "bg-[var(--color-bg-surface)] text-[color:var(--color-text-secondary)] hover:bg-[var(--color-bg-subtle)] hover:text-[color:var(--color-text-primary)]"
+                  : on
+                    ? "bg-[var(--color-bg-brand)] text-[color:var(--color-text-on-brand)]"
+                    : "bg-[var(--color-bg-surface)] text-[color:var(--color-text-primary)] hover:bg-[var(--color-bg-subtle)]",
             )}
           >
             {o.label}

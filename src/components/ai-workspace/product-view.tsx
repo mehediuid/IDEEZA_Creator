@@ -597,7 +597,7 @@ function ConceptWaiting({ failed }: { failed: boolean }) {
           {failed && <Icon icon={AlertCircleIcon} size={16} className="text-[var(--color-icon-error)]" />}
           {failed ? "The picture didn't come out" : "Drawing the picture"}
         </p>
-        {!failed && <p className="text-xs leading-xs text-text-tertiary">It shows here as soon as it&apos;s drawn.</p>}
+        {!failed && <p className="text-sm leading-sm text-text-tertiary">It shows here as soon as it&apos;s drawn.</p>}
       </div>
     </div>
   );
@@ -650,7 +650,7 @@ function PieceNotReady({ job, product, item }: { job: BuildJob; product: BuildPr
           {title}
           {(busy || stopped) && <span className="font-regular tabular-nums text-text-tertiary">· {pct} %</span>}
         </p>
-        <p className="text-xs leading-xs text-text-tertiary">
+        <p className="text-sm leading-sm text-text-tertiary">
           {failed
             ? whole
               ? job.creditsRefunded
@@ -821,6 +821,7 @@ function ReadyPiece({
       <>
         <Segmented
           size="sm"
+          tone="tint"
           label="PCB view"
           value={boardView}
           options={[

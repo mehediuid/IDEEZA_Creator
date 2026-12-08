@@ -10,7 +10,9 @@
 // they announce `menuitemradio` + `aria-checked`, and the chosen one is
 // brand-subtle fill with brand ink and a brand icon. A `disabled` row stays in
 // the list, `aria-disabled`, with its `hint` (the reason) under it, and the
-// arrows skip it. `hint` is a second line under any row, Caption 12/16.
+// arrows skip it. `hint` is a second line under any row, Caption 12/16. A row
+// with `divider` has a hairline above it (code-only, 2026-12-09: a row that acts
+// on the rows above it, as Download all under a list of files).
 //
 // The panel portals to <body> with `position: fixed`, measured off the
 // trigger: below it (above when the rows don't fit and there is more room
@@ -44,6 +46,8 @@ export type MenuItem = {
   checked?: boolean;
   /** A second line under the label — on a disabled row, the reason. */
   hint?: string;
+  /** A hairline above the row, setting it apart from the rows before it. */
+  divider?: boolean;
   onSelect: () => void;
 };
 
@@ -219,7 +223,10 @@ export function Menu({ items, label, trigger, align = "start", className }: Menu
               )}
             >
               {items.map((item) => (
-                <MenuRow key={item.id} item={item} panelRef={panelRef} onChoose={() => close(true)} />
+                <React.Fragment key={item.id}>
+                  {item.divider && <div role="separator" className="my-1 h-[var(--border-width-1)] shrink-0 bg-border-subtle" />}
+                  <MenuRow item={item} panelRef={panelRef} onChoose={() => close(true)} />
+                </React.Fragment>
               ))}
             </div>,
             document.body,

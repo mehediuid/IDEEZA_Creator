@@ -37,24 +37,29 @@ import {
 import { boardCheckOf, withBoardCheck } from "./board-check";
 import { answersKey, askedOf, liveRoundsOf, pendingOf, roundsOf } from "@/lib/create/questions";
 
-/** The pieces in the order the workspace names them. */
-export const PIECE_ORDER: BuildItemKind[] = ["3d", "parts", "wiring", "pcb", "code", "assembly"];
+/** The pieces in the header tabs' order (D2: Schematic · PCB · 3D Module · BOM · Firmware), then Assembly, which has no
+ *  tab: one order on every list of pieces (owner 2026-12-09, "Yes, fix them": the tabs and the build card listed the
+ *  same pieces in two orders on one screen). */
+export const PIECE_ORDER: BuildItemKind[] = ["wiring", "pcb", "3d", "parts", "code", "assembly"];
 
 /** One name per piece (#19), the dev flow's names: the same on the tab, the
  *  conversation, Ready to explore and the cost list. */
 export const PIECE_NAME: Record<BuildItemKind, string> = {
   // Named as the editors name them (owner 2026-12-06: "Board" → PCB, "3D" → 3D Module).
+  // BOM and Firmware as the header's tabs name them (owner 2026-12-09: the same name everywhere).
   "3d": "3D Module",
   pcb: "PCB",
-  code: "Code",
+  code: "Firmware",
   wiring: "Schematic",
   assembly: "Assembly",
-  parts: "Parts",
+  parts: "BOM",
 };
 
-/** A piece's name inside a sentence: "the schematic", "the PCB" (an initialism keeps its capitals). */
+/** A piece's name inside a sentence: "the schematic", "the PCB", "the 3D Module" (an initialism or a name with a
+ *  number keeps its capitals). */
 export function pieceInSentence(k: BuildItemKind): string {
   const n = PIECE_NAME[k];
+  if (/\d/.test(n)) return n;
   return n === n.toUpperCase() ? n : n.toLowerCase();
 }
 
@@ -69,10 +74,10 @@ export const TABS: { key: TabKey; label: string }[] = [
   { key: "parts", label: "Parts" },
 ];
 
-/** The dev flow's order of a build's pieces (Picture · 3D model · Parts · Schematic · Board · Code ·
- *  Assembly): the product cards and the conversation's build card list them so. (Its stepper under the
- *  product was removed by the owner 2026-12-06.) */
-export const STEP_ORDER: ("concept" | BuildItemKind)[] = ["concept", "3d", "parts", "wiring", "pcb", "code", "assembly"];
+/** A build's pieces as the header tabs list them (Schematic · PCB · 3D Module · Concept · BOM · Firmware), then Assembly:
+ *  the product cards and the conversation's build card list them so (owner 2026-12-09: one order with the tabs; was
+ *  the dev flow's Concept · 3D Module · BOM · Schematic · PCB · Firmware · Assembly). */
+export const STEP_ORDER: ("concept" | BuildItemKind)[] = ["wiring", "pcb", "3d", "concept", "parts", "code", "assembly"];
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -324,7 +329,7 @@ export function changeKindFor(text: string, part?: Pick<PickedPartTag, "system">
 }
 
 const pieceList = (kinds: BuildItemKind[]) => {
-  const n = kinds.map((k) => (k === "3d" ? "3D model" : pieceInSentence(k)));
+  const n = kinds.map((k) => pieceInSentence(k));
   return n.length <= 1 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
 };
 
@@ -418,6 +423,8 @@ export type IssueRow = {
   piece?: "pcb" | "assembly";
   /** What IDEEZA AI redoes to fix it (Fix it on the issue card); none for a check that hasn't run. */
   fix?: { summary: string; redoes: BuildItemKind[] };
+  /** The check hasn't run yet (the board's design rules run once the PCB opens): the card offers the piece, not a fix. */
+  notRun?: boolean;
   /** Open = waits for the maker (it pins above the composer and says "Needs review");
    *  fixing / fixed = a Fix it change is running / done; kept = the maker kept it as it is.
    *  A check that hasn't run yet (the board's design rules run once it is routed) is open too, until Got it:
@@ -436,7 +443,8 @@ export function issueStateOf(key: string, run: AiRun | null | undefined): IssueS
 }
 
 const PLACE: Record<Issue["group"], string> = {
-  "design-rule": "Board",
+  // Named as its tab (owner 2026-12-09); an answer recorded under "Board" still reads back (issueOfKey keys on the group).
+  "design-rule": "PCB",
   assembly: "Assembly",
   compatibility: "Works with your other products",
 };
@@ -508,6 +516,7 @@ export function issueRows(job: BuildJob | null, run?: AiRun | null): IssueRow[] 
         technical: `${i.group === "design-rule" ? "Design-rule check" : i.group === "assembly" ? "Assembly check" : "Compatibility check"}${i.notRun ? " · not run yet" : " · ran"}`,
         ...(i.group === "design-rule" ? { piece: "pcb" as const } : i.group === "assembly" ? { piece: "assembly" as const } : null),
         ...(fix ? { fix } : null),
+        ...(i.notRun ? { notRun: true } : null),
         state: issueStateOf(key, run),
       };
     }),

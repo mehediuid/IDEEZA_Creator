@@ -91,8 +91,11 @@ export function WorkspaceRail({
   onNeed,
   onProduct,
   held,
+  inView = null,
 }: {
   r: Run;
+  /** The piece on the canvas beside the conversation (from 768): a card's way to open it isn't offered again. */
+  inView?: { productId: string; tab: TabKey } | null;
   /** While a piece is edited by hand (owner 2026-12-06): the conversation can be read and scrolled, nothing in it can
    *  be pressed or typed — these words say why, in the chat box. */
   held?: string;
@@ -156,6 +159,7 @@ export function WorkspaceRail({
   };
   const acts = {
     onOpen,
+    inView,
     onReview,
     onGoTo,
     // A suggestion opens a priced change card for the product in view, at the bottom.
@@ -280,9 +284,9 @@ function NeedsPager({ needs, at, onNeed }: { needs: Need[]; at: number; onNeed: 
  *  "Needs you · " in front; the card holds only the product in view's needs, its tab names the product).
  *  An issue on a piece makes it the way there, "Board ›" (owner 2026-12-06: no third button for it). */
 function Kicker({ words, open }: { words: string; open?: { label: string; go: () => void } }) {
-  if (!open) return <span className="block text-sm font-regular text-text-tertiary">{words}</span>;
+  if (!open) return <span className="block text-sm font-regular leading-sm text-text-tertiary">{words}</span>;
   return (
-    <span className="block">
+    <span className="block text-sm leading-sm">
       <button type="button" aria-label={open.label} onClick={open.go} className={linkVariants({ size: "sm" })}>
         {words}
         <Icon icon={ArrowRight01Icon} size={12} />
@@ -314,10 +318,11 @@ function Choices({ children }: { children: React.ReactNode }) {
   );
 }
 const CHOICE = "grow [@container(min-width:480px)]:grow-0";
-/** The card above the chat box, compact (owner 2026-12-08: less room around, the smallest words that still read): the
- *  DS Banner's own look at 10 / 8 px inside and Body 12 throughout, its headline set apart by weight alone. */
+/** The card above the chat box, compact (owner 2026-12-08: less room around): the DS Banner's own look at 10 / 8 px
+ *  inside. Its words read at the conversation's Body 14 (owner 2026-12-09: 12 was too small to read), the headline set
+ *  apart by weight alone; the icon sits on the first line, the 12 / 18 kicker ("PCB ›", "Power"). */
 const COMPACT_CARD =
-  "gap-[var(--spacing-4)] px-[calc(var(--spacing-5)_-_var(--border-width-1))] py-[calc(var(--spacing-4)_-_var(--border-width-1))] text-[length:var(--font-size-sm)] leading-sm [&>span:first-child]:h-[var(--line-height-sm)]";
+  "gap-[var(--spacing-4)] px-[calc(var(--spacing-5)_-_var(--border-width-1))] py-[calc(var(--spacing-4)_-_var(--border-width-1))] text-[length:var(--font-size-md)] leading-md [&>span:first-child]:h-[var(--line-height-sm)]";
 
 // ─────────────────── IDEEZA AI's questions before it draws ───────────────────
 // Owner 2026-12-08 (plan AyZJkdXpwW6DLcyHfkrg8s): the questions an idea leaves open, asked the way CLIs ask — one at a
@@ -398,11 +403,11 @@ function AskPlan({ r }: { r: Run }) {
   return (
     <>
       <div className="flex flex-col gap-1">
-        <h3 className="flex items-center gap-2 text-sm font-semibold leading-sm text-text-primary">
+        <h3 className="flex items-center gap-2 text-md font-semibold leading-md text-text-primary">
           <Icon icon={Tick02Icon} size={16} className="text-text-brand" />
           The plan is ready
         </h3>
-        <p className="text-sm leading-sm text-text-secondary">
+        <p className="text-md leading-md text-text-secondary">
           {several
             ? "Untick what you don't need. Nothing is drawn or charged until you press Start."
             : "Nothing is drawn or charged until you press Start."}
@@ -459,9 +464,9 @@ function AskPlan({ r }: { r: Run }) {
       </div>
       <div className="flex items-center justify-end gap-4">
         {short ? (
-          <span className="mr-auto text-xs leading-xs text-text-secondary">{shortWords(chosen, r.balance, r.perProduct)}</span>
+          <span className="mr-auto text-sm leading-sm text-text-secondary">{shortWords(chosen, r.balance, r.perProduct)}</span>
         ) : (
-          <span className="mr-auto hidden flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-xs text-text-tertiary [@media(pointer:fine)]:flex">
+          <span className="mr-auto hidden flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-sm text-text-tertiary [@media(pointer:fine)]:flex">
             {several && (
               <>
                 <Kbd>Space</Kbd> tick ·{" "}
@@ -548,7 +553,7 @@ function AskTabs({
 /** A key on the keyboard, in the hint under the options. */
 function Kbd({ children }: { children: React.ReactNode }) {
   return (
-    <kbd className="inline-flex h-[18px] items-center rounded-sm border border-solid border-border px-2 font-mono text-2xs font-medium leading-2xs text-text-secondary">
+    <kbd className="inline-flex h-[20px] items-center rounded-sm border border-solid border-border px-2 font-mono text-sm font-medium leading-xs text-text-secondary">
       {children}
     </kbd>
   );
@@ -608,7 +613,7 @@ function AskQuestion({ r, q, onAct }: { r: Run; q: BriefQuestion; onAct: () => v
 
   return (
     <>
-      <h3 className="text-sm font-semibold leading-sm text-text-primary">{q.text}</h3>
+      <h3 className="text-md font-semibold leading-md text-text-primary">{q.text}</h3>
       <div
         ref={list}
         role={q.multi ? "group" : "radiogroup"}
@@ -676,7 +681,7 @@ function AskQuestion({ r, q, onAct }: { r: Run; q: BriefQuestion; onAct: () => v
       </div>
       {/* The keys on the left, the action on the right (owner 2026-12-08: "the action button always on the right"). */}
       <div className="flex items-center justify-end gap-4">
-        <span className="mr-auto hidden flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-xs text-text-tertiary [@media(pointer:fine)]:flex">
+        <span className="mr-auto hidden flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-sm text-text-tertiary [@media(pointer:fine)]:flex">
           <Kbd>↑↓</Kbd> choose · <Kbd>Enter</Kbd> {last ? "done" : "next"}
           {ask.pending.length > 0 && (
             <>
@@ -745,12 +750,12 @@ function AskOption({
       tabIndex={focusable ? 0 : -1}
       onClick={locked ? undefined : onPick}
       className={cn(
-        "flex w-full items-start gap-4 rounded-lg border border-solid px-4 py-3 text-left text-sm leading-sm outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
+        "flex w-full items-start gap-4 rounded-lg border border-solid px-4 py-3 text-left text-md leading-md outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus",
         on && !plain ? ASK_PICKED : "border-transparent",
         locked ? "cursor-default" : (!on || plain) && "hover:bg-bg-subtle",
       )}
     >
-      <span aria-hidden className="inline-flex h-[var(--line-height-sm)] shrink-0 items-center">
+      <span aria-hidden className="inline-flex h-[var(--line-height-md)] shrink-0 items-center">
         {multi ? <Checkbox size="sm" checked={on} disabled={locked} decorative /> : <Radio size="sm" checked={on} decorative />}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
@@ -793,6 +798,7 @@ function QuestionCard({ q, r, onAct }: { q: RunQuestion; r: Run; onAct: () => vo
           <Choices>
             <Button
               size="sm"
+              hierarchy="secondary"
               className={CHOICE}
               onClick={() => {
                 onAct();
@@ -803,20 +809,20 @@ function QuestionCard({ q, r, onAct }: { q: RunQuestion; r: Run; onAct: () => vo
               <CreditBadge credits={0} />
             </Button>
             {q.others.length > 0 && (
-              <Button size="sm" hierarchy="secondary" className={CHOICE} aria-expanded={others} onClick={() => setOthers((v) => !v)}>
+              <Button size="sm" hierarchy="ghost" className={CHOICE} aria-expanded={others} onClick={() => setOthers((v) => !v)}>
                 Pick another part
               </Button>
             )}
           </Choices>
         }
       >
-        {/* Under the question, everything at the conversation's own size (Body/XS 12, as its lines and the card's
-            buttons); the question only by its weight since the card went compact (owner 2026-12-08). */}
-        <span className="flex flex-col gap-2 text-sm leading-sm">
+        {/* Under the question, everything at the conversation's own size (Body 14, owner 2026-12-09); the question
+            only by its weight since the card went compact (owner 2026-12-08). */}
+        <span className="flex flex-col gap-2 text-md leading-md">
           <span>
             {q.suggested.detail}
             {" · "}
-            <button type="button" aria-expanded={why} onClick={() => setWhy((v) => !v)} className={linkVariants({ size: "sm" })}>
+            <button type="button" aria-expanded={why} onClick={() => setWhy((v) => !v)} className={linkVariants({ size: "md" })}>
               Why this one?
             </button>
           </span>
@@ -865,8 +871,10 @@ function QuestionCard({ q, r, onAct }: { q: RunQuestion; r: Run; onAct: () => vo
 // ─────────────────────────── an issue to review (#15, #17) ───────────────────────────
 
 /** An issue in plain words — where, what is wrong, why, what to do — with what can be done about it:
- *  Fix it (priced: pressing it is the go-ahead, as Pick another part) or keep it as is; its place ("Board ›") opens it.
- *  A check that hasn't run yet can't be fixed: Got it. */
+ *  Fix it (priced: pressing it is the go-ahead, as Pick another part) or keep it as is; its place ("PCB ›") opens it.
+ *  A check that hasn't run yet can't be fixed: the PCB's design check runs once the PCB opens, so Open the PCB (with
+ *  Got it beside it); another check that hasn't run, Got it alone. Both buttons quiet (owner 2026-12-09): the page's
+ *  one primary is Save / Publish. */
 function IssueCard({
   row,
   r,
@@ -880,6 +888,22 @@ function IssueCard({
 }) {
   const plan = r.issueFix(row);
   const piece = row.piece;
+  const keep = () => {
+    onAct();
+    r.keepIssue(row.key);
+  };
+  const main = plan
+    ? {
+        label: "Fix it",
+        go: () => {
+          onAct();
+          r.fixIssue(row.key);
+        },
+      }
+    : row.notRun && piece === "pcb"
+      ? { label: "Open the PCB", go: () => onOpen(row.productId, "pcb") }
+      : { label: "Got it", go: keep };
+  const other = plan ? { label: "Keep it as is", go: keep } : main.label === "Open the PCB" ? { label: "Got it", go: keep } : null;
   const { head, rest } = splitLine(row.problem);
   const [more, setMore] = React.useState(false);
 
@@ -899,53 +923,29 @@ function IssueCard({
         }
         action={
           <Choices>
-            {plan ? (
-              <Button
-                size="sm"
-                className={CHOICE}
-                onClick={() => {
-                  onAct();
-                  r.fixIssue(row.key);
-                }}
-              >
-                Fix it
-                <CreditBadge credits={plan.credits} onBrand />
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                className={CHOICE}
-                onClick={() => {
-                  onAct();
-                  r.keepIssue(row.key);
-                }}
-              >
-                Got it
-              </Button>
-            )}
-            {plan && (
-              <Button
-                size="sm"
-                hierarchy="secondary"
-                className={CHOICE}
-                onClick={() => {
-                  onAct();
-                  r.keepIssue(row.key);
-                }}
-              >
-                Keep it as is
+            {/* The way forward: Fix it (priced: pressing it is the go-ahead), else Open the PCB for a design check that
+                hasn't run (it runs as soon as the PCB is shown; owner 2026-12-09: "Got it" alone left nothing to do
+                about it), else Got it. */}
+            <Button size="sm" hierarchy="secondary" className={CHOICE} onClick={main.go}>
+              {main.label}
+              {plan && <CreditBadge credits={plan.credits} />}
+            </Button>
+            {/* The other way, quiet: keep it as it is (or Got it, beside Open the PCB). */}
+            {other && (
+              <Button size="sm" hierarchy="ghost" className={CHOICE} onClick={other.go}>
+                {other.label}
               </Button>
             )}
           </Choices>
         }
       >
-        {/* As the question's: all Body 12, the headline set apart by its weight (owner 2026-12-08: compact). */}
-        <span className="flex flex-col gap-2 text-sm leading-sm">
+        {/* As the question's: all Body 14, the headline set apart by its weight (owner 2026-12-08 compact, 2026-12-09 14). */}
+        <span className="flex flex-col gap-2 text-md leading-md">
           {/* The why in two lines; what to do and what Fix it redoes come with More (review 2026-12-06: the card and
               the composer took over half the column). */}
           <span className="text-text-tertiary">
             {rest && <span className={cn(!more && "line-clamp-2")}>{rest}</span>}
-            <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className={linkVariants({ size: "sm" })}>
+            <button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)} className={linkVariants({ size: "md" })}>
               {more ? "Less" : "More"}
             </button>
           </span>
@@ -1153,12 +1153,15 @@ function Composer({
                   : about
                   ? `What should change on ${about}?`
                   : target
-                    ? `Ask for a change to ${target.name}…`
+                    ? // The "/" button's use, said where the words go (owner 2026-12-09: "/" alone told a first-timer nothing).
+                      items.length > 0
+                      ? `Ask for a change to ${target.name}, or type / to pick a piece…`
+                      : `Ask for a change to ${target.name}…`
                     : "Open a product to ask for a change to it…"
           }
           // The piece picked with "/" and the part picked in the 3D model, as tags above the words; ✕ takes one off.
           header={tags}
-          className="max-h-[160px] resize-none overflow-y-auto pt-[var(--spacing-4)] text-sm leading-sm"
+          className="max-h-[160px] resize-none overflow-y-auto pt-[var(--spacing-4)] text-md leading-md"
           // Quality, Steps and costs, "/" and Send sit inside the box, under the words (owner 2026-12-05).
           footer={
             <>
@@ -1346,7 +1349,7 @@ function AgentComposer({
           aria-label={target ? `Message IDEEZA AI about ${target.name}` : "Message IDEEZA AI"}
           placeholder={placeholder}
           header={tags}
-          className="max-h-[160px] resize-none overflow-y-auto pt-[var(--spacing-4)] text-sm leading-sm"
+          className="max-h-[160px] resize-none overflow-y-auto pt-[var(--spacing-4)] text-md leading-md"
           footer={
             <>
               <QualityMenu value={r.changeQuality} onChange={r.setChangeQuality} variant="button" fold />
