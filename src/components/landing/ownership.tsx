@@ -27,7 +27,10 @@
 // Each card's picture is a render made for this page in the page's own art
 // style (public/landing/ownership/kind-*.webp: the whole project in a glass
 // case, a finished lamp beside a stack of its boards, the lamp as a 3D
-// wireframe), with the real buy box on that tab standing on it. From 1280,
+// wireframe), with the real buy box on that tab standing on it.
+// 2026-12-09 (owner: one innovative product through the whole site, not a
+// lamp): the renders and buy boxes are Desk Companion Robot's, the hero's run
+// and the Marketplace stage's listing (context/samples/website-generated-2026-12-09). From 1280,
 // with motion allowed, the deck is pinned while you scroll: the second card
 // rises from below and lands on the first, then the third on the second (the
 // cards under it step back a little and dim, so the stack shows), and once
@@ -73,8 +76,8 @@ const KINDS: Kind[] = [
     picture: `${ASSETS}/kind-main.webp`,
     screen: {
       src: "/landing/real/own-main.webp",
-      height: 500,
-      alt: "The Marketplace buy box of an air quality room sensor on the Main NFT tab: the whole project, 0.3 ETH, Buy now, 100% of the project.",
+      height: 466,
+      alt: "The Marketplace buy box of Desk Companion Robot on the Main NFT tab: the whole project, 0.2 ETH, Buy now.",
     },
   },
   {
@@ -90,7 +93,7 @@ const KINDS: Kind[] = [
     screen: {
       src: "/landing/real/own-physical.webp",
       height: 740,
-      alt: "The Marketplace buy box on the Physical NFT tab: a licence to build the sensor, Personal use at 0.02 ETH making up to 1 unit, Business use at 0.04 ETH making up to 50 units.",
+      alt: "The Marketplace buy box on the Physical NFT tab: a licence to build the robot, Personal use at 0.03 ETH making up to 1 unit, Business use at 0.04 ETH making up to 50 units.",
     },
   },
   {
@@ -105,8 +108,8 @@ const KINDS: Kind[] = [
     picture: `${ASSETS}/kind-virtual.webp`,
     screen: {
       src: "/landing/real/own-virtual.webp",
-      height: 800,
-      alt: "The Marketplace buy box on the Virtual NFT tab: a licence to the sensor's digital twin with its 3D model and preview, Personal use at 0.0075 ETH, Business use at 0.015 ETH, and Buy now.",
+      height: 866,
+      alt: "The Marketplace buy box on the Virtual NFT tab: a licence to the robot's digital twin with its 3D model and preview, Personal use at 0.01 ETH, Business use at 0.02 ETH, and Buy now.",
     },
   },
 ];
@@ -162,7 +165,7 @@ function KindCard({ k, cardRef, shadeRef }: { k: Kind; cardRef?: (el: HTMLElemen
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,var(--color-bg-page),transparent_20%,transparent_60%,var(--color-bg-page))] md:bg-[linear-gradient(to_right,var(--color-bg-page),transparent_30%)]" />
         <div className="absolute bottom-0 left-1/2 w-[min(300px,72%)] -translate-x-1/2 translate-y-[12%] overflow-hidden rounded-xl border border-solid border-[var(--color-border-strong)] bg-[var(--color-bg-page)] shadow-6 [mask-image:linear-gradient(to_bottom,var(--color-bg-page)_76%,transparent)] md:w-[min(300px,80%)] xl:left-auto xl:right-24 xl:translate-x-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={k.screen.src} width={720} height={k.screen.height} alt={k.screen.alt} loading="lazy" decoding="async" className="block w-full" />
+          <img src={k.screen.src} width={716} height={k.screen.height} alt={k.screen.alt} loading="lazy" decoding="async" className="block w-full" />
         </div>
       </div>
 

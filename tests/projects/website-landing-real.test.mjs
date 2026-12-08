@@ -147,6 +147,8 @@ test("on a tablet the side-by-side sections stay side by side, and the long stac
   const can = read("src/components/landing/what-you-can-do.tsx");
   assert.match(can, /md:col-span-2 md:flex-row md:items-center/, "Get It Manufactured: words beside the picture from 768");
   assert.match(can, /md:grid-cols-\[minmax\(0,1fr\)_280px\]/, "the AI card's words beside what one prompt makes from 768");
+  // Owner 2026-12-09: the AI card's Try It With Your Idea did nothing for the user and sat in a weird place.
+  assert.doesNotMatch(can, />\s*Try It With Your Idea\s*<|<Link /, "the AI card has no button under what one prompt makes");
 
   const events = read("src/components/landing/events/events-list.tsx");
   assert.match(events, /md:flex-row md:items-start md:justify-between/, "an event's words beside its photo from 768");

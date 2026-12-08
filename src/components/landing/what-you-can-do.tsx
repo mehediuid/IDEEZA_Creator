@@ -19,6 +19,10 @@
 //     the real IDEEZA screen of that capability standing on it
 //     (public/landing/real/ui-*.webp). The render sets the mood; the screen is
 //     the proof.
+//   - 2026-12-09 (owner: one innovative product through the whole site, not
+//     a lamp): AI Design Generation's and the Marketplace's renders, and the
+//     AI, Digital Ownership and Marketplace screens, are Desk Companion
+//     Robot's — the hero's run and its listing.
 //   - Digital Ownership's words no longer promise that nobody can copy a
 //     design (an NFT proves who holds it; it doesn't stop copies). The fix to
 //     Figma's words: "firmware a matching" → "firmware and a matching".
@@ -28,12 +32,8 @@
 // read"): every card's words are Regular (were Medium), one or two short
 // sentences, at most 560 px wide; the screens carry the detail.
 
-import Link from "next/link";
 import { FactoryIcon, LaptopIcon, ShoppingBag01Icon } from "@hugeicons/core-free-icons";
-import { buttonVariants } from "@/components/ideeza/button";
 import { Icon, type IconValue } from "@/components/dashboard/icon";
-import { useEntry } from "@/components/auth/use-entry";
-import { LANDING_SECONDARY } from "@/components/landing/buttons";
 import { LandingSectionHeader } from "@/components/landing/section-header";
 import { cn } from "@/lib/utils";
 
@@ -65,9 +65,9 @@ const CARDS: Card[] = [
     stage: { src: `${ASSETS}/stage-ai.webp`, width: 1672, height: 941, position: "object-right" },
     screen: {
       src: "/landing/real/ui-ai.webp",
-      width: 470,
-      height: 532,
-      alt: "The IDEEZA AI conversation for a touch-dim USB-C desk lamp: the creator asks “Make the shade 20 mm wider”, and IDEEZA AI answers that it will draw a new look and redo the 3D model and assembly for 4 credits, nothing charged until they say go, with Go and Cancel.",
+      width: 938,
+      height: 1040,
+      alt: "The IDEEZA AI conversation for Desk Companion Robot: the creator asks “Make the head 10 mm bigger so the face is easier to see”, and IDEEZA AI answers that it will draw a new look and redo the 3D Module and assembly, keeping the schematic, PCB, BOM and firmware, nothing charged until they say go, with Make the change for 4 credits and Cancel.",
       place: "left-[6%] top-[12%] w-[34%]",
     },
   },
@@ -80,9 +80,9 @@ const CARDS: Card[] = [
     stage: { src: `${ASSETS}/stage-engineer.webp`, width: 1536, height: 1024 },
     screen: {
       src: "/landing/real/ui-engineer.webp",
-      width: 782,
-      height: 680,
-      alt: "The IDEEZA schematic editor: Schematic and PCB tabs, the drawing tools and the parts placed on the sheet.",
+      width: 1746,
+      height: 1500,
+      alt: "The IDEEZA editor, editing Desk Companion Robot's schematic by hand: the Project, Edit, Insert, Design, Arrange, View and Export menus, Schematic and PCB, the toolbar and drawing tools, and the sheet's Connectors, Power, Controller and Peripherals blocks, with Cancel and Save.",
       place: "left-[6%] top-[20%] w-[104%]",
     },
   },
@@ -97,7 +97,7 @@ const CARDS: Card[] = [
       src: "/landing/real/ui-ownership.webp",
       width: 1024,
       height: 630,
-      alt: "On the blockchain, for the Main NFT of an air quality room sensor: Base Sepolia (Testnet), collection IDEEZA Creators, token minted when it's bought, held by Tomas Berg, no transaction yet, and a note that this testnet demo is not on a real blockchain.",
+      alt: "On the blockchain, for the Main NFT of Desk Companion Robot: Base Sepolia (Testnet), collection My IDEEZA Collection, token #1 minted when it's bought, held by Maya Karim, no transaction yet, and a note that this testnet demo is not on a real blockchain.",
       place: "left-[6%] top-[46%] w-[128%]",
     },
   },
@@ -108,11 +108,13 @@ const CARDS: Card[] = [
     body: "Sell the whole project or its copies as Main, Physical or Virtual NFTs, and earn a royalty on every resale.",
     stage: { src: `${ASSETS}/stage-marketplace.webp`, width: 1536, height: 1024 },
     screen: {
+      // Owner 2026-12-09: the robot's big picture on the robot renders read as "just images"; like the other
+      // cards, the screen is the part of the page you read: its marketplace page's header.
       src: "/landing/real/ui-market.webp",
-      width: 1160,
-      height: 821,
-      alt: "A Smart Plant Pot listed on the IDEEZA Marketplace: its picture, Listed, Buy now at 0.2 ETH, created by its maker.",
-      place: "left-[5%] top-[40%] w-[60%]",
+      width: 1248,
+      height: 468,
+      alt: "Desk Companion Robot's page on the IDEEZA Marketplace: Explore marketplace, the name, Listed, Buy now at 0.2 ETH, created by Maya Karim with 1 product and 2 builds, and what the robot does.",
+      place: "left-[6%] top-[42%] w-[128%]",
     },
   },
   {
@@ -137,9 +139,9 @@ const CARDS: Card[] = [
     stage: { src: `${ASSETS}/stage-manufacturing.webp`, width: 1672, height: 941, position: "object-right" },
     screen: {
       src: "/landing/real/ui-mfg.webp",
-      width: 1440,
-      height: 454,
-      alt: "Two manufacturing quotes for a heart rate band: PrecisionCircuit Co. at $1,339 for 100 pieces, the lowest cost and shortest lead time, and Pearl River Manufacturing at $1,418, each marked as a sample manufacturer with Message, Reject, Request Revise and a way to accept.",
+      width: 1640,
+      height: 453,
+      alt: "Two manufacturing quotes for Desk Companion Robot, 100 pieces: PrecisionCircuit Co. at $2,085 with the shortest lead time and Pearl River Manufacturing at $2,026 with the lowest cost, each marked as a sample manufacturer with Message, Reject, Request Revise and a way to accept.",
       place: "left-[4%] top-[30%] w-[64%]",
     },
   },
@@ -226,7 +228,6 @@ const BODY = "max-w-[560px] font-display text-lg font-regular leading-lg trackin
 const FRAME = "group relative flex flex-col gap-12 rounded-2xl p-8 md:p-12";
 
 export function WhatYouCanDo() {
-  const { into } = useEntry();
   const [ai, engineer, ...rest] = CARDS;
   const manufacturing = rest[rest.length - 1];
   const middle = rest.slice(0, -1);
@@ -265,7 +266,9 @@ export function WhatYouCanDo() {
 
         <ul aria-label="What you can do" className="m-0 grid list-none grid-cols-1 gap-12 p-0 md:grid-cols-2 xl:grid-cols-3">
           {/* AI Design Generation — two columns wide: the picture, then its words beside what one prompt makes
-              (side by side from a tablet; the picture a wide band there so the card isn't a screen tall). */}
+              (side by side from a tablet; the picture a wide band there so the card isn't a screen tall).
+              No button here: owner 2026-12-09, Try It With Your Idea "does nothing for the user, nobody sees it,
+              and sits in a weird place"; the hero's prompt box and Start Project are the way in. */}
           <li data-figma={ai.node} className={cn(FRAME, "md:col-span-2", CARD_GLASS)}>
             <Stage card={ai} className="aspect-[16/10] md:aspect-[21/9] xl:aspect-[2/1]" />
             <div className="grid gap-12 px-2 md:grid-cols-[minmax(0,1fr)_280px] md:gap-16">
@@ -285,9 +288,6 @@ export function WhatYouCanDo() {
                     </li>
                   ))}
                 </ul>
-                <Link href={into()} className={cn(buttonVariants({ hierarchy: "secondary", size: "xl" }), LANDING_SECONDARY, "mt-4")}>
-                  Try It With Your Idea
-                </Link>
               </div>
             </div>
           </li>

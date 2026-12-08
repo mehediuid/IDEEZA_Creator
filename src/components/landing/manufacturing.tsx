@@ -62,7 +62,7 @@ const STEPS: Step[] = [
     body: "Send any project to manufacturing from its menu. Every field starts at a standard setting, and the estimate follows as you change the material, the layers or the quantity.",
     screen: {
       src: "/landing/real/mfg-design.webp",
-      alt: "PCB Details for an air quality room sensor in IDEEZA: the board preview, base material FR-4, 2 layers from the design, the board size, and Charge Details with a calculated price of $40.30.",
+      alt: "PCB Details for Desk Companion Robot in IDEEZA: the 66 × 49 mm board's top and bottom, base material FR-4, 2 layers from the design, the board size, and Charge Details with a calculated price of $70.00.",
     },
   },
   {
@@ -88,7 +88,7 @@ const STEPS: Step[] = [
     body: "Quotes come in side by side, with the lowest cost and the shortest lead time marked. Message a manufacturer, ask for a revision, or accept.",
     screen: {
       src: "/landing/real/mfg-quotes.webp",
-      alt: "The Quotes page for a heart rate band in IDEEZA: quotes from sample manufacturers, one marked Lowest cost and Shortest lead time, with Message, Reject, Request Revise and Review Parts or View & Accept.",
+      alt: "The Quotes page for Desk Companion Robot in IDEEZA: quotes from sample manufacturers for 100 pieces, PrecisionCircuit Co. at $2,085 with the shortest lead time and Pearl River Manufacturing at $2,026 with the lowest cost, and Mekong Electronics declined, with Message, Reject, Request Revise and Review Parts or View & Accept.",
     },
   },
   {
@@ -101,7 +101,7 @@ const STEPS: Step[] = [
     body: "Seven steps from order to delivery, each with its date. IDEEZA holds your payment until you confirm delivery.",
     screen: {
       src: "/landing/real/mfg-production.webp",
-      alt: "An order's Production Progress in IDEEZA: order confirmed, parts sourcing, PCB fabrication, assembly, testing, shipped and delivered, each with its date, and a note to confirm delivery to release the payment.",
+      alt: "The Desk Companion Robot order's Production Progress in IDEEZA: order confirmed, parts sourcing, PCB fabrication, assembly, testing, shipped and delivered, each with its date, and a note to confirm delivery to release the payment.",
     },
   },
 ];

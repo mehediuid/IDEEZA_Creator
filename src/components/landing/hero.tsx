@@ -23,8 +23,8 @@
 // The glass window (Figma's empty window with the second prompt bar) now holds
 // the product itself and sits right under the prompt bar, so the first screen
 // already shows it (website plan 2026-12-06). It is one real screen of the AI
-// workspace — a run of "A desk lamp you dim by touch, powered over USB-C" —
-// in one frame with the DS glass rim. The drone over the globe, every glow and
+// workspace — a run of a desk companion robot — in one frame with the DS
+// glass rim. The drone over the globe, every glow and
 // the chips are kept; the drone stage follows the window.
 // Owner on that window (2026-12-06): first "messy, what are all these lines"
 // (it had four frames and the star texture's edges showed as lines), then
@@ -36,6 +36,14 @@
 // "Picture should be Idea", "drop Parts, keep the 3D Module there") sit under
 // it as names over a thin line each (no numbers: "remove
 // the numbers"; the line is the timeline he asked for).
+// 2026-12-09 (owner: "the whole site shows a lamp; it needs an innovative,
+// aesthetic product that draws people in, the same one through Idea,
+// Schematic, Board, 3D Module and the Marketplace — consistency"): every stage
+// is one product, Desk Companion Robot, a real run of the app on main
+// (Schematic, PCB, Firmware drawn by the app from its parts). The Concept
+// picture and the 3D Module's exploded view are ChatGPT renders of the same
+// robot (context/samples/website-generated-2026-12-09), and the Marketplace
+// stage is that robot's listing.
 // 2026-12-08 (owner: "they work as tabs, it shouldn't be like this: as the
 // visitor scrolls, the section stays locked and Idea, Schematic … change with
 // the scroll, as Manufacturing Network already does — hook them on what the
@@ -71,37 +79,37 @@ const STAGES: readonly Stage[] = [
     id: "idea",
     label: "Idea",
     src: "/landing/real/idea.webp",
-    alt: "The IDEEZA AI workspace for Touch-Dim USB-C Lamp: IDEEZA AI's conversation on the left, the AI's concept picture of the lamp in the middle, lit on a dark desk, Ready to explore and Downloads on the right.",
+    alt: "The IDEEZA AI workspace for Desk Companion Robot: the piece tabs across the top, IDEEZA AI's conversation on the left, and the Concept tab with the AI's picture of the robot, a white desk robot with glowing eyes on a black glass face.",
   },
   {
     id: "schematic",
     label: "Schematic",
     src: "/landing/real/schematic.webp",
-    alt: "The workspace's Schematic tab: USB-C power, an LED driver, a microcontroller, a capacitive touch sensor and an LED array, wired together.",
+    alt: "The workspace's Schematic tab: the robot's sheet in four titled blocks, Connectors, Power, Controller and Peripherals, with USB-C power and charging, an ESP32-S3 module, a round display, a microphone, a speaker and two gear motors. Electrical check: no problems.",
   },
   {
     id: "board",
     label: "Board",
     src: "/landing/real/board.webp",
-    alt: "The workspace's Board tab: a two-layer board, 61 × 45 mm, with five parts placed and routed.",
+    alt: "The workspace's PCB tab: the robot's two-layer board, 59 × 50 mm, with its parts in their real packages, placed and routed. Design check: no problems.",
   },
   {
     id: "code",
     label: "Code",
     src: "/landing/real/code.webp",
-    alt: "The workspace's Code tab: the lamp's firmware, touch_dim_usb.ino.",
+    alt: "The workspace's Firmware tab: the robot's PlatformIO project, a module for the display, microphone, speaker and motors in its include and src folders, beside src/main.cpp, read only.",
   },
   {
     id: "model",
     label: "3D Module",
     src: "/landing/real/model.webp",
-    alt: "The workspace's 3D model tab: the same lamp as a 3D model, its shade, arm and base, on a grid.",
+    alt: "The workspace's 3D Module tab, exploded: the robot's face panel, display, head shell, neck servo, circuit board, battery, two wheel motors, glowing waist ring and lower shell. Assembly check: no problems.",
   },
   {
     id: "market",
     label: "Marketplace",
     src: "/landing/real/market.webp",
-    alt: "A project's page on the IDEEZA Marketplace with its buy box: Main NFT, Physical NFT and Virtual NFT.",
+    alt: "Desk Companion Robot's page on the IDEEZA Marketplace: the robot's picture and its buy box, Main NFT, the whole project, 0.2 ETH, with Physical NFT and Virtual NFT beside it.",
   },
 ];
 
