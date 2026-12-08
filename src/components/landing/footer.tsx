@@ -44,7 +44,7 @@ const COLUMNS: { title: string; node: string; width: string; links: FooterLink[]
       { label: "Air Drop" },
       { label: "I'm Manufacturer" },
       { label: "NFT Marketplace", href: "/marketplace" },
-      { label: "Pricing", href: "/settings/plan" },
+      { label: "Pricing", href: "/pricing" },
       { label: "Mobile App", href: "#mobile-app" },
       { label: "Success Story" },
       { label: "Sign In", href: "/sign-in" },

@@ -1,7 +1,7 @@
 "use client";
 
 // Where a "come in" button leads from outside the app — the landing page's
-// Start Project, Join Us, Sign In and its prompt bars (owner 2026-11-04: one
+// Start Project, Sign In and its prompt bars (owner 2026-11-04: one
 // domain, the website and the platform on it). Signed in: straight to the
 // page. Signed out: Sign in when this browser has an account, else Sign up,
 // carrying the page (`next`) and the visit's utm_ tags, so the one question

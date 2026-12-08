@@ -158,3 +158,41 @@ test("on a tablet the side-by-side sections stay side by side, and the long stac
   const mobile = read("src/components/landing/mobile-app.tsx");
   assert.match(mobile, /items-center gap-12 text-center xl:absolute/, "the app heading is centred with the words under it below 1280");
 });
+
+test("the top bar has one main button: Start Project, Open IDEEZA once signed in", () => {
+  // Owner 2026-12-08: Start Project and Join Us went to the same page in every
+  // state (new: Sign up, returning: Sign in, signed in: Home), so Join Us is gone.
+  const nav = read("src/components/landing/nav.tsx");
+  assert.doesNotMatch(nav, /label: "Join Us"|>\s*Join Us\s*</, "no Join Us button");
+  assert.match(nav, /signedIn \? \{ label: "Open IDEEZA", href: "\/" \} : \{ label: "Start Project", href: into\(\) \}/, "one main button that follows the visitor");
+  assert.equal((nav.match(/className=\{MAIN\}|cn\(MAIN, /g) ?? []).length, 2, "the button once in the bar and once in the phone menu");
+  assert.match(nav, /hierarchy: "primary", size: "2xl"/, "it is the A01 primary");
+});
+
+test("the top bar is grouped: NFT Marketplace on its own, IDZ Token and Resources menus, every link kept", () => {
+  const nav = read("src/components/landing/nav.tsx");
+  // Owner 2026-12-08: Proposal A of the grouping sample, the marketplace kept outside any menu.
+  assert.match(nav, /const BAR: \(NavLink \| NavGroup\)\[\] = \[MARKETPLACE, TOKEN, HACKATHONS, PRICING, RESOURCES\];/, "five things, NFT Marketplace first");
+  assert.match(nav, /MARKETPLACE: NavLink = \{ label: "NFT Marketplace", href: "\/marketplace" \}/, "NFT Marketplace is a link of its own");
+  for (const label of ["NFT Marketplace", "ICO", "Airdrop", "Hackathons", "Pricing", "Tutorials", "Blog", "About Us", "I'm Manufacturer"]) {
+    assert.ok(nav.includes(`label: "${label}"`), `${label} is still in the bar`);
+  }
+  assert.match(nav, /PRICING: NavLink = \{ label: "Pricing", href: "\/pricing" \}/, "Pricing opens the public price page");
+  assert.match(nav, /import \{ Menu, type MenuItem \} from "@\/components\/ideeza\/menu"/, "the menus are the DS Menu");
+  assert.match(nav, /\[TOKEN, RESOURCES\]\.map/, "the ☰ menu keeps the same groups");
+  assert.match(read("src/components/landing/footer.tsx"), /label: "Pricing", href: "\/pricing"/, "the footer's Pricing too");
+  const menu = read("src/components/ideeza/menu.tsx");
+  assert.match(menu, /href\?: string;/, "a DS Menu row can be a real link");
+  assert.match(menu, /<Link\s+href=\{item\.href\}\s+role="menuitem"/, "drawn as a link with the menu row's role");
+});
+
+test("the top bar shows its links from 768, as many as fit, and only the rest under ☰", () => {
+  const nav = read("src/components/landing/nav.tsx");
+  // Owner 2026-12-08: on a ~1000 px screen every link had gone into ☰ (the bar showed them from 1280 only).
+  assert.match(nav, /ref=\{slotRef\} className="[^"]*\bmd:flex\b/, "the links' slot shows from 768");
+  assert.doesNotMatch(nav, /className="hidden items-center xl:flex"/, "not from 1280 only");
+  assert.match(nav, /BAR\.slice\(0, shown\)/, "the bar draws the first ones that fit, in order");
+  assert.match(nav, /new ResizeObserver\(fit\)/, "measured again on every resize");
+  assert.match(nav, /allShown && "md:hidden"/, "the ☰ is there from 768 only while something waits in it");
+  assert.match(nav, /inBar\(g\) && "md:hidden"/, "the ☰ menu holds only what the bar couldn't");
+});
