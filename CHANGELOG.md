@@ -6,6 +6,15 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-092](#cl-092-build-notices-one-small-card-in-the-bottom-right-corner) | Build notices: one small card in the bottom-right corner | 9 Dec 2026 | Not created yet | Not started |
+| [CL-091](#cl-091-ai-workspace-pieces-take-shape-on-the-canvas-one-frame-per-picture-a-thin-progress-line) | AI workspace: pieces take shape on the canvas, one frame per picture, a thin progress line | 9 Dec 2026 | Not created yet | Not started |
+| [CL-090](#cl-090-ai-workspace-ideeza-ai-asks-what-an-idea-needs-before-it-draws) | AI workspace: IDEEZA AI asks what an idea needs before it draws | 9 Dec 2026 | Not created yet | Not started |
+| [CL-089](#cl-089-ai-workspace-the-firmware-as-a-real-project-with-its-files-and-folders) | AI workspace: the Firmware as a real project with its files and folders | 9 Dec 2026 | Not created yet | Not started |
+| [CL-088](#cl-088-ai-workspace-the-3d-modules-views-materials-and-explode) | AI workspace: the 3D Module's views, materials and explode | 9 Dec 2026 | Not created yet | Not started |
+| [CL-087](#cl-087-ai-workspace-the-pcbs-layers-and-its-design-check) | AI workspace: the PCB's layers and its design check | 9 Dec 2026 | Not created yet | Not started |
+| [CL-086](#cl-086-ai-workspace-the-schematic-and-pcb-as-real-drawings-and-picking-a-part-on-them) | AI workspace: the Schematic and PCB as real drawings, and picking a part on them | 9 Dec 2026 | Not created yet | Not started |
+| [CL-085](#cl-085-ai-workspace-edit-a-piece-by-hand-inside-its-own-canvas) | AI workspace: edit a piece by hand inside its own canvas | 9 Dec 2026 | Not created yet | Not started |
+| [CL-084](#cl-084-ai-workspace-the-piece-tabs-in-the-top-bar-and-the-piece-filling-the-canvas) | AI workspace: the piece tabs in the top bar and the piece filling the canvas | 9 Dec 2026 | Not created yet | Not started |
 | [CL-083](#cl-083-design-system-the-banner-a-text-box-with-its-controls-inside-quiet-scroll-bars-and-tab-rows-that-slide) | Design system: the Banner, a text box with its controls inside, quiet scroll bars and tab rows that slide | 6 Dec 2026 | Not created yet | Not started |
 | [CL-082](#cl-082-drafts-you-pick-the-project-when-you-save-and-it-counts-toward-your-plan-only-once-its-published) | Drafts: you pick the project when you save, and it counts toward your plan only once it's published | 6 Dec 2026 | Not created yet | Not started |
 | [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product) | AI workspace: one page from your idea to a built product | 6 Dec 2026 | Not created yet | Not started |
@@ -113,6 +122,437 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-092 Build notices: one small card in the bottom-right corner
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** every page of the panel. The notice that a build is ready, a piece needs trying again, a build is paused for credits or stopped on our side, and the daily summary.
+
+### What to build
+
+- [ ] The notice is one quiet card in the bottom-right corner, 360 px wide, never over the page's heading or the prompt box. On a phone it is the screen's width, at its foot.
+- [ ] Inside: a small mark in the notice's tone, the build's name as the line ("RC Car is ready") over what it is ("Build ready to review"), **Open build** on the right, ✕.
+- [ ] It sits over the video renders' notices when both show.
+- [ ] "Build ready to review" goes to the bell by itself after 8 seconds. It waits while the pointer is on it or it has keyboard focus, and counts only while the tab is in view. Settings' "Keep notices until I close them" keeps it.
+- [ ] A piece to try again and a paused build stay until dealt with.
+- [ ] It never shows over the AI workspace of that same build.
+
+### Design
+
+- Card on bg-surface with the DS border, shadow-3, radius xl; the line sm 12 semibold, what it is xs 11 tertiary; A01 Button secondary sm for Open build, a ghost IconButton for ✕.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Home with the notice in the bottom-right corner: a tick, RC Car is ready over Build ready to review, Open build and ✕; the heading and the prompt box stay clear](docs/changelog/2026-12-09-build-notice-corner-after.png)
+
+---
+
+## CL-091 AI workspace: pieces take shape on the canvas, one frame per picture, a thin progress line
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, while the picture draws and while the build runs.
+
+**Changes [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)** (never built: build this one): the box that said a piece was building, the drawing cards with a spinner, and the build card's 8 px bar.
+
+### What to build
+
+**A piece on its way**
+
+- [ ] A piece's tab before it is ready is the canvas itself, with no box: the piece takes shape on the canvas's dot grid as the build moves on.
+  - Schematic: the sheet, then the symbols, then the wires.
+  - PCB: the board, the packages and their pads, then tracks with 45° corners and vias.
+  - 3D Module: the floor, the board on its posts, the walls printed layer by layer while it turns, then the lid.
+  - BOM: the rows filled one by one, each with a tick.
+  - Firmware: the lines typed with a caret.
+- [ ] A faint outline of the whole piece lies under it; the pen (a brand dot, a caret in code) lights the dots round it.
+- [ ] Under the drawing: "Building the Schematic · 42 %" and what it is doing ("Placing each part's symbol and joining their pins.").
+- [ ] Not started yet: the outline alone and "The PCB starts soon". Stopped: held still with "The Schematic is stopped" and how to carry on. Didn't finish: the faint outline, the reason and **Try again**.
+- [ ] Reduce motion: drawn once, still.
+
+**The picture: one frame**
+
+- [ ] A product's picture is one frame in the picture's shape (16:10, a hairline, rounded) that never changes size: while it draws, the dot field moves across the whole frame; when it lands, the picture fades in inside the same frame.
+- [ ] Under the frame one quiet line: the product's name, a few words ("Drawing the picture"; past a minute "The image service is busy, still drawing"; "Couldn't draw the picture"; "Concept A · just now"), and on the right only what changes: the seconds, or **Try again**. No spinner.
+- [ ] A picture that didn't come out: the field at rest, an alert mark and why in the frame's middle, ending "No credits were used." (true: a product's credits are taken only when its build starts).
+- [ ] One product sits centred, up to 720 px wide; several share the width in a grid.
+- [ ] A picture waits up to 10 minutes for the free image service (its queue swings from seconds to minutes); past that it is cancelled there before the frame says it didn't come out.
+
+**Progress in a card**
+
+- [ ] The conversation's build card (one product or several) and a change card show progress as a 2 px line right under the card's head, edge to edge, in place of the card's rule.
+
+**Try again says what happens to your credits, in words**
+
+- [ ] No price tag or "Free" beside any Try again. A picture that didn't come out: "No credits were used." A piece that didn't finish: "Trying it again on its tab uses no more credits." A whole build that stopped: "Your credits are back."
+
+### Design
+
+- The canvas and the frames draw with DS colours read live (border/strong dots at the muted opacity, icon/brand pen), so the theme switch reaches them.
+- Frame: bg-surface, border-subtle, radius 2xl; the name sm 12 semibold, the words xs 11 tertiary (the error colour when it didn't come out); A01 Button secondary sm for Try again.
+- ProgressBar gets a small size: 2 px tall, its track the Divider's colour, square ends. The 8 px bar stays the default everywhere else.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| | |
+| --- | --- |
+| ![The Schematic tab while it builds: on the canvas's dot grid a sheet with symbols and wires drawn part way, a brand dot as the pen; under it Building the Schematic · 70 % and Placing each part's symbol and joining their pins](docs/changelog/2026-12-09-ai-piece-forming-after.png) | ![Three picture frames of the same size: RC Car and Remote controller with the dot field and The image service is busy, still drawing · 2 min 3 s under each; Battery charger at rest with an alert, The free image service was too busy to finish. No credits were used., Couldn't draw the picture and Try again](docs/changelog/2026-12-09-ai-concept-frames-after.png) |
+
+---
+
+## CL-090 AI workspace: IDEEZA AI asks what an idea needs before it draws
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, right after Generate.
+
+**Changes [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)** (never built: build this one): the "Reading your idea" card and the setup card that asked which products to draw.
+
+### What to build
+
+**Reading the idea**
+
+- [ ] While the idea is read, the whole canvas is a field of dots: they fade to the edges and clear round the words; two brand rings leave the middle one after another, lighting and nudging the dots they pass; a few dots light up on their own.
+- [ ] The field answers the pointer: dots near it lean away and light (more when it moves fast); a click sends a ring from where it landed.
+- [ ] In its middle: "Reading your idea" with a spinner, the idea itself at 2xl being read letter by letter (each letter lights in the brand colour, settles in the text colour, then dims for the next reading; colour only), and the line "Next, IDEEZA AI draws its picture, then builds the 3D model, parts, schematic, board, code and assembly."
+- [ ] Reduce motion: the field drawn once, still.
+- [ ] If the connection drops while the idea is read, it is tried again 1.5 s and 4.5 s later before a stand-in list of questions is used.
+
+**The questions**
+
+- [ ] IDEEZA AI asks only what changes the product, and decides nothing by itself without saying so. A prompt that already says everything asks nothing and goes straight to the plan.
+- [ ] The conversation says "✓ Read your idea · ✓ Checked what a drone needs", then "A drone can be built many ways. Before I draw it, I have **4 quick questions**. Each has my pick, so you can just press Enter. Nothing is charged until you press Start."
+- [ ] Up to 4 questions a round, at most 3 rounds and 12 questions in all.
+- [ ] The card above the chat box: a tab per question (✓ once answered, the one in view highlighted), the question, its options as radio rows (checkboxes when several can be picked) with the recommended one first and marked *Recommended* and already picked, and *Something else…* (a text field for your own words).
+- [ ] The keys on the left on a mouse or trackpad ("↑↓ choose · Enter next · Esc my picks for the rest"), **Next** on the right; on a round's last question it says **Done**.
+- [ ] Each answer shows in the conversation as your own message, captioned with the question's tab.
+- [ ] The chat box answers too ("Or type your answer…"): "ok" takes the pick, "you choose" takes every pick, an option's words pick it, anything else becomes the question's own answer.
+- [ ] The canvas stays the dot field: "Planning it with you · 0 of 4 answered", the idea, "Answer the questions in the chat. I'll make the plan from your answers."
+
+**Thinking, then the plan**
+
+- [ ] After Done, IDEEZA AI thinks in the open: "Thinking about your answers" with its steps (Reading your answers · Checking what they change · Working out what's still open), then "Thought for 4 s" (opens the steps again).
+- [ ] If something is still open: "Your answers leave one thing open, so I have **1 more question**. Then I'll make the plan." and the next round. A follow-up drops if the answer that opened it changes.
+- [ ] Else the plan: "I have everything I need. The plan: **Compact Drone**, with a **Remote Controller**, a **Battery charger** and a **Ground Station**. Untick what you don't need, then press Start."
+- [ ] The plan card above the chat box: "✓ The plan is ready", "Untick what you don't need. Nothing is drawn or charged until you press Start.", a checkbox row per product: the main product ticked and locked with a *Main product* badge and its summary; each other product ticked with why it is there and why it came ("You chose Handheld remote" / "Your idea needs it"); an unticked one reads "Left out: not drawn or charged".
+- [ ] **Start · {n} credits** on the right, following the ticks; the keys on the left ("Space tick · Enter start").
+- [ ] Not enough credits: Start waits, the left says "Enough for 2 of 3 products. Untick one, or buy credits.", and the chat box's credit notice says "This needs 24 credits. You have 18." with **Buy credits**.
+- [ ] The canvas: "✓ The plan is ready", the product's name, "with a Remote Controller, a Battery charger and a Ground Station" (follows the ticks at once) and what you chose in one quiet line. Nothing on the canvas asks or changes anything.
+- [ ] Start draws each ticked product with the answers in its picture; the battery comes from the Power answer, so the build doesn't ask about power again.
+- [ ] On a phone the Chat tab opens by itself when the questions come and when the plan is ready.
+- [ ] History says "Waiting for your answers" or "Ready to start".
+
+### Design
+
+- The card above the chat box: its own frame on bg-page with a quiet brand edge (border-brand at the disabled opacity), radius 2xl; tabs as small pills (the one in view on bg-brand-subtle); the question sm 12 semibold; the picked option in a tinted box (bg-brand-subtle at the muted opacity); plan rows plain, no box; DS Radio, Checkbox, Badge, Kbd, TextInput sm, A01 Button primary sm with the credit badge.
+- Every action button on the card is on the right.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| | |
+| --- | --- |
+| ![Reading your idea: the canvas a field of dots round the idea A smart desk lamp that dims by touch and charges your phone, its letters lit part way, and the line of what comes next](docs/changelog/2026-12-09-ai-reading-after.png) | ![The first question card above the chat box: tabs Control, Power, Size, Use; How should the drone be controlled?; Phone app Recommended and picked, Handheld remote, Autonomous, Something else…; the keys on the left and Next on the right; the canvas says Planning it with you · 0 of 4 answered](docs/changelog/2026-12-09-ai-ask-question-after.png) |
+| ![The plan card: The plan is ready, Compact Drone ticked as Main product, Remote Controller, Battery charger and Ground Station ticked with why each came, Start · 32 on the right; the canvas shows The plan is ready, Compact Drone with a Remote Controller, a Battery charger and a Ground Station, and the answers in one line](docs/changelog/2026-12-09-ai-ask-plan-after.png) | |
+
+---
+
+## CL-089 AI workspace: the Firmware as a real project with its files and folders
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, the **Firmware** tab (it was **Code** in [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product), one file).
+
+### What to build
+
+**What the build writes**
+
+- [ ] A PlatformIO project on the Arduino framework, not one sketch:
+  - `src/main.cpp`: starts every part, then runs each in turn.
+  - One module per part the board drives: `src/<part>.cpp` and `include/<part>.h`, each with a start and an update step (a servo, an addressable LED, a display or a sensor's interrupt line each in its own way; two of the same motor are one module).
+  - `include/config.h`: every pin named after its module (RADIO_RECEIVER_PIN, TT_GEAR_MOTOR_1_PIN), plus the serial speed and the loop period.
+  - `platformio.ini`: the board read off the microcontroller's name (ESP32 Dev Module, ESP32-S3, ESP32-C3, ESP8266, Pico, nRF52840, Blue Pill, Zero, Nano, else Uno) and the libraries the modules need.
+  - `README.md` and `.gitignore`.
+- [ ] A part named by its size first is named for what it is ("2.4 GHz radio receiver" → radio_receiver).
+
+**The tab**
+
+- [ ] View only, as a code editor shows a project: the explorer on the left (240 px) with the product's name, folders first and files by name, folders that open and close, a tree you can move through with the keyboard.
+- [ ] Over the code: the open file's path ("src › main.cpp"), with "Edited by hand" when it was and **Edit manually** at its end.
+- [ ] The code read only, in the panel's colours.
+- [ ] A status line under it all: "ESP32 Dev Module · Arduino · PlatformIO" on the left, "11 files · Read only" on the right (read off the project, so an edited project says what it is now).
+- [ ] Below a 640 px canvas the explorer folds into a menu of the files by path.
+- [ ] Edit manually opens the same project in the code editor, its explorer with the folders too ([CL-085](#cl-085-ai-workspace-edit-a-piece-by-hand-inside-its-own-canvas)).
+- [ ] A firmware made before (one file) and never changed is written again as the project when it opens; one edited by hand is never touched.
+- [ ] The workspace's Download takes the firmware as one .zip of the project, in its own folder.
+
+The product page, the phone app and Send to manufacturing still offer the one-file sketch: not part of this entry.
+
+### Design
+
+- Explorer on bg-surface with a hairline on its right, the open file highlighted; the path and status lines in small tertiary text, each on a hairline; the code in the DS mono font, the editor themed with DS colours.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The Firmware tab: the explorer RC CAR with include (config.h, dc_drive_motor.h, radio_receiver.h, steering_servo.h), src (dc_drive_motor.cpp, main.cpp open, radio_receiver.cpp, steering_servo.cpp), .gitignore, platformio.ini, README.md; src › main.cpp with Edit manually; the code; the status line ESP32 Dev Module · Arduino · PlatformIO and 11 files · Read only](docs/changelog/2026-12-09-ai-firmware-after.png)
+
+---
+
+## CL-088 AI workspace: the 3D Module's views, materials and explode
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, the **3D Module** tab (the 3D model in [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)).
+
+### What to build
+
+- [ ] Top left: **View** 3/4 · Front · Side · Top (one picked; the camera glides there) and **Materials ▾** with one choice of four:
+  - Solid.
+  - Glass: the enclosure see-through (16 %), the parts inside solid.
+  - Wireframe: only the edges; a part can still be clicked.
+  - Outline: solid with its edges drawn.
+  - The button says "Materials · Glass" when it isn't Solid.
+- [ ] Top right: **Edit manually** alone ([CL-085](#cl-085-ai-workspace-edit-a-piece-by-hand-inside-its-own-canvas)).
+- [ ] The bottom bar: **Explode** (a slider) · − % + (the camera steps; % fits the whole model; two quick presses count as two) · full screen. The viewer's own toolbar and explode card don't show.
+- [ ] Bottom left: "9 parts · 155 × 26 × 115 mm · ✓ Assembly check: no problems", or "Assembly check: not run yet", or a menu of its problems, each opening its issue's card above the chat box.
+- [ ] A click on a part picks it (rings round it) and a bar over the bottom bar names it, with its material when the model has one ("BT1 Li-ion battery · Plastic"), and **Add to chat**. Picking never puts a tag in the chat box by itself; Add to chat does.
+- [ ] With nothing picked, "Click a part to pick it" at the bottom right ("Drag to pan…" while exploded). Esc or a click on nothing lets the part go.
+- [ ] Below a 900 px canvas the facts stack over the bar and the hint hides.
+
+### Design
+
+- DS Segmented for View, DS Menu for Materials; the bottom bar and the part bar as the Schematic's and PCB's ([CL-086](#cl-086-ai-workspace-the-schematic-and-pcb-as-real-drawings-and-picking-a-part-on-them)); the facts in small tertiary text; the pick ring in icon/brand.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| | |
+| --- | --- |
+| ![The 3D Module tab with Materials · Glass: the enclosure see-through with the board and battery inside; View 3/4 picked; Edit manually top right; the bottom bar Explode, 100 % and full screen; 9 parts · 159 × 46 × 32 mm · Assembly check: no problems](docs/changelog/2026-12-09-ai-3d-module-glass-after.png) | ![Exploded with Materials · Outline: the parts apart, the battery ringed in brand; the bar BT1 1S Li-Po 1000 mAh with Add to chat over the bottom bar](docs/changelog/2026-12-09-ai-3d-module-picked-after.png) |
+
+---
+
+## CL-087 AI workspace: the PCB's layers and its design check
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, the **PCB** tab, flat (2D) and in 3D.
+
+### What to build
+
+**Layers**
+
+- [ ] Top left **Layers ▾**: Top Layer, Bottom Layer, Top Silkscreen, Bottom Silkscreen, Board Outline, each with a switch; the button says "Layers · 1 hidden" when one is off.
+- [ ] It changes the view only, nothing is saved; the same layers stay hidden in 3D (there the Board Outline is the board itself). Leaving the tab or pressing Edit manually shows every layer again.
+
+**The facts and the check**
+
+- [ ] Bottom left: "6 parts · 57.0 × 38.0 mm · ✓ Design check: no problems", or "⚠ Design check: 2 problems". On a narrow canvas the counts give way first; the check always stays.
+- [ ] The check is the PCB software's own design rule check (the same as its Run DRC: design rules, net classes, length groups, pad pairs) plus a manufacturing check at a standard two-layer fab's minimums: holes 0.3 mm, 0.13 mm of copper round a plated hole, tracks 0.127 mm, copper 0.2 mm inside the edge. Every board the build makes passes.
+
+**The design check panel**
+
+- [ ] The check is a button that opens the panel at the canvas's right (280 px, the full height, kept in full screen) when the canvas has room; else a drawer (full width on a phone). ✕ or Esc closes it.
+- [ ] Its head: "Design rules: no problems" (or "1 problem"), "Manufacturing check passed.", "Checked just now · 12 rules", **Run again**, and a filter "All (12) ▾" (All · Problems · Passed).
+- [ ] A card per rule or finding: its mark and words, a badge (Error · Warning · Passed), its group (Design rules, Connections, Net classes, Manufacturing) and the rule's id in mono (clearance, disconnect, dfm-ring).
+- [ ] A rule that passed says what it held the board to ("Copper on different nets keeps at least 0.102 mm apart.").
+- [ ] A finding says what is wrong in plain words ("DIN isn't joined up: 2 separate pieces") and where: "Net DIN" or "Footprint U1", with "X 42.00, Y 17.65 mm" from the board's corner, and a button to **Select it on the board**.
+- [ ] No Add to chat and no Ignore in the panel: every finding counts.
+
+**Select it on the board**
+
+- [ ] It picks the finding as a click picks a part: a part's finding picks the part; a net in pieces lights the net's copper, frames where its pieces part in the dashed selection line, rings that spot once and fits the view round it (never nearer than 28 mm across). In the drawer the drawer closes first; from 3D the board goes flat first.
+- [ ] The picked finding has the part bar: "Net DIN  DIN isn't joined up: 2 separate pieces" with **Add to chat** (a tag with a warning mark; the box asks "What should change to fix it?") and **View on schematic** (the net's wires, labels and pins picked there; its bar has View on PCB back).
+- [ ] It stays picked in 3D: the copper in the selection colour, the dashed frame on the board, the same bar. Back in 2D it is still picked. Esc or a click on nothing lets it go.
+
+**2D and 3D have the same controls**
+
+- [ ] Layers, the facts with the check and its panel, picking a part (a body in 3D), − % + (in 3D the camera steps and % fits the board), full screen and Edit manually.
+
+**The check's result goes into the build**
+
+- [ ] The conversation says it once per board: "RC Car · PCB: the design check passed, no problems." or "…found 2 problems. They are under Issues to review."
+- [ ] It answers the build's "Design rule checks have not run" issue: passed, the issue goes; problems, the issue says "The design check found 2 problems on the board — {first}, and 1 more." with **Fix the board**; not run yet, "It runs on the routed board when you open the PCB" with **Open the PCB**.
+- [ ] A newer version is unchecked until its PCB is shown.
+
+### Design
+
+- Layers: DS Menu with Toggle rows. The facts in small tertiary text with a mark in the success or warning icon colour.
+- Panel: 280 px (the layout's card width) on bg-surface with a hairline on its left; A01 Button secondary sm for Run again, a DS Menu for the filter, one card per rule or finding, DS Badge success / warning / error, the rule id in the mono font; DS Drawer when the canvas is under 720 px.
+- The lit net and the dashed frame use the PCB software's selection colour; the ring is icon/brand.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| | |
+| --- | --- |
+| ![The Layers menu open over the board: Top Layer, Bottom Layer, Top Silkscreen, Bottom Silkscreen and Board Outline, each switched on](docs/changelog/2026-12-09-ai-pcb-layers-after.png) | ![The design check panel docked at the right: Design rules: no problems, Manufacturing check passed., Checked 35 min ago · 12 rules, Run again, All (12), then cards Copper clearance, Track width, Via size, Net length, Every net joined, No loose copper, each Passed with its group and rule id](docs/changelog/2026-12-09-ai-design-check-after.png) |
+| ![A finding selected on the board: the DIN net lit between M1 and M2 inside a dashed frame; the bar Net DIN, DIN isn't joined up: 2 separate pieces, Add to chat, View on schematic; the panel with Design rules: 1 problem and the Warning card with Net DIN, X 48.25, Y 25.27 mm](docs/changelog/2026-12-09-ai-design-check-finding-after.png) | |
+
+---
+
+## CL-086 AI workspace: the Schematic and PCB as real drawings, and picking a part on them
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, the **Schematic** and **PCB** tabs (Schematic and Board in [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)).
+
+### What to build
+
+**The drawings themselves**
+
+- [ ] Both tabs are the project's own PCB software in a read-only view (only the drawing, no menus or tools; drag pans), on the build's own documents, fitted to the whole sheet (with its title block) or the whole board, and fitted again when the canvas resizes.
+- [ ] The Schematic sheet puts the parts in four titled blocks, Connectors · Power · Controller · Peripherals, on the smallest page that fits, with the title block filled (the product's name, revision, sheet, date, page size).
+- [ ] Every IC is a real symbol: its body sized to its pins, the pins named, the designator over it and the value under it, supplies and ground on the left, outputs and signals on the right, power flags on their wires and signal names on their wires.
+- [ ] A small build is drawn up to 1.6× larger to fill its page, in one row of blocks or a two-row grid, whichever is larger.
+- [ ] The PCB: the board fitted to its parts, a mounting hole in each corner, the product's name on the silkscreen.
+- [ ] Every part sits on the board as its real package, at true size, its pins on the pads its datasheet names: USB-C and micro-USB sockets with the mouth past the board's edge, SOT-223 and SOT-23 regulators, TQFP, QFN and SSOP chips, ESP32, ESP-12, Pico and Nano modules with the antenna on the board's edge and no copper under it, sensors in their own packages, a serial flash on SOIC-8, crystals, LEDs, a CR2032 holder, JST-PH or 2.54 mm headers for wired parts. A name no rule knows keeps a SOIC-8 stand-in and the build's notice says so.
+- [ ] Every connection, power and ground too, is routed on two layers: the top mostly across, the bottom mostly up and down, vias where they cross, 45° corners, 10 mil signal and 20 mil power tracks. An airwire only where no route exists.
+- [ ] The 3D board, the exports and the parts list read the same packages.
+- [ ] Parts list fixes found on the way: a memory chip filed as passive is an IC on 3V3; a heat sink is hardware off the board; a USB-C power board brings the power in when no socket does.
+- [ ] A board drawn the older way and never changed is drawn again when it opens; one edited by hand is kept.
+
+**The canvas**
+
+- [ ] Top right **Edit manually** alone ([CL-085](#cl-085-ai-workspace-edit-a-piece-by-hand-inside-its-own-canvas)). Bottom centre one view bar: the PCB's **2D · 3D**, − % +, full screen.
+- [ ] The Schematic: **Jump to section ▾** at the top left (Whole sheet, then each titled block; hidden with fewer than two blocks). Bottom left "6 parts · 4 nets" and "✓ Electrical check: no problems", or "⚠ Electrical check: 1 warning" as a menu whose rows open the part each note is about.
+- [ ] The facts, the view bar and the hint stay on one line down to a 600 px canvas; below it they stack. The counts hide under a 768 px canvas.
+
+**Picking a part**
+
+- [ ] A click picks a part (a pin or a label picks its symbol). A small bar over the view bar names it ("U1 ESP32 microcontroller") with **Add to chat** and **View on PCB** (on the PCB: **View on schematic**).
+- [ ] Picking never puts a tag in the chat box. Add to chat does, then reads "In the chat".
+- [ ] View on PCB / View on schematic opens the other tab with the same part picked and zoomed to it.
+- [ ] With nothing picked, a quiet "Click a part to pick it" at the bottom right, on the view bar's line (not on a canvas under 600 px). Esc or a click on nothing lets the part go.
+- [ ] A change asked about a picked part thinks "Finding U1 on the schematic" (or "on the PCB").
+
+### Design
+
+- The drawing in the PCB software's own colours; the bars as small DS surfaces (bg-surface, border, radius lg) with small ghost buttons, 8 px off the canvas's edges; DS Menu for Jump to section and the check's notes; the facts and the hint in small tertiary text.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| | |
+| --- | --- |
+| ![The Schematic tab: four titled blocks Connectors, Power, Controller and Peripherals with real symbols and power flags, the title block RC Car · Schematic sheet; U1 picked with its frame; the bar U1 ESP32 microcontroller · Add to chat · View on PCB; bottom left 6 parts · 4 nets · Electrical check: no problems; Jump to section top left, Edit manually top right](docs/changelog/2026-12-09-ai-schematic-part-picked-after.png) | ![Jump to section open: Whole sheet, Connectors, Power, Controller, Peripherals](docs/changelog/2026-12-09-ai-schematic-jump-after.png) |
+| ![The PCB tab: the routed board RC CAR with mounting holes, the ESP32 module and the other parts in their packages, top tracks across and bottom tracks up and down; Layers top left, 2D · 3D, 156 % and full screen at the bottom; 6 parts · 57.0 × 38.0 mm · Design check: no problems](docs/changelog/2026-12-09-ai-pcb-view-after.png) | |
+
+---
+
+## CL-085 AI workspace: edit a piece by hand inside its own canvas
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, the **Schematic**, **PCB**, **3D Module** and **Firmware** tabs.
+
+### What to build
+
+**Edit manually**
+
+- [ ] Each of the four has **Edit manually** at the top right of its canvas (in the Firmware's path line). A piece already edited says "Edited by hand".
+- [ ] Pressing it turns the same canvas into the editor, on that one part: no dialog, no new page. The Schematic and PCB open in the project's PCB software (the PCB on its flat board), the 3D Module in the 3D editor, the Firmware in the code editor's Code Development. The editor's other parts are shut.
+- [ ] The top bar shows "Editing the Schematic by hand · **Cancel** · **Save**" where Download and Save were; the piece tabs and the sliders go; the run's and product's names are plain words.
+- [ ] The conversation folds to its strip; the editor has no left icon rail; the PCB software's navigator and the 3D editor's project panel start folded (a tab at the edge opens them). The app's sidebar and the phone bar can't be used until Cancel or Save (shown at the disabled opacity).
+- [ ] The editor's own menus stay, made compact (its search is an icon).
+- [ ] While a piece is edited the chat is read only: every control in the conversation, the card above the box and the box itself is off; the box says "The chat waits until you Save or Cancel the Schematic edit."; the words still scroll and the column can still be hidden.
+- [ ] Below 768 px the editors don't fit: the button waits and says "Edit on a computer". Down to a 360 px canvas it keeps its words; narrower it is an icon.
+
+**Save and Cancel**
+
+- [ ] Save with a change keeps it, goes back to the same tab, and the conversation says "Schematic: edited by hand." ("RC Car · Schematic: edited by hand." with several products). The view shows the edit and "Edited by hand"; the 3D Module shows a picture of the edited model.
+- [ ] Save or Cancel with nothing changed goes straight back. What an editor writes by itself when it first opens is not a change.
+- [ ] Cancel after a change asks "Discard your changes to the Schematic?" (**Discard changes** · **Keep editing**) and puts the documents back. Another tab or product while editing asks the same.
+- [ ] When the run is saved to a project, its edited documents go with it.
+- [ ] The schematic's sheet (name, border, title block and its info) is kept with the drawing, so a sheet's title survives a reload.
+
+### Design
+
+- Edit manually: A01 Button secondary with the edit icon, alone at the canvas's top right; "Edited by hand" in small tertiary text.
+- The editing bar in the top bar: its words in small secondary text, Cancel secondary and Save primary at the top bar's 28 px; Discard is the DS M11 Confirm Dialog.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The Schematic edited inside the workspace: the top bar says Drone / Compact Drone and Editing the Schematic by hand with Cancel and Save; the PCB software fills the canvas with its menus, the Schematic · PCB switch, its tool palette, the four-block sheet and the Properties panel; the conversation folded to its strip](docs/changelog/2026-12-09-ai-edit-manually-after.png)
+
+---
+
+## CL-084 AI workspace: the piece tabs in the top bar and the piece filling the canvas
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`.
+
+The workspace laid out as the agent screen the developers have: one top bar with the pieces as tabs, the conversation in its own design, the piece filling the canvas. The pieces' own canvases are in [CL-085](#cl-085-ai-workspace-edit-a-piece-by-hand-inside-its-own-canvas)–[CL-089](#cl-089-ai-workspace-the-firmware-as-a-real-project-with-its-files-and-folders).
+
+### What changed from CL-081 (never built: build this one)
+
+- The pieces are tabs in the top bar, renamed: Schematic · PCB · 3D Module · Concept · BOM · Firmware (were 3D model, Schematic, Board, Picture, Code, Parts under the header).
+- The right rail is gone: Issues to review, Versions and Steps and costs are in one drawer behind the sliders button; the downloads are the top bar's Download.
+- The top bar no longer says "Built in …", "Steps and costs" or "{n} need you"; the sliders carry a dot while something waits.
+- Several products open on the first product; All products is the first entry of the product menu.
+- The piece fills the canvas with no tab row; zoom and full screen in one bar at the bottom.
+- The conversation keeps its design, with a few additions: "/" for a piece, Stop and Continue, answers typed in the box, the quality under a change you typed.
+- Everything is more compact: a 40 px top bar and 12 px words in the conversation.
+
+### What to build
+
+**The top bar (40 px)**
+
+- [ ] The product's picture, the run's name ▾ (your newest AI runs and See all in History), with several products "/ {product} ▾" (All products, then each product).
+- [ ] Then the piece tabs, names only: Schematic · PCB · 3D Module · Concept · BOM {n} · Firmware. The one in view is filled in the brand colour. A piece on its way shows a spinner, a stopped one a stop mark, one that didn't finish an error mark.
+- [ ] A check's ⚠ on a tab is a button: its headline as a tooltip; pressing it brings that issue's card above the chat box with the piece's tag in the box.
+- [ ] On the right: **Download {n}** (every ready file as one .zip), the theme switch, the sliders (a dot while a question or issue waits) and **Save** → **Publish**, the only primary.
+- [ ] One line while the bar has 880 px of its own; narrower, the tabs take a row of their own that slides sideways with no scroll bar.
+
+**The sliders drawer**
+
+- [ ] One drawer, "Steps and costs": Issues to review, Versions (Restore · Free) and every step with its time and credits.
+
+**The canvas**
+
+- [ ] The piece fills the column, no tab row above it.
+- [ ] One view bar at the bottom centre: the PCB's 2D · 3D, − % +, full screen; Edit manually alone at the top right. The bars sit 8 px off the canvas's edges.
+
+**The conversation's additions**
+
+- [ ] "/" after the Steps and costs icon (or typed first in the box) lists the product's pieces (and its products); the one picked becomes a tag in the box and in your bubble, and the change is about it.
+- [ ] While the build works, Send is **Stop**. Stopped: "You stopped the build. Nothing more runs or is charged." with **Continue**; the build card's rows say Stopped (no spinners) and the tabs a stop mark.
+- [ ] Words typed in the box answer what waits: "ok" keeps the suggestion, an option's name picks it, "go" / "no" a priced change, "fix it" / "keep it" an issue, "continue" after Stop, "try again" after a failure; anything else is a change. A change typed while the build works waits ("Changes open once this build finishes…").
+- [ ] A change you typed shows its quality under your bubble.
+
+**Compact**
+
+- [ ] Top bar 40 px; conversation and drawer heads 40 px; tabs, Download, theme, sliders and Save 28 px.
+- [ ] The conversation in sm 12 text throughout (turns, bubbles, the card above the chat box with its headline by weight only, the chat box), insets 12 px, turns 12 px apart.
+- [ ] The build card's piece rows 28 px with 24 px controls (32 on touch).
+- [ ] Below 320 px of the chat box, Quality is its icon alone (still the menu), so Send always fits.
+
+### Design
+
+- Top bar on bg-surface with a hairline under it; piece tabs 28 px, radius md, sm 12 semibold (the one in view bg-brand with text-on-brand, the others text-secondary); A01 Button secondary for Download, ghost buttons for theme and sliders, A01 Button primary for Save, all at 28 px.
+- Drawer = DS Drawer. The view bar: a small DS surface (bg-surface, border, radius lg) with ghost icon buttons and the zoom in tabular figures.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The workspace at 1024: one top bar with RC Car ▾ / RC Car ▾, the tabs Schematic (filled), PCB with its warning mark, 3D Module, Concept, BOM 6, Firmware, then Download 3, theme, sliders with a dot and Save; the conversation with the build card's piece rows and the question card above the chat box; the schematic filling the canvas with Edit manually top right and the zoom bar at the bottom](docs/changelog/2026-12-09-ai-agent-header-1024-after.png)
 
 ---
 
@@ -241,6 +681,8 @@ A new feature, so there is no before.
 ## CL-081 AI workspace: one page from your idea to a built product
 
 **In the prototype:** 6 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-084](#cl-084-ai-workspace-the-piece-tabs-in-the-top-bar-and-the-piece-filling-the-canvas) to [CL-091](#cl-091-ai-workspace-pieces-take-shape-on-the-canvas-one-frame-per-picture-a-thin-progress-line)** (9 December 2026): the pieces are tabs in the top bar (Schematic · PCB · 3D Module · Concept · BOM · Firmware), the right rail moves into one drawer, each piece has its own canvas (Edit manually, real drawings, the design check, views and materials, the firmware project), IDEEZA AI asks what the idea needs before it draws, a part picked in a view goes to the chat only with Add to chat, and Try again carries no "Free" tag. It was never built: where they differ, build those.
 
 **Screen:** `/ai/<id>`, opened by Home's **Generate with AI** and by a project's **Add a product › Build with AI** ([CL-021](#cl-021-add-a-product--build-with-ai-uses-homes-ai-chat-box)). AI chats started before it still open in the concept chat (`/chat/<id>`). History lists every run and opens it here.
 
