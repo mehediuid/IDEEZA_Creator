@@ -25,6 +25,8 @@ import { editorHref, resumeProductOf } from "@/lib/manual/editor-scope";
 import { productRowsOf } from "@/lib/manual/project-read";
 import type { EditorScope } from "@/lib/manual/p2-types";
 import { useEditorSave } from "./editor-save";
+import { stepLockReason, useHandLock } from "./hand-edit-lock";
+import { useEditorPlace } from "./editor-place";
 
 // Left-rail item key → flow step. The 3D rail item keys as "3d" while its flow
 // step is "three". Shared by every editor rail so they navigate identically.
@@ -54,10 +56,14 @@ export function useStepNav() {
   const router = useRouter();
   const { activeProject, activeProductId } = useManualProjects();
   const save = useEditorSave();
+  // Opened from IDEEZA AI's Edit manually: only that part is open (hand-edit-lock.tsx).
+  const lock = useHandLock();
+  const lockedOf = (step: keyof ManualFlowState) => stepLockReason(lock, step);
 
   const hrefFor = (step: keyof ManualFlowState) =>
     activeProject ? stepHrefFor(activeProject, activeProductId, step) : "/";
   const go = (step: keyof ManualFlowState) => {
+    if (lockedOf(step)) return;
     if (step === "brief" && save) {
       save();
       return;
@@ -65,7 +71,7 @@ export function useStepNav() {
     router.push(hrefFor(step));
   };
 
-  return { go, hrefFor, activeProject };
+  return { go, hrefFor, activeProject, lockedOf };
 }
 
 export type EditorScopeInfo = {
@@ -80,6 +86,8 @@ export type EditorScopeInfo = {
 /** The product the editor holds, or null outside a product editor (the
  *  Brief, or before the scope is applied). */
 export function useEditorScope(): EditorScopeInfo | null {
+  // Inside the AI workspace's canvas the product is the place's: its saved row, or the run before it is saved.
+  const place = useEditorPlace();
   const { activeProject, activeProductId } = useManualProjects();
   const rows = activeProject ? productRowsOf(activeProject) : [];
   const row = activeProductId ? rows.find((r) => r.id === activeProductId) : undefined;
@@ -93,8 +101,9 @@ export function useEditorScope(): EditorScopeInfo | null {
     () => (projectId && productId ? { projectId, productId } : null),
     [projectId, productId],
   );
-  return React.useMemo(
+  const own = React.useMemo(
     () => (scope && headRowId ? { scope, headRowId, productName } : null),
     [scope, headRowId, productName],
   );
+  return place?.scope ?? own;
 }

@@ -90,6 +90,7 @@ import { useSettings } from "@/lib/settings/use-settings";
 import { BellCount, NoticeBell, bellLabelOf } from "@/components/notifications/notice-bell";
 import { NoticePanelBody, onPanelKeyDown } from "@/components/notifications/notice-panel";
 import { useAttentionElsewhere, useNotices, useToastGate } from "@/components/notifications/use-notices";
+import { useNavHeld } from "@/components/dashboard/nav-hold";
 
 // `href: null` is a section with no page behind it yet. It stays in the list,
 // so the shape of the product is visible, but it says it is not open rather
@@ -172,6 +173,9 @@ export function DashboardSidebar({
   onOpenSearch: () => void;
 }) {
   const [collapsed, toggleCollapsed] = useSidebarCollapsed();
+  // Held while a page keeps the person in one task (nav-hold.ts: a piece edited by hand in IDEEZA AI): nothing here
+  // can be clicked or reached with Tab, and it shows so at the DS disabled opacity, until the task ends.
+  const held = useNavHeld();
   // The page the drawer was opened on. A drawer is for getting somewhere, so
   // arriving closes it: once the path changes it no longer matches.
   const pathname = usePathname();
@@ -190,18 +194,21 @@ export function DashboardSidebar({
       <MobileBar
         onOpenMenu={() => setDrawerOpen(true)}
         onOpenSearch={onOpenSearch}
+        held={held}
       />
       {/* Blog results are said once when they arrive, on any page and any width. */}
       <BlogNewsAnnouncer />
       <aside
         aria-label="Primary navigation"
         data-collapsed={collapsed}
+        inert={held}
         // Collapses at once rather than animating its width: a width
         // animation re-lays the whole page out on every frame, and a panel
         // toggle is a state change that needs no choreography.
         className={[
           "hidden h-full shrink-0 flex-col border-r border-border bg-bg-page md:flex",
           collapsed ? "w-[var(--layout-sidebar-collapsed)]" : "w-[var(--layout-sidebar)]",
+          held ? "opacity-[var(--opacity-disabled)]" : "",
         ].join(" ")}
       >
         <SidebarBody
@@ -277,12 +284,20 @@ function SidebarBody({
 function MobileBar({
   onOpenMenu,
   onOpenSearch,
+  held,
 }: {
   onOpenMenu: () => void;
   onOpenSearch: () => void;
+  held?: boolean;
 }) {
   return (
-    <div className="flex h-[48px] shrink-0 items-center gap-4 border-b border-border bg-bg-page px-6 md:hidden">
+    <div
+      inert={held}
+      className={[
+        "flex h-[48px] shrink-0 items-center gap-4 border-b border-border bg-bg-page px-6 md:hidden",
+        held ? "opacity-[var(--opacity-disabled)]" : "",
+      ].join(" ")}
+    >
       <button
         type="button"
         onClick={onOpenMenu}

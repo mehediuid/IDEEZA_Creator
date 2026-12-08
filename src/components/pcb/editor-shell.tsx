@@ -8,9 +8,12 @@
 
 import * as React from "react";
 import { useTheme } from "@/components/theme-provider";
+import { useEditorPlace } from "@/components/manual/editor-place";
 
 export function EditorShell({ children }: { children: React.ReactNode }) {
   const { resolvedTheme } = useTheme();
+  // Inside the AI workspace's canvas (editor-place.tsx) it fills that canvas, not the window.
+  const place = useEditorPlace();
   return (
     // suppressHydrationWarning: the server can't know the client's
     // prefers-color-scheme so it always emits data-theme="light"; the
@@ -23,7 +26,7 @@ export function EditorShell({ children }: { children: React.ReactNode }) {
       className="pcb-app"
       data-theme={resolvedTheme}
       style={{
-        position: "fixed",
+        position: place ? "absolute" : "fixed",
         inset: 0,
         background: "var(--color-bg-page)",
         color: "var(--color-text-primary)",

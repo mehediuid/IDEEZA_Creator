@@ -975,7 +975,7 @@ const KIND_TO_TYPE: Record<string, string> = {
   inductor: "Component", diode: "Component", ic: "Component", connector: "Component",
   // schematic sample symbols + converted PCB footprint glyphs are all components
   resistorBox: "Component", opamp: "Component", currentSource: "Component", crystal: "Component",
-  fp0805: "Component", fpSOD123: "Component", fpSOT23: "Component", fpSOIC8: "Component",
+  fp0805: "Component", fpSOD123: "Component", fpSOT23: "Component", fpSOIC8: "Component", fpLand: "Component",
   // schematic electrical
   wire: "Wire", bus: "Bus",
   net: "Nets", netLabel: "Net Label", netFlag: "Net Flag",

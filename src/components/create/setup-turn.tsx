@@ -29,6 +29,9 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { CreditBadge } from "@/components/credits/credit-badge";
+import { BuyCreditsButton } from "@/components/credits/buy-credits";
+import { buttonVariants } from "@/components/ideeza/button";
+import { cn } from "@/lib/utils";
 import { CanvasFooter } from "./canvas-footer";
 import type { Companion } from "@/lib/create/companions";
 import type { SetupAnswer } from "@/lib/create/history";
@@ -58,11 +61,19 @@ export function SetupTurn({
   onAnswer,
   perProduct = 1,
   startLabel = "Start drawing",
+  balance,
+  onCost,
 }: {
   /** What each ticked product costs to start: one drawing here, the whole
    *  product in the AI workspace (drawing and build together). */
   perProduct?: number;
   startLabel?: string;
+  /** The credits there are, once known (AI workspace). When the ticked products cost more,
+   *  Start waits with the reason and Buy credits beside it (owner 2026-12-08: "start button
+   *  kaj korena" — it did nothing and said nothing). Left out, Start is never held here. */
+  balance?: number;
+  /** Told what the ticked products cost, each time it changes (the AI workspace's credit notice reads it). */
+  onCost?: (credits: number) => void;
   prompt: string;
   status: "loading" | "asking" | "answered";
   companions: Companion[];
@@ -106,6 +117,12 @@ export function SetupTurn({
     answered.current = true;
     onAnswer({ projectId: addTo?.id ?? "", projectName: "", picked: [] });
   }, [answersItself, addTo, onAnswer]);
+  // What the ticked products cost, told to the page each time a tick changes it.
+  const ticked = companions.filter((c) => picked.has(c.id)).length + 1;
+  const choosing = status === "asking" && companions.length > 0;
+  React.useEffect(() => {
+    if (choosing) onCost?.(ticked * perProduct);
+  }, [choosing, ticked, perProduct, onCost]);
 
   if (status === "loading" || answersItself) {
     return (
@@ -125,6 +142,8 @@ export function SetupTurn({
   }
 
   const extra = companions.filter((c) => picked.has(c.id));
+  const cost = (extra.length + 1) * perProduct;
+  const short = balance !== undefined && cost > balance;
   return (
     <Card>
       <Question
@@ -161,10 +180,12 @@ export function SetupTurn({
       </Question>
       <Footer
         note={countNote(extra.length + 1, companions.length + 1)}
-        credits={(extra.length + 1) * perProduct}
+        credits={cost}
         spends
         label={startLabel}
-        ready
+        ready={!short}
+        reason={short ? shortWords(extra.length + 1, balance ?? 0, perProduct) : undefined}
+        buy={short ? cost - (balance ?? 0) : undefined}
         onGo={() => onAnswer({ projectId: addTo?.id ?? "", projectName: "", picked: extra.map((c) => c.id) })}
       />
     </Card>
@@ -271,6 +292,7 @@ function Footer({
   label,
   ready,
   reason,
+  buy,
   onGo,
 }: {
   note: string;
@@ -281,6 +303,8 @@ function Footer({
   label: string;
   ready: boolean;
   reason?: string;
+  /** Credits short: Buy credits beside the reason, opened for this many. */
+  buy?: number;
   onGo: () => void;
 }) {
   // Not ready: the reason takes the note's place, where a keyboard, a screen
@@ -291,7 +315,7 @@ function Footer({
   const blocked = !ready && !!reason;
   return (
     <CanvasFooter>
-      <div className="flex w-full items-center justify-end gap-6 pt-1">
+      <div className="flex w-full flex-wrap items-center justify-end gap-6 pt-1">
         <span
           id={blocked ? reasonId : undefined}
           className="inline-flex items-center gap-3 text-sm text-text-tertiary"
@@ -299,6 +323,16 @@ function Footer({
           {blocked ? reason : note}
           {!blocked && credits !== undefined && !spends && <CreditBadge credits={credits} />}
         </span>
+        {blocked && buy !== undefined && (
+          // Over the chat box the credit notice says it with its own Buy credits; below 768 the chat is
+          // another tab, so the card carries the way out itself.
+          <BuyCreditsButton
+            need={Math.max(1, buy)}
+            className={cn(buttonVariants({ hierarchy: "secondary", size: "md" }), "md:hidden")}
+          >
+            Buy credits
+          </BuyCreditsButton>
+        )}
         <button
           type="button"
           aria-disabled={!ready}
@@ -317,6 +351,16 @@ function Footer({
       </div>
     </CanvasFooter>
   );
+}
+
+/** Why Start waits, beside it. The credit notice over the chat box says what it needs and what there is
+ *  ("This needs 24 credits. You have 18."); here, the way out with what is ticked ("Enough for 2 of 3 products. Untick one, or buy credits."). */
+function shortWords(chosen: number, balance: number, perProduct: number): string {
+  const fit = Math.floor(balance / Math.max(1, perProduct));
+  const off = chosen - fit;
+  return chosen > 1 && fit >= 1
+    ? `Enough for ${fit} of ${chosen} products. Untick ${off === 1 ? "one" : off}, or buy credits.`
+    : "Not enough credits to start.";
 }
 
 /** How many products are ticked out of how many the idea can have (owner,

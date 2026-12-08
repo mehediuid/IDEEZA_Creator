@@ -13,7 +13,9 @@ import dynamic from "next/dynamic";
 import { AiChatPanel, AI_BOT_ICON, hasAiHandoff } from "./ai-chat";
 import { C } from "@/lib/pcb/colors";
 import { DEFAULT_FILES, langForFile, type FileEntry } from "@/lib/code/files";
+import { baseNameOf, fileTreeOf, visibleRowsOf } from "@/lib/code/file-tree";
 import { useEditorScope } from "@/components/manual/use-step-nav";
+import { useEditorPlace } from "@/components/manual/editor-place";
 import { editorDocKey } from "@/lib/manual/editor-scope";
 import { readSettings } from "@/lib/settings/prefs";
 import { useSettings } from "@/lib/settings/use-settings";
@@ -262,6 +264,10 @@ type TerminalLine = { kind: "out" | "in"; text: string };
 export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: number; leftOffset?: number }) {
   // The app is keyed by product, so the key is fixed for this mount.
   const editor = useEditorScope();
+  // Inside IDEEZA AI's canvas the files are the product's: the explorer names it, and the window's centred title
+  // (which the narrower canvas pushes onto the menus) gives way to the workspace's bar ("Editing the Firmware…").
+  const place = useEditorPlace();
+  const projectName = place?.scope.productName ?? "Discord Bot";
   const storageKey = editor ? editorDocKey("code.files", editor.scope) : null;
   const [files, setFiles] = React.useState<FileEntry[]>(() => loadFiles(storageKey));
   const [activeName, setActiveName] = React.useState<string>(() => loadFiles(storageKey)[0]?.name || "bot.py");
@@ -313,6 +319,26 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
     if (val === undefined || !activeFile) return;
     setFiles((fs) => fs.map((f) => (f.name === activeFile.name ? { ...f, content: val } : f)));
   };
+
+  // The explorer's folders: every one open to start with; a folder the maker shut stays shut.
+  const fileTree = React.useMemo(() => fileTreeOf(files.map((f) => f.name)), [files]);
+  const [shutFolders, setShutFolders] = React.useState<ReadonlySet<string>>(() => new Set());
+  const openFolders = React.useMemo(() => {
+    const all = new Set<string>();
+    for (const f of files) {
+      const parts = f.name.split("/").slice(0, -1);
+      parts.forEach((_, i) => all.add(parts.slice(0, i + 1).join("/")));
+    }
+    for (const p of shutFolders) all.delete(p);
+    return all;
+  }, [files, shutFolders]);
+  const toggleFolder = (path: string) =>
+    setShutFolders((s) => {
+      const next = new Set(s);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
+      return next;
+    });
 
   const newFile = () => {
     const base = window.prompt("New file name (e.g. main.py)") || "";
@@ -470,7 +496,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
               onAction={runMenu}
             />
           ))}
-          <div
+          {!place && <div
             style={{
               position: "absolute",
               left: "50%",
@@ -482,7 +508,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
             }}
           >
             {activeFile?.name || "—"} — IDEEZA Code
-          </div>
+          </div>}
           <div style={{ marginLeft: "auto" }}>
             <ChooseLanguage
               value={activeFile?.language || "plaintext"}
@@ -574,7 +600,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
               }}
             >
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 var(--spacing-2)" }}>
-                <span style={{ fontSize: "var(--font-size-sm)", fontWeight: 700, color: C.text }}>Discord Bot</span>
+                <span style={{ fontSize: "var(--font-size-sm)", fontWeight: 700, color: C.text }}>{projectName}</span>
                 <button
                   onClick={(e) => { e.stopPropagation(); newFile(); }}
                   style={{ background: "transparent", border: "none", fontSize: "var(--font-size-lg)", color: C.body, cursor: "pointer", padding: 0 }}
@@ -583,25 +609,54 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
                   +
                 </button>
               </div>
-              {files.map((f) => (
-                <div
-                  key={f.name}
-                  onClick={() => openFile(f.name)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "var(--spacing-2)",
-                    padding: "var(--spacing-2) var(--spacing-3)",
-                    fontSize: "var(--font-size-sm)",
-                    background: activeName === f.name ? C.primary : "transparent",
-                    color: activeName === f.name ? "var(--color-text-on-brand)" : C.text,
-                    borderRadius: "var(--radius-sm)",
-                    cursor: "pointer",
-                  }}
-                >
-                  {f.name}
-                </div>
-              ))}
+              {/* Files named with their paths (a firmware project: src/, include/) sit in their folders, as a code
+                  editor's explorer shows them; a folder opens and closes. */}
+              {visibleRowsOf(fileTree, openFolders).map(({ node, depth }) =>
+                node.kind === "folder" ? (
+                  <div
+                    key={node.path}
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={openFolders.has(node.path)}
+                    onClick={() => toggleFolder(node.path)}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleFolder(node.path); } }}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "var(--spacing-2)",
+                      padding: "var(--spacing-2) var(--spacing-3)",
+                      paddingLeft: `calc(var(--spacing-3) + ${depth} * var(--spacing-6))`,
+                      fontSize: "var(--font-size-sm)",
+                      color: C.text,
+                      borderRadius: "var(--radius-sm)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <span aria-hidden style={{ color: C.body, width: "var(--spacing-5)" }}>{openFolders.has(node.path) ? "▾" : "▸"}</span>
+                    {node.name}
+                  </div>
+                ) : (
+                  <div
+                    key={node.path}
+                    onClick={() => openFile(node.path)}
+                    title={node.path}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "var(--spacing-2)",
+                      padding: "var(--spacing-2) var(--spacing-3)",
+                      paddingLeft: depth ? `calc(var(--spacing-3) + ${depth} * var(--spacing-6) + var(--spacing-5) + var(--spacing-2))` : undefined,
+                      fontSize: "var(--font-size-sm)",
+                      background: activeName === node.path ? C.primary : "transparent",
+                      color: activeName === node.path ? "var(--color-text-on-brand)" : C.text,
+                      borderRadius: "var(--radius-sm)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {node.name}
+                  </div>
+                ),
+              )}
             </div>
           )}
 
@@ -645,6 +700,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
                 return (
                   <div
                     key={name}
+                    title={name}
                     onClick={() => setActiveName(name)}
                     style={{
                       display: "flex",
@@ -659,7 +715,7 @@ export function DevEditor({ topOffset = 152, leftOffset = 74 }: { topOffset?: nu
                       fontWeight: 600,
                     }}
                   >
-                    {name}
+                    {baseNameOf(name)}
                     <span
                       onClick={(e) => { e.stopPropagation(); closeTab(name); }}
                       style={{ color: "var(--color-text-tertiary)", fontSize: "var(--font-size-md)" }}

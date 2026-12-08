@@ -6,6 +6,8 @@
 // placed-objects re-exports it, so the canvas keeps its existing import.
 
 import * as React from "react";
+import { SYM_LEAD, type IcSymbol } from "./ic-symbol";
+import type { Land } from "./build-land";
 // Supply rail (VCC / +5V / -5V / any named rail). The arrow is drawn 20 units
 // wide — the same span as the GND bar below — so a rail no longer reads as the
 // smallest thing on the sheet, and the name it carries is part of the symbol.
@@ -18,6 +20,102 @@ export function supplyGlyph(label: string) {
       <path d="M0 -7v16" fill="none" />
       <text x="0" y="-17.5" textAnchor="middle" fontSize={9} stroke="none" fontWeight={700}>{label}</text>
     </g>
+  );
+}
+
+const round1 = (v: number) => Math.round(v * 10) / 10;
+
+/** An IC drawn as a real symbol (ic-symbol.ts): the body with a faint fill, a lead out to each pin with its name
+ *  inside the body, the designator over the top-left corner and the part's name under the bottom-left corner. */
+export function icSymbolGlyph(sym: IcSymbol, ref?: string, value?: string) {
+  const { w, h } = sym;
+  const lead = sym.lead ?? SYM_LEAD;
+  const font = sym.font ?? 7;
+  return (
+    <g fontFamily="var(--font-family-body)">
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={2} fill="currentColor" fillOpacity={0.06} stroke="currentColor" strokeWidth={1.6} />
+      {sym.pins.map((p, i) => {
+        const s = p.side === "left" ? -1 : 1;
+        const edge = (s * w) / 2;
+        return (
+          <g key={i}>
+            <path d={`M${edge} ${p.dy}h${s * lead}`} stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" />
+            <text x={edge - s * (font * 0.6)} y={p.dy + font * 0.36} textAnchor={s < 0 ? "start" : "end"} fontSize={font} fill="currentColor" fillOpacity={0.85}>
+              {p.name}
+            </text>
+          </g>
+        );
+      })}
+      {ref && (
+        <text x={-w / 2} y={-h / 2 - font * 0.7} fontSize={round1(font * 1.3)} fontWeight={700} fill="currentColor">
+          {ref}
+        </text>
+      )}
+      {value && (
+        <text x={-w / 2} y={h / 2 + font * 1.6} fontSize={round1(font * 1.15)} fill="currentColor" fillOpacity={0.7}>
+          {value}
+        </text>
+      )}
+    </g>
+  );
+}
+
+/** A part's real land pattern (build-land.ts) at its true size, as a PCB program draws it: each pad in the copper's
+ *  colour — a through-hole pad with its drill — and, in the silkscreen's colour, the body's outline, the pin-1 mark and
+ *  a module's antenna end. `silk` null leaves the silkscreen out (its layer is hidden). */
+export function landGlyph(land: Land, silk: string | null) {
+  return (
+    <g>
+      {land.pads.map((p, i) =>
+        p.shape === "round" ? (
+          <ellipse key={i} cx={p.x} cy={p.y} rx={p.w / 2} ry={p.h / 2} fill="currentColor" />
+        ) : (
+          <rect
+            key={i}
+            x={p.x - p.w / 2}
+            y={p.y - p.h / 2}
+            width={p.w}
+            height={p.h}
+            rx={p.shape === "oval" ? Math.min(p.w, p.h) / 2 : Math.min(p.w, p.h) * 0.12}
+            fill="currentColor"
+          />
+        ),
+      )}
+      {land.pads.map((p, i) => (p.drill ? <circle key={`d${i}`} cx={p.x} cy={p.y} r={p.drill / 2} fill="var(--color-pcb-drill)" /> : null))}
+      {silk && (
+        <g stroke={silk} strokeWidth={1.5} fill="none" strokeLinecap="round">
+          {land.silk.map((s, i) =>
+            s.k === "rect" ? (
+              <rect key={i} x={s.x - s.w / 2} y={s.y - s.h / 2} width={s.w} height={s.h} strokeDasharray={s.dash ? "4 3" : undefined} />
+            ) : s.k === "line" ? (
+              <path key={i} d={`M${s.x1} ${s.y1}L${s.x2} ${s.y2}`} />
+            ) : s.k === "dot" ? (
+              <circle key={i} cx={s.x} cy={s.y} r={s.r} fill={silk} stroke="none" />
+            ) : (
+              <circle key={i} cx={s.x} cy={s.y} r={s.r} />
+            ),
+          )}
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** A net's name sitting on its wire, ending where the wire ends (`side`: the way the wire runs out of its pin; `size`:
+ *  its font, larger on a sheet drawn larger). */
+export function wireLabelGlyph(text: string, side: "left" | "right", size = 8) {
+  return (
+    <text
+      x={side === "right" ? -3 : 3}
+      y={-size * 0.44}
+      textAnchor={side === "right" ? "end" : "start"}
+      fontSize={size}
+      fontWeight={600}
+      fill="currentColor"
+      fontFamily="var(--font-family-body)"
+    >
+      {text}
+    </text>
   );
 }
 

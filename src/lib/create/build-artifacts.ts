@@ -68,6 +68,8 @@ const REF_PREFIX: Record<ConceptPartCategory, string> = {
 // What a part's own name says it is, tried in order: a driver or controller
 // before the motor or LED it drives, a relay before the switch it is, and a
 // "switching regulator" is no switch.
+/** A memory chip: serial flash, EEPROM, FRAM, SRAM. */
+export const MEMORY = /\bflash\b(?!\s*light)|eeprom|\bfram\b|\bp?sram\b|\bmemory\b|w25q\w*|at24c\w*|24lc\w*/;
 const BY_NAME: [RegExp, string][] = [
   [/crystal|xtal|resonator|oscillator/, "Y"],
   [/buzzer|piezo/, "BZ"],
@@ -78,6 +80,8 @@ const BY_NAME: [RegExp, string][] = [
   [/driver|controller|\besc\b|h-?bridge|pca9685/, "U"],
   [/diode|schottky|zener|\btvs\b/, "D"],
   [/\bleds?\b|ws2812|sk6812|neopixel/, "D"],
+  // A memory chip is an IC wherever it is filed — a "2 MB SPI flash" under Passive is no resistor.
+  [MEMORY, "U"],
   [/\bswitch(?:es)?\b|button|\btact\b/, "SW"],
   [/potentiometer|trimmer|\bpot\b/, "RV"],
   [/motor|stepper|servo|brushless|bldc|pump|\bfan\b/, "M"],
@@ -94,10 +98,10 @@ const PASSIVE: [RegExp, string][] = [
 
 // What holds, seals or houses a product is hardware (H), not a connector —
 // the screws, feet and magnets it sits on, a gasket, standoffs, its case,
-// and a printed body of any kind: a plate, a stand, a tray. A card or a
-// fuse holder is a socket, and stays J.
+// a heat sink or spreader, and a printed body of any kind: a plate, a stand,
+// a tray. A card or a fuse holder is a socket, and stays J.
 const HARDWARE =
-  /screw|bolt|\bnuts?\b|washer|standoff|spacer|feet|\bfoot\b|magnet|gasket|o-?ring|enclosure|housing|\bcase\b|\blid\b|bracket|sleeve|strap|hinge|\bclips?\b|\bbody\b|\bprinted\b|\bplate\b|\bstand\b|\bbase\b|\btray\b|(?<!card\s|fuse\s)\bholder\b/;
+  /screw|bolt|\bnuts?\b|washer|standoff|spacer|feet|\bfoot\b|magnet|gasket|o-?ring|enclosure|housing|\bcase\b|\blid\b|bracket|sleeve|strap|hinge|\bclips?\b|\bbody\b|\bprinted\b|\bplate\b|\bstand\b|\bbase\b|\btray\b|heat\s?(?:sink|spreader)s?|thermal pad|(?<!card\s|fuse\s)\bholder\b/;
 const CONNECTOR = /connector|jack|socket|port|plug|header|terminal/;
 const SWITCH = /\bswitch(?:es)?\b|button/;
 
@@ -158,7 +162,13 @@ export type Bom = {
 // many as its own name says — "N20 gear motor (x2)", the count the spec
 // sheet writes and the spec's size and draw already multiply in.
 function qtyFor(part: ConceptPart, index: number): number {
-  return part.category === "Passive" ? 2 + (index % 3) : qtyOf(part.name);
+  return isPassive(part) ? 2 + (index % 3) : qtyOf(part.name);
+}
+
+/** A resistor, capacitor or coil filed under Passive — not a memory chip filed there, which is an IC and counted as
+ *  its name says. */
+export function isPassive(part: { category: ConceptPartCategory; name: string }): boolean {
+  return part.category === "Passive" && !MEMORY.test(part.name.toLowerCase());
 }
 
 export function bomFor(job: ArtifactSource): Bom {
@@ -170,7 +180,7 @@ export function bomFor(job: ArtifactSource): Bom {
     // motors are M1–M4, with the count in its own column, not "(x4)" left in
     // the name beside it. A passive's quantity is the board's estimate, not
     // a count the concept named, so it keeps one designator.
-    const counted = part.category !== "Passive" && qty > 1;
+    const counted = !isPassive(part) && qty > 1;
     const first = (seen[prefix] ?? 0) + 1;
     seen[prefix] = first + (counted ? qty - 1 : 0);
     return {
@@ -180,7 +190,7 @@ export function bomFor(job: ArtifactSource): Bom {
       qty,
     };
   });
-  const passives = rows.filter((r) => r.category === "Passive").length;
+  const passives = rows.filter(isPassive).length;
   // Connectors and the mech hardware, by what each part is — its letter, J
   // or H — not the category it was filed under: a USB port filed under power
   // is a connector, and a switch filed with the connectors is not one.
@@ -347,14 +357,19 @@ export function netsFor(job: ArtifactSource): Nets {
   const nodes: NetNode[] = rows.map((r) => ({ id: r.ref, label: r.name }));
   const at = (c: ConceptPartCategory) => rows.filter((r) => r.category === c);
   const mcu = at("Microcontroller")[0];
+  // A USB-C power board filed under power (a PD trigger) is where the power comes in when no socket does.
+  const usbIn = placed.find(
+    ({ row, part }) => part.category === "Power Management" && /usb|type-?c/.test(part.name.toLowerCase()) && !/^J\d/.test(row.ref),
+  )?.row;
   // A port filed under power is where the power comes in, not what drops it.
-  const regulator = at("Power Management").find((r) => !/^J\d/.test(r.ref));
+  const regulator =
+    at("Power Management").find((r) => !/^J\d/.test(r.ref) && r !== usbIn) ?? at("Power Management").find((r) => !/^J\d/.test(r.ref));
   // The power comes in by the product's charge port — a USB socket, a
   // barrel jack — else by its first connector, else from its pack. The
   // first "Connector & mech" row used to be taken, and that was as often a
   // rubber foot or a printed plate, drawn feeding VBUS.
   const connector =
-    placed.find(({ part }) => isChargePort(part))?.row ?? rows.find((r) => /^J\d/.test(r.ref));
+    placed.find(({ part }) => isChargePort(part))?.row ?? rows.find((r) => /^J\d/.test(r.ref)) ?? usbIn;
   const pack = rows.find((r) => /^BT\d/.test(r.ref));
   const inlet = connector
     ? { ref: connector.ref, label: "VBUS 5V" }
@@ -377,6 +392,10 @@ export function netsFor(job: ArtifactSource): Nets {
   if (regulator && mcu) power(regulator.ref, mcu.ref, "3V3");
   for (const s of sensors) {
     if (regulator) power(regulator.ref, s.ref, "3V3");
+  }
+  // A memory chip runs off 3V3 beside the MCU.
+  for (const r of rows.filter((r) => /^U\d/.test(r.ref) && r !== mcu && r !== regulator && MEMORY.test(r.name.toLowerCase()))) {
+    if (regulator) power(regulator.ref, r.ref, "3V3");
   }
   for (const a of actuators) {
     if (inlet) power(inlet.ref, a.ref, inlet.label);
@@ -488,35 +507,52 @@ const UNADDRESSED: ConceptPartCategory[] = [
   "Connector & mech",
 ];
 
-export function firmwareFor(job: ArtifactSource): Firmware {
-  const base = slug(job.title).split("_").filter(Boolean).slice(0, 3).join("_");
-  const filename = `${base || "firmware"}.ino`;
+/** One unit the firmware drives, with its pin's name (`<symbol>_PIN`) and number. */
+export type FirmwareUnit = { part: ConceptPart; symbol: string; label: string; pin: number };
 
-  const includes = ["#include <Arduino.h>"];
-  for (const inc of [
-    ...job.parts.map((part) => INCLUDE_FOR[part.category]),
-    ...radioIncludes(job.parts),
-  ]) {
-    if (inc && !includes.includes(inc)) includes.push(inc);
-  }
-
+/** What the firmware is made of, worked out once for the sketch (firmwareFor) and the firmware project
+ *  (lib/code/firmware-project.ts): its name, the radio's libraries, the parts it drives and a pin for each unit. */
+export function firmwarePlanOf(job: ArtifactSource): {
+  base: string;
+  radio: string[];
+  addressed: ConceptPart[];
+  units: FirmwareUnit[];
+} {
+  const base = slug(job.title).split("_").filter(Boolean).slice(0, 3).join("_") || "firmware";
   const addressed = job.parts.filter(
     (p) => !UNADDRESSED.includes(p.category),
   );
   // A pin for each unit: four motors are four pins, not one
-  // TT_GEAR_MOTOR_X4_PIN for all of them.
+  // TT_GEAR_MOTOR_X4_PIN for all of them. The pins count up from 2 in parts order.
+  let pin = 2;
   const units = addressed.flatMap((part) => {
     const n = qtyOf(part.name);
-    if (n === 1) return [{ part, symbol: symbolFor(part.name), label: part.name }];
+    if (n === 1) return [{ part, symbol: symbolFor(part.name), label: part.name, pin: pin++ }];
     const name = unitName(part.name);
     return Array.from({ length: n }, (_, k) => ({
       part,
       symbol: `${symbolFor(name)}_${k + 1}`,
       label: `${name} ${k + 1} of ${n}`,
+      pin: pin++,
     }));
   });
+  return { base, radio: radioIncludes(job.parts), addressed, units };
+}
+
+export function firmwareFor(job: ArtifactSource): Firmware {
+  const { base, radio, addressed, units } = firmwarePlanOf(job);
+  const filename = `${base}.ino`;
+
+  const includes = ["#include <Arduino.h>"];
+  for (const inc of [
+    ...job.parts.map((part) => INCLUDE_FOR[part.category]),
+    ...radio,
+  ]) {
+    if (inc && !includes.includes(inc)) includes.push(inc);
+  }
+
   const defines = units.map(
-    (unit, i) => `#define ${unit.symbol}_PIN ${i + 2}`,
+    (unit) => `#define ${unit.symbol}_PIN ${unit.pin}`,
   );
 
   const setup = ["void setup() {", "  Serial.begin(115200);"];

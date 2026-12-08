@@ -8,6 +8,8 @@
 
 import * as React from "react";
 import { useStepNav } from "@/components/manual/use-step-nav";
+import { useHandLock } from "@/components/manual/hand-edit-lock";
+import { useEditorPlace, useEditorRail } from "@/components/manual/editor-place";
 import { EditorShell } from "@/components/pcb/editor-shell";
 import { TopBar } from "@/components/pcb/top-bar";
 import { CodeRail } from "@/components/code/code-rail";
@@ -71,8 +73,13 @@ function Caret({ dir }: { dir: "left" | "right" }) {
 }
 
 export function CodeApp() {
-  const { go: goStep } = useStepNav();
-  const [mode, setMode] = React.useState<CodeMode | null>(null);
+  const { go: goStep, lockedOf } = useStepNav();
+  // Opened from IDEEZA AI's Edit manually on the Firmware: straight into the code itself, not the picker.
+  const handLock = useHandLock();
+  // Inside IDEEZA AI's canvas the window is narrower: the mode switch would sit on the code window's title, so it
+  // goes to the pills' row at the bottom, in place of "Back to picker" (both pick the other way of writing code).
+  const inPlace = useEditorPlace() !== null;
+  const [mode, setMode] = React.useState<CodeMode | null>(() => (handLock?.step === "code" ? "develop" : null));
   const [pendingMode, setPendingMode] = React.useState<CodeMode | null>(null);
 
   // Layout offsets driven by mode (breadcrumb strip removed — chrome is just
@@ -81,8 +88,8 @@ export function CodeApp() {
   //   - blockly: chrome ends at 98
   const railTop = mode === "blockly" ? 98 : 62;
   const contentTop = railTop;
-  // No project panel in the Code module — content starts right after the rail.
-  const contentLeft = 74;
+  // No project panel in the Code module — content starts right after the rail (none inside IDEEZA AI's canvas).
+  const contentLeft = useEditorRail();
 
   const requestMode = (next: CodeMode) => {
     if (mode === null) {
@@ -105,7 +112,7 @@ export function CodeApp() {
 
       {mode === "blockly" && <CodeMenuStrip />}
 
-      {mode !== null && <ModeSwitcher mode={mode} onPick={requestMode} topOffset={railTop + 6} />}
+      {mode !== null && !inPlace && <ModeSwitcher mode={mode} onPick={requestMode} topOffset={railTop + 6} />}
 
       <CodeRail topOffset={railTop} />
 
@@ -133,16 +140,24 @@ export function CodeApp() {
           zIndex: "calc(var(--z-sticky) + 3)",
         }}
       >
-        <Pill
-          tone="brand"
-          leading={<Caret dir="left" />}
-          onClick={() => (mode === null ? goStep("pcb") : setMode(null))}
-        >
-          {mode === null ? "Back to PCB" : "Back to picker"}
-        </Pill>
-        <Pill tone="brand" trailing={<Caret dir="right" />} onClick={() => goStep("three")}>
-          Continue to 3D
-        </Pill>
+        {/* While Edit manually holds the Code, only the switch to the other way of writing code: Save or Cancel at the
+            top is the way on. */}
+        {inPlace && mode !== null ? (
+          <ModeSwitcher mode={mode} onPick={requestMode} at="bottom" />
+        ) : (mode !== null || !lockedOf("pcb")) && (
+          <Pill
+            tone="brand"
+            leading={<Caret dir="left" />}
+            onClick={() => (mode === null ? goStep("pcb") : setMode(null))}
+          >
+            {mode === null ? "Back to PCB" : "Back to picker"}
+          </Pill>
+        )}
+        {!lockedOf("three") && (
+          <Pill tone="brand" trailing={<Caret dir="right" />} onClick={() => goStep("three")}>
+            Continue to 3D
+          </Pill>
+        )}
       </div>
 
       {/* Bottom-bar style placeholder so EditorShell looks balanced */}
@@ -170,7 +185,18 @@ export function CodeApp() {
   );
 }
 
-function ModeSwitcher({ mode, onPick, topOffset = 68 }: { mode: CodeMode; onPick: (m: CodeMode) => void; topOffset?: number }) {
+function ModeSwitcher({
+  mode,
+  onPick,
+  topOffset = 68,
+  at = "top",
+}: {
+  mode: CodeMode;
+  onPick: (m: CodeMode) => void;
+  topOffset?: number;
+  /** "bottom": in the pills' row at the bottom (IDEEZA AI's canvas); its menu opens upward. */
+  at?: "top" | "bottom";
+}) {
   const [open, setOpen] = React.useState(false);
   const label = mode === "blockly" ? "Blockly Development" : "Code Development";
   const other: CodeMode = mode === "blockly" ? "develop" : "blockly";
@@ -186,12 +212,11 @@ function ModeSwitcher({ mode, onPick, topOffset = 68 }: { mode: CodeMode; onPick
   return (
     <div
       onClick={(e) => e.stopPropagation()}
-      style={{
-        position: "absolute",
-        top: topOffset,
-        right: 280,
-        zIndex: "calc(var(--z-sticky) + 4)",
-      }}
+      style={
+        at === "bottom"
+          ? { position: "relative", alignSelf: "center" }
+          : { position: "absolute", top: topOffset, right: 280, zIndex: "calc(var(--z-sticky) + 4)" }
+      }
     >
       <button
         onClick={() => setOpen((v) => !v)}
@@ -218,9 +243,10 @@ function ModeSwitcher({ mode, onPick, topOffset = 68 }: { mode: CodeMode; onPick
         <div
           style={{
             position: "absolute",
-            top: "100%",
+            ...(at === "bottom"
+              ? { bottom: "100%", marginBottom: "var(--spacing-2)" }
+              : { top: "100%", marginTop: "var(--spacing-2)" }),
             right: 0,
-            marginTop: "var(--spacing-2)",
             minWidth: 200,
             background: "var(--color-bg-surface)",
             border: "var(--border-width-1) solid var(--color-border-default)",

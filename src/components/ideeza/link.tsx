@@ -12,7 +12,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const linkVariants = cva(
-  "inline-flex items-center gap-[var(--spacing-2)] font-medium no-underline hover:underline outline-none transition-colors cursor-pointer rounded-[var(--radius-sm)] focus-visible:shadow-focus-brand aria-disabled:cursor-not-allowed aria-disabled:no-underline aria-disabled:text-[color:var(--color-text-disabled)]",
+  "inline-flex items-center gap-[var(--spacing-2)] font-medium no-underline hover:underline outline-none transition-colors cursor-pointer rounded-[var(--radius-sm)] focus-visible:shadow-focus-brand aria-disabled:cursor-not-allowed aria-disabled:no-underline aria-disabled:text-[color:var(--color-text-disabled)] disabled:cursor-not-allowed disabled:no-underline disabled:text-[color:var(--color-text-disabled)]",
   {
     variants: {
       color: {

@@ -1531,6 +1531,7 @@ export function buildModeTabs(state: PcbState, actions: PcbActions) {
       : 'Lay out the board — the schematic is converted to footprints and a ratsnest on the way in',
   };
   return defs.map(([k, l, active]) => ({
+    key: k,
     label: l,
     active,
     title: title[k],

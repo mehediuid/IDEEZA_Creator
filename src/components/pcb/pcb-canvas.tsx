@@ -9,7 +9,9 @@
 "use client";
 
 import * as React from "react";
+import { useEditorPlace } from "@/components/manual/editor-place";
 import { usePcbState } from "@/lib/pcb/store";
+import { layerShown } from "@/lib/pcb/types";
 
 // #127 — the board's substrate and its edge come from tokens, so the 2D board
 // is themed like everything else (and the 3D solder-mask colour has one home).
@@ -20,7 +22,8 @@ export function PcbCanvas() {
   const state = usePcbState();
   const board = state.pcbBoard;
   const outline = state.pcbLayers.find((l) => l.id === "outline");
-  const stroke = outline?.visible ? outline.color : BOARD_BORDER_FALLBACK;
+  const stroke = outline && layerShown(state, outline) ? outline.color : BOARD_BORDER_FALLBACK;
+  const view = !!useEditorPlace()?.view;
 
   return (
     <div
@@ -70,8 +73,8 @@ export function PcbCanvas() {
         }}
       />
 
-      {/* Layer indicator badge — top-left corner */}
-      <LayerBadge />
+      {/* Layer indicator badge — top-left corner (not in the AI workspace's read-only view: no layer is being drawn on) */}
+      {!view && <LayerBadge />}
     </div>
   );
 }

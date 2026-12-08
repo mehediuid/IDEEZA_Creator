@@ -12,6 +12,8 @@
 // clearance matrix (authored in mm) converts through PX_PER_MM.
 
 import type { CanvasObject, DiffPair, ErcIssue, ErcSeverity } from "./types";
+import { landFrom } from "./build-land";
+import { PAD_OFFSETS } from "./schematic-to-pcb";
 import {
   defaultClearanceRows,
   defaultPcbPhysicsRules,
@@ -327,12 +329,79 @@ function runConnectivity(objects: CanvasObject[], cfg: PcbDrcConfig, issues: Erc
         if (gi && gj && clearanceBetween(gi, gj) <= TOUCH_TOL) parent[find(i)] = find(j);
       }
     }
+    // A footprint drawn as a real package (a build's `fpLand`) keeps its pads inside the part, not as pad objects: copper
+    // that reaches the same pad is one piece, and so is copper on pads a part joins inside itself (a SOT-223's tab and
+    // pin 2 — `land.tie`), as a PCB tool treats pads of one number. Without this a board routed pad to pad read as
+    // broken wherever two tracks met on a pad off each other's ends (owner 2026-12-08, the workspace's design check).
+    joinOnLandPads(objects, objs, (a, b) => { parent[find(a)] = find(b); });
     const roots = new Set(objs.map((_, i) => find(i)));
     if (roots.size > 1) {
-      issues.push({ severity: sev, title: "Disconnected net", detail: `net ${net} has ${roots.size} isolated sections`, rule: "disconnect", x: objs[0].x, y: objs[0].y });
+      // Where it is broken: the two nearest ends of copper in different pieces — the gap a track should close (as a PCB
+      // tool's unconnected-items line), not the net's first object.
+      const ends = objs.map((o) =>
+        o.kind === "track" ? [{ x: o.x, y: o.y }, { x: o.endX ?? o.x, y: o.endY ?? o.y }] : [{ x: o.x, y: o.y }],
+      );
+      let gap: { d: number; i: number; j: number; x: number; y: number } | null = null;
+      for (let i = 0; i < objs.length; i++) {
+        for (let j = i + 1; j < objs.length; j++) {
+          if (find(i) === find(j)) continue;
+          for (const a of ends[i]) for (const b of ends[j]) {
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (!gap || d < gap.d) gap = { d, i, j, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+          }
+        }
+      }
+      issues.push({
+        severity: sev,
+        title: "Disconnected net",
+        detail: `net ${net} has ${roots.size} isolated sections`,
+        rule: "disconnect",
+        x: gap ? gap.x : objs[0].x,
+        y: gap ? gap.y : objs[0].y,
+        ...(gap ? { ids: [objs[gap.i].id, objs[gap.j].id] } : null),
+      });
     }
   }
 }
+
+/** Copper of one net (tracks, vias) that lands on a build footprint's pads: pieces on the same pad, or on pads of a part
+ *  that joins them inside itself, are joined. A track reaches a pad with either end; a via with its centre. */
+function joinOnLandPads(objects: CanvasObject[], objs: CanvasObject[], join: (a: number, b: number) => void) {
+  const pads: Array<{ fp: string; tie: boolean; key: string; x0: number; y0: number; x1: number; y1: number }> = [];
+  for (const o of objects) {
+    if (o.kind !== "fpLand" || o.scope === "schematic") continue;
+    const land = landFrom((o.props as Record<string, unknown> | undefined)?.land);
+    if (!land) continue;
+    const rot = ((o.rotation ?? 0) * Math.PI) / 180;
+    const cos = Math.cos(rot), sin = Math.sin(rot);
+    land.pads.forEach((q, k) => {
+      const cx = o.x + q.x * cos - q.y * sin, cy = o.y + q.x * sin + q.y * cos;
+      // The pad's box as it lies on the board (quarter turns swap its sides).
+      const hw = (Math.abs(q.w * cos) + Math.abs(q.h * sin)) / 2 + TOUCH_TOL;
+      const hh = (Math.abs(q.w * sin) + Math.abs(q.h * cos)) / 2 + TOUCH_TOL;
+      pads.push({ fp: o.id, tie: !!land.tie, key: `${o.id}:${k}`, x0: cx - hw, y0: cy - hh, x1: cx + hw, y1: cy + hh });
+    });
+  }
+  if (!pads.length) return;
+  const first = new Map<string, number>();
+  const meet = (key: string, i: number) => {
+    const j = first.get(key);
+    if (j === undefined) first.set(key, i);
+    else join(i, j);
+  };
+  objs.forEach((o, i) => {
+    const ends = o.kind === "track" ? [{ x: o.x, y: o.y }, { x: o.endX ?? o.x, y: o.endY ?? o.y }] : o.kind === "via" ? [{ x: o.x, y: o.y }] : [];
+    for (const e of ends)
+      for (const p of pads) {
+        if (e.x < p.x0 || e.x > p.x1 || e.y < p.y0 || e.y > p.y1) continue;
+        meet(p.key, i);
+        if (p.tie) meet(`${p.fp}:tie`, i);
+      }
+  });
+}
+
+/** A supply or ground net carries current, not a signal: a length limit means nothing for it ("GND", "+3V3", "VBUS"). */
+const SUPPLY_NET = /^(?:[ADP]?GND|VSS|VCC|VDD|VBUS|VIN|VBAT|VSYS|\+?\d+V\d*)$/i;
 
 // ── Phase 2 — physics (track width / via size / net-length range) ─────────────
 function runPhysics(objects: CanvasObject[], cfg: PcbDrcConfig, issues: ErcIssue[]) {
@@ -370,6 +439,9 @@ function runPhysics(objects: CanvasObject[], cfg: PcbDrcConfig, issues: ErcIssue
     if (!netAt.has(o.net)) netAt.set(o.net, { x: o.x, y: o.y });
   }
   for (const [net, len] of netLen) {
+    // The range is for signals (a bus kept short, a pair kept matched); a supply's or ground's copper runs wherever
+    // the parts are (owner 2026-12-08: every build's ground read "longer than 100 mm").
+    if (SUPPLY_NET.test(net)) continue;
     const at = netAt.get(net)!;
     if (len < p.netLengthMin - EPS) push("Net length", `net ${net} ${len.toFixed(2)}mm < min ${p.netLengthMin}mm`, at.x, at.y);
     else if (len > p.netLengthMax + EPS) push("Net length", `net ${net} ${len.toFixed(2)}mm > max ${p.netLengthMax}mm`, at.x, at.y);
@@ -496,11 +568,16 @@ export function runNetClasses(objects: CanvasObject[], classes: NetClassRule[]):
 export function runEqualLength(objects: CanvasObject[], groups: EqualLengthRule[]): ErcIssue[] {
   const issues: ErcIssue[] = [];
   const lens = netLengthsMil(objects);
+  // A net the board doesn't carry at all (no copper, no airwire) is not this board's: a group naming it says nothing
+  // here ("isn't routed yet" is for a net that is on the board, waiting for its tracks). The editor's sample DDR group
+  // warned on every board (owner 2026-12-08, the workspace's design check).
+  const onBoard = new Set(objects.filter((o) => o.scope !== "schematic" && o.net).map((o) => o.net as string));
   for (const g of groups) {
     if (!g.nets?.length) continue;
     const tol = Math.max(0, g.tolerance);
     for (const net of g.nets) {
       const len = lens.get(net);
+      if (len === undefined && !onBoard.has(net)) continue;
       if (len === undefined) {
         issues.push({ severity: "warning", title: "Equal length group", detail: `${net} in ${g.name} isn't routed yet`, rule: "equalLength" });
         continue;
@@ -531,10 +608,30 @@ export function runPadPairs(objects: CanvasObject[], groups: PadPairRule[]): Erc
     if (p.text) byName.set(p.text, p);         // designator, when it has one
     byName.set(`P${i + 1}`, p);                // legacy groups keep working
   });
+  // A footprint keeps its pads inside the part (a build's real package, or a stand-in 0805 / SOT-23 / SOIC-8): "U1:1"
+  // is pad 1 of U1, where it lies on the board.
+  const parts = new Set<string>();
+  for (const o of objects) {
+    if (o.scope === "schematic") continue;
+    const ref = (o.text ?? "").trim();
+    if (ref) parts.add(ref);
+    if (!ref) continue;
+    const land = o.kind === "fpLand" ? landFrom((o.props as Record<string, unknown> | undefined)?.land) : null;
+    const at = land ? land.pads.map((q) => ({ n: q.n, x: q.x, y: q.y })) : (PAD_OFFSETS[o.kind] ?? []).map((q, k) => ({ n: k + 1, ...q }));
+    const rot = ((o.rotation ?? 0) * Math.PI) / 180;
+    for (const q of at) {
+      const pad = { ...o, kind: "pad", x: o.x + q.x * Math.cos(rot) - q.y * Math.sin(rot), y: o.y + q.x * Math.sin(rot) + q.y * Math.cos(rot) };
+      if (!byName.has(`${ref}:${q.n}`)) byName.set(`${ref}:${q.n}`, pad);
+    }
+  }
   for (const g of groups) {
     for (const pair of (g.pads ?? "").split(";").map((x) => x.trim()).filter(Boolean)) {
       const [a, b] = pair.split("-").map((x) => x.trim());
       const pa = byName.get(a), pb = byName.get(b);
+      // A pair naming a part this board doesn't have ("U1:1 - C1:1" on a board with no C1) is not this board's.
+      const partOf = (name: string) => (name.includes(":") ? name.split(":")[0].trim() : null);
+      const missing = [a, b].map(partOf).some((ref) => ref !== null && !parts.has(ref));
+      if ((!pa || !pb) && missing) continue;
       if (!pa || !pb) {
         issues.push({ severity: "warning", title: "Pad pair group", detail: `${g.name}: ${pair} — pad not on the board`, rule: "padPair" });
         continue;
@@ -550,4 +647,26 @@ export function runPadPairs(objects: CanvasObject[], groups: PadPairRule[]): Erc
     }
   }
   return issues;
+}
+
+/** The board's whole design check, as the PCB software's Run DRC runs it — the board's design rules, its net classes,
+ *  length groups and pad pairs — on the board's copper. One place, so the editor's DRC and IDEEZA AI's PCB tab (its
+ *  "Design check" line, owner 2026-12-08) always say the same thing. Netlist mismatch stays off: Convert renames nets
+ *  N1…, so a name comparison against the schematic would call every net missing. */
+export function designCheckOf(s: {
+  objects: CanvasObject[];
+  pcbDrcConfig?: PcbDrcConfig | null;
+  pcbDiffPairs: DiffPair[];
+  pcbNetClasses: NetClassRule[];
+  pcbEqualLength: EqualLengthRule[];
+  pcbPadPairs: PadPairRule[];
+}): ErcIssue[] {
+  const objs = s.objects.filter((o) => o.scope === "pcb");
+  const cfg = { ...(s.pcbDrcConfig ?? defaultPcbDrcConfig()), diffPairs: s.pcbDiffPairs, netlistEnabled: false };
+  return [
+    ...runDrc(objs, cfg),
+    ...runNetClasses(objs, s.pcbNetClasses),
+    ...runEqualLength(objs, s.pcbEqualLength),
+    ...runPadPairs(objs, s.pcbPadPairs),
+  ];
 }

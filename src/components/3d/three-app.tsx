@@ -15,6 +15,9 @@ import { THREE_EVENT, type ThreeAction } from "@/components/3d/three-menu-bar";
 import { ThreeToolbar } from "@/components/3d/three-toolbar";
 import { ThreePartsSection } from "@/components/3d/three-left-panel";
 import { LeftPanel } from "@/components/pcb/left-panel";
+import { ExpandTab } from "@/components/pcb/expand-tab";
+import { useEditorPlace, useEditorRail } from "@/components/manual/editor-place";
+import { usePcbActions, usePcbState } from "@/lib/pcb/store";
 import { ThreeRightPanel, DEFAULT_RIGHT_STATE, type RightPanelState } from "@/components/3d/three-right-panel";
 import { ThreeViewport, type SceneShape, type ShapeType, type TransformMode, makeShape } from "@/components/3d/three-canvas";
 import { ThreeFloatingTools } from "@/components/3d/three-floating-tools";
@@ -176,9 +179,12 @@ function readRightFromStorage(key: string): RightPanelState {
 }
 
 export function ThreeApp() {
-  const { go: goStep, activeProject } = useStepNav();
+  const { go: goStep, activeProject, lockedOf } = useStepNav();
   const editor = useEditorScope();
   const keys = React.useMemo(() => sceneKeys(editor?.scope ?? null), [editor?.scope]);
+  const place = useEditorPlace();
+  const viewTog = usePcbState().viewTog;
+  const pcbActions = usePcbActions();
   const [mode, setMode] = React.useState<ThreeMode>("demo");
   const [selectedPart, setSelectedPart] = React.useState<string | null>(null);
   // Initial render must match SSR — start with the deterministic default and
@@ -232,7 +238,7 @@ export function ThreeApp() {
   // Shared project panel (Project Design | Library) — same width everywhere.
   const LEFT_PANEL_WIDTH = 292;
   const RIGHT_PANEL_WIDTH = 292;
-  const RAIL_WIDTH = 74;
+  const RAIL_WIDTH = useEditorRail();
   // ThreeMenuBar (32px) moved to TopBar; toolbar shifts to top:62 height:38.
   // Content/rail/panel TOP = 62 + 38 = 100.
   const TOP = 100;
@@ -241,7 +247,11 @@ export function ThreeApp() {
   const preview  = mode === "preview";
   const showChrome = mode === "demo" || mode === "sketch";
   const showPanels = mode === "demo";
-  const viewportLeft  = mode === "fullview" || mode === "preview" ? RAIL_WIDTH : RAIL_WIDTH + LEFT_PANEL_WIDTH;
+  // Inside IDEEZA AI's canvas (Edit manually) the product column is narrower than this page: the project panel folds as
+  // the PCB software's does (View ▸ Left-Side panel, the same flag its chevron drives) and the tab at the edge opens it
+  // again. The 3D Module's own page keeps it open, as before.
+  const leftOn = !place || viewTog["Left-Side panel"] !== false;
+  const viewportLeft  = mode === "fullview" || mode === "preview" || !leftOn ? RAIL_WIDTH : RAIL_WIDTH + LEFT_PANEL_WIDTH;
   const viewportRight = mode === "fullview" || mode === "preview" ? 0 : RIGHT_PANEL_WIDTH;
   const viewportTop   = mode === "fullview" || mode === "preview" ? 62 : TOP;
 
@@ -591,7 +601,9 @@ export function ThreeApp() {
         <>
           {/* Shared project panel — the 3D navigator shows only the module's
               own Parts section (no shared Testing/Board project tree). */}
-          <LeftPanel
+          {!leftOn ? (
+            <ExpandTab side="left" onClick={() => pcbActions.toggleView("Left-Side panel")} />
+          ) : <LeftPanel
             topOffset={TOP}
             hideProjectTree
             aiContext="3d"
@@ -604,7 +616,7 @@ export function ThreeApp() {
                 canPaste={!!clipboard}
               />
             }
-          />
+          />}
           <ThreeRightPanel
             topOffset={TOP}
             width={RIGHT_PANEL_WIDTH}
@@ -793,14 +805,17 @@ export function ThreeApp() {
               zIndex: 18,
             }}
           >
-            {mode === "demo" && (
+            {/* Not while Edit manually holds the 3D Module: Save or Cancel is the way on. */}
+            {mode === "demo" && !lockedOf("code") && (
               <Pill leading={<Caret dir="left" />} onClick={() => goStep("code")}>
                 Back to Code
               </Pill>
             )}
-            <Pill trailing={<Caret dir="right" />} onClick={() => goStep("assembly")}>
-              Continue to Assembly
-            </Pill>
+            {!lockedOf("assembly") && (
+              <Pill trailing={<Caret dir="right" />} onClick={() => goStep("assembly")}>
+                Continue to Assembly
+              </Pill>
+            )}
           </div>
         </>
       )}

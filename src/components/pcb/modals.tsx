@@ -396,7 +396,7 @@ const FR_OBJECTS = Object.keys(FR_KINDS);
 // sheet's; a board is pads, vias, tracks, copper and mechanical outlines, and
 // none of those were reachable from search at all.
 const FR_AREA_KINDS = new Set(AREA_KINDS.map((a) => a.kind));
-const FR_COMPONENT_KINDS = new Set(["component", "reuseBlock", "fp0805", "fpSOD123", "fpSOT23", "fpSOIC8"]);
+const FR_COMPONENT_KINDS = new Set(["component", "reuseBlock", "fp0805", "fpSOD123", "fpSOT23", "fpSOIC8", "fpLand"]);
 const FR_BOARD_TYPES: Record<string, (o: CanvasObject) => boolean> = {
   Components: (o) => FR_COMPONENT_KINDS.has(o.kind),
   Pads: (o) => o.kind === "pad",
@@ -2820,7 +2820,7 @@ const BOM_COLUMNS: { key: BomColKey; label: string; of: (o: CanvasObject) => str
   { key: "dnp", label: "DNP", of: (o) => ((o.props as Record<string, unknown> | undefined)?.dnp ? "DNP" : "") },
   { key: "description", label: "Description", of: (o) => String((o.props as Record<string, unknown> | undefined)?.description ?? "").trim() },
 ];
-const BOM_COMPONENT_KINDS = new Set(["component", "resistor", "capacitor", "inductor", "diode", "ic", "connector", "resistorBox", "transistor", "opamp", "crystal", "fp0805", "fpSOD123", "fpSOT23", "fpSOIC8", "footprint"]);
+const BOM_COMPONENT_KINDS = new Set(["component", "resistor", "capacitor", "inductor", "diode", "ic", "connector", "resistorBox", "transistor", "opamp", "crystal", "fp0805", "fpSOD123", "fpSOT23", "fpSOIC8", "fpLand", "footprint"]);
 
 function BomModal() {
   const state = usePcbState();

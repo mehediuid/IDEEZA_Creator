@@ -14,6 +14,7 @@ import { dispatchThreeAction, type ThreeAction } from "@/components/3d/three-men
 import { PLACE_TOOLS } from "@/lib/pcb/types";
 import { buildCompPills, buildLeftTabs, buildNetPills, buildSubTabs, buildTree } from "@/lib/pcb/data";
 import { usePcbActions, usePcbState } from "@/lib/pcb/store";
+import { useEditorRail } from "@/components/manual/editor-place";
 import { Splitter } from "@/components/pcb/splitter";
 import { readSettings } from "@/lib/settings/prefs";
 import { useSettings } from "@/lib/settings/use-settings";
@@ -168,6 +169,7 @@ export function LeftPanel({
     [aiContext, actions],
   );
   const leftTabs = buildLeftTabs(state, actions);
+  const rail = useEditorRail();
   const subTabs = buildSubTabs(state, actions);
   const tree = buildTree(state, actions);
   const pills =
@@ -180,7 +182,7 @@ export function LeftPanel({
         position: "absolute",
         top: topOffset ?? (62),
         bottom: bottomOffset,
-        left: 74,
+        left: rail,
         width: state.panelSizes.left,
         background: "var(--color-bg-surface)",
         borderRight: "var(--border-width-1) solid var(--color-border-default)",

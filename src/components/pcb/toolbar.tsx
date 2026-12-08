@@ -10,6 +10,8 @@ import { createPortal } from "react-dom";
 import { DsIcon } from "@/lib/pcb/icons";
 import { usePcbActions, usePcbState } from "@/lib/pcb/store";
 import { buildModeTabs, buildPcbViewTabs } from "@/lib/pcb/data";
+import { modeTabLockReason, useHandLock } from "@/components/manual/hand-edit-lock";
+import { useEditorRail } from "@/components/manual/editor-place";
 import { GRID_PRESETS } from "@/lib/pcb/types";
 import type { GridType, PcbState } from "@/lib/pcb/types";
 
@@ -847,6 +849,8 @@ export function Toolbar() {
   };
 
   const modeTabs = buildModeTabs(state, actions);
+  // Opened from IDEEZA AI's Edit manually on one part: the other part's tab is shut, with the reason.
+  const handLock = useHandLock();
   const pcbViewTabs = buildPcbViewTabs(state, actions);
   const inPcb = state.mode === "pcb" || state.mode === "3d";
 
@@ -928,7 +932,8 @@ export function Toolbar() {
   // panels run full-height under the TopBar and flank it. Its left/right
   // insets mirror the canvas so it aligns exactly with the drawing area.
   const v = state.viewTog;
-  const leftInset = v["Left-Side panel"] !== false ? 74 + state.panelSizes.left : 74;
+  const rail = useEditorRail();
+  const leftInset = v["Left-Side panel"] !== false ? rail + state.panelSizes.left : rail;
   const rightInset = v["Right-Side Panel"] !== false ? state.panelSizes.right : 0;
 
   return (
@@ -952,17 +957,20 @@ export function Toolbar() {
       <div data-tour="pcb-mode" style={{ display: "flex", background: "var(--color-bg-brand-subtle)", borderRadius: "var(--radius-full)", padding: 3, flex: "0 0 auto" }}>
         {modeTabs.map((mt) => {
           const active = mt.active;
+          const shut = modeTabLockReason(handLock, mt.key);
           return (
             <button
               key={mt.label}
-              onClick={mt.onClick}
-              title={mt.title}
+              onClick={shut ? undefined : mt.onClick}
+              title={shut ?? mt.title}
               aria-pressed={active}
+              aria-disabled={shut ? true : undefined}
               style={{
+                opacity: shut ? "var(--opacity-disabled)" : undefined,
                 padding: "6px 16px",
                 borderRadius: "var(--radius-full)",
                 border: "none",
-                cursor: "pointer",
+                cursor: shut ? "not-allowed" : "pointer",
                 fontSize: "var(--font-size-sm)",
                 fontWeight: 700,
                 fontFamily: "inherit",

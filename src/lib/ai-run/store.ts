@@ -28,12 +28,32 @@ export type TabKey = "concept" | "3d" | "pcb" | "code" | "wiring" | "assembly" |
 
 export type RunMessage =
   /** One plain line about what IDEEZA AI is doing. Always free (#2). */
-  | { id: string; kind: "status"; at: number; text: string; productId?: string; tone?: "error" }
+  | {
+      id: string;
+      kind: "status";
+      at: number;
+      text: string;
+      productId?: string;
+      tone?: "error";
+      /** The maker pressed Stop here (D8): the conversation says "stopped: stopped by the person". */
+      stopped?: true;
+    }
   /** A piece landed: says what, with a way to look at it. */
   | { id: string; kind: "result"; at: number; text: string; productId: string; tab: TabKey }
   /** What the maker typed in the composer, with the part picked in the 3D model when there was one
    *  (owner 2026-12-06: the picked part rides with the message as a tag). */
-  | { id: string; kind: "user"; at: number; text: string; part?: PickedPartTag; reply?: ReplyTo }
+  | {
+      id: string;
+      kind: "user";
+      at: number;
+      text: string;
+      part?: PickedPartTag;
+      reply?: ReplyTo;
+      /** The quality the composer was set to when it was sent: said under the message (D11). */
+      quality?: "low" | "medium" | "high";
+      /** The piece picked with "/" (D5): the message is about it. */
+      piece?: TabKey;
+    }
   | { id: string; kind: "question"; at: number; questionId: string }
   | { id: string; kind: "change"; at: number; changeId: string };
 
@@ -42,18 +62,23 @@ export type RunMessage =
  *  starts the work, but nothing shows the answer I gave"). */
 export type ReplyTo = { kind: "issue" | "question"; label: string; productId: string };
 
-/** A part picked in the 3D model, as it rides with a message and its change. */
+/** A part added to the chat (Add to chat, owner 2026-12-08: picking a part names it; it goes with a message only
+ *  when you add it), as it rides with a message and its change. */
 export type PickedPartTag = {
-  /** The assembly part's id in that product's model. */
+  /** The assembly part's id in that product's model, or the drawing's own object id when the model has no such part. */
   id: string;
   name: string;
   /** Its reference on the board or in the case: "BT1", "Lid". */
   ref: string;
   /** Which of the model's systems it is in: what a change to it redoes follows from this. */
   system: "enclosure" | "board" | "compute" | "sensing" | "motion" | "power" | "interface" | "passives";
-  /** "42 × 18 × 12 mm". */
-  size: string;
+  /** "42 × 18 × 12 mm", when the 3D model knows it. */
+  size?: string;
   material?: string;
+  /** Where it was picked: the 3D model (also when unsaid), the schematic or the PCB. */
+  from?: "3d" | "schematic" | "pcb";
+  /** A design-check finding added from the PCB's design check panel: `name` is what it found, `ref` where. */
+  finding?: true;
 };
 
 /** One step of IDEEZA AI working a change out before it says the price (owner 2026-12-06: "it should feel
@@ -111,6 +136,12 @@ export type RunChange = {
   target?: PickedPartTag;
   /** Stopped while it was still being worked out. */
   stopped?: boolean;
+  /** When it was stopped: the steps worked out by then are the ones it shows (the agent view, D8). */
+  stoppedAt?: number;
+  /** When the maker said no (the agent view): its "Cancelled" line comes after their words. */
+  cancelledAt?: number;
+  /** The quality it was priced at (the agent view says it in the price's words). */
+  quality?: "low" | "medium" | "high";
   /** For a part change: the part as it will be, applied when the maker agrees. */
   part?: { name: string; replaces: string };
   /** A new look draws the concept again first (1 credit, in `credits`). */
@@ -135,6 +166,10 @@ export type RunVersion = {
   conceptImageUrl: string;
 };
 
+/** One design check of a product's board: the version it ran on, when, and each problem in a maker's words. A finding
+ *  the maker chose to ignore (the design check panel's Ignore) is kept by its key and no longer counted. */
+export type BoardCheck = { v: number; at: number; problems: string[] };
+
 export type AiRun = {
   chatId: string;
   createdAt: number;
@@ -155,6 +190,9 @@ export type AiRun = {
   said: string[];
   /** Issues the maker went through and kept as they are ("Keep it as is" / "Got it"), by issue key. */
   reviewed?: string[];
+  /** The PCB software's design check on each product's board (owner 2026-12-08), run when its PCB is shown: the
+   *  version it ran on, when, and what it found in a maker's words. It answers the "has not run" Board issue. */
+  boardChecks?: Record<string, BoardCheck>;
   /** Minutes the run spent waiting for the maker, for "waited … for you" (#3). */
   waitedMs?: number;
   /** The quality picked in the composer for the changes asked from now on (the dev flow's

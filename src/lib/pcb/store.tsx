@@ -6,6 +6,8 @@
 // partial or updater-function), so the ported handlers read identically.
 
 import * as React from "react";
+import { modeAllowed, modeLockReason } from "./mode-lock";
+import { sheetPageOf } from "./sheet-page";
 import { planTeardrops, teardropIds } from "./teardrops";
 import { convertSchematicToPcb, planImportChanges, routeRatsnest, unrouteGenerated } from "./schematic-to-pcb";
 import { booleanRings, shapeToPolygon, isCombinable, ringArea, chamferRing, filletRing } from "./shape-boolean";
@@ -13,7 +15,7 @@ import { planSutureVias, type SutureConfig } from "./suture-vias";
 import { planTrackPath, CORNER_STYLES } from "./route-path";
 import { pourCopper, POURABLE } from "./pour";
 import { computeNets, runErc, buildNetlist, netlistText } from "./nets";
-import { runDrc, runNetClasses, runEqualLength, runPadPairs, defaultPcbDrcConfig, type PcbDrcConfig } from "./drc";
+import { designCheckOf, type PcbDrcConfig } from "./drc";
 import { downloadBlob, downloadDataUrl } from "./exporters";
 import { recordExport } from "../create/export-count";
 import { dropImportedGroup, type ImportedModel } from "./gltf-import";
@@ -57,6 +59,7 @@ import { PANEL_LIMITS,
   type DiffPair,
   type DrcRule,
   type EqualLengthGroup,
+  type FindingAbout,
   type LeftMain,
   type LeftSub,
   type LibCommonTab,
@@ -99,7 +102,9 @@ export interface PcbActions {
   merge: Merge;
   toggleMenu: (id: MenuId) => void;
   closeAll: () => void;
-  setMode: (m: Mode) => void;
+  /** `ask: false` switches straight to the board, without the first Schematic → PCB convert prompt (the AI
+   *  workspace's views: the build's board is already there). */
+  setMode: (m: Mode, opts?: { ask?: boolean }) => void;
   openSettings: (page?: SettingsPage) => void;
   closeSettings: () => void;
   setSettingsPage: (page: SettingsPage) => void;
@@ -108,6 +113,10 @@ export interface PcbActions {
   pcb3dPreset: (view: PcbState["pcb3d"]["preset"]) => void;
   pcb3dToggleProjection: () => void;
   pcb3dToggleExplode: () => void;
+  /** Zoom the 3D view in (factor > 1) or out, about the point it looks at. */
+  pcb3dZoomBy: (factor: number) => void;
+  /** What the 3D viewer reports of its zoom (1 = fitted), for the view bar. */
+  pcb3dSetZoom: (zoom: number) => void;
   export3dPng: () => void;
   /** Board 3D model as binary glTF (.glb). */
   exportGlb: () => void;
@@ -149,6 +158,8 @@ export interface PcbActions {
   toggleExpanded: (label: string) => void;
   toggleExpandedKey: (key: string) => void;
   toggleView: (label: string) => void;
+  /** Sets a View ▸ flag (a side panel shown or folded) to a given state, where toggleView flips it. */
+  setView: (label: string, on: boolean) => void;
   openCanvasCtx: (e: React.MouseEvent) => void;
   setAnnot: (patch: Partial<PcbState["annot"]>) => void;
   setFr: (patch: Partial<Pick<PcbState, "frScope" | "frRegex" | "frMatch" | "frExt">>) => void;
@@ -180,8 +191,24 @@ export interface PcbActions {
   zoomIn: (focus?: { x: number; y: number }) => void;
   zoomOut: (focus?: { x: number; y: number }) => void;
   zoomReset: () => void;
-  /** Fit the view to all in-scope objects, or just the current selection. */
-  zoomFit: (target?: "all" | "selection") => void;
+  /** Fit the view to all in-scope objects, or just the current selection; `drawing` = every object and, on the PCB,
+   *  the whole board with its edge (the AI workspace). `pad`: the room left round it, both sides together (80). */
+  /** Fit the view. "view" is a read-only view's own fit (the AI workspace): the whole drawing, or — while a
+   *  design-check finding is picked (`findingMark`) — the place it is about, never nearer than 28 mm across. */
+  zoomFit: (target?: "all" | "selection" | "drawing" | "view", pad?: number) => void;
+  /** Fit the view to a box of the drawing (the AI workspace's Jump to section): `pad` as zoomFit's. */
+  zoomToBox: (box: { minX: number; minY: number; maxX: number; maxY: number }, pad?: number) => void;
+  /** Pick a part and ring it once where it is, the view left as it is (the AI workspace's View on PCB). */
+  showPart: (id: string) => void;
+  /** Ring a spot of the drawing once (canvas px), as showPart rings a part: where a design-check finding is. */
+  probeAt: (x: number, y: number) => void;
+  /** Pick a design-check finding: its copper selected, the place it is about framed as a picked part is. */
+  selectFinding: (
+    ids: string[],
+    box: { minX: number; minY: number; maxX: number; maxY: number },
+    frame?: boolean,
+    about?: FindingAbout,
+  ) => void;
   /** Force-write the current document to localStorage now (toolbar Save). */
   /** Drag a panel edge. Clamped by PANEL_LIMITS; view state, so no undo entry. */
   setPanelSize: (which: "left" | "right" | "bottom", px: number) => void;
@@ -346,6 +373,8 @@ export interface PcbActions {
   // PCB layer stack management
   setActivePcbLayer: (id: string) => void;
   togglePcbLayerVis: (id: string) => void;
+  /** Hide or show a layer for looking only (`viewHiddenLayers`); nothing is saved. Null shows every layer again. */
+  setViewLayerHidden: (id: string | null, hidden?: boolean) => void;
   togglePcbLayerLock: (id: string) => void;
   setPcbLayerColor: (id: string, color: string) => void;
   setPcbLayerTransparency: (id: string, transparency: number) => void;
@@ -626,6 +655,12 @@ type PcbDoc = Pick<
   | "routingMode"
   | "routingCorner"
   | "renderStyle"
+  // The schematic's sheet: its name, border, title block and the sheet info written in it. Session-only before, so
+  // a sheet's title or author was lost on a reload and Save in the AI workspace saw nothing to keep.
+  | "schemBasic"
+  | "schemBorder"
+  | "schemTitleShow"
+  | "schemTitleFields"
 >;
 
 /** Every field the document is made of. */
@@ -633,7 +668,7 @@ const DOC_FIELDS: readonly (keyof PcbDoc)[] = [
   "objects", "pcbBoard", "twoD", "threeD", "gridSize", "gridType", "renderStyle", "unit",
   "snapEnabled", "designRules", "pcbDrcConfig", "pcbLayers", "pcbNetClasses", "pcbEqualLength",
   "pcbPadPairs", "pcbDiffPairs", "routingMode", "routingCorner", "pcbNets", "pcbDefaults",
-  "boardSettings", "panelSizes",
+  "boardSettings", "panelSizes", "schemBasic", "schemBorder", "schemTitleShow", "schemTitleFields",
 ];
 
 /** The document a state holds — what one save writes. */
@@ -739,6 +774,28 @@ function sanitizePcbDoc(raw: unknown): Partial<PcbDoc> | null {
   }
   if (typeof r.boardSettings === "object" && r.boardSettings !== null) {
     out.boardSettings = { ...(initialState.boardSettings ?? {}), ...(r.boardSettings as Record<string, unknown>) };
+  }
+  // The sheet: shallow-merged over the defaults; the title block's fields kept by key in the default order, so a
+  // stale or hand-edited list can't drop or reorder a row.
+  if (typeof r.schemBasic === "object" && r.schemBasic !== null) {
+    out.schemBasic = { ...initialState.schemBasic, ...(r.schemBasic as Partial<PcbState["schemBasic"]>) };
+  }
+  if (typeof r.schemBorder === "object" && r.schemBorder !== null) {
+    out.schemBorder = { ...initialState.schemBorder, ...(r.schemBorder as Partial<PcbState["schemBorder"]>) };
+  }
+  if (typeof r.schemTitleShow === "boolean") out.schemTitleShow = r.schemTitleShow;
+  if (Array.isArray(r.schemTitleFields)) {
+    const saved = r.schemTitleFields as Array<Record<string, unknown> | null>;
+    out.schemTitleFields = initialState.schemTitleFields.map((f) => {
+      const x = saved.find((it) => !!it && it.key === f.key);
+      if (!x) return f;
+      return {
+        ...f,
+        on: typeof x.on === "boolean" ? x.on : f.on,
+        valueOn: typeof x.valueOn === "boolean" ? x.valueOn : f.valueOn,
+        value: typeof x.value === "string" ? x.value : f.value,
+      };
+    });
   }
   return out;
 }
@@ -913,7 +970,7 @@ export function PcbProvider({ children }: { children: React.ReactNode }) {
     () => new Set<string>([
       "objects", "pcbBoard", "twoD", "threeD", "gridSize", "gridType", "renderStyle", "unit",
       "snapEnabled", "designRules", "pcbDrcConfig", "pcbLayers", "pcbNets",
-      "pcbDefaults", "boardSettings", "panelSizes",
+      "pcbDefaults", "boardSettings", "panelSizes", "schemBasic", "schemBorder", "schemTitleShow", "schemTitleFields",
     ]),
     [],
   );
@@ -956,7 +1013,13 @@ export function PcbProvider({ children }: { children: React.ReactNode }) {
       toggleMenu: (id) =>
         merge((s) => ({ openMenu: s.openMenu === id ? null : id, ctx: null })),
       closeAll: () => merge({ openMenu: null, ctx: null }),
-      setMode: (m) => {
+      setMode: (m, opts) => {
+        // Edit manually from IDEEZA AI on one part (mode-lock.ts): the other part stays shut.
+        if (!modeAllowed(m)) {
+          const why = modeLockReason();
+          if (why) actions.flashToast(why);
+          return;
+        }
         const s = stateRef.current;
         // First Schematic → PCB entry: the tab IS the hand-off, but it does not
         // convert behind your back — it opens the confirm dialog, which lists
@@ -964,7 +1027,7 @@ export function PcbProvider({ children }: { children: React.ReactNode }) {
         // board; Cancel leaves the sheet alone. Once a layout exists the tab
         // just switches (nothing to convert), and Design ▸ Generate PCB is the
         // deliberate re-sync.
-        if ((m === "pcb" || m === "2d") && s.mode === "schematic") {
+        if (opts?.ask !== false && (m === "pcb" || m === "2d") && s.mode === "schematic") {
           const hasLayout = s.objects.some(
             (o) => o.props?.gen === "convert" || o.props?.gen === "route",
           );
@@ -990,6 +1053,12 @@ export function PcbProvider({ children }: { children: React.ReactNode }) {
           },
         })),
       pcb3dToggleExplode: () => merge((s) => ({ pcb3d: { ...s.pcb3d, explode: !s.pcb3d.explode } })),
+      pcb3dZoomBy: (factor) =>
+        merge((s) => ({ pcb3d: { ...s.pcb3d, zoomStep: factor, zoomNonce: s.pcb3d.zoomNonce + 1 } })),
+      pcb3dSetZoom: (zoom) => {
+        if (Math.round(zoom * 100) === Math.round(stateRef.current.pcb3d.zoom * 100)) return;
+        merge((s) => ({ pcb3d: { ...s.pcb3d, zoom } }));
+      },
       export3dPng: () => {
         // Capture the WebGL 3D canvas (preserveDrawingBuffer is on) → PNG.
         const cvs = Array.from(document.querySelectorAll("canvas")) as HTMLCanvasElement[];
@@ -1121,6 +1190,8 @@ export function PcbProvider({ children }: { children: React.ReactNode }) {
         merge((s) => ({ expanded: { ...s.expanded, [key]: s.expanded[key] === false ? true : false } })),
       toggleView: (label) =>
         merge((s) => ({ viewTog: { ...s.viewTog, [label]: !s.viewTog[label] } })),
+      setView: (label, on) =>
+        merge((s) => (s.viewTog[label] === on ? {} : { viewTog: { ...s.viewTog, [label]: on } })),
       openCanvasCtx: (e) => {
         e.preventDefault();
         // The menu lives inside `.pcb-app` (position:fixed, inset:0), so its
@@ -1209,17 +1280,29 @@ export function PcbProvider({ children }: { children: React.ReactNode }) {
       // Real fit: measure the canvas viewport, compute the bounding box of the
       // in-scope objects (or the selection), then set zoom + pan so the box is
       // centred with padding. Falls back to a reset when there's nothing to fit.
-      zoomFit: (target = "all") =>
+      zoomFit: (target = "all", room = 80) =>
         merge((s) => {
           const el = typeof document !== "undefined" ? (document.querySelector("[data-canvas-wrapper]") as HTMLElement | null) : null;
           const W = el?.clientWidth ?? 900;
           const H = el?.clientHeight ?? 600;
+          const mark = target === "view" && s.findingMark && s.findingMark.ids === s.selectedIds ? s.findingMark.box : null;
+          if (mark) {
+            const half = 140; // never nearer than 28 mm across, so what is round it stays in view
+            const hw = Math.max(half, (mark.maxX - mark.minX) / 2);
+            const hh = Math.max(half, (mark.maxY - mark.minY) / 2);
+            const zoom = Math.max(0.1, Math.min(4, Math.min((W - room) / (hw * 2), (H - room) / (hh * 2))));
+            const mx = (mark.minX + mark.maxX) / 2, my = (mark.minY + mark.maxY) / 2;
+            return { zoom, pan: { x: W / 2 - mx * zoom, y: H / 2 - my * zoom } };
+          }
+          const fitTo = target === "view" ? "drawing" : target;
           const modeScope = s.mode === "schematic" ? "schematic" : "pcb";
           let objs = s.objects.filter((o) => !o.scope || o.scope === modeScope);
-          if (target === "selection" && s.selectedIds.length > 0) {
+          if (fitTo === "selection" && s.selectedIds.length > 0) {
             objs = objs.filter((o) => s.selectedIds.includes(o.id));
           }
-          if (objs.length === 0) return { zoom: 1, pan: { x: 0, y: 0 } };
+          const withBoard = fitTo === "drawing" && modeScope === "pcb";
+          const withSheet = fitTo === "drawing" && modeScope === "schematic" && s.schemBorder.show;
+          if (objs.length === 0 && !withBoard && !withSheet) return { zoom: 1, pan: { x: 0, y: 0 } };
           const M = 20; // glyph half-extent so symbols aren't clipped at the edge
           let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
           for (const o of objs) {
@@ -1229,13 +1312,50 @@ export function PcbProvider({ children }: { children: React.ReactNode }) {
             minY = Math.min(minY, ...ys); maxY = Math.max(maxY, ...ys);
           }
           minX -= M; minY -= M; maxX += M; maxY += M;
+          if (withBoard) {
+            // The board as pcb-canvas.tsx draws it: from (60, 60), its own size.
+            minX = Math.min(minX, 60); minY = Math.min(minY, 60);
+            maxX = Math.max(maxX, 60 + s.pcbBoard.width); maxY = Math.max(maxY, 60 + s.pcbBoard.height);
+          }
+          if (withSheet) {
+            // The sheet as schem-canvas.tsx draws it: from (60, 60), its page size, title block inside.
+            const page = sheetPageOf(s.schemBorder.size);
+            minX = Math.min(minX, 60); minY = Math.min(minY, 60);
+            maxX = Math.max(maxX, 60 + page.w); maxY = Math.max(maxY, 60 + page.h);
+          }
           const cw = Math.max(1, maxX - minX);
           const ch = Math.max(1, maxY - minY);
-          const pad = 80;
+          const pad = room;
           const zoom = Math.max(0.1, Math.min(4, Math.min((W - pad) / cw, (H - pad) / ch)));
           const bcx = (minX + maxX) / 2, bcy = (minY + maxY) / 2;
           return { zoom, pan: { x: W / 2 - bcx * zoom, y: H / 2 - bcy * zoom } };
         }),
+      zoomToBox: (box, room = 80) =>
+        merge(() => {
+          const el = typeof document !== "undefined" ? (document.querySelector("[data-canvas-wrapper]") as HTMLElement | null) : null;
+          const W = el?.clientWidth ?? 900;
+          const H = el?.clientHeight ?? 600;
+          const cw = Math.max(1, box.maxX - box.minX);
+          const ch = Math.max(1, box.maxY - box.minY);
+          const zoom = Math.max(0.1, Math.min(4, Math.min((W - room) / cw, (H - room) / ch)));
+          const bcx = (box.minX + box.maxX) / 2, bcy = (box.minY + box.maxY) / 2;
+          return { zoom, pan: { x: W / 2 - bcx * zoom, y: H / 2 - bcy * zoom } };
+        }),
+      showPart: (id) => {
+        merge((st) => ({ selectedIds: [id], selSub: "none", probe: { id, nonce: (st.probe?.nonce ?? 0) + 1 } }));
+        setTimeout(() => {
+          if (stateRef.current.probe?.id === id) merge({ probe: null });
+        }, 1900);
+      },
+      selectFinding: (ids, box, frame = true, about) =>
+        merge({ selectedIds: ids, selSub: "none", findingMark: { ids, box, frame, ...(about ? { about } : null) } }),
+      probeAt: (x, y) => {
+        const nonce = (stateRef.current.probe?.nonce ?? 0) + 1;
+        merge({ probe: { id: "", nonce, at: { x, y } } });
+        setTimeout(() => {
+          if (stateRef.current.probe?.nonce === nonce && stateRef.current.probe.at) merge({ probe: null });
+        }, 1900);
+      },
       setPanelSize: (which, px) => {
         const lim = PANEL_LIMITS[which];
         const v = Math.round(Math.min(lim.max, Math.max(lim.min, px)));
@@ -1307,26 +1427,10 @@ export function PcbProvider({ children }: { children: React.ReactNode }) {
         actions.flashToast(issues.length ? `ERC: ${issues.length} issue(s) found` : "ERC passed — no issues");
       },
       runDrcCheck: () => {
-        const s = stateRef.current;
-        const objs = s.objects.filter((o) => o.scope === "pcb");
-        // Diff-pair rules run against the live pcbDiffPairs. Netlist-mismatch is
-        // gated off: the Schematic→PCB convert renames nets to N1…, so a name
-        // comparison against the schematic would flood every net as "missing"
-        // until the convert preserves net names.
-        // Base config = the tuned PCB Design Rules dialog config (state.pcbDrcConfig)
-        // when the user has applied it; else the engine defaults. Diff-pairs are
-        // always the live pairs; netlist-mismatch stays gated off (see above).
-        const base = s.pcbDrcConfig ?? defaultPcbDrcConfig();
-        const cfg = { ...base, diffPairs: s.pcbDiffPairs, netlistEnabled: false };
-        // #99 — the manager lists are rules now, not just stored data: a net
-        // class states the copper it wants, a length group its match window, a
-        // pad-pair group its spacing. All three feed the same results panel.
-        const issues = [
-          ...runDrc(objs, cfg),
-          ...runNetClasses(objs, s.pcbNetClasses),
-          ...runEqualLength(objs, s.pcbEqualLength),
-          ...runPadPairs(objs, s.pcbPadPairs),
-        ];
+        // The board's design rules (the PCB Design Rules dialog's config once applied, else the engine's), and #99 the
+        // manager lists as rules: a net class's copper, a length group's window, a pad pair's spacing. The same check
+        // IDEEZA AI's PCB tab shows (drc.ts `designCheckOf`).
+        const issues = designCheckOf(stateRef.current);
         merge({ pcbDrcResults: issues, bottomTab: "drc", bottomOpen: true });
         actions.flashToast(issues.length ? `DRC: ${issues.length} violation(s) found` : "DRC passed — no violations");
       },
@@ -2954,6 +3058,12 @@ export function PcbProvider({ children }: { children: React.ReactNode }) {
         merge((s) => ({
           pcbLayers: s.pcbLayers.map((l) => (l.id === id ? { ...l, visible: !l.visible } : l)),
         })),
+      setViewLayerHidden: (id, hidden = true) =>
+        merge((s) => {
+          if (id === null) return s.viewHiddenLayers.length ? { viewHiddenLayers: [] } : {};
+          const rest = s.viewHiddenLayers.filter((x) => x !== id);
+          return { viewHiddenLayers: hidden ? [...rest, id] : rest };
+        }),
       togglePcbLayerLock: (id) =>
         merge((s) => ({
           pcbLayers: s.pcbLayers.map((l) => (l.id === id ? { ...l, locked: !l.locked } : l)),

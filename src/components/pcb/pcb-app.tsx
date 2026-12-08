@@ -11,6 +11,7 @@ import { CanvasArea } from "@/components/pcb/canvas-area";
 import { ContextMenu } from "@/components/pcb/context-menu";
 import { DeviceManager } from "@/components/pcb/device-manager";
 import { EditorShell } from "@/components/pcb/editor-shell";
+import { ExpandTab } from "@/components/pcb/expand-tab";
 import { FootprintManager } from "@/components/pcb/footprint-manager";
 import { LeftPanel } from "@/components/pcb/left-panel";
 import { LeftRail } from "@/components/pcb/left-rail";
@@ -21,6 +22,7 @@ import { SettingsOverlay } from "@/components/pcb/settings-overlay";
 import { Toolbar } from "@/components/pcb/toolbar";
 import { TopBar } from "@/components/pcb/top-bar";
 import { usePcbActions, usePcbState } from "@/lib/pcb/store";
+import { useEditorPlace } from "@/components/manual/editor-place";
 
 function EditorBody() {
   const state = usePcbState();
@@ -29,6 +31,15 @@ function EditorBody() {
   const toolbarOn = v["Top Toolbar"] !== false;
   const leftOn = v["Left-Side panel"] !== false;
   const rightOn = v["Right-Side Panel"] !== false;
+  // The AI workspace's Schematic and PCB tabs: only the drawing, as the editor draws it (editor-place.tsx).
+  const place = useEditorPlace();
+  if (place?.view) {
+    return (
+      <EditorShell>
+        <CanvasArea />
+      </EditorShell>
+    );
+  }
 
   return (
     <EditorShell>
@@ -100,75 +111,6 @@ function EditorBody() {
       {/* Exports left this month, said in the toast after each export (upgrade plan C6). */}
       <ExportMeter />
     </EditorShell>
-  );
-}
-
-// ExpandTab — small chevron tab that sticks out from the canvas edge when a
-// side panel is collapsed. Clicking it toggles the same view flag the panel's
-// own collapse chevron and the View menu both drive, so panel state stays a
-// single source of truth.
-function ExpandTab({
-  side,
-  onClick,
-}: {
-  side: "left" | "right";
-  onClick: () => void;
-}) {
-  const isLeft = side === "left";
-  return (
-    <button
-      onClick={onClick}
-      aria-label={`Expand ${side} panel`}
-      title={`Expand ${side} panel`}
-      style={{
-        position: "absolute",
-        top: "50%",
-        transform: "translateY(-50%)",
-        // Sit flush against the canvas edge the panel used to occupy.
-        ...(isLeft ? { left: 74 } : { right: 0 }),
-        width: 18,
-        height: 56,
-        background: "var(--color-bg-surface)",
-        border: "var(--border-width-1) solid var(--color-border-subtle)",
-        ...(isLeft
-          ? { borderLeft: "none", borderRadius: "0 8px 8px 0" }
-          : { borderRight: "none", borderRadius: "8px 0 0 8px" }),
-        cursor: "pointer",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        color: "var(--color-text-secondary)",
-        zIndex: 17,
-        boxShadow: "0 2px 8px -2px rgba(0,0,0,.15)",
-        padding: 0,
-        transition: "background .14s, color .14s",
-      }}
-      onMouseEnter={(e) => {
-        (e.currentTarget as HTMLButtonElement).style.background =
-          "var(--color-bg-surface-raised)";
-        (e.currentTarget as HTMLButtonElement).style.color =
-          "var(--color-violet-600)";
-      }}
-      onMouseLeave={(e) => {
-        (e.currentTarget as HTMLButtonElement).style.background =
-          "var(--color-bg-surface)";
-        (e.currentTarget as HTMLButtonElement).style.color =
-          "var(--color-text-secondary)";
-      }}
-    >
-      <svg
-        width="12"
-        height="12"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {isLeft ? <path d="M9 6l6 6-6 6" /> : <path d="M15 6l-6 6 6 6" />}
-      </svg>
-    </button>
   );
 }
 

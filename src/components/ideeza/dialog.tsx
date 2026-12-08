@@ -214,6 +214,8 @@ export interface ConfirmDialogProps {
   title: React.ReactNode;
   children: React.ReactNode;
   confirmLabel: string;
+  /** The way out's words: "Cancel" unless Cancel already names what led here (a Cancel button that asks this). */
+  cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
   tone?: "danger" | "primary";
@@ -248,6 +250,7 @@ export function ConfirmDialog({
   title,
   children,
   confirmLabel,
+  cancelLabel = "Cancel",
   onConfirm,
   onCancel,
   tone = "danger",
@@ -271,7 +274,7 @@ export function ConfirmDialog({
       footer={
         <div className="ml-auto flex flex-wrap items-center justify-end gap-6">
           <Button ref={cancelRef} type="button" hierarchy="secondary" size="md" className={tap} onClick={onCancel}>
-            Cancel
+            {cancelLabel}
           </Button>
           <Button
             type="button"

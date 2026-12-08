@@ -351,6 +351,10 @@ export type BuildJob = {
   /** The generation failed or never answered. The 3D panel says so and
    *  offers a retry, instead of a spinner that turns forever. */
   modelFailed?: boolean;
+  /** The AI workspace's Stop (owner 2026-12-06, D8): a running build paused by
+   *  the maker. Its pieces don't move until it is resumed; nothing is charged
+   *  again and nothing comes back — it carries on where it stopped. */
+  pausedAt?: number;
 };
 
 export type BuildBlock = "credits" | "cap";
@@ -721,6 +725,11 @@ function normalizeJob(raw: BuildJob): BuildJob {
       status === "queued" && typeof stored.blockedAt === "number" && Number.isFinite(stored.blockedAt)
         ? stored.blockedAt
         : undefined,
+    // Only a running build can be paused.
+    pausedAt:
+      status === "running" && typeof stored.pausedAt === "number" && Number.isFinite(stored.pausedAt)
+        ? stored.pausedAt
+        : undefined,
   };
 }
 
@@ -926,6 +935,9 @@ type Ctx = {
   setBuildProject: (buildId: string, projectId: string) => void;
   setBuildModel: (buildId: string, glbUrl: string) => void;
   setBuildModelFailed: (buildId: string, failed: boolean) => void;
+  /** The AI workspace's Stop and continue (D8): pauses a running build where it
+   *  is, or lets it carry on. No credits move either way. */
+  setBuildPaused: (buildId: string, paused: boolean) => void;
   /** The AI workspace's changes (owner 2026-12-03): a product's parts, spec,
    *  parts line or picture as a change or a restored version left them. The
    *  pieces made from them are redone by the caller (retryBuildItem). */
@@ -1938,6 +1950,16 @@ export function CreateHistoryProvider({
     [],
   );
 
+  const setBuildPaused = React.useCallback((buildId: string, paused: boolean) => {
+    setBuilds((arr) =>
+      arr.map((b) =>
+        b.id === buildId && (b.status === "running" || !paused)
+          ? { ...b, pausedAt: paused ? Date.now() : undefined, updatedAt: Date.now() }
+          : b,
+      ),
+    );
+  }, []);
+
   const setBuildProduct = React.useCallback(
     (
       buildId: string,
@@ -2044,6 +2066,7 @@ export function CreateHistoryProvider({
     setBuildProject,
     setBuildModel,
     setBuildModelFailed,
+    setBuildPaused,
     setBuildProduct,
     getBuild,
     buildsForChat,

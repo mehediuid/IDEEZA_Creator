@@ -4,8 +4,8 @@
 //
 // Pure, relative imports only (node:test).
 
-import { firmwareFor, type ArtifactSource } from "../create/build-artifacts";
-import { mcuOf } from "../spec/format";
+import type { ArtifactSource } from "../create/build-artifacts";
+import { firmwareProjectOf } from "./firmware-project";
 
 export type FileEntry = { name: string; language: string; content: string };
 
@@ -61,16 +61,14 @@ export function langForFile(name: string): string {
   return LANG_BY_EXT[ext || ""] || "plaintext";
 }
 
-/** The build's sketch as Code Development's one file, or null for a product
- *  with no microcontroller — nothing on it runs firmware (the review's own
- *  rule, deliverable-previews.tsx `coversFor`). */
+/** The build's firmware as Code Development's files: a firmware project with its folders (firmware-project.ts), its
+ *  main file first; null for a product with no microcontroller — nothing on it runs firmware (the review's own rule,
+ *  deliverable-previews.tsx `coversFor`). A file in a folder is named with its path ("src/main.cpp"). */
 export function firmwareFilesOf(src: ArtifactSource): FileEntry[] | null {
-  if (!mcuOf(src.parts)) return null;
-  const fw = firmwareFor(src);
-  return [{ name: fw.filename, language: langForFile(fw.filename), content: fw.lines.join("\n") + "\n" }];
+  return firmwareProjectOf(src);
 }
 
-/** How many pins the sketch defines — one `#define …_PIN` per unit it drives. */
+/** How many pins the firmware defines — one `#define …_PIN` per unit it drives. */
 export function firmwarePinsOf(files: FileEntry[]): number {
   return files.reduce((n, f) => n + f.content.split("\n").filter((l) => /^#define \S+_PIN \d+$/.test(l)).length, 0);
 }

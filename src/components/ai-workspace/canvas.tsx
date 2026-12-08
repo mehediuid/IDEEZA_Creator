@@ -19,6 +19,7 @@ import { BuiltFrom, conceptLabels, type BuiltConcept } from "@/components/create
 import type { ChatTurn } from "@/lib/create/history";
 import type { TabKey } from "@/lib/ai-run/store";
 import { ProductView } from "./product-view";
+import { SHOW } from "./view";
 import { ProductBlocks } from "./side-rail";
 import type { Run } from "./use-run";
 import type { ReviewAt } from "./types";
@@ -99,7 +100,7 @@ export function WorkspaceCanvas({
     // The question of what to draw, when the idea has more than one product.
     if (setup.status === "asking" && setup.companions.length > 0) {
       return (
-        <div className="p-[var(--layout-gutter)]">
+        <div className="p-8">
           <SetupTurn
             prompt={prompt}
             status={setup?.status ?? "loading"}
@@ -110,6 +111,8 @@ export function WorkspaceCanvas({
             projects={[]}
             perProduct={r.perProduct}
             startLabel="Start"
+            balance={r.creditsReady ? r.balance : undefined}
+            onCost={r.setStartCost}
             onAnswer={(a) => {
               r.start(a.picked);
             }}
@@ -156,8 +159,8 @@ export function WorkspaceCanvas({
       <div
         className={
           ids.length > 1
-            ? "grid w-full grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] items-start gap-10 p-[var(--layout-gutter)]"
-            : "flex min-h-[100cqh] w-full flex-col items-center justify-center p-[var(--layout-gutter)] [&>*]:w-full [&>*]:max-w-[640px]"
+            ? "grid w-full grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] items-start gap-6 p-8"
+            : "flex min-h-[100cqh] w-full flex-col items-center justify-center p-8 [&>*]:w-full [&>*]:max-w-[640px]"
         }
       >
         {cards}
@@ -196,8 +199,8 @@ export function WorkspaceCanvas({
 
       {/* With room for three columns these are the right rail (side-rail.tsx); otherwise they sit here.
           All products has none, as the dev flow's (s2). */}
-      {!side && product && (
-        <div className="flex w-full flex-col items-start gap-12 p-[var(--layout-gutter)]">
+      {SHOW.sideRail && !side && product && (
+        <div className="flex w-full flex-col items-start gap-8 p-8">
           <ProductBlocks r={r} product={product} onTab={onTab} onReview={onReview} variant="page" many={r.products.length > 1} />
         </div>
       )}
