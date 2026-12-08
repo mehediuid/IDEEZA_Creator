@@ -196,8 +196,8 @@ test("Notion's chips, in its order", () => {
 });
 
 test("only Sign up, Sign in and the landing page are open without signing in; signed out goes to Sign in once an account exists", () => {
-  for (const p of ["/sign-up", "/sign-up/check-email", "/sign-up/welcome", "/sign-in", "/landing", "/events", "/events/national-tour", "/hackathons"]) assert.equal(auth.isOpenPath(p), true, p);
-  for (const p of ["/", "/projects", "/sign-upx", "/landings", "/eventsx", "/settings/account", "/project/x/pcb"]) assert.equal(auth.isOpenPath(p), false, p);
+  for (const p of ["/sign-up", "/sign-up/check-email", "/sign-up/welcome", "/sign-in", "/landing", "/events", "/events/national-tour", "/hackathons", "/pricing"]) assert.equal(auth.isOpenPath(p), true, p);
+  for (const p of ["/", "/projects", "/sign-upx", "/landings", "/eventsx", "/pricings", "/settings/account", "/settings/plan", "/project/x/pcb"]) assert.equal(auth.isOpenPath(p), false, p);
   assert.equal(auth.signedOutHome([]), "/sign-up");
   assert.equal(auth.signedOutHome([{ email: "a@b.co" }]), "/sign-in");
 });
@@ -208,6 +208,11 @@ test("next: only this app's own pages, never another site or the sign-in pages",
   assert.equal(auth.safeNext("/\\evil.example"), "");
   assert.equal(auth.safeNext("https://evil.example"), "");
   assert.equal(auth.safeNext("/sign-in?next=/x"), "");
+  assert.equal(auth.safeNext("/sign-up/welcome?next=/x"), "");
+  assert.equal(auth.safeNext("/m/sign-in"), "");
+  // An open page is a place to come back to: Join on a hackathon page, Pricing's paid plans.
+  assert.equal(auth.safeNext("/hackathons/vibe-inventing-ethiopia?join=1"), "/hackathons/vibe-inventing-ethiopia?join=1");
+  assert.equal(auth.safeNext("/landing"), "/landing");
   assert.equal(auth.safeNext(""), "");
 });
 
@@ -264,7 +269,8 @@ test("the pre-paint gate lets a signed-in visitor through and sends others on, a
   // The mobile prototype runs its own way in (Welcome, guest Feed).
   assert.equal(run("/m"), null);
   assert.equal(run("/m/profile"), null);
-  assert.equal(run("/mobile"), auth.signedOutPath("/mobile", "", []));
+  // An address that is no page of the app (a typo) shows the not-found page, never Sign up.
+  for (const typo of ["/mobile", "/landing-%E0%A6%8F", "/landings", "/projectsx", "/Projects"]) assert.equal(run(typo), null, typo);
   store.set(auth.ACCOUNTS_KEY, JSON.stringify([{ email: "a@b.co", verifiedAt: NOW }]));
   assert.equal(run("/projects", "?tab=draft"), "/sign-in?next=%2Fprojects%3Ftab%3Ddraft");
   assert.equal(run("/"), "/landing");
@@ -273,4 +279,31 @@ test("the pre-paint gate lets a signed-in visitor through and sends others on, a
   assert.equal(run("/"), null);
   store.set(auth.ACCOUNTS_KEY, JSON.stringify([{ email: "a@b.co", verifiedAt: null }]));
   assert.equal(run("/projects"), "/sign-in?next=%2Fprojects");
+});
+
+test("only the app's own pages ask a signed-out visitor in: a mistyped address is left to the not-found page", async () => {
+  for (const p of ["/", "/projects", "/projects/abc", "/settings/plan", "/project/x/pcb", "/ai/chat_1", "/marketplace/p7", "/creators/me"]) {
+    assert.equal(auth.needsSignIn(p), true, p);
+  }
+  for (const p of ["/landing", "/pricing", "/hackathons/x", "/sign-up", "/m", "/m/profile", "/landing-%E0%A6%8F", "/landings", "/mobile", "/projectsx", "/nope"]) {
+    assert.equal(auth.needsSignIn(p), false, p);
+  }
+  // APP_SECTIONS is the app's page folders (route groups opened up), less the open
+  // pages, the mobile prototype and the API — so a new page folder is never left ungated.
+  const { readdirSync, existsSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const app = new URL("../../src/app/", import.meta.url).pathname;
+  const dirs = (d) => readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory() && !/^[_@.]/.test(e.name)).map((e) => e.name);
+  const sections = new Set();
+  const take = (d) => {
+    if (existsSync(join(d, "page.tsx"))) sections.add("");
+    for (const name of dirs(d)) {
+      if (/^\(.*\)$/.test(name)) take(join(app, name));
+      else sections.add(name);
+    }
+  };
+  take(app);
+  for (const skip of ["api", "m", "landing", "pricing", "events", "hackathons", "sign-in", "sign-up"]) sections.delete(skip);
+  assert.deepEqual([...sections].sort(), [...auth.APP_SECTIONS].sort());
+  assert.ok(existsSync(join(app, "not-found.tsx")), "a mistyped address has a page of its own");
 });

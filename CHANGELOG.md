@@ -6,6 +6,9 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-083](#cl-083-design-system-the-banner-a-text-box-with-its-controls-inside-quiet-scroll-bars-and-tab-rows-that-slide) | Design system: the Banner, a text box with its controls inside, quiet scroll bars and tab rows that slide | 6 Dec 2026 | Not created yet | Not started |
+| [CL-082](#cl-082-drafts-you-pick-the-project-when-you-save-and-it-counts-toward-your-plan-only-once-its-published) | Drafts: you pick the project when you save, and it counts toward your plan only once it's published | 6 Dec 2026 | Not created yet | Not started |
+| [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product) | AI workspace: one page from your idea to a built product | 6 Dec 2026 | Not created yet | Not started |
 | [CL-080](#cl-080-web-design-system-values-on-every-screen) | Web: design-system values on every screen | 3 Dec 2026 | Not created yet | Not started |
 | [CL-079](#cl-079-website-styles-that-did-nothing-now-work) | Website: styles that did nothing now work | 2 Dec 2026 | Not created yet | Not started |
 | [CL-078](#cl-078-mobile-app-design-system-colours-layers-motion-and-sizes-on-every-screen) | Mobile app: design-system colours, layers, motion and sizes on every screen | 2 Dec 2026 | Not created yet | Not started |
@@ -110,6 +113,230 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-083 Design system: the Banner, a text box with its controls inside, quiet scroll bars and tab rows that slide
+
+**In the prototype:** 6 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** design-system components used across the web and the mobile app: the Banner (M01), the Text Area, the scroll bar of panels that scroll, and the underline tab row of the project, product and AI workspace pages. Found while building [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product).
+
+### What to build
+
+**Banner (M01)**
+
+- [ ] Every Banner (info, success, warning, error, attention) is drawn the same way: a faint wash of its tone (the tone's icon colour at the pressed opacity, 0.12) and a soft edge in the same tone (at the disabled opacity, 0.4). It no longer uses the full-strength subtle fill.
+- [ ] The tone's 18 px icon sits on the title's first line, with no disc behind it.
+- [ ] The title is semibold. The message is 14 px (Body/SM) in the secondary text colour; it was 12 px.
+- [ ] Actions sit under the words, with a gap. The corners are radius xl.
+- [ ] The Banner keeps its props, so every screen that uses it changes with it.
+
+**Text Area**
+
+- [ ] The Text Area can hold controls inside its own box, under the words (a footer): the box lights with the focus colour while anything in it has focus.
+- [ ] It can also hold a row above the words (a header), for a tag such as a part picked in the 3D model. With a header the text starts 16 px under it.
+
+**Scroll bars**
+
+- [ ] A panel that scrolls (the AI workspace's conversation, its right rail, Steps and costs, the product column) uses the same thin round bar as text boxes ([CL-072](#cl-072-every-text-box-a-thin-round-scroll-bar)): 8 px gutter, a 4 px thumb in the strong border colour, round ends.
+- [ ] The bar keeps a gutter of its own, so it never covers words. With a mouse or trackpad the panel gives the 8 px back from its right padding, so the words sit the same distance from both edges.
+
+**Underline tab row**
+
+- [ ] A tab row that doesn't fit stays on one line and slides sideways: no scroll bar, a fade and ‹ › at the side where tabs are hidden.
+- [ ] A mouse wheel over the row moves it sideways while it can still move; at the end the page scrolls.
+- [ ] The tab picked when the page opens is scrolled into view.
+- [ ] A tab can carry a small mark after its name (ready ✓, an issue mark, a spinner while it builds).
+
+### Design
+
+- Banner: the tone colours (info, success, warning, error, attention) at opacity pressed (fill) and disabled (edge); icon 18; title Body/SM semibold; message Body/SM regular, text-secondary; radius xl.
+- Text Area: spacing 4 and 5 around the header and footer; border focus.
+- Scroll bar: gutter 8, thumb 4, border strong, radius full.
+- Tab row: the DS underline tabs, 48 tall in the AI workspace.
+
+### Screenshots
+
+The new Banner and Text Area in the AI workspace: the question card (info) and the issue card (attention) above the chat box, whose Quality, Steps and costs and Send sit inside the box.
+
+| Question card | Issue card |
+| --- | --- |
+| ![The info Banner above the chat box: Power, Use USB powered for Touch-Dim USB-C Lamp?, USB cable · up to 500 mA · Why this one?, Use this part Free and Pick another part; under it the chat box with Medium quality, the Steps and costs icon and Send inside the box](docs/changelog/2026-12-06-ai-workspace-question-after.png) | ![The attention Banner above the chat box: Board ›, Design rule checks have not run, the reason in two lines with More, and Got it](docs/changelog/2026-12-06-ai-workspace-issue-after.png) |
+
+---
+
+## CL-082 Drafts: you pick the project when you save, and it counts toward your plan only once it's published
+
+**In the prototype:** 6 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Home (**Generate with AI**, **Build manually**), the AI workspace's **Save** ([CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)), a project's **Publish** dialog and its mint page, **My projects**, **Settings › Plan & pricing**. This changes [CL-034](#cl-034-projects-per-plan-a-new-project-waits-until-theres-room) (where the plan's projects are checked) and [CL-043](#cl-043-the-project-question-after-an-ai-idea-several-products-start-a-new-project) (the project question moves from after the idea to Save). Neither was built: build this one.
+
+Every project starts as a draft. An idea is drawn and built straight away, the project is chosen when it is saved, and a project counts toward the plan only once it is published. Drafts have their own, larger room.
+
+### What to build
+
+**No project question before the build**
+
+- [ ] Generate never asks which project the idea goes into, and the build never checks the plan's projects.
+- [ ] A build whose checks noted something says **Needs review**. "Draft" only means "not published yet".
+
+**Save**
+
+- [ ] Save opens **Save {name}** with the line "It stays a draft until you publish it. Saving doesn't use one of your plan's projects."
+- [ ] **Where should it go?** is two radio cards for one product when you have a project to add it to:
+  - [ ] **New project** (picked first): "{name} becomes its first product.", Project name (required, filled with the product's name), Project description (optional, filled), cover.
+  - [ ] **A project I have**: "{name} joins it as a new product.", with a list of your projects.
+- [ ] With no project yet, only the new project's fields show.
+- [ ] Several products start one new project together: the dialog asks only its name and description.
+- [ ] A run started from a project's Add a product saves into that project, with no question.
+- [ ] The main button says what happens: **Save as new project** or **Add to {project}**. Cancel closes it with nothing saved.
+- [ ] Save never blocks on the plan.
+- [ ] Saved from the workspace, the notice offers **Keep working here** and says to press Publish at the top of this page.
+
+**Drafts have their own room**
+
+- [ ] A plan keeps twice as many drafts as published projects: Free 6, Tinkerer 10, Builder 40, Disruptor 100.
+- [ ] It is checked only when a NEW idea starts: Home's Generate and Build manually's new project. Adding a product to a project never meets it.
+- [ ] With every draft in use, Generate is greyed with the reason "every draft on your plan is in use" and a card sits under the box (the typed idea stays):
+  - [ ] Title "You're keeping 6 of 6 drafts".
+  - [ ] Line "Publish or delete a draft to start a new idea. Your idea stays here. Tinkerer keeps 10 drafts." (the last sentence names the next plan).
+  - [ ] **See my drafts** (primary, opens My projects › Draft) and **Get more room** (secondary, the next plan's checkout).
+- [ ] Build manually's new-project dialog shows the same card.
+
+**A project counts once it is published**
+
+- [ ] Only your own published projects count toward the plan's projects (Free 3, Tinkerer 5, Builder 20, Disruptor 50): kept private, given to the community or listed for sale. Drafts, sample projects and projects you bought don't.
+- [ ] The Publish dialog says what publishing uses: "Publishing takes 1 of the 3 projects on your Free plan, so 1 of 3 will be in use; drafts never count."
+- [ ] With every project in use, the Publish dialog and the mint page show the plan card instead:
+  - [ ] A tile per project in use, then "+2 with Tinkerer" in a dashed tile.
+  - [ ] Title "You've used 3 of 3 projects on Free".
+  - [ ] Line "{name} stays a draft, with everything it has. To publish it, make room or get more projects. Tinkerer gives you 5 for $8.00 a month." (the welcome offer's first-month price while it runs).
+  - [ ] **Upgrade to Tinkerer · 5 projects** (primary), **Keep it as a draft** (secondary, closes with nothing changed), **Free up a project** (link to My projects).
+
+**Where the numbers show**
+
+- [ ] My projects, under the title: "Projects: 0 of 3 used on Free · Drafts: 1 of 6 — only projects you made and published count; drafts, samples and projects you bought don't".
+- [ ] A draft's card says "Next: publish".
+- [ ] Plan & pricing: the compare table's Projects & products has **Published projects** (3, 5, 20, 50) and **Drafts** (6, 10, 40, 100); each plan card lists "3 published projects · 6 drafts"; the FAQ answers how projects and drafts are counted.
+- [ ] Moving to a smaller plan lists "Published projects: 20 → 5" among what you lose.
+
+### Design
+
+- Radio cards (DS Radio) for the two Save choices, A01 Button (primary, secondary), Text Input and Text Area for the name and description, Select Menu for the project list.
+- The plan and drafts cards: bg-surface, border, radius 2xl, spacing 10; tiles 40 on bg-brand-subtle with icon-brand 20.
+- Type: card titles Body/LG semibold, lines Body/MD in text-secondary; the My projects line Body/SM text-secondary.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| Save | Publish |
+| --- | --- |
+| ![Save Touch-Dim USB-C Lamp: It stays a draft until you publish it. Saving doesn't use one of your plan's projects. Where should it go? New project picked, with the project name and description, then A project I have; Cancel and Save as new project](docs/changelog/2026-12-06-drafts-save-after.png) | ![Publish Bike Rear Light: Keep private, Give to the community and Sell, then Publishing takes 1 of the 3 projects on your Free plan, so 1 of 3 will be in use; drafts never count.](docs/changelog/2026-12-06-drafts-publish-after.png) |
+| ![My projects: Projects: 0 of 3 used on Free · Drafts: 1 of 6 — only projects you made and published count; drafts, samples and projects you bought don't; the Bike Rear Light card has a Draft tag and Next: publish](docs/changelog/2026-12-06-drafts-my-projects-after.png) | ![Plan & pricing compare table, columns Free, Tinkerer, Builder and Disruptor: Published projects 3, 5, 20, 50 and Drafts 6, 10, 40, 100](docs/changelog/2026-12-06-drafts-plan-rows-after.png) |
+
+---
+
+## CL-081 AI workspace: one page from your idea to a built product
+
+**In the prototype:** 6 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, opened by Home's **Generate with AI** and by a project's **Add a product › Build with AI** ([CL-021](#cl-021-add-a-product--build-with-ai-uses-homes-ai-chat-box)). AI chats started before it still open in the concept chat (`/chat/<id>`). History lists every run and opens it here.
+
+This is the AI build flow the product has today (the conversation with the lead, the product in the middle, its pieces and files on the side), laid out in the panel's own design and with its problems fixed. Where the drafts and the plan's projects come in: [CL-082](#cl-082-drafts-you-pick-the-project-when-you-save-and-it-counts-toward-your-plan-only-once-its-published). The components it needed: [CL-083](#cl-083-design-system-the-banner-a-text-box-with-its-controls-inside-quiet-scroll-bars-and-tab-rows-that-slide).
+
+### What changed from the AI build flow in the product today
+
+- The price is said before anything is charged: a whole product at the start (the first picture included), and every change after IDEEZA AI has worked it out.
+- A change is worked out in the open (it reads, finds the part in the 3D model, checks what it touches) before its price shows; it can be stopped for free.
+- What needs you is listed product by product, one at a time, in a card above the chat box, and every mark that says "needs review" opens it.
+- An issue can be fixed (priced) or kept, and a question answered, from that card.
+- One main button at a time: Save, then Publish.
+- The 3D model explodes, and any part picked in it goes with your next message.
+- Every version can be restored for free; failed pieces try again for free.
+
+### What to build
+
+**Starting**
+
+- [ ] Generate opens the workspace and starts at once. One product starts drawing; an idea with several products first asks which to draw (a card with a checkbox per product and **Start · {n} credits**).
+- [ ] A whole product costs 5, 8 or 11 credits by quality (Low, Medium, High), the first picture included. If the picture can't be drawn, every credit comes back and **Try again · Free** shows.
+- [ ] Generate waits while the balance can't cover one product (reason "not enough credits: each product needs 8").
+- [ ] While the idea is read: a card "Reading your idea" with what comes next.
+
+**Layout**
+
+- [ ] The header runs across the top on one line: the product's picture, the run's name ▾ (your newest 6 AI runs and See all in History), with several products a switcher (All products and each product), "Built in 1 min", **Steps and costs**, "{n} need you" (information, not a button), **Download** (every ready file as one .zip), then **Save** → **Publish** → **Open project**. Save or Publish is the only primary.
+- [ ] From 768 px: IDEEZA AI on the left (360 px), the product in the middle, a right rail (Ready to explore, Downloads, Issues to review, Versions). Each side has a hide button that folds it to a 64 px strip; the conversation's strip shows how many questions wait. With both hidden the product fills the screen.
+- [ ] The conversation is as wide as you drag it: its right edge is a handle (280 px at least, never wider than the product). The arrow keys move it 16 px; a double click or Enter puts it back to 360. The width is kept in this browser.
+- [ ] Below 768 px: a **Chat · Product** switch (the Chat tab counts what needs you), the rail's blocks under the product, Steps and costs as a drawer.
+
+**The conversation**
+
+- [ ] Your words are a bubble on the right. IDEEZA AI's turn starts with its mark, its name, the time and "{n} credits used".
+- [ ] One build card per run: picture, name, where it stands with a progress bar, and its pieces as a list (Picture, 3D model, Parts, Schematic, Board, Code, Assembly): a ready piece opens its tab, "⚠ 1 issue · Review", "Didn't finish · Try again · Free", "Building 40 %", "Waiting". Several products: a row per product with its own pieces.
+- [ ] A reply more than 10 minutes after the last starts a new turn.
+- [ ] Once nothing waits: **Try asking** suggestions; each opens a priced change.
+- [ ] The chat box: "Ask for a change to {product}…" with the quality, the **Steps and costs** icon and Send inside the box. On All products: "Open a product to ask for a change to it…".
+- [ ] Credits, tucked under the top of the box with **Buy credits**: "This needs 6 credits. You have 4.", "You're out of credits." (and the refill date on a paid plan), "Only 20 credits left." at your Running low at number.
+
+**A change you ask for**
+
+- [ ] IDEEZA AI works it out first, as a list that ticks off while you watch: Reading what you asked · Finding {part} in the 3D model (its reference, size and material), or Looking over the 3D model · Checking what it touches · Working out what to redo · Working out the price.
+- [ ] Then "Thought for 6 s" (opens the steps again), what it will do in words ("I'll change Microcontroller (U2) and redo the parts, board, schematic, code and assembly. The 3D model stays as it is. Nothing is charged until you say go."), and only then the card: the change, Redoes, Keeps, **Make the change · {n} credits** and **Cancel**.
+- [ ] While it thinks, Send is **Stop**: "Stopped. Nothing was charged." Words typed meanwhile are kept, not sent.
+- [ ] Running: the pieces it redoes with a bar. Done: a **Version {n}** card with Current, or **Restore · Free**.
+- [ ] A new look draws the picture first, then redoes the 3D model and Assembly from it. If the picture fails, nothing else is redone and every credit comes back.
+
+**Pick a part in the 3D model**
+
+- [ ] The 3D model fills its column with the viewer's own controls and an **Explode** slider at the bottom. No side panel, no fullscreen.
+- [ ] Click a part, exploded or not (or Enter on it): rings around it and "{part} picked · it goes with your next message · Esc to clear".
+- [ ] The part shows as a tag "{part} · {reference}" with ✕ inside the chat box, above the words; the box asks "What should change on {part}?".
+- [ ] Sent, the tag sits in your bubble and the change is about that part (the enclosure draws a new look, a power part changes power, others the board or code). One part at a time, only for the product in view.
+
+**What needs you**
+
+- [ ] Questions (a part IDEEZA AI picked for you to confirm) come first, then issues (a check that noted something). Inside a product only that product's.
+- [ ] One card above the chat box holds them one at a time: "1 of 2 that need you" with ‹ ›. All products has no card.
+- [ ] A question: its place (Power), "Use USB powered for Touch-Dim USB-C Lamp?", the part's line with "Why this one?" at the end, **Use this part · Free** and **Pick another part** (priced).
+- [ ] An issue: its place as a link ("Board ›", opens that tab), its headline, why in two lines with More, what to do, **Fix it · {n} credits** and **Keep it as is**. A check that hasn't run: **Got it**.
+- [ ] Two buttons at most: on one row when both fit, else both full width, the main one on top.
+- [ ] Each answer shows in the conversation as your own message in the button's words ("Fix it", "Keep it as is", "Got it", "Use 1S Li-Po 400 mAh"), with a quiet line over the bubble saying what it answered (the product first when there are several; two lines at most). Then IDEEZA AI's reply: the change it starts, or the line it noted.
+- [ ] Every mark leads there: a tab's issue mark, a card's "1 issue", the build card's Review, an Issues to review row. On a phone the Chat tab opens on it.
+- [ ] Words: "1 question", "1 issue"; the header's "3 need you".
+
+**The product**
+
+- [ ] All products (two or more): "{run} · 2 products", then a card per product: picture, name, two-line description, "✋ 1 question" and "⚠ 1 issue" when it has them (nothing when it needs nothing), its pieces with their marks and "All 6 pieces built".
+- [ ] Inside a product of several: ‹ back to All products, on the tabs' line, and a tab per product with its mark.
+- [ ] The pieces' tabs: 3D model, Schematic, Board, Picture, Code, Parts, each with ✓ when ready or its mark; one row that slides ([CL-083](#cl-083-design-system-the-banner-a-text-box-with-its-controls-inside-quiet-scroll-bars-and-tab-rows-that-slide)).
+- [ ] Right rail: **Ready to explore** (See the picture · Turn the 3D model, Version 1 · Read the schematic · Inspect the board, 61 × 45 mm · 5 parts), **Downloads** (count; each file with its format, "1 issue" when it has one, download or why it can't yet), **Issues to review**, **Versions** (Restore · Free).
+- [ ] **Steps and costs**: every step with its time and credits, "{n} credits spent", "Built in 1 min · waited 1 min for you", "1 issue · Show it" under a step whose check noted something.
+
+**History**
+
+- [ ] Every AI run: its name, picture, how many products, its status ("Ready", "1 question", "Ready · 1 issue", "Not saved") and Needs attention; it opens the workspace.
+
+### Design
+
+- Layout: header 64; conversation 360 (dragged: 280 to the product's width) on bg-surface with border-r; product on bg-page with the layout gutter; right rail 280 on bg-surface with border-l; heads 48 with a hairline.
+- A01 Button (primary, secondary, ghost) and IconButton, A16 Avatar for IDEEZA AI, Badge for piece states and needs, Tag for the picked part and Try asking, M01 Banner for the question and issue cards, Text Area with its controls inside, ProgressBar, Spinner 16, the underline tab row, Drawer for Steps and costs below 768.
+- The conversation's resize handle: an 8 px grip over its edge; a 2 px border/focus line shows on hover, while dragging and on keyboard focus.
+- The line over an answer: xs 11/16 in text/tertiary, right-aligned, with a 14 px hand (question) or alert (issue) icon in icon/secondary.
+- Bubbles as in web Messages ([CL-075](#cl-075-web-messages-laid-out-like-the-ai-chat-page-drawn-from-the-design-system)); scroll bars as in [CL-083](#cl-083-design-system-the-banner-a-text-box-with-its-controls-inside-quiet-scroll-bars-and-tab-rows-that-slide).
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| | |
+| --- | --- |
+| ![The workspace for Touch-Dim USB-C Lamp: header with Built in 1 min, Steps and costs, 2 need you, Download and Save; IDEEZA AI on the left with the build card and the question card above the chat box; the 3D model in the middle with its tabs; Ready to explore and Downloads on the right](docs/changelog/2026-12-06-ai-workspace-question-after.png) | ![The Board tab open with its issue mark; the issue card above the chat box: Board ›, Design rule checks have not run, More, Got it; the Netlist download tagged 1 issue](docs/changelog/2026-12-06-ai-workspace-issue-after.png) |
+| ![All products for Home Weather Station: two product cards with their pictures, 1 issue and 1 question badges and every piece with its mark; on the left a priced change card for Indoor display, Make the change 4 and Cancel](docs/changelog/2026-12-06-ai-workspace-all-products-after.png) | ![The 3D model exploded with the Microcontroller ringed; the chat box shows the tag Microcontroller · U2 and asks What should change on Microcontroller?; under the model: Microcontroller picked · it goes with your next message · Esc to clear](docs/changelog/2026-12-06-ai-workspace-explode-pick-after.png) |
+| ![Your message with the Microcontroller · U2 tag; IDEEZA AI Thinking: Reading what you asked ticked, Finding Microcontroller in the 3D model in progress; Send has become Stop](docs/changelog/2026-12-06-ai-workspace-thinking-after.png) | ![After thinking: the plan in words, then the change card Microcontroller: Use a smaller one that fits beside the touch pad, Redoes Parts, Board, Schematic, Code and Assembly, Keeps 3D model, Make the change 6 and Cancel](docs/changelog/2026-12-06-ai-workspace-change-price-after.png) |
+| ![The owner's answers as their own messages: Got it under the line Remote Controller · Board: Design rule checks have not run, and Fix it under Remote Controller · Works with your other products; IDEEZA AI's reply after each](docs/changelog/2026-12-06-ai-workspace-answers-after.png) | ![The conversation dragged wider (488 px) with the resize handle's violet line on its edge; the product cards beside it](docs/changelog/2026-12-06-ai-workspace-resize-after.png) |
 
 ---
 
@@ -2817,6 +3044,8 @@ A new rule for a profile page that was never built, so there is no before.
 
 **In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
 
+**Changed by [CL-082](#cl-082-drafts-you-pick-the-project-when-you-save-and-it-counts-toward-your-plan-only-once-its-published)** (6 December 2026): there is no project question after the idea; the same choice (New project / A project I have, several products start a new project) is asked at Save. It was never built: build CL-082.
+
 **Screen:** the AI chat's **Project** question (`/chat/<id>`, opened from Home's **Generate with AI**), and the build gate (**Build this product?** / **Build 2 products?**). The same question in the mobile app's AI tab (`/m/ai/chat/<id>`), as a sheet. This changes [CL-034](#cl-034-projects-per-plan-a-new-project-waits-until-theres-room).
 
 When the AI's answer has several products, they belong together, so they always start one new project: the maker only names it. Only a single product can go into a project the maker already has, and that choice is two clear cards.
@@ -3424,6 +3653,8 @@ A new feature, so there is no before.
 ## CL-034 Projects per plan: a new project waits until there's room
 
 **In the prototype:** 18 November 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-082](#cl-082-drafts-you-pick-the-project-when-you-save-and-it-counts-toward-your-plan-only-once-its-published)** (6 December 2026): a project counts toward the plan only once it is published; the build and Save never check it, and the plan card shows in the Publish dialog and on the mint page instead. Drafts have their own room (twice the projects). It was never built: build CL-082.
 
 **Changed by [CL-043](#cl-043-the-project-question-after-an-ai-idea-several-products-start-a-new-project)** (24 November 2026): several products always start a new project (the question asks only its name, and the build gate offers no *Use a project I have* for them); one product picks between two radio cards, **New project** and **A project I have**. Build the project question from CL-043; the plan's card stays as here.
 
@@ -4208,6 +4439,8 @@ No screenshot: the change is motion only. At rest the menu looks the same as bef
 ## CL-021 Add a product › Build with AI uses Home's AI chat box
 
 **In the prototype:** 17 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Changed by [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)** (6 December 2026): Build with AI opens the AI workspace, and the run saves into this project. The AI chat box here is unchanged.
 
 **Screen:** a project's page › Products › **Add a product** › **Build with AI** (owner, 2026-11-16: "why isn't our regular AI chat box there?"). Before, this step had a bare text box with its own **Start**.
 

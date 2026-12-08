@@ -2,10 +2,14 @@ import type { Metadata } from "next";
 import { LandingNav } from "@/components/landing/nav";
 import { EventsList } from "@/components/landing/events/events-list";
 import { LandingFooter } from "@/components/landing/footer";
+import { shareMetaOf } from "@/lib/site/meta";
+
+const DESCRIPTION = "Moments from IDEEZA hackathons, university tours, and product launches around the world — see where our community is building.";
 
 export const metadata: Metadata = {
   title: "Events · IDEEZA",
-  description: "Moments from IDEEZA hackathons, university tours, and product launches around the world — see where our community is building.",
+  description: DESCRIPTION,
+  ...shareMetaOf("Events · IDEEZA", DESCRIPTION, "/events"),
 };
 
 // The public Events page — Figma IDEEZA Website V-2, "Event for Join Waitlist"

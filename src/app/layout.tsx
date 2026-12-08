@@ -31,11 +31,20 @@ import { AppearanceSync } from "@/components/settings/appearance-sync";
 import { AuthGate } from "@/components/auth/auth-gate";
 import { WelcomeBack } from "@/components/auth/welcome-back";
 import { AUTH_PREPAINT } from "@/lib/account/auth";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site/meta";
 import { DemoProjectsSeed } from "@/components/projects/demo-projects-seed";
 
+// What a shared link reads (lib/site/meta.ts). Every page writes its whole title
+// ("Home · IDEEZA"), so there is no "%s · IDEEZA" template: it would say IDEEZA twice.
+// The preview's title and photo come from openGraph, so a shared Home, whose tab
+// reads "Home · IDEEZA", still previews as the public site.
 export const metadata: Metadata = {
-  title: "IDEEZA Creator Panel",
-  description: "Creator dashboard built on the IDEEZA design system",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: { type: "website", siteName: SITE_NAME, title: SITE_TITLE, description: SITE_DESCRIPTION, images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
 };
 
 // ToastLayer — the two toast stacks. GlobalRenderIndicator and

@@ -25,9 +25,13 @@
 // row, and pointing at a row focuses it, so the pointer and the keyboard
 // share one highlight. Choosing a row puts focus back on the trigger before
 // `onSelect` runs, so a dialog it opens hands focus back there.
+//
+// A row with `href` is a real link (a website menu: it opens in a new tab with
+// the usual keys and shows its address); the same row look, `role="menuitem"`.
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { ToggleMark } from "./toggle";
 
@@ -44,7 +48,9 @@ export type MenuItem = {
   checked?: boolean;
   /** A second line under the label — on a disabled row, the reason. */
   hint?: string;
-  onSelect: () => void;
+  /** A link row: goes to this address when chosen (`onSelect`, if any, runs first). */
+  href?: string;
+  onSelect?: () => void;
 };
 
 /** Spread onto the trigger `<button>` (React 19 passes `ref` as a prop). */
@@ -242,32 +248,22 @@ function MenuRow({
   const { disabled, danger, selected, checked } = item;
   const radio = selected !== undefined;
   const check = checked !== undefined;
-  return (
-    <button
-      type="button"
-      role={radio ? "menuitemradio" : check ? "menuitemcheckbox" : "menuitem"}
-      aria-checked={radio ? selected : check ? checked : undefined}
-      aria-disabled={disabled || undefined}
-      aria-describedby={item.hint ? hintId : undefined}
-      tabIndex={-1}
-      onClick={() => {
-        if (disabled) return;
-        onChoose();
-        item.onSelect();
-      }}
-      onPointerMove={(e) => {
-        if (!disabled && document.activeElement !== e.currentTarget) e.currentTarget.focus({ preventScroll: true });
-      }}
-      onPointerLeave={(e) => {
-        if (document.activeElement === e.currentTarget) panelRef.current?.focus({ preventScroll: true });
-      }}
-      className={cn(
-        "flex w-full shrink-0 items-center gap-5 rounded-md px-6 py-5 text-left outline-none transition-colors duration-fast motion-reduce:transition-none [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
-        "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus",
-        disabled ? "cursor-not-allowed" : "cursor-pointer",
-        selected ? "bg-bg-brand-subtle" : !disabled && (danger ? "focus:bg-bg-error-subtle" : "focus:bg-bg-subtle"),
-      )}
-    >
+  const rowClass = cn(
+    "flex w-full shrink-0 items-center gap-5 rounded-md px-6 py-5 text-left no-underline outline-none transition-colors duration-fast motion-reduce:transition-none [@media(pointer:coarse)]:min-h-[var(--touch-min)]",
+    "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus",
+    disabled ? "cursor-not-allowed" : "cursor-pointer",
+    selected ? "bg-bg-brand-subtle" : !disabled && (danger ? "focus:bg-bg-error-subtle" : "focus:bg-bg-subtle"),
+  );
+  const pointer = {
+    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+      if (!disabled && document.activeElement !== e.currentTarget) e.currentTarget.focus({ preventScroll: true });
+    },
+    onPointerLeave: (e: React.PointerEvent<HTMLElement>) => {
+      if (document.activeElement === e.currentTarget) panelRef.current?.focus({ preventScroll: true });
+    },
+  };
+  const body = (
+    <>
       {item.icon ? (
         <span
           aria-hidden
@@ -301,6 +297,43 @@ function MenuRow({
         ) : null}
       </span>
       {check ? <ToggleMark checked={checked} disabled={disabled} /> : null}
+    </>
+  );
+  if (item.href && !disabled) {
+    return (
+      <Link
+        href={item.href}
+        role="menuitem"
+        aria-describedby={item.hint ? hintId : undefined}
+        tabIndex={-1}
+        onClick={() => {
+          onChoose();
+          item.onSelect?.();
+        }}
+        {...pointer}
+        className={rowClass}
+      >
+        {body}
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      role={radio ? "menuitemradio" : check ? "menuitemcheckbox" : "menuitem"}
+      aria-checked={radio ? selected : check ? checked : undefined}
+      aria-disabled={disabled || undefined}
+      aria-describedby={item.hint ? hintId : undefined}
+      tabIndex={-1}
+      onClick={() => {
+        if (disabled) return;
+        onChoose();
+        item.onSelect?.();
+      }}
+      {...pointer}
+      className={rowClass}
+    >
+      {body}
     </button>
   );
 }

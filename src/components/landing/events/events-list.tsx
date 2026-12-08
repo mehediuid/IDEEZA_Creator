@@ -49,7 +49,7 @@ function Featured({ e }: { e: IdeezaEvent }) {
             <h2 className="text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)] xl:text-6xl xl:leading-6xl xl:tracking-snug">
               {e.title}
             </h2>
-            <p className="text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">{e.line}</p>
+            <p className="text-xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">{e.line}</p>
           </div>
           <ViewAll big />
         </div>
@@ -60,14 +60,16 @@ function Featured({ e }: { e: IdeezaEvent }) {
 
 function Row({ e }: { e: IdeezaEvent }) {
   return (
-    <div className="flex flex-col gap-12 xl:flex-row xl:items-start xl:justify-between">
+    // The words beside the photo from a tablet (stacked, each photo ran the full width and
+    // the page several screens tall); on a phone the photo under the words.
+    <div className="flex flex-col gap-12 md:flex-row md:items-start md:justify-between md:gap-16 xl:gap-12">
       {/* Figma 18542:23896 / 18542:23909 — the words, 435–444 wide. */}
-      <div className="flex flex-col gap-16 xl:w-[444px] xl:shrink-0 xl:gap-32">
+      <div className="flex flex-col gap-16 md:w-[40%] md:shrink-0 xl:w-[444px] xl:gap-32">
         <div className="flex flex-col gap-2 border-0 border-b border-solid border-[var(--color-border-default)] pb-16 font-display">
           <h2 className="text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)] xl:text-6xl xl:leading-6xl xl:tracking-snug">
             {e.title}
           </h2>
-          <p className="text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-tertiary)]">{e.line}</p>
+          <p className="text-xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-tertiary)]">{e.line}</p>
         </div>
         {e.stops ? (
           /* Figma 18542:23914 — the tour's stops, 20 apart, a quiet rule under each but the last. */
@@ -88,8 +90,8 @@ function Row({ e }: { e: IdeezaEvent }) {
       </div>
 
       {/* Figma 18542:23900 — the photo card, 679 × 484, View All at the bottom-left. */}
-      <Link href={`/events/${e.slug}`} aria-label={`${e.title} — view all photos`} className={cn(FRAME, "group w-full xl:w-[679px] xl:shrink-0")}>
-        <div className={cn(PHOTO, "h-[300px] p-12 md:h-[400px] xl:h-[460px]")}>
+      <Link href={`/events/${e.slug}`} aria-label={`${e.title} — view all photos`} className={cn(FRAME, "group w-full md:min-w-0 md:flex-1 xl:w-[679px] xl:flex-none xl:shrink-0")}>
+        <div className={cn(PHOTO, "h-[300px] p-12 md:h-[340px] xl:h-[460px]")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={e.cover} alt={e.coverAlt} width={1600} height={1067} loading="lazy" className="absolute inset-0 block size-full object-cover" />
           <div aria-hidden className={FADE} />

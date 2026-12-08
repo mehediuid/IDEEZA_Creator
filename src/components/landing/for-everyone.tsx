@@ -40,16 +40,16 @@ const AUDIENCES: Audience[] = [
     // Figma 18532:51843 breaks the line after "We".
     title: (
       <>
-        You have the idea. We <br className="hidden md:inline" />
+        You have the idea. We <br className="hidden xl:inline" />
         Handle the tech.
       </>
     ),
-    // Figma 18532:51844 breaks the line after "handles the" — kept wherever
-    // the card is its 615 width (from md; the cards stack below xl). The file
+    // Figma 18532:51844 breaks the line after "handles the" — kept where the
+    // card is its 615 width (from xl; below it two narrower cards). The file
     // reads "Al" (a lower-case L) here and in the second check; it is "AI".
     lead: (
       <>
-        Just describe what you want. Our AI handles the <br className="hidden md:inline" />
+        Just describe what you want. Our AI handles the <br className="hidden xl:inline" />
         technical complexity. No CAD skills needed. No coding required.
       </>
     ),
@@ -110,7 +110,7 @@ function AudienceCard({ a }: { a: Audience }) {
   return (
     // Figma {a.node} — 615 x 782, radius 28, padding 48, clips; no fill. Its
     // GLASS effect is drawn as the lit 1px edge on top (see the last child).
-    <article className="relative flex w-full max-w-[615px] overflow-hidden rounded-3xl p-12 md:p-24 xl:flex-1">
+    <article className="relative flex w-full max-w-[615px] overflow-hidden rounded-3xl p-12 md:max-w-none md:flex-1 md:p-16 xl:max-w-[615px] xl:p-24">
       {/* Figma 18532:51836 / 18532:51897 — the wave picture, rotated 90° and
           mirrored, 69% under a 94 layer blur. */}
       <div aria-hidden className="pointer-events-none absolute left-0 top-0 flex h-[790px] w-[615px] items-center justify-center">
@@ -140,11 +140,11 @@ function AudienceCard({ a }: { a: Audience }) {
             {/* Figma 18532:51842 / 18532:51903 — 28 apart. */}
             <div className="flex w-full flex-col gap-12">
               {/* Figma 18532:51843 / 18532:51904 — Heading/H1. */}
-              <h3 className="font-display text-5xl font-semibold leading-5xl tracking-close text-[color:var(--color-text-primary)]">
+              <h3 className="font-display text-3xl font-semibold leading-3xl tracking-close text-[color:var(--color-text-primary)] xl:text-5xl xl:leading-5xl">
                 {a.title}
               </h3>
               {/* Figma 18532:51844 / 18532:51905 — Body/LG, 409 wide. */}
-              <p className="w-full max-w-[409px] font-display text-xl font-regular leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
+              <p className="w-full max-w-[409px] font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-secondary)] xl:text-xl xl:leading-xl">
                 {a.lead}
               </p>
             </div>
@@ -188,7 +188,7 @@ function AudienceCard({ a }: { a: Audience }) {
                   />
                 </span>
                 {/* Body/LG Medium, text/secondary. */}
-                <span className="min-w-0 flex-1 font-display text-xl font-medium leading-2xl tracking-normal text-[color:var(--color-text-secondary)]">
+                <span className="min-w-0 flex-1 font-display text-lg font-regular leading-lg tracking-normal text-[color:var(--color-text-secondary)] xl:text-xl xl:leading-xl">
                   {item}
                 </span>
               </div>
@@ -256,7 +256,7 @@ export function ForEveryone() {
 
       {/* Figma 18532:51826 "Frame 2147225490" — 1260 wide at y=150, heading
           then cards, 92 apart. */}
-      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-32 px-8 pb-48 pt-48 md:gap-48 md:pb-[170px] md:pt-[150px] xl:px-0">
+      <div className="relative mx-auto flex w-full max-w-[1260px] flex-col gap-24 px-8 py-40 xl:gap-32 xl:px-0 xl:py-48">
         {/* Figma 18532:51827. */}
         <LandingSectionHeader
           id="for-everyone-title"
@@ -271,8 +271,9 @@ export function ForEveryone() {
           }
         />
 
-        {/* Figma 18532:51834 "Frame 2147225488" — the two cards, 30 apart. */}
-        <div className="flex w-full flex-col items-center gap-16 xl:flex-row xl:items-stretch">
+        {/* Figma 18532:51834 "Frame 2147225488" — the two cards, 30 apart;
+            side by side from a tablet, stacked on a phone. */}
+        <div className="flex w-full flex-col items-center gap-16 md:flex-row md:items-stretch">
           {AUDIENCES.map((a) => (
             <AudienceCard key={a.node} a={a} />
           ))}

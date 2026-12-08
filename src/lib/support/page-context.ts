@@ -190,6 +190,9 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
     case "landing":
       if (!b) return { page: "Landing page", route: "/landing" };
       break;
+    case "pricing":
+      if (!b) return { page: "Pricing", route: "/pricing" };
+      break;
     case "hackathons":
       // /hackathons is the main hackathon's page; /hackathons/all lists every hackathon.
       if (b === "all") return { page: "Hackathons", route: "/hackathons/all" };
