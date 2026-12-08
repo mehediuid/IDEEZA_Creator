@@ -6,6 +6,10 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-096](#cl-096-ai-workspace-the-conversation-reads-at-14-px-nothing-in-the-workspace-under-12-px) | AI workspace: the conversation reads at 14 px, nothing in the workspace under 12 px | 9 Dec 2026 | Not created yet | Not started |
+| [CL-095](#cl-095-ai-workspace-the-pcbs-design-check-runs-by-itself-after-the-build) | AI workspace: the PCB's design check runs by itself after the build | 9 Dec 2026 | Not created yet | Not started |
+| [CL-094](#cl-094-ai-workspace-download-opens-the-list-of-files) | AI workspace: Download opens the list of files | 9 Dec 2026 | Not created yet | Not started |
+| [CL-093](#cl-093-ai-workspace-one-main-action-piece-tabs-with-icons-one-name-for-every-piece) | AI workspace: one main action, piece tabs with icons, one name for every piece | 9 Dec 2026 | Not created yet | Not started |
 | [CL-092](#cl-092-build-notices-one-small-card-in-the-bottom-right-corner) | Build notices: one small card in the bottom-right corner | 9 Dec 2026 | Not created yet | Not started |
 | [CL-091](#cl-091-ai-workspace-pieces-take-shape-on-the-canvas-one-frame-per-picture-a-thin-progress-line) | AI workspace: pieces take shape on the canvas, one frame per picture, a thin progress line | 9 Dec 2026 | Not created yet | Not started |
 | [CL-090](#cl-090-ai-workspace-ideeza-ai-asks-what-an-idea-needs-before-it-draws) | AI workspace: IDEEZA AI asks what an idea needs before it draws | 9 Dec 2026 | Not created yet | Not started |
@@ -122,6 +126,158 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-096 AI workspace: the conversation reads at 14 px, nothing in the workspace under 12 px
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`.
+
+Changes [CL-084](#cl-084-ai-workspace-the-piece-tabs-in-the-top-bar-and-the-piece-filling-the-canvas)'s "sm 12 text throughout the conversation" (never built: build this one). The controls stay small; what is read is not.
+
+### What to build
+
+**Read at Body 14 (14 / 20)**
+
+- [ ] IDEEZA AI's words, the build's end line ("Everything is built. 1 question waits for you."), the decision rows ("Power · Remote Controller: I need one answer from you. Everything else carries on. Answer") and the stop row, with their Answer / Continue links at the same size.
+- [ ] Your bubble, "Reading your idea…", the words of a change IDEEZA AI worked out.
+- [ ] The card above the chat box: the questions before drawing (question, options, the plan), a question about a part and an issue. Headline 14 semibold, its words 14, Why this one? and More 14.
+- [ ] The words you type in the chat box and its prompt.
+
+**Stay at 12**
+
+- [ ] The turn's name and time and "{n} credits used", the line over your bubble saying what you answered, the small label over a card's headline ("PCB ›", "Power").
+- [ ] Cards of work (the build card, a change card, a version card), the thinking steps, "Thought for 4 s", "Try asking" and its chips, and every button and tab.
+
+**Nothing under 12**
+
+- [ ] The canvas facts line ("8 parts · 70 × 53 × 12 mm · ✓ Assembly check: no problems"), "Click a part to pick it", BOM's count on its tab, the design check panel, the concept's caption, the firmware's bars and the key hints under a question are 12 px. (The design system's Badge keeps its own size.)
+- [ ] The facts beside the view bar never run under it at 12 px:
+  - the 3D Module's take their own line over the bar on a canvas under 1024 px, and leave out the parts count from 1024 to 1139 px;
+  - the PCB's and the Schematic's take their own line under 768 px;
+  - the PCB leaves out its parts count under 1080 px and its size from 768 to 959 px;
+  - the Schematic leaves out its counts under 800 px.
+
+### Design
+
+- DS Body/SM 14 (14 / 20) for what is read, Body/XS 12 (12 / 18) for labels and controls; DS Link md inside 14 px words.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![CL-084: the conversation at 12 px throughout](docs/changelog/2026-12-09-ai-agent-header-1024-after.png) | ![The conversation at 14 px: decision rows with Answer, "Everything is built. 3 questions and 2 issues wait for you.", "PCB: the design check passed, no problems." lines; the issue card above the chat box, its label "Works with your other products" at 12, its headline "Compact Drone uses Wi-Fi and Remote Controller uses Bluetooth LE" semibold and its words at 14, More, Keep it as is · Fix it 6; the chat box's prompt at 14](docs/changelog/2026-12-09-ai-reading-14-after.png) |
+
+---
+
+## CL-095 AI workspace: the PCB's design check runs by itself after the build
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`.
+
+Changes [CL-087](#cl-087-ai-workspace-the-pcbs-layers-and-its-design-check) (never built: build this one where they differ). Before, the check ran only once the PCB tab was opened, so every new build showed "Design rule checks have not run" as an issue to deal with.
+
+### What to build
+
+- [ ] A moment after a build finishes, and after a change that redoes the PCB, the PCB's design check runs on the board the build made: the same rules as the PCB tab's (CL-087), once per version of the product.
+- [ ] Passed: the conversation says "PCB: the design check passed, no problems." (with several products "Compact Drone · PCB: the design check passed, no problems."). No "not run" issue appears.
+- [ ] Problems: the PCB's issue with Fix the board, as in CL-087.
+- [ ] It does not run on a board edited by hand, nor on a saved project's board once the PCB editor has written it: those keep the not-run issue with **Open the PCB** / Got it.
+- [ ] Once the build started, the plan's "Press Start when you're ready." / "Untick what you don't need, then press Start." is left out of that message in the conversation.
+- [ ] The chat box's prompt says how to pick a piece: "Ask for a change to {product}, or type / to pick a piece…".
+
+### Screenshots
+
+![The Solar-powered USB Charger run: after the build card and "Everything is built and checked.", IDEEZA AI's next turn says "PCB: the design check passed, no problems."; Try asking offers three changes; nothing waits above the chat box](docs/changelog/2026-12-09-ai-one-primary-after.png)
+
+---
+
+## CL-094 AI workspace: Download opens the list of files
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, the top bar.
+
+Changes [CL-084](#cl-084-ai-workspace-the-piece-tabs-in-the-top-bar-and-the-piece-filling-the-canvas)'s "Download {n}" (never built: build this one).
+
+### What to build
+
+- [ ] Download in the top bar is an icon button alone (28 px, secondary) at every width: no word and no count beside it. Its name for screen readers: "Download files, 3 of 5 ready".
+- [ ] Pressed, a list opens under it, on its right edge: one row per file of the product in view. Each row has its piece's icon, the file's name and, under it, what it is: Parts list "CSV · 267 bytes", Firmware "ZIP · PlatformIO project · 7 files · 2 KB", Netlist "CSV · 719 bytes", 3D model "GLB", Board files. A file whose piece has an open issue adds "· 1 issue".
+- [ ] Choosing a row downloads that one file. The firmware comes as its project's .zip. The 3D model is fetched first; if it can't be, "The 3D model couldn't be downloaded. Try again." shows under the top bar.
+- [ ] A file that isn't ready stays in the list, greyed, can't be chosen, and says why under its name: "Made when the board is routed in the PCB editor.", "Ready once the board is built.", "The 3D view shows a sample shape, not a file made for this product."
+- [ ] Last, under a hairline: **Download all** with "3 files in one .zip": every ready file in one .zip named after the product ("solar-powered-usb-charger-files.zip"). With nothing ready it is greyed with "Nothing is ready yet."
+- [ ] The list opens even when nothing is ready, to say why each file waits. Keyboard: Enter or ↓ opens it on the first row, ↑ ↓ move, Escape closes it back to the button.
+
+### Design
+
+- DS IconButton secondary sm; DS Menu (rows 40 px, 20 px icon, label 14 medium, the second line 12), with a hairline (border/subtle) above Download all.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![CL-084: "Download 3" as a button with its count](docs/changelog/2026-12-09-ai-agent-header-1024-after.png) | ![The download icon beside Save, its list open: Parts list CSV · 267 bytes, Firmware ZIP · PlatformIO project · 7 files · 2 KB, Netlist CSV · 719 bytes, 3D model greyed "The 3D view shows a sample shape, not a file made for this product.", Board files greyed "Made when the board is routed in the PCB editor.", then under a line Download all, 3 files in one .zip](docs/changelog/2026-12-09-ai-download-list-after.png) |
+
+---
+
+## CL-093 AI workspace: one main action, piece tabs with icons, one name for every piece
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`.
+
+Changes [CL-084](#cl-084-ai-workspace-the-piece-tabs-in-the-top-bar-and-the-piece-filling-the-canvas) and [CL-088](#cl-088-ai-workspace-the-3d-modules-views-materials-and-explode) (never built: build this one where they differ). Before, the tab in view, the 3/4 view, a card's Got it and Save were all filled in the brand colour, so the page had four "main" buttons, and the tabs' names alone didn't say what each piece is.
+
+### What to build
+
+**One main action**
+
+- [ ] Once built, the page has one solid brand-coloured button: **Save**, then **Publish** (and Send in the chat box while there are words to send).
+- [ ] The card above the chat box has one secondary button (the way forward) and one quiet one: Use this part / Pick another part; Fix it · 6 / Keep it as is; a PCB design check that hasn't run: Open the PCB / Got it.
+- [ ] **Make the change** on a priced change card is a secondary button with its price.
+
+**The piece tabs**
+
+- [ ] The order is unchanged: Schematic · PCB · 3D Module · Concept · BOM {n} · Firmware.
+- [ ] Each tab: its piece's 16 px icon, then its name. Schematic a wire, PCB a chip, 3D Module a cube, Concept a picture, BOM a package, Firmware `<>`: the same icons the build card uses.
+- [ ] The tab in view is a round pill on the brand tint, its name and icon in brand ink. The others are plain words in the secondary ink with a subtle fill on hover.
+- [ ] Between two tabs, a 1 × 16 px hairline with 4 px on either side. Beside the tab in view it isn't seen but keeps its place, so nothing moves when another tab is picked.
+- [ ] Where the tabs have under 590 px (a 1024 px screen, a phone), the icons go and the names stay.
+- [ ] Each tab says what it is in a tooltip after 400 ms on hover (at once from the keyboard): Schematic "How the parts connect", PCB "The circuit board the parts sit on", 3D Module "The product in 3D: its case and the parts inside", Concept "The picture of your idea", BOM "The parts to buy (bill of materials)", Firmware "The code that runs on it".
+- [ ] A spinner, stop mark, error mark or ⚠ button after the name, as before; no tick on a ready piece.
+
+**The top bar's end**
+
+- [ ] Only Download ([CL-094](#cl-094-ai-workspace-download-opens-the-list-of-files)) and Save / Publish. No theme switch (the account menu and Settings › Appearance have it) and no sliders (they opened the same drawer as the chat box's Steps and costs).
+
+**View switches**
+
+- [ ] The 3D Module's 3/4 · Front · Side · Top and the PCB's 2D · 3D: the picked one on the brand tint in brand ink, the others in the secondary ink. Never a brand fill.
+
+**One name and one order for every piece**
+
+- [ ] Every place names the pieces as the tabs do: BOM (not Parts), Firmware (not Code), Concept (not Picture), PCB as an issue's place (not Board), "3D Module" in sentences.
+- [ ] Every list of pieces follows the tabs' order with Assembly last: the build card, the All products cards, Steps and costs, Home's "You'll get".
+- [ ] "Open the 3D Module" under a built product isn't offered while the 3D Module is already on the canvas beside the conversation (on a phone it stays: the canvas is the other tab there).
+- [ ] Try asking waits while an issue is open.
+
+### Design
+
+- Tabs: the DS A02 pill tabs (28 px, sm 12 semibold; bg/brand-subtle with text/brand on the tab in view), icons icon/secondary (icon/brand in view), the hairline border/default; DS Tooltip.
+- View switches: DS Segmented with the choice on bg/brand-subtle in text/brand.
+- The card's buttons: A01 Button secondary + ghost, sm.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![CL-084: Schematic filled in the brand colour, Download 3, the theme switch, the sliders and Save](docs/changelog/2026-12-09-ai-agent-header-1024-after.png) | ![The 3D Module tab in view as a pill on the brand tint; the other tabs plain with their icons and hairlines between; the download icon and Save at the end; 3/4 on the brand tint](docs/changelog/2026-12-09-ai-one-primary-after.png) |
+
+![The top bar: Solar-powered USB Charger ▾, then Schematic, PCB, 3D Module (on the brand tint), Concept, BOM 5, Firmware, each with its icon and a hairline between; at the end the download icon and Save; under it 3/4 · Front · Side · Top with 3/4 on the brand tint, Materials ▾ and Edit manually](docs/changelog/2026-12-09-ai-top-bar-tabs-after.png)
 
 ---
 
@@ -312,6 +468,8 @@ A new feature, so there is no before.
 
 **In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
+**Changed by [CL-093](#cl-093-ai-workspace-one-main-action-piece-tabs-with-icons-one-name-for-every-piece)** (9 December 2026): View's picked choice is on the brand tint, not a brand fill. It was never built: build CL-093 where they differ.
+
 **Screen:** `/ai/<id>`, the **3D Module** tab (the 3D model in [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)).
 
 ### What to build
@@ -346,6 +504,8 @@ A new feature, so there is no before.
 ## CL-087 AI workspace: the PCB's layers and its design check
 
 **In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-095](#cl-095-ai-workspace-the-pcbs-design-check-runs-by-itself-after-the-build)** (9 December 2026): the design check also runs by itself a moment after the build, so "not run" is left only for a board edited by hand or a saved project's board. It was never built: build CL-095 where they differ.
 
 **Screen:** `/ai/<id>`, the **PCB** tab, flat (2D) and in 3D.
 
@@ -495,6 +655,8 @@ A new feature, so there is no before.
 ## CL-084 AI workspace: the piece tabs in the top bar and the piece filling the canvas
 
 **In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-093](#cl-093-ai-workspace-one-main-action-piece-tabs-with-icons-one-name-for-every-piece), [CL-094](#cl-094-ai-workspace-download-opens-the-list-of-files) and [CL-096](#cl-096-ai-workspace-the-conversation-reads-at-14-px-nothing-in-the-workspace-under-12-px)** (9 December 2026): the tab in view is a pill on the brand tint and each tab has its icon with a hairline between; the top bar ends with Download (an icon that opens the list of files) and Save, with no theme switch and no sliders; the conversation reads at 14 px. It was never built: build those.
 
 **Screen:** `/ai/<id>`.
 
