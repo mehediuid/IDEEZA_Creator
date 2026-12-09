@@ -12,9 +12,10 @@
 // origin and normalize so its longest side maps to TARGET scene units, then the
 // camera framing is board-size-independent.
 
-import type { CanvasObject, PcbState } from "./types";
-import { BOARD_COLOR_HEX, PAD_COLOR_HEX, componentBodyColor as bodyColor, mountingHoleDrillPx } from "./pcb-3d";
+import { layerShown, type CanvasObject, type PcbState } from "./types";
+import { BOARD_COLOR_HEX, LAND_BODY_HEX, PAD_COLOR_HEX, componentBodyColor as bodyColor, mountingHoleDrillPx } from "./pcb-3d";
 import { PAD_OFFSETS } from "./schematic-to-pcb";
+import { landFrom } from "./build-land";
 
 // Board canvas origin — matches pcb-canvas.tsx (top:60, left:60).
 const BOARD_X0 = 60;
@@ -77,13 +78,27 @@ const MATERIAL_LOOK: Record<string, { roughness: number; metalness: number }> = 
 
 export type Pcb3DTrack = { id: string; x1: number; z1: number; x2: number; z2: number; width: number; top: boolean; color: string };
 export type Pcb3DVia = { id: string; x: number; z: number; outer: number; hole: number };
-export type Pcb3DPad = { id: string; x: number; z: number; w: number; d: number; rot: number };
+export type Pcb3DPad = {
+  id: string; x: number; z: number; w: number; d: number; rot: number;
+  /** A round pad (a through-hole pin's ring) and its drill, scene units. */
+  round?: boolean;
+  hole?: number;
+};
 /** UIUX-2 — what the part physically looks like, so a resistor, an
  *  electrolytic, an IC and a diode aren't all the same black box. The shape
  *  comes from the land pattern and the designator, which is what the board
  *  actually knows about the part. */
-export type Pcb3DShape = "chip" | "can" | "ic" | "diode" | "connector" | "box";
-export type Pcb3DBody = { id: string; x: number; z: number; w: number; d: number; h: number; rot: number; color: string; label: string; shape: Pcb3DShape };
+export type Pcb3DShape =
+  | "chip" | "can" | "ic" | "diode" | "connector" | "box"
+  // A real package the build placed (build-land.ts): drawn as that part looks.
+  | "usb" | "module" | "led" | "header" | "jst" | "crystal" | "buzzer" | "button" | "coin";
+export type Pcb3DBody = {
+  id: string; x: number; z: number; w: number; d: number; h: number; rot: number; color: string; label: string; shape: Pcb3DShape;
+  /** A module's antenna end, its depth from the body's back edge (scene units): bare board there, no shield. */
+  antenna?: number;
+  /** A connector's pins, around the body's centre in its own frame (scene units). */
+  pins?: Array<[number, number]>;
+};
 export type Pcb3DRegion = { id: string; pts: Array<[number, number]>; top: boolean; color: string };
 export type Pcb3DSilk = { id: string; x: number; z: number; w: number; d: number; rot: number; label: string };
 
@@ -105,6 +120,9 @@ export type Pcb3DScene = {
     roughness: number;
     metalness: number;
     yOffset: number; // PCB Height from Bottom
+    /** The Board Outline layer is hidden in this view (the AI workspace's Layers menu): no slab, the copper and parts
+     *  stand alone. */
+    hidden?: boolean;
   };
   tracks: Pcb3DTrack[];
   vias: Pcb3DVia[];
@@ -182,6 +200,12 @@ export function derivePcbScene(state: PcbState): Pcb3DScene {
     }
     return { shape: "rect", x: px(outlineObj.x + w / 2), z: pz(outlineObj.y + h / 2), w: sz(w), d: sz(h), r: 0, pts: [] };
   })();
+  // Layer visibility (from the Layer tab / pcbLayers, and a layer hidden in this view only — the AI workspace's Layers
+  // menu) drives what the 3D view shows, so hiding a layer hides its copper / silk in 3D too.
+  const vis = (id: string) => {
+    const l = state.pcbLayers?.find((x) => x.id === id);
+    return !l || layerShown(state, l);
+  };
   const board = {
     width: W / scale,
     depth: H / scale,
@@ -194,6 +218,7 @@ export function derivePcbScene(state: PcbState): Pcb3DScene {
     roughness: look.roughness,
     metalness: look.metalness,
     yOffset,
+    ...(vis("outline") ? null : { hidden: true }),
   };
 
   const padColor = PAD_COLOR_HEX[t3?.padColor ?? ""] ?? PAD_GOLD;
@@ -201,9 +226,6 @@ export function derivePcbScene(state: PcbState): Pcb3DScene {
   const silkColor = silkGlossy ? "#ffffff" : "#e6e6e6";
   const expose = Math.max(0, parseMm(t3?.layerExpose) * MM_TO_SCENE);
 
-  // Layer visibility (from the Layer tab / pcbLayers) drives what the 3D view
-  // shows, so hiding a layer hides its copper / silk in 3D too.
-  const vis = (id: string) => state.pcbLayers?.find((l) => l.id === id)?.visible !== false;
   const topVis = vis("top");
   const bottomVis = vis("bottom");
   const silkVis = vis("topSilk");
@@ -254,6 +276,52 @@ export function derivePcbScene(state: PcbState): Pcb3DScene {
           pts: ring.map((p) => [px(p.x), pz(p.y)] as [number, number]),
           top,
           color: top ? COPPER_TOP : COPPER_BOTTOM,
+        });
+      }
+      continue;
+    }
+    // ── a real package (build-land.ts) → its body, its pads, its outline ──
+    const land = o.kind === "fpLand" ? landFrom((o.props as Record<string, unknown> | undefined)?.land) : null;
+    if (land) {
+      const rot = ((o.rotation ?? 0) * Math.PI) / 180;
+      const cos = Math.cos(rot), sin = Math.sin(rot);
+      const turn = (p: { x: number; y: number }) => ({ x: p.x * cos - p.y * sin, y: p.x * sin + p.y * cos });
+      const at = turn(land.body);
+      const label = (o.text ?? "").trim();
+      const ant = land.keepout?.[0];
+      bodies.push({
+        id: o.id,
+        x: px((o.x ?? 0) + at.x),
+        z: pz((o.y ?? 0) + at.y),
+        w: sz(land.body.w),
+        d: sz(land.body.h),
+        // True height: 1 mm is 10 px, as across the board.
+        h: sz(land.height * 10),
+        rot,
+        color: LAND_BODY_HEX[land.look] ?? bodyColor(o.text),
+        label,
+        shape: land.look,
+        ...(ant && land.look === "module" ? { antenna: sz(ant.h) } : {}),
+        ...(land.look === "header" || land.look === "jst"
+          ? { pins: land.pads.map((q) => [sz(q.x - land.body.x), sz(q.y - land.body.y)] as [number, number]) }
+          : {}),
+      });
+      if (silkVis) {
+        silk.push({ id: `${o.id}-silk`, x: px((o.x ?? 0) + at.x), z: pz((o.y ?? 0) + at.y), w: sz(land.body.w + 3), d: sz(land.body.h + 3), rot, label });
+      }
+      if (topVis) {
+        land.pads.forEach((q, k) => {
+          const r = turn(q);
+          pads.push({
+            id: `${o.id}-pad${k}`,
+            x: px((o.x ?? 0) + r.x),
+            z: pz((o.y ?? 0) + r.y),
+            w: sz(q.w),
+            d: sz(q.h),
+            rot,
+            ...(q.shape === "round" ? { round: true } : {}),
+            ...(q.drill ? { hole: sz(q.drill) } : {}),
+          });
         });
       }
       continue;

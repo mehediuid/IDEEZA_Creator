@@ -3,7 +3,9 @@
 // Home = the Feed (mobile Figma "Feed · 2026 update" 10646:2; owner rules:
 // no Innovations on the phone, Home is full-screen clips of the projects and
 // products shared on the marketplace, a clip's title opens its details). The
-// top nav and the queue pill float over the clips; Feed and Following are two
+// top nav floats over the clips; nothing about your builds does (owner
+// 2026-12-09: a build's card over the video — the AI orb's ring and badge say
+// it, tab-bar.tsx); Feed and Following are two
 // orders of the same clips (`?tab=following` keeps the choice in the address;
 // a tap switches at once, with no trip to the server).
 //
@@ -32,7 +34,7 @@ import { OfflineBanner } from "../kit/states";
 import { useTabParam } from "../kit/tabs";
 import { StatusBar } from "../status-bar";
 import { ClipDeck } from "./clip-deck";
-import { FeedTopNav, QueuePill, type FeedTab } from "./feed-chrome";
+import { FeedTopNav, type FeedTab } from "./feed-chrome";
 import { useMineClips } from "./use-clips";
 import { useFeedPrefs } from "./use-feed";
 import { useGuestGuard } from "./use-guest";
@@ -107,10 +109,7 @@ export function FeedHome() {
         <div className="pointer-events-auto">
           <FeedTopNav tab={tab} onTab={setTab} guard={guard} />
         </div>
-        <div className="pointer-events-auto">
-          <QueuePill />
-        </div>
-        {/* The build's bar and the render tray dock here, under the top nav, in flow (lens 13). */}
+        {/* The video render tray docks here, under the top nav, in flow (lens 13); a build never does (the orb says it). */}
         <div className="pointer-events-auto pt-2 empty:hidden">
           <DockSlot edge="top" />
         </div>

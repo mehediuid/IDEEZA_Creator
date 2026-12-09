@@ -18,6 +18,7 @@ import { reportWrite } from "../storage-status";
 import { stampItemTimes } from "./item-times";
 import { BUILD_COST } from "./credits";
 import type { Companion } from "./companions";
+import type { IdeaBrief } from "./questions";
 import type { RenderQuality } from "./quality";
 import type { LinkEdit, NetworkEdits, NetworkReply } from "./network-reply";
 import {
@@ -125,6 +126,10 @@ export type ChatTurn =
       /** How the model said the products talk, from the same call as the
        *  companions. Absent when it didn't answer; the rule answers then. */
       network?: NetworkReply;
+      /** What IDEEZA AI asks before it draws (the AI workspace, owner 2026-12-08): what the idea already
+       *  says, the questions it leaves open, IDEEZA AI's own picks (lib/create/questions.ts). Absent on
+       *  older chats and on the phone, which start as before. */
+      brief?: IdeaBrief;
       answer?: SetupAnswer;
       /** The project this chat was started for, from its page's "Add a
        *  product" (`/?addTo=<id>`, P2-TABS-29). The question opens on it, so
@@ -351,6 +356,10 @@ export type BuildJob = {
   /** The generation failed or never answered. The 3D panel says so and
    *  offers a retry, instead of a spinner that turns forever. */
   modelFailed?: boolean;
+  /** The AI workspace's Stop (owner 2026-12-06, D8): a running build paused by
+   *  the maker. Its pieces don't move until it is resumed; nothing is charged
+   *  again and nothing comes back — it carries on where it stopped. */
+  pausedAt?: number;
 };
 
 export type BuildBlock = "credits" | "cap";
@@ -526,6 +535,14 @@ export function statusOf(job: BuildJob): BuildStatus {
   // running remote is running, not ready.
   return deriveStatus(allItems(job));
 }
+
+/** A build that is waiting or running: its chat must not book another. */
+export function liveBuild(job: BuildJob): boolean {
+  return job.status === "queued" || job.status === "running";
+}
+/** A build booked a moment ago, before the builds state has it: the same tick's second call returns it. */
+const bookedNow = new Map<string, BuildJob>();
+const BOOKED_FRESH_MS = 15_000;
 
 /** Is this job actually occupying the single build worker?
  *
@@ -721,6 +738,11 @@ function normalizeJob(raw: BuildJob): BuildJob {
       status === "queued" && typeof stored.blockedAt === "number" && Number.isFinite(stored.blockedAt)
         ? stored.blockedAt
         : undefined,
+    // Only a running build can be paused.
+    pausedAt:
+      status === "running" && typeof stored.pausedAt === "number" && Number.isFinite(stored.pausedAt)
+        ? stored.pausedAt
+        : undefined,
   };
 }
 
@@ -820,6 +842,7 @@ type Ctx = {
       productName?: string;
       productSummary?: string;
       network?: NetworkReply;
+      brief?: IdeaBrief;
     },
   ) => void;
   answerSetupTurn: (
@@ -829,6 +852,9 @@ type Ctx = {
     /** The project's name, which the chat then goes by — in History and
      *  everywhere else — instead of the maker's opening sentence. */
     title?: string,
+    /** Products the answers brought that the reading didn't offer (a remote for a handheld remote),
+     *  joined to the turn's list so every part of the flow names them. */
+    companions?: Companion[],
   ) => void;
   addSetupPick: (chatId: string, turnId: string, companionId: string) => void;
   addSetupProduct: (chatId: string, turnId: string, companion: Companion) => void;
@@ -926,6 +952,9 @@ type Ctx = {
   setBuildProject: (buildId: string, projectId: string) => void;
   setBuildModel: (buildId: string, glbUrl: string) => void;
   setBuildModelFailed: (buildId: string, failed: boolean) => void;
+  /** The AI workspace's Stop and continue (D8): pauses a running build where it
+   *  is, or lets it carry on. No credits move either way. */
+  setBuildPaused: (buildId: string, paused: boolean) => void;
   /** The AI workspace's changes (owner 2026-12-03): a product's parts, spec,
    *  parts line or picture as a change or a restored version left them. The
    *  pieces made from them are redone by the caller (retryBuildItem). */
@@ -1158,6 +1187,7 @@ export function CreateHistoryProvider({
         productName?: string;
         productSummary?: string;
         network?: NetworkReply;
+        brief?: IdeaBrief;
       },
     ) => {
       setChats((arr) =>
@@ -1181,7 +1211,7 @@ export function CreateHistoryProvider({
   // The maker has answered. The card stops asking and starts reading the
   // decision back; the orchestrator watches for this and starts the renders.
   const answerSetupTurn = React.useCallback(
-    (chatId: string, turnId: string, answer: SetupAnswer, title?: string) => {
+    (chatId: string, turnId: string, answer: SetupAnswer, title?: string, companions?: Companion[]) => {
       setChats((arr) =>
         arr.map((c) =>
           c.id !== chatId
@@ -1192,7 +1222,14 @@ export function CreateHistoryProvider({
                 updatedAt: Date.now(),
                 turns: c.turns.map((t) =>
                   t.id === turnId && t.role === "setup"
-                    ? { ...t, answer, status: "answered" as const }
+                    ? {
+                        ...t,
+                        answer,
+                        status: "answered" as const,
+                        ...(companions?.length
+                          ? { companions: [...t.companions, ...companions.filter((x) => !t.companions.some((o) => o.id === x.id))] }
+                          : null),
+                      }
                     : t,
                 ),
               },
@@ -1441,6 +1478,14 @@ export function CreateHistoryProvider({
       picks?: Record<string, PiecePick>;
     }) => {
       const now = Date.now();
+      // One build per chat at a time: a second owner of the same chat (the
+      // phone and the web, two tabs, a screen and the phone's run keeper)
+      // gets the build already booked, never a second one and a second charge.
+      const booked =
+        buildsRef.current.find((b) => b.chatId === input.chatId && liveBuild(b)) ??
+        bookedNow.get(input.chatId);
+      if (booked && liveBuild(booked) && (now - booked.createdAt < BOOKED_FRESH_MS || buildsRef.current.some((b) => b.id === booked.id && liveBuild(b))))
+        return booked;
       const id = makeId("build");
       // One build runs at a time — a second one waits its turn rather
       // than competing for the same worker.
@@ -1481,6 +1526,7 @@ export function CreateHistoryProvider({
         createdAt: now,
         updatedAt: now,
       };
+      bookedNow.set(input.chatId, job);
       setBuilds((arr) => [job, ...arr]);
       // Mark the source turn as used-for-build so the chat surface can
       // show "Built into <id>" inline.
@@ -1719,6 +1765,8 @@ export function CreateHistoryProvider({
       if (!b || statusOf(b) !== "queued") return arr;
       return arr.filter((x) => x.id !== buildId);
     });
+    // A cancelled build is never handed back as the chat's live one (Start again books a new build).
+    for (const [chatId, job] of bookedNow) if (job.id === buildId) bookedNow.delete(chatId);
   }, []);
 
   const retryBuild = React.useCallback((buildId: string) => {
@@ -1938,6 +1986,16 @@ export function CreateHistoryProvider({
     [],
   );
 
+  const setBuildPaused = React.useCallback((buildId: string, paused: boolean) => {
+    setBuilds((arr) =>
+      arr.map((b) =>
+        b.id === buildId && (b.status === "running" || !paused)
+          ? { ...b, pausedAt: paused ? Date.now() : undefined, updatedAt: Date.now() }
+          : b,
+      ),
+    );
+  }, []);
+
   const setBuildProduct = React.useCallback(
     (
       buildId: string,
@@ -2044,6 +2102,7 @@ export function CreateHistoryProvider({
     setBuildProject,
     setBuildModel,
     setBuildModelFailed,
+    setBuildPaused,
     setBuildProduct,
     getBuild,
     buildsForChat,

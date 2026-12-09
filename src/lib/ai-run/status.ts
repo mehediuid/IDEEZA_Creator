@@ -34,36 +34,50 @@ import {
   type TabKey,
   type ThinkStep,
 } from "./store";
+import { boardCheckOf, withBoardCheck } from "./board-check";
+import { answersKey, askedOf, liveRoundsOf, pendingOf, roundsOf } from "@/lib/create/questions";
 
-/** The pieces in the order the workspace names them. */
-export const PIECE_ORDER: BuildItemKind[] = ["3d", "parts", "wiring", "pcb", "code", "assembly"];
+/** The pieces in the header tabs' order (D2: Schematic · PCB · 3D Module · BOM · Firmware), then Assembly, which has no
+ *  tab: one order on every list of pieces (owner 2026-12-09, "Yes, fix them": the tabs and the build card listed the
+ *  same pieces in two orders on one screen). */
+export const PIECE_ORDER: BuildItemKind[] = ["wiring", "pcb", "3d", "parts", "code", "assembly"];
 
 /** One name per piece (#19), the dev flow's names: the same on the tab, the
  *  conversation, Ready to explore and the cost list. */
 export const PIECE_NAME: Record<BuildItemKind, string> = {
-  "3d": "3D model",
-  pcb: "Board",
-  code: "Code",
+  // Named as the editors name them (owner 2026-12-06: "Board" → PCB, "3D" → 3D Module).
+  // BOM and Firmware as the header's tabs name them (owner 2026-12-09: the same name everywhere).
+  "3d": "3D Module",
+  pcb: "PCB",
+  code: "Firmware",
   wiring: "Schematic",
   assembly: "Assembly",
-  parts: "Parts",
+  parts: "BOM",
 };
+
+/** A piece's name inside a sentence: "the schematic", "the PCB", "the 3D Module" (an initialism or a name with a
+ *  number keeps its capitals). */
+export function pieceInSentence(k: BuildItemKind): string {
+  const n = PIECE_NAME[k];
+  if (/\d/.test(n)) return n;
+  return n === n.toUpperCase() ? n : n.toLowerCase();
+}
 
 /** The product's tab row: the dev flow's Model · Schematic · Board · Picture, in its order,
  *  then Code and Parts, which it had no tab for (#19). Always named. */
 export const TABS: { key: TabKey; label: string }[] = [
-  { key: "3d", label: "3D model" },
+  { key: "3d", label: "3D Module" },
   { key: "wiring", label: "Schematic" },
-  { key: "pcb", label: "Board" },
-  { key: "concept", label: "Picture" },
+  { key: "pcb", label: "PCB" },
+  { key: "concept", label: "Concept" },
   { key: "code", label: "Code" },
   { key: "parts", label: "Parts" },
 ];
 
-/** The dev flow's order of a build's pieces (Picture · 3D model · Parts · Schematic · Board · Code ·
- *  Assembly): the product cards and the conversation's build card list them so. (Its stepper under the
- *  product was removed by the owner 2026-12-06.) */
-export const STEP_ORDER: ("concept" | BuildItemKind)[] = ["concept", "3d", "parts", "wiring", "pcb", "code", "assembly"];
+/** A build's pieces as the header tabs list them (Schematic · PCB · 3D Module · Concept · BOM · Firmware), then Assembly:
+ *  the product cards and the conversation's build card list them so (owner 2026-12-09: one order with the tabs; was
+ *  the dev flow's Concept · 3D Module · BOM · Schematic · PCB · Firmware · Assembly). */
+export const STEP_ORDER: ("concept" | BuildItemKind)[] = ["wiring", "pcb", "3d", "concept", "parts", "code", "assembly"];
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -184,6 +198,14 @@ export function runStatusOf(run: AiRun | null, job: BuildJob | null, chat?: Chat
   }
   if (!job) {
     const setup = chat?.turns.find((t) => t.role === "setup");
+    // IDEEZA AI's questions before it draws (owner 2026-12-08): the run waits in Draft, nothing charged.
+    if (setup?.role === "setup" && setup.status === "asking" && setup.brief && !run?.brief?.startedAt) {
+      // In rounds: "Ready to start" once the plan was made for the answers there are now.
+      const answers = run?.brief?.answers ?? {};
+      const rounds = liveRoundsOf(roundsOf(setup.brief, run?.brief?.rounds), answers);
+      if (askedOf(rounds).length > 0)
+        return { tone: "needs", text: run?.brief?.planned === answersKey(answers) && !pendingOf(rounds, answers).length ? "Ready to start" : "Waiting for your answers" };
+    }
     if (setup?.role === "setup" && setup.status === "asking" && setup.companions.length > 0) {
       return headlineOf({ stage: "choosing", open: [], failed: [], issues: 0 });
     }
@@ -307,7 +329,7 @@ export function changeKindFor(text: string, part?: Pick<PickedPartTag, "system">
 }
 
 const pieceList = (kinds: BuildItemKind[]) => {
-  const n = kinds.map((k) => (k === "3d" ? "3D model" : PIECE_NAME[k].toLowerCase()));
+  const n = kinds.map((k) => pieceInSentence(k));
   return n.length <= 1 ? n.join("") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
 };
 
@@ -340,10 +362,16 @@ export function thinkingOf(f: {
   const what = f.kind === "look" ? "its look" : f.kind === "power" ? "its power" : f.kind === "board" ? "its electronics" : "its code";
   const redo = `${f.drawing ? "Draw the new look, then redo" : "Redo"} the ${pieceList(f.redoes) || "nothing"}`;
   return [
-    { text: "Reading what you asked", detail: part ? `A change to ${about}` : `A change to ${what} on ${about}`, ms: 900 },
-    part
+    {
+      text: "Reading what you asked",
+      detail: part?.finding ? `A fix for “${part.name}” on ${f.productName}` : part ? `A change to ${about}` : `A change to ${what} on ${about}`,
+      ms: 900,
+    },
+    part?.finding
+      ? { text: `Finding ${part.ref} on the PCB`, detail: part.name, ms: 1400 }
+      : part
       ? {
-          text: `Finding ${part.name} in the 3D model`,
+          text: `Finding ${part.name} ${part.from === "schematic" ? "on the schematic" : part.from === "pcb" ? "on the PCB" : "in the 3D model"}`,
           detail: [part.ref, part.size, part.material].filter(Boolean).join(" · "),
           ms: 1400,
         }
@@ -354,7 +382,7 @@ export function thinkingOf(f: {
         },
     {
       text: "Checking what it touches",
-      detail: part && f.kind === "board" ? `${part.name} and the board it sits on` : TOUCHES[f.kind],
+      detail: part?.finding ? `${part.ref} and the copper round it` : part && f.kind === "board" ? `${part.name} and the board it sits on` : TOUCHES[f.kind],
       ms: 1300,
     },
     { text: "Working out what to redo", detail: f.keeps.length ? `${redo} · keep the ${pieceList(f.keeps)}` : redo, ms: 1100 },
@@ -395,6 +423,8 @@ export type IssueRow = {
   piece?: "pcb" | "assembly";
   /** What IDEEZA AI redoes to fix it (Fix it on the issue card); none for a check that hasn't run. */
   fix?: { summary: string; redoes: BuildItemKind[] };
+  /** The check hasn't run yet (the board's design rules run once the PCB opens): the card offers the piece, not a fix. */
+  notRun?: boolean;
   /** Open = waits for the maker (it pins above the composer and says "Needs review");
    *  fixing / fixed = a Fix it change is running / done; kept = the maker kept it as it is.
    *  A check that hasn't run yet (the board's design rules run once it is routed) is open too, until Got it:
@@ -413,7 +443,8 @@ export function issueStateOf(key: string, run: AiRun | null | undefined): IssueS
 }
 
 const PLACE: Record<Issue["group"], string> = {
-  "design-rule": "Board",
+  // Named as its tab (owner 2026-12-09); an answer recorded under "Board" still reads back (issueOfKey keys on the group).
+  "design-rule": "PCB",
   assembly: "Assembly",
   compatibility: "Works with your other products",
 };
@@ -442,7 +473,8 @@ export function issueOfKey(key: string): { productId: string; place: string; pro
 }
 
 function todoOf(issue: Issue): string {
-  if (issue.notRun) return "Nothing to do now. This check runs once the board is routed in the PCB editor.";
+  if (issue.notRun && issue.group === "design-rule") return "Open the PCB: the design check runs there on the board.";
+  if (issue.notRun) return "Nothing to do now. This check runs later.";
   if (issue.group === "design-rule") return "IDEEZA AI can redo the board to fix it.";
   if (issue.group === "assembly") {
     return /brown out/.test(issue.text)
@@ -469,8 +501,10 @@ export function issueRows(job: BuildJob | null, run?: AiRun | null): IssueRow[] 
   const products = productsOf(job);
   const conf = checkBuild(job, products);
   return conf.byProduct.flatMap((p) =>
-    p.issues.map((i) => {
-      const key = `${p.productId}|${i.group}|${i.text}`;
+    withBoardCheck(p.issues, boardCheckOf(run, p.productId)).map((i) => {
+      // A "has not run" line keeps the key it was answered under, whatever it now says.
+      const said = i.notRun && i.group === "design-rule" ? p.issues.find((x) => x.notRun && x.group === "design-rule")?.text : null;
+      const key = `${p.productId}|${i.group}|${said ?? i.text}`;
       const fix = fixOf(i);
       return {
         key,
@@ -482,6 +516,7 @@ export function issueRows(job: BuildJob | null, run?: AiRun | null): IssueRow[] 
         technical: `${i.group === "design-rule" ? "Design-rule check" : i.group === "assembly" ? "Assembly check" : "Compatibility check"}${i.notRun ? " · not run yet" : " · ran"}`,
         ...(i.group === "design-rule" ? { piece: "pcb" as const } : i.group === "assembly" ? { piece: "assembly" as const } : null),
         ...(fix ? { fix } : null),
+        ...(i.notRun ? { notRun: true } : null),
         state: issueStateOf(key, run),
       };
     }),

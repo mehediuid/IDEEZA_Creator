@@ -54,7 +54,7 @@ export function WorkspaceSide({
       <section aria-labelledby="ai-steps-title" className="flex min-h-0 flex-1 flex-col">
         <header className="flex shrink-0 items-start gap-4 border-b border-solid border-border px-[var(--spacing-9)] py-6">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <h2 id="ai-steps-title" className="text-md font-semibold text-text-primary">
+            <h2 id="ai-steps-title" className="text-sm font-semibold text-text-primary">
               Steps and costs
             </h2>
             <p className="text-sm text-text-tertiary">{stepsSummaryOf(r)}</p>

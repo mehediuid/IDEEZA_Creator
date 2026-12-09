@@ -6,6 +6,27 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-104](#cl-104-marketplace-page-the-creators-rights-and-the-holder-benefits-as-a-buyer-reads-them) | Marketplace page: the creator's rights and the holder benefits, as a buyer reads them | 9 Dec 2026 | Not created yet | Not started |
+| [CL-103](#cl-103-explore-marketplace-cards-minted-or-lazy-mint-and-a-card-for-each-copy-resold) | Explore marketplace cards: Minted or Lazy mint, and a card for each copy resold | 9 Dec 2026 | Not created yet | Not started |
+| [CL-102](#cl-102-presell-campaign-the-project-is-locked-and-everyone-sees-why) | Presell campaign: the project is locked, and everyone sees why | 9 Dec 2026 | Not created yet | Not started |
+| [CL-101](#cl-101-earn--sell-nft-details-and-update-nft-when-the-project-has-changed) | Earn › Sell: NFT details, and Update NFT when the project has changed | 9 Dec 2026 | Not created yet | Not started |
+| [CL-100](#cl-100-website-top-bar-one-main-button-grouped-links-links-from-768) | Website top bar: one main button, grouped links, links from 768 | 9 Dec 2026 | Not created yet | Not started |
+| [CL-099](#cl-099-website-tablet-and-phone-layouts-keep-their-shape) | Website: tablet and phone layouts keep their shape | 9 Dec 2026 | Not created yet | Not started |
+| [CL-098](#cl-098-landing-the-real-product-on-the-page-one-product-from-idea-to-marketplace) | Landing: the real product on the page, one product from idea to marketplace | 9 Dec 2026 | Not created yet | Not started |
+| [CL-097](#cl-097-website-share-previews-robots-and-sitemap-a-public-pricing-page-a-not-found-page) | Website: share previews, robots and sitemap, a public Pricing page, a not-found page | 9 Dec 2026 | Not created yet | Not started |
+| [CL-096](#cl-096-ai-workspace-the-conversation-reads-at-14-px-nothing-in-the-workspace-under-12-px) | AI workspace: the conversation reads at 14 px, nothing in the workspace under 12 px | 9 Dec 2026 | Not created yet | Not started |
+| [CL-095](#cl-095-ai-workspace-the-pcbs-design-check-runs-by-itself-after-the-build) | AI workspace: the PCB's design check runs by itself after the build | 9 Dec 2026 | Not created yet | Not started |
+| [CL-094](#cl-094-ai-workspace-download-opens-the-list-of-files) | AI workspace: Download opens the list of files | 9 Dec 2026 | Not created yet | Not started |
+| [CL-093](#cl-093-ai-workspace-one-main-action-piece-tabs-with-icons-one-name-for-every-piece) | AI workspace: one main action, piece tabs with icons, one name for every piece | 9 Dec 2026 | Not created yet | Not started |
+| [CL-092](#cl-092-build-notices-one-small-card-in-the-bottom-right-corner) | Build notices: one small card in the bottom-right corner | 9 Dec 2026 | Not created yet | Not started |
+| [CL-091](#cl-091-ai-workspace-pieces-take-shape-on-the-canvas-one-frame-per-picture-a-thin-progress-line) | AI workspace: pieces take shape on the canvas, one frame per picture, a thin progress line | 9 Dec 2026 | Not created yet | Not started |
+| [CL-090](#cl-090-ai-workspace-ideeza-ai-asks-what-an-idea-needs-before-it-draws) | AI workspace: IDEEZA AI asks what an idea needs before it draws | 9 Dec 2026 | Not created yet | Not started |
+| [CL-089](#cl-089-ai-workspace-the-firmware-as-a-real-project-with-its-files-and-folders) | AI workspace: the Firmware as a real project with its files and folders | 9 Dec 2026 | Not created yet | Not started |
+| [CL-088](#cl-088-ai-workspace-the-3d-modules-views-materials-and-explode) | AI workspace: the 3D Module's views, materials and explode | 9 Dec 2026 | Not created yet | Not started |
+| [CL-087](#cl-087-ai-workspace-the-pcbs-layers-and-its-design-check) | AI workspace: the PCB's layers and its design check | 9 Dec 2026 | Not created yet | Not started |
+| [CL-086](#cl-086-ai-workspace-the-schematic-and-pcb-as-real-drawings-and-picking-a-part-on-them) | AI workspace: the Schematic and PCB as real drawings, and picking a part on them | 9 Dec 2026 | Not created yet | Not started |
+| [CL-085](#cl-085-ai-workspace-edit-a-piece-by-hand-inside-its-own-canvas) | AI workspace: edit a piece by hand inside its own canvas | 9 Dec 2026 | Not created yet | Not started |
+| [CL-084](#cl-084-ai-workspace-the-piece-tabs-in-the-top-bar-and-the-piece-filling-the-canvas) | AI workspace: the piece tabs in the top bar and the piece filling the canvas | 9 Dec 2026 | Not created yet | Not started |
 | [CL-083](#cl-083-design-system-the-banner-a-text-box-with-its-controls-inside-quiet-scroll-bars-and-tab-rows-that-slide) | Design system: the Banner, a text box with its controls inside, quiet scroll bars and tab rows that slide | 6 Dec 2026 | Not created yet | Not started |
 | [CL-082](#cl-082-drafts-you-pick-the-project-when-you-save-and-it-counts-toward-your-plan-only-once-its-published) | Drafts: you pick the project when you save, and it counts toward your plan only once it's published | 6 Dec 2026 | Not created yet | Not started |
 | [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product) | AI workspace: one page from your idea to a built product | 6 Dec 2026 | Not created yet | Not started |
@@ -113,6 +134,1131 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-104 Marketplace page: the creator's rights and the holder benefits, as a buyer reads them
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Explore marketplace › a project's details page (`/marketplace/<project>`), web: the title's status row and the rail's **Legal information** block. This changes [CL-018](#cl-018-marketplace-details-a-shop-page-with-one-buy-box) and [CL-049](#cl-049-explore-marketplace-details-the-same-page-and-rail-everywhere).
+
+### What changed
+
+- The note under the rights spoke to the buyer as if they were the owner ("As stated by you"). It now names the creator.
+- The **Utility NFT** pill (holder benefits) showed only in the owner's Preview as buyer. It now shows on the marketplace page too.
+
+### What to build
+
+- [ ] Legal information, for a buyer: under the rights, "As stated by the creator — not verified." The owner, in Earn › Money › Rights, still reads "As stated by you — not verified." (The phone's buyer screen already uses the creator words.)
+- [ ] The block shows only when the project has rights, as before.
+- [ ] Utility NFT pill: in the status row right after the status chip ("Listed"), only while the live or sold Main listing has holder benefits.
+- [ ] The pill opens a small popover under it, titled "Holder benefits": "Owning this NFT gives you:", one line per benefit ("Exclusive group · 12 months", "Premium subscription · For as long as they hold it"), then "Benefits start on the day you buy." Escape, a click outside or Tab closes it, and focus goes back to the pill.
+- [ ] A product's page has no pill: products have no Main NFT.
+
+### Design
+
+- The pill and its popover are the ones Preview as buyer already uses (quiet pill with a chevron, never violet; popover on bg-surface with the DS border and shadow, 320 px wide, kept inside the screen).
+- The note: sm 12, text-tertiary, as before.
+
+### Screenshots
+
+![The marketplace page of Smart Plant Pot: Listed, then the Utility NFT pill, open on Holder benefits with Exclusive group · 12 months and Benefits start on the day you buy](docs/changelog/2026-12-09-market-utility-pill-after.png)
+
+![Legal information open in the page's rail: Patent US 12,345,678, Trademark PlantPal with Attorney R. Hossain, then As stated by the creator — not verified.](docs/changelog/2026-12-09-market-legal-note-after.png)
+
+---
+
+## CL-103 Explore marketplace cards: Minted or Lazy mint, and a card for each copy resold
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Explore marketplace, `/marketplace`, the **For sale** tab's cards. This changes [CL-019](#cl-019-explore-marketplace-asset-card-grid).
+
+### What to build
+
+**Where the Main NFT's token stands**
+
+- [ ] A For sale card whose Main NFT is on sale (Buy now, or an auction still running) carries a second badge, top left on the picture: **Minted** when the token is already on the blockchain (the creator chose On chain minting, or it has been minted), **Lazy mint** when it is minted only when it first sells.
+- [ ] It shows only while the Main NFT tag is the lit one. Picking the Physical NFT or Virtual NFT tag hides it; picking Main NFT again brings it back.
+- [ ] Not on a Copies, Resale, Sold or Purchased card, and not once an auction has ended.
+- [ ] Screen readers hear "Main NFT: Minted" or "Main NFT: Lazy mint".
+
+**A copy someone resells**
+
+- [ ] Each copy a holder has put on sale (and still holds) is a For sale card of its own, badge **Resale**.
+- [ ] Only its kind's tag shows, lit: Physical NFT or Virtual NFT.
+- [ ] The price block says "Current price" and the holder's price.
+- [ ] A Physical copy also shows **Units left** at the price block's right, e.g. "38 of 50": the units still left on that copy out of what it can make. A Virtual copy shows nothing there.
+- [ ] The card opens the details page on that kind's tab (a product's copy opens its product page), where From holders lists the copy with its seller.
+- [ ] Search, the Type filter, sort and paging treat it as any other card.
+
+### Design
+
+- Both badges are the M25 Asset Card's dark overlay pill (white words in either theme), status top right, mint top left, on one row; each is cut short with "…" before they could meet on the narrowest card.
+- Units left: label over value, the value in Code, as the price block's end.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![For sale cards for Smart Plant Pot, E-ink smartwatch and Air quality room sensor, each with Lazy mint top left and Buy now top right, the Main NFT tag lit](docs/changelog/2026-12-09-marketplace-mint-badge-after.png)
+
+![Three Resale cards: two Virtual NFT copies with their current price, and a Physical NFT copy of Smart Plant Pot at 0.05 ETH with Units left 38 of 50](docs/changelog/2026-12-09-marketplace-resale-card-after.png)
+
+---
+
+## CL-102 Presell campaign: the project is locked, and everyone sees why
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a project in a presell campaign: the owner's project page, every product page, every Earn tab; and its Explore marketplace project and product pages for buyers. This changes [CL-028](#cl-028-earn--sell-one-board-for-everything-you-sell) and [CL-018](#cl-018-marketplace-details-a-shop-page-with-one-buy-box).
+
+A project put up for sale in a presell campaign is sold as a Utility NFT, so it is locked until the buyer claims it, or the campaign closes without a sale.
+
+### What to build
+
+- [ ] Owner, at the top of the project page, each product page and every Earn tab, an attention banner: title "Locked: in campaign {campaign}", message "This project is sold as a Utility NFT, so nobody can change its details, products, media or NFTs until the buyer claims it or the campaign closes on {date}."
+- [ ] Buyer, at the top of the marketplace project and product pages: title "In a presell campaign: {campaign}", message "It is sold as a Utility NFT until {date}. Its details can't change until then."
+- [ ] While locked, every change to the project is refused with one line under the control that asked: "In the presell campaign {campaign} until {date}, so nobody can change it."
+- [ ] Edit name and description, and Publish, are not offered. Delete project and Delete product stay in their menus, greyed, with the reason.
+- [ ] Send to manufacturing stays, greyed, with "In the presell campaign {campaign} until {date}."
+- [ ] Earn › Sell: a tile that is not on sale reads "Locked · in the presell campaign until {date}" with the chip **Locked**; its panel says it once. Copies and listings already on sale stay On sale, but their controls (Edit price, Remove…) wait with the lock's line.
+- [ ] Earn › Sell's NFT details ([CL-101](#cl-101-earn--sell-nft-details-and-update-nft-when-the-project-has-changed)): the lock's line in place of Update NFT.
+- [ ] A listing waiting for its videos stays waiting while the campaign runs.
+- [ ] When the campaign closes or the buyer claims, everything comes back as it was; the banners go.
+
+**Prototype only (nothing to build):** the project's ⋯ menu has "Put in a presell campaign · Prototype only" (a sample campaign, Presell Round 1, for 14 days) and "Take out of the presell campaign", because the prototype has no presell campaigns of its own.
+
+### Design
+
+- DS Banner, attention tone, for both banners; the lines under controls are the menus' and panels' usual greyed reason (sm 12, text-tertiary).
+- The Locked chip is the board's neutral chip.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The owner's Smart Plant Pot page with the attention banner Locked: in campaign Presell Round 1 and its message above the breadcrumb](docs/changelog/2026-12-09-presell-project-after.png)
+
+![Earn › Sell under the same banner, PlantPal's Physical copies open in the drawer: chip Locked and Locked · in the presell campaign until Dec 23, 2026](docs/changelog/2026-12-09-presell-earn-sell-after.png)
+
+![The buyer's marketplace page: In a presell campaign: Presell Round 1, It is sold as a Utility NFT until Dec 23, 2026. Its details can't change until then.](docs/changelog/2026-12-09-presell-buyer-after.png)
+
+---
+
+## CL-101 Earn › Sell: NFT details, and Update NFT when the project has changed
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a project's **Earn › Sell** (`/projects/<id>/earn/sell`, web), the **Main NFT** panel (a side drawer below a 1024 px wide board). This changes [CL-028](#cl-028-earn--sell-one-board-for-everything-you-sell).
+
+The Main NFT carries the project's details as they were when it got them: the name, the description, the cover and the products. When the project changes after that, the owner sees it here and sends the new details to the NFT.
+
+### What to build
+
+- [ ] A section **NFT details** in the Main NFT panel, after the selling part. Owner only. Not before the mint, not once the project is sold in full.
+- [ ] Up to date: badge **Up to date**, "The NFT shows the project's name, description, cover and products as they are now.", then when it got them: "Since the mint, {date}", "Sent when you listed it, {date}" or "Updated {date}".
+- [ ] Out of date: badge **Out of date**, "Changed since the NFT got its details: {what changed}." (e.g. "the name and the cover"), the button **Update NFT**, then "IDEEZA checks the new details, then puts them on the NFT. Nothing is charged." No wallet and no fee.
+- [ ] Update NFT sends a request to IDEEZA. Waiting: badge **Waiting for IDEEZA**, "Sent {date · time}. IDEEZA checks the new details, then updates {what changed} on the NFT.", the button **Cancel request**, then "You can cancel it until the NFT is updated."
+- [ ] Cancel request: "Request cancelled. The NFT keeps its details." and the section goes back to Out of date.
+- [ ] IDEEZA updates it: back to Up to date, "Updated {date}", and the page says "IDEEZA updated the NFT. It shows the project as it is now."
+- [ ] IDEEZA turns it down: an attention banner "IDEEZA didn't update the NFT" with IDEEZA's reason (e.g. "The name doesn't follow IDEEZA's listing rules. Change it, then send it again."), still Out of date, and the button reads **Send it again**.
+- [ ] Listing or relisting the Main NFT also gives it the project's details. While the Main listing is paused for a change, no button here: "Changed since the NFT got its details: {what changed}. Relisting the Main NFT sends them to it."
+- [ ] In a presell campaign ([CL-102](#cl-102-presell-campaign-the-project-is-locked-and-everyone-sees-why)) the campaign's line stands in place of the button.
+
+**Prototype only (nothing to build):** IDEEZA's check is a demo that takes every request after 20 seconds; a "Turn it down" link, marked Prototype only, shows the turned-down state.
+
+### Design
+
+- The panel's section with a hairline above it; heading + DS Badge (success, warning, info) on one row.
+- Lines md 14 text-secondary; the small line under the button sm 12 text-tertiary.
+- Update NFT, Send it again and Cancel request: A01 secondary, full width. The panel keeps its one primary for Sell or Mint.
+- The turned-down reason: DS Banner, attention tone.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Heart Rate Band's Main NFT panel: NFT details, Up to date, The NFT shows the project's name, description, cover and products as they are now, Since the mint, Dec 4, 2026](docs/changelog/2026-12-09-nft-details-up-to-date-after.png)
+
+![After the name changed: NFT details, Out of date, Changed since the NFT got its details: the name, the Update NFT button and Nothing is charged](docs/changelog/2026-12-09-nft-details-out-of-date-after.png)
+
+![Waiting for IDEEZA: Sent Dec 9, 2026 · 12:09 PM, Cancel request, You can cancel it until the NFT is updated, and the Prototype only Turn it down link](docs/changelog/2026-12-09-nft-details-waiting-after.png)
+
+![Turned down: the banner IDEEZA didn't update the NFT with The name doesn't follow IDEEZA's listing rules, and the button Send it again](docs/changelog/2026-12-09-nft-details-turned-down-after.png)
+
+---
+
+## CL-100 Website top bar: one main button, grouped links, links from 768
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the top bar of every website page: the landing page (`/landing`, and `/` for anyone signed out), `/pricing`, `/events`, `/events/<slug>`, `/hackathons`, `/hackathons/all` and `/hackathons/<slug>`; and the footer's Pricing link.
+
+Changes [CL-003](#cl-003-landing-page-the-way-into-ideeza)'s "Top bar, fixed and blurred: logo, Airdrop · NFT Marketplace · I'm Manufacturer · Pricing · ICO · About Us · Resources (Tutorials, Blog) · EN menu · Log in · Start Project · Join Us; under 1280 px a menu button opens the links and both buttons", its "Join Us → Sign up" and "Join Us and the footer link read Open IDEEZA", and its Design's primary Join Us beside a secondary Start Project (build this one where they differ). Before, the links and three buttons didn't fit one row: at 1280 px Join Us ran about 100 px off the screen, and below 1280 px every link went into the menu, so a 1024 px laptop showed none.
+
+### What to build
+
+**One main button**
+
+- [ ] Signed out, the right side is **EN ▾** · **Log in** · **Start Project**. Log in opens Sign in. Start Project opens Sign up, or Sign in once this browser has had an account, keeping the visit's `utm_` tags, and goes on to Home afterwards.
+- [ ] Signed in, Log in is gone and the button reads **Open IDEEZA**, straight to Home.
+- [ ] **Join Us** is gone, from the bar and from the menu. For a new visitor it led to Sign up just like Start Project, and signed in both opened Home, so the bar had two main buttons for one way in. A returning visitor has Log in, and Sign in still offers Create an account.
+- [ ] Start Project is the bar's one brand-filled button (it used to be the glass-ring secondary beside Join Us).
+
+**The links, in this order**
+
+- [ ] **NFT Marketplace**: Explore marketplace. Always first and on its own, never inside a menu.
+- [ ] **IDZ Token ▾**, a menu:
+  - **ICO**, "Buy IDZ in the presale": Balance › Buy IDZ Token.
+  - **Airdrop**, "Coming soon".
+- [ ] **Hackathons**: the main hackathon's page.
+- [ ] **Pricing**: the public Pricing page ([CL-097](#cl-097-website-share-previews-robots-and-sitemap-a-public-pricing-page-a-not-found-page)). The footer's Pricing link opens it too. Before, both opened Settings › Plan & pricing, which asked a visitor to sign up first.
+- [ ] **Resources ▾**, a menu:
+  - **Tutorials**, "Learn IDEEZA step by step".
+  - **Blog**, "Updates and stories".
+  - **About Us**, "Coming soon".
+  - **I'm Manufacturer**, "Coming soon".
+- [ ] Every link the old bar had is still there. None leads to a 404.
+- [ ] A row with no page yet (Airdrop, About Us, I'm Manufacturer) stays in its menu, greyed, with "Coming soon" under its name. It can't be chosen, and the arrow keys skip it.
+- [ ] A menu row that has a page is a real link: Cmd/Ctrl-click or a middle click opens it in a new tab, and its address shows on hover. Choosing it closes the menu.
+- [ ] IDZ Token and Resources are buttons with a chevron that turns over while their menu is open (the button keeps its hover fill then). The menu opens under the button, on its left edge.
+- [ ] Signed out, the app's pages behind these links (Explore marketplace, Buy IDZ Token, Tutorials, Blog) ask you to sign in, as every app page does.
+
+**EN**
+
+- [ ] **EN ▾** opens a menu with one row, **English**, shown as chosen. In the bar it opens on the button's right edge.
+
+**From 768 px, as many links as fit**
+
+- [ ] Under 768 px the bar is the logo and the menu button.
+- [ ] From 768 px the bar shows as many of the five as fit between the logo and the right side, always in order, so NFT Marketplace is the first to show and the last to go. The rest wait under the menu button, which shows only then. When all five fit there is no menu button.
+- [ ] Measured in the prototype, signed out: at 768 px NFT Marketplace and IDZ Token (Hackathons, Pricing and Resources under the menu); at 900 px Hackathons too; from about 960 px all five and no menu button. At 1280 px everything fits, Start Project ending 80 px from the screen's edge.
+- [ ] It comes out the same whether the window grew or shrank to that width, and is worked out again when the font arrives.
+- [ ] Below 1280 px the links sit closer: 8 px each side (12 px from 1280).
+- [ ] A menu opened on a narrow window closes by itself once the window is wide enough for all five.
+
+**The menu button and its menu**
+
+- [ ] The button is named "Open menu", and "Close menu" with a ✕ while open. While open, the bar takes the page colour.
+- [ ] From 768 px the menu holds only what the bar couldn't: the loose links that didn't fit, then each group that didn't fit under its caps label, in four columns. EN, Log in and the main button stay in the bar.
+- [ ] On a phone the menu holds everything, in two columns:
+  - NFT Marketplace · Hackathons · Pricing;
+  - **IDZ TOKEN**: ICO, Airdrop ("Coming soon" under it);
+  - **RESOURCES**: Tutorials, Blog, About Us and I'm Manufacturer ("Coming soon" under the last two);
+  - under a hairline: Log in (signed out only) and EN ▾ (the phone menu didn't have EN before);
+  - at the foot, full width: **Start Project**, or **Open IDEEZA** signed in.
+- [ ] On a hackathon page the bar still slides away while you scroll down ([CL-024](#cl-024-hackathon-page-the-final-content-the-prize-and-countdown-and-the-main-hackathon-at-hackathons)), never while this menu is open.
+
+**Keyboard**
+
+- [ ] Tab goes: logo, the links and menu buttons in order, EN, Log in, Start Project, the menu button.
+- [ ] On IDZ Token, Resources or EN: Enter, Space or ↓ opens the menu on its first row, ↑ on its last; ↑ ↓ move and wrap round, skipping Coming soon rows; Home and End jump to the ends; Enter opens the row; Escape closes the menu back to its button; Tab closes it and moves on; a click outside, a scroll or a resize closes it.
+- [ ] The pointer and the keyboard share one highlight: pointing at a row highlights it as the arrows would.
+
+### Design
+
+- Bar: 80 px tall, up to 1440 px wide, 16 px insets (80 px from 1280). Clear over the top of the page; the page colour at the overlay opacity once the page scrolls under it or while the menu is open (as [CL-080](#cl-080-web-design-system-values-on-every-screen)).
+- Links: 44 px tall, 16 / 24 medium in text/primary, a pill-shaped hover fill (glass border subtle), the brand focus ring. IDZ Token and Resources semibold with a 20 px chevron.
+- IDZ Token, Resources and EN menus: the DS Menu. Panel at least 240 px wide, radius xl, border/subtle on bg/surface, Elevation 2; rows 40 px (44 on touch), the name 14 medium, the line under it 12 in text/secondary; a Coming soon row's name in text/disabled; the chosen language on bg/brand-subtle in text/brand. The DS Menu gains a link row (the same look); every other menu is unchanged.
+- EN: 48 px, 16 semibold, a 24 px chevron.
+- Start Project / Open IDEEZA: A01 Button primary 2XL (48 px, 16 / 24), pill-shaped.
+- Menu button: 44 px with a 24 px icon. Its menu on bg/page under a hairline, rows 44 px, group labels in the DS caps label (10 px semibold, text/tertiary, caps spacing), "Coming soon" 12 in text/tertiary.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![Before, 1280 px: Airdrop · NFT Marketplace · I'm Manufacturer · Hackathons · Pricing · ICO · About Us · Resources · EN · Log in · Start Project, and Join Us off the screen](docs/changelog/2026-12-09-website-top-bar-before.png) | ![After, 1280 px: NFT Marketplace · IDZ Token ▾ · Hackathons · Pricing · Resources ▾, then EN ▾ · Log in · Start Project filled in brand violet](docs/changelog/2026-12-09-website-top-bar-after.png) |
+| ![Before, 900 px: no links in the bar, only EN, Log in, Start Project, Join Us and the menu button](docs/changelog/2026-12-09-website-top-bar-900-before.png) | ![After, 900 px: NFT Marketplace · IDZ Token ▾ · Hackathons in the bar, Pricing and Resources under the menu button](docs/changelog/2026-12-09-website-top-bar-900-after.png) |
+| ![Before, phone: the menu a flat list of links, Start Project and Join Us side by side, no EN](docs/changelog/2026-12-09-website-phone-menu-before.png) | ![After, phone: NFT Marketplace, Hackathons, Pricing; IDZ TOKEN: ICO, Airdrop (Coming soon); RESOURCES: Tutorials, Blog, About Us and I'm Manufacturer (Coming soon); Log in and EN; Start Project across the foot](docs/changelog/2026-12-09-website-phone-menu-after.png) |
+
+---
+
+## CL-099 Website: tablet and phone layouts keep their shape
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the landing page (`/landing`, and `/` for anyone signed out), Events (`/events`) and the hackathon pages (`/hackathons`, `/hackathons/<slug>`).
+
+Changes [CL-003](#cl-003-landing-page-the-way-into-ideeza)'s "Below 1280 px the columns stack" and [CL-080](#cl-080-web-design-system-values-on-every-screen)'s "The landing, Events and hackathon sections go side by side from 1280 wide and stack below it" (build this one where they differ). Below 1280 every two-column section fell into one long column, so on a tablet each card ran the full width and a screen tall. Now what sits side by side on a desktop stays side by side from 768, and the longest stacks fold on a phone.
+
+### What to build
+
+**From 768 px wide (tablet), side by side**
+
+- [ ] **For Everyone:** For Creators and For Engineers side by side, the same width, 32 px apart (24 on a phone). Inside a card: 32 px padding (48 from 1280), the title 24 / 32 (32 / 40 from 1280), the lead and the five checks 16 / 24 (18 / 26 from 1280). The title's and lead's line breaks ("We / Handle the tech.", "handles the / technical complexity") only from 1280. On a phone the two cards stack.
+- [ ] **What You Can Do:** two columns from 768, three from 1280.
+  - AI Design Generation takes the whole row. Its picture is a wide band (21 : 9; 2 : 1 from 1280), and under it its words sit beside "What one prompt makes" and its chips (a 280 px column).
+  - Then two cards a row: Engineer Mode + Digital Ownership, Sell on the Marketplace + Hire Freelancers, each picture 16 : 10 above its words (from 1280 as in CL-098).
+  - Get It Manufactured takes the whole row: its words (38 % of the card; 380 px from 1280) beside its picture (4 : 3; 21 : 9 from 1280).
+  - The section lead breaks before "one seamless workflow." only from 1280.
+- [ ] **Ownership & Monetization** (the Main, Physical and Virtual NFT cards, wherever they are a list: below 1280, or with reduced motion): each card's words on the left, its render with the buy box on the right (the render 44 % of the card, at least 440 px tall; the buy box up to 300 px, 80 % of the render). The render fades into the words from its left edge and sits 1 px inside the card, so the card's lit edge stays whole all round. "Who buys it" and its partner fact sit one under the other below 1280, side by side from 1280. Card title 24 / 32 below 1280, 32 / 40 from 1280; its words 16 / 24, then 18 / 26.
+- [ ] **Events** (`/events`): every event after the first has its words (40 % of the row; 444 px from 1280) beside its photo card. The photo is 340 px tall from 768 (460 from 1280). On a phone the photo (300 px) is under the words. The first, featured event is unchanged.
+- [ ] **Hackathon pages:** "Who can participate" and "How the winner is decided" side by side from 768, a hairline between them, 32 px either side of it (48 from 1280). Their headings 32 / 40 below 1280, 48 / 56 from 1280.
+
+**Below 1280 px**
+
+- [ ] **Manufacturing Network** is the same four tabs, the step they pick shown in place, one at a time:
+  - The tabs in one frame: four in a row from 768, 2 × 2 on a phone. Each tab at least 48 px tall: its 20 px icon and its name ("Your Design", "Choose a Manufacturer", "Compare Quotes", "Production") at 14 medium. The picked tab has the surface fill and a 1 px AI-violet ring, its name in the primary ink; the others the secondary ink, a faint fill on hover.
+  - Under the tabs: the step's title (24 / 32 semibold), its words (16 / 24, at most 640 px wide) and its screen at the full width (16 : 10). Words as in [CL-098](#cl-098-landing-the-real-product-on-the-page-one-product-from-idea-to-marketplace).
+  - Every step takes the same place, so the section keeps one height while the tabs change it. The step fades in (no fade with reduced motion).
+  - Keyboard: ← → ↑ ↓ move between the tabs and show their step, Home and End go to the first and last; only the picked tab is in the Tab order.
+  - From 1280 the steps are pinned and follow the scroll ([CL-098](#cl-098-landing-the-real-product-on-the-page-one-product-from-idea-to-marketplace)).
+- [ ] **Mobile Application:** the eyebrow and the heading "Access IDEEZA Anytime with Our ⎯ Mobile App" are centred above the phone, in line with "Coming soon to iOS and Android", the words and the store badges under it (they were left-aligned while everything under them was centred). From 1280 they sit on the left, as in the Figma.
+
+**On a phone (under 768 px)**
+
+- [ ] **Hero:** the prompt bar's placeholder is "Describe your idea..." so it shows whole beside Generate (from 768: "Describe your hardware idea..."). What you type is 16 / 24 (18 / 26 from 768).
+- [ ] **What You Can Do:** one column; every picture 16 : 10 above its card's words (Get It Manufactured too).
+- [ ] **Ownership & Monetization:** each NFT card's render (at least 340 px tall) is under its words, fading in at its top and out at its foot, the buy box 72 % of its width (at most 300 px).
+- [ ] **Creator Community, The Hardware Creator Feed:** the six cards are one row you swipe sideways, as the landing's Events cards: a card is 85 % of the row (at most 360 px) so the next one peeks in, 16 px apart, and it stops card by card. The row runs to the screen's edges, starting 16 px in. **Explore Community** stays under it. From 768 a two-column grid, from 1280 the Figma's bento. On the "Worldwide creators" card the avatar orbit sits further right, clear of the words.
+- [ ] **Start Free:** a plan card has its price on the right of its name and line ("$8" with "a month" under it at 14), so the card is a third shorter. From 768 the price sits under the line at 48 / 56 with "a month" beside it at 18.
+- [ ] **The Problem & Solution** is at least 440 px tall (640 from 768), so its heading doesn't float alone in a screen of stars.
+- [ ] **Hackathon leaderboard:** in the top three cards and the rows, a name and its chip (or its ▲ / ▼ mark) share a line only while both fit; otherwise the chip goes under the name, so the name shows whole (names were cut to "Ab…"). A name longer than the whole line still ends in "…".
+
+**Every width**
+
+- [ ] Nothing scrolls sideways: checked at 375, 768, 834, 1024, 1180 and 1440.
+- [ ] At 1440 every section looks as before.
+
+### Design
+
+- Only the design system's two widths change a layout: 768 and 1280 (as [CL-080](#cl-080-web-design-system-values-on-every-screen)). Under 768 type and spacing take the design system's mobile values.
+- Below 1280 the larger words step down one size: card titles 24 / 32 (32 / 40 from 1280), card words 16 / 24 (18 / 26 from 1280), the hackathon rules' headings 32 / 40 (48 / 56 from 1280). Weights as on the desktop.
+- Manufacturing's tabs: a 2 px glass/border-subtle frame, bg/surface at the hover opacity inside, radius 2xl, 8 px between tabs; the picked tab bg/surface with a 1 px text/ai ring, radius xl; focus = the DS brand focus ring.
+- The hackathon rules' divider: 1 px glass/border-subtle.
+- The swipe row: 16 px gaps, the cards' own radius 3xl and glass edge as on the desktop.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![Before, 768 px: For Creators alone across the full width, For Engineers under it](docs/changelog/2026-12-09-website-for-everyone-768-before.png) | ![After, 768 px: For Creators and For Engineers side by side](docs/changelog/2026-12-09-website-for-everyone-768-after.png) |
+| ![Before, 768 px: an event's photo across the full width with its words under it](docs/changelog/2026-12-09-website-events-768-before.png) | ![After, 768 px: IDEEZA Launch In Ethiopia's words beside its photo](docs/changelog/2026-12-09-website-events-768-after.png) |
+| ![Before, phone: the Creator Feed's cards one under another, each almost a screen tall](docs/changelog/2026-12-09-website-creator-feed-375-before.png) | ![After, phone: the Creator Feed as one row you swipe, the next card peeking in, Explore Community under it](docs/changelog/2026-12-09-website-creator-feed-375-after.png) |
+|  | ![After, 1024 px: Manufacturing Network's four tabs with one step shown, Set Up Your Board for Manufacturing and its PCB Details screen](docs/changelog/2026-12-09-website-manufacturing-1024-after.png) |
+
+---
+
+## CL-098 Landing: the real product on the page, one product from idea to marketplace
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the landing page (`/landing`, and `/` for anyone signed out): the hero, What You Can Do, Ownership & Monetization, Manufacturing Network, and two new sections, Start Free and Questions.
+
+Changes [CL-003](#cl-003-landing-page-the-way-into-ideeza)'s "**What You Can Do:** AI Design Generation · Engineer Mode · Digital Ownership; a slider with a pager on narrow screens", "**Ownership & Monetization:** Secure Digital Ownership · Sell on the Marketplace · Recurring Royalties" and "**Manufacturing Network:** four step tabs (Your Design · Prototype · Review & Approve · Production)", and adds to its hero (build this one where they differ). Before, the page described IDEEZA but showed little of it: an empty window under the hero and cards drawn as mock-ups. Now the page shows the real product, and one product, **Desk Companion Robot**, goes through every screen: its idea, its schematic, its board, its code, its 3D Module, its listing, its NFTs and its manufacturing.
+
+Tablet and phone layouts of these sections: [CL-099](#cl-099-website-tablet-and-phone-layouts-keep-their-shape).
+
+### What to build
+
+**One product through the page**
+
+- [ ] Every screen of the app on the page, and every picture of a product, is of one product: Desk Companion Robot (a white desk robot with glowing eyes on a black glass face and a violet band round its waist). The hero's six stages, What You Can Do's screens (all but Hire Freelancers' job list), the three NFT cards and the four manufacturing steps all show it. Four renders show no product at all, only a board, tools or a machine (Engineer Mode, Digital Ownership, Hire Freelancers, Get It Manufactured).
+- [ ] **Prototype only:** the screens are pictures taken from the prototype: one run of its AI workspace for the idea "A desk companion robot with an expressive face on a round screen. It hears your voice, answers through a tiny speaker, turns its head toward you, rolls on two wheels without falling off the desk and reminds you to take breaks. Charges over USB-C.", that run's demo listing, demo quotes and demo order. The Concept picture, the exploded 3D Module and the renders the cards stand on were made for this page with an image generator. Production takes the same pictures from its own real app, all of one product, and shows them the same way.
+- [ ] Every screen has alt text that says what it shows (for example "The workspace's PCB tab: the robot's two-layer board, 59 × 50 mm, with its parts in their real packages, placed and routed. Design check: no problems.").
+
+**Hero: the window of six stages**
+
+- [ ] The headline, its line and the prompt bar with **Generate** are as in CL-003. It is the page's only prompt box.
+- [ ] Right under the prompt bar: one window that is the screen itself. No caption, no second prompt bar, nothing over the screen. 16 : 9, as wide as fits (at most 1058 px, the page width less 32 px), and narrow enough that it and the stages under it fit the screen's height.
+- [ ] Under the window, the run's six stages, in this order: **Idea · Schematic · Board · Code · 3D Module · Marketplace**. Each is its name over a thin line, with no number and no box. Six in a row from 768; on a phone two rows of three.
+  - Idea: the AI workspace on its Concept tab: the idea in the conversation and the product's picture.
+  - Schematic: the Schematic tab: the sheet in four titled blocks (Connectors, Power, Controller, Peripherals), "Electrical check: no problems".
+  - Board: the PCB tab: the routed two-layer board, "Design check: no problems".
+  - Code: the Firmware tab: the PlatformIO project with its folders and files, read only.
+  - 3D Module: the 3D Module tab, exploded, "Assembly check: no problems".
+  - Marketplace: the product's Marketplace page with its buy box (Main NFT · 0.2 ETH, with Physical NFT and Virtual NFT beside it).
+- [ ] The shown stage's name is in the primary ink, the others in the tertiary ink (secondary on hover). A stage already passed keeps a full violet line; the shown stage's line fills; the ones after it are empty.
+- [ ] **Held while you scroll.** On a screen at least 560 px tall (any width), the window and its stages stay on screen under the top bar, centred in the space below it (never closer than 96 px to the top), while the page scrolls on. That scroll is 240 % of the screen's height, an even stretch for each stage (40 % of the screen's height each). As you scroll through a stage, its line fills; at the end of its stretch the next stage's screen comes in. After Marketplace the page moves on. Nothing moves unless the visitor scrolls: no timer.
+- [ ] While held, picking a stage (click or keys) scrolls the page to the middle of that stage's stretch, so the screen and the lines agree.
+- [ ] On a screen under 560 px tall the window isn't held: the stages are tabs that show their screen in place, the shown one's line full.
+- [ ] The screens cross-fade. With reduced motion: no fade, and a picked stage jumps to its stretch instead of gliding.
+- [ ] Keyboard: the stages are one tab list ("One IDEEZA AI run, stage by stage"); ← → ↑ ↓ move along it, Home and End go to the first and last, and only the shown stage is in the Tab order. Only the shown screen's alt text is read.
+- [ ] Under the stages, the Figma's drone over the globe follows the window.
+
+**What You Can Do: six cards**
+
+- [ ] Heading as before: eyebrow "What You Can Do", "Everything You Need to Build, Own & Sell", "From idea to product — design, develop, protect, and manufacture your hardware in one seamless workflow."
+- [ ] Six cards, all on screen at once (no slider, no pager). From 1280 laid out as a bento: AI Design Generation two columns wide beside Engineer Mode; Digital Ownership, Sell on the Marketplace and Hire Freelancers in a row; Get It Manufactured across the foot, its words on the left beside its picture.
+- [ ] Each card: a picture (a render made for the page) with a screen of the app standing on it, running past its foot and fading out; then the card's icon (32 px) and title on one line; then its words. The words are one or two short sentences, Regular, at most 560 px wide.
+  - **AI Design Generation** (Figma's icon): "Create complete hardware designs using AI. Describe your idea and instantly generate PCB layouts, firmware and a matching 3D enclosure." Render: the product drawn out of a wireframe. Screen: the AI workspace's conversation, the creator asking "Make the head 10 mm bigger so the face is easier to see" and IDEEZA AI's priced change (what it redoes, what it keeps, nothing charged until they say go, **Make the change** · 4 credits, Cancel). Beside its words, "What one prompt makes" and the chips **Picture · Schematic · Board · Code · Parts list · 3D model**. No button on this card: the hero's prompt box and Start Project are the way in.
+  - **Engineer Mode** (Figma's icon): "Take full control with advanced engineering tools. Edit schematics, modify firmware, and fine-tune every component as needed." Render: a board with its layout floating above it. Screen: the editor open on the product's schematic, edited by hand, with Cancel and Save.
+  - **Digital Ownership** (Figma's icon): "Mint your project as an NFT. Its record on the blockchain shows who holds it, and goes with it when it sells." Render: a board inside a glass block on a chain of blocks. Screen: the product's Main NFT "On the blockchain" record (network, collection, token, held by, the testnet note).
+  - **Sell on the Marketplace** (the app's shopping-bag icon): "Sell the whole project or its copies as Main, Physical or Virtual NFTs, and earn a royalty on every resale." Render: the product. Screen: the head of the product's Marketplace page (name, Listed, Buy now · 0.2 ETH, the creator, what it does).
+  - **Hire Freelancers** (the app's laptop icon): "Post a job, compare the proposals, and pay through escrow one milestone at a time." Render: a board among tools. Screen: the creator's job posts with their budgets and proposals.
+  - **Get It Manufactured** (the app's factory icon): "Compare quotes from manufacturers side by side, then follow your order until it reaches your door." Render: a machine placing a chip on a board. Screen: two quotes for the product, 100 pieces, lowest cost and shortest lead time marked, each marked a sample manufacturer.
+- [ ] With a mouse over a card, its render grows a little (4 %) and its screen rises 8 px. Nothing moves with reduced motion.
+
+**Ownership & Monetization: three ways to sell**
+
+- [ ] Heading: eyebrow "Ownership & Monetization", "Your Design. Your Product. Your Revenue.", "IDEEZA gives you real ownership of what you create, and three ways to sell it." The old feature list, its tags and the "Enter The IDZ NFT" art card with its rings are gone.
+- [ ] Three cards. Each: a chip with the kind's marketplace icon and its name, a title, words, then two facts over a hairline (a quiet label over its answer), and on the right a render of the product with the top of its Marketplace buy box on that kind's tab standing at its foot.
+  - **Main NFT** · "The Whole Project": "Sell the project itself, with every product and file in it. The buyer gets it as their own project." **Who buys it:** "Someone who wants to own and run the project". **How you sell it:** "At your price, or as an auction". Render: the product in a glass case. Buy box: Main NFT, 0.2 ETH, Buy now.
+  - **Physical NFT** · "A Copy Others Can Build": "Each copy gives its buyer the files to build it: the board, the firmware, the wiring and the 3D model. A copy makes up to 1 unit for personal use, or 50 for business." **Who buys it:** "Makers and companies who want to build it". **When it sells again:** "You get a royalty, and the units left go with the copy". Render: the product beside a stack of its boards. Buy box: Personal use 0.03 ETH, makes up to 1 unit; Business use 0.04 ETH, up to 50 units.
+  - **Virtual NFT** · "The 3D Model, for Visual Use": "The 3D model and its preview, for games, films, renders and showcases. It holds no board or firmware files." **Who buys it:** "Studios, game makers and anyone who needs the model". **When it sells again:** "You get a royalty". Render: the product as a 3D model. Buy box: Personal use 0.01 ETH, Business use 0.02 ETH, Buy now.
+- [ ] **The deck, from 1280 with motion allowed.** The cards are held on screen while the page scrolls two screens' height: the Main NFT card is there; the Physical card rises from below and lands on it over the first 40 % of that scroll; then the Virtual card lands on top over the next 40 %. Each card under the top one steps back (24 px up and 5 % smaller for each card on it) and darkens a little more for each, so the stack shows. Once the third has landed, the whole deck scrolls on together. The cards' box is up to 560 px tall (less on a short screen).
+- [ ] Below 1280, or with reduced motion, the three cards are a list down the page, 24 px apart ([CL-099](#cl-099-website-tablet-and-phone-layouts-keep-their-shape) for their tablet and phone layout).
+- [ ] Under the cards: "Selling runs on a test network today.", then **Publish as Digital Product** and **Explore Marketplace** as in CL-003.
+
+**Manufacturing Network: the real steps**
+
+- [ ] Heading as before: eyebrow "Manufacturing Network", "From Design to Delivery, Fully Connected", "Production-ready manufacturing partners, globally connected to IDEEZA."
+- [ ] Four steps, in the order a creator meets them. Each: its tab name, a title, words, and its screen of the app. No invented reviewer, price, score or speed.
+  - **Your Design** · "Set Up Your Board for Manufacturing": "Send any project to manufacturing from its menu. Every field starts at a standard setting, and the estimate follows as you change the material, the layers or the quantity." Screen: the product's PCB Details with Charge Details.
+  - **Choose a Manufacturer** (was "Prototype") · "See Who Can Build It": "Each manufacturer shows whether it meets your board's spec, its lead time, its minimum order and an estimated cost, so you ask for quotes where it fits. The manufacturers shown are samples." Screen: Select Manufacturer.
+  - **Compare Quotes** (was "Review & Approve") · "Compare Quotes, Then Accept One": "Quotes come in side by side, with the lowest cost and the shortest lead time marked. Message a manufacturer, ask for a revision, or accept." Screen: the product's Quotes page for 100 pieces.
+  - **Production** · "Follow the Order to Your Door": "Seven steps from order to delivery, each with its date. IDEEZA holds your payment until you confirm delivery." Screen: the order's Production Progress.
+- [ ] **From 1280:** the tab bar and the step are pinned 104 px from the top while the section scrolls by (three screens' height of scroll, an even stretch for each step). The step follows the scroll: a line under each tab's name fills through its stretch, and at its end the next step comes in. The shown tab wears the Figma's arrow shape; the others a faint fill on hover. The step shows its chip (the step's icon and name in an AI-violet ring), its title and words in a 400 px column, and its screen on the right (16 : 10). Nothing moves on its own.
+- [ ] A tab (click, or ← → ↑ ↓ Home End) scrolls the page to the middle of its step's stretch; focus moves with it. With reduced motion the steps don't fade and the page jumps instead of gliding.
+- [ ] Below 1280: four tabs that show their step in place ([CL-099](#cl-099-website-tablet-and-phone-layouts-keep-their-shape)).
+
+**Start Free (new)**
+
+- [ ] A new section after Mobile Application, before Questions. Eyebrow "Pricing", title "Start Free", lead "10 AI credits to start, once. Paid plans add AI credits every month."
+- [ ] One card per plan, four in a row from 1280 (2 × 2 from 768, one column on a phone): the plan's name, **Most popular** on Builder, its line, its price, a hairline, then its credits and its published projects.
+  - Free · "Free forever" · **$0** · "10 AI credits, once" · "3 published projects"
+  - Tinkerer · "Explore IDEEZA" · **$8** a month · "50 AI credits a month" · "5 published projects"
+  - Builder · "For building and selling" · **$10** a month · "300 AI credits a month" · "20 published projects"
+  - Disruptor · "For a hardware business" · **$20** a month · "1,200 AI credits a month" · "50 published projects"
+- [ ] Under the cards: "A whole product uses 5, 8 or 11 AI credits, at Low, Medium or High quality." and **See All Plans** → the public Pricing page (`/pricing`, [CL-097](#cl-097-website-share-previews-robots-and-sitemap-a-public-pricing-page-a-not-found-page)).
+- [ ] Every number (credits, prices, projects, the 5, 8 or 11) comes from the plans as the app has them, never typed into the page, so the page changes when a plan does.
+
+**Questions (new)**
+
+- [ ] A new section after Start Free, before the final call. Eyebrow "Questions", title "Questions You Might Have", no lead.
+- [ ] Six questions, each a card that opens in place to its answer (a chevron that turns; Enter or Space opens it; screen readers hear it open). All start closed.
+  - "Do I need to know engineering?" — "No. Describe your idea in plain words and IDEEZA AI makes the picture, the schematic, the board, the code and the parts list. If you are an engineer, you can open every editor and change anything."
+  - "Is it a picture or a real design?" — "Both, and IDEEZA says which is which. The picture is an AI concept. The schematic, the board, the code and the parts list are design files you can open, change and download."
+  - "Who owns what I make?" — "You do. When you publish a project, you choose: keep it private, give it away, or sell it."
+  - "How can I sell it?" — "Three ways. The Main NFT sells the whole project. A Physical NFT is a copy others can build. A Virtual NFT is the 3D model for visual use. When a copy sells again, you get a royalty. Selling runs on a test network today."
+  - "What does it cost?" — "The Free plan gives you 10 AI credits, once. A whole product uses 5, 8 or 11 credits, at Low, Medium or High quality. Paid plans start at $8 a month and add credits every month." (the numbers from the plans, as in Start Free)
+  - "How do I get it made?" — "From your project, choose Send to manufacturing: pick a manufacturer that can build it, compare their quotes, pay, and follow the order until it arrives."
+
+**The whole page**
+
+- [ ] Sections, top to bottom: hero · Backed by · For Everyone · What You Can Do · The Problem & Solution · Ownership & Monetization · Creator Community · Manufacturing Network · The Ecosystem · Events · Mobile Application · **Start Free** · **Questions** · the final call · footer.
+- [ ] Every paragraph on the landing page and the Events pages is Regular: section leads, card words, For Everyone's lead and checks, the NFT cards' words and facts, the steps' words, event lines, the Creator Feed's and the Ecosystem's card words, Start Free's lines, the answers, the footer's lines. Titles stay Semibold; labels, chips and tabs Medium.
+- [ ] One rhythm for every section: from 1280, 96 px above and below it and 64 px from its heading to its content; from 768, 80 and 48; on a phone the design system's smaller steps (64 and 40).
+
+### Design
+
+- Section heading (every section): the eyebrow chip (14 medium in a pill), the title 48 / 56 semibold, the lead 20 / 28 Regular in text/secondary; the design system's mobile sizes under 768.
+- The glass card (What You Can Do, the NFT cards, Start Free, Questions): no fill, a 1 px lit edge made from text/primary at the hover, pressed and disabled opacities with a text/ai tint, and the DS inner elevation. Radius 2xl (the NFT cards 3xl). What You Can Do's cards: 24 px padding from 768 (16 on a phone), 24 between cards.
+- A screen on a render: radius lg, 1 px border/strong, bg/page, elevation 6, fading out at its foot; the render's foot fades into the card.
+- The hero window: radius 3xl (2xl on a phone), elevation 6, the DS glass rim lit from the top left (glass/border-default top and bottom, glass/border-strong left, glass/highlight right). Stage lines 2 px, radius full, a border/default track and a bg/brand fill; stage names 16 / 24 medium.
+- Type: card titles 32 / 40 semibold (AI Design Generation, Get It Manufactured, the NFT cards and the steps from 1280) and 24 / 32 (the other cards, the plans); card words 16 / 24 Regular (the NFT cards' and steps' 18 / 26 from 1280); questions 20 / 28 semibold, answers 18 / 26 Regular; labels and chips 14 medium. All in the display font.
+- Icons: Hugeicons. Figma's own icons for the first three cards; the app's own sidebar icons (shopping bag, laptop, factory) for the new three, 32 px; the kind chips use the marketplace's kind icons (crown, box, file download) at 16 in icon/brand; the Questions chevron 24.
+- Buttons and badges: A01 primary 2XL (Publish as Digital Product); the landing's one secondary look (Explore Marketplace, See All Plans); DS Badge brand for "Most popular".
+- Motion: screens cross-fade on the slow (hero) and normal (steps) durations; a card's render grows on the slower duration and its screen lifts on the slow one, decelerate easing; nothing with reduced motion. Focus: the DS focus ring.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![Before: under the prompt bar, the drone over the globe and an empty window](docs/changelog/2026-12-09-website-hero-before.png) | ![After: the window held under the top bar on the Board stage, the AI workspace's PCB tab with the robot's routed board; Idea · Schematic · Board · Code · 3D Module · Marketplace under it, Board lit](docs/changelog/2026-12-09-website-hero-after.png) |
+| ![Before: three cards, AI Design Generation, Engineer Mode and Digital Ownership, with a pager under them](docs/changelog/2026-12-09-website-what-you-can-do-before.png) | ![After: AI Design Generation two columns wide with the robot render and the AI workspace's priced change, What one prompt makes and its chips; Engineer Mode beside it with the editor on the robot's schematic](docs/changelog/2026-12-09-website-what-you-can-do-after.png) |
+|  | ![After: Digital Ownership (On the blockchain), Sell on the Marketplace (the head of the robot's Marketplace page: Listed, Buy now · 0.2 ETH, created by Maya Karim) and Hire Freelancers (the job posts), then Get It Manufactured across the foot](docs/changelog/2026-12-09-website-what-you-can-do-row-after.png) |
+| ![Before: Secure Digital Ownership, Sell on the Marketplace and Recurring Royalties as a list beside the Enter The IDZ NFT card](docs/changelog/2026-12-09-website-ownership-before.png) | ![After: the Main NFT card, The Whole Project, with the robot in a glass case and its buy box](docs/changelog/2026-12-09-website-ownership-after.png) |
+|  | ![After: the deck once all three have landed, the Virtual NFT card on top, The 3D Model, for Visual Use, with its buy box (Personal use 0.01 ETH, Business use 0.02 ETH)](docs/changelog/2026-12-09-website-ownership-deck-after.png) |
+| ![Before: Your Design · Prototype · Review & Approve · Production with a drawn mock-up of a board](docs/changelog/2026-12-09-website-manufacturing-before.png) | ![After: Your Design · Choose a Manufacturer · Compare Quotes · Production; See Who Can Build It with the Select Manufacturer screen](docs/changelog/2026-12-09-website-manufacturing-after.png) |
+|  | ![After, new: Start Free, Free $0, Tinkerer $8, Builder $10 (Most popular), Disruptor $20, "A whole product uses 5, 8 or 11 AI credits, at Low, Medium or High quality." and See All Plans](docs/changelog/2026-12-09-website-start-free-after.png) |
+|  | ![After, new: Questions You Might Have, six questions, all closed](docs/changelog/2026-12-09-website-questions-after.png) |
+
+---
+
+## CL-097 Website: share previews, robots and sitemap, a public Pricing page, a not-found page
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the share preview of every page; `/pricing`; any address that is no page of IDEEZA (for example `/landing-x`); `/robots.txt` and `/sitemap.xml`; Sign up and Sign in (where they take you back to).
+
+Changes [CL-002](#cl-002-sign-up-and-sign-in)'s "Every page needs you signed in, except Sign up and Sign in." and [CL-003](#cl-003-landing-page-the-way-into-ideeza)'s "any other app page asks you to sign in or sign up and returns you there afterwards" (build this one where they differ). Before, the website's Pricing link opened Settings › Plan & pricing, which asked a visitor to sign up first; a mistyped address (say `/pricng`) also sent a visitor to Sign up; and a shared link carried no picture, the site's default title reading "IDEEZA Creator Panel".
+
+### What to build
+
+**A share preview on every page**
+
+- [ ] A link to any IDEEZA page, shared in a chat or a post, previews as the public site:
+  - title **IDEEZA · Invent hardware by describing it**;
+  - "Describe a hardware idea in plain words. IDEEZA AI makes the picture, the board, the schematic and the code, and you own and sell what you make.";
+  - a large picture: a 1200 × 630 photo of makers at a table at the IDEEZA Hardware Hackathon, described as "Makers at a table at the IDEEZA Hardware Hackathon";
+  - site name IDEEZA.
+- [ ] The app's own pages preview the same way, while their browser tab keeps its own title ("Home · IDEEZA"). A page with no title of its own reads **IDEEZA · Invent hardware by describing it** in the tab (it read "IDEEZA Creator Panel").
+- [ ] Pricing, Events and each event preview with their own title and line, over the same photo, and each names its own address as the page's one address:
+  - Pricing: "Pricing · IDEEZA", "Start free with 10 AI credits. Paid plans add AI credits every month and room for more published projects. Every plan can mint, list and buy."
+  - Events: "Events · IDEEZA", "Moments from IDEEZA hackathons, university tours, and product launches around the world — see where our community is building."
+  - An event: "{event title} · IDEEZA" and the event's own one line.
+- [ ] Prototype only: the prototype's address is its Vercel one unless the deploy names another. Production uses IDEEZA's own domain in every preview, in robots and in the sitemap.
+
+**Robots and the sitemap**
+
+- [ ] `/robots.txt` lets search engines read every page except the API, and names the sitemap.
+- [ ] `/sitemap.xml` lists the public pages: the landing page (first, highest priority), Pricing, Events and every event, the main hackathon's page (`/hackathons`), all hackathons (`/hackathons/all`) and each real hackathon's page. Hackathon pages are marked as changing daily, the rest weekly. The prototype's sample hackathons (Prototype only) are left out.
+
+**Pricing (`/pricing`)**
+
+- [ ] Open to anyone, signed in or not: it never asks anyone to sign in. Drawn like the landing page: dark mode, the website's top bar and footer, no app sidebar.
+- [ ] At the top: the small label **Pricing**, the heading **Start free. Pay when you build more.** and "A plan sets how many AI credits you get and how many projects you publish. Every plan, Free included, can mint, list and buy on the marketplace."
+- [ ] A **Monthly · Yearly (save 20%)** switch, on Monthly when the page opens. Yearly changes the prices on the cards and nothing else.
+- [ ] Four plan cards: one row from 1280 px, two columns from 768 px, one under that. Each card has the plan's name, its line, the price per month with "a month", a line under the price, one button, then what the plan gives:
+  - **Free**, "Free forever": $0, "Free for as long as you like" (both billings). Gives: 10 AI credits, once · Basic queue · 3 published projects · 6 drafts · 2 exports a month · Just you, no contributors.
+  - **Tinkerer**, "Explore IDEEZA": $8, "Billed every month"; yearly $6.40, "$76.80 billed once a year". Gives: 50 AI credits a month · Standard queue, peak waits possible · 5 published projects · 10 drafts · 5 exports a month · 1 contributor.
+  - **Builder**, "For building and selling", marked **Most popular**: $10, "Billed every month"; yearly $8, "$96 billed once a year". Gives: 300 AI credits a month · Priority queue · 20 published projects · 40 drafts · 50 exports a month · 20 contributors · 15% off credits (25% yearly).
+  - **Disruptor**, "For a hardware business": $20, "Billed every month"; yearly $16, "$192 billed once a year". Gives: 1,200 AI credits a month · Fast-track queue, shortest waits · 50 published projects · 100 drafts · 300 exports a month · 200 contributors · 25% off credits (35% yearly) · 720p AI video.
+- [ ] The credits line comes first, in semibold primary ink, with a sparkle icon; every other line has a tick.
+- [ ] Builder's card has the brand edge, a brand tint at its top and the one primary button; the other cards' buttons are secondary.
+- [ ] Every price and allowance is the plans' own, the same as Settings › Plan & pricing shows, never typed on this page.
+
+**The plan cards' buttons**
+
+- [ ] Signed out: Free's **Start free** opens Sign up (keeping the visit's `utm_` tags). **Choose Tinkerer**, **Choose Builder** and **Choose Disruptor** open Sign up, or Sign in once this browser has had an account, and land on Settings › Plan & pricing afterwards.
+- [ ] Signed in: Free's button reads **Open IDEEZA** and opens Home; Choose {plan} opens Settings › Plan & pricing. A plan is bought or changed there: nothing is bought on this page.
+
+**What a credit buys**
+
+- [ ] The heading **What a credit buys** and "AI work spends credits. A whole product is its PCB, Code, 3D Module, Assembly and Wiring, built together. Picking fewer pieces costs less."
+- [ ] Four rows, each with a line under its name and its price at the end:
+  - "A concept picture", "A first draft, a refine or a regenerate": **1** credit;
+  - "A whole product, Low", "Quickest draft, less detail": **5** credits;
+  - "A whole product, Medium", "Balanced detail and speed": **8** credits;
+  - "A whole product, High", "Most detail, takes longer": **11** credits.
+- [ ] The piece names and the prices are the app's own, so they change with it.
+
+**Need more credits?**
+
+- [ ] The heading **Need more credits?** and "Buy a pack whenever you like, on any plan. Bought credits last 12 months. Builder takes 15% (25% yearly) off every pack, Disruptor 25% (35% yearly)."
+- [ ] Four cards: Starter **100 credits**, "$5"; Pro, marked **Most popular** with the brand edge, **200 credits**, "$10 · 180 + 20 bonus"; Power **450 credits**, "$20 · 400 + 50 bonus"; Your own amount **$0.10 a credit**, "From 50 credits". They show prices only: packs are bought in Settings.
+
+**Questions about pricing**
+
+- [ ] The heading **Questions about pricing**, then the same questions and answers as Settings › Plan & pricing's Pricing FAQs: the general ones first, with no heading, then those under **Tinkerer plan**, **Builder plan** and **Disruptor plan**. A question opens and closes its answer (click, Enter or Space), its chevron turning over.
+- [ ] Prototype only: the answer to "How do I pay?" describes the demo wallet; production says how IDEEZA really takes payment.
+- [ ] From 1280 px "What a credit buys" and "Questions about pricing" sit to the left of their lists; narrower, they stack.
+- [ ] No welcome-offer countdown and no coupon field on this page.
+
+**An address that is no page**
+
+- [ ] An address that is no page of IDEEZA (a typo such as `/landing-x`, or a page that moved), signed in or out, shows one card in the middle of the page, outside the app (no sidebar): a question-mark icon, the heading **This page doesn't exist**, "The address may have a typo, or the page has moved." and **Go to IDEEZA**. The tab reads "Page not found · IDEEZA".
+- [ ] **Go to IDEEZA** opens IDEEZA's home address: signed out that is the landing page, signed in Home.
+- [ ] Focus lands on the heading when the page opens, so a screen reader reads it first.
+
+**Who is asked to sign in**
+
+- [ ] Signed out, only the app's own pages (Home and every page of the app: projects, settings, the marketplace, messages and the rest) ask you to sign in, or sign up when this browser has no account, and bring you back there afterwards, as before.
+- [ ] Open to anyone: the public website (the landing page, Pricing, Events and every event, the Hackathon pages), Sign up and Sign in.
+- [ ] An address that is none of these shows the page above, never Sign up.
+- [ ] The check happens before the page shows anything (no flash of the page), and again when you sign out, here or in another tab.
+
+**Where signing in takes you back**
+
+- [ ] After Sign up or Sign in you go back to the page that sent you only when it is an IDEEZA address. An address on another site (`//…`, `https://…`), or Sign in and Sign up themselves (website or phone), is dropped, and you land on Home.
+- [ ] A public page is now kept as the way back: Join on a hackathon page brings you back to that page to join (before, it was dropped and you landed on Home).
+
+### Design
+
+- Pricing: the website's dark mode with its top bar and footer; the landing's small section label over the heading. Heading 60 / 68 from 768 px (36 / 42 on a phone); section headings 32 / 40; the lines under them 18 / 26; plan names 24 / 32 semibold; prices 32 bold; what a plan gives 16 / 24. Page column 1260 px; sections 80 px apart (96 px from 1280).
+- Cards: radius 2xl, 24 px inside, border/default on bg/surface. Builder's and Pro's edge border/brand; Builder's card bg/brand-subtle fading into bg/surface. Rows inside a card divided by border/subtle.
+- DS Segmented for Monthly · Yearly; DS Badge brand-solid for Most popular; A01 Button XL (44 px) the card's full width, primary on Builder, secondary on the rest; 20 px icons in text/brand.
+- Not found: the DS M48 Empty State on bg/page, its title as the page's heading, a 32 px icon, A01 Button primary lg (40 px).
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![Before: a visitor following Pricing, or a mistyped address, lands on Create your account](docs/changelog/2026-12-09-website-pricing-before.png) | ![After: /pricing, "Start free. Pay when you build more.", the Monthly · Yearly (save 20%) switch and the four plan cards, Builder marked Most popular](docs/changelog/2026-12-09-website-pricing-after.png) |
+|  | ![After: a mistyped address shows "This page doesn't exist", "The address may have a typo, or the page has moved." and Go to IDEEZA](docs/changelog/2026-12-09-website-not-found-after.png) |
+
+---
+
+## CL-096 AI workspace: the conversation reads at 14 px, nothing in the workspace under 12 px
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`.
+
+Changes [CL-084](#cl-084-ai-workspace-the-piece-tabs-in-the-top-bar-and-the-piece-filling-the-canvas)'s "sm 12 text throughout the conversation" (never built: build this one). The controls stay small; what is read is not.
+
+### What to build
+
+**Read at Body 14 (14 / 20)**
+
+- [ ] IDEEZA AI's words, the build's end line ("Everything is built. 1 question waits for you."), the decision rows ("Power · Remote Controller: I need one answer from you. Everything else carries on. Answer") and the stop row, with their Answer / Continue links at the same size.
+- [ ] Your bubble, "Reading your idea…", the words of a change IDEEZA AI worked out.
+- [ ] The card above the chat box: the questions before drawing (question, options, the plan), a question about a part and an issue. Headline 14 semibold, its words 14, Why this one? and More 14.
+- [ ] The words you type in the chat box and its prompt.
+
+**Stay at 12**
+
+- [ ] The turn's name and time and "{n} credits used", the line over your bubble saying what you answered, the small label over a card's headline ("PCB ›", "Power").
+- [ ] Cards of work (the build card, a change card, a version card), the thinking steps, "Thought for 4 s", "Try asking" and its chips, and every button and tab.
+
+**Nothing under 12**
+
+- [ ] The canvas facts line ("8 parts · 70 × 53 × 12 mm · ✓ Assembly check: no problems"), "Click a part to pick it", BOM's count on its tab, the design check panel, the concept's caption, the firmware's bars and the key hints under a question are 12 px. (The design system's Badge keeps its own size.)
+- [ ] The facts beside the view bar never run under it at 12 px:
+  - the 3D Module's take their own line over the bar on a canvas under 1024 px, and leave out the parts count from 1024 to 1139 px;
+  - the PCB's and the Schematic's take their own line under 768 px;
+  - the PCB leaves out its parts count under 1080 px and its size from 768 to 959 px;
+  - the Schematic leaves out its counts under 800 px.
+
+### Design
+
+- DS Body/SM 14 (14 / 20) for what is read, Body/XS 12 (12 / 18) for labels and controls; DS Link md inside 14 px words.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![CL-084: the conversation at 12 px throughout](docs/changelog/2026-12-09-ai-agent-header-1024-after.png) | ![The conversation at 14 px: decision rows with Answer, "Everything is built. 3 questions and 2 issues wait for you.", "PCB: the design check passed, no problems." lines; the issue card above the chat box, its label "Works with your other products" at 12, its headline "Compact Drone uses Wi-Fi and Remote Controller uses Bluetooth LE" semibold and its words at 14, More, Keep it as is · Fix it 6; the chat box's prompt at 14](docs/changelog/2026-12-09-ai-reading-14-after.png) |
+
+---
+
+## CL-095 AI workspace: the PCB's design check runs by itself after the build
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`.
+
+Changes [CL-087](#cl-087-ai-workspace-the-pcbs-layers-and-its-design-check) (never built: build this one where they differ). Before, the check ran only once the PCB tab was opened, so every new build showed "Design rule checks have not run" as an issue to deal with.
+
+### What to build
+
+- [ ] A moment after a build finishes, and after a change that redoes the PCB, the PCB's design check runs on the board the build made: the same rules as the PCB tab's (CL-087), once per version of the product.
+- [ ] Passed: the conversation says "PCB: the design check passed, no problems." (with several products "Compact Drone · PCB: the design check passed, no problems."). No "not run" issue appears.
+- [ ] Problems: the PCB's issue with Fix the board, as in CL-087.
+- [ ] It does not run on a board edited by hand, nor on a saved project's board once the PCB editor has written it: those keep the not-run issue with **Open the PCB** / Got it.
+- [ ] Once the build started, the plan's "Press Start when you're ready." / "Untick what you don't need, then press Start." is left out of that message in the conversation.
+- [ ] The chat box's prompt says how to pick a piece: "Ask for a change to {product}, or type / to pick a piece…".
+
+### Screenshots
+
+![The Solar-powered USB Charger run: after the build card and "Everything is built and checked.", IDEEZA AI's next turn says "PCB: the design check passed, no problems."; Try asking offers three changes; nothing waits above the chat box](docs/changelog/2026-12-09-ai-one-primary-after.png)
+
+---
+
+## CL-094 AI workspace: Download opens the list of files
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, the top bar.
+
+Changes [CL-084](#cl-084-ai-workspace-the-piece-tabs-in-the-top-bar-and-the-piece-filling-the-canvas)'s "Download {n}" (never built: build this one).
+
+### What to build
+
+- [ ] Download in the top bar is an icon button alone (28 px, secondary) at every width: no word and no count beside it. Its name for screen readers: "Download files, 3 of 5 ready".
+- [ ] Pressed, a list opens under it, on its right edge: one row per file of the product in view. Each row has its piece's icon, the file's name and, under it, what it is: Parts list "CSV · 267 bytes", Firmware "ZIP · PlatformIO project · 7 files · 2 KB", Netlist "CSV · 719 bytes", 3D model "GLB", Board files. A file whose piece has an open issue adds "· 1 issue".
+- [ ] Choosing a row downloads that one file. The firmware comes as its project's .zip. The 3D model is fetched first; if it can't be, "The 3D model couldn't be downloaded. Try again." shows under the top bar.
+- [ ] A file that isn't ready stays in the list, greyed, can't be chosen, and says why under its name: "Made when the board is routed in the PCB editor.", "Ready once the board is built.", "The 3D view shows a sample shape, not a file made for this product."
+- [ ] Last, under a hairline: **Download all** with "3 files in one .zip": every ready file in one .zip named after the product ("solar-powered-usb-charger-files.zip"). With nothing ready it is greyed with "Nothing is ready yet."
+- [ ] The list opens even when nothing is ready, to say why each file waits. Keyboard: Enter or ↓ opens it on the first row, ↑ ↓ move, Escape closes it back to the button.
+
+### Design
+
+- DS IconButton secondary sm; DS Menu (rows 40 px, 20 px icon, label 14 medium, the second line 12), with a hairline (border/subtle) above Download all.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![CL-084: "Download 3" as a button with its count](docs/changelog/2026-12-09-ai-agent-header-1024-after.png) | ![The download icon beside Save, its list open: Parts list CSV · 267 bytes, Firmware ZIP · PlatformIO project · 7 files · 2 KB, Netlist CSV · 719 bytes, 3D model greyed "The 3D view shows a sample shape, not a file made for this product.", Board files greyed "Made when the board is routed in the PCB editor.", then under a line Download all, 3 files in one .zip](docs/changelog/2026-12-09-ai-download-list-after.png) |
+
+---
+
+## CL-093 AI workspace: one main action, piece tabs with icons, one name for every piece
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`.
+
+Changes [CL-084](#cl-084-ai-workspace-the-piece-tabs-in-the-top-bar-and-the-piece-filling-the-canvas) and [CL-088](#cl-088-ai-workspace-the-3d-modules-views-materials-and-explode) (never built: build this one where they differ). Before, the tab in view, the 3/4 view, a card's Got it and Save were all filled in the brand colour, so the page had four "main" buttons, and the tabs' names alone didn't say what each piece is.
+
+### What to build
+
+**One main action**
+
+- [ ] Once built, the page has one solid brand-coloured button: **Save**, then **Publish** (and Send in the chat box while there are words to send).
+- [ ] The card above the chat box has one secondary button (the way forward) and one quiet one: Use this part / Pick another part; Fix it · 6 / Keep it as is; a PCB design check that hasn't run: Open the PCB / Got it.
+- [ ] **Make the change** on a priced change card is a secondary button with its price.
+
+**The piece tabs**
+
+- [ ] The order is unchanged: Schematic · PCB · 3D Module · Concept · BOM {n} · Firmware.
+- [ ] Each tab: its piece's 16 px icon, then its name. Schematic a wire, PCB a chip, 3D Module a cube, Concept a picture, BOM a package, Firmware `<>`: the same icons the build card uses.
+- [ ] The tab in view is a round pill on the brand tint, its name and icon in brand ink. The others are plain words in the secondary ink with a subtle fill on hover.
+- [ ] Between two tabs, a 1 × 16 px hairline with 4 px on either side. Beside the tab in view it isn't seen but keeps its place, so nothing moves when another tab is picked.
+- [ ] Where the tabs have under 590 px (a 1024 px screen, a phone), the icons go and the names stay.
+- [ ] Each tab says what it is in a tooltip after 400 ms on hover (at once from the keyboard): Schematic "How the parts connect", PCB "The circuit board the parts sit on", 3D Module "The product in 3D: its case and the parts inside", Concept "The picture of your idea", BOM "The parts to buy (bill of materials)", Firmware "The code that runs on it".
+- [ ] A spinner, stop mark, error mark or ⚠ button after the name, as before; no tick on a ready piece.
+
+**The top bar's end**
+
+- [ ] Only Download ([CL-094](#cl-094-ai-workspace-download-opens-the-list-of-files)) and Save / Publish. No theme switch (the account menu and Settings › Appearance have it) and no sliders (they opened the same drawer as the chat box's Steps and costs).
+
+**View switches**
+
+- [ ] The 3D Module's 3/4 · Front · Side · Top and the PCB's 2D · 3D: the picked one on the brand tint in brand ink, the others in the secondary ink. Never a brand fill.
+
+**One name and one order for every piece**
+
+- [ ] Every place names the pieces as the tabs do: BOM (not Parts), Firmware (not Code), Concept (not Picture), PCB as an issue's place (not Board), "3D Module" in sentences.
+- [ ] Every list of pieces follows the tabs' order with Assembly last: the build card, the All products cards, Steps and costs, Home's "You'll get".
+- [ ] "Open the 3D Module" under a built product isn't offered while the 3D Module is already on the canvas beside the conversation (on a phone it stays: the canvas is the other tab there).
+- [ ] Try asking waits while an issue is open.
+
+### Design
+
+- Tabs: the DS A02 pill tabs (28 px, sm 12 semibold; bg/brand-subtle with text/brand on the tab in view), icons icon/secondary (icon/brand in view), the hairline border/default; DS Tooltip.
+- View switches: DS Segmented with the choice on bg/brand-subtle in text/brand.
+- The card's buttons: A01 Button secondary + ghost, sm.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![CL-084: Schematic filled in the brand colour, Download 3, the theme switch, the sliders and Save](docs/changelog/2026-12-09-ai-agent-header-1024-after.png) | ![The 3D Module tab in view as a pill on the brand tint; the other tabs plain with their icons and hairlines between; the download icon and Save at the end; 3/4 on the brand tint](docs/changelog/2026-12-09-ai-one-primary-after.png) |
+
+![The top bar: Solar-powered USB Charger ▾, then Schematic, PCB, 3D Module (on the brand tint), Concept, BOM 5, Firmware, each with its icon and a hairline between; at the end the download icon and Save; under it 3/4 · Front · Side · Top with 3/4 on the brand tint, Materials ▾ and Edit manually](docs/changelog/2026-12-09-ai-top-bar-tabs-after.png)
+
+---
+
+## CL-092 Build notices: one small card in the bottom-right corner
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** every page of the panel. The notice that a build is ready, a piece needs trying again, a build is paused for credits or stopped on our side, and the daily summary.
+
+### What to build
+
+- [ ] The notice is one quiet card in the bottom-right corner, 360 px wide, never over the page's heading or the prompt box. On a phone it is the screen's width, at its foot.
+- [ ] Inside: a small mark in the notice's tone, the build's name as the line ("RC Car is ready") over what it is ("Build ready to review"), **Open build** on the right, ✕.
+- [ ] It sits over the video renders' notices when both show.
+- [ ] "Build ready to review" goes to the bell by itself after 8 seconds. It waits while the pointer is on it or it has keyboard focus, and counts only while the tab is in view. Settings' "Keep notices until I close them" keeps it.
+- [ ] A piece to try again and a paused build stay until dealt with.
+- [ ] It never shows over the AI workspace of that same build.
+
+### Design
+
+- Card on bg-surface with the DS border, shadow-3, radius xl; the line sm 12 semibold, what it is xs 11 tertiary; A01 Button secondary sm for Open build, a ghost IconButton for ✕.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Home with the notice in the bottom-right corner: a tick, RC Car is ready over Build ready to review, Open build and ✕; the heading and the prompt box stay clear](docs/changelog/2026-12-09-build-notice-corner-after.png)
+
+---
+
+## CL-091 AI workspace: pieces take shape on the canvas, one frame per picture, a thin progress line
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, while the picture draws and while the build runs.
+
+**Changes [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)** (never built: build this one): the box that said a piece was building, the drawing cards with a spinner, and the build card's 8 px bar.
+
+### What to build
+
+**A piece on its way**
+
+- [ ] A piece's tab before it is ready is the canvas itself, with no box: the piece takes shape on the canvas's dot grid as the build moves on.
+  - Schematic: the sheet, then the symbols, then the wires.
+  - PCB: the board, the packages and their pads, then tracks with 45° corners and vias.
+  - 3D Module: the floor, the board on its posts, the walls printed layer by layer while it turns, then the lid.
+  - BOM: the rows filled one by one, each with a tick.
+  - Firmware: the lines typed with a caret.
+- [ ] A faint outline of the whole piece lies under it; the pen (a brand dot, a caret in code) lights the dots round it.
+- [ ] Under the drawing: "Building the Schematic · 42 %" and what it is doing ("Placing each part's symbol and joining their pins.").
+- [ ] Not started yet: the outline alone and "The PCB starts soon". Stopped: held still with "The Schematic is stopped" and how to carry on. Didn't finish: the faint outline, the reason and **Try again**.
+- [ ] Reduce motion: drawn once, still.
+
+**The picture: one frame**
+
+- [ ] A product's picture is one frame in the picture's shape (16:10, a hairline, rounded) that never changes size: while it draws, the dot field moves across the whole frame; when it lands, the picture fades in inside the same frame.
+- [ ] Under the frame one quiet line: the product's name, a few words ("Drawing the picture"; past a minute "The image service is busy, still drawing"; "Couldn't draw the picture"; "Concept A · just now"), and on the right only what changes: the seconds, or **Try again**. No spinner.
+- [ ] A picture that didn't come out: the field at rest, an alert mark and why in the frame's middle, ending "No credits were used." (true: a product's credits are taken only when its build starts).
+- [ ] One product sits centred, up to 720 px wide; several share the width in a grid.
+- [ ] A picture waits up to 10 minutes for the free image service (its queue swings from seconds to minutes); past that it is cancelled there before the frame says it didn't come out.
+
+**Progress in a card**
+
+- [ ] The conversation's build card (one product or several) and a change card show progress as a 2 px line right under the card's head, edge to edge, in place of the card's rule.
+
+**Try again says what happens to your credits, in words**
+
+- [ ] No price tag or "Free" beside any Try again. A picture that didn't come out: "No credits were used." A piece that didn't finish: "Trying it again on its tab uses no more credits." A whole build that stopped: "Your credits are back."
+
+### Design
+
+- The canvas and the frames draw with DS colours read live (border/strong dots at the muted opacity, icon/brand pen), so the theme switch reaches them.
+- Frame: bg-surface, border-subtle, radius 2xl; the name sm 12 semibold, the words xs 11 tertiary (the error colour when it didn't come out); A01 Button secondary sm for Try again.
+- ProgressBar gets a small size: 2 px tall, its track the Divider's colour, square ends. The 8 px bar stays the default everywhere else.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| | |
+| --- | --- |
+| ![The Schematic tab while it builds: on the canvas's dot grid a sheet with symbols and wires drawn part way, a brand dot as the pen; under it Building the Schematic · 70 % and Placing each part's symbol and joining their pins](docs/changelog/2026-12-09-ai-piece-forming-after.png) | ![Three picture frames of the same size: RC Car and Remote controller with the dot field and The image service is busy, still drawing · 2 min 3 s under each; Battery charger at rest with an alert, The free image service was too busy to finish. No credits were used., Couldn't draw the picture and Try again](docs/changelog/2026-12-09-ai-concept-frames-after.png) |
+
+---
+
+## CL-090 AI workspace: IDEEZA AI asks what an idea needs before it draws
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, right after Generate.
+
+**Changes [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)** (never built: build this one): the "Reading your idea" card and the setup card that asked which products to draw.
+
+### What to build
+
+**Reading the idea**
+
+- [ ] While the idea is read, the whole canvas is a field of dots: they fade to the edges and clear round the words; two brand rings leave the middle one after another, lighting and nudging the dots they pass; a few dots light up on their own.
+- [ ] The field answers the pointer: dots near it lean away and light (more when it moves fast); a click sends a ring from where it landed.
+- [ ] In its middle: "Reading your idea" with a spinner, the idea itself at 2xl being read letter by letter (each letter lights in the brand colour, settles in the text colour, then dims for the next reading; colour only), and the line "Next, IDEEZA AI draws its picture, then builds the 3D model, parts, schematic, board, code and assembly."
+- [ ] Reduce motion: the field drawn once, still.
+- [ ] If the connection drops while the idea is read, it is tried again 1.5 s and 4.5 s later before a stand-in list of questions is used.
+
+**The questions**
+
+- [ ] IDEEZA AI asks only what changes the product, and decides nothing by itself without saying so. A prompt that already says everything asks nothing and goes straight to the plan.
+- [ ] The conversation says "✓ Read your idea · ✓ Checked what a drone needs", then "A drone can be built many ways. Before I draw it, I have **4 quick questions**. Each has my pick, so you can just press Enter. Nothing is charged until you press Start."
+- [ ] Up to 4 questions a round, at most 3 rounds and 12 questions in all.
+- [ ] The card above the chat box: a tab per question (✓ once answered, the one in view highlighted), the question, its options as radio rows (checkboxes when several can be picked) with the recommended one first and marked *Recommended* and already picked, and *Something else…* (a text field for your own words).
+- [ ] The keys on the left on a mouse or trackpad ("↑↓ choose · Enter next · Esc my picks for the rest"), **Next** on the right; on a round's last question it says **Done**.
+- [ ] Each answer shows in the conversation as your own message, captioned with the question's tab.
+- [ ] The chat box answers too ("Or type your answer…"): "ok" takes the pick, "you choose" takes every pick, an option's words pick it, anything else becomes the question's own answer.
+- [ ] The canvas stays the dot field: "Planning it with you · 0 of 4 answered", the idea, "Answer the questions in the chat. I'll make the plan from your answers."
+
+**Thinking, then the plan**
+
+- [ ] After Done, IDEEZA AI thinks in the open: "Thinking about your answers" with its steps (Reading your answers · Checking what they change · Working out what's still open), then "Thought for 4 s" (opens the steps again).
+- [ ] If something is still open: "Your answers leave one thing open, so I have **1 more question**. Then I'll make the plan." and the next round. A follow-up drops if the answer that opened it changes.
+- [ ] Else the plan: "I have everything I need. The plan: **Compact Drone**, with a **Remote Controller**, a **Battery charger** and a **Ground Station**. Untick what you don't need, then press Start."
+- [ ] The plan card above the chat box: "✓ The plan is ready", "Untick what you don't need. Nothing is drawn or charged until you press Start.", a checkbox row per product: the main product ticked and locked with a *Main product* badge and its summary; each other product ticked with why it is there and why it came ("You chose Handheld remote" / "Your idea needs it"); an unticked one reads "Left out: not drawn or charged".
+- [ ] **Start · {n} credits** on the right, following the ticks; the keys on the left ("Space tick · Enter start").
+- [ ] Not enough credits: Start waits, the left says "Enough for 2 of 3 products. Untick one, or buy credits.", and the chat box's credit notice says "This needs 24 credits. You have 18." with **Buy credits**.
+- [ ] The canvas: "✓ The plan is ready", the product's name, "with a Remote Controller, a Battery charger and a Ground Station" (follows the ticks at once) and what you chose in one quiet line. Nothing on the canvas asks or changes anything.
+- [ ] Start draws each ticked product with the answers in its picture; the battery comes from the Power answer, so the build doesn't ask about power again.
+- [ ] On a phone the Chat tab opens by itself when the questions come and when the plan is ready.
+- [ ] History says "Waiting for your answers" or "Ready to start".
+
+### Design
+
+- The card above the chat box: its own frame on bg-page with a quiet brand edge (border-brand at the disabled opacity), radius 2xl; tabs as small pills (the one in view on bg-brand-subtle); the question sm 12 semibold; the picked option in a tinted box (bg-brand-subtle at the muted opacity); plan rows plain, no box; DS Radio, Checkbox, Badge, Kbd, TextInput sm, A01 Button primary sm with the credit badge.
+- Every action button on the card is on the right.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| | |
+| --- | --- |
+| ![Reading your idea: the canvas a field of dots round the idea A smart desk lamp that dims by touch and charges your phone, its letters lit part way, and the line of what comes next](docs/changelog/2026-12-09-ai-reading-after.png) | ![The first question card above the chat box: tabs Control, Power, Size, Use; How should the drone be controlled?; Phone app Recommended and picked, Handheld remote, Autonomous, Something else…; the keys on the left and Next on the right; the canvas says Planning it with you · 0 of 4 answered](docs/changelog/2026-12-09-ai-ask-question-after.png) |
+| ![The plan card: The plan is ready, Compact Drone ticked as Main product, Remote Controller, Battery charger and Ground Station ticked with why each came, Start · 32 on the right; the canvas shows The plan is ready, Compact Drone with a Remote Controller, a Battery charger and a Ground Station, and the answers in one line](docs/changelog/2026-12-09-ai-ask-plan-after.png) | |
+
+---
+
+## CL-089 AI workspace: the Firmware as a real project with its files and folders
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, the **Firmware** tab (it was **Code** in [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product), one file).
+
+### What to build
+
+**What the build writes**
+
+- [ ] A PlatformIO project on the Arduino framework, not one sketch:
+  - `src/main.cpp`: starts every part, then runs each in turn.
+  - One module per part the board drives: `src/<part>.cpp` and `include/<part>.h`, each with a start and an update step (a servo, an addressable LED, a display or a sensor's interrupt line each in its own way; two of the same motor are one module).
+  - `include/config.h`: every pin named after its module (RADIO_RECEIVER_PIN, TT_GEAR_MOTOR_1_PIN), plus the serial speed and the loop period.
+  - `platformio.ini`: the board read off the microcontroller's name (ESP32 Dev Module, ESP32-S3, ESP32-C3, ESP8266, Pico, nRF52840, Blue Pill, Zero, Nano, else Uno) and the libraries the modules need.
+  - `README.md` and `.gitignore`.
+- [ ] A part named by its size first is named for what it is ("2.4 GHz radio receiver" → radio_receiver).
+
+**The tab**
+
+- [ ] View only, as a code editor shows a project: the explorer on the left (240 px) with the product's name, folders first and files by name, folders that open and close, a tree you can move through with the keyboard.
+- [ ] Over the code: the open file's path ("src › main.cpp"), with "Edited by hand" when it was and **Edit manually** at its end.
+- [ ] The code read only, in the panel's colours.
+- [ ] A status line under it all: "ESP32 Dev Module · Arduino · PlatformIO" on the left, "11 files · Read only" on the right (read off the project, so an edited project says what it is now).
+- [ ] Below a 640 px canvas the explorer folds into a menu of the files by path.
+- [ ] Edit manually opens the same project in the code editor, its explorer with the folders too ([CL-085](#cl-085-ai-workspace-edit-a-piece-by-hand-inside-its-own-canvas)).
+- [ ] A firmware made before (one file) and never changed is written again as the project when it opens; one edited by hand is never touched.
+- [ ] The workspace's Download takes the firmware as one .zip of the project, in its own folder.
+
+The product page, the phone app and Send to manufacturing still offer the one-file sketch: not part of this entry.
+
+### Design
+
+- Explorer on bg-surface with a hairline on its right, the open file highlighted; the path and status lines in small tertiary text, each on a hairline; the code in the DS mono font, the editor themed with DS colours.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The Firmware tab: the explorer RC CAR with include (config.h, dc_drive_motor.h, radio_receiver.h, steering_servo.h), src (dc_drive_motor.cpp, main.cpp open, radio_receiver.cpp, steering_servo.cpp), .gitignore, platformio.ini, README.md; src › main.cpp with Edit manually; the code; the status line ESP32 Dev Module · Arduino · PlatformIO and 11 files · Read only](docs/changelog/2026-12-09-ai-firmware-after.png)
+
+---
+
+## CL-088 AI workspace: the 3D Module's views, materials and explode
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-093](#cl-093-ai-workspace-one-main-action-piece-tabs-with-icons-one-name-for-every-piece)** (9 December 2026): View's picked choice is on the brand tint, not a brand fill. It was never built: build CL-093 where they differ.
+
+**Screen:** `/ai/<id>`, the **3D Module** tab (the 3D model in [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)).
+
+### What to build
+
+- [ ] Top left: **View** 3/4 · Front · Side · Top (one picked; the camera glides there) and **Materials ▾** with one choice of four:
+  - Solid.
+  - Glass: the enclosure see-through (16 %), the parts inside solid.
+  - Wireframe: only the edges; a part can still be clicked.
+  - Outline: solid with its edges drawn.
+  - The button says "Materials · Glass" when it isn't Solid.
+- [ ] Top right: **Edit manually** alone ([CL-085](#cl-085-ai-workspace-edit-a-piece-by-hand-inside-its-own-canvas)).
+- [ ] The bottom bar: **Explode** (a slider) · − % + (the camera steps; % fits the whole model; two quick presses count as two) · full screen. The viewer's own toolbar and explode card don't show.
+- [ ] Bottom left: "9 parts · 155 × 26 × 115 mm · ✓ Assembly check: no problems", or "Assembly check: not run yet", or a menu of its problems, each opening its issue's card above the chat box.
+- [ ] A click on a part picks it (rings round it) and a bar over the bottom bar names it, with its material when the model has one ("BT1 Li-ion battery · Plastic"), and **Add to chat**. Picking never puts a tag in the chat box by itself; Add to chat does.
+- [ ] With nothing picked, "Click a part to pick it" at the bottom right ("Drag to pan…" while exploded). Esc or a click on nothing lets the part go.
+- [ ] Below a 900 px canvas the facts stack over the bar and the hint hides.
+
+### Design
+
+- DS Segmented for View, DS Menu for Materials; the bottom bar and the part bar as the Schematic's and PCB's ([CL-086](#cl-086-ai-workspace-the-schematic-and-pcb-as-real-drawings-and-picking-a-part-on-them)); the facts in small tertiary text; the pick ring in icon/brand.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| | |
+| --- | --- |
+| ![The 3D Module tab with Materials · Glass: the enclosure see-through with the board and battery inside; View 3/4 picked; Edit manually top right; the bottom bar Explode, 100 % and full screen; 9 parts · 159 × 46 × 32 mm · Assembly check: no problems](docs/changelog/2026-12-09-ai-3d-module-glass-after.png) | ![Exploded with Materials · Outline: the parts apart, the battery ringed in brand; the bar BT1 1S Li-Po 1000 mAh with Add to chat over the bottom bar](docs/changelog/2026-12-09-ai-3d-module-picked-after.png) |
+
+---
+
+## CL-087 AI workspace: the PCB's layers and its design check
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-095](#cl-095-ai-workspace-the-pcbs-design-check-runs-by-itself-after-the-build)** (9 December 2026): the design check also runs by itself a moment after the build, so "not run" is left only for a board edited by hand or a saved project's board. It was never built: build CL-095 where they differ.
+
+**Screen:** `/ai/<id>`, the **PCB** tab, flat (2D) and in 3D.
+
+### What to build
+
+**Layers**
+
+- [ ] Top left **Layers ▾**: Top Layer, Bottom Layer, Top Silkscreen, Bottom Silkscreen, Board Outline, each with a switch; the button says "Layers · 1 hidden" when one is off.
+- [ ] It changes the view only, nothing is saved; the same layers stay hidden in 3D (there the Board Outline is the board itself). Leaving the tab or pressing Edit manually shows every layer again.
+
+**The facts and the check**
+
+- [ ] Bottom left: "6 parts · 57.0 × 38.0 mm · ✓ Design check: no problems", or "⚠ Design check: 2 problems". On a narrow canvas the counts give way first; the check always stays.
+- [ ] The check is the PCB software's own design rule check (the same as its Run DRC: design rules, net classes, length groups, pad pairs) plus a manufacturing check at a standard two-layer fab's minimums: holes 0.3 mm, 0.13 mm of copper round a plated hole, tracks 0.127 mm, copper 0.2 mm inside the edge. Every board the build makes passes.
+
+**The design check panel**
+
+- [ ] The check is a button that opens the panel at the canvas's right (280 px, the full height, kept in full screen) when the canvas has room; else a drawer (full width on a phone). ✕ or Esc closes it.
+- [ ] Its head: "Design rules: no problems" (or "1 problem"), "Manufacturing check passed.", "Checked just now · 12 rules", **Run again**, and a filter "All (12) ▾" (All · Problems · Passed).
+- [ ] A card per rule or finding: its mark and words, a badge (Error · Warning · Passed), its group (Design rules, Connections, Net classes, Manufacturing) and the rule's id in mono (clearance, disconnect, dfm-ring).
+- [ ] A rule that passed says what it held the board to ("Copper on different nets keeps at least 0.102 mm apart.").
+- [ ] A finding says what is wrong in plain words ("DIN isn't joined up: 2 separate pieces") and where: "Net DIN" or "Footprint U1", with "X 42.00, Y 17.65 mm" from the board's corner, and a button to **Select it on the board**.
+- [ ] No Add to chat and no Ignore in the panel: every finding counts.
+
+**Select it on the board**
+
+- [ ] It picks the finding as a click picks a part: a part's finding picks the part; a net in pieces lights the net's copper, frames where its pieces part in the dashed selection line, rings that spot once and fits the view round it (never nearer than 28 mm across). In the drawer the drawer closes first; from 3D the board goes flat first.
+- [ ] The picked finding has the part bar: "Net DIN  DIN isn't joined up: 2 separate pieces" with **Add to chat** (a tag with a warning mark; the box asks "What should change to fix it?") and **View on schematic** (the net's wires, labels and pins picked there; its bar has View on PCB back).
+- [ ] It stays picked in 3D: the copper in the selection colour, the dashed frame on the board, the same bar. Back in 2D it is still picked. Esc or a click on nothing lets it go.
+
+**2D and 3D have the same controls**
+
+- [ ] Layers, the facts with the check and its panel, picking a part (a body in 3D), − % + (in 3D the camera steps and % fits the board), full screen and Edit manually.
+
+**The check's result goes into the build**
+
+- [ ] The conversation says it once per board: "RC Car · PCB: the design check passed, no problems." or "…found 2 problems. They are under Issues to review."
+- [ ] It answers the build's "Design rule checks have not run" issue: passed, the issue goes; problems, the issue says "The design check found 2 problems on the board — {first}, and 1 more." with **Fix the board**; not run yet, "It runs on the routed board when you open the PCB" with **Open the PCB**.
+- [ ] A newer version is unchecked until its PCB is shown.
+
+### Design
+
+- Layers: DS Menu with Toggle rows. The facts in small tertiary text with a mark in the success or warning icon colour.
+- Panel: 280 px (the layout's card width) on bg-surface with a hairline on its left; A01 Button secondary sm for Run again, a DS Menu for the filter, one card per rule or finding, DS Badge success / warning / error, the rule id in the mono font; DS Drawer when the canvas is under 720 px.
+- The lit net and the dashed frame use the PCB software's selection colour; the ring is icon/brand.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| | |
+| --- | --- |
+| ![The Layers menu open over the board: Top Layer, Bottom Layer, Top Silkscreen, Bottom Silkscreen and Board Outline, each switched on](docs/changelog/2026-12-09-ai-pcb-layers-after.png) | ![The design check panel docked at the right: Design rules: no problems, Manufacturing check passed., Checked 35 min ago · 12 rules, Run again, All (12), then cards Copper clearance, Track width, Via size, Net length, Every net joined, No loose copper, each Passed with its group and rule id](docs/changelog/2026-12-09-ai-design-check-after.png) |
+| ![A finding selected on the board: the DIN net lit between M1 and M2 inside a dashed frame; the bar Net DIN, DIN isn't joined up: 2 separate pieces, Add to chat, View on schematic; the panel with Design rules: 1 problem and the Warning card with Net DIN, X 48.25, Y 25.27 mm](docs/changelog/2026-12-09-ai-design-check-finding-after.png) | |
+
+---
+
+## CL-086 AI workspace: the Schematic and PCB as real drawings, and picking a part on them
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, the **Schematic** and **PCB** tabs (Schematic and Board in [CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)).
+
+### What to build
+
+**The drawings themselves**
+
+- [ ] Both tabs are the project's own PCB software in a read-only view (only the drawing, no menus or tools; drag pans), on the build's own documents, fitted to the whole sheet (with its title block) or the whole board, and fitted again when the canvas resizes.
+- [ ] The Schematic sheet puts the parts in four titled blocks, Connectors · Power · Controller · Peripherals, on the smallest page that fits, with the title block filled (the product's name, revision, sheet, date, page size).
+- [ ] Every IC is a real symbol: its body sized to its pins, the pins named, the designator over it and the value under it, supplies and ground on the left, outputs and signals on the right, power flags on their wires and signal names on their wires.
+- [ ] A small build is drawn up to 1.6× larger to fill its page, in one row of blocks or a two-row grid, whichever is larger.
+- [ ] The PCB: the board fitted to its parts, a mounting hole in each corner, the product's name on the silkscreen.
+- [ ] Every part sits on the board as its real package, at true size, its pins on the pads its datasheet names: USB-C and micro-USB sockets with the mouth past the board's edge, SOT-223 and SOT-23 regulators, TQFP, QFN and SSOP chips, ESP32, ESP-12, Pico and Nano modules with the antenna on the board's edge and no copper under it, sensors in their own packages, a serial flash on SOIC-8, crystals, LEDs, a CR2032 holder, JST-PH or 2.54 mm headers for wired parts. A name no rule knows keeps a SOIC-8 stand-in and the build's notice says so.
+- [ ] Every connection, power and ground too, is routed on two layers: the top mostly across, the bottom mostly up and down, vias where they cross, 45° corners, 10 mil signal and 20 mil power tracks. An airwire only where no route exists.
+- [ ] The 3D board, the exports and the parts list read the same packages.
+- [ ] Parts list fixes found on the way: a memory chip filed as passive is an IC on 3V3; a heat sink is hardware off the board; a USB-C power board brings the power in when no socket does.
+- [ ] A board drawn the older way and never changed is drawn again when it opens; one edited by hand is kept.
+
+**The canvas**
+
+- [ ] Top right **Edit manually** alone ([CL-085](#cl-085-ai-workspace-edit-a-piece-by-hand-inside-its-own-canvas)). Bottom centre one view bar: the PCB's **2D · 3D**, − % +, full screen.
+- [ ] The Schematic: **Jump to section ▾** at the top left (Whole sheet, then each titled block; hidden with fewer than two blocks). Bottom left "6 parts · 4 nets" and "✓ Electrical check: no problems", or "⚠ Electrical check: 1 warning" as a menu whose rows open the part each note is about.
+- [ ] The facts, the view bar and the hint stay on one line down to a 600 px canvas; below it they stack. The counts hide under a 768 px canvas.
+
+**Picking a part**
+
+- [ ] A click picks a part (a pin or a label picks its symbol). A small bar over the view bar names it ("U1 ESP32 microcontroller") with **Add to chat** and **View on PCB** (on the PCB: **View on schematic**).
+- [ ] Picking never puts a tag in the chat box. Add to chat does, then reads "In the chat".
+- [ ] View on PCB / View on schematic opens the other tab with the same part picked and zoomed to it.
+- [ ] With nothing picked, a quiet "Click a part to pick it" at the bottom right, on the view bar's line (not on a canvas under 600 px). Esc or a click on nothing lets the part go.
+- [ ] A change asked about a picked part thinks "Finding U1 on the schematic" (or "on the PCB").
+
+### Design
+
+- The drawing in the PCB software's own colours; the bars as small DS surfaces (bg-surface, border, radius lg) with small ghost buttons, 8 px off the canvas's edges; DS Menu for Jump to section and the check's notes; the facts and the hint in small tertiary text.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| | |
+| --- | --- |
+| ![The Schematic tab: four titled blocks Connectors, Power, Controller and Peripherals with real symbols and power flags, the title block RC Car · Schematic sheet; U1 picked with its frame; the bar U1 ESP32 microcontroller · Add to chat · View on PCB; bottom left 6 parts · 4 nets · Electrical check: no problems; Jump to section top left, Edit manually top right](docs/changelog/2026-12-09-ai-schematic-part-picked-after.png) | ![Jump to section open: Whole sheet, Connectors, Power, Controller, Peripherals](docs/changelog/2026-12-09-ai-schematic-jump-after.png) |
+| ![The PCB tab: the routed board RC CAR with mounting holes, the ESP32 module and the other parts in their packages, top tracks across and bottom tracks up and down; Layers top left, 2D · 3D, 156 % and full screen at the bottom; 6 parts · 57.0 × 38.0 mm · Design check: no problems](docs/changelog/2026-12-09-ai-pcb-view-after.png) | |
+
+---
+
+## CL-085 AI workspace: edit a piece by hand inside its own canvas
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/ai/<id>`, the **Schematic**, **PCB**, **3D Module** and **Firmware** tabs.
+
+### What to build
+
+**Edit manually**
+
+- [ ] Each of the four has **Edit manually** at the top right of its canvas (in the Firmware's path line). A piece already edited says "Edited by hand".
+- [ ] Pressing it turns the same canvas into the editor, on that one part: no dialog, no new page. The Schematic and PCB open in the project's PCB software (the PCB on its flat board), the 3D Module in the 3D editor, the Firmware in the code editor's Code Development. The editor's other parts are shut.
+- [ ] The top bar shows "Editing the Schematic by hand · **Cancel** · **Save**" where Download and Save were; the piece tabs and the sliders go; the run's and product's names are plain words.
+- [ ] The conversation folds to its strip; the editor has no left icon rail; the PCB software's navigator and the 3D editor's project panel start folded (a tab at the edge opens them). The app's sidebar and the phone bar can't be used until Cancel or Save (shown at the disabled opacity).
+- [ ] The editor's own menus stay, made compact (its search is an icon).
+- [ ] While a piece is edited the chat is read only: every control in the conversation, the card above the box and the box itself is off; the box says "The chat waits until you Save or Cancel the Schematic edit."; the words still scroll and the column can still be hidden.
+- [ ] Below 768 px the editors don't fit: the button waits and says "Edit on a computer". Down to a 360 px canvas it keeps its words; narrower it is an icon.
+
+**Save and Cancel**
+
+- [ ] Save with a change keeps it, goes back to the same tab, and the conversation says "Schematic: edited by hand." ("RC Car · Schematic: edited by hand." with several products). The view shows the edit and "Edited by hand"; the 3D Module shows a picture of the edited model.
+- [ ] Save or Cancel with nothing changed goes straight back. What an editor writes by itself when it first opens is not a change.
+- [ ] Cancel after a change asks "Discard your changes to the Schematic?" (**Discard changes** · **Keep editing**) and puts the documents back. Another tab or product while editing asks the same.
+- [ ] When the run is saved to a project, its edited documents go with it.
+- [ ] The schematic's sheet (name, border, title block and its info) is kept with the drawing, so a sheet's title survives a reload.
+
+### Design
+
+- Edit manually: A01 Button secondary with the edit icon, alone at the canvas's top right; "Edited by hand" in small tertiary text.
+- The editing bar in the top bar: its words in small secondary text, Cancel secondary and Save primary at the top bar's 28 px; Discard is the DS M11 Confirm Dialog.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The Schematic edited inside the workspace: the top bar says Drone / Compact Drone and Editing the Schematic by hand with Cancel and Save; the PCB software fills the canvas with its menus, the Schematic · PCB switch, its tool palette, the four-block sheet and the Properties panel; the conversation folded to its strip](docs/changelog/2026-12-09-ai-edit-manually-after.png)
+
+---
+
+## CL-084 AI workspace: the piece tabs in the top bar and the piece filling the canvas
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-093](#cl-093-ai-workspace-one-main-action-piece-tabs-with-icons-one-name-for-every-piece), [CL-094](#cl-094-ai-workspace-download-opens-the-list-of-files) and [CL-096](#cl-096-ai-workspace-the-conversation-reads-at-14-px-nothing-in-the-workspace-under-12-px)** (9 December 2026): the tab in view is a pill on the brand tint and each tab has its icon with a hairline between; the top bar ends with Download (an icon that opens the list of files) and Save, with no theme switch and no sliders; the conversation reads at 14 px. It was never built: build those.
+
+**Screen:** `/ai/<id>`.
+
+The workspace laid out as the agent screen the developers have: one top bar with the pieces as tabs, the conversation in its own design, the piece filling the canvas. The pieces' own canvases are in [CL-085](#cl-085-ai-workspace-edit-a-piece-by-hand-inside-its-own-canvas)–[CL-089](#cl-089-ai-workspace-the-firmware-as-a-real-project-with-its-files-and-folders).
+
+### What changed from CL-081 (never built: build this one)
+
+- The pieces are tabs in the top bar, renamed: Schematic · PCB · 3D Module · Concept · BOM · Firmware (were 3D model, Schematic, Board, Picture, Code, Parts under the header).
+- The right rail is gone: Issues to review, Versions and Steps and costs are in one drawer behind the sliders button; the downloads are the top bar's Download.
+- The top bar no longer says "Built in …", "Steps and costs" or "{n} need you"; the sliders carry a dot while something waits.
+- Several products open on the first product; All products is the first entry of the product menu.
+- The piece fills the canvas with no tab row; zoom and full screen in one bar at the bottom.
+- The conversation keeps its design, with a few additions: "/" for a piece, Stop and Continue, answers typed in the box, the quality under a change you typed.
+- Everything is more compact: a 40 px top bar and 12 px words in the conversation.
+
+### What to build
+
+**The top bar (40 px)**
+
+- [ ] The product's picture, the run's name ▾ (your newest AI runs and See all in History), with several products "/ {product} ▾" (All products, then each product).
+- [ ] Then the piece tabs, names only: Schematic · PCB · 3D Module · Concept · BOM {n} · Firmware. The one in view is filled in the brand colour. A piece on its way shows a spinner, a stopped one a stop mark, one that didn't finish an error mark.
+- [ ] A check's ⚠ on a tab is a button: its headline as a tooltip; pressing it brings that issue's card above the chat box with the piece's tag in the box.
+- [ ] On the right: **Download {n}** (every ready file as one .zip), the theme switch, the sliders (a dot while a question or issue waits) and **Save** → **Publish**, the only primary.
+- [ ] One line while the bar has 880 px of its own; narrower, the tabs take a row of their own that slides sideways with no scroll bar.
+
+**The sliders drawer**
+
+- [ ] One drawer, "Steps and costs": Issues to review, Versions (Restore · Free) and every step with its time and credits.
+
+**The canvas**
+
+- [ ] The piece fills the column, no tab row above it.
+- [ ] One view bar at the bottom centre: the PCB's 2D · 3D, − % +, full screen; Edit manually alone at the top right. The bars sit 8 px off the canvas's edges.
+
+**The conversation's additions**
+
+- [ ] "/" after the Steps and costs icon (or typed first in the box) lists the product's pieces (and its products); the one picked becomes a tag in the box and in your bubble, and the change is about it.
+- [ ] While the build works, Send is **Stop**. Stopped: "You stopped the build. Nothing more runs or is charged." with **Continue**; the build card's rows say Stopped (no spinners) and the tabs a stop mark.
+- [ ] Words typed in the box answer what waits: "ok" keeps the suggestion, an option's name picks it, "go" / "no" a priced change, "fix it" / "keep it" an issue, "continue" after Stop, "try again" after a failure; anything else is a change. A change typed while the build works waits ("Changes open once this build finishes…").
+- [ ] A change you typed shows its quality under your bubble.
+
+**Compact**
+
+- [ ] Top bar 40 px; conversation and drawer heads 40 px; tabs, Download, theme, sliders and Save 28 px.
+- [ ] The conversation in sm 12 text throughout (turns, bubbles, the card above the chat box with its headline by weight only, the chat box), insets 12 px, turns 12 px apart.
+- [ ] The build card's piece rows 28 px with 24 px controls (32 on touch).
+- [ ] Below 320 px of the chat box, Quality is its icon alone (still the menu), so Send always fits.
+
+### Design
+
+- Top bar on bg-surface with a hairline under it; piece tabs 28 px, radius md, sm 12 semibold (the one in view bg-brand with text-on-brand, the others text-secondary); A01 Button secondary for Download, ghost buttons for theme and sliders, A01 Button primary for Save, all at 28 px.
+- Drawer = DS Drawer. The view bar: a small DS surface (bg-surface, border, radius lg) with ghost icon buttons and the zoom in tabular figures.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The workspace at 1024: one top bar with RC Car ▾ / RC Car ▾, the tabs Schematic (filled), PCB with its warning mark, 3D Module, Concept, BOM 6, Firmware, then Download 3, theme, sliders with a dot and Save; the conversation with the build card's piece rows and the question card above the chat box; the schematic filling the canvas with Edit manually top right and the zoom bar at the bottom](docs/changelog/2026-12-09-ai-agent-header-1024-after.png)
 
 ---
 
@@ -242,6 +1388,8 @@ A new feature, so there is no before.
 
 **In the prototype:** 6 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
+**Changed by [CL-084](#cl-084-ai-workspace-the-piece-tabs-in-the-top-bar-and-the-piece-filling-the-canvas) to [CL-091](#cl-091-ai-workspace-pieces-take-shape-on-the-canvas-one-frame-per-picture-a-thin-progress-line)** (9 December 2026): the pieces are tabs in the top bar (Schematic · PCB · 3D Module · Concept · BOM · Firmware), the right rail moves into one drawer, each piece has its own canvas (Edit manually, real drawings, the design check, views and materials, the firmware project), IDEEZA AI asks what the idea needs before it draws, a part picked in a view goes to the chat only with Add to chat, and Try again carries no "Free" tag. It was never built: where they differ, build those.
+
 **Screen:** `/ai/<id>`, opened by Home's **Generate with AI** and by a project's **Add a product › Build with AI** ([CL-021](#cl-021-add-a-product--build-with-ai-uses-homes-ai-chat-box)). AI chats started before it still open in the concept chat (`/chat/<id>`). History lists every run and opens it here.
 
 This is the AI build flow the product has today (the conversation with the lead, the product in the middle, its pieces and files on the side), laid out in the panel's own design and with its problems fixed. Where the drafts and the plan's projects come in: [CL-082](#cl-082-drafts-you-pick-the-project-when-you-save-and-it-counts-toward-your-plan-only-once-its-published). The components it needed: [CL-083](#cl-083-design-system-the-banner-a-text-box-with-its-controls-inside-quiet-scroll-bars-and-tab-rows-that-slide).
@@ -343,6 +1491,8 @@ A new feature, so there is no before.
 ## CL-080 Web: design-system values on every screen
 
 **In the prototype:** 3 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-099](#cl-099-website-tablet-and-phone-layouts-keep-their-shape)** (9 December 2026): the landing, Events and hackathon sections that sit side by side keep that shape from 768 px wide, not only from 1280. Build that from CL-099.
 
 **Screen:** every web screen: the app after sign-in, Sign up and Sign in, the website pages (the landing page, Events, the hackathon pages) and the design-system components they are built from. Not the drawing areas (the PCB and 3D views, the Blockly code canvas, the network map's drawing, boards and wires). The mobile app had the same check in [CL-078](#cl-078-mobile-app-design-system-colours-layers-motion-and-sizes-on-every-screen). This changes the sign-in stage in [CL-002](#cl-002-sign-up-and-sign-in) and the landing top bar in [CL-003](#cl-003-landing-page-the-way-into-ideeza).
 
@@ -2762,6 +3912,8 @@ A new feature, so there is no before.
 
 **In the prototype:** 25 November 2026 · **Jira:** not created yet · **Production:** Not started
 
+**Changed by [CL-104](#cl-104-marketplace-page-the-creators-rights-and-the-holder-benefits-as-a-buyer-reads-them)** (9 December 2026): the Legal information block's note reads "As stated by the creator — not verified." for a buyer. Build that from CL-104.
+
 **Screen:** Explore marketplace › every details page: a project (`/marketplace/<project>`) and a product (`/marketplace/<project>/products/<product>`), for every project on the marketplace. Web.
 
 Every marketplace project and product shows its information the same way: one page layout, and one right rail with its blocks in one order.
@@ -4127,6 +5279,8 @@ On main since 13 October 2026, so there is no Before.
 
 **In the prototype:** 18 November 2026 · **Jira:** [PR-9660](https://ideeza.atlassian.net/browse/PR-9660) · **Production:** Not started
 
+**Changed by [CL-101](#cl-101-earn--sell-nft-details-and-update-nft-when-the-project-has-changed) and [CL-102](#cl-102-presell-campaign-the-project-is-locked-and-everyone-sees-why)** (9 December 2026): the Main NFT panel has NFT details with Update NFT, and a presell campaign locks the board's tiles that aren't on sale. Build those parts from CL-101 and CL-102.
+
 **Changed by [CL-039](#cl-039-earn--sell-every-tile-says-which-nft-it-is)** (19 November 2026): every tile names its type with an icon and a line, there are no column heads, a product's Main cell says *No Main NFT*, and a row's name sits beside its tiles from a 960 px wide board. Build those parts from CL-039.
 
 **Screen:** a project's **Earn › Sell** (`/projects/<id>/earn/sell`, web), and the header and tabs of every Earn tab.
@@ -4525,6 +5679,8 @@ Demo stand-ins (prototype only): purchases are those of the demo creator picked 
 
 **In the prototype:** 17 November 2026 · **Jira:** not created yet · **Production:** Not started
 
+**Changed by [CL-103](#cl-103-explore-marketplace-cards-minted-or-lazy-mint-and-a-card-for-each-copy-resold)** (9 December 2026): a For sale card whose Main NFT is on sale says Minted or Lazy mint, and each copy a holder resells is a Resale card of its own, with a Physical copy's units left. Build those parts from CL-103.
+
 **Screen:** Explore marketplace, `/marketplace`: the card grid on the **For sale**, **Sold** and **Purchased** tabs. Each card is now the design system's Asset Card (M25), with its hover, and its NFT tags can be clicked.
 
 ### What to build
@@ -4587,6 +5743,8 @@ Demo stand-ins (prototype only): the Testnet demo strip above the grid and on ev
 ## CL-018 Marketplace details: a shop page with one buy box
 
 **In the prototype:** 17 November 2026 · **Jira:** [PR-9661](https://ideeza.atlassian.net/browse/PR-9661) · **Production:** Not started
+
+**Changed by [CL-102](#cl-102-presell-campaign-the-project-is-locked-and-everyone-sees-why) and [CL-104](#cl-104-marketplace-page-the-creators-rights-and-the-holder-benefits-as-a-buyer-reads-them)** (9 December 2026): a project in a presell campaign shows the buyer its banner; the Utility NFT pill shows after the status chip; the note under the rights names the creator. Build those parts from CL-102 and CL-104.
 
 **Changed by [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules)** (29 November 2026): the **Team** tab is named **Contributors** and lists the name and role of the people with access now (requests, invites and ended access aren't shown or counted). It was never built: build CL-059.
 
@@ -5553,6 +6711,14 @@ Settings › Plan & pricing (`/settings/plan`), Checkout and the invoice.
 
 **In the prototype:** 4 November 2026 · **Jira:** [PR-9009](https://ideeza.atlassian.net/browse/PR-9009) · **Production:** Ready for development
 
+**Changed by [CL-100](#cl-100-website-top-bar-one-main-button-grouped-links-links-from-768)** (9 December 2026): the top bar has one main button, Start Project (Open IDEEZA once signed in), and no Join Us. Its links are NFT Marketplace · IDZ Token ▾ (ICO, Airdrop) · Hackathons · Pricing · Resources ▾ (Tutorials, Blog, About Us, I'm Manufacturer); from 768 px as many as fit show in the bar and the rest wait under the menu button, and Pricing (bar and footer) opens the public Pricing page. Build those from CL-100.
+
+**Changed by [CL-099](#cl-099-website-tablet-and-phone-layouts-keep-their-shape)** (9 December 2026): from 768 px wide the sections that sit side by side on a desktop stay side by side instead of stacking (For Everyone, What You Can Do's wide cards, the NFT cards); below 1280 Manufacturing Network is four tabs with one step shown and the Mobile Application heading is centred; on a phone the Creator Feed is a row you swipe, Start Free's price sits beside the plan's name and the hero's placeholder is shorter. Build those from CL-099.
+
+**Changed by [CL-098](#cl-098-landing-the-real-product-on-the-page-one-product-from-idea-to-marketplace)** (9 December 2026): under the hero's prompt bar, a window of six screens of one AI run (Idea · Schematic · Board · Code · 3D Module · Marketplace) held while the page scrolls through them; What You Can Do is six cards with a screen of the app each (no slider); Ownership & Monetization is the Main, Physical and Virtual NFT cards; Manufacturing Network's steps are Your Design · Choose a Manufacturer · Compare Quotes · Production with real screens; new Start Free and Questions sections before the final call; one product, Desk Companion Robot, through every screen; every paragraph Regular. Build those from CL-098.
+
+**Changed by [CL-097](#cl-097-website-share-previews-robots-and-sitemap-a-public-pricing-page-a-not-found-page)** (9 December 2026): signed out, only the app's own pages ask you to sign in: Pricing, Events and the Hackathon pages are open, and an address that is no page shows "This page doesn't exist" instead of Sign up. Every page writes a share preview, and robots and a sitemap list the public pages. Build those from CL-097.
+
 **Changed by [CL-080](#cl-080-web-design-system-values-on-every-screen)** (3 December 2026): the top bar has no blur: it is clear over the hero at the top of the page and takes the page colour at the overlay opacity (0.8) once the page scrolls under it. The sections go side by side from 1280 px wide, and every value is the design system's. Build those from CL-080.
 
 **Screen:** the landing page (`/landing`, and `/` for anyone signed out), built
@@ -5613,6 +6779,8 @@ and its buttons lead through Sign up / Sign in ([CL-002](#cl-002-sign-up-and-sig
 ## CL-002 Sign up and sign in
 
 **In the prototype:** 4 November 2026 · **Jira:** [PR-9011](https://ideeza.atlassian.net/browse/PR-9011) · **Production:** Ready for development
+
+**Changed by [CL-097](#cl-097-website-share-previews-robots-and-sitemap-a-public-pricing-page-a-not-found-page)** (9 December 2026): the public website (landing page, Pricing, Events, Hackathons) is open without signing in, and an address that is no page shows "This page doesn't exist" instead of Sign up. After signing in you go back only to an IDEEZA address, public pages included (Join on a hackathon page comes back to join). Build those from CL-097.
 
 **Changed by [CL-080](#cl-080-web-design-system-values-on-every-screen)** (3 December 2026): the stage sits beside the form from 1280 px wide; from 768 to 1279 it is the band above the form. Every value on these screens is the design system's (the email code boxes are 48). Build those from CL-080.
 

@@ -24,6 +24,11 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+/** Where every field reads at the type scale's 14, its 44 and 48 px fields too: the phone app sets "md" at its root
+ *  (owner 2026-12-09, "all fields" at 14 like the text around them; iPhone's zoom into a field under 16 is stopped there
+ *  by the viewport, components/mobile/ios-no-zoom.ts). Left at "step", each size keeps its own text (the web). */
+export const FieldTextContext = React.createContext<"step" | "md">("step");
+
 const SIZES = {
   sm: { h: 32, radius: "var(--radius-lg)", px: "var(--spacing-5)", text: "text-[length:var(--font-size-md)]", lh: "leading-md" },
   md: { h: 36, radius: "var(--radius-lg)", px: "var(--spacing-5)", text: "text-[length:var(--font-size-md)]", lh: "leading-md" },
@@ -46,7 +51,7 @@ const shell = (invalid?: boolean, disabled?: boolean) =>
         : "border-[var(--color-input-border)] hover:border-[var(--color-input-border-hover)] focus-within:border-[var(--color-input-border-focus)] focus-within:shadow-focus-brand",
   );
 
-const field = (s: (typeof SIZES)[Size]) =>
+const field = (s: { text: string; lh: string }) =>
   cn(
     "min-w-0 flex-1 bg-transparent text-[color:var(--color-input-text)] outline-none font-[family-name:var(--font-family-body)]",
     "placeholder:text-[color:var(--color-input-placeholder)] disabled:cursor-not-allowed disabled:text-[color:var(--color-text-disabled)]",
@@ -76,7 +81,8 @@ export const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(func
   { value, onValueChange, size = "md", invalid, suffix, action, leading, prefixText, disabled, className, containerClassName, ...props },
   ref,
 ) {
-  const s = SIZES[size];
+  const text = React.useContext(FieldTextContext);
+  const s = text === "md" ? { ...SIZES[size], text: SIZES.md.text, lh: SIZES.md.lh } : SIZES[size];
   const unit = typeof suffix === "string" || typeof suffix === "number";
   const trailing = suffix || action;
   return (

@@ -31,7 +31,8 @@ import { formatDate } from "@/lib/manual/project-summary";
 import { parseProductTab, phoneProductPath, productTabsOf, type ProductTab } from "@/lib/manual/phone-product";
 import { sampleJourneyOf } from "@/lib/innovations/sample-activity";
 import type { InnovationPost, PostPiece, PostProduct } from "@/lib/innovations/types";
-import { ITEM_LABELS, type BuildItemKind } from "@/lib/create/history";
+import type { BuildItemKind } from "@/lib/create/history";
+import { PIECE_NAME, PIECE_ORDER } from "@/lib/ai-run/status";
 import { shareItemId } from "@/lib/innovations/share-items";
 import { cn } from "@/lib/utils";
 import { usePurchased } from "@/components/projects/purchased/use-purchased";
@@ -53,7 +54,7 @@ import { FactCard, TABS_FIT, TABS_SCROLL } from "./parts";
 
 /** The pieces a visitor may open (D2): the 3D model and the parts list. */
 const OPEN: ReadonlySet<PostPiece> = new Set<PostPiece>(["3d", "parts"]);
-/** A sample's piece as the build names it, so its row and its screen read the same ("3D Module", "Code"). */
+/** A sample's piece as the build names it, so its row and its screen read the same ("3D Module", "Firmware", D27). */
 const PIECE_KIND: Record<PostPiece, BuildItemKind> = { "3d": "3d", pcb: "pcb", code: "code", wiring: "wiring", parts: "parts" };
 
 /** What a holder of this sample opens: the purchase, and whether a Physical NFT is among it (else the whole project). */
@@ -167,13 +168,14 @@ function SampleBuild({ product, base, id }: { product: PostProduct; base: string
   return (
     <div className="flex flex-col gap-12">
       <ListCard label="Pieces">
-        {product.pieces.map((k) => {
+        {/* In the web's one order of pieces (D27). */}
+        {[...product.pieces].sort((a, b) => PIECE_ORDER.indexOf(PIECE_KIND[a]) - PIECE_ORDER.indexOf(PIECE_KIND[b])).map((k) => {
           const yours = OPEN.has(k) ? null : heldHref(k);
           const open = OPEN.has(k) || yours !== null;
           const body = (
             <>
               <span className="flex min-w-0 flex-1 flex-col gap-1">
-                <span className={T.name}>{ITEM_LABELS[PIECE_KIND[k]]}</span>
+                <span className={T.name}>{PIECE_NAME[PIECE_KIND[k]]}</span>
                 <span className={T.meta}>
                   {k === "parts"
                     ? `${product.parts.length} parts · bill of materials`

@@ -64,9 +64,15 @@ export function PromptBox({
   disabled = false,
   busy = false,
   enhanceMode = "brief",
+  enhanceOnText = false,
+  quiet = false,
   extra,
   inputId,
   takesImage = false,
+  className,
+  onStop,
+  stopLabel = "Stop",
+  chips,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -88,6 +94,21 @@ export function PromptBox({
   inputId?: string;
   /** The inspiration image button, chip and upload (CL-027): the AI tab's start and Add a product. */
   takesImage?: boolean;
+  /** The outer wrapper, e.g. `px-0` where the box sits in a sheet's own padding. */
+  className?: string;
+  /** While IDEEZA AI works, an empty box offers Stop in the send button's place (the web's composer: Send is Stop
+   *  while the build works); typed words still go. Left out, the send button is always send. */
+  onStop?: () => void;
+  /** What Stop stops, for touch and assistive tech ("Stop the build"). */
+  stopLabel?: string;
+  /** What goes with the words, drawn inside the box above them (a picked part's tag with its ✕). */
+  chips?: React.ReactNode;
+  /** Enhance shows only once there are words to make better (an IDEEZA AI run's box; judge S11): never greyed. */
+  enhanceOnText?: boolean;
+  /** A box that sits under a conversation (the run screen): the input's own edge at rest, the focus colour only while
+   *  you type in it, and tighter insides (audit H7: a box always lit read as focused and was the loudest outline). The
+   *  AI tab's start keeps its lit box: there typing is the screen's whole job. */
+  quiet?: boolean;
 }) {
   const ta = React.useRef<HTMLTextAreaElement>(null);
   const [refining, setRefining] = React.useState(false);
@@ -229,7 +250,7 @@ export function PromptBox({
   const recorded = voice.levels.length > BARS ? voice.levels.slice(-BARS) : voice.levels;
 
   return (
-    <div className="flex flex-col gap-4 px-8">
+    <div className={cn("flex flex-col gap-4 px-8", className)}>
       {micOff && (
         <Banner
           tone="attention"
@@ -245,8 +266,13 @@ export function PromptBox({
       )}
       <div
         className={cn(
-          "flex flex-col gap-8 rounded-xl border-[length:var(--border-width-1-5)] border-solid bg-bg-surface p-8 transition-colors duration-fast",
-          disabled ? "border-border-subtle" : "border-[var(--color-input-border-focus)]",
+          "flex flex-col rounded-xl border-[length:var(--border-width-1-5)] border-solid bg-bg-surface transition-colors duration-fast",
+          quiet ? "gap-4 px-6 pb-3 pt-5" : "gap-8 p-8",
+          disabled
+            ? "border-border-subtle"
+            : quiet
+              ? "border-[var(--color-input-border)] focus-within:border-[var(--color-input-border-focus)]"
+              : "border-[var(--color-input-border-focus)]",
         )}
       >
         {/* The picture going with the idea, small: a thumbnail, its own file name and ✕ (no title
@@ -268,6 +294,7 @@ export function PromptBox({
             </div>
           </div>
         )}
+        {chips && !listening && <div className="-mb-4 flex flex-wrap gap-3">{chips}</div>}
         {listening ? (
           <div className="flex min-h-[24px] flex-col gap-3" role="status" aria-live="polite">
             <p className={cn(T.body, "inline-flex items-center gap-3")}>
@@ -307,7 +334,9 @@ export function PromptBox({
             }
             placeholder={placeholder}
             aria-label={placeholder}
-            className={cn(T.bodyLg, "block min-h-[24px] w-full resize-none bg-transparent outline-none placeholder:text-[color:var(--color-input-placeholder)] disabled:cursor-not-allowed")}
+            // Every phone field reads at 14 like the text around it (owner 2026-12-09: "why is the placeholder so big?",
+            // then "all fields"); the phone root keeps iPhone from zooming into a field under 16 (ios-no-zoom.ts).
+            className={cn(T.body, "min-h-[20px] text-text-primary", "block w-full resize-none bg-transparent outline-none placeholder:text-[color:var(--color-input-placeholder)] disabled:cursor-not-allowed")}
           />
         )}
 
@@ -392,6 +421,7 @@ export function PromptBox({
             )}
             {extra}
             <span className="ml-auto flex shrink-0 items-center gap-4">
+              {!(enhanceOnText && !trimmed) && (
               <button
                 type="button"
                 onClick={enhance}
@@ -412,6 +442,21 @@ export function PromptBox({
                   Enhance
                 </span>
               </button>
+              )}
+              {onStop && !trimmed ? (
+                <button
+                  type="button"
+                  onClick={onStop}
+                  aria-label={stopLabel}
+                  title="Stop"
+                  className="group -my-3 -mr-3 inline-flex size-[44px] shrink-0 items-center justify-center outline-none"
+                >
+                  {/* A filled square, the stop sign every player and chat app uses; an outlined one read as a checkbox. */}
+                  <span className="inline-flex size-[32px] items-center justify-center rounded-md border-[length:var(--border-width-1)] border-solid border-border bg-bg-surface-raised text-text-primary transition-colors duration-fast group-hover:bg-bg-subtle group-active:bg-bg-subtle group-focus-visible:ring-2 group-focus-visible:ring-border-focus">
+                    <span aria-hidden className="size-[12px] rounded-sm bg-current" />
+                  </span>
+                </button>
+              ) : (
               <button
                 type="button"
                 onClick={() => void send()}
@@ -433,6 +478,7 @@ export function PromptBox({
                   </span>
                 </span>
               </button>
+              )}
             </span>
           </div>
         )}

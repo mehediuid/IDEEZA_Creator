@@ -155,7 +155,7 @@ export function UpgradeUnlockSheet({ open, onClose }: { open: boolean; onClose: 
       <BulletList
         items={[
           builder.queue,
-          `${n(builder.projects)} projects & ${n(builder.exports)} exports`,
+          `${n(builder.projects)} published projects & ${n(builder.exports)} exports`,
           `${n(builder.credits)} AI credits / month`,
           "15% off AI credits (25% yearly)",
         ]}

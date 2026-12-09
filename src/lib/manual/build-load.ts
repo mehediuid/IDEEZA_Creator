@@ -16,7 +16,7 @@ import { isSampleModel, type ArtifactSource } from "../create/build-artifacts";
 import type { BuildItemKind, BuildJob, BuildProduct } from "../create/history";
 import { DEFAULT_FILES, firmwareFilesOf, firmwarePinsOf, type FileEntry } from "../code/files";
 import { schematicFromBuild, bomUnitsOf } from "../pcb/from-build";
-import { convertSchematicToPcb } from "../pcb/schematic-to-pcb";
+import { seedBoardOf } from "../pcb/seed-board";
 import { DEMO_SCHEM_OBJECTS } from "../pcb/types";
 import { mcuOf } from "../spec/format";
 import { mm3 } from "../spec/units";
@@ -43,7 +43,24 @@ export type PcbReport = {
   overflow: { ref: string; nets: string[] }[];
   outsideFrame: number;
   boardMm: { w: number; h: number } | null;
+  /** The board as laid out, in mm, and the connections routed as copper (lib/pcb/seed-board.ts). Absent on a
+   *  seed from before the board was laid out and routed. */
+  board?: { w: number; h: number };
+  routed?: number;
+  /** Vias the routing put in (the board is two layers: the top, and the bottom through vias). */
+  vias?: number;
+  /** How the sheet and board were laid out (PCB_LAYOUT); absent on a seed from before. */
+  layout?: number;
 };
+
+/** The sheet and board layout the seed draws now: 2 = titled blocks on the sheet, the board arranged like it and
+ *  routed on two layers; 3 = every IC a real symbol; 4 = a small build drawn larger to fill its page, in one row of
+ *  blocks or two (owner 2026-12-07); 5 = every part the build names on the board in its real package, true size
+ *  (build-land.ts: a USB-C socket on the edge, a SOT-223, the ESP32 module with its antenna at the edge, JST and header
+ *  connectors), and the board placed and routed around them; 6 = track widths written in mil as the PCB software reads
+ *  them (owner 2026-12-08, the design check). A seed of an older layout whose PCB document nobody touched since is
+ *  drawn again (build-load-io.ts `relayoutDue`). */
+export const PCB_LAYOUT = 6;
 export type ThreeReport = {
   size: { l: number; w: number; h: number };
   material: string;
@@ -56,7 +73,14 @@ export type ThreeReport = {
    *  notice says "The board and its {p} parts" only when there is one. */
   board?: boolean;
 };
-export type CodeReport = { filename: string; pins: number } | { noMcu: true };
+/** `layout`: how the firmware was laid out (CODE_LAYOUT); absent on a seed of the one-file sketch from before. */
+export type CodeReport = { filename: string; pins: number; files?: number; layout?: number } | { noMcu: true };
+
+/** The firmware the seed writes now: 2 = a firmware project with its folders (lib/code/firmware-project.ts; owner
+ *  2026-12-08: "not just one file"), 4 = its modules and pins named for what the part is ("radio_receiver",
+ *  RADIO_RECEIVER_PIN; not "p_2_4_ghz_radio_receiver"). A seed of an older firmware nobody touched since is written
+ *  again (build-load-io.ts `codeRelayoutDue`). */
+export const CODE_LAYOUT = 4;
 export type WiringReport = { placed: string[]; noPart: string[] };
 export type SeedReports = Partial<{ pcb: PcbReport; three: ThreeReport; code: CodeReport; wiring: WiringReport }>;
 
@@ -186,6 +210,21 @@ export function piecesOf(product: BuildProduct): SeedPiece[] {
 /** Every document one version of one product supplies, with what each
  *  editor's notice will say about it. Deterministic: the same build always
  *  gives the same plan. */
+/** The schematic's title block for a seeded build: the product, its project, the build's version and day, one
+ *  sheet. The sample author and document number stay off (nothing the build knows). */
+function titleFieldsOf(job: BuildJob, product: BuildProduct, version: number) {
+  const day = new Date(job.createdAt).toISOString().slice(0, 10);
+  return [
+    { key: "title", on: true, value: product.title },
+    { key: "project", on: job.title !== product.title, value: job.title },
+    { key: "revision", on: true, value: String(version) },
+    { key: "date", on: true, value: day },
+    { key: "sheetNo", on: true, value: "1 / 1" },
+    { key: "docNo", on: false, value: "" },
+    { key: "author", on: false, value: "" },
+  ];
+}
+
 export function seedPlanOf(job: BuildJob, product: BuildProduct, version: number): SeedPlan {
   const src = sourceOf(product);
   const docs: SeedPlan["docs"] = {};
@@ -195,9 +234,29 @@ export function seedPlanOf(job: BuildJob, product: BuildProduct, version: number
     const sheet = schematicFromBuild(src);
     // A product with no on-board unit gets an empty sheet: that is true, and
     // the editor's demo would not be.
-    const board = sheet.report.units > 0 ? convertSchematicToPcb(sheet.objects) : null;
-    docs.pcb = { objects: board ? [...sheet.objects, ...board.objects] : [] };
-    reports.pcb = { ...sheet.report, airwires: board?.airwires ?? 0 };
+    const board = sheet.report.units > 0 ? seedBoardOf(sheet.objects, product.title) : null;
+    docs.pcb = board
+      ? {
+          objects: [...sheet.objects, ...board.objects],
+          // The board at the build's size, the sheet's paper, and a title block naming this product (owner
+          // 2026-12-06: it should read like a real drawing, not "Untitled Board" by a sample author).
+          pcbBoard: board.board,
+          schemBorder: { size: sheet.page },
+          schemBasic: { name: product.title, template: `${sheet.page} Landscape` },
+          schemTitleFields: titleFieldsOf(job, product, version),
+          // The board's own rules, not the editor's sample groups (a DDR length group, "Decoupling_U1" kept 100 mil
+          // from C1): on a build's board they named nets and parts it doesn't have, or measured a capacitor that
+          // decouples something else (owner 2026-12-08, the workspace's design check).
+          pcbEqualLength: [],
+          pcbPadPairs: [],
+        }
+      : { objects: [] };
+    reports.pcb = {
+      ...sheet.report,
+      airwires: board?.airwires ?? 0,
+      ...(board ? { board: { w: board.board.width / 10, h: board.board.height / 10 }, routed: board.routed, vias: board.vias } : {}),
+      layout: PCB_LAYOUT,
+    };
   }
 
   if (isReady(product, "3d")) {
@@ -231,7 +290,7 @@ export function seedPlanOf(job: BuildJob, product: BuildProduct, version: number
     const files = firmwareFilesOf(src);
     if (files) {
       docs["code.files"] = files;
-      reports.code = { filename: files[0].name, pins: firmwarePinsOf(files) };
+      reports.code = { filename: files[0].name, pins: firmwarePinsOf(files), files: files.length, layout: CODE_LAYOUT };
     } else {
       reports.code = { noMcu: true };
     }
@@ -345,9 +404,10 @@ export function fingerprintOf(key: SeedKey, raw: string | null): string | null {
 /** The string a seed writes for `key`. A PCB document keeps the settings of
  *  the one it replaces (grid, rules, panels) and takes the build's objects. */
 export function serializeSeedDoc(key: SeedKey, doc: unknown, replacing: string | null): string {
+  // A pristine doc keeps its own settings; the seed's work (objects) and the sheet and board it brings win.
   if (key === "pcb" && replacing !== null && isRecord(doc)) {
     const p = parse(replacing);
-    if (p.ok && isRecord(p.v)) return JSON.stringify({ ...p.v, objects: doc.objects });
+    if (p.ok && isRecord(p.v)) return JSON.stringify({ ...p.v, ...doc });
   }
   return JSON.stringify(doc);
 }
@@ -440,6 +500,10 @@ function reportsOf(v: unknown): SeedReports {
       ),
       outsideFrame: pcb.outsideFrame,
       boardMm: isRecord(bm) && isNum(bm.w) && isNum(bm.h) ? { w: bm.w, h: bm.h } : null,
+      ...(isRecord(pcb.board) && isNum(pcb.board.w) && isNum(pcb.board.h) ? { board: { w: pcb.board.w, h: pcb.board.h } } : {}),
+      ...(isNum(pcb.routed) ? { routed: pcb.routed } : {}),
+      ...(isNum(pcb.vias) ? { vias: pcb.vias } : {}),
+      ...(isNum(pcb.layout) ? { layout: pcb.layout } : {}),
     };
   }
   const t = v.three;
@@ -470,7 +534,14 @@ function reportsOf(v: unknown): SeedReports {
   const c = v.code;
   if (isRecord(c)) {
     if (c.noMcu === true) out.code = { noMcu: true };
-    else if (typeof c.filename === "string" && isNum(c.pins)) out.code = { filename: c.filename, pins: c.pins };
+    else if (typeof c.filename === "string" && isNum(c.pins)) {
+      out.code = {
+        filename: c.filename,
+        pins: c.pins,
+        ...(isNum(c.files) ? { files: c.files } : {}),
+        ...(isNum(c.layout) ? { layout: c.layout } : {}),
+      };
+    }
   }
   const w = v.wiring;
   if (isRecord(w) && strings(w.placed) && strings(w.noPart)) {
@@ -564,7 +635,10 @@ export function loadOfferOf(
     let label: string;
     if (editor === "pcb") label = "PCB — schematic and board";
     else if (editor === "three") label = keys.includes("three.ai") ? "3D — enclosure and AI model" : "3D — enclosure";
-    else if (editor === "code") label = `Code — ${(plan.docs["code.files"] as FileEntry[])[0]?.name ?? "firmware"}`;
+    else if (editor === "code") {
+      const files = plan.docs["code.files"] as FileEntry[];
+      label = files.length > 1 ? `Code — firmware project, ${files.length} files` : `Code — ${files[0]?.name ?? "firmware"}`;
+    }
     else label = `Wiring — ${plural((plan.docs.wiring as { parts: unknown[] }).parts.length, "part", "parts")}`;
 
     let hint: string | null = null;
@@ -700,13 +774,45 @@ function pcbNotice(r: PcbReport, n: number): ImportNotice {
   }
   const lines: string[] = [];
   const onBoard = r.units - r.schematicOnly.length;
+  // A seed from before the board was laid out and routed keeps the words it was made with.
+  const routed = r.routed !== undefined;
   lines.push(
     `${plural(r.units, "part", "parts")} and ${plural(r.nets.length, "net", "nets")} from the build, ${
-      onBoard > 0 ? "on the schematic and placed on the board — not routed yet." : "on the schematic."
+      onBoard === 0
+        ? "on the schematic."
+        : routed
+          ? "on the schematic, laid out on the board in the same order and routed."
+          : "on the schematic and placed on the board — not routed yet."
     }`,
   );
-  lines.push("Power and ground are left for pours, as Convert does, so only signals get airwires.");
-  if (r.genericIcs > 0) lines.push("IC footprints are a standard SOIC-8 until you pick each part's real package.");
+  if (!routed) lines.push("Power and ground are left for pours, as Convert does, so only signals get airwires.");
+  else if (onBoard > 0) {
+    const vias = r.vias ?? 0;
+    lines.push(
+      r.airwires > 0
+        ? "The connections are copper tracks, power and ground too."
+        : "Every connection is a copper track, power and ground too.",
+    );
+    lines.push(
+      vias > 0
+        ? `They run on the top layer and cross on the bottom through ${plural(vias, "via", "vias")}.`
+        : "They all run on the top layer.",
+    );
+    if (r.airwires > 0) {
+      lines.push(
+        r.airwires === 1
+          ? "1 connection found no way through and stays an airwire."
+          : `${r.airwires} connections found no way through and stay airwires.`,
+      );
+    }
+  }
+  if (r.genericIcs > 0) {
+    lines.push(
+      r.genericIcs === 1
+        ? "1 IC is a standard SOIC-8 on the board until you pick its real package."
+        : `${r.genericIcs} ICs are a standard SOIC-8 on the board until you pick their real packages.`,
+    );
+  }
   if (r.schematicOnly.length) {
     lines.push(
       r.schematicOnly.length === 1
@@ -723,7 +829,15 @@ function pcbNotice(r: PcbReport, n: number): ImportNotice {
     );
   }
   if (r.estimated.length) lines.push(`Quantities for ${joinList(r.estimated)} are the build's estimates.`);
-  if (r.boardMm) {
+  if (r.board) {
+    const { w, h } = r.board;
+    const spec = r.boardMm;
+    lines.push(
+      spec
+        ? `The board is ${w} × ${h} mm, fitted to its parts' packages; the spec names ${spec.w} × ${spec.h} mm.`
+        : `The board is ${w} × ${h} mm, fitted to its parts.`,
+    );
+  } else if (r.boardMm) {
     lines.push(`The board outline is the editor's default, not the spec's ${r.boardMm.w} × ${r.boardMm.h} mm.`);
   }
   for (const o of r.overflow) {
@@ -773,12 +887,13 @@ function codeNotice(r: CodeReport, n: number): ImportNotice {
     };
   }
   const lines: string[] = [];
+  const what = r.files && r.files > 1 ? `The firmware project (${r.files} files)` : r.filename;
   lines.push(
     r.pins > 1
-      ? `${r.filename} is in Code Development, with a pin for each of the ${r.pins} parts it drives.`
+      ? `${what} is in Code Development, with a pin for each of the ${r.pins} parts it drives.`
       : r.pins === 1
-        ? `${r.filename} is in Code Development, with a pin for the part it drives.`
-        : `${r.filename} is in Code Development.`,
+        ? `${what} is in Code Development, with a pin for the part it drives.`
+        : `${what} is in Code Development.`,
   );
   if (r.pins > 0) lines.push("Pin numbers are placeholders from 2 up — match them to your board before you flash.");
   lines.push("Blockly starts empty; the firmware is text only.");

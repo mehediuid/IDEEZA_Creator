@@ -33,7 +33,10 @@
 //   Private project's Sell to Earn › Sell's listing, as the web's Publish does
 //   (PRJ-2): the videos are asked for once, at the step that signs (CL-030:
 //   only a video not started stops it there; one rendering or waiting for
-//   review never does — the listing or post waits for it).
+//   review never does — the listing or post waits for it). The plan's projects are counted
+//   here and only here, as the web's Publish counts them (CL-082): a Draft going out says what
+//   it uses ("Publishing takes 1 of the 3 projects…"); with every one in use the web's limit
+//   card (PublishLimitCard) takes the choices' place before any wallet, video or form.
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -94,6 +97,8 @@ import { T } from "../type";
 import { useProject, type ProjectSheet, type Ready } from "./context";
 import { Chevron, LIST_ROW, ListCard, Thumb } from "./parts";
 import { AddProductSheet } from "./products-tab";
+import { useProjectRoom } from "@/components/projects/project-limit";
+import { PublishLimitCard } from "../plans/upsell";
 
 /** The time a press is stamped with, read when it is pressed. */
 const stamp = () => Date.now();
@@ -771,6 +776,10 @@ function PublishSheet({ open, onClose }: { open: boolean; onClose: () => void })
   const status = view.summary.status;
   const options = publishOptionsOf(status, brief?.state.mintedAt != null) ?? [];
   const items = INTENTS.filter((i) => options.includes(i.id as PublishIntent));
+  // Only a Draft going out uses one of the plan's projects; a Private one already does (the web's rule).
+  const room = useProjectRoom();
+  const usesProject = status === "draft";
+  const limited = usesProject && room.full;
   const close = () => {
     setPick(null);
     onClose();
@@ -789,16 +798,22 @@ function PublishSheet({ open, onClose }: { open: boolean; onClose: () => void })
       open={open}
       onClose={close}
       title={`Publish ${project.name}`}
-      description={publishLineOf(status)}
+      description={limited ? undefined : publishLineOf(status)}
       actions={
-        <>
-          <Button size="xl" className="w-full" disabled={!pick} onClick={go}>
-            Continue
-          </Button>
-          {!pick && <p className={T.meta}>Pick how it goes out.</p>}
-        </>
+        limited ? undefined : (
+          <>
+            <Button size="xl" className="w-full" disabled={!pick} onClick={go}>
+              Continue
+            </Button>
+            {!pick && <p className={T.meta}>Pick how it goes out.</p>}
+          </>
+        )
       }
     >
+      {limited ? (
+        <PublishLimitCard projectName={project.name} onKeepDraft={close} onLeave={close} className="mb-4" />
+      ) : (
+      <>
       <p id="m-publish-label" className={T.section}>
         How it goes out
       </p>
@@ -824,6 +839,13 @@ function PublishSheet({ open, onClose }: { open: boolean; onClose: () => void })
           );
         })}
       </div>
+      {usesProject && room.ready && (
+        <p className={cn(T.meta, "pb-4")}>
+          {`Publishing takes 1 of the ${room.allowed} ${room.allowed === 1 ? "project" : "projects"} on your ${room.plan.name} plan, so ${room.held + 1} of ${room.allowed} will be in use; drafts never count.`}
+        </p>
+      )}
+      </>
+      )}
     </Sheet>
   );
 }

@@ -6,6 +6,7 @@
 
 import type { CanvasObject, PcbState } from "./types";
 import { PAD_OFFSETS } from "./schematic-to-pcb";
+import { landFrom } from "./build-land";
 import { mountingHoleDrillPx } from "./pcb-3d";
 import { recordExport } from "../create/export-count";
 
@@ -154,6 +155,26 @@ export function collectPcbModel(state: PcbState, opts?: { onlySelected?: boolean
     }
     if (o.kind === "via") {
       vias.push({ x: rx(o.x), y: ry(o.y), outer: mm(o.width ?? 24), hole: mm(o.drill ?? 12) });
+      continue;
+    }
+    // A part the build placed in its real package: its body and pads as the land has them.
+    const land = o.kind === "fpLand" ? landFrom((o.props as Record<string, unknown> | undefined)?.land) : null;
+    if (land) {
+      const rot = ((o.rotation ?? 0) * Math.PI) / 180;
+      const cos = Math.cos(rot), sin = Math.sin(rot);
+      const turn = (p: { x: number; y: number }) => ({ x: p.x * cos - p.y * sin, y: p.x * sin + p.y * cos });
+      const at = turn(land.body);
+      comps.push({
+        ref: (o.text || "").trim() || o.id,
+        xmm: rx(o.x + at.x), ymm: ry(o.y + at.y), rot: o.rotation ?? 0,
+        side: o.side ?? o.layer ?? "top",
+        footprint: o.footprint || land.fp,
+        wmm: mm(land.body.w), dmm: mm(land.body.h), hmm: land.height,
+      });
+      for (const pad of land.pads) {
+        const q = turn(pad);
+        pads.push({ x: rx((o.x ?? 0) + q.x), y: ry((o.y ?? 0) + q.y), w: mm(pad.w), h: mm(pad.h), rot: o.rotation ?? 0 });
+      }
       continue;
     }
     const body = FP_BODY[o.kind];

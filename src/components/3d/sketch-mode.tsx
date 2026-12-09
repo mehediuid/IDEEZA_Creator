@@ -12,6 +12,7 @@ import { C } from "@/lib/pcb/colors";
 import { useEditorScope } from "@/components/manual/use-step-nav";
 import { editorDocKey } from "@/lib/manual/editor-scope";
 import { writeReported } from "@/lib/manual/save-status";
+import { useEditorRail } from "@/components/manual/editor-place";
 
 type SketchTool =
   | "select" | "point" | "line" | "polyline" | "circle" | "arc" | "ellipse"
@@ -314,6 +315,7 @@ function SketchView({ sketch, selected, ghost, onClick }: { sketch: Sketch; sele
 }
 
 function ConstraintsPanel({ width, topOffset, stages, setStages, selectedConstraint, setSelectedConstraint }: { width: number; topOffset: number; stages: number; setStages: (n: number) => void; selectedConstraint: string | null; setSelectedConstraint: (s: string | null) => void }) {
+  const rail = useEditorRail();
   const constraints = ["Object ID / Name", "Sub Assembly", "Top Sub Assembly", "Bottom Sub Assembly", "Motors", "Propellors"];
   return (
     <div
@@ -321,7 +323,7 @@ function ConstraintsPanel({ width, topOffset, stages, setStages, selectedConstra
         position: "absolute",
         top: topOffset,
         bottom: 36,
-        left: 74,
+        left: rail,
         width,
         margin: "var(--spacing-4)",
         background: "var(--color-bg-surface)",
@@ -420,6 +422,7 @@ function SettingsStrip({ topOffset, width, snap, setSnap }: { topOffset: number;
 }
 
 export function SketchMode({ topOffset = 132, onExit, onSave, leftWidth = 230, rightWidth = 250 }: { topOffset?: number; onExit: () => void; onSave: (sketches: Sketch[]) => void; leftWidth?: number; rightWidth?: number }) {
+  const rail = useEditorRail();
   const [tool, setTool] = React.useState<SketchTool>("line");
   const [sketches, setSketches] = React.useState<Sketch[]>([]);
   const [selectedSketch, setSelectedSketch] = React.useState<string | null>(null);
@@ -458,7 +461,7 @@ export function SketchMode({ topOffset = 132, onExit, onSave, leftWidth = 230, r
         style={{
           position: "absolute",
           top: topOffset,
-          left: 74 + leftWidth + 32,
+          left: rail + leftWidth + 32,
           display: "flex",
           alignItems: "center",
           gap: "var(--spacing-3)",
@@ -504,7 +507,7 @@ export function SketchMode({ topOffset = 132, onExit, onSave, leftWidth = 230, r
           position: "absolute",
           top: topOffset + 50,
           bottom: 36 + 16,
-          left: 74 + leftWidth + 32,
+          left: rail + leftWidth + 32,
           right: rightWidth + 32,
           margin: "var(--spacing-4) 0",
           background: "var(--color-bg-surface)",

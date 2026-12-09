@@ -4,7 +4,9 @@
 // 16 in from each side, radius/xl, bg/surface-raised, border/subtle,
 // Elevation/2; 14 / 14 / 14 / 16 padding, 12 between the lead and the text.
 // The lead is a 20 px icon/success (or icon/error) disc with a 14 px glyph in
-// text/inverse; the title is Body/MD Medium, and an action (A03 Link, brand,
+// text/inverse; the title is Body/SM in text/primary (T.body, 14: app-wide since the
+// phone run's type map, owner 2026-12-09: a 16 px toast outweighed the screen's own
+// 16 px title), and an action (A03 Link, brand,
 // a 44 px tap area) sits under it. Kit rules: one at a time, 8 px above
 // whatever is at the foot (the tab bar, a bottom action bar, the home
 // indicator — or the open sheet's actions, over the sheet), 4 s — 6 s with an
@@ -231,7 +233,7 @@ function ToastCard({ toast, onDone }: { toast: Shown; onDone: () => void }) {
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <p className={T.bodyStrong}>{toast.title}</p>
+        <p className={cn(T.body, "text-text-primary")}>{toast.title}</p>
         {toast.progress != null && <ProgressBar value={toast.progress} label={toast.title} />}
         {toast.action && (
           <div className="flex pt-4">

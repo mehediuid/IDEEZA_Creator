@@ -8,6 +8,14 @@
 
 import { PIECES, aboutTime } from "../create/pieces";
 
+/** The piece being made now, named as a tab is: several pieces build at once, so the first of them in the tabs' order
+ *  (Schematic · PCB · 3D Module · BOM · Firmware, `PIECE_ORDER` in lib/ai-run/status). Assembly is a step, not a piece
+ *  to open, so it is never named. The run screen's status, its conversation and the bar on other tabs all use it. */
+const BUILDING_ORDER = ["wiring", "pcb", "3d", "parts", "code"] as const;
+export function buildingPieceOf<K extends string>(items: { kind: K; status: string }[]): K | null {
+  return (BUILDING_ORDER.find((k) => items.some((i) => i.kind === k && i.status === "building")) as K | undefined) ?? null;
+}
+
 // ─────────────────────────── Start from an idea ───────────────────────────
 
 export type Idea = {
@@ -171,6 +179,17 @@ export type Pill = {
   /** A state the build sits in (queued, running): shown for as long as it
    *  lasts. The rest say what happened once, then go. */
   lasting: boolean;
+  /** An IDEEZA AI run's bar above the tab bar draws `title` (the name alone) over `detail` (its state: "Building ·
+   *  62 %", "Needs you · Power", "Ready"), its progress as a thin line while it works (the build's overall %, the run
+   *  screen's own line), and when it waits for the person the one thing to do (`act`: Answer, Review, Open). */
+  name?: string;
+  /** The head of `detail` ("Needs you"), drawn in `mark`'s ink when it waits for the person. */
+  state?: string;
+  percent?: number | null;
+  act?: "Answer" | "Review" | "Open";
+  /** What waits, in one tone everywhere (audit M16): a question (an answer, a go-ahead, Start, credits) is brand, an
+   *  issue to review is warning. */
+  mark?: "brand" | "warning";
 };
 
 /** The pill a build shows over the other screens (Build queue popups 01–06),
@@ -217,6 +236,94 @@ export function pillOf(b: PillInput): Pill | null {
   }
   if (b.saved) return null;
   return { tone: "done", title: `Build ready to review · ${b.name}`, lasting: false };
+}
+
+// ─────────────────────────── a run's pill ───────────────────────────
+
+/** What an IDEEZA AI run's pill says (judge §6, round 3 S20), worked out by `runPillOf` (lib/ai-run/notices.ts).
+ *  `engine`: the engine's own words, handed in as they are ("Reading your idea", "Waiting for your answers", "Ready
+ *  to start", "Drawing the concept"…); the rest are the phone's own, the run screen's words. */
+export type RunPillSaid =
+  | { kind: "engine"; text: string; tone?: PillTone }
+  | { kind: "thinking" }
+  /** `percent`: the build's overall progress, the same number as the run screen's 2 pt line. */
+  | { kind: "building"; percent: number }
+  | { kind: "changing"; version: number; percent: number | null }
+  /** `percent`: the build's overall progress when it was stopped. */
+  | { kind: "stopped"; percent?: number }
+  /** The question's topic and sentence ("Power", "How should it get power?"). */
+  | { kind: "question"; topic?: string; text?: string }
+  /** The first open issue's place and headline, and how many are open. */
+  | { kind: "issue"; count: number; place?: string; head?: string }
+  | { kind: "change"; credits: number }
+  | { kind: "paused"; cap: boolean }
+  /** `what`: the piece(s) that didn't finish ("PCB"), or "picture" for a drawing that didn't come out. */
+  | { kind: "failed"; what?: string; note?: string }
+  | { kind: "ready" };
+
+const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+
+/** A run's bar (S20, audit M11), the name alone over its state:
+ *    working   "VoxLamp" / "Building · 62 %", with the progress line (the build's overall %, never a piece's: the run
+ *              screen's line shows the same number)
+ *    needs you "VoxLamp" / "Needs you · Power", with Answer (or Review, Open); "Needs you" in brand for a question,
+ *              warning for an issue
+ *    ready     "VoxLamp" / "Ready", with Open
+ *    failed    "VoxLamp" / "The PCB didn't finish" — an error mark only, the words in primary ink.
+ *  Never "free": a try again says what it is. Whether ✕ may put it away is the run's to say (`runPillOf` sets
+ *  `lasting`). */
+export function runPillWords(name: string, s: RunPillSaid): Pill {
+  const working = (said: string, percent: number | null = null): Pill => ({
+    tone: "working",
+    title: name,
+    detail: said,
+    lasting: true,
+    name,
+    state: said,
+    percent,
+  });
+  const needs = (what: string, act: NonNullable<Pill["act"]>, mark: NonNullable<Pill["mark"]> = "brand"): Pill => ({
+    tone: "attention",
+    title: name,
+    detail: `Needs you · ${what}`,
+    lasting: true,
+    name,
+    state: "Needs you",
+    act,
+    mark,
+  });
+  switch (s.kind) {
+    case "engine":
+      // The engine's own words already say it waits ("Waiting for your answers", "Ready to start"): said as they are,
+      // the whole line in the question's ink.
+      if (s.tone === "attention") {
+        return { tone: "attention", title: name, detail: s.text, lasting: true, name, state: s.text, act: /answer/i.test(s.text) ? "Answer" : "Open", mark: "brand" };
+      }
+      return { ...working(s.text), tone: s.tone ?? "working" };
+    case "thinking":
+      return working("Thinking about your answers");
+    case "building":
+      return working(`Building · ${Math.round(s.percent)} %`, s.percent);
+    case "changing":
+      return working(s.percent === null ? `Making Version ${s.version}` : `Making Version ${s.version} · ${Math.round(s.percent)} %`, s.percent);
+    case "stopped":
+      return { ...working(typeof s.percent === "number" ? `Stopped · ${Math.round(s.percent)} %` : "Stopped", s.percent ?? null), tone: "attention" };
+    case "question":
+      return needs(s.topic || "One answer", "Answer");
+    case "issue":
+      return needs(s.count > 1 ? plural(s.count, "issue") : s.place || plural(s.count, "issue"), "Review", "warning");
+    case "change":
+      return needs("Change priced", "Review");
+    case "paused":
+      return needs(s.cap ? "Monthly limit reached" : "Paused for credits", "Open");
+    case "failed": {
+      const what =
+        s.what === "picture" ? "The picture didn't come out" : s.what ? `The ${s.what} didn't finish` : "It stopped on our side";
+      return { tone: "error", title: name, detail: s.note ? `${what} · ${s.note}` : what, lasting: true, name, state: what };
+    }
+    case "ready":
+      return { tone: "done", title: name, detail: "Ready", lasting: true, name, state: "Ready", act: "Open" };
+  }
 }
 
 // ─────────────────────────── credits so far ───────────────────────────

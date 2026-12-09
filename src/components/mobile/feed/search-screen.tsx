@@ -204,7 +204,7 @@ export function SearchScreen() {
               maxLength={100}
               placeholder="Search"
               onChange={(e) => setText(e.target.value)}
-              className={cn(T.bodyLg, "min-w-0 flex-1 bg-transparent text-[color:var(--color-input-text)] outline-none placeholder:text-[color:var(--color-input-placeholder)] [&::-webkit-search-cancel-button]:hidden")}
+              className={cn(T.body, "min-w-0 flex-1 bg-transparent text-[color:var(--color-input-text)] outline-none placeholder:text-[color:var(--color-input-placeholder)] [&::-webkit-search-cancel-button]:hidden")}
             />
             {text && (
               <button

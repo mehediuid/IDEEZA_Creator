@@ -15,7 +15,7 @@
 
 import * as React from "react";
 import { useConceptFlow, type SetupTurn, type AssistantTurn } from "@/components/mobile/ai/use-concept-flow";
-import { productsOf, useCreateHistory, type BuildItemKind, type BuildJob } from "@/lib/create/history";
+import { isWorkingBuild, productsOf, useCreateHistory, type BuildItemKind, type BuildJob } from "@/lib/create/history";
 import { useCredits, CONCEPT_COST } from "@/lib/create/credits";
 import { wholeProductCost, type PieceQuality } from "@/lib/create/pieces";
 import { summaryFromParts } from "@/lib/create/concept";
@@ -47,6 +47,7 @@ import {
   headlineOf,
   issueReply,
   issueRows,
+  pieceInSentence,
   keepsOf,
   thinkingOf,
   type IssueRow,
@@ -56,7 +57,39 @@ import {
   questionReply,
   redoCost,
 } from "@/lib/ai-run/status";
+import { replyIntentOf } from "@/lib/ai-run/agent-words";
+import {
+  alsoMakesOf,
+  answerWords,
+  answersKey,
+  askWords,
+  readWords,
+  askedOf,
+  batteryOfPower,
+  briefPowerOf,
+  briefPromptOf,
+  briefRowsOf,
+  liveRoundsOf,
+  moreByRule,
+  moreWords,
+  parseMore,
+  pendingOf,
+  planWords,
+  roomOf,
+  roundsOf,
+  thinkStepsOf,
+  thoughtSteps,
+  typedAnswersOf,
+  withMyPicks,
+  type AlsoMakes,
+  type BriefAnswer,
+  type BriefAnswers,
+  type BriefQuestion,
+  type BriefRounds,
+  type IdeaBrief,
+} from "@/lib/create/questions";
 import type { WorkspaceProduct } from "./types";
+import { postJson } from "@/lib/create/post-json";
 
 const listNames = (names: string[]) =>
   names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
@@ -68,22 +101,60 @@ function latestTurn(turns: AssistantTurn[], productId: string): AssistantTurn | 
   return null;
 }
 
-const FLOW_OPTIONS = { planGate: false, firstDrawingIncluded: true, changesAfterBuild: true } as const;
+const FLOW_OPTIONS = { planGate: false, firstDrawingIncluded: true, changesAfterBuild: true, askFirst: true } as const;
+
+const EMPTY_ANSWERS: BriefAnswers = {};
+
+/** The next round after a round is answered (owner 2026-12-08): the app's text model thinks about the answers when it
+ *  wrote the questions; else, or when it can't be reached, the catalog's rule (what an answer opened, what there was no
+ *  room for). Empty: nothing more to ask, the plan comes. */
+async function nextRoundOf(prompt: string, brief: IdeaBrief, rounds: BriefRounds, answers: BriefAnswers): Promise<BriefQuestion[]> {
+  const room = roomOf(rounds);
+  if (!room) return [];
+  const rule = moreByRule(brief, rounds, answers);
+  if (brief.by !== "model") return rule;
+  const asked = askedOf(rounds);
+  // A dropped connection is tried again first (post-json.ts); no answer at all, the catalog's rule.
+  const reply = await postJson("/api/concept/questions", {
+    prompt,
+    more: {
+      product: brief.product,
+      answered: asked.filter((q) => answers[q.id]).map((q) => ({ header: q.header, text: q.text, answer: answerWords(q, answers[q.id]) })),
+      open: brief.asks.filter((q) => !asked.some((x) => x.id === q.id)).map((q) => q.text),
+      room,
+    },
+  });
+  return (reply && parseMore(reply, rounds, prompt)) ?? rule;
+}
 
 // ── your answer on the card above the composer, said as your own message ──────────
 // Owner 2026-12-06: "Fix it starts the work, but nothing shows the answer I gave — it should show like writing in the
 // chat". Each choice on the card goes into the conversation as your message, with what it answered, before IDEEZA
 // AI's reply (the change it runs, or what it noted). With several products the product is named, as on the card.
 
-function youAnswered(text: string, reply: ReplyTo, at = Date.now()): RunMessage {
-  return { id: newId("m"), kind: "user", at, text, reply };
+function youAnswered(text: string, reply: ReplyTo, at = Date.now(), quality?: PieceQuality): RunMessage {
+  return { id: newId("m"), kind: "user", at, text, reply, ...(quality ? { quality } : null) };
+}
+
+/** A piece picked with "/" (D5) aims the change at it: the picture or the 3D model is a new look, the firmware is
+ *  code, the rest is the board's — unless the words are about power. */
+function kindForPiece(piece: TabKey, words: ReturnType<typeof changeKindFor>): ReturnType<typeof changeKindFor> {
+  if (words === "power") return "power";
+  if (piece === "code") return "code";
+  if (piece === "concept" || piece === "3d") return "look";
+  return "board";
 }
 
 const replyToIssue = (row: IssueRow, several: boolean): ReplyTo =>
   issueReply(row.productId, row.productName, row.place, row.problem, several);
 const replyToQuestion = (q: RunQuestion, several: boolean): ReplyTo => questionReply(q, several);
 
-export function useRun(chatId: string) {
+/** How a surface runs the engine. The phone always shows the plan with its price before anything is drawn (D5): an
+ *  idea that needs no question waits on the plan for Start instead of starting by itself. */
+export type RunOptions = { autoStart?: boolean };
+
+export function useRun(chatId: string, opts?: RunOptions) {
+  const autoStart = opts?.autoStart !== false;
   const flow = useConceptFlow(chatId, FLOW_OPTIONS);
   const { run, update, hydrated: runHydrated } = useAiRun(chatId);
   const history = useCreateHistory();
@@ -112,6 +183,46 @@ export function useRun(chatId: string) {
     return ["primary", ...setup.answer.picked.filter((id) => !(setup.answer!.leftOut ?? []).includes(id))];
   }, [setup]);
 
+  // ── IDEEZA AI's questions before it draws (owner 2026-12-08) ──────
+  // The questions ride the setup turn (`brief`); the answers, and the question in view, the run's record. Until Start
+  // nothing is drawn or charged.
+  const brief: IdeaBrief | null = setup?.brief ?? null;
+  const briefRec = run?.brief;
+  const answers = briefRec?.answers ?? EMPTY_ANSWERS;
+  // In rounds (owner 2026-12-08): four asked at a time; once a round is answered IDEEZA AI thinks about the answers
+  // and asks what is still open, or makes the plan — which is ready while the answers are the ones it was made for.
+  const ask = React.useMemo(() => {
+    if (!brief || !setup || setup.status !== "asking" || briefRec?.startedAt) return null;
+    const rounds = liveRoundsOf(roundsOf(brief, briefRec?.rounds), answers);
+    const asked = askedOf(rounds);
+    const pending = pendingOf(rounds, answers);
+    const key = answersKey(answers);
+    const thinking = !pending.length && briefRec?.thinking?.key === key ? briefRec.thinking : null;
+    const also = alsoMakesOf(brief, rounds, answers, setup.companions);
+    // A chat from a project's Add a product makes that one product: the others start off (as its setup card did).
+    const off = briefRec?.off ?? (setup.addTo ? also.map((c) => c.id) : []);
+    const making = also.filter((c) => !off.includes(c.id));
+    const at = briefRec?.at && asked.some((q) => q.id === briefRec.at) ? briefRec.at : (pending[0]?.id ?? "plan");
+    return {
+      brief,
+      answers,
+      rounds,
+      /** The round in view: the last one asked. */
+      round: rounds[rounds.length - 1] ?? [],
+      asked,
+      pending,
+      rows: briefRowsOf(brief, rounds, answers),
+      also,
+      off,
+      making,
+      at,
+      key,
+      thinking,
+      done: pending.length === 0 && !thinking && briefRec?.planned === key,
+      cost: perProduct * (1 + making.length),
+    };
+  }, [brief, setup, briefRec, answers, perProduct]);
+
   const stage: "reading" | "choosing" | "drawing" | "building" | "done" =
     !setup || setup.status === "loading"
       ? "reading"
@@ -126,18 +237,77 @@ export function useRun(chatId: string) {
   // ── one product answers itself ──────────────────────────────────
   const answered = React.useRef(false);
   const [short, setShort] = React.useState(false);
+  /** What the products card's ticked products cost to start, so the credit notice over the chat box
+   *  warns before Start (owner 2026-12-08: the warning never came for several products). */
+  const [startCost, setStartCost] = React.useState<number | null>(null);
+  /** Start with the answers: the picture, the parts and the code are made from the idea with them in it, the products
+   *  they bring are drawn beside it, a power answer sets the battery. */
+  const beginWith = React.useCallback(
+    (b: IdeaBrief, rounds: BriefRounds, a: BriefAnswers, making: AlsoMakes[], asked: boolean) => {
+      if (!setup || setup.status !== "asking") return false;
+      const cost = perProduct * (1 + making.length);
+      if (!canAfford(cost)) {
+        setShort(true);
+        return false;
+      }
+      const battery = batteryOfPower(briefPowerOf(b, rounds, a));
+      const sent = flow.answerSetup(
+        {
+          projectId: setup.addTo ?? "",
+          projectName: "",
+          picked: making.map((c) => c.id),
+          ...(battery ? { specs: { primary: { battery } } } : null),
+        },
+        { prompt: briefPromptOf(setup.prompt, rounds, a), companions: making.map(({ id, name, why }) => ({ id, name, why })) },
+      );
+      // Not sent (offline): nothing is marked started, Start stays.
+      if (sent === false) return false;
+      answered.current = true;
+      update((r) => {
+        const at = Date.now();
+        const next: AiRun = {
+          ...r,
+          chosen: ["primary", ...making.map((c) => c.id)],
+          startedAt: at,
+          brief: { ...(r.brief ?? { answers: a }), answers: a, thinking: undefined, startedAt: at },
+        };
+        return asked ? say(next, { id: newId("m"), kind: "status", at, text: "Starting with what you chose." }, "brief-start") : next;
+      });
+      return true;
+    },
+    [setup, perProduct, canAfford, flow, update],
+  );
+
   React.useEffect(() => {
     if (!chat || !setup || setup.status !== "asking" || answered.current || !creditsHydrated) return;
-    if (setup.companions.length > 0) return;
+    // Questions wait for Start. An idea that says enough asks nothing and starts by itself, as before (D4), with
+    // whatever its words bring (a remote it names).
+    if (setup.brief) {
+      const rounds = roundsOf(setup.brief, null);
+      // A plan already shown and waiting for Start (the phone's way, D5) is never started by opening the run elsewhere:
+      // the person may have unticked products there.
+      if (!runHydrated || run?.brief?.startedAt || run?.brief?.planned || askedOf(rounds).length > 0) return;
+      if (!autoStart) {
+        // Nothing to ask: the plan is ready at once and waits for Start (D5).
+        const key = answersKey(EMPTY_ANSWERS);
+        if (run?.brief?.planned !== key) update((r) => ({ ...r, brief: { ...(r.brief ?? { answers: EMPTY_ANSWERS }), planned: key, at: "plan" } }));
+        return;
+      }
+      const also = alsoMakesOf(setup.brief, rounds, EMPTY_ANSWERS, setup.companions);
+      const making = setup.addTo ? [] : also;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- starts at once when the idea asks nothing (D4)
+      beginWith(setup.brief, rounds, EMPTY_ANSWERS, making, false);
+      return;
+    }
+    if (setup.companions.length > 0 || !autoStart) return;
     if (!canAfford(perProduct)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- the balance is read from the credits store once it loads
       setShort(true);
       return;
     }
+    if (flow.answerSetup({ projectId: setup.addTo ?? "", projectName: "", picked: [] }) === false) return;
     answered.current = true;
-    flow.answerSetup({ projectId: setup.addTo ?? "", projectName: "", picked: [] });
     update((r) => ({ ...r, chosen: ["primary"], startedAt: Date.now() }));
-  }, [chat, setup, creditsHydrated, canAfford, perProduct, flow, update]);
+  }, [chat, setup, creditsHydrated, canAfford, perProduct, flow, update, runHydrated, run?.brief?.startedAt, run?.brief?.planned, beginWith, autoStart]);
 
   /** Start, from the products card: the extra products ticked. */
   const start = React.useCallback(
@@ -148,8 +318,8 @@ export function useRun(chatId: string) {
         setShort(true);
         return false;
       }
+      if (flow.answerSetup({ projectId: setup.addTo ?? "", projectName: "", picked }) === false) return false;
       answered.current = true;
-      flow.answerSetup({ projectId: setup.addTo ?? "", projectName: "", picked });
       update((r) => ({ ...r, chosen: ["primary", ...picked], startedAt: Date.now() }));
       return true;
     },
@@ -157,8 +327,114 @@ export function useRun(chatId: string) {
   );
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- credits bought in the Buy credits dialog clear the note
-    if (short && canAfford(perProduct) && setup?.companions.length === 0) setShort(false);
-  }, [short, canAfford, perProduct, setup]);
+    if (short && (ask ? canAfford(ask.cost) : canAfford(perProduct) && setup?.companions.length === 0)) setShort(false);
+  }, [short, canAfford, perProduct, setup, ask]);
+
+  // ── answering IDEEZA AI's questions ──────────────────────────────
+  /** Writes answers, says them as your message ("Size" over it, as the card's answers are said), and moves the card to
+   *  the next question waiting (or Review). */
+  const putAnswers = React.useCallback(
+    (next: BriefAnswers, said: string, label: string, opts?: { at?: string }) => {
+      if (!brief || !ask) return;
+      update((r) => {
+        const now = Date.now();
+        const left = pendingOf(liveRoundsOf(ask.rounds, next), next);
+        const rec = { ...(r.brief ?? { answers: {} }), answers: next, at: opts?.at ?? left[0]?.id ?? "plan" };
+        return say({ ...r, brief: rec }, {
+          id: newId("m"),
+          kind: "user",
+          at: now,
+          text: said,
+          reply: { kind: "question", label, productId: "primary" },
+        });
+      });
+    },
+    [brief, ask, update],
+  );
+  /** An answer from the card: the options picked, and your own words for "Something else…". */
+  const answerAsk = React.useCallback(
+    (questionId: string, picked: string[], other?: string) => {
+      if (!ask) return;
+      const q = ask.asked.find((x) => x.id === questionId);
+      if (!q) return;
+      const a: BriefAnswer = { picked, ...(other?.trim() ? { other: other.trim() } : null), by: "you" };
+      putAnswers({ ...ask.answers, [q.id]: a }, answerWords(q, a), q.header);
+    },
+    [ask, putAnswers],
+  );
+  /** "Use my picks" (Esc): every question left takes IDEEZA AI's pick. `words` are what the maker pressed (the phone's
+   *  "Choose the rest for me"), said as their message. */
+  const myPicks = React.useCallback(
+    (words?: string) => {
+      if (!ask || !ask.pending.length) return;
+      const next = withMyPicks(ask.rounds, ask.answers);
+      putAnswers(next, words ?? "Use your picks", ask.pending.map((q) => q.header).join(", "), { at: "plan" });
+    },
+    [ask, putAnswers],
+  );
+  /** Words typed in the chat box while questions wait: each question they name is answered (ChatGPT's way). */
+  const answerTyped = React.useCallback(
+    (text: string): boolean => {
+      if (!ask) return false;
+      const res = typedAnswersOf(ask.rounds, ask.answers, text, ask.at === "plan" ? undefined : ask.at);
+      if (!res.answered.length) return false;
+      const label = res.answered.map((id) => ask.asked.find((q) => q.id === id)?.header ?? id).join(", ");
+      putAnswers(res.answers, text.trim(), label);
+      return true;
+    },
+    [ask, putAnswers],
+  );
+  /** Brings a question onto the card again (a Change, a tab). */
+  const openAsk = React.useCallback(
+    (id: string) => update((r) => ({ ...r, brief: { ...(r.brief ?? { answers: {} }), at: id } })),
+    [update],
+  );
+  /** A product of "Also makes" in or out. */
+  const toggleAlso = React.useCallback(
+    (id: string) => {
+      if (!ask) return;
+      const off = ask.off.includes(id) ? ask.off.filter((x) => x !== id) : [...ask.off, id];
+      update((r) => ({ ...r, brief: { ...(r.brief ?? { answers: {} }), off } }));
+    },
+    [ask, update],
+  );
+  /** Start, from What I'll make, once every question has its answer. */
+  const startAsk = React.useCallback(() => {
+    if (!ask || !ask.done) return false;
+    return beginWith(ask.brief, ask.rounds, ask.answers, ask.making, ask.asked.length > 0);
+  }, [ask, beginWith]);
+
+  // ── thinking about the answers, once a round is in (owner 2026-12-08) ──
+  // Its steps show as it works (your answers, what they change, what is still open); then it asks the next round, or
+  // says the plan. An answer changed later (a Change on the plan) is thought about again the same way.
+  const thinkingFor = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (!ask || !setup || ask.pending.length || ask.done || !ask.asked.length) return;
+    if (thinkingFor.current === ask.key) return;
+    thinkingFor.current = ask.key;
+    const { key, rounds, answers: given } = ask;
+    const steps = thinkStepsOf(rounds, given);
+    const started = Date.now();
+    const again = !!run?.brief?.planned;
+    const names = [setup.productName?.trim() || ask.brief.product, ...ask.making.map((c) => c.name)];
+    update((r) => ({ ...r, brief: { ...(r.brief ?? { answers: given }), thinking: { at: started, key, steps } } }));
+    void (async () => {
+      const next = await nextRoundOf(setup.prompt, ask.brief, rounds, given);
+      const wait = started + steps.reduce((t, x) => t + x.ms, 0) - Date.now();
+      if (wait > 0) await new Promise((done) => window.setTimeout(done, wait));
+      update((r) => {
+        const rec = r.brief;
+        if (!rec || rec.startedAt || rec.thinking?.key !== key) return r;
+        if (answersKey(rec.answers) !== key) return { ...r, brief: { ...rec, thinking: undefined } };
+        const n = (rec.thoughts ?? 0) + 1;
+        const text = next.length ? moreWords(next) : planWords(names, again);
+        const brief2 = next.length
+          ? { ...rec, thinking: undefined, thoughts: n, rounds: [...rounds, next], at: next[0].id }
+          : { ...rec, thinking: undefined, thoughts: n, planned: key, at: "plan" };
+        return say({ ...r, brief: brief2 }, { id: newId("m"), kind: "status", at: Date.now(), text, thinking: thoughtSteps(steps, next) }, `think:${n}`);
+      });
+    })();
+  }, [ask, setup, run?.brief?.planned, update]);
 
   // ── the build starts by itself once every chosen picture is ready ──
   const booking = React.useRef(false);
@@ -213,7 +489,9 @@ export function useRun(chatId: string) {
   }, [job, chosenIds, drawings, setup, chat, run, openIssues]);
 
   const open = openQuestions(run);
-  const headline = headlineOf({
+  const headline = ask
+    ? { tone: "needs" as const, text: ask.done ? "Ready to start" : ask.thinking ? "Thinking about your answers" : "Waiting for your answers" }
+    : headlineOf({
     stage,
     open,
     failed: products
@@ -243,7 +521,18 @@ export function useRun(chatId: string) {
       const result = (key: string, text: string, productId: string, tab: TabKey) => {
         r = say(r, { id: newId("m"), kind: "result", at: now, text, productId, tab }, key);
       };
-      if (setup && setup.status !== "loading") {
+      if (setup && setup.status !== "loading" && setup.brief) {
+        // The questions before the drawing: what IDEEZA AI read, then what it asks (or that it needs nothing).
+        // The rounds after it are said by its thinking (`think:n`), each once.
+        const b = setup.brief;
+        status("read", readWords(b));
+        const first = roundsOf(b, null)[0];
+        if (first.length) status("asks", askWords(b, first.length));
+        else {
+          const also = setup.addTo ? [] : alsoMakesOf(b, [first], EMPTY_ANSWERS, setup.companions);
+          status("asks", `Your idea says what I need. I'll make ${listNames([b.product, ...also.map((c) => c.name)])}.`);
+        }
+      } else if (setup && setup.status !== "loading") {
         const main = setup.productName || chat.title;
         if (setup.companions.length && setup.status === "asking") {
           status(
@@ -262,11 +551,11 @@ export function useRun(chatId: string) {
         if (t.status === "pending") status(`draw:${t.id}`, `Drawing the concept picture of ${name}.`, id);
         if (t.status === "ready") result(`drawn:${t.id}`, `${name}: the concept picture is ready.`, id, "concept");
         if (t.status === "failed")
-          status(`drawfail:${t.id}`, `${name}: the picture didn't come out. Press Try again on its card; it's free.`, id, "error");
+          status(`drawfail:${t.id}`, `${name}: the picture didn't come out. No credits were used. Press Try again on its card.`, id, "error");
       }
       if (job) {
         const names = productsOf(job).map((p) => p.title || p.name);
-        status(`book:${job.id}`, `Building ${listNames(names)}: the 3D model, PCB, code, wiring, assembly and parts list.`);
+        status(`book:${job.id}`, `Building ${listNames(names)}: the 3D Module, schematic, PCB, BOM, firmware and assembly.`);
         for (const p of productsOf(job)) {
           const name = p.title || p.name;
           for (const it of bookedItems(p.items)) {
@@ -274,21 +563,26 @@ export function useRun(chatId: string) {
             if (it.status === "ready")
               result(
                 `ready:${p.id}:${it.kind}:${at}`,
-                `${name}: ${it.kind === "parts" ? "the parts list is" : `the ${PIECE_NAME[it.kind]} is`} ready.`,
+                `${name}: the ${pieceInSentence(it.kind)} is ready.`,
                 p.id,
                 it.kind as TabKey,
               );
             if (it.status === "failed")
               status(
                 `fail:${p.id}:${it.kind}:${it.startedAt ?? 0}`,
-                `${name}: the ${PIECE_NAME[it.kind]} didn't finish. Try again on its tab — it's free.`,
+                `${name}: the ${pieceInSentence(it.kind)} didn't finish. Trying it again on its tab uses no more credits.`,
                 p.id,
                 "error",
               );
           }
           // The power question, once its parts are ready. The run carries on.
           const parts = p.items.find((i) => i.kind === "parts");
-          if (parts?.status === "ready" && !r.questions.some((q) => q.productId === p.id)) {
+          // Asked before the drawing (or said in the idea): never asked twice (D7).
+          const powerSaid =
+            p.id === "primary" &&
+            !!setup?.brief &&
+            briefPowerOf(setup.brief, roundsOf(setup.brief, r.brief?.rounds), r.brief?.answers ?? EMPTY_ANSWERS) !== null;
+          if (parts?.status === "ready" && !powerSaid && !r.questions.some((q) => q.productId === p.id)) {
             const q = powerQuestion(p, quality, now);
             if (q) {
               r = { ...r, questions: [...r.questions, q] };
@@ -360,13 +654,13 @@ export function useRun(chatId: string) {
   // ── answering a question ─────────────────────────────────────────
   const several = products.length > 1;
   const keepSuggested = React.useCallback(
-    (questionId: string) => {
+    (questionId: string, words?: string) => {
       update((r) => {
         const q = r.questions.find((x) => x.id === questionId);
         if (!q || q.status !== "open") return r;
         const at = Date.now();
-        // Your answer first, as your own message; IDEEZA AI's line after it is its reply.
-        const withYou = say(r, youAnswered(`Use ${q.suggested.name}`, replyToQuestion(q, several), at));
+        // Your answer first, as your own message (typed: your own words); IDEEZA AI's line after it is its reply.
+        const withYou = say(r, youAnswered(words ?? `Use ${q.suggested.name}`, replyToQuestion(q, several), at));
         const next = {
           ...withYou,
           questions: withYou.questions.map((x) => (x.id === questionId ? { ...x, status: "kept" as const, answeredAt: at } : x)),
@@ -448,10 +742,10 @@ export function useRun(chatId: string) {
 
   /** "Pick another part": the price was on the option's button, so pressing it is the go-ahead. */
   const pickOther = React.useCallback(
-    (questionId: string, optionId: string) => {
+    (questionId: string, optionId: string, words?: string) => {
       const q = run?.questions.find((x) => x.id === questionId);
       const opt = q?.others.find((o) => o.id === optionId);
-      if (!q || !opt || !job) return;
+      if (!q || !opt || !job) return false;
       const p = productsOf(job).find((x) => x.id === q.productId);
       const booked = p ? bookedItems(p.items).map((i) => i.kind) : [];
       const change: RunChange = {
@@ -467,15 +761,17 @@ export function useRun(chatId: string) {
         at: Date.now(),
         part: { name: opt.name, replaces: q.suggested.name },
       };
-      if (!runChange(change, optionId as BatteryKey, youAnswered(`Use ${opt.name}`, replyToQuestion(q, several)))) return;
+      if (!runChange(change, optionId as BatteryKey, youAnswered(words ?? `Use ${opt.name}`, replyToQuestion(q, several), Date.now(), changeQuality)))
+        return false;
       update((r) => ({
         ...r,
         questions: r.questions.map((x) =>
           x.id === questionId ? { ...x, status: "picked" as const, pickedId: optionId, answeredAt: Date.now() } : x,
         ),
       }));
+      return true;
     },
-    [run, job, runChange, update, several],
+    [run, job, runChange, update, several, changeQuality],
   );
 
   // ── an issue (#15 #17): fix it, or keep it as it is ──────────────
@@ -494,7 +790,7 @@ export function useRun(chatId: string) {
 
   /** Fix it: the price was on the button, so pressing it is the go-ahead (as Pick another part). */
   const fixIssue = React.useCallback(
-    (key: string) => {
+    (key: string, words?: string) => {
       const row = issues.find((i) => i.key === key);
       const plan = row ? issueFix(row) : null;
       if (!row?.fix || !plan) return false;
@@ -511,21 +807,21 @@ export function useRun(chatId: string) {
         at: Date.now(),
         issueKey: key,
       };
-      return runChange(change, undefined, youAnswered("Fix it", replyToIssue(row, several)));
+      return runChange(change, undefined, youAnswered(words ?? "Fix it", replyToIssue(row, several), Date.now(), changeQuality));
     },
-    [issues, issueFix, runChange, several],
+    [issues, issueFix, runChange, several, changeQuality],
   );
 
   /** Keep it as is (or Got it, for a check that hasn't run): it stops waiting, the conversation says so. */
   const keepIssue = React.useCallback(
-    (key: string) => {
+    (key: string, words?: string) => {
       const row = issues.find((i) => i.key === key);
       if (!row) return;
       update((r) => {
         if (r.reviewed?.includes(key)) return r;
         const at = Date.now();
         // Your answer (the button's own words), then IDEEZA AI's reply.
-        const withYou = say(r, youAnswered(row.fix ? "Keep it as is" : "Got it", replyToIssue(row, several), at));
+        const withYou = say(r, youAnswered(words ?? (row.fix ? "Keep it as is" : "Got it"), replyToIssue(row, several), at));
         return say(
           { ...withYou, reviewed: [...(withYou.reviewed ?? []), key] },
           {
@@ -548,22 +844,24 @@ export function useRun(chatId: string) {
   // finds the picked part or looks over the 3D model, sees what it touches, what to redo, the price), then
   // says what it will do and what it costs. A part picked in the 3D model rides with the message as a tag.
   const propose = React.useCallback(
-    (text: string, productId: string, part?: PickedPartTag | null) => {
+    (text: string, productId: string, part?: PickedPartTag | null, piece?: TabKey | null) => {
       if (!job) return;
       const p = productsOf(job).find((x) => x.id === productId) ?? productsOf(job)[0];
-      const kind = changeKindFor(text, part);
+      const kind = piece && !part ? kindForPiece(piece, changeKindFor(text)) : changeKindFor(text, part);
       const booked = bookedItems(p.items).map((i) => i.kind);
       const redoes = CHANGE_REDOES[kind].filter((k) => booked.includes(k));
       const credits = redoCost(redoes, changeQuality) + (kind === "look" ? CONCEPT_COST : 0);
       const name = p.title || p.name;
       const summary = part
         ? `${part.name}: ${text.trim()}`
-        : kind === "look"
+        : piece
+          ? `${piece === "concept" ? "Concept" : PIECE_NAME[piece as BuildItemKind]}: ${text.trim()}`
+          : kind === "look"
           ? `New look: ${text.trim()}`
           : kind === "power"
             ? `Power: ${text.trim()}`
             : kind === "board"
-              ? `Board: ${text.trim()}`
+              ? `PCB: ${text.trim()}`
               : `Code: ${text.trim()}`;
       const keeps = keepsOf(redoes, booked);
       const size = p.spec?.size;
@@ -592,6 +890,7 @@ export function useRun(chatId: string) {
         credits,
         status: "thinking",
         at,
+        quality: changeQuality,
         thinking,
         thoughtAt: at + thinking.reduce((s, x) => s + x.ms, 0),
         ...(part
@@ -601,8 +900,9 @@ export function useRun(chatId: string) {
                 name: part.name,
                 ref: part.ref,
                 system: part.system,
-                size: part.size,
+                ...(part.size ? { size: part.size } : null),
                 ...(part.material ? { material: part.material } : null),
+                ...(part.from ? { from: part.from } : null),
               },
             }
           : null),
@@ -614,7 +914,9 @@ export function useRun(chatId: string) {
           kind: "user",
           at,
           text: text.trim(),
+          quality: changeQuality,
           ...(change.target ? { part: change.target } : null),
+          ...(piece && !part ? { piece } : null),
         });
         return say(
           { ...withUser, changes: [...withUser.changes, change] },
@@ -625,10 +927,51 @@ export function useRun(chatId: string) {
     [job, changeQuality, update],
   );
 
+  /** Your go-ahead as your own message (typed "go", or Go · n credits pressed), before the change starts. Only a
+   *  message that asks for paid work carries the quality under it (D11): a go, a no or a continue costs nothing. */
+  const sayYou = React.useCallback(
+    (words: string) => update((r) => say(r, { id: newId("m"), kind: "user", at: Date.now(), text: words })),
+    [update],
+  );
+
+  /** Edit manually saved (owner 2026-12-06): the conversation keeps that the piece was changed by hand, once. */
+  const handEdited = React.useCallback(
+    (text: string, productId: string, key: string) =>
+      update((r) => say(r, { id: newId("m"), kind: "status", at: Date.now(), text, productId }, key)),
+    [update],
+  );
+
+  /** The board's design check ran on the PCB shown (owner 2026-12-08). Kept once per version and result; the
+   *  conversation says how it went, so the Board's issue going away (or a new one coming) is never a surprise. */
+  const boardChecked = React.useCallback(
+    (productId: string, problems: string[], again = false) =>
+      update((r) => {
+        const v = r.current[productId] ?? 1;
+        const was = r.boardChecks?.[productId];
+        const same = !!was && was.v === v && was.problems.join("\n") === problems.join("\n");
+        // Run again with the same result: only when it ran changes; nothing new to say.
+        if (same && again) return { ...r, boardChecks: { ...r.boardChecks, [productId]: { ...was, at: Date.now() } } };
+        if (same) return r;
+        const at = Date.now();
+        const name = products.find((p) => p.id === productId)?.name;
+        const who = name ? `${name} · ` : "";
+        const n = problems.length;
+        const text = n
+          ? `${who}PCB: the design check found ${n === 1 ? "a problem" : `${n} problems`}. They are under Issues to review.`
+          : `${who}PCB: the design check passed, no problems.`;
+        return {
+          ...say(r, { id: newId("m"), kind: "result", at, text, productId, tab: "pcb" }),
+          boardChecks: { ...r.boardChecks, [productId]: { v, at, problems } },
+        };
+      }),
+    [update, products],
+  );
+
   const confirmChange = React.useCallback(
-    (changeId: string) => {
+    (changeId: string, words?: string) => {
       const c = run?.changes.find((x) => x.id === changeId);
       if (!c || c.status !== "proposed" || !job) return;
+      if (words) sayYou(words);
       // A new look is drawn first (its own credit, taken by the drawing); the 3D model and assembly
       // are redone from the new picture once it lands (the effect below), never from the old one.
       if (c.drawing || c.summary.startsWith("New look")) {
@@ -663,17 +1006,21 @@ export function useRun(chatId: string) {
       }
       runChange(c);
     },
-    [run, job, drawings, flow, runChange, canAfford, charge, refund, update],
+    [run, job, drawings, flow, runChange, canAfford, charge, refund, update, sayYou],
   );
 
   const cancelChange = React.useCallback(
-    (changeId: string) => {
+    (changeId: string, words?: string) => {
+      if (words) sayYou(words);
       update((r) => ({
         ...r,
-        changes: r.changes.map((c) => (c.id === changeId && c.status === "proposed" ? { ...c, status: "cancelled" as const } : c)),
+        // After the maker's own words, so "Cancelled" answers them.
+        changes: r.changes.map((c) =>
+          c.id === changeId && c.status === "proposed" ? { ...c, status: "cancelled" as const, cancelledAt: Date.now() + 1 } : c,
+        ),
       }));
     },
-    [update],
+    [update, sayYou],
   );
 
   /** Stop: a change still being worked out ends there; nothing was charged. */
@@ -682,7 +1029,7 @@ export function useRun(chatId: string) {
       update((r) => ({
         ...r,
         changes: r.changes.map((c) =>
-          c.id === changeId && c.status === "thinking" ? { ...c, status: "cancelled" as const, stopped: true } : c,
+          c.id === changeId && c.status === "thinking" ? { ...c, status: "cancelled" as const, stopped: true, stoppedAt: Date.now() } : c,
         ),
       }));
     },
@@ -767,6 +1114,50 @@ export function useRun(chatId: string) {
     }
   }, [job, run, drawings, history, update, refund]);
 
+  // ── Stop and continue (D8): a build or a change at work pauses where it is ──────────
+  /** The build (or a change redoing pieces) is moving now: Stop can pause it. */
+  const working = !!job && isWorkingBuild(job) && !job.pausedAt;
+  const paused = !!job?.pausedAt;
+  /** Stop: a change still being worked out ends (nothing was charged); a build pauses where it is — nothing more is
+   *  charged and nothing comes back, "continue" carries it on. */
+  const stop = React.useCallback(() => {
+    const thinking = run?.changes.find((c) => c.status === "thinking");
+    if (thinking) {
+      update((r) => ({
+        ...r,
+        changes: r.changes.map((c) =>
+          c.id === thinking.id ? { ...c, status: "cancelled" as const, stopped: true, stoppedAt: Date.now() } : c,
+        ),
+      }));
+      return;
+    }
+    if (!job || !working) return;
+    history.setBuildPaused(job.id, true);
+    update((r) => say(r, { id: newId("m"), kind: "status", at: Date.now(), text: "Stopped by the person.", stopped: true }));
+  }, [run, job, working, history, update]);
+
+  const resume = React.useCallback(
+    (words: string) => {
+      if (!job?.pausedAt) return;
+      sayYou(words);
+      history.setBuildPaused(job.id, false);
+    },
+    [job, history, sayYou],
+  );
+
+  /** "try again": every piece of the product that didn't finish, and its picture if it didn't come out — free. */
+  const retryFailed = React.useCallback(
+    (productId: string, words: string) => {
+      sayYou(words);
+      const t = latestTurn(drawings, productId);
+      if (t?.status === "failed") flow.regenerate(t.id);
+      if (!job) return;
+      const p = productsOf(job).find((x) => x.id === productId);
+      for (const it of p?.items ?? []) if (it.status === "failed") history.retryBuildItem(job.id, it.kind, productId);
+    },
+    [sayYou, drawings, flow, job, history],
+  );
+
   // ── versions (#16): restoring is free ────────────────────────────
   const restore = React.useCallback(
     (v: RunVersion) => {
@@ -803,6 +1194,78 @@ export function useRun(chatId: string) {
     [drawings, flow],
   );
 
+  /** A message typed in the composer: a go-ahead or no for the priced change, an answer to the question waiting, a
+   *  fix or a keep for the issue (the piece tagged with "/" first), "continue" after Stop, "try again" — else a change,
+   *  worked out and priced before anything runs (D6). Returns false when nothing could take it, "later" for a change
+   *  while the build is still at work or stopped (changes open once it finishes). */
+  const talk = React.useCallback(
+    (text: string, at: { productId: string | null; piece?: TabKey | null; part?: PickedPartTag | null }): boolean | "later" => {
+      const words = text.trim();
+      if (!words) return false;
+      const pid = at.productId;
+      const proposed = [...(run?.changes ?? [])].reverse().find((c) => c.status === "proposed" && (!pid || c.productId === pid));
+      const q = openQuestions(run, pid ?? undefined)[0] ?? null;
+      const scoped = openIssues.filter((i) => !pid || i.productId === pid);
+      const issue = (at.piece ? scoped.find((i) => i.piece === at.piece) : undefined) ?? scoped[0] ?? null;
+      const target = pid ? products.find((p) => p.id === pid) : products[0];
+      const failed = !!target && (target.conceptStatus === "failed" || !!target.booked?.items.some((i) => i.status === "failed"));
+      const intent = replyIntentOf(words, {
+        proposed: !!proposed,
+        question: q ? { suggested: q.suggested.name, options: q.others.map((o) => ({ id: o.id, name: o.name })) } : null,
+        issue: issue ? { fixable: !!issueFix(issue) } : null,
+        paused,
+        failed,
+      });
+      switch (intent.kind) {
+        case "resume":
+          resume(words);
+          return true;
+        case "go":
+          if (proposed) confirmChange(proposed.id, words);
+          return !!proposed;
+        case "cancel":
+          if (proposed) cancelChange(proposed.id, words);
+          return !!proposed;
+        case "keepSuggested":
+          if (q) keepSuggested(q.id, words);
+          return !!q;
+        case "pickOther":
+          if (q) pickOther(q.id, intent.id, words);
+          return !!q;
+        case "fixIssue":
+          return issue ? fixIssue(issue.key, words) : false;
+        case "keepIssue":
+          if (issue) keepIssue(issue.key, words);
+          return !!issue;
+        case "retry":
+          if (target) retryFailed(target.id, words);
+          return !!target;
+        default:
+          if (!job || !target) return false;
+          if (isWorkingBuild(job)) return "later";
+          propose(words, target.id, at.part ?? null, at.piece ?? null);
+          return true;
+      }
+    },
+    [
+      run,
+      openIssues,
+      products,
+      issueFix,
+      paused,
+      resume,
+      confirmChange,
+      cancelChange,
+      keepSuggested,
+      pickOther,
+      fixIssue,
+      keepIssue,
+      retryFailed,
+      job,
+      propose,
+    ],
+  );
+
   return {
     flow,
     chat,
@@ -825,9 +1288,19 @@ export function useRun(chatId: string) {
     creditsReady: creditsHydrated,
     short,
     shortBy,
+    startCost: ask ? ask.cost : stage === "choosing" ? startCost : null,
+    setStartCost,
     blockedProduct,
     hydrated: flow.hydrated && runHydrated,
     start,
+    /** IDEEZA AI's questions before it draws, while they wait for Start; null otherwise. */
+    ask,
+    answerAsk,
+    answerTyped,
+    myPicks,
+    openAsk,
+    toggleAlso,
+    startAsk,
     keepSuggested,
     pickOther,
     propose,
@@ -839,6 +1312,13 @@ export function useRun(chatId: string) {
     keepIssue,
     restore,
     redraw,
+    working,
+    paused,
+    stop,
+    resume,
+    talk,
+    handEdited,
+    boardChecked,
     powerLabel,
     PIECE_ORDER,
   };

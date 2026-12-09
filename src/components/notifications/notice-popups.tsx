@@ -11,12 +11,15 @@
 //   came in since the last one. It waits for the tab to be in view and for
 //   quiet hours to end; "Keep notices until I close them" keeps it up.
 // Nothing is said about what was already waiting when the app opened.
+// On the phone app (/m) a pop-up's click opens the phone's own screen for it (phoneHrefOf), never
+// the web address it carries: a run's notice lands on /m/ai/chat/<id>?need=…, not on /ai/<id>.
+// A run's pop-up is only for what waits on an answer, and for ready (runPopsUp, D22).
 
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Cancel01Icon, Notification03Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/dashboard/icon";
+import { runPopsUp, withoutRuns } from "@/lib/ai-run/notices";
+import { useAiRuns } from "@/lib/ai-run/store";
 import { useCreateHistory } from "@/lib/create/history";
 import { parseStored, useStoredKey, writeStoredKey } from "@/lib/key-store";
 import {
@@ -31,9 +34,11 @@ import {
   type DailySummary,
 } from "@/lib/notifications/popups";
 import { useNoticeReads } from "@/lib/notifications/read-store";
+import { phoneHrefOf } from "@/lib/notifications/phone";
 import { buildNotices } from "@/lib/notifications/sources";
 import type { Notice } from "@/lib/notifications/types";
 import { popupPermission, showBrowserPopup } from "./browser-popups";
+import { CornerNotice } from "./corner-notice";
 import { markRead, useNoticeClock, useNotices } from "./use-notices";
 
 /** At most this many browser pop-ups at once; the bell holds the rest. */
@@ -50,10 +55,16 @@ const toastSlot = () => document.getElementById("ideeza-toast-layer-attention");
 const useTabVisible = () =>
   React.useSyncExternalStore(subscribeVisibility, () => document.visibilityState === "visible", () => false);
 
+/** Where a pop-up's click goes: on the phone app, the phone's screen for it (never "/messages" for "/m…"). */
+function hrefFor(n: Notice): string {
+  return /^\/m(\/|$)/.test(window.location.pathname) ? phoneHrefOf(n) : n.href;
+}
+
 export function NoticePopups() {
   const feed = useNotices();
   const reads = useNoticeReads();
   const { attentionBuilds, getChat, hydrated: historyReady } = useCreateHistory();
+  const runs = useAiRuns();
   const router = useRouter();
   const now = useNoticeClock();
   const visible = useTabVisible();
@@ -62,10 +73,11 @@ export function NoticePopups() {
   const ready = feed.hydrated && historyReady;
 
   const candidates = React.useMemo<Notice[]>(() => {
-    const byId = new Map(feed.all.map((n) => [n.id, n]));
-    for (const n of buildNotices(attentionBuilds, (id) => !!getChat(id))) if (!byId.has(n.id)) byId.set(n.id, n);
+    const byId = new Map([...feed.all, ...feed.onScreen].map((n) => [n.id, n]));
+    // A run's build is said by its run notices only.
+    for (const n of buildNotices(withoutRuns(attentionBuilds, runs), (id) => !!getChat(id))) if (!byId.has(n.id)) byId.set(n.id, n);
     return [...byId.values()];
-  }, [feed.all, attentionBuilds, getChat]);
+  }, [feed.all, feed.onScreen, attentionBuilds, runs, getChat]);
 
   // ── outside the tab ──
   const known = React.useRef<Set<string> | null>(null);
@@ -79,13 +91,13 @@ export function NoticePopups() {
     for (const n of candidates) known.current.add(n.id);
     const tab = { hidden: document.visibilityState === "hidden", permission: popupPermission() };
     fresh
-      .filter((n) => browserPopupAllowed(n, settings, Date.now(), tab))
+      .filter((n) => runPopsUp(n) && browserPopupAllowed(n, settings, Date.now(), tab))
       .sort((a, b) => b.at - a.at)
       .slice(0, BURST)
       .forEach((n) =>
         showBrowserPopup(n, keep, () => {
           markRead([n]);
-          router.push(n.href);
+          router.push(hrefFor(n));
         }),
       );
   }, [ready, candidates, reads.keys, settings, keep, router]);
@@ -113,27 +125,13 @@ export function NoticePopups() {
 
   if (!say || !slot) return null;
   return createPortal(
-    <div
-      role="status"
-      aria-live="polite"
-      className="pointer-events-auto flex w-[540px] max-w-full items-start gap-6 rounded-2xl border border-solid border-border-brand bg-bg-surface px-8 py-6 shadow-3 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-normal"
-    >
-      <span aria-hidden className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-lg bg-bg-brand-subtle text-text-brand">
-        <Icon icon={Notification03Icon} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="m-0 text-sm leading-sm text-text-tertiary">Your daily summary</p>
-        <p className="m-0 mt-1 text-md leading-md text-text-primary">{summaryLine(say)} They&apos;re in the bell.</p>
-      </div>
-      <button
-        type="button"
-        aria-label="Dismiss the daily summary"
-        onClick={() => setSay(null)}
-        className="inline-flex size-[36px] shrink-0 items-center justify-center rounded-lg text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:size-[var(--touch-min)]"
-      >
-        <Icon icon={Cancel01Icon} />
-      </button>
-    </div>,
+    <CornerNotice
+      tone="info"
+      title={summaryLine(say)}
+      line="Your daily summary · in the bell"
+      closeLabel="Dismiss the daily summary"
+      onClose={() => setSay(null)}
+    />,
     slot,
   );
 }

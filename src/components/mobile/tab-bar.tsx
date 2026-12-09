@@ -13,8 +13,18 @@
 //
 // Like the web's sidebar, Message carries the count of unread Inbox
 // conversations (a brand pill on the icon, "99+" past 99; the same number the
-// web shows, `countsFor().unread`) and the AI orb a red dot while a build
-// needs you. Each tab
+// web shows, `countsFor().unread`) and the AI orb the DS Badge with how many
+// runs need you (S20: a question or the questions before drawing waiting, the
+// plan ready to start, an issue, a priced change, a build paused for credits;
+// an older chat's build paused for credits), with words for screen readers —
+// brand while a question waits, warning when only issues do (audit M16: one
+// state, one tone everywhere). Ready and try-again are the bar's and the bell's,
+// not the orb's. Where the run's bar above the tabs can't be drawn (the Feed:
+// nothing ever covers a clip, owner 2026-12-09), the orb carries a working run
+// itself: a thin 2 px ring round it filling with the build's overall % (the run
+// screen's own number), DS brand ink on a subtle track, still with reduced
+// motion. With the bar drawn, the bar and the tabs read as one: no shadow
+// between them (the bar has the hairline). Each tab
 // remembers where you were in it (this tab of the browser): leaving Earn ›
 // Stake for Messages and coming back opens Stake again; tapping the tab you
 // are on goes to its root, and on its root scrolls the screen to the top.
@@ -26,8 +36,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CoinsDollarIcon, Home09Icon, Message01Icon, UserCircleIcon } from "@hugeicons/core-free-icons";
 import { Icon, type IconValue } from "@/components/dashboard/icon";
+import { Badge } from "@/components/ideeza/badge";
 import { useAuth } from "@/lib/account/auth";
 import { useCreateHistory } from "@/lib/create/history";
+import { runMomentOf, withoutRuns, type RunMoment } from "@/lib/ai-run/notices";
+import { useAiRuns } from "@/lib/ai-run/store";
+import { needsWordsOf } from "@/components/ai-workspace/needs";
+import { useNoticeClock, useRunNotices } from "@/components/notifications/use-notices";
+import { barPercentOf, useRunBar } from "./ai/build-pill";
 import { countsFor } from "@/lib/messages/rules";
 import { useMessages } from "@/lib/messages/store";
 import { ME } from "@/lib/messages/types";
@@ -38,6 +54,7 @@ import { cn } from "@/lib/utils";
 import { GuestGate } from "./account/guest-gate";
 import { GuideStrip } from "./guide/guide-strip";
 import { HomeIndicator } from "./home-indicator";
+import { useDockSlot } from "./kit/dock";
 import { PRESSED_DIM } from "./kit/press";
 import { FOOT_ATTR } from "./kit/toast";
 import { SCROLL_ATTR } from "./screen";
@@ -139,17 +156,56 @@ function useUnread(): number {
   return countsFor(data, ME, people.teamIdsOf, settings.blocking.hiddenWords).unread;
 }
 
-/** Builds that need you, less the one whose chat is open. */
-function useAttention(pathname: string): number {
+/** The moments a run waits on the person for (an answer, a review, a go-ahead, Start, credits): only these count on
+ *  the orb (S20). Ready, or a picture or piece to try again, is said by the bar above the tabs and the bell. */
+const NEEDS_YOU: ReadonlySet<RunMoment> = new Set<RunMoment>(["asks", "plan", "q", "issue", "change", "paused"]);
+
+/** Builds and IDEEZA AI runs that need you, less the one whose chat is open: one each. `tone`: warning when every one of
+ *  them waits only on an issue to review, else brand (a question, a go-ahead, Start, credits). */
+function useAttention(pathname: string): { count: number; tone: "brand" | "warning" } {
   const { attentionBuilds } = useCreateHistory();
+  const runs = useAiRuns();
+  const { elsewhere } = useRunNotices(useNoticeClock());
   const open = pathname.startsWith("/m/ai/chat/") ? pathname.split("/")[4] : null;
-  return attentionBuilds.filter((a) => a.job.chatId !== open).length;
+  const chats = new Set<string>();
+  const asking = new Set<string>();
+  for (const n of elsewhere) {
+    const m = runMomentOf(n.id);
+    if (!m || !NEEDS_YOU.has(m.moment)) continue;
+    chats.add(m.chatId);
+    if (m.moment !== "issue") asking.add(m.chatId);
+  }
+  // An older chat's build waits on the person only while it is paused for credits.
+  const builds = withoutRuns(attentionBuilds, runs).filter((a) => a.reason === "credits" && a.job.chatId !== open).length;
+  return { count: builds + chats.size, tone: builds + asking.size === 0 && chats.size > 0 ? "warning" : "brand" };
+}
+
+/** The orb's progress ring: 2 px on a 48 box round the 40 orb, from the top, clockwise. `pathLength` 100 makes the
+ *  dash the percent itself. */
+function OrbRing({ percent }: { percent: number }) {
+  return (
+    <svg aria-hidden viewBox="0 0 48 48" className="pointer-events-none absolute left-1/2 top-1/2 size-[48px] -translate-x-1/2 -translate-y-1/2 -rotate-90">
+      <circle cx="24" cy="24" r="23" fill="none" strokeWidth="2" stroke="var(--color-border-subtle)" />
+      <circle
+        cx="24"
+        cy="24"
+        r="23"
+        fill="none"
+        strokeWidth="2"
+        stroke="var(--color-icon-brand)"
+        strokeLinecap="round"
+        pathLength={100}
+        strokeDasharray="100"
+        strokeDashoffset={100 - percent}
+        className="motion-safe:transition-[stroke-dashoffset] motion-safe:duration-normal"
+      />
+    </svg>
+  );
 }
 
 /** Each tab's link carries its root path here, so the phone's tour can point at it. */
 export const TAB_ATTR = "data-tab";
 
-const DOT = "pointer-events-none absolute right-0 top-0 size-[8px] rounded-full";
 /** The unread count on a tab's icon: a 16 px brand pill, Caption/SM in text/on-brand. */
 const COUNT = cn(
   T.micro,
@@ -162,19 +218,25 @@ export function TabBar() {
   const [gate, setGate] = React.useState<Tab | null>(null);
   const last = useLastPaths(pathname);
   const unread = useUnread();
-  const attention = useAttention(pathname);
+  const { count: attention, tone: attentionTone } = useAttention(pathname);
+  const bar = useRunBar();
+  // The bar above the tabs is drawn into a screen's foot slot; with none (the Feed), the orb says a working run.
+  const foot = useDockSlot("foot");
+  const docked = !!bar && !!foot;
+  const ring = bar && !foot && bar.pill.tone === "working" ? (barPercentOf(bar.pill) ?? 4) : null;
   return (
-    <nav aria-label="Tabs" {...{ [FOOT_ATTR]: "" }} className="relative shrink-0 bg-bg-page shadow-overlay">
+    <nav aria-label="Tabs" {...{ [FOOT_ATTR]: "" }} className={cn("relative shrink-0 bg-bg-page", !docked && "shadow-overlay")}>
       <GuideStrip at="tabs" />
       <ul className="flex h-[64px] items-center justify-between px-6 py-2">
         {TABS.map((t) => {
           const current = isCurrent(t.href, pathname);
           const dot = t.href === "/m/messages" ? unread : t.href === "/m/ai" ? attention : 0;
+          const working = t.href === "/m/ai" && ring !== null && bar ? `${bar.pill.title}: ${bar.pill.detail ?? "working"}` : null;
           const said =
             t.href === "/m/messages" && unread
               ? `${t.label}, ${unread} unread`
-              : t.href === "/m/ai" && attention
-                ? `${t.label}, ${attention} build${attention === 1 ? " needs" : "s need"} attention`
+              : t.href === "/m/ai" && (attention || working)
+                ? [t.label, attention ? needsWordsOf(attention) : null, working].filter(Boolean).join(", ")
                 : t.icon
                   ? undefined
                   : t.label;
@@ -224,7 +286,15 @@ export function TabBar() {
                   <span className="relative">
                     {/* eslint-disable-next-line @next/next/no-img-element -- the orb is a static brand mark, preloaded by the /m layout */}
                     <img src={AI_ORB_SRC} alt="" width={40} height={40} className="size-[40px]" />
-                    {dot > 0 && <span aria-hidden className={cn(DOT, "right-1 top-1 bg-bg-error")} />}
+                    {ring !== null && <OrbRing percent={ring} />}
+                    {dot > 0 && (
+                      // S20: the DS Badge with how many need you, never a red dot; a question brand, only issues warning.
+                      <span aria-hidden className="pointer-events-none absolute -right-3 -top-2">
+                        <Badge tone={attentionTone === "warning" ? "warning" : "brand-solid"} className="tabular-nums">
+                          {dot > 99 ? "99+" : dot}
+                        </Badge>
+                      </span>
+                    )}
                   </span>
                 )}
               </Link>

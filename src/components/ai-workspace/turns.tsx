@@ -10,7 +10,7 @@
 //     – ONE build card for the run: the product's picture and name, where it stands with a DS
 //       ProgressBar, and its pieces — Picture, 3D model, Parts, Schematic, Board, Code, Assembly;
 //       a ready piece opens its tab, anything else says so in a DS Badge (Building n %, Waiting,
-//       ⚠ 1 issue · Review, Didn't finish · Try again · Free). Several products: a row per
+//       ⚠ 1 issue · Review, Didn't finish · Try again). Several products: a row per
 //       product, each opening its pieces. Open while it works, folded once built;
 //     – a change as ONE card that moves on: priced (Make the change · Cancel, #16) → redoing its
 //       pieces with a bar → the version it made (Version n, what it redid and kept, View, Restore ·
@@ -38,27 +38,33 @@ import {
   CubeIcon,
   HandIcon,
   HelpCircleIcon,
+  Image01Icon,
+  StopIcon,
   Tick02Icon,
   UndoIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Avatar, Badge, Banner, Button, Divider, IconButton, ProgressBar, Spinner, Tag, linkVariants } from "@/components/ideeza";
 import { CreditBadge } from "@/components/credits/credit-badge";
-import { useMinuteClock } from "@/components/create/build-status";
+import { KIND_ICON, useMinuteClock } from "@/components/create/build-status";
 import { useDates } from "@/lib/settings/use-dates";
 import { bubbleClass } from "@/components/messages/message-item";
 import { QUALITY_INFO } from "@/lib/create/quality";
 import { useCreateHistory, type BuildItemKind } from "@/lib/create/history";
-import { PIECE_NAME, STEP_ORDER, builtInOf, costLines, issueOfKey, issueReply, planWordsOf, questionReply } from "@/lib/ai-run/status";
+import { PIECE_NAME, STEP_ORDER, builtInOf, costLines, issueOfKey, issueReply, planWordsOf, questionReply, pieceInSentence } from "@/lib/ai-run/status";
+import { planWordsStarted } from "@/lib/create/questions";
 import type { PickedPartTag, ReplyTo, RunChange, RunMessage, RunQuestion, RunVersion, ThinkStep, TabKey } from "@/lib/ai-run/store";
 import { cn } from "@/lib/utils";
 import type { Run } from "./use-run";
 import type { ReviewAt, WorkspaceProduct } from "./types";
 import { issuesWords, questionsWords } from "./needs";
+import { AGENT_TABS } from "./piece-tabs";
 
 type Opener = (productId: string, tab: TabKey) => void;
 type Acts = {
   onOpen: Opener;
+  /** The piece already on the canvas beside the conversation (from 768), if any. */
+  inView?: { productId: string; tab: TabKey } | null;
   onReview: (at?: ReviewAt) => void;
   /** Brings one item that needs the maker up above the composer, opening its product first (with several). */
   onGoTo: (key: string, productId: string) => void;
@@ -70,8 +76,8 @@ type Acts = {
 const listOf = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const names = (kinds: BuildItemKind[]) => listOf(kinds.map((k) => PIECE_NAME[k]));
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-/** A piece's name inside a sentence: "the 3D model", "the board". */
-const pieceWord = (k: "concept" | BuildItemKind) => (k === "concept" ? "picture" : k === "3d" ? "3D model" : PIECE_NAME[k].toLowerCase());
+/** A piece's name inside a sentence, as its tab names it: "the 3D Module", "the PCB", "the concept". */
+const pieceWord = (k: "concept" | BuildItemKind) => (k === "concept" ? "concept" : pieceInSentence(k));
 
 /** The kit card: the DS has no card for a step of work, so it is drawn once, here, from DS tokens
  *  (the conversation column's raised fill, radius xl), and every card in the conversation uses it. */
@@ -81,21 +87,30 @@ const CARD = "flex flex-col overflow-hidden rounded-xl bg-bg-subtle";
 
 type Block =
   | { kind: "say"; id: string; text: string }
+  /** What IDEEZA AI did before it spoke, "✓ Read your idea · ✓ Checked what an RC car needs": a quiet line. */
+  | { kind: "steps"; id: string; text: string }
+  /** What it said after thinking about your answers, its thinking folded over it ("Thought for 4 s"). */
+  | { kind: "thought"; id: string; text: string; steps: ThinkStep[] }
   | { kind: "build"; id: string }
   | { kind: "change"; id: string; change: RunChange }
   | { kind: "decision"; id: string; text: string; waiting?: boolean; go?: { key: string; productId: string } }
   /** "Everything is built.", with what still waits said live, so it never goes stale. */
-  | { kind: "done"; id: string };
+  | { kind: "done"; id: string }
+  /** The maker pressed Stop on the build (D8): said as a small row, with Continue while it is still stopped. */
+  | { kind: "stopped"; id: string; at: number };
 type AiTurnT = { kind: "ai"; id: string; at: number; blocks: Block[] };
-type Turn = { kind: "you"; id: string; text: string; part?: PickedPartTag; reply?: ReplyTo } | AiTurnT;
+type Turn =
+  | { kind: "you"; id: string; text: string; part?: PickedPartTag; reply?: ReplyTo; piece?: TabKey; quality?: "low" | "medium" | "high" }
+  | AiTurnT;
 
 /** Lines the build card shows for itself: the picture, the start, each piece ready or not. */
 const BUILD_LINES = [
   /^Drawing the concept picture of /,
   /: the picture didn't come out\./,
-  /^Building .+: the 3D model/,
+  /^Building .+: the 3D (model|Module)/,
   /: the .+ (is|are) ready\.$/,
-  /: the .+ didn't finish\. Try again/,
+  // Older records said "Try again on its tab", now "Trying it again … uses no more credits": both start "Try".
+  /: the .+ didn't finish\. Try/,
 ];
 /** Lines a change's card shows: its new look drawn or not, its version. */
 const CHANGE_LINES = [
@@ -113,6 +128,8 @@ const DECISION_LINES = [
   /: noted\. This check runs later\.$/,
   /^Restored version \d+ of /,
   /^Kept .+\. Ordering the board can go ahead\.$/,
+  // Edit manually saved (owner 2026-12-06): the piece was changed by hand in its editor.
+  /: edited by hand\.$/,
 ];
 /** The build's end, said once (older records also said what waited then: that part is worked out live now). */
 const DONE_LINE = /^Everything is built\b/;
@@ -210,7 +227,15 @@ export function turnsOf(r: Run): Turn[] {
     }
     if (m.kind === "user") {
       state.ai = null;
-      turns.push({ kind: "you", id: m.id, text: m.text, ...(m.part ? { part: m.part } : null), ...(m.reply ? { reply: m.reply } : null) });
+      turns.push({
+        kind: "you",
+        id: m.id,
+        text: m.text,
+        ...(m.part ? { part: m.part } : null),
+        ...(m.reply ? { reply: m.reply } : null),
+        ...(m.piece ? { piece: m.piece } : null),
+        ...(m.quality ? { quality: m.quality } : null),
+      });
       continue;
     }
     if (m.kind === "question") {
@@ -230,6 +255,14 @@ export function turnsOf(r: Run): Turn[] {
       if (c) add(m.at, { kind: "change", id: m.id, change: c });
       continue;
     }
+    if (m.kind === "status" && m.stopped) {
+      add(m.at, { kind: "stopped", id: m.id, at: m.at });
+      continue;
+    }
+    if (m.kind === "status" && m.thinking?.length) {
+      add(m.at, { kind: "thought", id: m.id, text: plain(m.text), steps: m.thinking });
+      continue;
+    }
     if (BUILD_LINES.some((re) => re.test(m.text))) {
       if (!state.built) add(m.at, { kind: "build", id: `build-${m.id}` });
       state.built = true;
@@ -242,6 +275,10 @@ export function turnsOf(r: Run): Turn[] {
     }
     if (DECISION_LINES.some((re) => re.test(m.text))) {
       add(m.at, { kind: "decision", id: m.id, text: plain(m.text) });
+      continue;
+    }
+    if (m.text.startsWith("✓ ")) {
+      add(m.at, { kind: "steps", id: m.id, text: m.text });
       continue;
     }
     add(m.at, { kind: "say", id: m.id, text: plain(m.text) });
@@ -258,15 +295,22 @@ export function Conversation({ r, acts }: { r: Run; acts: Acts }) {
   const turns = turnsOf(r);
   const busy = r.run?.changes.some((c) => c.status === "thinking" || c.status === "proposed" || c.status === "running");
   return (
-    <>
+    <PausedContext.Provider value={r.paused}>
       <YourIdea r={r} />
       {turns.map((t) =>
         t.kind === "you" ? (
-          <YouSaid key={t.id} above={t.reply && <RepliedTo reply={t.reply} />}>
+          <YouSaid
+            key={t.id}
+            above={t.reply && <RepliedTo reply={t.reply} />}
+            // The quality a change you typed was sent at, quiet under the bubble (D11); an answer on the card says
+            // nothing more (its price, if any, is on the change it starts).
+            note={t.quality && !t.reply && <p className="text-sm leading-sm text-text-tertiary">{QUALITY_INFO[t.quality].label}</p>}
+          >
             {/* An answer on the card above the composer says what it answered in a quiet line over the bubble (owner
                 2026-12-06: a tag inside the bubble stretched it and broke the look); the part picked in the 3D model
                 rides with the words as a tag. */}
             {t.part && <PartTag part={t.part} />}
+            {t.piece && <PieceTag piece={t.piece} />}
             <span>{t.text}</span>
           </YouSaid>
         ) : (
@@ -274,16 +318,18 @@ export function Conversation({ r, acts }: { r: Run; acts: Acts }) {
         ),
       )}
       {r.stage === "reading" && (
-        <li className="flex flex-col gap-5">
+        <li className="flex flex-col gap-4">
           <AiHead />
-          <p role="status" className="flex items-center gap-4 text-md text-text-secondary">
+          <p role="status" className="flex items-center gap-4 text-md leading-md text-text-secondary">
             <Spinner size={16} />
             Reading your idea…
           </p>
         </li>
       )}
-      {r.stage === "done" && r.open.length === 0 && !busy && <Suggestions r={r} acts={acts} />}
-    </>
+      {r.ask?.thinking && <ThinkingAnswers thinking={r.ask.thinking} />}
+      {/* Ideas only while nothing waits for the maker: no question and no issue open (owner 2026-12-09). */}
+      {r.stage === "done" && r.open.length === 0 && r.openIssues.length === 0 && !busy && <Suggestions r={r} acts={acts} />}
+    </PausedContext.Provider>
   );
 }
 
@@ -293,7 +339,7 @@ export function YouSaid({ children, note, above }: { children: React.ReactNode; 
   return (
     <li className="flex flex-col items-end gap-2 pl-10">
       {above}
-      <div className={cn(bubbleClass(true, true), "max-w-full gap-3")}>{children}</div>
+      <div className={cn(bubbleClass(true, true), "max-w-full gap-3 px-5 pb-2 pt-3 text-md leading-md")}>{children}</div>
       {note}
     </li>
   );
@@ -302,11 +348,11 @@ export function YouSaid({ children, note, above }: { children: React.ReactNode; 
 /** What an answer on the card answered — the issue or the question, as the card headed it — as a quiet line over your
  *  bubble, the way chat apps say what a reply answers: the card's mark, then its words in the caption size, two lines at
  *  most, the bubble keeping the size of your words. */
-function RepliedTo({ reply }: { reply: ReplyTo }) {
+export function RepliedTo({ reply }: { reply: ReplyTo }) {
   return (
     // One run of text, set to the right over the bubble: the mark goes with the words, two lines at most.
-    <p className="relative line-clamp-2 max-w-full text-right text-xs leading-xs text-text-tertiary" title={reply.label}>
-      <span aria-hidden className="mr-2 inline-flex h-[16px] items-center align-top text-[var(--color-icon-secondary)]">
+    <p className="relative line-clamp-2 max-w-full text-right text-sm leading-sm text-text-tertiary" title={reply.label}>
+      <span aria-hidden className="mr-2 inline-flex h-[var(--line-height-sm)] items-center align-top text-[var(--color-icon-secondary)]">
         <Icon icon={reply.kind === "issue" ? AlertCircleIcon : HandIcon} size={14} />
       </span>
       <span className="sr-only">Answering </span>
@@ -315,9 +361,9 @@ function RepliedTo({ reply }: { reply: ReplyTo }) {
   );
 }
 
-/** A part picked in the 3D model, as a DS Tag: its name and reference. */
+/** A part picked in the 3D model, as a DS Tag: its name and reference. A design-check finding: what it found and where. */
 export function PartTag({ part, onDismiss }: { part: PickedPartTag; onDismiss?: () => void }) {
-  const icon = <Icon icon={CubeIcon} size={14} />;
+  const icon = <Icon icon={part.finding ? AlertCircleIcon : CubeIcon} size={14} />;
   const label = `${part.name} · ${part.ref}`;
   return onDismiss ? (
     <Tag size="sm" icon={icon} onDismiss={onDismiss} dismissLabel={`Take ${part.name} off this message`} className="max-w-full self-start">
@@ -326,6 +372,22 @@ export function PartTag({ part, onDismiss }: { part: PickedPartTag; onDismiss?: 
   ) : (
     <Tag size="sm" icon={icon} className="max-w-full self-start">
       <span className="truncate">{label}</span>
+    </Tag>
+  );
+}
+
+/** A piece picked with "/" or a tab's warning (D5), as a DS Tag: its icon and the header tab's name. */
+export function PieceTag({ piece, onDismiss }: { piece: TabKey; onDismiss?: () => void }) {
+  // The header's tab names (D2): BOM, Firmware.
+  const name = AGENT_TABS.find((t) => t.key === piece)?.label ?? (piece === "concept" ? "Concept" : PIECE_NAME[piece as BuildItemKind]);
+  const icon = <Icon icon={piece === "concept" ? Image01Icon : KIND_ICON[piece as BuildItemKind]} size={14} />;
+  return onDismiss ? (
+    <Tag size="sm" icon={icon} onDismiss={onDismiss} dismissLabel={`Take ${name} off this message`} className="max-w-full self-start">
+      {name}
+    </Tag>
+  ) : (
+    <Tag size="sm" icon={icon} className="max-w-full self-start">
+      {name}
     </Tag>
   );
 }
@@ -390,14 +452,46 @@ function usedIn(turn: AiTurnT, r: Run): number {
   }, 0);
 }
 
+/** IDEEZA AI's words with what it stresses in `**…**` drawn semibold ("I have **4 quick questions**"). */
+export function Words({ text }: { text: string }) {
+  const parts = text.split(/\*\*(.+?)\*\*/g);
+  if (parts.length === 1) return <>{text}</>;
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 ? (
+          <strong key={i} className="font-semibold">
+            {part}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
 function AiTurn({ turn, r, acts }: { turn: AiTurnT; r: Run; acts: Acts }) {
   return (
-    <li className="flex flex-col gap-5">
+    <li className="flex flex-col gap-4">
       <AiHead at={turn.at} used={usedIn(turn, r)} />
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
         {turn.blocks.map((b) =>
           b.kind === "say" ? (
             <p key={b.id} className="text-md leading-md text-text-primary">
+              <Words text={b.text} />
+            </p>
+          ) : b.kind === "thought" ? (
+            <div key={b.id} className="flex flex-col gap-4">
+              <ThoughtFor id={`thought-${b.id}`} steps={b.steps} />
+              <p className="text-md leading-md text-text-primary">
+                {/* Once the build started, the plan's "press Start" is done: not said as still waiting. */}
+                <Words text={r.job ? planWordsStarted(b.text) : b.text} />
+              </p>
+            </div>
+          ) : b.kind === "steps" ? (
+            // Right under the name, as AI chats show the work done before the words.
+            <p key={b.id} className="-mt-3 text-sm leading-sm text-text-tertiary">
               {b.text}
             </p>
           ) : b.kind === "build" ? (
@@ -408,6 +502,8 @@ function AiTurn({ turn, r, acts }: { turn: AiTurnT; r: Run; acts: Acts }) {
             <p key={b.id} className="text-md leading-md text-text-primary">
               {doneWords(r)}
             </p>
+          ) : b.kind === "stopped" ? (
+            <Stopped key={b.id} at={b.at} r={r} />
           ) : (
             <Decision
               key={b.id}
@@ -441,7 +537,7 @@ function doneWords(r: Run): string {
  *  its card up above the composer. */
 function Decision({ text, waiting, onGo }: { text: string; waiting?: boolean; onGo?: () => void }) {
   return (
-    <p className="flex items-start gap-4 text-sm leading-sm text-text-secondary">
+    <p className="flex items-start gap-4 text-md leading-md text-text-secondary">
       <span
         aria-hidden
         className={cn(
@@ -456,8 +552,33 @@ function Decision({ text, waiting, onGo }: { text: string; waiting?: boolean; on
         {onGo && (
           <>
             {" "}
-            <button type="button" onClick={onGo} className={linkVariants({ size: "sm" })}>
+            <button type="button" onClick={onGo} className={linkVariants({ size: "md" })}>
               Answer
+            </button>
+          </>
+        )}
+      </span>
+    </p>
+  );
+}
+
+/** The build stopped by the maker (D8), said as a small row like a cancelled change: nothing more runs or is charged.
+ *  While it is still the stop in force, Continue carries it on (as typing "continue" does). */
+function Stopped({ at, r }: { at: number; r: Run }) {
+  const later = (r.run?.messages ?? []).some((m) => m.kind === "status" && m.stopped && m.at > at);
+  const live = !!r.job?.pausedAt && !later;
+  return (
+    <p className="flex items-start gap-4 text-md leading-md text-text-tertiary">
+      <span aria-hidden className="inline-flex shrink-0 pt-[var(--spacing-1)]">
+        <Icon icon={StopIcon} size={16} />
+      </span>
+      <span className="min-w-0">
+        You stopped the build. Nothing more runs or is charged.
+        {live && (
+          <>
+            {" "}
+            <button type="button" onClick={() => r.resume("Continue")} className={linkVariants({ size: "md" })}>
+              Continue
             </button>
           </>
         )}
@@ -511,7 +632,7 @@ function useTasks(r: Run): Task[] {
           built || p.imageUrl ? "ready" : p.conceptStatus === "failed" ? "failed" : p.conceptStatus === "pending" ? "building" : "waiting";
         rows.push({
           key: k,
-          label: "Picture",
+          label: "Concept",
           state,
           progress: 0,
           tab: "concept",
@@ -583,6 +704,7 @@ function BuildCard({ r, acts }: { r: Run; acts: Acts }) {
 
   if (tasks.length === 1) {
     const t = tasks[0];
+    const bar = !t.built && !t.failed && t.booked;
     return (
       <section aria-label={`Build of ${t.p.name}`} className={CARD}>
         <CardHead
@@ -595,14 +717,12 @@ function BuildCard({ r, acts }: { r: Run; acts: Acts }) {
           subTone={t.failed ? "error" : undefined}
           mark={<TaskMark t={t} />}
         />
-        {!t.built && !t.failed && t.booked && (
-          <div className="px-6 pb-5">
-            <ProgressBar value={t.progress} label={`Build of ${t.p.name}`} />
-          </div>
-        )}
+        {/* How far it is: a thin line under the head (owner 2026-12-08: "so thick in such a small place"), standing
+            where the card's rule would be, so the rule itself fills up. */}
+        {bar && <ProgressBar size="sm" value={t.progress} label={`Build of ${t.p.name}`} />}
         {open && (
           <div id={id}>
-            <Divider />
+            {!bar && <Divider />}
             <PieceList rows={t.rows} productId={t.p.id} name={t.p.name} acts={acts} />
           </div>
         )}
@@ -614,6 +734,7 @@ function BuildCard({ r, acts }: { r: Run; acts: Acts }) {
   // Several products: a row per product, each opening its own pieces.
   const done = tasks.filter((t) => t.built).length;
   const progress = Math.round(tasks.reduce((s, t) => s + t.progress, 0) / tasks.length);
+  const bar = working && tasks.every((t) => t.booked);
   return (
     <section aria-label="The build" className={CARD}>
       <CardHead
@@ -643,15 +764,11 @@ function BuildCard({ r, acts }: { r: Run; acts: Acts }) {
         subTone={failed ? "error" : undefined}
         mark={working ? tasks.every((t) => t.booked) ? <Percent value={progress} /> : <Spinner size={16} /> : null}
       />
-      {working && tasks.every((t) => t.booked) && (
-        <div className="px-6 pb-5">
-          <ProgressBar value={progress} label="The build" />
-        </div>
-      )}
+      {bar && <ProgressBar size="sm" value={progress} label="The build" />}
       {open && (
         <ul id={id} role="list" className="flex flex-col">
-          {tasks.map((t) => (
-            <ProductTask key={t.p.id} t={t} builtIn={builtIn} acts={acts} />
+          {tasks.map((t, i) => (
+            <ProductTask key={t.p.id} t={t} builtIn={builtIn} acts={acts} ruled={i === 0 && bar} />
           ))}
         </ul>
       )}
@@ -660,7 +777,8 @@ function BuildCard({ r, acts }: { r: Run; acts: Acts }) {
 }
 
 /** One product of several: its row opens its pieces. */
-function ProductTask({ t, builtIn, acts }: { t: Task; builtIn: string | null; acts: Acts }) {
+/** `ruled`: the line above it is already drawn (the build's thin progress line over the first row). */
+function ProductTask({ t, builtIn, acts, ruled = false }: { t: Task; builtIn: string | null; acts: Acts; ruled?: boolean }) {
   const needs = (!t.built && !t.failed) || t.failed || t.issues > 0;
   const [open, setOpen] = React.useState(needs);
   const touched = React.useRef(false);
@@ -670,7 +788,7 @@ function ProductTask({ t, builtIn, acts }: { t: Task; builtIn: string | null; ac
   const id = React.useId();
   return (
     <li className="flex flex-col">
-      <Divider />
+      {!ruled && <Divider />}
       <CardHead
         open={open}
         controls={id}
@@ -688,7 +806,7 @@ function ProductTask({ t, builtIn, acts }: { t: Task; builtIn: string | null; ac
         compact
       />
       {open && (
-        <div id={id} className="flex flex-col gap-2 pb-2 pl-[var(--spacing-16)]">
+        <div id={id} className="flex flex-col gap-1 pb-2 pl-[var(--spacing-16)]">
           <PieceList rows={t.rows} productId={t.p.id} name={t.p.name} acts={acts} inset />
           {t.built && <TaskActions t={t} acts={acts} bare />}
         </div>
@@ -720,7 +838,7 @@ function CardHead({
   compact?: boolean;
 }) {
   return (
-    <div className={cn("flex items-center", compact ? "gap-4 py-3 pl-4 pr-3" : "gap-5 py-5 pl-6 pr-5")}>
+    <div className={cn("flex items-center", compact ? "gap-4 py-2 pl-4 pr-2" : "gap-4 py-4 pl-5 pr-4")}>
       {media}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="truncate text-sm font-semibold text-text-primary">{title}</span>
@@ -750,15 +868,20 @@ const initialsOf = (name: string) =>
 
 /** The product's picture; before there is one, its DS Avatar with its initials. */
 function Thumb({ src, alt, name, small }: { src?: string; alt: string; name: string; small?: boolean }) {
-  if (!src) return <Avatar initials={initialsOf(name)} size={small ? "sm" : "md"} />;
+  if (!src) return <Avatar initials={initialsOf(name)} size={small ? "xs" : "sm"} />;
   // eslint-disable-next-line @next/next/no-img-element -- the concept picture, our own image route
-  return <img src={src} alt={alt} className={cn(small ? "size-[32px]" : "size-[40px]", "shrink-0 rounded-lg object-cover")} />;
+  return <img src={src} alt={alt} className={cn(small ? "size-[24px]" : "size-[32px]", "shrink-0 rounded-lg object-cover")} />;
 }
 
+/** The build is stopped (D8): every mark of work in the conversation says so instead of spinning (the stop mark
+ *  beside the share; the line under a change and each piece's badge say "Stopped" in words). */
+const PausedContext = React.createContext(false);
+
 function Percent({ value }: { value: number }) {
+  const paused = React.useContext(PausedContext);
   return (
     <span className="flex items-center gap-3 text-sm tabular-nums text-text-secondary">
-      <Spinner size={16} />
+      {paused ? <Icon icon={StopIcon} size={16} className="text-[var(--color-icon-secondary)]" /> : <Spinner size={16} />}
       {`${value}%`}
     </span>
   );
@@ -774,12 +897,16 @@ function TaskMark({ t }: { t: Task }) {
 /** A built product's next step: look at it. What its checks noted is reviewed from its piece's row. */
 function TaskActions({ t, acts, bare }: { t: Task; acts: Acts; bare?: boolean }) {
   const has3d = t.rows.some((x) => x.key === "3d");
+  const goes: TabKey = has3d ? "3d" : "concept";
+  // Already on the canvas beside it: a button that changes nothing isn't offered (owner 2026-12-09, "Yes, fix them").
+  // On a phone the canvas is the other tab, so it stays the way there.
+  if (acts.inView?.productId === t.p.id && acts.inView.tab === goes) return null;
   return (
     <>
       {!bare && <Divider />}
-      <div className={cn("flex flex-wrap items-center gap-4", bare ? "px-4 pb-3" : "px-6 py-5")}>
-        <Button size="sm" hierarchy="secondary" onClick={() => acts.onOpen(t.p.id, has3d ? "3d" : "concept")}>
-          {has3d ? "Open the 3D model" : "Open the picture"}
+      <div className={cn("flex flex-wrap items-center gap-4", bare ? "px-4 pb-2" : "px-5 py-4")}>
+        <Button size="sm" hierarchy="secondary" onClick={() => acts.onOpen(t.p.id, goes)}>
+          {has3d ? "Open the 3D Module" : "Open the concept"}
         </Button>
       </div>
     </>
@@ -787,7 +914,8 @@ function TaskActions({ t, acts, bare }: { t: Task; acts: Acts; bare?: boolean })
 }
 
 /** The pieces as a list: a ready piece opens its tab; any other says where it stands in a DS Badge,
- *  with what can be done about it (Review, Try again · Free). Only what isn't ready is marked. */
+ *  with what can be done about it (Review, Try again — no price tag on it, owner 2026-12-08). Only what isn't ready is
+ *  marked. */
 function PieceList({
   rows,
   productId,
@@ -802,9 +930,9 @@ function PieceList({
   inset?: boolean;
 }) {
   return (
-    <ul aria-label={`Pieces of ${name}`} className={cn("flex flex-col", inset ? "px-4 pb-2" : "px-6 py-3")}>
+    <ul aria-label={`Pieces of ${name}`} className={cn("flex flex-col", inset ? "px-4 pb-1" : "px-5 py-1")}>
       {rows.map((row) => (
-        <li key={row.key} className="flex min-h-[40px] items-center gap-4">
+        <li key={row.key} className="flex min-h-[28px] items-center gap-4 [@media(pointer:coarse)]:min-h-[32px]">
           <span className={cn("min-w-0 flex-1 text-sm leading-sm", finished(row.state) ? "text-text-primary" : "text-text-secondary")}>
             {row.label}
             <span className="sr-only">{`, ${row.state === "review" ? issuesWords(row.issues ?? 1) : STATE_WORDS[row.state]}`}</span>
@@ -816,6 +944,11 @@ function PieceList({
   );
 }
 
+/** A piece row's controls at 24 px, so the list reads as one tight list (owner 2026-12-08: the rows under a product had
+ *  too much room between them); a touch screen keeps the DS small size. */
+const ROW_ICON = "size-[24px] [@media(pointer:coarse)]:size-[32px]";
+const ROW_BUTTON = "h-[24px] px-2 [@media(pointer:coarse)]:h-[32px]";
+
 const STATE_WORDS: Record<PieceState, string> = {
   ready: "ready",
   review: "1 issue",
@@ -826,11 +959,13 @@ const STATE_WORDS: Record<PieceState, string> = {
 
 /** The end of a piece's row: its state in a DS Badge, and what can be done with it now. */
 function PieceEnd({ row, productId, acts }: { row: PieceRow; productId: string; acts: Acts }) {
+  const paused = React.useContext(PausedContext);
   if (row.state === "ready") {
     return (
       <IconButton
         size="sm"
         hierarchy="ghost"
+        className={ROW_ICON}
         aria-label={`View the ${pieceWord(row.key)}`}
         title={`View the ${pieceWord(row.key)}`}
         icon={<Icon icon={ArrowRight01Icon} />}
@@ -847,6 +982,7 @@ function PieceEnd({ row, productId, acts }: { row: PieceRow; productId: string; 
         <Button
           size="sm"
           hierarchy="ghost"
+          className={ROW_BUTTON}
           aria-label={`Review the ${pieceWord(row.key)}`}
           onClick={() => acts.onReview({ productId, piece: row.key === "pcb" || row.key === "assembly" ? row.key : undefined })}
         >
@@ -860,14 +996,14 @@ function PieceEnd({ row, productId, acts }: { row: PieceRow; productId: string; 
       <span className="flex shrink-0 items-center gap-3">
         <Badge tone="error">Didn&apos;t finish</Badge>
         {row.retry && (
-          <Button size="sm" hierarchy="ghost" onClick={row.retry}>
+          <Button size="sm" hierarchy="ghost" className={ROW_BUTTON} onClick={row.retry}>
             Try again
-            <CreditBadge credits={0} />
           </Button>
         )}
       </span>
     );
   }
+  if (row.state === "building" && paused && row.key !== "concept") return <Badge tone="neutral">{`Stopped · ${row.progress}%`}</Badge>;
   if (row.state === "building") return <Badge tone="brand">{row.key === "concept" ? "Drawing" : `Building · ${row.progress}%`}</Badge>;
   return <Badge tone="neutral">Waiting</Badge>;
 }
@@ -879,7 +1015,7 @@ function ChangeBlock({ c, r, acts }: { c: RunChange; r: Run; acts: Acts }) {
   if (c.status === "proposed") return <ProposedChange c={c} r={r} />;
   if (c.status === "cancelled" && c.stopped) {
     return (
-      <p className="flex items-center gap-4 text-sm text-text-tertiary">
+      <p className="flex items-center gap-4 text-md leading-md text-text-tertiary">
         <Icon icon={Cancel01Icon} size={16} />
         Stopped. Nothing was charged.
       </p>
@@ -887,7 +1023,7 @@ function ChangeBlock({ c, r, acts }: { c: RunChange; r: Run; acts: Acts }) {
   }
   if (c.status === "cancelled" && !c.failed) {
     return (
-      <p className="flex items-center gap-4 text-sm text-text-tertiary">
+      <p className="flex items-center gap-4 text-md leading-md text-text-tertiary">
         <Icon icon={Cancel01Icon} size={16} />
         Change cancelled. Nothing was charged.
       </p>
@@ -971,13 +1107,31 @@ function ThinkingChange({ c }: { c: RunChange }) {
   );
 }
 
+/** IDEEZA AI thinking about the answers of a round (owner 2026-12-08: "it takes the answers, thinks, and asks again
+ *  if it needs to"): its own turn at the end of the conversation, the steps appearing one by one; the last stays at
+ *  work until it knows what is still open. */
+function ThinkingAnswers({ thinking }: { thinking: { at: number; steps: ThinkStep[] } }) {
+  const now = useTick(true);
+  const { done } = stepsAt(thinking.steps, thinking.at, now);
+  return (
+    <li className="flex flex-col gap-4">
+      <AiHead at={thinking.at} />
+      <section aria-label="Thinking about your answers" className="flex flex-col gap-4">
+        <p role="status" className="flex items-center gap-4 text-sm font-semibold text-text-secondary">
+          <Spinner size={16} />
+          Thinking about your answers
+        </p>
+        <ThinkSteps steps={thinking.steps} done={Math.min(done, thinking.steps.length - 1)} live />
+      </section>
+    </li>
+  );
+}
+
 /** "Thought for 5 s": how it was worked out, folded once it was, as AI chats keep their thinking. */
-function ThoughtFor({ c }: { c: RunChange }) {
+function ThoughtFor({ id, steps }: { id: string; steps: ThinkStep[] }) {
   const [open, setOpen] = React.useState(false);
-  const steps = c.thinking ?? [];
   if (!steps.length) return null;
   const secs = Math.max(1, Math.round(steps.reduce((s, x) => s + x.ms, 0) / 1000));
-  const id = `thought-${c.id}`;
   return (
     <div className="flex flex-col gap-4">
       <button
@@ -1017,8 +1171,8 @@ function ProposedChange({ c, r }: { c: RunChange; r: Run }) {
   const [fresh] = React.useState(() => !!c.thoughtAt && Date.now() - c.thoughtAt < 3000);
   const { shown, done } = useReveal(planWordsOf(c), fresh);
   return (
-    <div className="flex flex-col gap-5">
-      <ThoughtFor c={c} />
+    <div className="flex flex-col gap-4">
+      <ThoughtFor id={`thought-${c.id}`} steps={c.thinking ?? []} />
       <p className="text-md leading-md text-text-primary">
         {shown}
         <span className="sr-only">{done ? "" : " (writing)"}</span>
@@ -1031,10 +1185,10 @@ function ProposedChange({ c, r }: { c: RunChange; r: Run }) {
 /** The change card: what it redoes and keeps, priced before it runs. */
 function ChangeCard({ c, r }: { c: RunChange; r: Run }) {
   return (
-    <section aria-label={`Change to ${c.productName}`} className={cn(CARD, "gap-5 px-6 py-5")}>
+    <section aria-label={`Change to ${c.productName}`} className={cn(CARD, "gap-4 px-5 py-4")}>
       <span className="flex min-w-0 flex-col gap-1">
         <span className="text-sm text-text-tertiary">Change · {c.productName}</span>
-        <span className="text-md font-semibold text-text-primary">{c.summary}</span>
+        <span className="text-sm font-semibold text-text-primary">{c.summary}</span>
       </span>
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
         <dt className="text-text-tertiary">Redoes</dt>
@@ -1049,9 +1203,10 @@ function ChangeCard({ c, r }: { c: RunChange; r: Run }) {
         )}
       </dl>
       <div className="flex flex-wrap items-center gap-4">
-        <Button size="sm" onClick={() => r.confirmChange(c.id)}>
+        {/* Secondary: once built the page's one primary is Save / Publish (owner 2026-12-09: four brand fills at once). */}
+        <Button size="sm" hierarchy="secondary" onClick={() => r.confirmChange(c.id)}>
           Make the change
-          <CreditBadge credits={c.credits} onBrand />
+          <CreditBadge credits={c.credits} />
         </Button>
         <Button size="sm" hierarchy="ghost" onClick={() => r.cancelChange(c.id)}>
           Cancel
@@ -1088,10 +1243,16 @@ function RunningChange({ c, r, acts }: { c: RunChange; r: Run; acts: Acts }) {
   const progress = rows.length
     ? Math.round(rows.reduce((s, x) => s + (finished(x.state) ? 100 : x.state === "building" ? x.progress : 0), 0) / rows.length)
     : 0;
-  const now = c.phase === "drawing" ? `Drawing the new look of ${c.productName}` : `Redoing the ${names(c.redoes)}`;
+  const paused = React.useContext(PausedContext);
+  const now =
+    c.phase === "drawing"
+      ? `Drawing the new look of ${c.productName}`
+      : paused
+        ? `Stopped while redoing the ${names(c.redoes)}`
+        : `Redoing the ${names(c.redoes)}`;
   return (
     <section aria-label={`Change to ${c.productName}`} className={CARD}>
-      <div className="flex items-center gap-5 px-6 py-5">
+      <div className="flex items-center gap-4 px-5 py-4">
         <Thumb src={p?.imageUrl} alt={`Concept of ${c.productName}`} name={c.productName} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="truncate text-sm font-semibold text-text-primary">{c.summary}</span>
@@ -1099,10 +1260,7 @@ function RunningChange({ c, r, acts }: { c: RunChange; r: Run; acts: Acts }) {
         </span>
         <Percent value={progress} />
       </div>
-      <div className="px-6 pb-5">
-        <ProgressBar value={progress} label={`Change to ${c.productName}`} />
-      </div>
-      <Divider />
+      <ProgressBar size="sm" value={progress} label={`Change to ${c.productName}`} />
       <PieceList rows={rows} productId={c.productId} name={c.productName} acts={acts} />
     </section>
   );
@@ -1114,7 +1272,7 @@ function VersionCard({ c, v, r, acts }: { c: RunChange; v: RunVersion; r: Run; a
   const first = (c.redoes[0] ?? "3d") as TabKey;
   return (
     <section aria-label={`Version ${v.n} of ${c.productName}`} className={CARD}>
-      <div className="flex items-start gap-5 px-6 py-5">
+      <div className="flex items-start gap-4 px-5 py-4">
         <Thumb src={v.conceptImageUrl} alt={`Version ${v.n} of ${c.productName}`} name={c.productName} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex flex-wrap items-center gap-3">
@@ -1129,7 +1287,7 @@ function VersionCard({ c, v, r, acts }: { c: RunChange; v: RunVersion; r: Run; a
         </span>
       </div>
       <Divider />
-      <div className="flex flex-wrap items-center gap-4 px-6 py-5">
+      <div className="flex flex-wrap items-center gap-4 px-5 py-4">
         <Button size="sm" hierarchy="secondary" onClick={() => acts.onOpen(c.productId, first)}>
           {`View the ${pieceWord(first === "concept" ? "concept" : (first as BuildItemKind))}`}
         </Button>

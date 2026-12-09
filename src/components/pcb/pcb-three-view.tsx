@@ -12,6 +12,7 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
+import { useEditorPlace } from "@/components/manual/editor-place";
 import { usePcbState } from "@/lib/pcb/store";
 
 const PcbThreeViewImpl = dynamic(
@@ -39,23 +40,27 @@ const PcbThreeViewImpl = dynamic(
 export function PcbThreeView() {
   const state = usePcbState();
   const d = state.threeD;
+  // The AI workspace's view has its own bar where this line would sit.
+  const view = !!useEditorPlace()?.view;
   return (
     <div style={{ position: "absolute", inset: 0 }}>
       <PcbThreeViewImpl />
-      <div
-        style={{
-          position: "absolute",
-          bottom: 24,
-          left: "50%",
-          transform: "translateX(-50%)",
-          color: "#cdbbe6",
-          fontSize: "var(--font-size-sm)",
-          fontWeight: 500,
-          pointerEvents: "none",
-        }}
-      >
-        3D Module Preview · {d.material} · {d.boardThickness} · drag to orbit
-      </div>
+      {!view && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: 24,
+            left: "50%",
+            transform: "translateX(-50%)",
+            color: "#cdbbe6",
+            fontSize: "var(--font-size-sm)",
+            fontWeight: 500,
+            pointerEvents: "none",
+          }}
+        >
+          3D Module Preview · {d.material} · {d.boardThickness} · drag to orbit
+        </div>
+      )}
     </div>
   );
 }

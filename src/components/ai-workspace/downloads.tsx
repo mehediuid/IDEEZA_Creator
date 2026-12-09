@@ -6,11 +6,15 @@
 // and a download button where it can be taken now. A file that can't be taken
 // says why in words (#23): the piece is still building or didn't finish, the
 // board files are made in the PCB editor, or they wait for the maker's answer
-// about the power. The header's Download takes every ready file in one .zip.
+// about the power. The header's Download opens the list of files: each one on
+// its own, or Download all in one .zip (owner 2026-12-09).
 //
 // The files are the ones the product page offers (product-deliverables.tsx
 // `fileFor`), made from this product's own parts in this browser, plus the
-// build's generated 3D model for the main product.
+// build's generated 3D model for the main product. The firmware is the project
+// the Firmware tab shows (lib/code/firmware-project.ts): its files in their
+// folders, in one .zip (owner 2026-12-08: the firmware as it really is, not one
+// file).
 
 import * as React from "react";
 import { AlertCircleIcon, Download04Icon } from "@hugeicons/core-free-icons";
@@ -18,6 +22,7 @@ import { Icon } from "@/components/dashboard/icon";
 import { Badge, IconButton } from "@/components/ideeza";
 import { fileFor, modelFileOf, saveBlob, type DownloadFile } from "@/components/projects/product/product-deliverables";
 import { isSampleModel } from "@/lib/create/build-artifacts";
+import { firmwareProjectOf } from "@/lib/code/firmware-project";
 import type { BuildItem, BuildItemKind, BuildJob, BuildProduct } from "@/lib/create/history";
 import { makeZip, type ZipEntry } from "@/lib/data/zip";
 import { cn } from "@/lib/utils";
@@ -33,6 +38,8 @@ export type FileRow = {
   /** Set when it can be downloaded now. */
   text?: DownloadFile;
   glb?: { url: string; filename: string };
+  /** Set when it is several files taken as one .zip (the firmware project): each named with its folders. */
+  bundle?: { filename: string; entries: () => ZipEntry[] };
   /** Why it can't be downloaded now, in words. */
   reason?: string;
   size?: string;
@@ -84,7 +91,21 @@ export function fileRowsOf(job: BuildJob, product: BuildProduct, powerWaits: boo
   };
 
   textRow("parts", "parts", "Parts list", "CSV", "Every part, how many and what it does, to order from.");
-  textRow("code", "code", "Firmware", "Arduino sketch (.ino)", "The starter code for the board, ready to open and upload.");
+  const code = booked("code");
+  const project = code && !waitingOn(code) ? firmwareProjectOf(product) : null;
+  if (project) {
+    const folder = `${slugOf(product)}-firmware`;
+    const bytes = project.reduce((n, f) => n + new Blob([f.content]).size, 0);
+    rows.push({
+      key: "code",
+      piece: "code",
+      name: "Firmware",
+      format: "ZIP",
+      what: "The firmware project, its files in their folders, ready to open in PlatformIO and upload.",
+      bundle: { filename: `${folder}.zip`, entries: () => project.map((f) => ({ name: `${folder}/${f.name}`, data: f.content })) },
+      size: `PlatformIO project · ${project.length} files · ${sizeOf(bytes)}`,
+    });
+  } else textRow("code", "code", "Firmware", "Arduino sketch (.ino)", "The starter code for the board, ready to open and upload.");
   textRow("netlist", "pcb", "Netlist", "CSV", "Which pin connects to which, the board's wiring in a table.");
 
   const model = booked("3d");
@@ -130,6 +151,7 @@ export async function downloadAllFiles(rows: FileRow[], product: BuildProduct): 
   let lost = false;
   for (const row of rows) {
     if (row.text) entries.push({ name: row.text.filename, data: row.text.text() });
+    else if (row.bundle) entries.push(...row.bundle.entries());
     else if (row.glb) {
       try {
         const res = await fetch(row.glb.url);
@@ -140,16 +162,39 @@ export async function downloadAllFiles(rows: FileRow[], product: BuildProduct): 
       }
     }
   }
-  const slug =
-    (product.title || product.name)
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "product";
-  saveBlob(new Blob([makeZip(entries) as BlobPart], { type: "application/zip" }), `${slug}-files.zip`);
+  saveBlob(new Blob([makeZip(entries) as BlobPart], { type: "application/zip" }), `${slugOf(product)}-files.zip`);
   return !lost;
 }
 
-export const readyCount = (rows: FileRow[]) => rows.filter((r) => r.text || r.glb).length;
+/** One ready file on its own (the header's list): a file as it is, the firmware project as its .zip, the 3D model
+ *  fetched first. False when the 3D model couldn't be fetched. */
+export async function downloadFile(row: FileRow): Promise<boolean> {
+  if (row.text) {
+    saveBlob(new Blob([row.text.text()], { type: row.text.type }), row.text.filename);
+    return true;
+  }
+  if (row.bundle) {
+    saveBlob(new Blob([makeZip(row.bundle.entries()) as BlobPart], { type: "application/zip" }), row.bundle.filename);
+    return true;
+  }
+  if (!row.glb) return false;
+  try {
+    const res = await fetch(row.glb.url);
+    if (!res.ok) throw new Error(String(res.status));
+    saveBlob(await res.blob(), row.glb.filename);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const slugOf = (product: BuildProduct) =>
+  (product.title || product.name)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "product";
+
+export const readyCount = (rows: FileRow[]) => rows.filter((r) => r.text || r.glb || r.bundle).length;
 
 /** The dev flow's "Downloads n" list: in the right rail, or under the product without it. */
 export function Downloads({
@@ -184,10 +229,10 @@ export function Downloads({
       aria-labelledby={headingId}
       className={cn(
         "flex w-full flex-col",
-        rail ? "gap-6 border-b border-solid border-border px-[var(--spacing-9)] py-8" : "items-start gap-10",
+        rail ? "gap-4 border-b border-solid border-border px-[var(--spacing-6)] py-6" : "items-start gap-6",
       )}
     >
-      <h2 id={headingId} className={cn("flex items-center gap-3 font-semibold text-text-primary", rail ? "text-md" : "text-lg")}>
+      <h2 id={headingId} className={cn("flex items-center gap-3 font-semibold text-text-primary", rail ? "text-sm" : "text-sm")}>
         Downloads
         <Badge tone="neutral">
           {readyCount(rows)}
@@ -206,7 +251,7 @@ export function Downloads({
           return (
             <li key={row.key} className={cn("flex flex-col gap-2", rail ? "py-5" : "px-8 py-6")}>
               <div className="flex min-w-0 items-center gap-3">
-                <p className="min-w-0 flex-1 truncate text-md font-semibold text-text-primary">{row.name}</p>
+                <p className="min-w-0 flex-1 truncate text-sm font-semibold text-text-primary">{row.name}</p>
                 <Badge tone="neutral">{row.format}</Badge>
                 {issues > 0 && (
                   <Badge tone="warning" icon={<Icon icon={AlertCircleIcon} size={12} />}>
@@ -220,6 +265,18 @@ export function Downloads({
                     aria-label={`Download ${row.name.toLowerCase()}`}
                     icon={<Icon icon={Download04Icon} />}
                     onClick={() => row.text && saveBlob(new Blob([row.text.text()], { type: row.text.type }), row.text.filename)}
+                  />
+                )}
+                {row.bundle && (
+                  <IconButton
+                    size="sm"
+                    hierarchy="ghost"
+                    aria-label={`Download ${row.name.toLowerCase()}`}
+                    icon={<Icon icon={Download04Icon} />}
+                    onClick={() =>
+                      row.bundle &&
+                      saveBlob(new Blob([makeZip(row.bundle.entries()) as BlobPart], { type: "application/zip" }), row.bundle.filename)
+                    }
                   />
                 )}
                 {row.glb && (

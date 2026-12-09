@@ -53,16 +53,62 @@ import { readSettings, updateSettings, type SettingsV1 } from "@/lib/settings/pr
 import { useSettings } from "@/lib/settings/use-settings";
 import { useVideoJobs } from "@/components/video-jobs/video-jobs-provider";
 import { useHeld } from "@/lib/market/held";
+import { runNotices, runOnScreen, runsNeedingYou, withoutRuns, type RunLens } from "@/lib/ai-run/notices";
+import { runLensWith } from "@/lib/ai-run/run-lens";
+import { useAiRuns } from "@/lib/ai-run/store";
 
 /** The builds that need the maker, minus the one whose chat is open: it is already in front of
- *  them. The bell used to say "1 needs attention" about the very build on screen. */
+ *  them. The bell used to say "1 needs attention" about the very build on screen. An IDEEZA AI
+ *  run's build is left out: its run notices say it (one notice per moment). */
 export function useAttentionElsewhere(): BuildAttention[] {
   const pathname = usePathname();
   const { attentionBuilds } = useCreateHistory();
+  const runs = useAiRuns();
   return React.useMemo(() => {
     const open = pathname.startsWith("/chat/") ? pathname.split("/")[2] : null;
-    return open ? attentionBuilds.filter((a) => a.job.chatId !== open) : attentionBuilds;
-  }, [attentionBuilds, pathname]);
+    const builds = withoutRuns(attentionBuilds, runs);
+    return open ? builds.filter((a) => a.job.chatId !== open) : builds;
+  }, [attentionBuilds, runs, pathname]);
+}
+
+export type RunNoticeFeed = {
+  /** False until the stores and the clock are read: before it, "nothing" means "not known yet". */
+  ready: boolean;
+  /** Every run's notices, the run on screen's too. */
+  all: Notice[];
+  /** Less the run on screen (its page shows what it needs): what the bell, the pill and the orb say. */
+  elsewhere: Notice[];
+  /** The run on screen's own. */
+  onScreen: Notice[];
+  /** The chats of the runs that wait for the person, the one on screen aside (the AI orb's dot, D28). */
+  needYou: string[];
+  /** The engine's words, for the build pill's run line (runPillOf). */
+  lens: RunLens;
+};
+
+
+/** IDEEZA AI runs calling the person back (lib/ai-run/notices.ts): the bell's run notices, read from the
+ *  run, chat and build stores, with the run open on this page (web `/ai/<id>`, phone `/m/ai/chat/<id>`)
+ *  left out of what is said elsewhere. */
+export function useRunNotices(now: number): RunNoticeFeed {
+  const pathname = usePathname();
+  const runs = useAiRuns();
+  const { hydrated, chats, builds } = useCreateHistory();
+  const { projects } = useManualProjects();
+  const lens = React.useMemo(() => {
+    const names = new Map(projects.map((p) => [p.id, p.name.trim()]));
+    return runLensWith((job) => (job.projectId ? names.get(job.projectId) || undefined : undefined));
+  }, [projects]);
+  const all = React.useMemo(
+    () => (hydrated && now ? runNotices(runs, chats, builds, now, lens) : []),
+    [hydrated, now, runs, chats, builds, lens],
+  );
+  return React.useMemo(() => {
+    const open = runOnScreen(pathname);
+    const mine = (n: Notice) => !!open && n.id.startsWith(`run:${open}:`);
+    const elsewhere = all.filter((n) => !mine(n));
+    return { ready: hydrated && !!now, all, elsewhere, onScreen: all.filter(mine), needYou: runsNeedingYou(elsewhere), lens };
+  }, [all, pathname, lens, hydrated, now]);
 }
 
 // A clock that moves every half minute: auctions ending, credits expiring and quiet hours all
@@ -139,6 +185,9 @@ export type NoticeFeed = {
   settings: SettingsV1;
   /** Every notice the sources hold, as they wrote it (before the bell trims and masks). */
   all: Notice[];
+  /** Notices about the run on this page: left out of the bell (it is in front of the maker), but a
+   *  hidden tab's page is not seen, so the browser's pop-ups still say them. */
+  onScreen: Notice[];
   /** What the bell lists: newest first, hidden words masked. Nothing is left out by a setting. */
   list: Notice[];
   /** `list` under a heading per day once a day (one group with no heading otherwise). */
@@ -171,6 +220,7 @@ export function useNotices(): NoticeFeed {
   const payout = usePayout();
   const offer = useWelcomeOffer();
   const manufacturing = useManufacturingNews(now);
+  const runs = useRunNotices(now);
 
   const { hydrated: historyReady, getChat } = history;
   const all = React.useMemo<Notice[]>(() => {
@@ -215,6 +265,7 @@ export function useNotices(): NoticeFeed {
       ...commentNotices(shared, POST_ME.id, (id) => personOf(id).name),
       ...(payout ? payoutNotices(payout.methodLog) : []),
       ...manufacturingNotices(manufacturing.list, manufacturing.plantedAt),
+      ...runs.elsewhere,
     ];
   }, [
     now,
@@ -250,6 +301,7 @@ export function useNotices(): NoticeFeed {
     shared,
     payout,
     manufacturing,
+    runs.elsewhere,
   ]);
 
   const names = React.useMemo(() => new Map(projects.map((p) => [p.id, p.name.trim() || "Untitled project"])), [projects]);
@@ -274,6 +326,7 @@ export function useNotices(): NoticeFeed {
         reads.hydrated,
       settings,
       all,
+      onScreen: runs.onScreen,
       list,
       groups: groupNotices(list, popupModeOf(settings), now, settings.language.dateLocale),
       unread: unreadCount(all, keys, settings, now),
@@ -299,6 +352,7 @@ export function useNotices(): NoticeFeed {
     video.hydrated,
     manufacturing.hydrated,
     names,
+    runs,
   ]);
 }
 

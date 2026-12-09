@@ -27,7 +27,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AiMagicIcon, ArrowDown01Icon, Download04Icon, HandIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { Badge, Button, IconButton, Menu, buttonVariants, linkVariants } from "@/components/ideeza";
+import { Badge, Button, IconButton, Menu, buttonVariants, linkVariants, type MenuItem } from "@/components/ideeza";
 import { SaveStep } from "@/components/create/save-step";
 import { PublishDialog } from "@/components/projects/details/publish-dialog";
 import { useStatusOf } from "@/components/projects/saved-dialog";
@@ -39,23 +39,37 @@ import { useManualProjects } from "@/lib/manual/projects";
 import { useAiRuns } from "@/lib/ai-run/store";
 import { useCreateHistory } from "@/lib/create/history";
 import { cn } from "@/lib/utils";
+import type { IssueRow } from "@/lib/ai-run/status";
+import type { TabKey } from "@/lib/ai-run/store";
 import type { Run } from "./use-run";
-import { needsWordsOf } from "./needs";
-import { downloadAllFiles, fileRowsOf, readyCount } from "./downloads";
+import { SHOW } from "./view";
+import { PieceTabs, tabIconOf } from "./piece-tabs";
+import { issuesWords, needsWordsOf } from "./needs";
+import { downloadAllFiles, downloadFile, fileRowsOf, readyCount, type FileRow } from "./downloads";
+import { HAND_BAR_ID, useHandEdit } from "./hand-edit";
 
 export function WorkspaceHeader({
   r,
   productId,
   onProduct,
   onSteps,
+  tab,
+  onTab,
+  onIssue,
 }: {
   r: Run;
   /** "all" or a product id. */
   productId: string;
   onProduct: (id: string) => void;
   onSteps: () => void;
+  /** The agent view (D2): the piece in view, picked from the header's tabs. */
+  tab?: TabKey;
+  onTab?: (tab: TabKey) => void;
+  /** A tab's warning pressed: its explanation in the conversation, its piece in the chat box. */
+  onIssue?: (row: IssueRow, tab: TabKey) => void;
 }) {
   const [saving, setSaving] = React.useState(false);
+  const handEditing = !!useHandEdit()?.editing;
   const info = r.flow.saveInfo;
   const saved = info?.mode.kind === "saved" ? info.mode.project : null;
   const many = r.products.length > 1;
@@ -95,16 +109,50 @@ export function WorkspaceHeader({
   const waitsOnPower = (inView?.openQuestions ?? 0) > 0;
   const files = React.useMemo(() => (job && booked ? fileRowsOf(job, booked, waitsOnPower) : []), [job, booked, waitsOnPower]);
   const readyFiles = readyCount(files);
-  const [zipping, setZipping] = React.useState<"idle" | "busy" | "partial">("idle");
+  // What a download couldn't take: the 3D model is fetched first, the rest are made here.
+  const [lost, setLost] = React.useState<"all" | "one" | null>(null);
   const [publishing, setPublishing] = React.useState(false);
-  const downloadLabel =
-    readyFiles === 0 ? "Download: nothing is ready yet" : `Download ${readyFiles} ${readyFiles === 1 ? "file" : "files"} as a .zip`;
-  const download = async () => {
-    if (!inView?.booked || zipping === "busy") return;
-    setZipping("busy");
+  const zipping = React.useRef(false);
+  const downloadAll = async () => {
+    if (!inView?.booked || zipping.current) return;
+    zipping.current = true;
     const whole = await downloadAllFiles(files, inView.booked);
-    setZipping(whole ? "idle" : "partial");
+    zipping.current = false;
+    setLost(whole ? null : "all");
   };
+  const downloadOne = async (row: FileRow) => setLost((await downloadFile(row)) ? null : "one");
+  // Download is the icon alone (owner 2026-12-09: "Download 3 files" took the bar's room); it opens the product's files
+  // as a list: each its piece's icon, name and what it is, taken on its own; one not ready says why and waits; Download
+  // all, set apart under them, takes every ready one in one .zip.
+  const issueOn = (row: FileRow) =>
+    inView && row.piece
+      ? r.openIssues.filter((i) => i.productId === inView.id && (i.piece === "assembly" ? "3d" : i.piece) === row.piece).length
+      : 0;
+  const fileItems: MenuItem[] = [
+    ...files.map((row): MenuItem => {
+      const ready = !!(row.text || row.bundle || row.glb);
+      const what = [row.format, row.glb ? null : row.size];
+      const issues = ready ? issueOn(row) : 0;
+      return {
+        id: row.key,
+        label: row.name,
+        icon: <Icon icon={tabIconOf(row.piece ?? "parts")} size={20} />,
+        disabled: !ready,
+        hint: ready ? [...what, issues ? issuesWords(issues) : null].filter(Boolean).join(" · ") : row.reason,
+        onSelect: () => void downloadOne(row),
+      };
+    }),
+    {
+      id: "all",
+      label: "Download all",
+      icon: <Icon icon={Download04Icon} size={20} />,
+      divider: true,
+      disabled: readyFiles === 0,
+      hint: readyFiles === 0 ? "Nothing is ready yet." : `${readyFiles} ${readyFiles === 1 ? "file" : "files"} in one .zip`,
+      onSelect: () => void downloadAll(),
+    },
+  ];
+  const downloadLabel = `Download files, ${readyFiles} of ${files.length} ready`;
   // The dev flow's "1 needs you", as plain info, not a button (owner 2026-12-05): on All products every product's
   // questions and issues; inside a product only its own — the card above the composer is where they are acted on.
   const inScope = <T extends { productId: string }>(list: T[]) => (one && many ? list.filter((x) => x.productId === productId) : list);
@@ -121,7 +169,8 @@ export function WorkspaceHeader({
     <PublishButton project={saved} primary busy={busy} onOpen={() => setPublishing(true)} />
   ) : ready && info ? (
     <Button
-      size="md"
+      size="sm"
+      className={BAR_BUTTON}
       aria-haspopup="dialog"
       disabled={busy}
       title={busy ? "Save waits until the change finishes." : undefined}
@@ -135,28 +184,40 @@ export function WorkspaceHeader({
     <header
       className={cn(
         // A phone: the name and the buttons on the first line, the build's facts under it (review 2026-12-06: three
-        // lines of header left the work little room). From 768 one line: name, facts, buttons.
-        "grid min-h-[64px] shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-b border-solid border-border bg-bg-page px-6 py-3 md:gap-x-10 md:px-[var(--spacing-9)]",
-        "[grid-template-areas:'name_actions'_'facts_facts'] md:[grid-template-areas:'name_actions']",
+        // lines of header left the work little room). From 768 one line: name, facts, buttons. Compact (owner
+        // 2026-12-08: "the top bar as small as it can be"): 40 px, every control the DS small size.
+        "grid min-h-[40px] shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 border-b border-solid border-border bg-bg-page px-6 py-1 md:gap-x-8 md:px-6",
+        // The agent view (D2): the piece tabs sit between the name and the buttons, as the dev screen's one row, as long
+        // as the bar is 880 px wide (a 1024 screen with the app's sidebar folded; owner 2026-12-08: at about 1020 it went
+        // to two lines). It reads its own width, not the screen's: the app's sidebar open or folded changes it. Narrower,
+        // the tabs get a row of their own under them, so they never run into the buttons.
+        SHOW.headerFacts || handEditing
+          ? "[grid-template-areas:'name_actions'_'facts_facts'] md:[grid-template-areas:'name_actions']"
+          : "[grid-template-areas:'name_actions'_'tabs_tabs'] [@container(min-width:880px)]:grid-cols-[auto_minmax(0,1fr)_auto] [@container(min-width:880px)]:[grid-template-areas:'name_tabs_actions']",
       )}
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-10 gap-y-2 [grid-area:name] md:contents">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-10 gap-y-2 md:[grid-area:name]">
-          <div className="flex min-w-0 items-center gap-x-6">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-1 [grid-area:name] md:contents">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-1 md:[grid-area:name]">
+          <div className="flex min-w-0 items-center gap-x-4">
             {/* The idea's tile, as the dev flow's: its concept once drawn, else the AI mark. */}
             <span
               aria-hidden
-              className="hidden size-[40px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-bg-brand-subtle text-[var(--color-icon-brand)] md:inline-flex"
+              className="hidden size-[28px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-bg-brand-subtle text-[var(--color-icon-brand)] md:inline-flex"
             >
               {tile ? (
                 // eslint-disable-next-line @next/next/no-img-element -- our own image route
                 <img src={tile} alt="" className="block h-full w-full object-cover" />
               ) : (
-                <Icon icon={AiMagicIcon} size={20} />
+                <Icon icon={AiMagicIcon} size={16} />
               )}
             </span>
-            <div className="flex min-w-0 items-center gap-x-3">
+            <div className="flex min-w-0 items-center gap-x-2">
               <h1 className="flex min-w-0">
+                {/* While a piece is edited by hand nothing up here leads away from it (owner 2026-12-06: that one piece's
+                  work is done in the canvas and saved): the run's name and the product only, as words. */}
+                {handEditing ? (
+                  <span className="truncate text-md font-semibold leading-md text-text-primary">{name}</span>
+                ) : (
                 <Menu
                   label="Your AI runs"
                   items={[
@@ -176,19 +237,25 @@ export function WorkspaceHeader({
                       type="button"
                       {...t}
                       aria-label={`${name}: switch to another AI run`}
-                      className="-mx-3 -my-2 inline-flex min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-lg font-semibold leading-lg text-text-primary outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
+                      className="-mx-2 -my-1 inline-flex min-w-0 items-center gap-2 rounded-md px-2 py-1 text-md font-semibold leading-md text-text-primary outline-none transition-colors duration-fast hover:bg-bg-subtle focus-visible:ring-2 focus-visible:ring-border-focus"
                     >
                       <span className="truncate">{name}</span>
-                      <Icon icon={ArrowDown01Icon} size={16} className="shrink-0 text-[var(--color-icon-secondary)]" />
+                      <Icon icon={ArrowDown01Icon} size={14} className="shrink-0 text-[var(--color-icon-secondary)]" />
                     </button>
                   )}
                 />
+                )}
               </h1>
               {many && (
                 <>
-                  <span aria-hidden className="text-md text-text-tertiary">
+                  <span aria-hidden className="text-sm text-text-tertiary">
                     /
                   </span>
+                  {handEditing ? (
+                    <span className="min-w-0 max-w-[240px] truncate text-sm font-medium leading-sm text-text-secondary">
+                      {current?.name ?? "All products"}
+                    </span>
+                  ) : (
                   <Menu
                     label="Products"
                     items={[
@@ -216,6 +283,7 @@ export function WorkspaceHeader({
                       </button>
                     )}
                   />
+                  )}
                 </>
               )}
             </div>
@@ -223,11 +291,11 @@ export function WorkspaceHeader({
           {/* This build's facts, quiet, on the top line (owner 2026-12-05: the ring and the status line went — "not
             needed here" — and these moved up, so the header is one line): how long it took and waited, then Steps
             and costs, which lists every step and what it cost (#3 #21). */}
-          {r.job && (
-            <p className="hidden min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 text-md leading-md text-text-tertiary tabular-nums md:flex">
+          {SHOW.headerFacts && r.job && (
+            <p className="hidden min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 text-sm leading-sm text-text-tertiary tabular-nums md:flex">
               {built && <span>{built}</span>}
               {built && <Dot />}
-              <button type="button" aria-haspopup="dialog" onClick={onSteps} className={linkVariants({ size: "md" })}>
+              <button type="button" aria-haspopup="dialog" onClick={onSteps} className={linkVariants({ size: "sm" })}>
                 Steps and costs
               </button>
             </p>
@@ -235,7 +303,7 @@ export function WorkspaceHeader({
         </div>
       </div>
       {/* A phone: the facts on a line of their own under the name and the buttons. */}
-      {r.job && (
+      {SHOW.headerFacts && r.job && (
         <p className="flex min-w-0 flex-wrap items-baseline gap-x-3 text-sm leading-sm text-text-tertiary tabular-nums [grid-area:facts] md:hidden">
           {built && <span>{built}</span>}
           {built && <Dot />}
@@ -245,52 +313,84 @@ export function WorkspaceHeader({
         </p>
       )}
 
+      {/* The agent view's piece tabs (D2), for the product in view. Not while a piece is edited by hand: the canvas is
+        that piece's editor then, and the other pieces wait until Cancel or Save (owner 2026-12-06). */}
+      {!SHOW.tabRows && inView && tab && onTab && !handEditing && (
+        // Its own width decides how much each tab says (piece-tabs.tsx).
+        <div className="min-w-0 [container-type:inline-size] [grid-area:tabs]">
+          <PieceTabs
+            product={inView}
+            tab={tab}
+            onTab={onTab}
+            issues={r.openIssues.filter((i) => i.productId === inView.id)}
+            onIssue={(row, t) => onIssue?.(row, t)}
+            paused={r.paused}
+          />
+        </div>
+      )}
+
       {/* The first line's end: the buttons. On a phone this goes under the status, so the primary never runs off the screen. */}
-      <div className="flex min-w-0 items-center justify-end gap-x-10 [grid-area:actions]">
-        <div className="flex items-center gap-4">
+      <div className="flex min-w-0 items-center justify-end gap-x-8 [grid-area:actions]">
+        <div className="flex items-center gap-2">
           {/* On a phone the Chat tab carries the count. */}
-          {needsInfo && <span className="hidden md:inline-flex">{needsInfo}</span>}
-          {one && r.job && (
+          {SHOW.headerFacts && needsInfo && <span className="hidden md:inline-flex">{needsInfo}</span>}
+          {/* While a piece is edited by hand the editor's Cancel · Save (at the end) are the only ones: Download and Save wait. */}
+          {one && r.job && !handEditing && (
             <>
-              {/* A phone: the icon alone, so the name keeps the line (its label says the rest). */}
-              <IconButton
-                size="md"
-                hierarchy="secondary"
-                className="md:hidden"
-                disabled={readyFiles === 0}
-                aria-label={downloadLabel}
-                icon={<Icon icon={Download04Icon} />}
-                onClick={download}
-              />
-              <Button
-                type="button"
-                hierarchy="secondary"
-                size="md"
-                className="hidden md:inline-flex"
-                disabled={readyFiles === 0}
-                loading={zipping === "busy"}
-                aria-label={downloadLabel}
-                iconLeading={<Icon icon={Download04Icon} size={16} />}
-                onClick={download}
-              >
-                Download
-              </Button>
+              {/* The icon alone at every width (owner 2026-12-09); the list says what each file is. It opens even with
+                  nothing ready, to say why each one waits. */}
+              {files.length > 0 && (
+                <Menu
+                  label={`Files of ${inView?.name ?? "the product"}`}
+                  align="end"
+                  items={fileItems}
+                  trigger={(props) => (
+                    <IconButton
+                      {...props}
+                      size="sm"
+                      hierarchy="secondary"
+                      className={BAR_ICON}
+                      aria-label={downloadLabel}
+                      title="Download"
+                      icon={<Icon icon={Download04Icon} />}
+                    />
+                  )}
+                />
+              )}
             </>
           )}
-          {next}
+          {/* No theme switch and no sliders up here (owner 2026-12-09, "Yes, fix them"): the theme is the app's own setting
+              (the account menu, Settings › Appearance), and the sliders opened the same drawer as the chat box's Steps and
+              costs — two buttons for one thing. The header's end is the work's own: Download and Save. */}
+          {/* While a piece is edited by hand: what is edited · Cancel · Save, from the editor (HAND_BAR_ID). */}
+          {handEditing ? <div id={HAND_BAR_ID} className="flex min-w-0 items-center gap-4" /> : next}
         </div>
       </div>
-      {zipping === "partial" && (
+      {lost && (
         <p role="alert" className="text-sm text-text-error [grid-column:1/-1]">
-          The 3D model couldn&apos;t be added; the other files are in the .zip.
+          {lost === "all"
+            ? "The 3D model couldn't be added; the other files are in the .zip."
+            : "The 3D model couldn't be downloaded. Try again."}
         </p>
       )}
 
-      {r.job && info && <SaveStep open={saving} job={r.job} info={info} onClose={() => setSaving(false)} />}
+      {r.job && info && (
+        <SaveStep
+          open={saving}
+          job={r.job}
+          info={info}
+          onClose={() => setSaving(false)}
+        />
+      )}
       {saved && publishing && <PublishFor project={saved} onClose={() => setPublishing(false)} />}
     </header>
   );
 }
+
+/** The top bar's buttons at the piece tabs' size (owner 2026-12-08: "Save the same style, the same size — no need to
+ *  make it big"): 28 px, the tabs' corner, 12 px words (the DS small button's), so the bar is one even line. */
+const BAR_BUTTON = "h-[28px] rounded-[var(--radius-md)] px-3";
+const BAR_ICON = "size-[28px] rounded-[var(--radius-md)]";
 
 /** The quiet separator between a build's facts. */
 function Dot() {
@@ -319,14 +419,15 @@ function PublishButton({
   // Already out (private, given or for sale): the project page is where it lives now.
   if (!options) {
     return (
-      <Link href={`/projects/${project.id}`} className={buttonVariants({ size: "md", hierarchy: primary ? "primary" : "secondary" })}>
+      <Link href={`/projects/${project.id}`} className={cn(buttonVariants({ size: "sm", hierarchy: primary ? "primary" : "secondary" }), BAR_BUTTON)}>
         Open project
       </Link>
     );
   }
   return (
     <Button
-      size="md"
+      size="sm"
+      className={BAR_BUTTON}
       hierarchy={primary ? "primary" : "secondary"}
       aria-haspopup="dialog"
       disabled={busy}

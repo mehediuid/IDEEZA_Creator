@@ -5,7 +5,7 @@
 // their first product. On a phone it is one slim strip in the layout's flow, never over the
 // content: above the tab row on the five tabs (tab-bar.tsx), and above the foot on the screens
 // where a step happens (screen.tsx, `isGuideScreen`). It says how far along they are and the step
-// to do now — "Your first product · 2 of 7" over "Answer the AI's question" — and moves on by
+// to do now — "Your first product · 2 of 7" over "Answer its questions" — and moves on by
 // itself when they have done it (the web's facts, use-guide.ts). A tap opens the guide's sheet:
 // the step in full (or what the app is doing while it works), every step with what is done, the
 // editor marked "On a computer", and Take me there when the step happens on another screen. ✕
@@ -32,7 +32,7 @@ import { Sheet } from "../kit/sheet";
 import { useToast } from "../kit/toast";
 import { T } from "../type";
 import { isGuideScreen, useGuideOn, usePhoneGuide, type PhoneGuide } from "./use-guide";
-import { GUIDE_DONE, ON_A_COMPUTER, phoneStepWords } from "./words";
+import { GUIDE_DONE, ON_A_COMPUTER, phoneStepTitle, phoneStepWords } from "./words";
 
 /** The strip, while the guide is on. `at`: above the tab row, or above a screen's foot. */
 export function GuideStrip({ at }: { at: "tabs" | "screen" }) {
@@ -71,7 +71,7 @@ function Strip({ at }: { at: "tabs" | "screen" }) {
       <Icon icon={now ? Compass01Icon : CheckmarkCircle02Icon} size={20} />
     </span>
   );
-  const said = now ? `${GUIDE_TITLE}, step ${now.index + 1} of ${now.total}: ${now.step.title}` : GUIDE_DONE.title;
+  const said = now ? `${GUIDE_TITLE}, step ${now.index + 1} of ${now.total}: ${phoneStepTitle(now.step)}` : GUIDE_DONE.title;
 
   return (
     <div className={cn("px-8", at === "tabs" ? "pt-4" : "pb-4")}>
@@ -93,7 +93,7 @@ function Strip({ at }: { at: "tabs" | "screen" }) {
                 <span className={cn(T.meta, "truncate tabular-nums")}>
                   {GUIDE_TITLE} · {now.index + 1} of {now.total}
                 </span>
-                <span className={cn(T.rowTitle, "truncate")}>{now.step.title}</span>
+                <span className={cn(T.rowTitle, "truncate")}>{phoneStepTitle(now.step)}</span>
               </>
             ) : (
               <span className={cn(T.rowTitle, "truncate")}>{GUIDE_DONE.title}</span>
@@ -171,7 +171,7 @@ function GuideSheet({ open, onClose, guide }: { open: boolean; onClose: () => vo
     >
       <ProgressBar value={(now.index / now.total) * 100} label={`${now.index} of ${now.total} steps done`} />
       <div className="flex flex-col gap-2">
-        <h3 className={T.section}>{now.step.title}</h3>
+        <h3 className={T.section}>{phoneStepTitle(now.step)}</h3>
         <p className={cn(T.body, "flex items-start gap-4")}>
           {now.waiting && (
             <span className="mt-1 inline-flex shrink-0">
@@ -224,7 +224,7 @@ function StepList({ guide }: { guide: PhoneGuide }) {
               )}
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className={cn(T.rowTitle, state === "next" || state === "computer" ? "text-text-secondary" : undefined)}>{s.title}</span>
+              <span className={cn(T.rowTitle, state === "next" || state === "computer" ? "text-text-secondary" : undefined)}>{phoneStepTitle(s)}</span>
               {n === 0 && <span className={T.meta}>{ON_A_COMPUTER}</span>}
             </span>
             {state !== "computer" && <span className="sr-only">{state === "done" ? "(done)" : state === "now" ? "(now)" : "(to do)"}</span>}

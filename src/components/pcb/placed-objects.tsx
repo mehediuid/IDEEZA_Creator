@@ -9,7 +9,7 @@
 import * as React from "react";
 import { usePcbActions, usePcbState } from "@/lib/pcb/store";
 import type { CanvasObject } from "@/lib/pcb/types";
-import { isSelectable, PLACE_TOOLS, isDraftTool, isPolyTool } from "@/lib/pcb/types";
+import { isSelectable, layerShown, PLACE_TOOLS, isDraftTool, isPolyTool } from "@/lib/pcb/types";
 import { planTrackPath } from "@/lib/pcb/route-path";
 
 
@@ -72,7 +72,9 @@ const AREA_EDGE: Record<string, string> = {
 
 // The symbol geometry lives in lib/pcb/glyphs.tsx so non-editor surfaces can
 // draw a real symbol without importing this module's store dependencies.
-import { GLYPHS, supplyGlyph } from "@/lib/pcb/glyphs";
+import { GLYPHS, icSymbolGlyph, landGlyph, supplyGlyph, wireLabelGlyph } from "@/lib/pcb/glyphs";
+import { icSymbolOf, leadOf } from "@/lib/pcb/ic-symbol";
+import { landFrom, landReach } from "@/lib/pcb/build-land";
 export { GLYPHS, glyphFor } from "@/lib/pcb/glyphs";
 
 const WIRE_KINDS = new Set(["wire", "bus", "track", "dimension", "diffPair", "lengthTune", "polyline", "line", "ratsnest"]);
@@ -159,9 +161,15 @@ export function PlacedObjects() {
   );
   const layerMap = React.useMemo(() => {
     const m = new Map<string, { color: string; visible: boolean; transparency: number }>();
-    state.pcbLayers.forEach((l) => m.set(l.id, { color: l.color, visible: l.visible, transparency: l.transparency }));
+    state.pcbLayers.forEach((l) => m.set(l.id, { color: l.color, visible: layerShown(state, l), transparency: l.transparency }));
     return m;
-  }, [state.pcbLayers]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads only the two layer fields of the state
+  }, [state.pcbLayers, state.viewHiddenLayers]);
+  // The top silkscreen's colour (null while it is hidden): a real land draws its outline and pin-1 mark in it.
+  const silkColor = React.useMemo(() => {
+    const l = layerMap.get("topSilk");
+    return l && !l.visible ? null : l?.color ?? "var(--color-pcb-silk-top)";
+  }, [layerMap]);
   // Net → color map (Phase 2). Net color, when assigned, overrides layer color.
   const netMap = React.useMemo(() => {
     const m = new Map<string, string>();
@@ -306,6 +314,8 @@ export function PlacedObjects() {
                   stroke={stroke}
                   strokeWidth={w}
                   strokeLinecap="round"
+                  // A block's frame on the build's sheet is dashed, as a drawing marks a group of parts.
+                  strokeDasharray={(o.props as Record<string, unknown> | undefined)?.dash ? "6 4" : undefined}
                   pointerEvents="none"
                   style={{
                     // A CSS variable only resolves in `style`; as the SVG
@@ -359,8 +369,32 @@ export function PlacedObjects() {
         </g>
       </svg>
 
+      {/* A design-check finding picked from the AI workspace: the place it is about, framed as a picked part is framed,
+          while that pick holds (the same selection array: any other pick ends it). */}
+      {state.findingMark?.frame && state.findingMark.ids === state.selectedIds && (() => {
+        const b = state.findingMark.box;
+        return (
+          <svg
+            aria-hidden
+            style={{
+              position: "absolute",
+              left: b.minX,
+              top: b.minY,
+              width: b.maxX - b.minX,
+              height: b.maxY - b.minY,
+              maxWidth: "none",
+              overflow: "visible",
+              pointerEvents: "none",
+              zIndex: 6,
+            }}
+          >
+            <rect x={0} y={0} width={b.maxX - b.minX} height={b.maxY - b.minY} fill="none" stroke={SELECTED} strokeWidth={1.8} strokeDasharray="4 3" />
+          </svg>
+        );
+      })()}
       {/* cross-probe arrival ring — keyed by nonce so a repeat probe restarts it */}
-      {probe && (() => {
+      {probe?.at && <div key={probe.nonce} className="ix-probe" style={{ left: probe.at.x - 34, top: probe.at.y - 34, width: 68, height: 68, zIndex: 7 }} />}
+      {probe && !probe.at && (() => {
         const t = state.objects.find((o) => o.id === probe.id);
         if (!t || !inScope(t)) return null;
         const cx = WIRE_KINDS.has(t.kind) ? ((t.x + (t.endX ?? t.x)) / 2) : t.x;
@@ -435,6 +469,7 @@ export function PlacedObjects() {
           standardColor={
             (state.mode === "schematic" ? SCHEM_DRAW_COLOR[o.kind] : undefined) ?? DRAW_COLOR[o.kind]
           }
+          silkColor={silkColor}
           designatorActive={selectedSet.has(o.id) && state.selSub === "designator"}
           toolArmed={toolArmed}
           hovered={isHovered(o.id) && !selectedSet.has(o.id)}
@@ -831,7 +866,7 @@ function DraftLine() {
 // Component-family kinds whose floating label is the Designator child object.
 const DESIGNATOR_KINDS = new Set([
   "component", "resistor", "capacitor", "inductor", "diode", "ic", "connector",
-  "fp0805", "fpSOD123", "fpSOT23", "fpSOIC8",
+  "fp0805", "fpSOD123", "fpSOT23", "fpSOIC8", "fpLand",
 ]);
 
 function PlacedGlyph({
@@ -842,6 +877,7 @@ function PlacedGlyph({
   dimmed,
   layerColor,
   standardColor,
+  silkColor,
   designatorActive,
   toolArmed,
   hovered,
@@ -862,6 +898,8 @@ function PlacedGlyph({
    *  sheet and the board have their own sets, and only the parent knows which
    *  is in play. The glyph used to read the board's map in either view. */
   standardColor?: string;
+  /** The top silkscreen's colour on the board, null while that layer is hidden: a real land draws its outline in it. */
+  silkColor?: string | null;
   designatorActive?: boolean;
   toolArmed?: boolean;
   hovered?: boolean;
@@ -897,6 +935,17 @@ function PlacedGlyph({
   const fillCol = fillOn ? String(sp.fillColor ?? "#FFFFFF") : "none";
   const strokeCol = lineOn ? "currentColor" : "none";
   const rx = Math.max(0, Math.min(Number(sp.roundRadius) || 0, 10));
+  // The build's sheet draws its ICs as real symbols: the symbol draws each lead, so the pin at its tip draws nothing;
+  // a net's name sits on its wire.
+  if (obj.kind === "pin" && sp.lead === true) return null;
+  const sym = obj.kind === "ic" ? icSymbolOf(sp) : null;
+  const onWire = obj.kind === "net" && (sp.side === "left" || sp.side === "right") ? (sp.side as "left" | "right") : null;
+  // A part the build placed in its real package draws that land at its true size.
+  const land = obj.kind === "fpLand" ? landFrom(sp.land) : null;
+  const reach = land ? landReach(land) : null;
+  const landSilk = silkColor === undefined ? "var(--color-pcb-silk-top)" : silkColor;
+  const hw = sym ? sym.w / 2 + leadOf(sym) + 2 : reach ? reach.hw + 2 : 24;
+  const hh = sym ? sym.h / 2 + 2 : reach ? reach.hh + 2 : 24;
   if (obj.kind === "text") {
     return (
       <div
@@ -913,6 +962,9 @@ function PlacedGlyph({
           top: obj.y,
           transform: `rotate(${rotation}deg)`,
           transformOrigin: "0 0",
+          // One line, as it is typed (an input edits it): the layer it sits in has no width, so a text of two words
+          // broke after every word (a board's silkscreen name ran off the board).
+          whiteSpace: "nowrap",
           padding: "2px 6px",
           fontSize: 12,
           fontFamily: "var(--font-family-body)",
@@ -961,10 +1013,10 @@ function PlacedGlyph({
       {...hoverProps}
       style={{
         position: "absolute",
-        left: obj.x - 24,
-        top: obj.y - 24,
-        width: 48,
-        height: 48,
+        left: obj.x - hw,
+        top: obj.y - hh,
+        width: 2 * hw,
+        height: 2 * hh,
         transform: `rotate(${rotation}deg) scale(${fx}, ${fy})`,
         transformOrigin: "50% 50%",
         // Hovering takes the accent into the glyph's own colour — every part of
@@ -996,10 +1048,16 @@ function PlacedGlyph({
         transition: "background .12s ease-out, outline-color .12s ease-out, color .12s ease-out",
         zIndex: 2,
       }}
-      title={obj.text ? `${obj.text} · ${obj.kind}` : obj.kind}
+      title={land ? `${obj.text ? `${obj.text} · ` : ""}${land.name}` : obj.text ? `${obj.text} · ${obj.kind}` : obj.kind}
     >
-      <svg viewBox="-24 -24 48 48" width="48" height="48">
-        {fillable ? (
+      <svg viewBox={`${-hw} ${-hh} ${2 * hw} ${2 * hh}`} width={2 * hw} height={2 * hh} style={sym || onWire ? { overflow: "visible" } : undefined}>
+        {sym ? (
+          icSymbolGlyph(sym, obj.text, String(sp.value ?? obj.comment ?? ""))
+        ) : land ? (
+          landGlyph(land, landSilk)
+        ) : onWire ? (
+          wireLabelGlyph(obj.text ?? "", onWire, typeof sp.size === "number" ? sp.size : undefined)
+        ) : fillable ? (
           obj.kind === "rectangle" ? (
             <rect x={-14} y={-10} width={28} height={20} rx={rx} stroke={strokeCol} strokeWidth={1.7} fill={fillCol} />
           ) : obj.kind === "circle" ? (
@@ -1011,11 +1069,19 @@ function PlacedGlyph({
           // Supply rail — the name sits above the arrow, so it is drawn inside
           // the symbol (not by the generic label below) and follows obj.text.
           supplyGlyph(obj.text || "+5V")
+        ) : obj.kind === "via" && (obj.props as Record<string, unknown> | undefined)?.gen === "route" ? (
+          // A via the build's routing put in is drawn at its real size (mil → px, 1 mm = 10 px) beside the
+          // tracks it joins: a copper ring around its drill.
+          (() => {
+            const outer = (obj.width ?? 24) * 0.254;
+            const hole = Math.min(outer * 0.7, (obj.drill ?? 12) * 0.254);
+            return <circle cx={0} cy={0} r={(outer + hole) / 4} stroke="currentColor" strokeWidth={(outer - hole) / 2} fill="none" />;
+          })()
         ) : (
           GLYPHS[obj.kind] ?? <circle cx={0} cy={0} r={6} fill="currentColor" />
         )}
       </svg>
-      {obj.text && obj.kind !== "vcc5v" && (() => {
+      {obj.text && obj.kind !== "vcc5v" && !sym && !onWire && (() => {
         const isDesig = DESIGNATOR_KINDS.has(obj.kind);
         const p = obj.props ?? {};
         const dx = Number(p.desig_x ?? 0);
@@ -1032,7 +1098,7 @@ function PlacedGlyph({
               right: 0,
               textAlign: "center",
               fontSize: 9,
-              color: designatorActive ? "var(--color-violet-600)" : (silk ?? "currentColor"),
+              color: designatorActive ? "var(--color-violet-600)" : (silk ?? (land ? landSilk ?? "currentColor" : "currentColor")),
               pointerEvents: isDesig ? "auto" : "none",
               cursor: isDesig ? "pointer" : undefined,
               outline: designatorActive ? "1px dashed var(--color-violet-600)" : undefined,

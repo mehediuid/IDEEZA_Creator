@@ -26,7 +26,7 @@ import { Icon } from "@/components/dashboard/icon";
 import { Button } from "@/components/ideeza/button";
 import { PopoverArrow } from "@/components/ideeza/popover";
 import { updatePhone } from "@/lib/account/phone";
-import { CONCEPT_COST } from "@/lib/create/credits";
+import { WHOLE_PRODUCT_COSTS } from "@/lib/create/pieces";
 import { cn } from "@/lib/utils";
 import { useToast } from "../kit/toast";
 import { TAB_ATTR } from "../tab-bar";
@@ -46,7 +46,7 @@ const STOPS: readonly { href: string; title: string; body: string }[] = [
   {
     href: "/m/ai",
     title: "AI",
-    body: `Describe what you want to make in plain words, and AI draws the concept. A concept uses ${CONCEPT_COST} ${CONCEPT_COST === 1 ? "credit" : "credits"}.`,
+    body: `Describe what you want to make in plain words. AI asks what it needs, then makes the whole product. A product costs ${WHOLE_PRODUCT_COSTS} credits, charged once at Start.`,
   },
   {
     href: "/m/messages",

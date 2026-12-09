@@ -13,6 +13,7 @@ import { usePcbActions, usePcbState } from "@/lib/pcb/store";
 import { SCHEM_TOOLS, PCB_TOOLS } from "@/components/pcb/canvas-area";
 import { Splitter } from "@/components/pcb/splitter";
 import { buildToolLabels, toolLabel } from "@/lib/pcb/tool-labels";
+import { useEditorRail } from "@/components/manual/editor-place";
 
 const UPLOAD_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="var(--color-violet-600)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 10.8V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6.8l2 3.2H7z"/></svg>';
@@ -34,8 +35,17 @@ const EYE_OFF_SVG =
 // strip is where you PICK the active layer and flick visibility; the right
 // panel's Layer tab keeps the settings (colour · transparency · lock), so the
 // two don't duplicate each other.
+// Where the canvas column starts: after the module rail (none inside IDEEZA AI's canvas) and the left panel while it
+// shows (a folded navigator used to leave its width empty under the canvas).
+function useLeftEdge() {
+  const state = usePcbState();
+  const rail = useEditorRail();
+  return state.viewTog["Left-Side panel"] !== false ? rail + state.panelSizes.left : rail;
+}
+
 function LayerStrip() {
   const state = usePcbState();
+  const left = useLeftEdge();
   const actions = usePcbActions();
   // UIUX-55 — with the right panel open the strip runs out of room. Chips can't
   // shrink (a half-word layer name is worse than a scroll), so the row scrolls
@@ -74,7 +84,7 @@ function LayerStrip() {
       style={{
         position: "absolute",
         bottom: 36 + (state.bottomOpen ? state.panelSizes.bottom : 0),
-        left: 74 + state.panelSizes.left,
+        left,
         right: state.panelSizes.right,
         height: 34,
         display: "flex",
@@ -160,6 +170,7 @@ function LayerStrip() {
 
 export function BottomBar() {
   const state = usePcbState();
+  const left = useLeftEdge();
   // Same labels the palette shows, so the status bar stops printing raw ids.
   const toolLabels = React.useMemo(() => buildToolLabels(SCHEM_TOOLS, PCB_TOOLS), []);
   const toolName = toolLabel(state.tool, toolLabels, state.placeText);
@@ -177,7 +188,7 @@ export function BottomBar() {
           style={{
             position: "absolute",
             bottom: 36,
-            left: 74 + state.panelSizes.left,
+            left,
             right: state.panelSizes.right,
             height: state.panelSizes.bottom,
             background: "var(--color-bg-surface)",

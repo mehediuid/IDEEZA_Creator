@@ -6,10 +6,14 @@
 import { DsIcon } from "@/lib/pcb/icons";
 import { buildRail } from "@/lib/pcb/data";
 import { useStepNav, RAIL_KEY_TO_STEP } from "@/components/manual/use-step-nav";
+import { useEditorPlace } from "@/components/manual/editor-place";
 
 export function ThreeRail({ topOffset = 132 }: { topOffset?: number } = {}) {
   const items = buildRail(null, "3d");
-  const { go: goStep, activeProject } = useStepNav();
+  const { go: goStep, activeProject, lockedOf } = useStepNav();
+  // Inside IDEEZA AI's canvas (Edit manually) the editor is for one piece: no rail to the other steps.
+  const inPlace = useEditorPlace() !== null;
+  if (inPlace) return null;
 
   return (
     <div
@@ -30,10 +34,12 @@ export function ThreeRail({ topOffset = 132 }: { topOffset?: number } = {}) {
       }}
     >
       {items.map((r) => {
+        const step = RAIL_KEY_TO_STEP[r.key];
         const go = () => {
-          const step = RAIL_KEY_TO_STEP[r.key];
           if (step && r.key !== "3d" && activeProject) goStep(step);
         };
+        // Opened from IDEEZA AI's Edit manually: the other steps are shut, with the reason.
+        const shut = step && r.key !== "3d" ? lockedOf(step) : null;
         // Keyboard- and screen-reader-reachable, like the PCB rail.
         return (
         <div
@@ -41,6 +47,8 @@ export function ThreeRail({ topOffset = 132 }: { topOffset?: number } = {}) {
           role="link"
           tabIndex={0}
           aria-current={r.key === "3d" ? "step" : undefined}
+          aria-disabled={shut ? true : undefined}
+          title={shut ?? undefined}
           className="ix-nav"
           data-tour={`rail-${r.key}`}
           onClick={go}
@@ -52,8 +60,8 @@ export function ThreeRail({ topOffset = 132 }: { topOffset?: number } = {}) {
             gap: "var(--spacing-2)",
             padding: "var(--spacing-4) var(--spacing-0)",
             width: "100%",
-            cursor: r.cursor,
-            opacity: r.opacity,
+            cursor: shut ? "not-allowed" : r.cursor,
+            opacity: shut ? "var(--opacity-disabled)" : r.opacity,
           }}
         >
           <div

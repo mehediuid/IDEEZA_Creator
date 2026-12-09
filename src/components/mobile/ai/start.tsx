@@ -19,13 +19,24 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { AiMagicIcon, Clock01Icon, Coins01Icon, Refresh01Icon } from "@hugeicons/core-free-icons";
+import { AiMagicIcon, Clock01Icon, Coins01Icon, FolderEditIcon, Refresh01Icon, WifiDisconnected01Icon } from "@hugeicons/core-free-icons";
+import Link from "next/link";
 import { Icon } from "@/components/dashboard/icon";
 import { IdeezaLogo } from "@/components/brand/ideeza-logo";
-import { Button } from "@/components/ideeza/button";
+import { Button, buttonVariants } from "@/components/ideeza/button";
 import { Tag } from "@/components/ideeza/tag";
-import { CONCEPT_COST, useCredits } from "@/lib/create/credits";
-import { ITEM_KINDS, ITEM_LABELS, useCreateHistory } from "@/lib/create/history";
+import { useCredits } from "@/lib/create/credits";
+import { useCreateHistory } from "@/lib/create/history";
+import { wholeProductCost } from "@/lib/create/pieces";
+import { QUALITY_INFO } from "@/lib/create/quality";
+import { runningLow } from "@/lib/create/credit-limits";
+import { draftsAllowed } from "@/lib/create/upsell";
+import { useSettings } from "@/lib/settings/use-settings";
+import { PIECE_NAME, PIECE_ORDER } from "@/lib/ai-run/status";
+import { useDraftRoom } from "@/components/projects/project-limit";
+import { useOnline } from "../kit/states";
+import { beginRun } from "@/lib/ai-run/store";
+import { PHONE_RUNS } from "@/lib/mobile-ai/runs";
 import type { PromptImage } from "@/components/dashboard/prompt-card";
 import { IDEAS, IDEAS_SHOWN, ideasAt } from "@/lib/mobile-ai/flow";
 import { Screen } from "../screen";
@@ -38,7 +49,6 @@ import { BuyCreditsSheet } from "./buy-credits-sheet";
 import { PromptBox } from "./prompt-box";
 import { QualityPicker, useLastQuality } from "./quality";
 
-const PIECES_SHOWN = ITEM_KINDS.filter((k) => k !== "parts");
 
 export function AiStart() {
   const router = useRouter();
@@ -62,15 +72,28 @@ export function AiStart() {
   const [offset, setOffset] = React.useState(0);
   const [menu, setMenu] = React.useState(false);
   const [buying, setBuying] = React.useState(false);
-  const canRender = !hydrated || balance >= CONCEPT_COST;
+  // One price, the whole product (CL-090): Start on the plan charges it; the box waits while it can't be paid.
+  const price = wholeProductCost(quality);
+  const canPay = !hydrated || balance >= price;
+  const drafts = useDraftRoom();
+  const { lowAt } = useSettings().credits;
+  const online = useOnline();
+  const canRender = canPay && !drafts.full;
   const inputId = "ai-start-prompt";
+  // Sent while offline (D21): the idea waits in the box and goes by itself once the phone is back online.
+  const [waiting, setWaiting] = React.useState<{ text: string; image?: PromptImage } | null>(null);
 
   // `image`: the inspiration image, already stored by the box (prompt-box.tsx).
   const generate = (text: string, image?: PromptImage) => {
     if (!canRender || submitting) return false;
+    if (!online) {
+      setWaiting({ text, image });
+      return false;
+    }
     setSubmitting(true);
     try {
       const session = createChat(text, { quality, ...image });
+      if (PHONE_RUNS) beginRun(session.id);
       router.push(`/m/ai/chat/${session.id}`);
     } catch {
       setSubmitting(false);
@@ -79,6 +102,15 @@ export function AiStart() {
     // The box keeps the words until the chat opens.
     return false;
   };
+
+  React.useEffect(() => {
+    if (!online || !waiting) return;
+    const w = waiting;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the held idea is sent once, the moment the phone is online
+    setWaiting(null);
+    generate(w.text, w.image);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on the connection coming back only
+  }, [online]);
 
   const pick = (title: string) => {
     setPrompt(title);
@@ -95,7 +127,28 @@ export function AiStart() {
             {/* Out of credits: one slim state row above the composer with its one action and the next
                 plan up (CL-032; owner rule: never a warning hung under the form). The box still takes a
                 draft; Generate stays held. */}
-            {hydrated && !canRender && <OutOfCreditsRow className="mx-8 mb-4" onBuy={() => setBuying(true)} />}
+            {drafts.full ? (
+              <DraftsFull held={drafts.held} allowed={drafts.allowed} pitch={drafts.pitch} />
+            ) : hydrated && !canPay ? (
+              <OutOfCreditsRow
+                className="mx-8 mb-4"
+                onBuy={() => setBuying(true)}
+                {...(balance >= 1 ? { short: `You need ${price} credits to start. You have ${balance}.` } : null)}
+              />
+            ) : hydrated && runningLow(balance, lowAt) ? (
+              <div role="status" className="mx-8 mb-4 flex items-center gap-4">
+                <p className={cn(T.meta, "min-w-0 flex-1")}>Only {balance} {balance === 1 ? "credit" : "credits"} left.</p>
+                <Button hierarchy="ghost" size="md" onClick={() => setBuying(true)}>
+                  Buy credits
+                </Button>
+              </div>
+            ) : null}
+            {waiting && (
+              <div role="status" className="mx-8 mb-4 flex items-center gap-4">
+                <Icon icon={WifiDisconnected01Icon} size={16} className="shrink-0 text-[color:var(--color-icon-default)]" />
+                <p className={cn(T.meta, "min-w-0 flex-1")}>You&apos;re offline. Your idea sends by itself when you&apos;re back online.</p>
+              </div>
+            )}
             <PromptBox
               inputId={inputId}
               value={prompt}
@@ -124,12 +177,16 @@ export function AiStart() {
             </h2>
             <p className={T.body}>Describe a device in plain words.</p>
             <ul aria-label="You'll get" className="flex flex-wrap justify-center gap-2 pt-1">
-              {PIECES_SHOWN.map((k) => (
+              {/* The five pieces a build makes, as the tabs name them; Assembly is a step, not a piece (audit M14). */}
+              {PIECE_ORDER.filter((k) => k !== "assembly").map((k) => (
                 <li key={k}>
-                  <Tag size="sm">{ITEM_LABELS[k]}</Tag>
+                  <Tag size="sm">{PIECE_NAME[k]}</Tag>
                 </li>
               ))}
             </ul>
+            <p className={cn(T.meta, "text-text-tertiary")}>
+              {price} credits a product at {QUALITY_INFO[quality].label} quality. Nothing is charged until you press Start.
+            </p>
           </section>
           {/* Suggestions as tappable chips right above the composer (ChatGPT / Perplexity):
               a picture when the idea has one, its title and parts line; a tap fills the box. */}
@@ -179,8 +236,41 @@ export function AiStart() {
           { label: "Buy credits", icon: Coins01Icon, onSelect: () => setBuying(true) },
         ]}
       />
-      <BuyCreditsSheet open={buying} onClose={() => setBuying(false)} need={CONCEPT_COST} />
+      <BuyCreditsSheet open={buying} onClose={() => setBuying(false)} need={price} />
     </div>
+  );
+}
+
+/** Every draft in use (CL-082): this takes the warning's place over the box, before any credit moves; what was
+ *  typed stays in the box and Generate waits. */
+function DraftsFull({ held, allowed, pitch }: { held: number; allowed: number; pitch: { name: string; tier: Parameters<typeof draftsAllowed>[0] } | null }) {
+  return (
+    <section aria-labelledby="drafts-full" className="mx-8 mb-4 flex flex-col gap-6 rounded-xl border-[length:var(--border-width-1)] border-solid border-border bg-bg-surface p-8">
+      <div className="flex items-start gap-6">
+        <span aria-hidden className="inline-flex size-[40px] shrink-0 items-center justify-center rounded-lg bg-bg-brand-subtle text-text-brand">
+          <Icon icon={FolderEditIcon} size={20} />
+        </span>
+        <div className="flex min-w-0 flex-col gap-1">
+          <h3 id="drafts-full" className={T.rowTitle}>
+            You&apos;re keeping {held} of {allowed} drafts
+          </h3>
+          <p className={T.meta}>
+            Publish or delete a draft to start a new idea. Your idea stays here.
+            {pitch && ` ${pitch.name} keeps ${draftsAllowed(pitch.tier).toLocaleString("en-US")} drafts.`}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center justify-end gap-4">
+        {pitch && (
+          <Link href="/m/plans" className={buttonVariants({ hierarchy: "secondary", size: "lg" })}>
+            Get more room
+          </Link>
+        )}
+        <Link href="/m/projects" className={buttonVariants({ hierarchy: "primary", size: "lg" })}>
+          See my drafts
+        </Link>
+      </div>
+    </section>
   );
 }
 

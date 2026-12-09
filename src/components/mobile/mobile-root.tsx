@@ -19,16 +19,20 @@ import { DS_DEFAULT_BUTTON_PAD, FramedProvider, PATH_MESSAGE, useDeviceMode, use
 import { MobileGate } from "./account/mobile-gate";
 import { RfqThreadSync } from "@/components/messages/rfq-sync";
 import { BuildWatcher } from "./ai/build-watcher";
+import { RunKeeper } from "./ai/run/keeper";
 import { BackOnlineToast } from "./kit/states";
 import { PendingToast, ToastProvider } from "./kit/toast";
 import { useNavTrail } from "./nav-trail";
 import { SplashScreen } from "./screen";
+import { useIOSNoZoom } from "./ios-no-zoom";
+import { FieldTextContext } from "@/components/ideeza/text-input";
 
 /** The app's root element: sheets mark it inert while they are open. */
 export const MOBILE_APP_ID = "m-app";
 
 export function MobileRoot({ children }: { children: React.ReactNode }) {
   const mode = useDeviceMode();
+  useIOSNoZoom();
   if (mode === "pending")
     return (
       <div className="flex h-dvh flex-col bg-bg-page">
@@ -100,18 +104,24 @@ function MobileApp({ framed, children }: { framed: boolean; children: React.Reac
         className="relative h-dvh overflow-clip bg-bg-page font-sans text-text-primary"
         style={keyboard ? { height: keyboard.height, ...(keyboard.top ? { transform: `translateY(${keyboard.top}px)` } : {}) } : undefined}
       >
+        {/* Every field reads at 14, like the text around it (owner 2026-12-09, "all fields"). */}
+        <FieldTextContext.Provider value="md">
         <ToastProvider rootId={MOBILE_APP_ID}>
-          {/* Pages read their query (useSearchParams); they only ever render in the browser. */}
-          <React.Suspense fallback={null}>
-            <MobileGate>{children}</MobileGate>
-          </React.Suspense>
-          <BackOnlineToast />
-          <PendingToast />
-          <BuildWatcher />
-          {/* Manufacturer conversations in Messages follow the manufacturing record here too, as on
-              the web's Messages (owner 2026-12-01: every demo conversation shows on the phone). */}
-          <RfqThreadSync />
+          {/* IDEEZA AI's runs go on on every screen: one owner per run (phone AI flow, phase 1). */}
+          <RunKeeper>
+            {/* Pages read their query (useSearchParams); they only ever render in the browser. */}
+            <React.Suspense fallback={null}>
+              <MobileGate>{children}</MobileGate>
+            </React.Suspense>
+            <BackOnlineToast />
+            <PendingToast />
+            <BuildWatcher />
+            {/* Manufacturer conversations in Messages follow the manufacturing record here too, as on
+                the web's Messages (owner 2026-12-01: every demo conversation shows on the phone). */}
+            <RfqThreadSync />
+          </RunKeeper>
         </ToastProvider>
+        </FieldTextContext.Provider>
       </div>
     </FramedProvider>
   );

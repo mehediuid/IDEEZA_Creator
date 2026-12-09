@@ -91,13 +91,13 @@ export function StepsBody({ r }: { r: Run }) {
   const changes = (r.run?.changes ?? []).filter((c) => c.status === "running" || c.status === "done");
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       {products.map((p) => {
         const name = p.title || p.name;
         const own = changes.filter((c) => c.productId === p.id);
         return (
           <section key={p.id} aria-label={`${name}: steps`} className="flex flex-col gap-3">
-            <h3 className="text-md font-semibold text-text-primary">{name}</h3>
+            <h3 className="text-sm font-semibold text-text-primary">{name}</h3>
             <ul role="list" className="flex flex-col gap-1">
               {/* The picture comes first and is in the build's price (review 2026-12-06: it wasn't listed). */}
               <li className="flex items-center gap-4 rounded-lg px-3 py-2 text-sm text-text-secondary">
@@ -134,7 +134,7 @@ export function StepsBody({ r }: { r: Run }) {
         );
       })}
 
-      <p className="border-t border-solid border-border pt-6 text-md font-semibold text-text-primary">
+      <p className="border-t border-solid border-border pt-6 text-sm font-semibold text-text-primary">
         Spent on this idea: {credits(spent)} · {r.balance.toLocaleString("en-GB")} left
       </p>
     </div>

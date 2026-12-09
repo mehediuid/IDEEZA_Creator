@@ -27,6 +27,20 @@ export function componentBodyColor(desig: string | undefined): string {
   return "#181b21"; // IC / default black body
 }
 
+/** A real package's body colour by how it looks (build-land.ts LandLook): a USB socket's and a crystal's metal shell,
+ *  a module's shield, a JST housing's natural nylon, a header's black plastic, an LED's white lead frame. */
+export const LAND_BODY_HEX: Record<string, string> = {
+  usb: "#c3c7cd",
+  module: "#c9ccd1",
+  crystal: "#c9ccd1",
+  jst: "#ece4d2",
+  header: "#1b1d22",
+  led: "#f1f1ec",
+  buzzer: "#1b1d22",
+  button: "#2a2d33",
+  coin: "#c9ccd1",
+};
+
 /** A mounting hole's drill in canvas px (10 px = 1 mm): its own Inside
  *  Diameter when set, else 3.0 mm — the size the Tooling Hole card names.
  *  The 3D scene and the 3D exports both read it, so they cut the same hole. */

@@ -169,7 +169,7 @@ export function ClipShare({
               setCaption(e.target.value);
               setFailed(false);
             }}
-            className={cn(T.bodyLg, "w-full resize-none bg-transparent text-[color:var(--color-input-text)] outline-none placeholder:text-[color:var(--color-input-placeholder)]")}
+            className={cn(T.body, "w-full resize-none bg-transparent text-[color:var(--color-input-text)] outline-none placeholder:text-[color:var(--color-input-placeholder)]")}
           />
           {failed && <span className={cn(T.caption, "text-text-error")}>This phone couldn’t save it. Your words are kept; try again.</span>}
           {(caption.length > CAPTION_MAX - 100 || problem) && (

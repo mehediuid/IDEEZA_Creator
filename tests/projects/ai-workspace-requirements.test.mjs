@@ -65,7 +65,9 @@ test("header: every part of the dev flow's top bar, with its fixes (s2 s3 #3 #4 
 test("IDEEZA AI rail: named, your idea first, question and change cards (priced), the composer (#1 #2 #6 #7 #9 #16 #22)", () => {
   const c = ws("conversation.tsx");
   const t = ws("turns.tsx");
-  assert.match(c, />IDEEZA AI</);
+  // The conversation keeps its name (owner 2026-12-06: the chat keeps its design); only the agent transcript (H11) says
+  // "Conversation".
+  assert.match(c, /SHOW\.agentChat \? "Conversation" : "IDEEZA AI"/);
   assert.match(c, /<Conversation r=\{r\} acts=\{acts\} \/>/, "the conversation itself is turns.tsx");
   assert.match(t, /function YourIdea/);
   assert.match(c, /Use this part/);
@@ -84,9 +86,9 @@ test("IDEEZA AI rail: named, your idea first, question and change cards (priced)
   assert.match(t, /function AiHead/, "IDEEZA AI's mark, name and time once per turn");
   assert.match(t, /function BuildCard/, "ONE build card for the run, not a line per piece");
   assert.match(t, /const BUILD_LINES = \[/, "the lines the build card shows for itself are not said again");
-  assert.match(t, /<ProgressBar value=\{t\.progress\}/, "a bar while it builds");
+  assert.match(t, /<ProgressBar size="sm" value=\{t\.progress\}/, "a bar while it builds: a thin line (owner 2026-12-08)");
   assert.match(t, /function PieceList/, "its pieces as a list, each one's state in a DS Badge");
-  assert.match(t, /Try again · Free/, "a piece that didn't finish can be tried again from its row");
+  assert.match(t, /Didn&apos;t finish<\/Badge>\s*\{row\.retry && \(\s*<Button[^>]*onClick=\{row\.retry\}>\s*Try again\s*<\/Button>/, "a piece that didn't finish can be tried again from its row, with no price tag (owner 2026-12-08)");
   assert.match(t, /function ProductTask/, "several products: a row per product, each opening its pieces");
   assert.match(
     t,
@@ -153,9 +155,10 @@ test("product view: the dev flow's tab row, no stepper, All products cards (s2 s
   // Each card marks the piece with an open issue (owner 2026-12-06: it went missing once).
   assert.match(p, /<PieceMark item=\{i\} review=\{review\.includes\(i\.kind\)\} \/>/);
   const st = read("lib/ai-run/status.ts");
-  // The dev flow's Model · Schematic · Board · Picture, then Code · Parts (#19).
+  // The dev flow's Model · Schematic · Board · Picture, then Code · Parts (#19), in the owner's names (2026-12-06:
+  // Board → PCB, 3D → 3D Module, Picture → Concept).
   const labels = [...st.slice(st.indexOf("export const TABS")).matchAll(/label: "([^"]+)"/g)].slice(0, 6).map((m) => m[1]);
-  assert.deepEqual(labels, ["3D model", "Schematic", "Board", "Picture", "Code", "Parts"]);
+  assert.deepEqual(labels, ["3D Module", "Schematic", "PCB", "Concept", "Code", "Parts"]);
   assert.match(p, /TABS\.filter/);
   // 2026-12-05: the panel's tab strip — one row that never wraps; where it can't show every tab, it fades at the edge
   // and a pointer gets ‹ › (the product page's own behaviour); the selected tab is always scrolled into view (#26).
@@ -164,7 +167,10 @@ test("product view: the dev flow's tab row, no stepper, All products cards (s2 s
   // The stepper under the piece was REMOVED by the owner (2026-12-06, "Yes, remove it"): it repeated the tabs' marks;
   // the conversation's build card lists every piece (Assembly included) and Downloads counts the files (#23).
   assert.doesNotMatch(p, /function BuildStepper|Build steps of|function StepDot/, "no stepper under the piece");
-  assert.match(st, /STEP_ORDER[^\n]*\["concept", "3d", "parts", "wiring", "pcb", "code", "assembly"\]/, "the pieces' order");
+  // One order on every list of pieces: the header tabs' (D2), Assembly last (owner 2026-12-09, "Yes, fix them": the
+  // tabs and the build card listed the same pieces in two orders on one screen).
+  assert.match(st, /STEP_ORDER[^\n]*\["wiring", "pcb", "3d", "concept", "parts", "code", "assembly"\]/, "the pieces' order");
+  assert.match(st, /PIECE_ORDER[^\n]*\["wiring", "pcb", "3d", "parts", "code", "assembly"\]/, "the same order without the concept");
   assert.match(p, /Try again/);
   assert.match(ws("workspace.tsx"), /has3d \? "3d"/, "the build opens on the 3D model once there is one (#18)");
 });
@@ -204,9 +210,9 @@ test("the dev flow's layout: header across, conversation | product | right rail,
   assert.match(w, /aria-label="Hide the side panel"/);
   assert.match(w, /aria-label="Show the side panel"/);
   assert.match(w, /md:grid-cols-\[64px_minmax\(0,1fr\)_64px\]/, "both sides hidden: the product takes the screen");
-  assert.match(w, /if \(side\) setRailShown\(true\);/, "Steps and costs opens the rail if it was hidden");
+  assert.match(w, /if \(side\) showRail\(\);/, "Steps and costs opens the rail if it was hidden");
   assert.match(w, /<WorkspaceSide/);
-  assert.match(w, /\{!side && <StepsDrawer/, "without the right rail (under 768), Steps and costs is a drawer");
+  assert.match(w, /!side && <StepsDrawer/, "without the right rail (under 768), Steps and costs is a drawer");
   assert.match(w, /Show the conversation/, "the conversation can be folded and brought back");
   const side = ws("side-rail.tsx");
   assert.match(side, /<ReadyToExplore/, "the dev flow's Ready to explore");
@@ -237,7 +243,7 @@ test("the dev flow's layout: header across, conversation | product | right rail,
   assert.match(c, /onGoTo/);
   assert.match(
     ws("canvas.tsx"),
-    /\{!side && product && \([\s\S]{0,120}<ProductBlocks/,
+    /!side && product && \([\s\S]{0,120}<ProductBlocks/,
     "the rail's blocks sit under the product only without the right rail",
   );
   // Owner 2026-12-05: one product fills its column, out of the box: tab strip on top, the 3D model and the picture
@@ -251,14 +257,15 @@ test("the dev flow's layout: header across, conversation | product | right rail,
   );
   assert.doesNotMatch(pv, /<section aria-label=\{product\.name\} className=\{CARD\}/, "no box round one product");
   // Then ("Change more"): the tab row is the panel's own tab strip (the product page's: one row that scrolls, never
-  // wraps), in a 48 px row so its hairline runs on from the conversation's 48 px head; "Needs review" is the link.
+  // wraps), in a row whose hairline runs on from the conversation's head (both 40 px since the compact pass, owner
+  // 2026-12-08); "Needs review" is the link.
   assert.match(pv, /<TabStrip\b/, "the tab row is the panel's tab strip");
   assert.match(
     pv,
-    /flex h-\[48px\] shrink-0 items-end border-b border-solid border-border/,
-    "48 px, one hairline with the conversation's head",
+    /flex h-\[40px\] shrink-0 items-end border-b border-solid border-border/,
+    "40 px, one hairline with the conversation's head",
   );
-  assert.match(ws("conversation.tsx"), /h-\[48px\] shrink-0 items-center gap-4 border-b/, "the conversation's head is 48 px too");
+  assert.match(ws("conversation.tsx"), /h-\[40px\] shrink-0 items-center gap-2 border-b/, "the conversation's head is 40 px too");
   assert.match(pv, /<PieceMark item=\{item\} review=\{review\.includes/, "a tab whose piece needs review says so");
   assert.match(
     read("components/create/model-panel/model-panel.tsx"),
@@ -269,13 +276,13 @@ test("the dev flow's layout: header across, conversation | product | right rail,
   assert.match(ws("header.tsx"), /AiMagicIcon/, "the header's tile: the product's picture, else the AI mark");
 });
 
-test("the panel's design: 64 px header, DS parts, Chat · Product below 768 (#25 #26)", () => {
+test("the panel's design: a compact 40 px header, DS parts, Chat · Product below 768 (#25 #26)", () => {
   const w = ws("workspace.tsx");
   assert.match(w, /md:grid-cols-\[var\(--chat-w\)_minmax\(0,1fr\)\]/);
   assert.match(w, /\["chat", "Chat"\]/);
   assert.match(w, /\["work", "Product"\]/);
-  assert.match(ws("header.tsx"), /min-h-\[64px\]/);
-  assert.match(ws("conversation.tsx"), /h-\[48px\]/, "the conversation's own head sits under the header");
+  assert.match(ws("header.tsx"), /min-h-\[40px\]/); // compact (owner 2026-12-08: "the top bar as small as it can be")
+  assert.match(ws("conversation.tsx"), /h-\[40px\]/, "the conversation's own head sits under the header");
   for (const f of [
     "header.tsx",
     "product-view.tsx",
@@ -353,9 +360,11 @@ test("an issue is worked on, not only shown: its card above the composer, reache
   // Its place is the way to the piece, "Board ›" (owner 2026-12-06: no third button for it).
   assert.match(
     c,
-    /open=\{piece \? \{ label: `Show the \$\{PIECE_NAME\[piece\]\.toLowerCase\(\)\}`, go: \(\) => onOpen\(row\.productId, piece\) \}/,
+    /open=\{piece \? \{ label: `Show the \$\{pieceInSentence\(piece\)\}`, go: \(\) => onOpen\(row\.productId, piece\) \}/,
   );
-  assert.match(c, /<CreditBadge credits=\{plan\.credits\} onBrand \/>/, "Fix it says its price; pressing it is the go-ahead");
+  assert.match(c, /\{plan && <CreditBadge credits=\{plan\.credits\} \/>\}/, "Fix it says its price; pressing it is the go-ahead");
+  // A design check that hasn't run is not left at Got it: Open the PCB runs it (owner 2026-12-09).
+  assert.match(c, /row\.notRun && piece === "pcb"\s*\? \{ label: "Open the PCB", go: \(\) => onOpen\(row\.productId, "pcb"\) \}/);
   const run = ws("use-run.ts");
   assert.match(run, /const fixIssue = /);
   assert.match(run, /issueKey: key/, "the fix runs as a change in the conversation, tied to its issue");
@@ -367,7 +376,7 @@ test("an issue is worked on, not only shown: its card above the composer, reache
   const w = ws("workspace.tsx");
   assert.match(
     w,
-    /if \(row\) goTo\(\{ key: issueNeedKey\(row\.key\), productId: row\.productId \}\);/,
+    /goTo\(\{ key: issueNeedKey\(row\.key\), productId: row\.productId \}\);/,
     "a Needs review goes to that issue in the list",
   );
   assert.match(w, /setPane\("chat"\)/, "on a phone the Chat tab opens on the card");
@@ -403,8 +412,8 @@ test("the workspace's scroll boxes draw the DS bar in a gutter of their own (own
   );
   assert.match(
     conv,
-    /px-\[var\(--spacing-9\)\] py-\[var\(--spacing-9\)\] \[@media\(pointer:fine\)\]:pr-\[var\(--spacing-5\)\]/,
-    "the words stay 18 px off both edges",
+    /px-\[var\(--spacing-6\)\] py-\[var\(--spacing-6\)\] \[@media\(pointer:fine\)\]:pr-\[var\(--spacing-2\)\]/,
+    "the words stay 12 px off both edges (compact, owner 2026-12-08)",
   );
   const rail = ws("side-rail.tsx");
   assert.match(
@@ -417,7 +426,7 @@ test("the workspace's scroll boxes draw the DS bar in a gutter of their own (own
     /ds-scroll min-h-0 flex-1 overflow-y-auto px-\[var\(--spacing-9\)\] py-8 \[scrollbar-gutter:stable\]/,
     "Steps and costs the same",
   );
-  assert.match(ws("workspace.tsx"), /"ds-scroll relative min-h-0 flex-col overflow-y-auto bg-bg-page/, "the product column");
+  assert.match(ws("workspace.tsx"), /"ds-scroll relative min-h-0 flex-col overflow-y-auto",\s*"bg-bg-page/, "the product column");
   assert.match(ws("product-view.tsx"), /cn\(GUTTER, "ds-scroll overflow-y-auto py-8"\)/, "a piece that scrolls on its own");
 });
 
@@ -427,7 +436,8 @@ test("several products: All products says how each stands; inside one, its tabs,
   // count; everything in a product is about that product; the ‹ › is very good but product by product; inside a
   // product keep the products' tabs — only the back button, then a tab per product, a warning where one has an issue".
   const pv = ws("product-view.tsx");
-  assert.match(pv, /if \(!many\) return card;/, "one product has no products' row");
+  assert.match(pv, /if \(!nested\) return card;/, "one product has no products' row");
+  assert.match(pv, /const nested = many && SHOW\.tabRows;/, "the agent view picks the product from the header's ▾ instead");
   assert.match(
     pv,
     /<ProductTabs products=\{products\} productId=\{product\.id\} onProduct=\{onProduct\} \/>/,
@@ -524,9 +534,11 @@ test("the card's buttons: two at most, one row or stacked full width, never a ra
   for (const name of ["QuestionCard", "IssueCard"]) {
     const row = choicesOf(card(name));
     const buttons = row.match(/<Button\b/g) ?? [];
-    assert.ok(buttons.length >= 2 && buttons.length <= 3, `${name}: its Buttons (the issue's Fix it / Got it are one or the other)`);
+    assert.equal(buttons.length, 2, `${name}: two Buttons, the way forward and the other way`);
     assert.equal((row.match(/className=\{CHOICE\}/g) ?? []).length, buttons.length, `${name}: every choice fills the row or stacks`);
-    assert.doesNotMatch(row, /hierarchy="ghost"/, `${name}: no third, quiet button`);
+    // Neither is the brand fill: the page's one primary is Save / Publish (owner 2026-12-09: four primaries at once).
+    assert.equal((row.match(/hierarchy="secondary"/g) ?? []).length, 1, `${name}: the way forward is secondary`);
+    assert.equal((row.match(/hierarchy="ghost"/g) ?? []).length, 1, `${name}: the other way is quiet`);
     assert.doesNotMatch(row, /Why this one\?|Show the /, `${name}: Why and Show are links, not buttons`);
   }
   assert.match(c, /const CHOICE = "grow \[@container\(min-width:480px\)\]:grow-0";/);
@@ -544,7 +556,7 @@ test("the whole flow says one thing: names, prices, Save, Publish, My projects, 
   assert.match(home, /\{PIECE_NAME\[kind\]\}/);
   assert.doesNotMatch(home, /ITEM_LABELS/);
   // The ‹ back to All products sits in a tab's own box, so it is on the tabs' text line (owner 2026-12-06).
-  assert.match(read("components/ai-workspace/product-view.tsx"), /h-\[36px\] shrink-0 items-center self-end border-b-2 border-solid border-transparent/);
+  assert.match(read("components/ai-workspace/product-view.tsx"), /h-\[32px\] shrink-0 items-center self-end border-b-2 border-solid border-transparent/);
   // The plan in words agrees in number with what it keeps ("The 3D model stays as it is").
   assert.match(read("lib/ai-run/status.ts"), /c\.keeps\.length === 1 \? "stays as it is" : "stay as they are"/);
   // No price on Generate (owner 2026-12-06, angry: "where did 8 / product come from?"): the button as on main.
@@ -583,18 +595,22 @@ test("the whole flow says one thing: names, prices, Save, Publish, My projects, 
   assert.match(read("components/create/attention-banner.tsx"), /const OPENED_AT = Date\.now\(\);/);
 });
 
-test("a change is worked out in the open, and a part picked in the 3D model rides with the message (owner 2026-12-06)", () => {
+test("a change is worked out in the open, and a part added to the chat rides with the message (owner 2026-12-06, 2026-12-08)", () => {
   // "It should feel real: it thinks, checks the part or the 3D model, then tells me what it costs."
   const store = read("lib/ai-run/store.ts");
   assert.match(store, /status: "thinking" \| "proposed" \| "running" \| "done" \| "cancelled";/);
   assert.match(store, /thinking\?: ThinkStep\[\];/);
   assert.match(store, /target\?: PickedPartTag;/);
-  assert.match(store, /kind: "user"; at: number; text: string; part\?: PickedPartTag/);
+  assert.match(store, /kind: "user";\s*at: number;\s*text: string;\s*part\?: PickedPartTag/);
   const status = read("lib/ai-run/status.ts");
   assert.match(status, /export function thinkingOf\(/);
   assert.match(status, /export function planWordsOf\(/);
   assert.match(status, /export function changeKindFor\(/);
-  assert.match(status, /Finding \$\{part\.name\} in the 3D model/, "a picked part is looked up in the model");
+  assert.match(
+    status,
+    /Finding \$\{part\.name\} \$\{part\.from === "schematic" \? "on the schematic" : part\.from === "pcb" \? "on the PCB" : "in the 3D model"\}/,
+    "a part is looked up where it was picked: the model, the schematic or the PCB",
+  );
   assert.match(status, /Looking over the 3D model of/, "with no part, the model is looked over");
   assert.match(status, /Working out the price/);
   const run = ws("use-run.ts");
@@ -606,16 +622,22 @@ test("a change is worked out in the open, and a part picked in the 3D model ride
   assert.match(turns, /planWordsOf\(c\)/, "IDEEZA AI says what it will do before the card");
   assert.match(turns, /\{t\.part && <PartTag part=\{t\.part\} \/>\}/, "your message shows the part it is about");
   const conv = ws("conversation.tsx");
-  assert.match(conv, /header=\{part \? <PartTag part=\{part\} onDismiss=/, "the picked part is a tag in the chat box");
-  assert.match(conv, /r\.propose\(words, target\.id, part\)/);
+  assert.match(conv, /\{part && <PartTag part=\{part\} onDismiss=/, "the picked part is a tag in the chat box");
+  assert.match(conv, /header=\{tags\}/);
+  // The words go to talk() (an answer, "continue", or a change worked out with the part it is about).
+  assert.match(conv, /r\.talk\(words, \{ productId: target\.id, piece: pieceTag, part \}\)/);
+  assert.match(run, /propose\(words, target\.id, at\.part \?\? null, at\.piece \?\? null\)/);
   assert.match(conv, /icon=\{<Icon icon=\{StopIcon\} \/>\}/, "Send is Stop while it is worked out");
-  // Explode and picking in the workspace's 3D model, no side panel.
+  // Explode and picking in the workspace's 3D model, no side panel; a pick goes to the chat only through Add to chat.
   const pv = ws("product-view.tsx");
-  assert.match(pv, /pick=\{\{/);
+  assert.match(pv, /pick=\{pick3d\}/);
   assert.match(pv, /usePartPick\(\)/);
   const mp = read("components/create/model-panel/model-panel.tsx");
   assert.match(mp, /const pickable = bare && !!pick;/);
-  assert.match(mp, /\{!failed && \(!bare \|\| pickable\) && \(/, "the Explode card shows in the workspace");
+  // The 3D Module's canvas draws Explode in its own view bar (owner 2026-12-08); the panel's card is for a viewer it
+  // doesn't drive.
+  assert.match(mp, /\{!failed && \(!bare \|\| pickable\) && !outside && \(/, "the Explode card where nothing drives the view");
+  assert.match(ws("module-canvas.tsx"), /Explode\s*<\/span>\s*<Slider/, "Explode in the 3D Module's view bar");
   assert.match(mp, /\{!fullscreen && !bare && rail\("side"\)\}/, "no side panel in the workspace");
   assert.match(read("components/ideeza/text-input.tsx"), /header\?: React\.ReactNode;/);
 });
@@ -623,22 +645,22 @@ test("a change is worked out in the open, and a part picked in the 3D model ride
 test("an answer on the card above the composer shows in the conversation as your own message (owner 2026-12-06)", () => {
   // "Fix it starts the work, but nothing shows the answer I gave — it should show like writing in the chat."
   const store = read("lib/ai-run/store.ts");
-  assert.match(store, /reply\?: ReplyTo \}/, "your message can say what it answered");
+  assert.match(store, /reply\?: ReplyTo[;\s]/, "your message can say what it answered");
   assert.match(store, /export type ReplyTo = \{ kind: "issue" \| "question"; label: string; productId: string \};/);
   const run = ws("use-run.ts");
   // Every choice on the card says your answer in the button's words, with what it answered.
-  assert.match(run, /youAnswered\("Fix it", replyToIssue\(row, several\)\)/, "Fix it");
-  assert.match(run, /youAnswered\(row\.fix \? "Keep it as is" : "Got it", replyToIssue\(row, several\), at\)/, "Keep it as is / Got it");
-  assert.match(run, /youAnswered\(`Use \$\{q\.suggested\.name\}`, replyToQuestion\(q, several\), at\)/, "Use this part");
-  assert.match(run, /youAnswered\(`Use \$\{opt\.name\}`, replyToQuestion\(q, several\)\)/, "another part");
+  assert.match(run, /youAnswered\(words \?\? "Fix it", replyToIssue\(row, several\)/, "Fix it");
+  assert.match(run, /youAnswered\(words \?\? \(row\.fix \? "Keep it as is" : "Got it"\), replyToIssue\(row, several\), at/, "Keep it as is / Got it");
+  assert.match(run, /youAnswered\(words \?\? `Use \$\{q\.suggested\.name\}`, replyToQuestion\(q, several\), at/, "Use this part");
+  assert.match(run, /youAnswered\(words \?\? `Use \$\{opt\.name\}`, replyToQuestion\(q, several\)/, "another part");
   // A priced answer is said only once its change really starts, and before the change card.
   assert.match(run, /\(change: RunChange, power\?: BatteryKey, you\?: RunMessage\) =>/);
   assert.match(run, /const said = you \? say\(\{ \.\.\.r, changes \}, \{ \.\.\.you, at \}\) : \{ \.\.\.r, changes \};\s*return say\(said, \{ id: newId\("m"\), kind: "change"/);
   const turns = ws("turns.tsx");
   // What it answered is a quiet line over the bubble, not a tag inside it (owner 2026-12-06: the tag stretched the
   // bubble and broke the look): the bubble keeps the size of your words.
-  assert.match(turns, /<YouSaid key=\{t\.id\} above=\{t\.reply && <RepliedTo reply=\{t\.reply\} \/>\}>/, "your bubble says what it answered");
-  assert.match(turns, /function RepliedTo\(\{ reply \}: \{ reply: ReplyTo \}\)[\s\S]*?line-clamp-2[\s\S]*?text-right text-xs leading-xs text-text-tertiary[\s\S]*?reply\.kind === "issue" \? AlertCircleIcon : HandIcon/, "the card's mark with its words, caption size, two lines at most");
+  assert.match(turns, /<YouSaid\s*key=\{t\.id\}\s*above=\{t\.reply && <RepliedTo reply=\{t\.reply\} \/>\}/, "your bubble says what it answered");
+  assert.match(turns, /function RepliedTo\(\{ reply \}: \{ reply: ReplyTo \}\)[\s\S]*?line-clamp-2[\s\S]*?text-right text-sm leading-sm text-text-tertiary[\s\S]*?reply\.kind === "issue" \? AlertCircleIcon : HandIcon/, "the card's mark with its words, caption size, two lines at most");
   assert.doesNotMatch(turns, /function ReplyTag/);
   // IDEEZA AI's line after a kept part is its reply, no longer hidden.
   assert.doesNotMatch(turns, /KEPT_LINE/);
@@ -669,7 +691,28 @@ test("the conversation column is dragged wider or narrower (owner 2026-12-06)", 
   assert.match(rs, /const KEY = "ideeza:ai:chat-width";/, "kept in this browser");
   assert.match(rs, /hidden w-\[8px\][\s\S]*?md:block/, "only where the columns sit side by side");
   const w = ws("workspace.tsx");
-  assert.match(w, /\{chatShown && <ChatResizeHandle column=\{chatRef\} width=\{chatWidth\} onWidth=\{setChatWidth\} \/>\}/);
+  assert.match(w, /\{chatOpen && <ChatResizeHandle column=\{chatRef\} width=\{chatWidth\} onWidth=\{setChatWidth\} \/>\}/);
   assert.match(w, /"--chat-w": chatWidth \? `min\(\$\{chatWidth\}px, calc\(\(100% - \$\{rightCol\}\) \/ 2\)\)` : "var\(--layout-rail\)"/);
   assert.doesNotMatch(w, /grid-cols-\[var\(--layout-rail\)/, "every layout reads the dragged width");
+});
+
+test("Start on the products card: the credit warning over the chat box, Start held (owner 2026-12-08)", () => {
+  // "start button kaj korena": 3 products need 24 credits, 18 there; start() stopped quietly. Then "where did the
+  // warning design go?": the notice over the chat box only knew one product's price (8 < 18), so it never came.
+  const st = code(read("components/create/setup-turn.tsx"));
+  assert.match(st, /const short = balance !== undefined && cost > balance;/);
+  assert.match(st, /ready=\{!short\}/, "Start is held while the ticked products cost more than there is");
+  assert.match(st, /reason=\{short \? shortWords\(/, "the reason takes the count line's place");
+  assert.match(st, /if \(choosing\) onCost\?\.\(ticked \* perProduct\);/, "every tick tells the page what it costs");
+  assert.match(st, /"md:hidden"/, "Buy credits on the card only where the chat (and its notice) is another tab");
+  assert.doesNotMatch(st, /label=\{startLabel\}\s*ready\s*\n/, "Start is never hard-wired ready");
+  const cv = code(ws("canvas.tsx"));
+  assert.match(cv, /balance=\{r\.creditsReady \? r\.balance : undefined\}/, "the workspace passes the balance once it has loaded");
+  assert.match(cv, /onCost=\{r\.setStartCost\}/);
+  const run = code(ws("use-run.ts"));
+  // The questions before the drawing (owner 2026-12-08) price what Start makes the same way.
+  assert.match(run, /startCost: ask \? ask\.cost : stage === "choosing" \? startCost : null,/);
+  const cn = code(ws("conversation.tsx"));
+  assert.match(cn, /: r\.startCost !== null && r\.startCost > r\.balance\s*\? r\.startCost/, "the notice's need is the ticked products' cost");
+  assert.match(cn, /`This needs \$\{credits\(need\)\}\. You have \$\{credits\(r\.balance\)\}\.`/, "in the notice's own words");
 });

@@ -25,6 +25,7 @@ import {
   flattenCommands,
 } from "@/lib/pcb/data";
 import { usePcbActions, usePcbState } from "@/lib/pcb/store";
+import { useEditorPlace } from "@/components/manual/editor-place";
 
 type MenuSub = {
   divider?: boolean;
@@ -308,6 +309,10 @@ export function MenuBar() {
 
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
+  // Inside IDEEZA AI's canvas (Edit manually) the editor is narrower and its name and Cancel · Save sit in the
+  // workspace header: the menus start at the bar's edge and the command search is its icon (⌘K still opens it).
+  const place = useEditorPlace();
+  const compact = !!place;
 
   // Click-outside + Esc → close any open menu.
   React.useEffect(() => {
@@ -348,7 +353,7 @@ export function MenuBar() {
     <div
       ref={containerRef}
       role="menubar"
-      style={{ display: "flex", alignItems: "center", gap: 0, marginLeft: "var(--spacing-12)" }}
+      style={{ display: "flex", alignItems: "center", gap: 0, marginLeft: place && !place.title ? 0 : "var(--spacing-12)" }}
     >
       {primary.map((m) => (
         <div key={m.id} style={{ position: "relative" }}>
@@ -398,7 +403,7 @@ export function MenuBar() {
         aria-label="Search commands"
         title="Search commands (⌘K)"
         onClick={() => setPaletteOpen(true)}
-        style={{
+        style={compact ? { ...iconTriggerStyle(paletteOpen), marginRight: "var(--spacing-2)" } : {
           display: "flex",
           alignItems: "center",
           gap: "var(--spacing-4)",
@@ -428,12 +433,12 @@ export function MenuBar() {
           <circle cx="11" cy="11" r="7" />
           <path d="M21 21l-4.3-4.3" />
         </svg>
-        <span style={{ flex: 1, textAlign: "left", fontSize: 13, fontWeight: 500, color: "var(--color-text-tertiary)" }}>
+        {!compact && <span style={{ flex: 1, textAlign: "left", fontSize: 13, fontWeight: 500, color: "var(--color-text-tertiary)" }}>
           Search
-        </span>
-        <kbd style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", height: 20, padding: "0 6px", borderRadius: "var(--radius-sm)", background: "var(--color-bg-surface)", border: "var(--border-width-1) solid var(--color-border-default)", fontSize: 11, fontWeight: 600, color: "var(--color-text-secondary)", fontFamily: "var(--font-family-mono), monospace", flex: "0 0 auto" }}>
+        </span>}
+        {!compact && <kbd style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", height: 20, padding: "0 6px", borderRadius: "var(--radius-sm)", background: "var(--color-bg-surface)", border: "var(--border-width-1) solid var(--color-border-default)", fontSize: 11, fontWeight: 600, color: "var(--color-text-secondary)", fontFamily: "var(--font-family-mono), monospace", flex: "0 0 auto" }}>
           ⌘K
-        </kbd>
+        </kbd>}
       </button>
 
       {/* ⚙ Settings */}
