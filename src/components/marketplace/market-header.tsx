@@ -18,10 +18,13 @@
 // Share sits at the end of the title row (owner, 2026-11-22): this is your
 // own project, so it holds Copy link and the networks only — Share to
 // Innovations for it is the project page's ⋯ (shares/share-button.tsx).
+// The Utility NFT pill sits after the status chip, as in Preview as buyer, so
+// a buyer sees the holder benefits before buying (gap item 9, 2026-12-09).
 
 import * as React from "react";
 import { PostMediaStage } from "@/components/innovations/post-media";
 import { ProjectHeader } from "@/components/projects/details/header";
+import { UtilityPill } from "@/components/projects/listing/utility-pill";
 import type { HeaderSlotProps, SlotProps } from "@/components/projects/details/slots";
 import { MarketShareButton } from "@/components/shares/share-button";
 import { minePostOf } from "@/lib/innovations/mine-post";
@@ -40,7 +43,7 @@ function MarketShare({ project }: SlotProps) {
   );
 }
 
-const PARTS = { titleRow: [MarketShare] };
+const PARTS = { titleRow: [MarketShare], statusRow: [UtilityPill] };
 
 export function MarketHeader(props: HeaderSlotProps) {
   const { project, view, brief } = props;

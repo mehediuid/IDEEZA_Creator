@@ -48,7 +48,10 @@ import { RAIL_LINK } from "./rail-versions";
 import { useStoreWrite } from "./use-store-write";
 import type { SlotProps } from "./slots";
 
-const FOOTNOTE = "As stated by you — not verified.";
+/** The footnote under the rights: to the owner they are theirs; a buyer reads whose they are, in the
+ *  phone buyer view's words (mobile/project-earn/buyer/parts.tsx). */
+const footnoteOf = (editable: boolean) =>
+  editable ? "As stated by you — not verified." : "As stated by the creator — not verified.";
 
 /** A small text action beside a right: 44 px tall at phone width and on a coarse pointer. */
 const ROW_ACTION =
@@ -151,7 +154,7 @@ export function LegalBody({
                   </RailFact>
                 ))}
               </RailFacts>
-              <p className="text-sm leading-sm text-text-tertiary">{FOOTNOTE}</p>
+              <p className="text-sm leading-sm text-text-tertiary">{footnoteOf(editable)}</p>
             </>
           )}
           {/* Only the owner edits, and the owner reads these in Earn › Money › Rights, whose
