@@ -6,6 +6,9 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-107](#cl-107-ai-questions-before-drawing-what-you-already-said-isnt-asked-again) | AI questions before drawing: what you already said isn't asked again | 10 Dec 2026 | Not created yet | Not started |
+| [CL-106](#cl-106-mobile-app-every-text-field-reads-at-14-px) | Mobile app: every text field reads at 14 px | 10 Dec 2026 | Not created yet | Not started |
+| [CL-105](#cl-105-mobile-app-ai-ask-plan-then-one-screen-from-your-idea-to-a-built-product) | Mobile app AI: ask, plan, then one screen from your idea to a built product | 10 Dec 2026 | Not created yet | Not started |
 | [CL-104](#cl-104-marketplace-page-the-creators-rights-and-the-holder-benefits-as-a-buyer-reads-them) | Marketplace page: the creator's rights and the holder benefits, as a buyer reads them | 9 Dec 2026 | Not created yet | Not started |
 | [CL-103](#cl-103-explore-marketplace-cards-minted-or-lazy-mint-and-a-card-for-each-copy-resold) | Explore marketplace cards: Minted or Lazy mint, and a card for each copy resold | 9 Dec 2026 | Not created yet | Not started |
 | [CL-102](#cl-102-presell-campaign-the-project-is-locked-and-everyone-sees-why) | Presell campaign: the project is locked, and everyone sees why | 9 Dec 2026 | Not created yet | Not started |
@@ -134,6 +137,184 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-107 AI questions before drawing: what you already said isn't asked again
+
+**In the prototype:** 10 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the questions IDEEZA AI asks before it draws, on the web (`/ai/<id>`) and in the mobile app (`/m/ai/chat/<id>`). **Changes [CL-090](#cl-090-ai-workspace-ideeza-ai-asks-what-an-idea-needs-before-it-draws)** (never built: build this one where they differ).
+
+Two rules about what IDEEZA AI already knows. The questions look as in CL-090; only which ones are asked, and which pick comes first, changes.
+
+### What to build
+
+- [ ] An answer about power given before Start counts after the build too. If you answered "Wall outlet" (or USB, a battery, solar), the build doesn't come back with "Use Wall adapter?" as a new question. Charging questions are a different thing and are still asked.
+- [ ] A topic the idea already settles is not asked: "a smart plant pot that waters itself" lists "Watering: Waters itself" under what IDEEZA AI already knows, with no Watering question.
+- [ ] When a question is still asked and one of its options is what the idea says, that option comes first and is the pick. "Choose the rest for me" can never pick against the idea (it never answers "Watering: No" for a pot that waters itself).
+- [ ] The same holds for the next round of questions after your answers.
+
+### Screenshots
+
+No new screen: the questions and the plan look as in CL-090 and CL-105. Here the idea "a smart plant pot that waters itself" settles the watering, so it is listed, not asked:
+
+![The plan for Smart Plant Pot: What you chose starts with "Watering · your idea: Waters itself", then Control Automatic, Power Rechargeable battery, Size Small, tabletop, Setting Indoors, Connection No connection, Extras Water-level alert; Start · 8 credits](docs/changelog/2026-12-10-m-ai-plan-after.png)
+
+---
+
+## CL-106 Mobile app: every text field reads at 14 px
+
+**In the prototype:** 10 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** every text field in the mobile app (`/m`): Log In, Sign up, search, the AI tab's prompt box, the run's chat box, sheet fields, the presale amount, share captions. **Changes [CL-076](#cl-076-mobile-app-log-in-and-sign-up-the-way-in-opens-on-log-in-with-a-larger-form)**: the Log In and Sign up fields keep their 48 px height, their words are 14 px, not 16. Build that where they differ.
+
+### What changed
+
+- The words you type and the placeholder were 16 px in the large fields (Log In, Sign up, search, the prompt box), 14 px in others. They are 14 px everywhere now.
+- The fields keep their own heights (44 / 48 px), padding and icons.
+
+### What to build
+
+- [ ] Every text field and text box in the mobile app reads at Body/SM 14/20 regular, the value and the placeholder.
+- [ ] Field heights, padding, radius and icons stay as each field's size says (Log In 48 px, search 44 px).
+- [ ] The code fields (the 6 boxes of a sign-in code) keep their large digits.
+- [ ] iPhone: Safari zooms into a field under 16 px on focus. The app stops that zoom on iOS only (the page keeps pinch-to-zoom); other phones are unchanged.
+- [ ] The website keeps each field size's own text size.
+
+### Design
+
+- DS Text Input and Search Input, their sizes unchanged; text Body/SM (font-size md 14, line height md 20).
+
+### Screenshots — Before → After
+
+Before:
+
+![Log In before: the email and password fields, their placeholders "Enter your email" and "8 characters and more" at 16 px](docs/changelog/2026-12-02-m-log-in-after.png)
+
+After:
+
+![Log In after: the same 48 px fields, maya@example.test typed in the email field and the password placeholder at 14 px](docs/changelog/2026-12-10-m-log-in-fields-after.png)
+
+---
+
+## CL-105 Mobile app AI: ask, plan, then one screen from your idea to a built product
+
+**In the prototype:** 10 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the mobile app's AI tab (`/m/ai`) and every new idea's screen (`/m/ai/chat/<id>`); the full-screen piece viewer; the bar above the tabs, the AI tab's icon and the bell. Mobile app only. **Changes [CL-008](#cl-008-mobile-app-create-flow-the-image-first-the-3d-as-the-result)** (never built: build this one). Chats made before this keep their old screen.
+
+You type an idea; IDEEZA AI asks what it needs one question at a time, shows the plan, and after Start you can put the phone away. One screen reads as the conversation, top to bottom in time, and the results show as pictures of each piece. It is the same run as the website's AI workspace (CL-081 to CL-096): a run started on the phone opens on the web and the other way round. Nothing is edited by hand on the phone: "Edit on a computer" gives the run's web address.
+
+A new feature, so there is no before.
+
+### What to build
+
+**Start**
+
+- [ ] The AI tab's box says the price of one product at the quality picked: "8 credits a product at Medium quality. Nothing is charged until you press Start."
+- [ ] Generate waits while that can't be paid: "You need 8 credits to start. You have 4." with Buy credits. At the Running low setting: "Only 6 credits left."
+- [ ] Every draft in use: "You're keeping 6 of 6 drafts" with See my drafts (CL-082).
+- [ ] Offline, the idea is kept and sends by itself once back online.
+
+**Before drawing**
+
+- [ ] "Reading your idea", then "Thinking about your answers" between rounds, on the moving dot field.
+- [ ] One question a screen: "1 of 4", the question, its options with Recommended first, "Something else…" with a mic, Back to the previous question, "Choose the rest for me" while two or more are left, Next (Done on the last) on the right.
+- [ ] The plan: "The plan is ready", the main product (locked, with its badge), the other products ticked with why and "You chose …"; unticked reads "Left out: not drawn or charged". "What you chose" opens a sheet that reopens any answer. The cost line, "About 2 min", and Start · 16 credits on the right.
+- [ ] Short of credits on the plan: "This needs 24 credits. You have 18. Enough for 2 of 3 products. Untick one, or buy credits." with Buy credits; Start waits. Offline: "You're offline. Start when you're back online."
+
+**The run screen: one conversation**
+
+- [ ] The top bar: the run's name (16, semibold) over one status line (12): "Drawing the concept", "Building · 62 %", "Version 2 · Drawing the new look", "Stopped at 57 %", "Working out your change", "Waiting for your yes ›", "1 needs you ›" (brand for a question, warning for an issue), "Ready · all checks passed". A 2 pt line under the bar shows the same % while work runs. Once the results scroll out of view, a 32 px thumbnail of the newest picture sits beside Back; tapping it scrolls back.
+- [ ] At the right of the top bar: Save, then Publish, then Open project, always the screen's only brand-filled button.
+- [ ] Everything reads top to bottom in time: your idea, the questions and your answers (one bubble with each question and your answer), the plan, "Started.", the work, then what came after. "Choose the rest for me" shows as your words and IDEEZA AI answers "I picked the rest: Wall outlet · Compact · Indoors on a desk · Dimmable light."
+- [ ] Each IDEEZA AI turn: "IDEEZA AI · 8:04" (12) over its words (14). "Thought about it · 3 steps" opens its steps.
+- [ ] The screen opens on the newest, follows new things while you are at the end, and shows "New below" only when something arrived while you scrolled up.
+
+**The results as pictures**
+
+- [ ] A 3 × 2 grid: Concept, Schematic, PCB, 3D Module, BOM, Firmware. Each tile is a picture of the piece over its name: the concept picture, the schematic sheet, the PCB, a still of the 3D Module, the BOM's first part names, the Firmware's first file names.
+- [ ] A tile's state: drawing or building shows the dots with the seconds or "%" and a spinner by the name; an issue shows ⚠ by the name; a piece that stopped says "Stopped at 57 %"; one that didn't finish says so. A tap opens the piece in the viewer.
+- [ ] One full grid is on the screen at a time: what you have now, at the newest point where work ended in a version (the build, a change's new version, a restore).
+- [ ] An older version folds to one row in its place: its picture, "Version 1 · 6 pieces · 1:26 AM", Restore (only when it isn't the current one) and View (the Versions sheet).
+- [ ] A change being made is a small card: "Version 2", "2 of 6 pieces being redone", only those pieces' tiles, and "The other 4 pieces stay as they are." The version you have stays whole above it until the new one is ready.
+- [ ] When it is ready: "Version 2 is ready.", the previous grid folds to its row, and the new grid marks the redone tiles "Updated".
+- [ ] Restore: "Restored Version 1. No credits were used." and that version's grid comes to the bottom.
+- [ ] A new look that didn't come out: "The new look didn't come out, so nothing else was redone. Version 1 stays. Your credits are back." with Ask again.
+- [ ] Several products: one switcher over the grid with every product's whole name (it scrolls when they don't fit), "v2" once a product has been changed, a mark for a question or an issue. The grid shows the product picked.
+
+**A change**
+
+- [ ] Typed in the chat box (or Ask about … from the viewer, which puts the piece or part in the box as a chip): IDEEZA AI works it out step by step, then says in one sentence what it redoes and what stays ("I'll draw a new look, then redo the 3D Module from it. The Schematic, PCB, BOM and Firmware stay as they are.").
+- [ ] Cancel and Make the change with its price inside the button (the credit badge, as on the web). Nothing is charged until Make the change.
+- [ ] Short of credits: "This needs 4 credits. You have 2." and Buy credits in the same place.
+
+**The foot**
+
+- [ ] The AI tab's chat box is there in every state, quiet at rest. While a build runs or a change is worked out its send button is Stop.
+- [ ] Words typed while a question waits answer it; otherwise they become a change. During a build they stay in the box: "Changes open once this build finishes. Your words are kept."
+- [ ] Above the box, a strip when something waits for you: a mark, a 14 headline, a 12 line and one action on the right ("1 of 2" with ‹ › when several): Answer, Review, "Continue the build?" with Continue, Try again, Buy credits, See limits.
+- [ ] The same strip warns about credits: "This needs 8 credits." / "You're out of credits." (with "They come back on 1 Jan." on a paid plan) / "Only 6 credits left." at the Running low setting, with Buy credits.
+- [ ] ⋯ is about this run only: Versions (when there are several), Download files, Steps and costs, Network (several products), Edit on a computer, Report a problem, Delete this chat.
+
+**Sheets**
+
+- [ ] Decision: walks what waits, "1 of 3 · Power"; a question: Use this part · 2 credits / Pick another part (options with their prices) / Why this one?; an issue: its place, the headline, what to do, Fix it · 3 credits / Keep it as is (a check that didn't run: Open the PCB / Got it).
+- [ ] Versions with Restore ("Restoring uses no credits."), Steps and costs (each step and its credits), Network, Download files (named by piece), Edit on a computer (the run's web address and Copy link), Report a problem, Delete this chat.
+- [ ] Save: titled "Save" ("Save 2 products" for several, "Save version 2" for a later version), "It stays a draft until you publish it. Saving doesn't use one of your plan's projects.", New project / A project I have (CL-082).
+
+**The viewer**
+
+- [ ] Full screen and view only. Top: ✕, the product's name (with several products "VoxLamp ▾" opens Products to switch), ⋯.
+- [ ] Under it the pieces as tabs, 12 regular: Schematic · PCB · 3D Module · BOM · Firmware, scrolling sideways when they don't fit, the selected one kept in view, a spinner or ⚠ on a tab that is building or has an issue.
+- [ ] The Concept is not a tab once there is a 3D Module: a small "Concept" button at the top right of the 3D view opens the picture, and "3D Module" in the same place goes back; the 3D Module tab stays selected.
+- [ ] Schematic and PCB as drawings (pinch, pan, double-tap to fit; ⋯ Layers, Jump to section; PCB 2D · 3D). 3D Module live with Explode, views and materials; tap a part to ask about it. BOM as a list; Firmware as its folders and files, read only.
+- [ ] The foot at 12 regular: the check's verdict on its own row ("Design check: no problems" ›, opens the check), the piece's numbers under their labels (Parts 5 · Size 60.0 × 31.0 mm), the piece's control and "Ask about the PCB" on the right.
+- [ ] A sideways swipe on the bars moves to the next piece; a drag on the tabs or the Explode slider never does. A piece still being made takes shape as on the web; stopped: "Stopped at 57 %" with Continue.
+
+**Away from the run**
+
+- [ ] The bell, the bar above the tabs, a toast and the AI tab's icon say each moment once: a question, the plan, an issue, a priced change, paused, failed, ready. Never for the run on screen. Each opens the run on that thing.
+- [ ] The bar above the tabs: the run's name over its state ("Building · 77 %", "Needs you · Power"), Answer / Review / Open on the right. The AI tab's icon: a thin ring of the build's % and a count only when the run needs you.
+- [ ] The Feed's clips have nothing over them for a run.
+
+### Design
+
+- Mobile type roles only: 16 semibold titles, 14 regular reading, 12 regular meta; the viewer's tabs and foot 12 regular.
+- One brand fill per screen: Save / Publish / Open project in the top bar. An action on one item is a DS Button secondary sm with a 44 pt touch area; Cancel is ghost sm. Make the change is the DS inverse (white) button on the dark theme and secondary on the light theme, with the DS CreditBadge inside.
+- Tiles: 4:3 picture on bg-subtle in a rounded-xl bordered card, name at 12; "Updated" is a DS Badge brand. The product switcher and the folded version rows are bordered rounded-xl rows on bg-surface.
+- Sheets are the kit's M09 sheets and M12 menus; tabs are M14 Line (12 regular here).
+
+### Screenshots
+
+A new feature, so there is no before.
+
+**Before drawing**
+
+![One question a screen: Smart Plant Pot, a progress line, "How should you set or control the watering?" with Automatic (Recommended, picked), Set a schedule, Phone app and Something else…; Choose the rest for me and Next at the foot](docs/changelog/2026-12-10-m-ai-question-after.png)
+
+![The plan: "The plan is ready", "You have 18 credits. Nothing is drawn or charged until you press Start.", the Smart Plant Pot card, What you chose with each answer as a row that reopens it, and Start · 8 credits](docs/changelog/2026-12-10-m-ai-plan-after.png)
+
+**The run screen and its results**
+
+![A built run, Voice-Controlled Desk Lamp, "Ready · all checks passed": "I picked the rest: Wall outlet · Compact · Indoors on a desk · Dimmable light.", Started., the grid of Concept, Schematic, PCB, 3D Module, BOM and Firmware pictures, "Voice-Controlled Desk Lamp is ready. Every piece passed its check.", Try asking, the chat box with Medium; Save at the top right](docs/changelog/2026-12-10-m-ai-run-built-after.png)
+
+![Two products: a switcher over the grid with Voice-Controlled Desk Lamp (picked) and Wireless remote, each with a mark; "Everything is built. 2 things wait for your review."; the strip "Power · Wireless remote … 1 of 3" with Answer above the chat box; "3 need you ›" under the name](docs/changelog/2026-12-10-m-ai-two-products-after.png)
+
+**A change**
+
+![A change priced: "make the base round" in your bubble, then IDEEZA AI · The change: "I'll draw a new look, then redo the 3D Module from it. The Schematic, PCB, BOM and Firmware stay as they are." with Cancel and a white Make the change with the 4-credit badge inside; "Waiting for your yes ›" under the name](docs/changelog/2026-12-10-m-ai-change-priced-after.png)
+
+![The change at work: Version 1's grid stays whole, then "Drawing the new look. Then the 3D Module." and the card "Version 2 · 2 of 6 pieces being redone" with the Concept drawing (7 s) and the 3D Module waiting, "The other 4 pieces stay as they are."; the 2 pt line and "Version 2 · Drawing the new look" in the top bar](docs/changelog/2026-12-10-m-ai-change-running-after.png)
+
+![Version 2 ready: Version 1 folded to one row (its picture, 6 pieces · 2:28 AM, Restore, View), "Version 2 is ready." and the full grid with Updated on the Concept and the 3D Module](docs/changelog/2026-12-10-m-ai-version-2-after.png)
+
+**The viewer**
+
+![The PCB in the viewer: ✕, Voice-Controlled Desk Lamp, ⋯; the tabs Schematic, PCB (selected), 3D Module, BOM, Firmware; the board drawing; "Design check: no problems" ›; Parts 5 · Size 60.0 × 31.0 mm; 2D · 3D and Ask about the PCB](docs/changelog/2026-12-10-m-ai-viewer-pcb-after.png)
+
+![The 3D Module in the viewer: the 3D Module tab selected, a small Concept button at the top right of the view, the model, "Assembly check: no problems" ›, Parts 5 · Case 2 pieces · Size 61 × 47 × 11 mm, Explode, "Tap a part to ask about it." and Ask about the 3D Module](docs/changelog/2026-12-10-m-ai-viewer-3d-after.png)
 
 ---
 
@@ -910,6 +1091,8 @@ A new feature, so there is no before.
 ## CL-090 AI workspace: IDEEZA AI asks what an idea needs before it draws
 
 **In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-107](#cl-107-ai-questions-before-drawing-what-you-already-said-isnt-asked-again)** (10 December 2026): a power answer given before Start is not asked again after the build, and a topic the idea already settles is not asked (its option comes first when a question still is). It was never built: build CL-107 where they differ.
 
 **Screen:** `/ai/<id>`, right after Generate.
 
@@ -1688,6 +1871,8 @@ The mobile app was never built (no ticket in development), so there is no before
 ## CL-076 Mobile app Log In and Sign up: the way in opens on Log In, with a larger form
 
 **In the prototype:** 2 December 2026 · **Jira:** [PR-9944](https://ideeza.atlassian.net/browse/PR-9944) · **Production:** Ready for development
+
+**Changed by [CL-106](#cl-106-mobile-app-every-text-field-reads-at-14-px)** (10 December 2026): the fields keep their 48 px height; the words in them are 14 px, not 16. Build that from CL-106.
 
 **Screen:** Log In (`/m/sign-in`), Sign up (`/m/sign-up`), and every way into the app that opened Welcome (`/m/welcome`). Mobile app only. This changes [CL-009](#cl-009-mobile-app-splash-onboarding-welcome-and-log-in): there is no Welcome screen any more, and Log In and Sign up are laid out again.
 
@@ -6469,6 +6654,8 @@ Demo stand-ins (prototype only): suspended and expired have no cause in the demo
 ## CL-008 Mobile app create flow: the image first, the 3D as the result
 
 **In the prototype:** 9 November 2026 · **Jira:** not created yet (a Story under PR-9008 once Jira is connected) · **Production:** Not started
+
+**Changed by [CL-105](#cl-105-mobile-app-ai-ask-plan-then-one-screen-from-your-idea-to-a-built-product)** (10 December 2026): every new idea on the phone is now one run: questions one at a time, the plan with Start, then one screen that reads as the conversation with the results as pictures, and a view-only viewer. Chats made before it keep this screen. It was never built: build CL-105.
 
 **Screen:** the mobile app's AI Product Generate chat (`/m/ai`, then the chat), in
 the phone prototype at `/m`. This release brings the `/m` mobile prototype to the
