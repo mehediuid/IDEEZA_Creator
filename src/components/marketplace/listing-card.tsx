@@ -5,8 +5,18 @@
 // the design system has its cut"). Top to bottom, as M25 draws it:
 // - Media: the cover in a 16 px-rounded frame inside the card's 12 px edge,
 //   the status badge on it, top right, on a dark overlay fill with white words in
-//   either theme ("Buy now", "Auction · 2h left", "Copies", "Sold",
-//   "Purchased");
+//   either theme ("Buy now", "Auction · 2h left", "Copies", "Resale", "Sold",
+//   "Purchased"); and, on a For sale card whose Main NFT is on sale, a
+//   second badge of the same look top left saying where its token stands:
+//   "Minted" (on the blockchain) or "Lazy mint" (minted when it first sells)
+//   — while the Main NFT tag is the lit one (design gap 37, 2026-12-06).
+//   The two share one row across the picture, each cut short with "…" before
+//   they could meet on the narrowest card;
+// - a copy a holder sells on (design gap 36) is a card of its own: "Resale",
+//   its kind's tag lit, "Current price", and a Physical copy's "Units left"
+//   ("40 of 50") in the End block; it opens the details page on that kind's
+//   tab (its product's page for a product's copy), where "From holders"
+//   lists it — the page has no way to pick one holder's copy by address;
 // - the title (Heading/H4), then the creator (Body/MD) with the stats beside
 //   it, views and appreciations in Code/MD — only where they are real (an
 //   Innovations sample, or a project shared there); M25's plays count is left
@@ -38,7 +48,7 @@ import { CpuIcon, FavouriteIcon, ImageNotFound01Icon, ViewIcon } from "@hugeicon
 import { Icon } from "@/components/dashboard/icon";
 import { Tag, buttonVariants } from "@/components/ideeza";
 import { formatCount } from "@/lib/feed";
-import { listingCardFacts, type CardTagKind, type MarketItem, type MarketQuery } from "@/lib/market/market-list";
+import { cardHrefOf, listingCardFacts, type CardTagKind, type MarketItem, type MarketQuery } from "@/lib/market/market-list";
 import { NFT_PARAM } from "./offer-tab";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +56,10 @@ import { cn } from "@/lib/utils";
    the button move as one. Written into each class string so every transition names its DS duration. */
 
 export type CardStats = { views: number; appreciations: number };
+
+/** M25's badge on the picture. */
+const BADGE =
+  "inline-flex h-[28px] min-w-0 items-center overflow-hidden rounded-[var(--radius-2xl)] bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] px-6 text-md font-medium leading-md text-text-on-brand";
 
 export function ListingCard({
   item,
@@ -72,7 +86,7 @@ export function ListingCard({
   const f = listingCardFacts(item, now, tab, heldPct, picked);
   // Clickable only where there is a choice: a card for sale with more than one kind on it.
   const pickable = f.tags.length > 1 && tab === "forSale" && !item.sale;
-  const href = `/marketplace/${item.projectId}${picked ? `?${NFT_PARAM}=${picked}` : ""}`;
+  const href = cardHrefOf(item, picked, NFT_PARAM);
 
   return (
     <article
@@ -109,10 +123,21 @@ export function ListingCard({
             {hasCover && <span className="px-3 text-center text-sm leading-xs">Image didn&apos;t load</span>}
           </div>
         )}
-        {/* M25's status badge: a dark overlay fill and white words over any picture, in either theme. */}
-        <span className="pointer-events-none absolute right-6 top-6 inline-flex h-[28px] items-center rounded-[var(--radius-2xl)] bg-[color-mix(in_srgb,var(--color-bg-overlay)_calc(var(--opacity-muted)*100%),transparent)] px-6 text-md font-medium leading-md text-text-on-brand">
-          {f.badge}
-        </span>
+        {/* M25's status badge, top right, and the Main NFT's mint badge, top left: a dark overlay fill and white
+            words over any picture, in either theme. One row, so on the narrowest card they shorten, never meet. */}
+        <div className="pointer-events-none absolute inset-x-6 top-6 flex items-center gap-4">
+          {f.mint && (
+            <span className={BADGE}>
+              <span className="truncate">
+                <span className="sr-only">Main NFT: </span>
+                {f.mint}
+              </span>
+            </span>
+          )}
+          <span className={cn(BADGE, "ml-auto")}>
+            <span className="truncate">{f.badge}</span>
+          </span>
+        </div>
       </div>
 
       {/* The words: on hover they slide up the 60 px the picture gave (16 gap + the 44 px button). */}

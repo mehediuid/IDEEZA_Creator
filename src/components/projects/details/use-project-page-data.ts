@@ -18,6 +18,9 @@
 // - It hands the real market, video, journey, editions, plan and viewer facts
 //   to `projectView`, which folds them into `projectSummary` too, so no slot
 //   derives a fact of its own (COR-74).
+// - It asks the registered guards for a lock that isn't the 100 % sale's (a
+//   presell campaign, gap item 17) and hands its line to `projectView` as
+//   `guardLock`, so `view.canCtx` is locked and delete is blocked by it too.
 //
 // Every store is a live `useSyncExternalStore` read, so a listing written in
 // another tab moves the chip without a reload.
@@ -35,6 +38,7 @@ import type { Viewer } from "@/lib/manual/permissions";
 import { projectView, type ProjectView } from "@/lib/manual/project-read";
 import { resolveProject } from "@/lib/manual/project-route";
 import { useManualProjects, type ManualProject } from "@/lib/manual/projects";
+import { useGuards } from "@/lib/manual/use-write-guard";
 import { useEditions } from "@/lib/market/editions-store";
 import { useMarket } from "@/lib/market/market-store";
 import type { EditionTrack, MarketData } from "@/lib/market/types";
@@ -108,6 +112,13 @@ export function useProjectPageData(id: string, context: ProjectPageContext): Pro
   const network = useProjectNetwork(pid);
   const { buyer } = useActiveBuyer();
   const now = useMinuteClock();
+  const guards = useGuards();
+  // The line only, so the view below is derived again only when the lock itself changes.
+  // `now`: a campaign that closes while the page is open lets go of the lock on its own.
+  const guardLockLine = React.useMemo(() => {
+    void now;
+    return project && guards.ready ? (guards.lockOf(project)?.reason ?? null) : null;
+  }, [project, guards, now]);
 
   const contributors = project?.contributors ?? NO_CONTRIBUTORS;
   const viewParam = search.get(VIEW_PARAM);
@@ -138,6 +149,7 @@ export function useProjectPageData(id: string, context: ProjectPageContext): Pro
             editions: editions.record,
             plan: plan.record,
             viewer,
+            guardLock: guardLockLine ? { kind: "locked", reason: guardLockLine } : null,
           })
         : null,
     [
@@ -154,6 +166,7 @@ export function useProjectPageData(id: string, context: ProjectPageContext): Pro
       editions.record,
       plan.record,
       viewer,
+      guardLockLine,
     ],
   );
 

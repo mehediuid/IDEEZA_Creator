@@ -23,7 +23,8 @@ test("the market header leads with the post's media stage and names the creator"
   assert.match(header, /<PostMediaStage post=\{post\} mine=\{mine\} \/>/);
   assert.match(header, /<ProjectHeader \{\.\.\.props\} context="market" creatorName=\{creator\} parts=\{PARTS\} \/>/);
   // Owner, 2026-11-22: Share at the end of the title row; your own project, so Copy link and the networks.
-  assert.match(header, /const PARTS = \{ titleRow: \[MarketShare\] \}/);
+  // 2026-12-09 (gap item 9): the Utility NFT pill in the status row, as in Preview as buyer.
+  assert.match(header, /const PARTS = \{ titleRow: \[MarketShare\], statusRow: \[UtilityPill\] \}/);
   assert.match(header, /<MarketShareButton itemId=\{shareItemId\("mine", project\.id\)\}/);
   assert.doesNotMatch(header, /Your project page/, "the owner's way back is the banner's");
   const shared = read("components/projects/details/header.tsx");

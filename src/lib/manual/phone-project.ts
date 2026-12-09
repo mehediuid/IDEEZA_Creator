@@ -115,7 +115,7 @@ export type DeleteFix = { label: string; place: "sell" | "splits" };
 
 /** A blocked delete (22b, 22f–22i): the web's reason and way out, and where to fix it when the
  *  phone can open that place — Earn › Sell for a listing or an auction, Splits for co-owners. A
- *  sale and unreadable records have nothing to open, so the sheet only closes. */
+ *  sale, unreadable records and a lock (a presell campaign) have nothing to open, so the sheet only closes. */
 export function deleteFixOf(block: Pick<DeleteBlock, "id">): DeleteFix | null {
   switch (block.id) {
     case "listed":
@@ -125,6 +125,7 @@ export function deleteFixOf(block: Pick<DeleteBlock, "id">): DeleteFix | null {
       return { label: "Open Splits", place: "splits" };
     case "sold":
     case "marketUnreadable":
+    case "locked":
       return null;
   }
 }

@@ -43,6 +43,7 @@ import { copyTileOf, defaultTileOf, deskCaptionOf, deskProductsOf, mainTileOf, t
 import { MAIN_SALE_DETAIL, MAIN_SALE_NOTE, copyRowStateOf } from "@/lib/market/sell-flow";
 import { PROJECT_SCOPE, type EditionKind } from "@/lib/market/types";
 import { HELD_CHIP, heldOf, useHeld, type HeldCopies, type HeldMain } from "@/lib/market/held";
+import { presellLockOf, presellTileLine, usePresell } from "@/lib/market/presell";
 import { videoCountOf } from "@/lib/manual/readiness";
 import { formatAmount } from "@/lib/wallet/money";
 import { addAmounts } from "@/lib/wallet/money";
@@ -88,9 +89,11 @@ function rowEarned(tiles: (DeskTile | undefined)[]): string | null {
 
 /** Every tile's facts and the rows' own states, from the page's one read. */
 function useDesk(props: SlotProps): Desk {
-  const { project, view, viewer, brief } = props;
+  const { project, view, viewer, brief, now } = props;
   const stored = useProjectBrief(project.id) ?? null;
   const holds = useCheckoutHolds();
+  // A presell campaign (gap 17) refuses editions.manage; the copy tiles say so instead of "Stopped".
+  const presell = presellLockOf(usePresell().store, project.id, now);
   const pair = earnPairOf(project, view.summary, brief, viewer, view.canCtx);
   const actions = [pair.first, pair.second].filter((a): a is NextAction => a !== null);
   const listing = actions.find((a): a is Extract<NextAction, { kind: "add-to-marketplace" }> => a.kind === "add-to-marketplace") ?? null;
@@ -131,7 +134,9 @@ function useDesk(props: SlotProps): Desk {
       }
     : missing
       ? { ...mainFacts, hint: missing === 1 ? "1 step before listing" : `${missing} steps before listing` }
-      : mainFacts;
+      : presell && mainState.action !== "manage" && view.lock === null
+        ? { ...mainFacts, chip: { label: "Locked", tone: "neutral" } }
+        : mainFacts;
 
   const mainListing = view.listing.kind === "none" ? null : view.listing.listing;
   const chain = editionChainOf(view.mint.record, mainListing, view.mint.status === "legacy" && stored ? stored.state : null);
@@ -150,6 +155,7 @@ function useDesk(props: SlotProps): Desk {
         minted,
         given: view.summary.status === "given",
         manage: can(viewer, "editions.manage", view.canCtx),
+        lockLine: presell ? presellTileLine(presell) : null,
         chainKnown: chain !== null,
         dropped: scope.product !== null && scope.product.dropped !== null,
         tracks: view.editions,

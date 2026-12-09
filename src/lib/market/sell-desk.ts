@@ -122,6 +122,7 @@ export function copyTileOf(f: {
   else if (f.state.kind === "sell") chip = { label: "Not selling", tone: "neutral" };
   else if (f.state.link === "mint") chip = { label: "Not minted yet", tone: "neutral" };
   else if (f.state.line.startsWith("Stopped")) chip = { label: "Stopped", tone: "neutral" };
+  else if (f.state.line.startsWith("Locked")) chip = { label: "Locked", tone: "neutral" };
   else if (f.state.line.startsWith("Given")) chip = { label: "Given", tone: "neutral" };
   else chip = { label: "Can't sell", tone: "warning" };
 

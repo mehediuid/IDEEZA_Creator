@@ -4,7 +4,7 @@
 // (owner, 2026-11-15), on the project delete's terms (delete-project-dialog.tsx).
 // The menu item is owner-only and, while `productDeleteBlockOf` names a rule
 // (the project's only product, its copies listed or sold, the Main NFT
-// listed, in an auction or sold), aria-disabled with the reason under it
+// listed, in an auction or sold, a presell campaign's lock), aria-disabled with the reason under it
 // (product-menu.tsx).
 // - The dialog lists what goes and what stays (`productDeletePlanOf`, read
 //   from this browser's stores when it opens) and asks for the typed product
@@ -38,6 +38,7 @@ import type { Activity } from "@/lib/manual/journey";
 import { deleteMediaFiles, mediaKeysOfActivity, readJourney, writeJourney } from "@/lib/manual/journey-store";
 import { displayProductName } from "@/lib/manual/products-tab-view";
 import { deleteFactsOf, productRowsOf, type ProjectView } from "@/lib/manual/project-read";
+import { lockOf } from "@/lib/manual/guards";
 import { projectSummary } from "@/lib/manual/project-summary";
 import { normalizeProjects, PROJECTS_KEY, useManualProjects, type ManualProject } from "@/lib/manual/projects";
 import { readSnapshots, removeSnapshot } from "@/lib/manual/snapshots";
@@ -85,6 +86,8 @@ export function blockNow(project: ManualProject, view: ProjectView, rowId: strin
       ownership: summary.ownership,
       marketUnreadable: market.unreadable,
       editions,
+      // A guard's lock as it is now (a presell campaign); the 100 % sale's is the "sold" rule's.
+      guardLock: lockOf(p),
     });
     const block = productDeleteBlockOf(
       productDeleteFactsOf({ products: productRowsOf(p).length, deleteFacts, sales, editions }, rowId),

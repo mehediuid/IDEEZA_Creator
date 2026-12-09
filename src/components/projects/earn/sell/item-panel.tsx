@@ -18,6 +18,8 @@
 // - The NFT's Activity (D9: here rather than under every row).
 // Added (D6–D8): what it sold and earned, who bought it last, and what buyers
 // see — the project's own Explore marketplace card — with the way there.
+// Added (dev gap list, 2026-12-06, item 1): the Main NFT's NFT details — up to
+// date or not, Update NFT and the request's state (./nft-details.tsx).
 // At most one violet control: the panel's Sell or Mint.
 
 import * as React from "react";
@@ -64,6 +66,8 @@ import { NftActivityLine } from "../nft-activity";
 import { EARN_LINK, TAP } from "../surface";
 import { DeskChip, KIND_NAME, KindMark, SoldMeter } from "./board";
 import { SellFlowDialog } from "./sell-flow-dialog";
+import { NftDetails } from "./nft-details";
+import { presellLockLine, presellLockOf, usePresell } from "@/lib/market/presell";
 
 const SECTION = "flex min-w-0 flex-col gap-6 px-10 py-9";
 const LABEL = "m-0 text-md font-semibold leading-md text-text-primary";
@@ -248,6 +252,8 @@ export function MainPanel(props: SlotProps & { desk: MainDesk }) {
   // Signed and waiting for its videos (owner, 2026-11-18): the head says so, ListingFlow shows it.
   const { store: heldStore } = useHeld();
   const waiting = heldOf(heldStore, project.id).some((i) => i.kind === "main");
+  // In a presell campaign (gap 17) the live listing's price, pause and remove wait with the project.
+  const presell = presellLockOf(usePresell().store, project.id, now);
   return (
     <>
       <Head kind="main" title={project.name} sub={MAIN_SUB} chip={tile.chip} lines={[waiting ? "Signed · goes live when its videos are ready" : state.line]} />
@@ -281,14 +287,14 @@ export function MainPanel(props: SlotProps & { desk: MainDesk }) {
             </Link>
           </div>
         </div>
-      ) : state.action === "mint" ? (
+      ) : state.action === "mint" && !presell ? (
         <div className={SECTION}>
           <p className={NOTE}>Minting saves {project.name} as an NFT in your name. With Sell chosen, it goes on Explore marketplace as it mints.</p>
           <Link href={earnMintHref(project.id, "sell")} className={cn(buttonVariants({ hierarchy: "primary", size: "lg" }), BIG, "hover:text-[color:var(--color-button-primary-text)]")}>
             Mint and sell the project
           </Link>
         </div>
-      ) : state.action === "list" && listing ? (
+      ) : state.action === "list" && listing && !presell ? (
         <div className={SECTION}>
           {!waiting && (
             <p className={NOTE}>
@@ -299,14 +305,19 @@ export function MainPanel(props: SlotProps & { desk: MainDesk }) {
           )}
           <ListingFlow {...props} action={listing} label={pct > 0 ? undefined : "Sell the Main NFT"} violet className={BIG} />
         </div>
-      ) : state.action === "manage" ? (
+      ) : state.action === "manage" && !presell ? (
         <div className={SECTION}>
           <RailStackScope className="flex flex-col gap-6">
             <ListingBody {...props} />
           </RailStackScope>
         </div>
+      ) : presell ? (
+        <div className={SECTION}>
+          <p className={NOTE}>{presellLockLine(presell)}</p>
+        </div>
       ) : null}
 
+      {minted && !locked && <NftDetails {...props} presell={presell} />}
       {minted && !locked && (tile.meter || tile.sales.length > 0) && (
         <div className={SECTION}>
           <Numbers tile={tile} now={now} soldValue={`${pct}% of it`} />
@@ -332,6 +343,8 @@ export function CopyPanel(props: SlotProps & { desk: CopyDesk }) {
   const hasTracks = view.editions.some((t) => t.productId === scope.id && t.kind === kind);
   const lines = state.kind === "manage" ? state.lines : [state.line];
   const soldOut = tile.chip.label === "Sold out";
+  // In a presell campaign (gap 17) copies on sale stay on sale; their controls wait with the project.
+  const presell = presellLockOf(usePresell().store, project.id, now);
 
   const sell = (use: EditionUse | null) => {
     setNote(null);
@@ -365,18 +378,13 @@ export function CopyPanel(props: SlotProps & { desk: CopyDesk }) {
         </div>
       )}
 
-      {state.kind === "blocked" && (
+      {/* Any other blocked reason is the head's line already: said once. */}
+      {state.kind === "blocked" && state.link === "mint" && (
         <div className={SECTION}>
-          {state.link === "mint" ? (
-            <>
-              <p className={NOTE}>Copies need the project minted first. Mint it privately (nothing goes on sale), then sell copies here.</p>
-              <Link href={earnMintHref(project.id, "save")} className={cn(buttonVariants({ hierarchy: "primary", size: "lg" }), BIG, "hover:text-[color:var(--color-button-primary-text)]")}>
-                Mint privately
-              </Link>
-            </>
-          ) : (
-            <p className={NOTE}>{state.line}</p>
-          )}
+          <p className={NOTE}>Copies need the project minted first. Mint it privately (nothing goes on sale), then sell copies here.</p>
+          <Link href={earnMintHref(project.id, "save")} className={cn(buttonVariants({ hierarchy: "primary", size: "lg" }), BIG, "hover:text-[color:var(--color-button-primary-text)]")}>
+            Mint privately
+          </Link>
         </div>
       )}
 
@@ -397,7 +405,8 @@ export function CopyPanel(props: SlotProps & { desk: CopyDesk }) {
               {note}
             </p>
           )}
-          {state.kind === "manage" && (
+          {state.kind === "manage" && presell && <p className={NOTE}>{presellLockLine(presell)}</p>}
+          {state.kind === "manage" && !presell && (
             <RailStackScope className="flex flex-col gap-6">
               <EditionTracks kind={kind} scope={scope} project={project} view={view} viewer={viewer} now={now} announce={announce} />
             </RailStackScope>

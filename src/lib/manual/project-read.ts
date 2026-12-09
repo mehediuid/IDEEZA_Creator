@@ -52,6 +52,7 @@ import { otherOwnersOf } from "./ownership";
 import type { CanContext, Viewer } from "./permissions";
 import { readinessFactsOf, readinessOf } from "./readiness";
 import type { DeleteFacts, OwnershipSplit, ProjectLock, Readiness, ReadinessPurpose } from "./p2-types";
+import type { LockedVerdict } from "./guards";
 // project-summary.ts reads this module too. The cycle is safe: neither side
 // calls the other while the modules load, only from inside functions.
 import { EMPTY_MARKET, projectSummary, type ProjectSummary } from "./project-summary";
@@ -664,6 +665,10 @@ export type ProjectView = {
   /** The project's current activity (spec §4–§5): its newest entry, else its default Planning. */
   current: JourneyEntry;
   lock: ProjectLock | null;
+  /** A registered guard's lock that isn't `lock` (a presell campaign, gap item 17), read from the
+   *  guards by the page (`useProjectPageData`). It locks `canCtx` and blocks delete as `lock` does;
+   *  `lock` keeps meaning the 100 % sale. Absent = none. */
+  guardLock?: LockedVerdict | null;
   /** A market key is present but unparsable (`MarketData.unreadable`): delete's first rule. */
   marketUnreadable: boolean;
   deleteFacts: DeleteFacts;
@@ -675,7 +680,7 @@ export type ProjectView = {
  *  paused; and an edition track while it's listed, whatever Main's state (its Remove listing is
  *  on the product page). `editions` is optional so a caller without the tracks still compiles. */
 export function deleteFactsOf(
-  view: Pick<ProjectView, "listing" | "sales" | "ownership" | "marketUnreadable"> & Partial<Pick<ProjectView, "editions">>,
+  view: Pick<ProjectView, "listing" | "sales" | "ownership" | "marketUnreadable"> & Partial<Pick<ProjectView, "editions" | "guardLock">>,
 ): DeleteFacts {
   const main = view.sales.filter((s) => s.item.nft === "main");
   const listing = view.listing;
@@ -695,6 +700,7 @@ export function deleteFactsOf(
     listed: (live !== null && live.type === "buyNow") || listing.kind === "paused",
     ...(editionsListed ? { editionsListed } : null),
     otherOwners: otherOwnersOf(view.ownership),
+    ...(view.guardLock ? { locked: { reason: view.guardLock.reason } } : null),
   };
 }
 
@@ -702,7 +708,7 @@ export function deleteFactsOf(
  *  demo buyer who owns part of the Main NFT — or, with `opts.productId` (the product page's
  *  downloads, R5-20), an edition NFT of that product. */
 export function canCtxOf(
-  view: Pick<ProjectView, "summary" | "mint" | "listing" | "ownership" | "lock" | "sales">,
+  view: Pick<ProjectView, "summary" | "mint" | "listing" | "ownership" | "lock" | "sales"> & Partial<Pick<ProjectView, "guardLock">>,
   viewer?: Viewer,
   opts: { productId?: string } = {},
 ): CanContext {
@@ -716,7 +722,7 @@ export function canCtxOf(
     creatorPct: view.ownership.maker,
     listingLive: listing.kind === "live",
     holding: viewer?.kind === "demo-buyer" ? holdingOf(view.summary.id, viewer.buyerId, view.sales, opts) !== null : false,
-    locked: view.lock !== null,
+    locked: view.lock !== null || view.guardLock != null,
   };
 }
 
@@ -739,6 +745,8 @@ export function projectView(
     plan?: BusinessPlan | null;
     /** Who is looking: a demo buyer's `holding`, and whether support requests are logged. */
     viewer?: Viewer;
+    /** A registered guard's lock on the project (`useGuards().lockOf`), when it isn't the 100 % sale's. */
+    guardLock?: LockedVerdict | null;
   },
 ): ProjectView {
   const market = ctx.market ?? EMPTY_MARKET;
@@ -790,6 +798,8 @@ export function projectView(
     editions,
     current: currentOf(journey, p.id, projectTarget, p.createdAt) ?? defaultPlanningOf(p.id, projectTarget, p.createdAt),
     lock: summary.lock,
+    // The 100 % sale's lock is `lock`; a guard's other lock rides beside it.
+    guardLock: summary.lock ? null : (ctx.guardLock ?? null),
     marketUnreadable: market.unreadable,
   };
   return { ...derived, deleteFacts: deleteFactsOf(derived), canCtx: canCtxOf(derived, ctx.viewer) };

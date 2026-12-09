@@ -27,7 +27,8 @@
 // In the "market" context (`/marketplace/[id]/products/[productId]`,
 // P2-MARKETPLACE-8, -21) the viewer is the active demo buyer: the breadcrumb
 // starts at Explore marketplace, links keep the `/marketplace` base, the
-// Testnet demo banner leads, a project never listed reads "This project isn't
+// Testnet demo banner leads (then the buyer's presell banner while the project
+// is in a presell campaign, gap item 17), a project never listed reads "This project isn't
 // on the marketplace", and the firmware and downloads wait for a holding
 // (`DeliverablesAccess`, from `can(viewer, "deliverables.download", …)` with
 // the product-scoped `canCtxOf(view, viewer, { productId })`: an edition NFT
@@ -72,6 +73,7 @@ import { isPreview, previewQuery, useFocusAfterPreview } from "../details/buyer-
 import { ProjectFrame } from "../details/frame";
 import { ProjectNotFound } from "../details/page-states";
 import { DemoBuyerBanner } from "@/components/marketplace/demo-buyer-banner";
+import { PresellBanner } from "../details/presell-banner";
 import { useCreatorName } from "@/components/marketplace/use-creator-name";
 import { PersonName } from "@/components/profile/person-name";
 import { ME } from "@/lib/messages/types";
@@ -320,11 +322,15 @@ function ProductPageBody({ id, productId, context }: { id: string; productId: st
   return (
     <>
       <ProjectFrame
-        // The project page's own banners, each null unless it applies (buyer, contributor);
-        // Explore marketplace's Testnet demo banner on the buyer view.
+        // The project page's own banners, each null unless it applies (presell lock, buyer,
+        // contributor); Explore marketplace's Testnet demo banner, then the buyer's presell
+        // banner, on the buyer view.
         banner={
           postCtx ? null : market ? (
-            <DemoBuyerBanner className="mb-10" projectId={project.id} />
+            <>
+              <DemoBuyerBanner className="mb-10" projectId={project.id} />
+              <PresellBanner projectId={project.id} audience="buyer" now={ready.now} className="mb-10" />
+            </>
           ) : (
             PROJECT_SLOTS.banners?.map((B, i) => (
               <B key={i} project={project} view={view} viewer={viewer} brief={ready.brief} now={ready.now} announce={announce} />

@@ -4,7 +4,8 @@
 // P2-TABS-26 as changed in spec §4.9). The track card opens it once the
 // scope's videos pass readiness (the block runs it first). The Main listing is
 // never asked: copies are listed on their own (owner, 2026-10-11); only the
-// lock (sold in full) refuses it.
+// lock refuses it — sold in full, or a presell campaign (gap item 17, a
+// registered guard's lock, read through `lockGateNow`).
 //
 // - Use and Number of NFTs are locked. Token comes from the project's chain,
 //   then the Regular and Extended prices, each with its "?", and Royalties
@@ -23,6 +24,7 @@ import { Banner, ModalFrame, SelectMenu, TestnetDemoBadge, TextInput, type Selec
 import { useWalletRequest } from "@/components/wallet/wallet-provider";
 import { ROYALTY_MAX, ROYALTY_MIN, TOKENS_BY_NETWORK, type Network, type Token } from "@/lib/brief/types";
 import { projectLockOf } from "@/lib/commerce/edit-gate";
+import { lockOf } from "@/lib/manual/guards";
 import { useManualProjects, type ManualProject } from "@/lib/manual/projects";
 import {
   checkEditionListing,
@@ -303,9 +305,10 @@ export function listRequestOf(f: {
 
 export type LockProject = Pick<ManualProject, "id" | "name" | "createdAt" | "contributors">;
 
-/** The lock as the market holds it now: a project sold in full lists no copies. */
+/** The lock as it is now: a project sold in full lists no copies, and a project another guard
+ *  locks (a presell campaign) lists none while that lock holds — said in that lock's words. */
 export function lockGateNow(project: LockProject): string | null {
-  return lockedListReason(projectLockOf(project, readMarketNow().sales) !== null, project.name);
+  return lockedListReason(projectLockOf(project, readMarketNow().sales) !== null, project.name) ?? lockOf(project)?.reason ?? null;
 }
 
 export function ListDialog({

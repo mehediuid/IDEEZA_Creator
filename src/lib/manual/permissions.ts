@@ -275,7 +275,7 @@ export function hasAudience(status: ProjectStatus, showcase: { at: number } | nu
 
 // ─────────────────────────── the delete gate (§3.8.4) ───────────────────────────
 
-export type DeleteBlockId = "marketUnreadable" | "sold" | "auction" | "listed" | "otherOwners";
+export type DeleteBlockId = "marketUnreadable" | "sold" | "auction" | "listed" | "otherOwners" | "locked";
 export type DeleteBlock = {
   id: DeleteBlockId;
   reason: string;
@@ -326,7 +326,7 @@ type DeleteRule = {
   block: (f: DeleteFacts) => Omit<DeleteBlock, "id">;
 };
 
-/** First match wins: marketUnreadable → sold → auction → listed → otherOwners (C6). */
+/** First match wins: marketUnreadable → sold → auction → listed → otherOwners (C6) → locked. */
 const DELETE_RULES: readonly DeleteRule[] = [
   {
     // An unreadable purchase record must not allow an irreversible delete (CUSTOMERS C12, extended).
@@ -371,7 +371,23 @@ const DELETE_RULES: readonly DeleteRule[] = [
       link: OPEN_CONTRIBUTORS,
     }),
   },
+  {
+    // A guard's lock (a presell campaign, gap item 17): last, so a project sold in full keeps "sold".
+    id: "locked",
+    applies: (f) => f.locked != null,
+    block: (f) => lockedBlock(f.locked!.reason),
+  },
 ];
+
+const LOCKED_REASON = "A locked project can't be deleted.";
+function lockedBlock(reason: string): Omit<DeleteBlock, "id"> {
+  return { reason: LOCKED_REASON, detail: reason };
+}
+
+/** The delete block a guard's lock gives (a presell campaign): the lock's own line as the detail. */
+export function lockedDeleteBlockOf(reason: string): DeleteBlock {
+  return { id: "locked", ...lockedBlock(reason) };
+}
 
 /**
  * Why Delete is blocked, or `null` (COR-67). A block keeps the control where it
