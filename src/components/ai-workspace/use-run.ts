@@ -124,7 +124,7 @@ async function nextRoundOf(prompt: string, brief: IdeaBrief, rounds: BriefRounds
       room,
     },
   });
-  return (reply && parseMore(reply, rounds)) ?? rule;
+  return (reply && parseMore(reply, rounds, prompt)) ?? rule;
 }
 
 // ── your answer on the card above the composer, said as your own message ──────────
@@ -149,7 +149,12 @@ const replyToIssue = (row: IssueRow, several: boolean): ReplyTo =>
   issueReply(row.productId, row.productName, row.place, row.problem, several);
 const replyToQuestion = (q: RunQuestion, several: boolean): ReplyTo => questionReply(q, several);
 
-export function useRun(chatId: string) {
+/** How a surface runs the engine. The phone always shows the plan with its price before anything is drawn (D5): an
+ *  idea that needs no question waits on the plan for Start instead of starting by itself. */
+export type RunOptions = { autoStart?: boolean };
+
+export function useRun(chatId: string, opts?: RunOptions) {
+  const autoStart = opts?.autoStart !== false;
   const flow = useConceptFlow(chatId, FLOW_OPTIONS);
   const { run, update, hydrated: runHydrated } = useAiRun(chatId);
   const history = useCreateHistory();
@@ -245,9 +250,8 @@ export function useRun(chatId: string) {
         setShort(true);
         return false;
       }
-      answered.current = true;
       const battery = batteryOfPower(briefPowerOf(b, rounds, a));
-      flow.answerSetup(
+      const sent = flow.answerSetup(
         {
           projectId: setup.addTo ?? "",
           projectName: "",
@@ -256,6 +260,9 @@ export function useRun(chatId: string) {
         },
         { prompt: briefPromptOf(setup.prompt, rounds, a), companions: making.map(({ id, name, why }) => ({ id, name, why })) },
       );
+      // Not sent (offline): nothing is marked started, Start stays.
+      if (sent === false) return false;
+      answered.current = true;
       update((r) => {
         const at = Date.now();
         const next: AiRun = {
@@ -277,22 +284,30 @@ export function useRun(chatId: string) {
     // whatever its words bring (a remote it names).
     if (setup.brief) {
       const rounds = roundsOf(setup.brief, null);
-      if (!runHydrated || run?.brief?.startedAt || askedOf(rounds).length > 0) return;
+      // A plan already shown and waiting for Start (the phone's way, D5) is never started by opening the run elsewhere:
+      // the person may have unticked products there.
+      if (!runHydrated || run?.brief?.startedAt || run?.brief?.planned || askedOf(rounds).length > 0) return;
+      if (!autoStart) {
+        // Nothing to ask: the plan is ready at once and waits for Start (D5).
+        const key = answersKey(EMPTY_ANSWERS);
+        if (run?.brief?.planned !== key) update((r) => ({ ...r, brief: { ...(r.brief ?? { answers: EMPTY_ANSWERS }), planned: key, at: "plan" } }));
+        return;
+      }
       const also = alsoMakesOf(setup.brief, rounds, EMPTY_ANSWERS, setup.companions);
       const making = setup.addTo ? [] : also;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- starts at once when the idea asks nothing (D4)
       beginWith(setup.brief, rounds, EMPTY_ANSWERS, making, false);
       return;
     }
-    if (setup.companions.length > 0) return;
+    if (setup.companions.length > 0 || !autoStart) return;
     if (!canAfford(perProduct)) {
       setShort(true);
       return;
     }
+    if (flow.answerSetup({ projectId: setup.addTo ?? "", projectName: "", picked: [] }) === false) return;
     answered.current = true;
-    flow.answerSetup({ projectId: setup.addTo ?? "", projectName: "", picked: [] });
     update((r) => ({ ...r, chosen: ["primary"], startedAt: Date.now() }));
-  }, [chat, setup, creditsHydrated, canAfford, perProduct, flow, update, runHydrated, run?.brief?.startedAt, beginWith]);
+  }, [chat, setup, creditsHydrated, canAfford, perProduct, flow, update, runHydrated, run?.brief?.startedAt, run?.brief?.planned, beginWith, autoStart]);
 
   /** Start, from the products card: the extra products ticked. */
   const start = React.useCallback(
@@ -303,8 +318,8 @@ export function useRun(chatId: string) {
         setShort(true);
         return false;
       }
+      if (flow.answerSetup({ projectId: setup.addTo ?? "", projectName: "", picked }) === false) return false;
       answered.current = true;
-      flow.answerSetup({ projectId: setup.addTo ?? "", projectName: "", picked });
       update((r) => ({ ...r, chosen: ["primary", ...picked], startedAt: Date.now() }));
       return true;
     },
@@ -347,12 +362,16 @@ export function useRun(chatId: string) {
     },
     [ask, putAnswers],
   );
-  /** "Use my picks" (Esc): every question left takes IDEEZA AI's pick. */
-  const myPicks = React.useCallback(() => {
-    if (!ask || !ask.pending.length) return;
-    const next = withMyPicks(ask.rounds, ask.answers);
-    putAnswers(next, "Use your picks", ask.pending.map((q) => q.header).join(", "), { at: "plan" });
-  }, [ask, putAnswers]);
+  /** "Use my picks" (Esc): every question left takes IDEEZA AI's pick. `words` are what the maker pressed (the phone's
+   *  "Choose the rest for me"), said as their message. */
+  const myPicks = React.useCallback(
+    (words?: string) => {
+      if (!ask || !ask.pending.length) return;
+      const next = withMyPicks(ask.rounds, ask.answers);
+      putAnswers(next, words ?? "Use your picks", ask.pending.map((q) => q.header).join(", "), { at: "plan" });
+    },
+    [ask, putAnswers],
+  );
   /** Words typed in the chat box while questions wait: each question they name is answered (ChatGPT's way). */
   const answerTyped = React.useCallback(
     (text: string): boolean => {
@@ -726,7 +745,7 @@ export function useRun(chatId: string) {
     (questionId: string, optionId: string, words?: string) => {
       const q = run?.questions.find((x) => x.id === questionId);
       const opt = q?.others.find((o) => o.id === optionId);
-      if (!q || !opt || !job) return;
+      if (!q || !opt || !job) return false;
       const p = productsOf(job).find((x) => x.id === q.productId);
       const booked = p ? bookedItems(p.items).map((i) => i.kind) : [];
       const change: RunChange = {
@@ -743,13 +762,14 @@ export function useRun(chatId: string) {
         part: { name: opt.name, replaces: q.suggested.name },
       };
       if (!runChange(change, optionId as BatteryKey, youAnswered(words ?? `Use ${opt.name}`, replyToQuestion(q, several), Date.now(), changeQuality)))
-        return;
+        return false;
       update((r) => ({
         ...r,
         questions: r.questions.map((x) =>
           x.id === questionId ? { ...x, status: "picked" as const, pickedId: optionId, answeredAt: Date.now() } : x,
         ),
       }));
+      return true;
     },
     [run, job, runChange, update, several, changeQuality],
   );

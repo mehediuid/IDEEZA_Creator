@@ -42,13 +42,13 @@ import { Badge } from "@/components/ideeza/badge";
 import { Button } from "@/components/ideeza/button";
 import { TestnetDemoBadge } from "@/components/ideeza/testnet-demo-badge";
 import { COMPARE, FAQ, FAQ_TABS, HELPFUL_KEY, type Cell } from "@/components/credits/plans-panel";
+import { useProjectRoom } from "@/components/projects/project-limit";
 import { OfferSticker, useWelcomeOffer } from "@/components/credits/welcome-offer";
 import { countdown, offerPrice } from "@/lib/account/welcome-offer";
 import { discountFor, type BillingCycle } from "@/lib/create/credit-pricing";
 import { useCreatePlan } from "@/lib/create/plan";
 import { useCredits } from "@/lib/create/credits";
-import { fitsYou, takesPlanSlot, usageOf } from "@/lib/create/upsell";
-import { useManualProjects } from "@/lib/manual/projects";
+import { DRAFTS_PER_PROJECT, fitsYou, usageOf } from "@/lib/create/upsell";
 import { HIGH_VIDEO_TIER, PLANS, YEARLY_OFF, creditsMonthly, planOf, priceOf, relationOf, type Plan, type PlanTier, type Subscription } from "@/lib/create/plans";
 import { cn } from "@/lib/utils";
 import { FaqList } from "../help/faq-list";
@@ -157,12 +157,13 @@ function PlansTab() {
   // Upgrade plan E1 (the web's PlansPanel): what you used in the last 30 days, and the smallest plan that
   // covers it — a plan above yours is named, otherwise your own plan covers it (never a nudge down).
   const { hydrated: creditsReady, ledger } = useCredits();
-  const { hydrated: projectsReady, projects } = useManualProjects();
+  // Projects count once published (CL-082), as the web's PlansPanel reads them.
+  const room = useProjectRoom();
   const [now] = React.useState(() => Date.now());
-  const usage = usageOf(ledger, projects.filter((p) => takesPlanSlot(p.id)).length, now);
+  const usage = usageOf(ledger, room.held, now);
   const fitTier = fitsYou(usage);
   const fit = ORDER.indexOf(fitTier) > ORDER.indexOf(sub.tier) ? fitTier : sub.tier;
-  const showUse = hydrated && creditsReady && projectsReady && (usage.credits > 0 || usage.projects > 0);
+  const showUse = hydrated && creditsReady && room.ready && (usage.credits > 0 || usage.projects > 0);
   const [comparing, setComparing] = React.useState(false);
   const [faqs, setFaqs] = React.useState(false);
 
@@ -215,7 +216,7 @@ function PlansTab() {
           {showUse && (
             <p className={cn(T.meta, "text-center")}>
               Last 30 days: {usage.credits.toLocaleString("en-US")} {usage.credits === 1 ? "credit" : "credits"} ·{" "}
-              {usage.projects.toLocaleString("en-US")} {usage.projects === 1 ? "project" : "projects"}.{" "}
+              {usage.projects.toLocaleString("en-US")} published {usage.projects === 1 ? "project" : "projects"}.{" "}
               <strong className="font-semibold text-text-primary">
                 {fit === sub.tier ? `Your ${planOf(fit).name} plan covers that.` : `${planOf(fit).name} fits you.`}
               </strong>
@@ -288,7 +289,9 @@ function PlanCard({
   const discount = discountFor(p.tier, "monthly");
   const features = [
     { icon: FlashIcon, text: p.queue.replace(/, peak waits possible$/, " (peak waits possible)").replace(/, shortest waits$/, " (shortest waits)") },
-    { icon: Folder01Icon, text: `${n(p.projects)} ${p.projects === 1 ? "project" : "projects"} • ${n(p.exports)} exports` },
+    // The web card's words (CL-082): published projects count; drafts have their own room, twice the projects.
+    { icon: Folder01Icon, text: `${n(p.projects)} published ${p.projects === 1 ? "project" : "projects"} • ${n(p.projects * DRAFTS_PER_PROJECT)} drafts` },
+    { icon: Tick02Icon, text: `${n(p.exports)} exports a month` },
     {
       icon: UserGroupIcon,
       text: `${p.contributors === 0 ? "No contributors" : `${n(p.contributors)} ${p.contributors === 1 ? "contributor" : "contributors"}`} • Mint, list and buy`,

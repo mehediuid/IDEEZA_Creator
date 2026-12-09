@@ -18,6 +18,8 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { isWorkspaceChat } from "@/lib/ai-run/store";
 import { ArrowDown01Icon, CheckmarkCircle02Icon, CpuIcon, Refresh01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Button, buttonVariants } from "@/components/ideeza/button";
@@ -53,8 +55,14 @@ const TITLE: Record<BuildItemKind, string> = { ...ITEM_LABELS, parts: "Parts" };
 
 export function AiDeliverables({ buildId }: { buildId: string }) {
   const { hydrated, getBuild, getChat } = useCreateHistory();
+  const router = useRouter();
   const job = getBuild(buildId);
-  if (!hydrated) {
+  // A run's build opens as the run (its pieces live there), never as the old piece tabs with Add pieces.
+  const runChat = hydrated && job && getChat(job.chatId) && isWorkspaceChat(job.chatId) ? job.chatId : null;
+  React.useEffect(() => {
+    if (runChat) router.replace(`/m/ai/chat/${encodeURIComponent(runChat)}`);
+  }, [runChat, router]);
+  if (!hydrated || runChat) {
     return (
       <Screen top={<TopBar back="/m/ai/history" title="Pieces" />}>
         <div role="status" aria-label="Loading" className="flex flex-col gap-6 p-8">
@@ -355,7 +363,9 @@ function Zoomable({ label, children }: { label: string; children: React.ReactNod
 
 /** Parts in this build (25): the counts, then every part — name, reference,
  *  category and quantity — grouped by function, from the build's own BOM. */
-function PartsList({ job }: { job: Parameters<typeof bomFor>[0] }) {
+export function PartsList({ job, plain }: { job: Parameters<typeof bomFor>[0]; /** The run's viewer: the list alone, in
+ *  the run's three type sizes — no overline, no count chips, and no "Grouped by function" (no group heads are drawn
+ *  there; round 3 audit M8). */ plain?: boolean }) {
   const bom = bomFor(job);
   const chips = [
     `${bom.unique} unique`,
@@ -366,14 +376,18 @@ function PartsList({ job }: { job: Parameters<typeof bomFor>[0] }) {
   ];
   return (
     <div className="flex flex-col gap-5">
-      <Eyebrow tone="tertiary">Parts in this build</Eyebrow>
-      <ul className="flex flex-wrap gap-3">
-        {chips.map((c, i) => (
-          <li key={c}>
-            <Tag selected={i === 0}>{c}</Tag>
-          </li>
-        ))}
-      </ul>
+      {!plain && (
+        <>
+          <Eyebrow tone="tertiary">Parts in this build</Eyebrow>
+          <ul className="flex flex-wrap gap-3">
+            {chips.map((c, i) => (
+              <li key={c}>
+                <Tag selected={i === 0}>{c}</Tag>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <ul className={cn(LIST_CARD, LIST_DIVIDERS)}>
         {bom.rows.map((r, i) => (
           <li key={`${r.ref}-${i}`} className="flex items-center gap-4 px-6 py-4">
@@ -387,7 +401,7 @@ function PartsList({ job }: { job: Parameters<typeof bomFor>[0] }) {
           </li>
         ))}
       </ul>
-      <p className={cn(T.meta, "text-text-tertiary")}>Grouped by function · quantities are per board</p>
+      <p className={cn(T.meta, "text-text-tertiary")}>{plain ? "Quantities are per board." : "Grouped by function · quantities are per board"}</p>
     </div>
   );
 }

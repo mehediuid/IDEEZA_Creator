@@ -6,7 +6,7 @@
 // - the tabs: the owner's Overview · Build · Media (the web's piece tabs are
 //   one Build list on a phone); a buyer's Media · Overview · Build ·
 //   Contributors (Media first, as on the web's buyer side, D1);
-// - the Build list: one row per piece in the build's own order, each in its
+// - the Build list: one row per piece in the web's one order (D27), each in its
 //   state (Ready, Failed, Building, Waiting, Not built), with the line under
 //   its name;
 // - each piece's own screen (`…/build/<piece>`), and the query a link keeps
@@ -86,8 +86,10 @@ export const MARKET_VIEW = "market";
 
 // ─────────────────────────── the pieces (10b, 10n) ───────────────────────────
 
-/** The build's own order (history.ts ITEM_KINDS). */
-export const PIECE_ORDER: readonly BuildItemKind[] = ["pcb", "code", "3d", "assembly", "wiring", "parts"];
+/** The pieces in the web's one order (lib/ai-run/status.ts PIECE_ORDER: Schematic · PCB · 3D Module · BOM · Firmware,
+ *  then Assembly), so the phone lists them as the AI run and the web do (D27). Written out here because this module
+ *  stays pure; the guard test holds the two lists equal. */
+export const PIECE_ORDER: readonly BuildItemKind[] = ["wiring", "pcb", "3d", "parts", "code", "assembly"];
 
 export type PieceState = "ready" | "failed" | "building" | "waiting" | "notBuilt";
 
@@ -124,7 +126,7 @@ function stateOf(item: BuildItem): PieceState | null {
 }
 
 /**
- * The Build list's rows, in the build's order. A piece the build never had shows nowhere; one the
+ * The Build list's rows, in the web's one order. A piece the build never had shows nowhere; one the
  * maker left out is "Not built" (the owner can add it). `firmware` false leaves Code out — the web's
  * O12: no firmware source before a purchase (10y). `leftOut` false leaves the Not built rows out:
  * they are the maker's to add, so only an owner who can still build reads them (the web's
@@ -174,7 +176,7 @@ export function pieceLineOf(row: PieceRow, facts: PieceFacts, opts: { chat: bool
     case "assembly":
       return "How the pieces fit together";
     case "wiring":
-      return "Wires between the boards";
+      return PIECES.wiring.sub;
     case "parts":
       return `${facts.parts} ${facts.parts === 1 ? "part" : "parts"} · bill of materials`;
   }
@@ -195,20 +197,18 @@ export function notBuiltCostLine(kind: BuildItemKind): string {
   return `${creditsLabel(pieceCost(kind, PLAIN))} · ${aboutPieceTime(pieceSeconds(kind, PLAIN))} at Medium`;
 }
 
-/** 33a's title: "3D Module isn't built yet". */
-export function notBuiltTitle(kind: BuildItemKind): string {
-  return `${PIECES[kind].name} isn’t built yet`;
+/** 33a's title: "3D Module isn't built yet", with the piece's name as the screen says it (PIECE_NAME, D27). */
+export function notBuiltTitle(name: string): string {
+  return `${name} isn’t built yet`;
 }
 
-/** 10p's "It has a PCB, code, wiring and parts.": the pieces that are ready, in the sentence's
- *  own lower-case words (PCB and 3D keep their capitals). "" when none is ready yet. */
-export function hasPiecesLine(items: readonly BuildItem[]): string {
-  const word: Record<BuildItemKind, string> = { pcb: "PCB", code: "code", "3d": "3D module", assembly: "assembly", wiring: "wiring", parts: "parts" };
-  const ready = PIECE_ORDER.filter((k) => items.some((i) => i.kind === k && i.status === "ready")).map((k) => word[k]);
+/** 10p's "It has a schematic, PCB and BOM.": the pieces that are ready, each as a sentence names it (the caller passes
+ *  lib/ai-run/status.ts pieceInSentence, D27). "" when none is ready yet. */
+export function hasPiecesLine(items: readonly BuildItem[], wordOf: (k: BuildItemKind) => string): string {
+  const ready = PIECE_ORDER.filter((k) => items.some((i) => i.kind === k && i.status === "ready")).map(wordOf);
   if (!ready.length) return "";
   const list = ready.length < 2 ? ready[0] : `${ready.slice(0, -1).join(", ")} and ${ready[ready.length - 1]}`;
-  // "parts" is the one plural: "It has a PCB…", "It has parts."
-  return `It has ${ready[0] === "parts" ? "" : "a "}${list}.`;
+  return `It has a ${list}.`;
 }
 
 /**

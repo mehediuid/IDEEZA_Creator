@@ -6,15 +6,18 @@
 // that does it. Search folds case and matches every typed word anywhere in
 // the question or the answer, questions first.
 //
-// Pure. A build's pieces are named from the build's own table
-// (lib/create/pieces.ts), as the AI tab names them (SET-17), so the answer
-// never drifts from what a build makes.
+// Pure. The AI flow is the one the web and the phone share now (D26): a few
+// questions, the plan, Start, and one price for the whole product, its picture
+// included (WHOLE_PRODUCT_COSTS, read from the build's own table so it never
+// drifts). A build's pieces are named as every screen names them (D27): the
+// web's PIECE_NAME in its PIECE_ORDER (lib/ai-run/status.ts), written out here
+// because this module stays pure; tests/projects/m-ai-run-places.test.mjs holds
+// the two equal.
 
-import { PICKABLE_KINDS, PIECES, WHOLE_PRODUCT_COSTS } from "../create/pieces";
+import { WHOLE_PRODUCT_COSTS } from "../create/pieces";
 
-/** "PCB, Code, 3D Module, Assembly and Wiring": the pieces a build makes for each product. */
-const names = PICKABLE_KINDS.map((k) => PIECES[k].name);
-export const BUILD_PIECES = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join("");
+/** "Schematic, PCB, 3D Module, BOM, Firmware and Assembly": the pieces a build makes for each product. */
+export const BUILD_PIECES = "Schematic, PCB, 3D Module, BOM, Firmware and Assembly";
 
 export type FaqItem = { id: string; q: string; a: string; link?: { label: string; href: string } };
 
@@ -22,18 +25,18 @@ export const FAQS: readonly FaqItem[] = [
   {
     id: "no-knowledge",
     q: "Can I use IDEEZA without knowing hardware design?",
-    a: `Yes. Describe your idea in plain words on the AI tab. AI draws concepts for each product, and a build makes ${BUILD_PIECES} for each one, plus its parts list.`,
+    a: `Yes. Describe your idea in plain words on the AI tab. IDEEZA AI asks what it needs to know and shows you the plan; once you press Start, it draws each product and makes its ${BUILD_PIECES}.`,
     link: { label: "Start with an idea", href: "/m/ai" },
   },
   {
     id: "electronics",
     q: "I'm not familiar with the electronics part. How do I go about it?",
-    a: "You don't need to be. The build makes the PCB, the code and the 3D model for you. If you want to change them, each piece opens in its own editor on a computer; on the phone you can look at every piece and ask for changes in words.",
+    a: "You don't need to be. IDEEZA AI makes the schematic, the PCB, the firmware and the 3D Module for you. If you want to change them, each piece opens in its own editor on a computer; on the phone you can look at every piece and ask for changes in words.",
   },
   {
     id: "credits",
     q: "What does a credit pay for?",
-    a: `AI work. A concept drawing (a first draft, a refine or a regenerate) uses 1 credit, and a build uses ${WHOLE_PRODUCT_COSTS} for each product in it, by its Quality (Low, Medium or High), less when you pick fewer pieces. Free gives its credits once; a paid plan adds credits every month, and you can buy more any time.`,
+    a: `AI work. A product costs ${WHOLE_PRODUCT_COSTS} credits by its Quality (Low, Medium or High), charged once when you press Start, its picture included. If the picture doesn't come out, your credits come back. A change you ask for afterwards shows its price before it runs. Free gives its credits once; a paid plan adds credits every month, and you can buy more any time.`,
     link: { label: "See your credits", href: "/m/plans/credits" },
   },
   {
@@ -41,6 +44,13 @@ export const FAQS: readonly FaqItem[] = [
     q: "Pricing & availability",
     a: "Free is $0 with 10 AI credits, once. Tinkerer is $8 a month (50 credits), Builder $10 (300 credits) and Disruptor $20 (1,200 credits). Paying yearly takes 20% off. Every plan, Free included, can mint, list and buy.",
     link: { label: "Compare plans", href: "/m/plans" },
+  },
+  {
+    id: "projects-count",
+    q: "When does a project count toward my plan?",
+    // The web's Plan & pricing answer (CL-082), word for word.
+    a: "Only when you publish it: Keep private, Give to the community or Sell. Everything AI makes, and every project you save, stays a draft until then. Drafts have their own allowance, twice your plan's projects: Free keeps 6, Tinkerer 10, Builder 40 and Disruptor 100.",
+    link: { label: "See My projects", href: "/m/projects" },
   },
   {
     id: "change-plan",

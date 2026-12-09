@@ -27,7 +27,8 @@ import { Badge } from "@/components/ideeza/badge";
 import { ProgressBar } from "@/components/ideeza/progress-bar";
 import { Tag } from "@/components/ideeza/tag";
 import { useCredits } from "@/lib/create/credits";
-import { ITEM_LABELS, jobCost, productsOf, statusOf, useCreateHistory } from "@/lib/create/history";
+import { jobCost, productsOf, statusOf, useCreateHistory } from "@/lib/create/history";
+import { PIECE_NAME, PIECE_ORDER } from "@/lib/ai-run/status";
 import type { BuildLogEntry } from "@/lib/create/project-state";
 import { joinWords, spentLine, spentOf } from "@/lib/mobile-ai/flow";
 import { useDates } from "@/lib/settings/use-dates";
@@ -139,7 +140,7 @@ export function BuildLogSheet({ open, onClose, flow }: { open: boolean; onClose:
           state={buildState}
           when={job?.endedAt ? time(job.endedAt) : undefined}
           liveTag="Building"
-          upcoming="Build the PCB, Code, 3D Module, Assembly and Wiring, plus the Parts list"
+          upcoming={`Build the ${joinWords(PIECE_ORDER.map((k) => PIECE_NAME[k]))}`}
           chips={
             buildState === "live" && job
               ? [`${products.length} ${products.length === 1 ? "product" : "products"}`, `${pieces.length} pieces`, `${jobCost(job)} credits`]
@@ -147,7 +148,7 @@ export function BuildLogSheet({ open, onClose, flow }: { open: boolean; onClose:
           }
           summary={
             buildState === "done" && job
-              ? `${piecesReady.length} of ${pieces.length} pieces ready · ${joinWords([...new Set(piecesReady.map((x) => ITEM_LABELS[x.item.kind]))])}`
+              ? `${piecesReady.length} of ${pieces.length} pieces ready · ${joinWords([...new Set(piecesReady.map((x) => PIECE_NAME[x.item.kind]))])}`
               : undefined
           }
           time={time}
@@ -155,7 +156,8 @@ export function BuildLogSheet({ open, onClose, flow }: { open: boolean; onClose:
           {buildState === "live" && job && (
             <div className="flex flex-col gap-5 rounded-xl border-[length:var(--border-width-1)] border-solid border-border-brand bg-bg-brand-subtle p-6">
               {products.map((p) => {
-                const live = p.items.filter((i) => i.status !== "skipped");
+                // The pieces in the web's one order (D27).
+                const live = p.items.filter((i) => i.status !== "skipped").sort((a, b) => PIECE_ORDER.indexOf(a.kind) - PIECE_ORDER.indexOf(b.kind));
                 const pct = live.length ? Math.round(live.reduce((s, i) => s + i.progress, 0) / live.length) : 0;
                 return (
                   <div key={p.id} className="flex flex-col gap-3">
@@ -175,7 +177,7 @@ export function BuildLogSheet({ open, onClose, flow }: { open: boolean; onClose:
                           )}
                         >
                           {i.status === "ready" ? "✓ " : ""}
-                          {ITEM_LABELS[i.kind]}
+                          {PIECE_NAME[i.kind]}
                           {i.status === "building" ? ` ${Math.round(i.progress)}%` : i.status === "pending" ? " queued" : i.status === "failed" ? " failed" : ""}
                         </li>
                       ))}
@@ -186,7 +188,7 @@ export function BuildLogSheet({ open, onClose, flow }: { open: boolean; onClose:
               {latest && (
                 <p className={cn(T.meta, "flex justify-between gap-4")}>
                   <span className="min-w-0">
-                    Latest · {ITEM_LABELS[latest.item.kind]} ready{products.length > 1 ? ` for ${latest.product.name}` : ""}
+                    Latest · {PIECE_NAME[latest.item.kind]} ready{products.length > 1 ? ` for ${latest.product.name}` : ""}
                   </span>
                   <span className="shrink-0 text-text-tertiary">{time(latest.item.endedAt!)}</span>
                 </p>

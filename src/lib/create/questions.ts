@@ -233,8 +233,41 @@ export function briefPromptOf(prompt: string, rounds: BriefRounds, answers: Brie
 
 /** How the product is powered: your answer, else what the idea says; null when neither says. */
 export function briefPowerOf(brief: IdeaBrief, rounds: BriefRounds, answers: BriefAnswers): BriefPower | null {
-  for (const o of chosenOptions(rounds, answers)) if (o.power) return o.power;
-  for (const f of brief.known) if (f.power) return f.power;
+  // An answer to a question about power says it, whether or not the option carries its kind: the model's questions
+  // often don't, and "Wall outlet" chosen before Start was asked again once built (audit H3, owner "fix both").
+  for (const q of askedOf(rounds)) {
+    const a = answers[q.id];
+    if (!a) continue;
+    for (const o of q.options) {
+      if (!a.picked.includes(o.id)) continue;
+      const p = o.power ?? (aboutPower(q) ? powerOfWords(`${o.label} ${o.brief}`) : null);
+      if (p) return p;
+    }
+    if (aboutPower(q) && a.other?.trim()) {
+      const p = powerOfWords(a.other);
+      if (p) return p;
+    }
+  }
+  for (const f of brief.known) {
+    const p = f.power ?? (/power/i.test(f.header) ? powerOfWords(f.value) : null);
+    if (p) return p;
+  }
+  return null;
+}
+
+/** A question about how the product gets its power. */
+export function aboutPower(q: Pick<BriefQuestion, "header" | "text">): boolean {
+  // Not a question about charging: "USB-C" there says how a battery charges, not that it has none.
+  return /\b(power(ed)?|batter(y|ies)|energy)\b/i.test(`${q.header} ${q.text}`) && !/\bcharg/i.test(`${q.header} ${q.text}`);
+}
+
+/** How words say a product is powered: "Wall outlet" → wall, "AA batteries" → aa, "Built-in battery · USB-C" → battery,
+ *  "USB-C cable" → usb; null when they don't say. */
+export function powerOfWords(text: string): BriefPower | null {
+  if (/\b(aaa?|alkaline)\b/i.test(text)) return "aa";
+  if (/\b(wall|outlet|mains|adapter|socket|ac power)\b/i.test(text)) return "wall";
+  if (/\b(batter(y|ies)|rechargeable|li-?po|lithium|cordless|portable)\b/i.test(text)) return "battery";
+  if (/\busb(-?c)?\b/i.test(text)) return "usb";
   return null;
 }
 
@@ -498,7 +531,11 @@ function parseQuestion(raw: unknown, i: number): BriefQuestion | null {
     if (options.length === 4) break;
   }
   if (options.length < 2) return null;
-  return { id: slugOf(header, `q${i}`), header, text, ...(q.multi === true ? { multi: true } : null), options };
+  // A question about power: each answer carries its kind, so the build never asks it again.
+  const powered = aboutPower({ header, text })
+    ? options.map((o) => (o.power ? o : { ...o, ...(powerOfWords(`${o.label} ${o.brief}`) ? { power: powerOfWords(`${o.label} ${o.brief}`)! } : null) }))
+    : options;
+  return { id: slugOf(header, `q${i}`), header, text, ...(q.multi === true ? { multi: true } : null), options: powered };
 }
 
 /** A model's list of questions held to the rules, `max` at most. */
@@ -517,14 +554,15 @@ function questionsOf(v: unknown, max: number, taken: BriefQuestion[] = []): Brie
 }
 
 /** The model's next round, after thinking about the answers: what it still needs, held to the room left. */
-export function parseMore(raw: unknown, rounds: BriefRounds): BriefQuestion[] | null {
+export function parseMore(raw: unknown, rounds: BriefRounds, prompt?: string): BriefQuestion[] | null {
   if (typeof raw !== "object" || raw === null || !Array.isArray((raw as { asks?: unknown }).asks)) return null;
-  return questionsOf((raw as { asks: unknown }).asks, roomOf(rounds), askedOf(rounds));
+  const asks = questionsOf((raw as { asks: unknown }).asks, roomOf(rounds), askedOf(rounds));
+  return prompt ? holdToIdea({ product: "", known: [], asks, by: "model" }, prompt).asks : asks;
 }
 
 /** The model's brief, held to the rules (2–4 options, ≤ 8 questions, short words); null when unusable. Anything it
  *  would decide itself is not listed (owner 2026-12-08). */
-export function parseBrief(raw: unknown): IdeaBrief | null {
+export function parseBrief(raw: unknown, prompt?: string): IdeaBrief | null {
   if (typeof raw !== "object" || raw === null) return null;
   const b = raw as Record<string, unknown>;
   const product = str(b.product, 40);
@@ -543,7 +581,68 @@ export function parseBrief(raw: unknown): IdeaBrief | null {
   const power = typeof b.power === "string" && (POWERS as string[]).includes(b.power) ? (b.power as BriefPower) : null;
   if (power && known.length) known[0] = { ...known[0], power };
   else if (power) known.push({ header: "Power", value: POWER_WORDS[power], power });
-  return { product, known, asks, by: "model" };
+  const brief: IdeaBrief = { product, known, asks, by: "model" };
+  return prompt ? holdToIdea(brief, prompt) : brief;
+}
+
+// ───────────────────────────── never against the idea ─────────────────────────────
+
+/** "watering" → "water": a word's stem, to match "waters" with "watering". */
+const stemOf = (w: string) => w.toLowerCase().replace(/(ing|ed|es|s)$/, "");
+const QUIET = new Set(["with", "just", "only", "that", "this", "your", "from", "into", "about", "more", "less", "none", "each", "both", "have", "will", "yes", "own", "it's", "them", "than"]);
+const wordsOf = (s: string) =>
+  [...new Set((s.toLowerCase().match(/[a-z][a-z0-9-]{2,}/g) ?? []).flatMap((w) => w.split("-")).filter((w) => w.length >= 4 && !QUIET.has(w)).map(stemOf))];
+
+/** The idea's words, without those it says no to ("without a pump", "no screen"). */
+function ideaWordsOf(idea: string): Set<string> {
+  const plain = idea.toLowerCase().replace(/\b(no|not|without|never|don't|doesn't)\s+(\w+\s+){0,2}\w+/g, " ");
+  return new Set(wordsOf(plain));
+}
+
+/** One option the idea itself names leads, so it is the one "Choose the rest for me" takes: a model can put "No" first
+ *  for a pot that "waters itself" (audit H4). An option is named when a word of its own (one no other option has) is in
+ *  the idea. A "no" option never leads this way. */
+export function ideaFirst(q: BriefQuestion, idea: string): BriefQuestion {
+  if (q.multi || q.options.length < 2) return q;
+  const said = ideaWordsOf(idea);
+  const own = q.options.map((o) => wordsOf(`${o.label} ${o.brief}`));
+  const named = q.options
+    .map((o, i) => ({ o, i, hit: own[i].some((w) => said.has(w) && !own.some((x, j) => j !== i && x.includes(w))) }))
+    .filter((x) => x.hit && !/^no\b/i.test(x.o.label));
+  if (named.length !== 1 || named[0].i === 0) return q;
+  const first = named[0].o;
+  return { ...q, options: [first, ...q.options.filter((o) => o !== first)] };
+}
+
+/** A model's questions held to the idea: one the idea already answers (by the catalog's own words for it) is not asked
+ *  but known, with the idea's answer; in the rest, an option the idea names leads. */
+export function holdToIdea(brief: IdeaBrief, prompt: string): IdeaBrief {
+  const text = prompt.trim();
+  const rule = RULES.find((r) => r.kind.test(text));
+  const ruleAsks = [...(rule?.asks ?? []), ...ANY.asks.filter((q) => !rule?.asks.some((x) => x.id === q.id))];
+  const known = [...brief.known];
+  const settled: { q: RuleQuestion; o: RuleOption }[] = [];
+  for (const q of ruleAsks) {
+    const said = q.options.filter((o) => o.said?.test(text));
+    if (said.length === 1) settled.push({ q, o: said[0] });
+  }
+  // The same topic by its name: "Watering", "Auto-watering"; "Power", "Power source".
+  const sameTopic = (m: BriefQuestion, s: { q: RuleQuestion; o: RuleOption }) => {
+    const a = stemOf(m.header.replace(/[^a-z]/gi, ""));
+    const b = stemOf(s.q.header.replace(/[^a-z]/gi, ""));
+    return a.length >= 3 && b.length >= 3 && (a.includes(b) || b.includes(a));
+  };
+  const asks: BriefQuestion[] = [];
+  for (const m of brief.asks) {
+    const s = settled.find((x) => sameTopic(m, x));
+    if (!s) {
+      asks.push(ideaFirst(m, text));
+      continue;
+    }
+    if (!known.some((f) => f.header.toLowerCase() === s.q.header.toLowerCase()))
+      known.push({ header: s.q.header, value: s.o.label, ...(s.o.adds ? { adds: s.o.adds } : null), ...(s.o.power ? { power: s.o.power } : null) });
+  }
+  return { ...brief, known, asks };
 }
 
 const POWER_WORDS: Record<BriefPower, string> = {
@@ -883,7 +982,7 @@ const RULES: Rule[] = [
             detail: "A small pump and a water tank. Bigger, and it needs USB power.",
             brief: "a small pump that waters the plant from a tank",
             words: ["pump", "water", "watering", "automatic"],
-            said: /\b(pump|self-?watering|automatic watering|waters? (it|the plant))\b/i,
+            said: /\b(pump|self[- ]?watering|auto(matic(ally)?)?[- ]?water(ing|s)?|waters? (it|itself|the plants?|them)|water(s|ing)? (by )?itself)\b/i,
           },
         ],
       },

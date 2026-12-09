@@ -29,6 +29,8 @@ const FOV = 35;
 // The longest side of the enclosure spans this many scene units, whatever
 // the product's size, so a key fob and a robot frame alike.
 const SCENE_SPAN = 8;
+/** How far the camera may back off before a model needs more (see CameraRig). */
+const MAX_DISTANCE = 80;
 const PRESET_DIR: Record<ViewPreset, THREE.Vector3> = {
   iso: new THREE.Vector3(1, 0.8, 1).normalize(),
   front: new THREE.Vector3(0, 0.12, 1).normalize(),
@@ -360,6 +362,33 @@ function ContextWatch({ onError }: { onError: () => void }) {
   return null;
 }
 
+/** A still of the framed model, once: a few frames after it is drawn (the camera settles on the model first), drawn
+ *  once more and read off the canvas in the same frame, so the drawing buffer needs no keeping. */
+function Snapshot({ onSnapshot }: { onSnapshot: (dataUrl: string) => void }) {
+  const { gl, scene, camera, invalidate } = useThree();
+  const frames = React.useRef(0);
+  const done = React.useRef(false);
+  useFrame(() => {
+    if (done.current) return;
+    frames.current += 1;
+    if (frames.current < 40) {
+      invalidate();
+      return;
+    }
+    done.current = true;
+    gl.render(scene, camera);
+    let url = "";
+    try {
+      url = gl.domElement.toDataURL("image/webp", 0.82);
+    } catch {
+      url = "";
+    }
+    if (url.startsWith("data:image/")) onSnapshot(url);
+  });
+  React.useEffect(() => invalidate(), [invalidate]);
+  return null;
+}
+
 function Ready({ onReady }: { onReady: () => void }) {
   const done = React.useRef(false);
   useFrame(() => {
@@ -403,6 +432,7 @@ export function AssemblyViewerImpl(props: AssemblyViewerProps) {
     onBoxes,
     onMounted,
     onReady,
+    onSnapshot,
     onError,
   } = props;
   React.useEffect(() => {
@@ -468,6 +498,14 @@ export function AssemblyViewerImpl(props: AssemblyViewerProps) {
     [targets, scale],
   );
   const bounds = React.useMemo(() => boundsOf(visible), [boundsOf, visible]);
+  // The farthest the camera may back off grows with what has to fit: on a tall, narrow phone screen
+  // the laid-out 100 % explode needs it farther than 80, and its end parts fell off the screen (owner
+  // 2026-12-09). 12 × the model's radius fits a frame a third as wide as it is tall; never below 80,
+  // so a viewer that already fit is unchanged.
+  const maxDistance = React.useMemo(
+    () => Math.max(MAX_DISTANCE, bounds.getBoundingSphere(new THREE.Sphere()).radius * 12),
+    [bounds],
+  );
   const selectedBounds = React.useMemo(() => {
     const p = selectedId ? visible.find((x) => x.id === selectedId) : undefined;
     return p ? boundsOf([p]) : null;
@@ -537,6 +575,7 @@ export function AssemblyViewerImpl(props: AssemblyViewerProps) {
               />
             ))}
             <Ready onReady={onReady} />
+            {onSnapshot && <Snapshot onSnapshot={onSnapshot} />}
           </React.Suspense>
         </SceneBoundary>
         <CameraRig
@@ -557,7 +596,7 @@ export function AssemblyViewerImpl(props: AssemblyViewerProps) {
           makeDefault
           enableDamping={!reduced}
           minDistance={1}
-          maxDistance={80}
+          maxDistance={maxDistance}
           mouseButtons={
             panWithLeft
               ? { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }

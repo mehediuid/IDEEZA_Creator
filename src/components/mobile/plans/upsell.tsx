@@ -13,14 +13,17 @@
 //   month's spend when it's true, MAKER20 once the welcome offer ended unused);
 // · FirstBuildCard — the maker's first ready build (Free, once in a lifetime);
 // · ProjectLimitCard — the card that takes a new project's place when every one
-//   of the plan's projects is in use (as sheet content);
+//   of the plan's projects is in use (as sheet content; the CL-008 chats' setup);
+// · PublishLimitCard — the web's ProjectLimitCard for Publish (CL-082): projects
+//   count only once published, so with every one in use it takes the Publish
+//   sheet's choices' place: Upgrade · Keep it as a draft · Free up a project;
 // · ContributorsPlanRow — the Team screen's note on contributors.
 //
 // The plan named is the next one up (Builder from Free or Tinkerer, Disruptor
 // from Builder, none on Disruptor) and its link opens the phone's checkout on the
 // cycle the web would (monthly from Free, else the cycle paid by). Never used in
-// Mint, Publish, Sell, Earn, the Feed, the marketplace, during a build or on the
-// pay step (CL-032's rule).
+// Mint, Sell, Earn, the Feed, the marketplace, during a build or on the pay step
+// (CL-032's rule) — Publish has only the plan's own limit card, as on the web.
 
 import * as React from "react";
 import Link from "next/link";
@@ -91,7 +94,16 @@ export function PlanLink({ className }: { className?: string }) {
 /** C1 on the phone: out of credits, one state row above the composer — what happened and, on a paid
  *  plan, when it refills, Buy credits (the sheet, in place) and the next plan up. The send stays as it was. Without
  *  `onBuy` the row has no button: the screen's own bottom bar is already Buy credits (Current credit). */
-export function OutOfCreditsRow({ onBuy, className }: { onBuy?: () => void; className?: string }) {
+export function OutOfCreditsRow({
+  onBuy,
+  short,
+  className,
+}: {
+  onBuy?: () => void;
+  /** Some credits, not enough: what is needed and what there is ("You need 8 credits to start. You have 4."). */
+  short?: string;
+  className?: string;
+}) {
   const refill = useRefillDay();
   return (
     <div role="status" className={cn("flex flex-col rounded-xl bg-bg-error-subtle py-3 pl-6 pr-3", !onBuy && "pt-6", className)}>
@@ -100,7 +112,7 @@ export function OutOfCreditsRow({ onBuy, className }: { onBuy?: () => void; clas
           <Icon icon={Coins01Icon} size={18} />
         </span>
         <p className={cn(T.rowTitle, "min-w-0 flex-1")}>
-          You&apos;re out of credits.{refill ? ` They refill on ${refill}.` : ""}
+          {short ?? <>You&apos;re out of credits.{refill ? ` They refill on ${refill}.` : ""}</>}
         </p>
         {onBuy && (
           <Button size="lg" className="shrink-0" onClick={onBuy}>
@@ -296,6 +308,80 @@ export function ProjectLimitCard({
         )}
         <Link href={MY_PROJECTS_HREF} onClick={onLeave} className={cn(PLAN_LINK, "justify-center")}>
           Make room in My projects
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** CL-082 — Publish with every one of the plan's projects in use (the web's ProjectLimitCard, its words): the slots as
+ *  folder tiles, "You've used 3 of 3 projects on Free", that this project stays a draft with everything it has, and the
+ *  three ways on, stacked with the main one on top as every phone sheet's (D24): Upgrade, Keep it as a draft, Free up a
+ *  project. Null while there's room. */
+export function PublishLimitCard({
+  projectName,
+  onKeepDraft,
+  onLeave,
+  className,
+}: {
+  projectName: string;
+  /** "Keep it as a draft": the sheet's own way out; nothing changes. */
+  onKeepDraft: () => void;
+  /** Called before a link leaves the sheet (Upgrade, Free up a project). */
+  onLeave?: () => void;
+  className?: string;
+}) {
+  const room = useProjectRoom();
+  const offer = useWelcomeOffer();
+  const headingId = React.useId();
+  if (!room.full) return null;
+
+  const { pitch, plan } = room;
+  const tiles = Math.min(room.allowed, MAX_TILES);
+  const more = pitch ? pitch.projects - room.allowed : 0;
+  // The welcome offer halves the first payment while it runs (Free only).
+  const offerLive = offer.ready && offer.live && room.tier === "free";
+  const price = pitch
+    ? offerLive
+      ? `${usd(offerPrice(priceOf(pitch.tier, "monthly").period).final)} for the first month`
+      : `${usd(priceOf(pitch.tier, room.cycle).perMonth)} a month`
+    : null;
+
+  return (
+    <section aria-labelledby={headingId} className={cn("flex flex-col gap-8 rounded-xl border-[length:var(--border-width-1)] border-solid border-border bg-bg-surface p-8", className)}>
+      <div className="flex flex-wrap items-center gap-4">
+        {Array.from({ length: tiles }, (_, i) => (
+          <span key={i} aria-hidden className="inline-flex size-[40px] items-center justify-center rounded-lg bg-bg-brand-subtle text-text-brand">
+            <Icon icon={Folder01Icon} size={20} />
+          </span>
+        ))}
+        {more > 0 && pitch && (
+          <span aria-hidden className={cn(T.rowTitle, "inline-flex h-[40px] items-center rounded-lg border-[length:var(--border-width-1)] border-dashed border-border-strong px-6 text-text-tertiary")}>
+            +{more.toLocaleString("en-US")} with {pitch.name}
+          </span>
+        )}
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 id={headingId} className={T.section}>
+          You&apos;ve used {room.held} of {room.allowed} {room.allowed === 1 ? "project" : "projects"} on {plan.name}
+        </h3>
+        <p className={T.body}>
+          {projectName} stays a draft, with everything it has. To publish it, make room or get more projects.
+          {pitch && price && ` ${pitch.name} gives you ${pitch.projects.toLocaleString("en-US")} for ${price}.`}
+        </p>
+      </div>
+      <div className="flex flex-col items-stretch gap-4">
+        {pitch && (
+          <Link href={checkoutPath(pitch.tier, room.cycle)} onClick={onLeave} className={cn(buttonVariants({ hierarchy: "primary", size: "xl" }), "w-full")}>
+            Upgrade to {pitch.name}
+            <span className="font-regular opacity-[var(--opacity-overlay)]">· {pitch.projects.toLocaleString("en-US")} projects</span>
+          </Link>
+        )}
+        <Button type="button" hierarchy="secondary" size="xl" className="w-full" onClick={onKeepDraft}>
+          Keep it as a draft
+        </Button>
+        <Link href={MY_PROJECTS_HREF} onClick={onLeave} className={cn(PLAN_LINK, "justify-center")}>
+          Free up a project
         </Link>
       </div>
     </section>

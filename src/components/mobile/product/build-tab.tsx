@@ -37,7 +37,8 @@ import { fileFor, modelFileOf, save, saveBlob, type DownloadFile } from "@/compo
 import { TIER_WORD } from "@/components/marketplace/purchase-dialog";
 import { bomFor, specOfSource } from "@/lib/create/build-artifacts";
 import { useCredits } from "@/lib/create/credits";
-import { ITEM_LABELS, useCreateHistory, type BuildItemKind, type BuildJob, type BuildProduct } from "@/lib/create/history";
+import { useCreateHistory, type BuildItemKind, type BuildJob, type BuildProduct } from "@/lib/create/history";
+import { PIECE_NAME, PIECE_ORDER, pieceInSentence } from "@/lib/ai-run/status";
 import {
   OPTIMIZE_COST,
   PIECES,
@@ -259,9 +260,9 @@ function PieceListRow({ row, line, href, onAdd }: { row: PieceRow; line: string;
           <Icon icon={PIECE_ICON[row.kind]} size={24} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className={cn(T.body, "text-text-primary")}>{ITEM_LABELS[row.kind]}</span>
+          <span className={cn(T.body, "text-text-primary")}>{PIECE_NAME[row.kind]}</span>
           <span className={T.meta}>{line}</span>
-          {row.state === "building" && <ProgressBar value={row.progress} label={`${ITEM_LABELS[row.kind]} build`} className="mt-2" />}
+          {row.state === "building" && <ProgressBar value={row.progress} label={`${PIECE_NAME[row.kind]} build`} className="mt-2" />}
         </span>
         {/* A Not built row's line and its Add button already say it: no third "Not built". */}
         {!onAdd && (
@@ -275,7 +276,7 @@ function PieceListRow({ row, line, href, onAdd }: { row: PieceRow; line: string;
       </Link>
       {onAdd && (
         <div className="shrink-0 pr-8">
-          <Button hierarchy="secondary" size="xl" aria-label={`Add ${ITEM_LABELS[row.kind]}`} iconLeading={<Icon icon={Add01Icon} size={20} />} onClick={onAdd}>
+          <Button hierarchy="secondary" size="xl" aria-label={`Add ${PIECE_NAME[row.kind]}`} iconLeading={<Icon icon={Add01Icon} size={20} />} onClick={onAdd}>
             Add
           </Button>
         </div>
@@ -345,9 +346,10 @@ export function AddPiecesSheet({ bp, preselect, onClose }: { bp: BuildProduct; p
     const it = bp.items.find((i) => i.kind === k);
     return !!it && it.status !== "skipped";
   });
-  // 10p's sentence names only what is ready, in its own lower-case words.
-  const hasLine = hasPiecesLine(bp.items);
-  const open = PIECE_KINDS.filter((k) => {
+  // 10p's sentence names only what is ready, each piece as a sentence names it (D27).
+  const hasLine = hasPiecesLine(bp.items, pieceInSentence);
+  // In the web's one order of pieces, as the Build list above (D27).
+  const open = PIECE_ORDER.filter((k) => {
     const it = bp.items.find((i) => i.kind === k);
     return k !== "parts" && !!it && isLeftOut(it);
   });
@@ -415,7 +417,7 @@ export function AddPiecesSheet({ bp, preselect, onClose }: { bp: BuildProduct; p
                   <Checkbox checked={c.on} decorative className="mt-1" />
                   {/* 10p: the price and time sit right of the name (under it when the row is too narrow). */}
                   <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <span className={T.name}>{p.name}</span>
+                    <span className={T.name}>{PIECE_NAME[k]}</span>
                     <span className={T.meta}>
                       {creditsLabel(pieceCost(k, shown))} · {aboutPieceTime(pieceSeconds(k, shown))}
                     </span>
@@ -426,7 +428,7 @@ export function AddPiecesSheet({ bp, preselect, onClose }: { bp: BuildProduct; p
                   <div className="flex min-h-[44px] flex-wrap items-center gap-x-4 gap-y-2">
                     <span className={cn(T.meta, "w-[64px] shrink-0")}>Quality</span>
                     <Segmented<PieceQuality>
-                      label={`${p.name} quality`}
+                      label={`${PIECE_NAME[k]} quality`}
                       size="md"
                       value={c.quality}
                       options={[
@@ -443,7 +445,7 @@ export function AddPiecesSheet({ bp, preselect, onClose }: { bp: BuildProduct; p
                     <Toggle
                       checked={c.optimize}
                       onChange={() => setPick({ ...pick, [k]: { ...c, optimize: !c.optimize } })}
-                      aria-label={`Optimize ${p.name} — ${p.optimize}, +${OPTIMIZE_COST} credit`}
+                      aria-label={`Optimize ${PIECE_NAME[k]} — ${p.optimize}, +${OPTIMIZE_COST} credit`}
                     />
                     <span className={cn(T.meta, "min-w-0 flex-1")}>
                       {p.optimize} · +{OPTIMIZE_COST} credit

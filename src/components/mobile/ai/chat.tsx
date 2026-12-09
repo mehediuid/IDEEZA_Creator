@@ -42,8 +42,17 @@ import { FirstBuildCard, OutOfCreditsRow } from "../plans/upsell";
 import { ProductQuestion, ProjectSheet, ReadingCard, RequiredStep, productNameOf } from "./setup";
 import { SpecSheet } from "./spec-sheet";
 import { useConceptFlow, type Gate, type SetupTurn } from "./use-concept-flow";
+import { useAiRun } from "@/lib/ai-run/store";
 
+/** An IDEEZA AI run never opens here (it would offer to build and charge again): the route sends it to the run
+ *  screen, and a direct mount shows nothing. */
 export function AiChat({ chatId }: { chatId: string }) {
+  const { hydrated, run } = useAiRun(chatId);
+  if (!hydrated || run) return null;
+  return <OldChat chatId={chatId} />;
+}
+
+function OldChat({ chatId }: { chatId: string }) {
   const flow = useConceptFlow(chatId);
   const router = useRouter();
   const toast = useToast();

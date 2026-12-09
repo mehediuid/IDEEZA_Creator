@@ -154,16 +154,18 @@ function ProjectReady({ data }: { data: Ready }) {
   const gate = usePhoneWriteGate(project.id);
   // A sheet that sent the maker away (Share to Feed's video rows → a product's video) is open again on Back.
   const [sheet, setSheet] = useBackState<ProjectSheet | null>("project-sheet", null);
-  // The Feed's own-clip ⋯ › Share to Feed lands here with `?sheet=share`: the share sheet, once.
+  // The Feed's own-clip ⋯ › Share to Feed lands here with `?sheet=share`: the share sheet, once. An IDEEZA AI run's
+  // Publish (phone AI flow, Screen 12) lands with `?sheet=publish`: the Publish sheet, once.
   const router = useRouter();
-  const askedShare = params.get("sheet") === "share";
+  const asked = params.get("sheet");
+  const askedShare = asked === "share" || asked === "publish";
   React.useEffect(() => {
     if (!askedShare) return;
-    setSheet({ kind: "share" });
+    setSheet(asked === "publish" ? { kind: "publish" } : { kind: "share" });
     const rest = new URLSearchParams(window.location.search);
     rest.delete("sheet");
     router.replace(`${window.location.pathname}${rest.size ? `?${rest}` : ""}`, { scroll: false });
-  }, [askedShare, setSheet, router]);
+  }, [askedShare, asked, setSheet, router]);
   const ctx = { ...data, gate, open: setSheet };
   return (
     <ProjectProvider value={ctx}>

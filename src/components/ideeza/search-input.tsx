@@ -12,6 +12,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { FieldTextContext } from "./text-input";
 
 export interface SearchInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
   value?: string;
@@ -38,6 +39,9 @@ const ClearIcon = () => (
 
 export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
   ({ value, onValueChange, onClear, placeholder = "Search…", disabled, className, containerClassName, size = "md", ...props }, ref) => {
+    // The phone reads every field at 14 (FieldTextContext): its 44 px search too.
+    const fieldText = React.useContext(FieldTextContext);
+    const bigText = size === "xl" && fieldText === "step";
     const inputRef = React.useRef<HTMLInputElement | null>(null);
     React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement);
     return (
@@ -80,7 +84,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           disabled={disabled}
           className={cn(
             "min-w-0 flex-1 bg-transparent text-[color:var(--color-input-text)] outline-none placeholder:text-[color:var(--color-input-placeholder)] font-[family-name:var(--font-family-body)] disabled:cursor-not-allowed disabled:text-[color:var(--color-text-disabled)]",
-            size === "xl" ? "text-[length:var(--font-size-lg)] leading-lg" : "text-[length:var(--font-size-md)] leading-md",
+            bigText ? "text-[length:var(--font-size-lg)] leading-lg" : "text-[length:var(--font-size-md)] leading-md",
             className,
           )}
           {...props}

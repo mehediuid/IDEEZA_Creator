@@ -3,6 +3,11 @@
 // really does today, in the words its screens use. Video slots carry no file
 // yet (owner D1): the owner sends them, and each pays 2 IDZ once (D2).
 //
+// The AI flow is the one the web and the phone share (D26): IDEEZA AI asks
+// what an idea leaves open, shows the plan, and Start takes one price for the
+// whole product, its picture included. Pieces are named as every screen names
+// them (D27: Schematic, PCB, 3D Module, BOM, Firmware, Assembly).
+//
 // Data only, with relative imports, so node:test reads the same content.
 
 import { WHOLE_PRODUCT_COSTS } from "../create/pieces";
@@ -29,7 +34,7 @@ export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
         summary: "What IDEEZA is, what a build gives you, and where everything lives in the app.",
         blocks: [
           p(
-            "IDEEZA helps you turn an electronics idea into a product you can build, share and sell. You describe what you want in plain words. AI draws concepts and builds the design files, you refine them in the editors, and when you are ready you put the project out into the world.",
+            "IDEEZA helps you turn an electronics idea into a product you can build, share and sell. You describe what you want in plain words. IDEEZA AI asks what it needs, draws the product and makes its design files, you refine them in the editors, and when you are ready you put the project out into the world.",
           ),
           video("ideeza/introduction/1", "A quick tour of IDEEZA"),
           h2("What is IDEEZA?"),
@@ -37,13 +42,13 @@ export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
             "IDEEZA is a hardware creation platform that runs in your browser. You do not need to know how to draw a circuit board to start. A sentence such as “a pocket air-quality monitor with a small screen” is enough to begin.",
           ),
           p(
-            "Each build gives every product five pieces: the PCB, Code, 3D Module, Assembly and Wiring, with a free Parts list. Each piece opens in its own editor, so you can change anything the AI made.",
+            "Each build gives every product its pieces: the Schematic, PCB, 3D Module, BOM, Firmware and Assembly. Each piece opens in its own editor, so you can change anything the AI made.",
           ),
           h2("Where things live"),
           p("The sidebar on the left takes you everywhere:"),
           list(
             "Home: describe an idea and start a project.",
-            "History: your past concept chats and builds.",
+            "History: your past ideas and builds.",
             "My projects: every project you have saved.",
             "Parts & agile module: the parts catalogue and reusable blocks of parts.",
             "Explore marketplace: projects and copies that are for sale.",
@@ -59,23 +64,23 @@ export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
       {
         slug: "from-idea-to-product",
         title: "From idea to product",
-        summary: "The four stages every project moves through: prompt, concepts, build and earn.",
+        summary: "The four stages every project moves through: prompt, plan, build and earn.",
         blocks: [
           p(
-            "Every project in IDEEZA follows the same path. Once you know the stages, it is easy to see where you are and what comes next. The panel beside your chat shows them as Idea, Concepts, Build and Save.",
+            "Every project in IDEEZA follows the same path. Once you know the stages, it is easy to see where you are and what comes next. IDEEZA AI says where it is in a line at the top of its workspace, and the conversation beside the product keeps every step.",
           ),
           video("ideeza/from-idea-to-product/1", "Following one idea from prompt to saved project"),
           h2("Prompt"),
           p(
-            "On Home, choose Generate with AI and describe your idea. Before anything is drawn, IDEEZA asks which products the idea needs and which project they belong to. Nothing is charged until you answer. If you would rather design it yourself, choose Build manually and start with an empty project.",
+            "On Home, choose Generate with AI and describe your idea. If your idea leaves something open, such as its size or how it is powered, IDEEZA AI asks a few questions first, each with a recommended answer. If you would rather design it yourself, choose Build manually and start with an empty project.",
           ),
-          h2("Concepts"),
+          h2("Plan"),
           p(
-            "IDEEZA draws a concept image for each product, with a short spec of what will be built: its size, how it is powered and the parts that matter. Editing the spec is free. Refining or redrawing the image costs 1 credit.",
+            "Then it shows the plan: the product you described and any others it needs to work, such as a remote, each ticked. Untick what you don't need. Nothing is drawn or charged until you press Start.",
           ),
           h2("Build"),
           p(
-            `When the concepts look right, you book a build. It costs ${WHOLE_PRODUCT_COSTS} credits per product, by its Quality, and usually takes about a minute. It runs inside the same chat, and the Build log records each step. When it is ready, you review the five pieces and save the project.`,
+            `Start takes one price: ${WHOLE_PRODUCT_COSTS} credits for each product, by its Quality, the concept picture included. IDEEZA AI draws each product, then builds its Schematic, PCB, 3D Module, BOM, Firmware and Assembly, usually in about a minute. If the picture doesn't come out, your credits come back. When it is ready, look over each piece and save it: it joins a new project or one you have, and stays a draft until you publish it.`,
           ),
           h2("Earn"),
           p(
@@ -197,17 +202,17 @@ export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
         summary: "How AI credits are spent, where to buy more, and what each plan gives you.",
         blocks: [
           p(
-            "AI credits pay for the work AI does for you, such as drawing concepts and running builds. Free gives its credits once; paid plans add credits every month. You manage both in Settings, under Plan & pricing.",
+            "AI credits pay for the work AI does for you: making products and the changes you ask for. Free gives its credits once; paid plans add credits every month. You manage both in Settings, under Plan & pricing.",
           ),
           video("set-up-ideeza/plans-and-credits/1", "Buying credits and choosing a plan"),
           h2("What costs credits"),
           list(
-            "Drawing a concept costs 1 credit. Refine and Regenerate cost 1 credit each.",
-            `A build costs ${WHOLE_PRODUCT_COSTS} credits for each product in it, by its Quality.`,
-            "Editing a spec is free, and so is retrying one piece of a build that failed.",
+            `A product costs ${WHOLE_PRODUCT_COSTS} credits, by its Quality, charged once when you press Start. Its concept picture is included.`,
+            "A change you ask for after the build shows its price before it runs, and nothing is charged until you agree.",
+            "Answering IDEEZA AI's questions is free, and so is trying a piece again when it didn't finish.",
           ),
           p(
-            "If a drawing never arrives, its credit comes back. When your balance is too low, the button that needs credits says so and offers a way to buy more.",
+            "If a product's picture doesn't come out, its credits come back. When your balance is too low, the button that needs credits says so and offers a way to buy more.",
           ),
           h2("Check your balance and buy credits"),
           p(
@@ -223,7 +228,7 @@ export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
           ),
           h2("Choose a plan"),
           p(
-            "The Upgrade card in the sidebar opens Pricing. It lists four plans, billed monthly or yearly with 20% off: Free with 10 AI credits once, Tinkerer with 50 for $8 a month, Builder with 300 for $10, and Disruptor with 1,200 for $20. Bigger plans add a faster queue, room for more projects and contributors, and a discount on credit packs. No plan ever stands between you and minting, listing or selling.",
+            "The Upgrade card in the sidebar opens Pricing. It lists four plans, billed monthly or yearly with 20% off: Free with 10 AI credits once, Tinkerer with 50 for $8 a month, Builder with 300 for $10, and Disruptor with 1,200 for $20. Bigger plans add a faster queue, room for more projects and contributors, and a discount on credit packs. A project counts toward your plan only once you publish it: everything you save stays a draft until then, and drafts have their own room, twice your plan's projects. No plan ever stands between you and minting, listing or selling.",
           ),
           h2("Paying in the demo"),
           p(
@@ -244,7 +249,7 @@ export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
       {
         slug: "start-from-a-prompt",
         title: "Start from a prompt",
-        summary: "Describe your idea on Home and answer two short questions before anything is drawn.",
+        summary: "Describe your idea on Home, answer IDEEZA AI's questions and press Start on the plan.",
         blocks: [
           p(
             "Every AI project starts on Home with a sentence about what you want to make. You do not need technical words. Say what it does and who it is for.",
@@ -260,12 +265,18 @@ export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
           p(
             "Stuck for an idea? The suggestion chips under the box fill it in for you, and the round arrow button beside them shows three more. If your browser supports it, you can also dictate with the microphone.",
           ),
-          h2("Answer the setup questions"),
-          p("Your chat opens with a short question card, not a drawing. Nothing is charged until you answer."),
+          h2("Answer its questions"),
+          p("IDEEZA AI's workspace opens and reads your idea. If the idea leaves something open, a card above the chat box asks about it, one question at a time, with a few at most. Nothing is charged while you answer."),
           list(
-            "If your idea needs more than one product to work, such as a drone and its remote, What should we build? lists them. The product you described is always included. Tick the others you want.",
-            "Then choose the project. A single product can join a project you already have, or pick + Start a new project and name it. Several products always start one new project, so you only give it a name.",
-            "Press Start drawing. The card shows the cost first: 1 credit for each concept.",
+            "Each question starts on IDEEZA AI's recommended answer. Pick another, or choose Something else and type your own.",
+            "Press Next to go on, and Done on the last one. IDEEZA AI thinks about your answers and may ask one more round.",
+            "Typing in the chat box answers too, and Escape keeps its picks for the rest.",
+          ),
+          h2("Press Start on the plan"),
+          list(
+            "The plan lists the product you described, always included, and any others it needs to work, such as a drone's remote, each ticked. Untick what you don't need.",
+            `Press Start. It shows the price first: ${WHOLE_PRODUCT_COSTS} credits for each product, by its Quality, the picture included.`,
+            "You choose the project later, when you save. Nothing asks for one before.",
           ),
           h2("Prefer to start by hand?"),
           p(
@@ -275,65 +286,51 @@ export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
       },
       {
         slug: "choose-a-concept",
-        title: "Choose a concept",
-        summary: "Read each concept and its spec, change what you need, and pick the products that go into the build.",
+        title: "Watch it take shape",
+        summary: "See the concept drawn, follow each piece as it is built, and answer what IDEEZA AI asks along the way.",
         blocks: [
           p(
-            "Once you answer the questions, IDEEZA draws a concept for each product. A drawing can take a little while, and the card shows how long it has been running. Each card is one product's latest drawing with its spec.",
+            "Once you press Start, IDEEZA AI draws the concept picture of each product, then builds its pieces by itself. You don't book anything: the build starts as soon as the picture is ready. You can leave while it works, and IDEEZA tells you when it needs you or is ready.",
           ),
-          video("first-product/choose-a-concept/1", "Changing a concept before you build"),
-          h2("Read the card"),
+          video("first-product/choose-a-concept/1", "Following a product as it is made"),
+          h2("Follow the pieces"),
           p(
-            "Under the picture, What will be built lists the facts that matter: the size, how it is powered, the radio it uses, and the part that does the main job. The panel on the left lists every product in the project with its progress, and the Build log below them.",
+            "The tabs at the top name the pieces: Schematic, PCB, 3D Module, Concept, BOM and Firmware. A piece on its way takes shape on its tab, with what IDEEZA AI is doing under it. The conversation beside it says each step once, with how many credits it used.",
           ),
-          h2("Change what you need"),
+          h2("If the picture doesn't come out"),
+          p(
+            "The image service is sometimes busy. If a picture doesn't come out, its card says why and offers Try again. No credits are used for it.",
+          ),
+          h2("Questions along the way"),
           list(
-            "Edit spec opens the full spec sheet. Changing the spec is free.",
-            "Refine asks for a change to the drawing, such as “make it matte black”. It costs 1 credit.",
-            "Regenerate draws a fresh take that ignores the current image. It also costs 1 credit.",
-            "You can type into the chat box too. A change goes to the product on screen, and a request such as “add a charger” draws a new product.",
-          ),
-          p("Concepts are numbered by where they came from, so Concept 1.1 is the first refine of Concept 1."),
-          h2("Pick what goes into the build"),
-          p(
-            "Each card has an In build toggle and Remove. The product you first described shows Always built instead, because the project starts from it. Add a product draws another one for 1 credit. A product you removed can be put back for free, because its concept is kept.",
-          ),
-          h2("When you are ready"),
-          p(
-            "Under the products, the build button reads Build this product, or Build 3 products, with its price. It waits until every chosen concept has finished drawing. The next page shows how to book the build.",
+            "Some products need a choice while they build, such as which battery to use. IDEEZA AI carries on with the part it suggests and asks in the card above the chat box.",
+            "Use this part keeps its pick. Pick another part shows the others, each with its price.",
+            "A check that noticed something shows as an issue: Fix it shows the price first, and Keep it as is leaves it.",
           ),
         ],
       },
       {
         slug: "book-a-build",
-        title: "Book a build and read the build log",
-        summary: "Start the build, follow it in the Build log, review the five pieces and save your project.",
+        title: "Review, change and save",
+        summary: "Look over each piece, ask for changes in words, and save your product to a project.",
         blocks: [
           p(
-            `A build turns your concepts into real design files. It costs ${WHOLE_PRODUCT_COSTS} credits per product, by its Quality, and usually takes about a minute. You can leave while it runs, and IDEEZA tells you when it is ready.`,
+            "When the build is ready, every piece has its tab: Schematic, PCB, 3D Module, Concept, BOM and Firmware. The Schematic and the PCB are drawn as the PCB software draws them, the 3D Module turns in your hand, and the Firmware shows its files.",
           ),
-          video("first-product/book-a-build/1", "Booking your first build"),
-          h2("Book the build"),
+          video("first-product/book-a-build/1", "Reviewing your first product"),
+          h2("Ask for a change"),
           list(
-            "Press Build this product, or Build 3 products, under the concepts.",
-            "Read the confirmation. It names the products, shows your credits before and after, and how long the build should take.",
-            "Press Build.",
-          ),
-          p(
-            "The confirmation also says that concept images are a visual reference, so the engineered output may differ from them, and that automated design checks run when the build finishes. If you are short of credits, Buy credits is right there.",
-          ),
-          h2("Follow the Build log"),
-          p(
-            "The panel beside the chat shows each product with a progress bar and how many of its five pieces are done. Under it, the Build log lists what happened, oldest first: your messages, each concept drawn or refined, Build started with its cost, and Build ready when it ends. A build that is still waiting for its turn can be cancelled from the same panel.",
-          ),
-          h2("Review the five pieces"),
-          video("first-product/book-a-build/2", "Reviewing the build and saving the project"),
-          p(
-            "When the build is done, the card in the chat reads Build ready. Pick a product, then a tab: 3D model, PCB, Firmware code, Wiring or Parts. What this covers explains each piece. If one piece could not be generated, retry it from its own panel at no extra cost.",
+            "Type what you want in the chat box, such as “make the case 10 mm taller”. Type / to point at one piece first.",
+            "IDEEZA AI works out what the change touches and shows the price before anything runs. Press Make the change to go ahead, or Cancel.",
+            "Each change makes a new version, and you can restore an earlier one from Versions.",
           ),
           h2("Save the project"),
+          video("first-product/book-a-build/2", "Saving the product to a project"),
           p(
-            "Press Save Project, give the project a name and a short description, and save. You land on your new project page. If the build is joining a project you already have, the button reads Add to project instead.",
+            "Press Save. One product can start a new project or join one you have; several products start one new project together, so you only give it a name. It stays a draft until you publish it, and saving never uses one of your plan's projects.",
+          ),
+          p(
+            "Then Publish asks once how it goes out: Keep private, Give to the community or Sell. That is when the project counts toward your plan.",
           ),
         ],
       },
@@ -541,7 +538,7 @@ export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
           h2("Add a product"),
           list(
             "On the Products tab, press the Add a product tile.",
-            "Choose Build with AI to describe it and go through concepts and a build, or Build manually to start an empty product in the editors.",
+            "Choose Build with AI to describe it: IDEEZA AI asks what it needs, and Start makes the whole product for one price. Or choose Build manually to start an empty product in the editors.",
             "The new product joins this project. Adding a product never starts a new project.",
           ),
           h2("Versions of a project"),

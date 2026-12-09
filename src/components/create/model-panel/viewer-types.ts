@@ -40,5 +40,8 @@ export type AssemblyViewerProps = {
   onMounted: () => void;
   /** The first frame has drawn with every part in place. */
   onReady: () => void;
+  /** Once the model is drawn and framed, a still of it as a data URL (the phone's 3D Module tile keeps one per
+   *  version). Only given by the phone's off-screen capture; the viewer otherwise takes no picture. */
+  onSnapshot?: (dataUrl: string) => void;
   onError: () => void;
 };

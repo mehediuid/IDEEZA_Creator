@@ -429,7 +429,7 @@ export function useConceptFlow(chatId: string, options: ConceptFlowOptions = {})
         const brief = askFirst
           ? asked?.by === "rule"
             ? briefByRule(prompt, productName)
-            : (parseBrief(asked) ?? briefByRule(prompt, productName))
+            : (parseBrief(asked, prompt) ?? briefByRule(prompt, productName))
           : undefined;
         setSetupDetails(cid, tid, {
           companions,
@@ -485,10 +485,11 @@ export function useConceptFlow(chatId: string, options: ConceptFlowOptions = {})
 
   // ── the question ─────────────────────────────────────────────────
   const answerSetup = React.useCallback(
-    (answer: SetupAnswer, start?: StartWith) => {
-      if (!chat || !online) return;
+    (answer: SetupAnswer, start?: StartWith): boolean => {
+      // Offline, nothing is sent: the caller learns it didn't start (false) and keeps its Start.
+      if (!chat || !online) return false;
       const setup = chat.turns.find((t): t is SetupTurn => t.role === "setup");
-      if (!setup || setup.status !== "asking") return;
+      if (!setup || setup.status !== "asking") return false;
       // The answers asked before the drawing (AI workspace): the picture and the parts are made from the idea with
       // them in it, and the products they brought join the list.
       const prompt = start?.prompt?.trim() || setup.prompt;
@@ -503,6 +504,7 @@ export function useConceptFlow(chatId: string, options: ConceptFlowOptions = {})
         // its lights), not the remote that drives it.
         appendAssistantTurn(chat.id, { prompt: `${companion.name} for ${asPhrase(setup.prompt)}`, kind: "fresh", companionOf: companion.id });
       }
+      return true;
     },
     [chat, online, projects, answerSetupTurn, appendAssistantTurn],
   );

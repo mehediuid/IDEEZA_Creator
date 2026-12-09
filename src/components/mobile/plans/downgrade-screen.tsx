@@ -65,7 +65,7 @@ export function DowngradeScreen() {
   const nowPer = priceOf(sub.tier, sub.cycle).perMonth;
   const per = priceOf(tier, cycle);
   const rows = [
-    { label: "Projects", line: `You have ${n(usage.projects)}. ${target.name} allows ${n(target.projects)}.`, over: usage.projects > target.projects },
+    { label: "Projects", line: `You have ${n(usage.projects)} published. ${target.name} allows ${n(target.projects)}.`, over: usage.projects > target.projects },
     {
       label: "Contributors",
       line: `Up to ${n(usage.mostContributors)} on one project. ${target.name} allows ${target.contributors === 0 ? "none" : n(target.contributors)}.`,

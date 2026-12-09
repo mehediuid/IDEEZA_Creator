@@ -185,7 +185,7 @@ test("ASK-8: the workspace asks in rounds, thinks about each, says the plan, in 
   assert.match(run, /done: pending\.length === 0 && !thinking && briefRec\?\.planned === key/);
   const flow = read("src/components/mobile/ai/use-concept-flow.ts");
   assert.match(flow, /askFirst \? ask\("\/api\/concept\/questions"\)/);
-  assert.match(flow, /parseBrief\(asked\) \?\? briefByRule\(prompt, productName\)/);
+  assert.match(flow, /parseBrief\(asked, prompt\) \?\? briefByRule\(prompt, productName\)/);
   const card = read("src/components/ai-workspace/conversation.tsx");
   assert.match(card, /function AskCard\(/);
   assert.match(card, /<Radio size="sm" checked=\{on\} decorative \/>/);

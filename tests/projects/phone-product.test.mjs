@@ -41,7 +41,7 @@ test("a link keeps who is looking and the version, nothing else", () => {
 
 const item = (kind, status, extra = {}) => ({ kind, status, progress: 0, ...extra });
 
-test("the Build list: the build's order, every state, a never-built piece nowhere, Code behind a purchase", () => {
+test("the Build list: the web's one order (D27), every state, a never-built piece nowhere, Code behind a purchase", () => {
   const items = [
     item("parts", "ready", { progress: 100 }),
     item("pcb", "ready", { progress: 100 }),
@@ -54,18 +54,18 @@ test("the Build list: the build's order, every state, a never-built piece nowher
   assert.deepEqual(
     rows.map((r) => [r.kind, r.state]),
     [
-      ["pcb", "ready"],
-      ["code", "failed"],
-      ["3d", "notBuilt"],
       ["wiring", "building"],
+      ["pcb", "ready"],
+      ["3d", "notBuilt"],
       ["parts", "ready"],
+      ["code", "failed"],
     ],
   );
   assert.equal(rows.find((r) => r.kind === "wiring").progress, 64);
-  assert.deepEqual(p.pieceRowsOf(items, { firmware: false }).map((r) => r.kind), ["pcb", "3d", "wiring", "parts"]);
+  assert.deepEqual(p.pieceRowsOf(items, { firmware: false }).map((r) => r.kind), ["wiring", "pcb", "3d", "parts"]);
   assert.equal(p.pieceRowsOf([item("code", "pending")], { firmware: true })[0].state, "waiting");
   // Nobody but the owner who can still build reads the maker's left-out pieces.
-  assert.deepEqual(p.pieceRowsOf(items, { firmware: true, leftOut: false }).map((r) => r.kind), ["pcb", "code", "wiring", "parts"]);
+  assert.deepEqual(p.pieceRowsOf(items, { firmware: true, leftOut: false }).map((r) => r.kind), ["wiring", "pcb", "parts", "code"]);
 });
 
 test("the line under each piece", () => {
@@ -75,7 +75,7 @@ test("the line under each piece", () => {
   assert.equal(line("code", "ready"), "Firmware for the ESP32-C3");
   assert.equal(line("3d", "ready"), "Enclosure and parts in 3D");
   assert.equal(line("assembly", "ready"), "How the pieces fit together");
-  assert.equal(line("wiring", "ready"), "Wires between the boards");
+  assert.equal(line("wiring", "ready"), "How every part connects, pin by pin");
   assert.equal(line("parts", "ready"), "8 parts · bill of materials");
   assert.equal(line("code", "failed"), "This piece failed in this build. Retry it in the chat.");
   assert.equal(line("code", "failed", false), "This piece failed in this build.");
@@ -86,7 +86,7 @@ test("the line under each piece", () => {
   assert.equal(p.notBuiltCostLine("3d"), "2 credits · about 30 s at Medium");
   assert.equal(p.aboutPieceTime(75), "about 1 min 15 s");
   assert.equal(p.aboutPieceTime(120), "about 2 min");
-  assert.equal(p.notBuiltTitle("3d"), "3D Module isn’t built yet");
+  assert.equal(p.notBuiltTitle("3D Module"), "3D Module isn’t built yet");
   assert.equal(p.piecesLine({ ready: 6, total: 6 }), "All 6 pieces ready");
   assert.equal(p.piecesLine({ ready: 2, total: 6 }), "2 of 6 pieces ready");
   assert.equal(p.PIECE_BADGE.notBuilt, "Not built");
@@ -153,11 +153,14 @@ test("the version sheet: newest first, with the web's sub lines", () => {
   );
 });
 
-test("10p's sentence names the ready pieces only, in its own words", () => {
+test("10p's sentence names the ready pieces only, in the web's order and the caller's words", () => {
   const ready = (kind) => item(kind, "ready", { progress: 100 });
-  assert.equal(p.hasPiecesLine([ready("pcb"), ready("code"), ready("wiring"), ready("parts")]), "It has a PCB, code, wiring and parts.");
-  assert.equal(p.hasPiecesLine([item("pcb", "failed"), item("code", "building"), ready("parts")]), "It has parts.");
-  assert.equal(p.hasPiecesLine([item("pcb", "failed")]), "");
+  // lib/ai-run/status.ts pieceInSentence, as the build tab passes it.
+  const word = { wiring: "schematic", pcb: "PCB", "3d": "3D Module", parts: "BOM", code: "firmware", assembly: "assembly" };
+  const wordOf = (k) => word[k];
+  assert.equal(p.hasPiecesLine([ready("pcb"), ready("code"), ready("wiring"), ready("parts")], wordOf), "It has a schematic, PCB, BOM and firmware.");
+  assert.equal(p.hasPiecesLine([item("pcb", "failed"), item("code", "building"), ready("parts")], wordOf), "It has a BOM.");
+  assert.equal(p.hasPiecesLine([item("pcb", "failed")], wordOf), "");
 });
 
 test("a product typed by hand reads as made by hand, a legacy build row doesn't", () => {
