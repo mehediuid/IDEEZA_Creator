@@ -6,6 +6,10 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-104](#cl-104-marketplace-page-the-creators-rights-and-the-holder-benefits-as-a-buyer-reads-them) | Marketplace page: the creator's rights and the holder benefits, as a buyer reads them | 9 Dec 2026 | Not created yet | Not started |
+| [CL-103](#cl-103-explore-marketplace-cards-minted-or-lazy-mint-and-a-card-for-each-copy-resold) | Explore marketplace cards: Minted or Lazy mint, and a card for each copy resold | 9 Dec 2026 | Not created yet | Not started |
+| [CL-102](#cl-102-presell-campaign-the-project-is-locked-and-everyone-sees-why) | Presell campaign: the project is locked, and everyone sees why | 9 Dec 2026 | Not created yet | Not started |
+| [CL-101](#cl-101-earn--sell-nft-details-and-update-nft-when-the-project-has-changed) | Earn › Sell: NFT details, and Update NFT when the project has changed | 9 Dec 2026 | Not created yet | Not started |
 | [CL-100](#cl-100-website-top-bar-one-main-button-grouped-links-links-from-768) | Website top bar: one main button, grouped links, links from 768 | 9 Dec 2026 | Not created yet | Not started |
 | [CL-099](#cl-099-website-tablet-and-phone-layouts-keep-their-shape) | Website: tablet and phone layouts keep their shape | 9 Dec 2026 | Not created yet | Not started |
 | [CL-098](#cl-098-landing-the-real-product-on-the-page-one-product-from-idea-to-marketplace) | Landing: the real product on the page, one product from idea to marketplace | 9 Dec 2026 | Not created yet | Not started |
@@ -130,6 +134,159 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-104 Marketplace page: the creator's rights and the holder benefits, as a buyer reads them
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Explore marketplace › a project's details page (`/marketplace/<project>`), web: the title's status row and the rail's **Legal information** block. This changes [CL-018](#cl-018-marketplace-details-a-shop-page-with-one-buy-box) and [CL-049](#cl-049-explore-marketplace-details-the-same-page-and-rail-everywhere).
+
+### What changed
+
+- The note under the rights spoke to the buyer as if they were the owner ("As stated by you"). It now names the creator.
+- The **Utility NFT** pill (holder benefits) showed only in the owner's Preview as buyer. It now shows on the marketplace page too.
+
+### What to build
+
+- [ ] Legal information, for a buyer: under the rights, "As stated by the creator — not verified." The owner, in Earn › Money › Rights, still reads "As stated by you — not verified." (The phone's buyer screen already uses the creator words.)
+- [ ] The block shows only when the project has rights, as before.
+- [ ] Utility NFT pill: in the status row right after the status chip ("Listed"), only while the live or sold Main listing has holder benefits.
+- [ ] The pill opens a small popover under it, titled "Holder benefits": "Owning this NFT gives you:", one line per benefit ("Exclusive group · 12 months", "Premium subscription · For as long as they hold it"), then "Benefits start on the day you buy." Escape, a click outside or Tab closes it, and focus goes back to the pill.
+- [ ] A product's page has no pill: products have no Main NFT.
+
+### Design
+
+- The pill and its popover are the ones Preview as buyer already uses (quiet pill with a chevron, never violet; popover on bg-surface with the DS border and shadow, 320 px wide, kept inside the screen).
+- The note: sm 12, text-tertiary, as before.
+
+### Screenshots
+
+![The marketplace page of Smart Plant Pot: Listed, then the Utility NFT pill, open on Holder benefits with Exclusive group · 12 months and Benefits start on the day you buy](docs/changelog/2026-12-09-market-utility-pill-after.png)
+
+![Legal information open in the page's rail: Patent US 12,345,678, Trademark PlantPal with Attorney R. Hossain, then As stated by the creator — not verified.](docs/changelog/2026-12-09-market-legal-note-after.png)
+
+---
+
+## CL-103 Explore marketplace cards: Minted or Lazy mint, and a card for each copy resold
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Explore marketplace, `/marketplace`, the **For sale** tab's cards. This changes [CL-019](#cl-019-explore-marketplace-asset-card-grid).
+
+### What to build
+
+**Where the Main NFT's token stands**
+
+- [ ] A For sale card whose Main NFT is on sale (Buy now, or an auction still running) carries a second badge, top left on the picture: **Minted** when the token is already on the blockchain (the creator chose On chain minting, or it has been minted), **Lazy mint** when it is minted only when it first sells.
+- [ ] It shows only while the Main NFT tag is the lit one. Picking the Physical NFT or Virtual NFT tag hides it; picking Main NFT again brings it back.
+- [ ] Not on a Copies, Resale, Sold or Purchased card, and not once an auction has ended.
+- [ ] Screen readers hear "Main NFT: Minted" or "Main NFT: Lazy mint".
+
+**A copy someone resells**
+
+- [ ] Each copy a holder has put on sale (and still holds) is a For sale card of its own, badge **Resale**.
+- [ ] Only its kind's tag shows, lit: Physical NFT or Virtual NFT.
+- [ ] The price block says "Current price" and the holder's price.
+- [ ] A Physical copy also shows **Units left** at the price block's right, e.g. "38 of 50": the units still left on that copy out of what it can make. A Virtual copy shows nothing there.
+- [ ] The card opens the details page on that kind's tab (a product's copy opens its product page), where From holders lists the copy with its seller.
+- [ ] Search, the Type filter, sort and paging treat it as any other card.
+
+### Design
+
+- Both badges are the M25 Asset Card's dark overlay pill (white words in either theme), status top right, mint top left, on one row; each is cut short with "…" before they could meet on the narrowest card.
+- Units left: label over value, the value in Code, as the price block's end.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![For sale cards for Smart Plant Pot, E-ink smartwatch and Air quality room sensor, each with Lazy mint top left and Buy now top right, the Main NFT tag lit](docs/changelog/2026-12-09-marketplace-mint-badge-after.png)
+
+![Three Resale cards: two Virtual NFT copies with their current price, and a Physical NFT copy of Smart Plant Pot at 0.05 ETH with Units left 38 of 50](docs/changelog/2026-12-09-marketplace-resale-card-after.png)
+
+---
+
+## CL-102 Presell campaign: the project is locked, and everyone sees why
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a project in a presell campaign: the owner's project page, every product page, every Earn tab; and its Explore marketplace project and product pages for buyers. This changes [CL-028](#cl-028-earn--sell-one-board-for-everything-you-sell) and [CL-018](#cl-018-marketplace-details-a-shop-page-with-one-buy-box).
+
+A project put up for sale in a presell campaign is sold as a Utility NFT, so it is locked until the buyer claims it, or the campaign closes without a sale.
+
+### What to build
+
+- [ ] Owner, at the top of the project page, each product page and every Earn tab, an attention banner: title "Locked: in campaign {campaign}", message "This project is sold as a Utility NFT, so nobody can change its details, products, media or NFTs until the buyer claims it or the campaign closes on {date}."
+- [ ] Buyer, at the top of the marketplace project and product pages: title "In a presell campaign: {campaign}", message "It is sold as a Utility NFT until {date}. Its details can't change until then."
+- [ ] While locked, every change to the project is refused with one line under the control that asked: "In the presell campaign {campaign} until {date}, so nobody can change it."
+- [ ] Edit name and description, and Publish, are not offered. Delete project and Delete product stay in their menus, greyed, with the reason.
+- [ ] Send to manufacturing stays, greyed, with "In the presell campaign {campaign} until {date}."
+- [ ] Earn › Sell: a tile that is not on sale reads "Locked · in the presell campaign until {date}" with the chip **Locked**; its panel says it once. Copies and listings already on sale stay On sale, but their controls (Edit price, Remove…) wait with the lock's line.
+- [ ] Earn › Sell's NFT details ([CL-101](#cl-101-earn--sell-nft-details-and-update-nft-when-the-project-has-changed)): the lock's line in place of Update NFT.
+- [ ] A listing waiting for its videos stays waiting while the campaign runs.
+- [ ] When the campaign closes or the buyer claims, everything comes back as it was; the banners go.
+
+**Prototype only (nothing to build):** the project's ⋯ menu has "Put in a presell campaign · Prototype only" (a sample campaign, Presell Round 1, for 14 days) and "Take out of the presell campaign", because the prototype has no presell campaigns of its own.
+
+### Design
+
+- DS Banner, attention tone, for both banners; the lines under controls are the menus' and panels' usual greyed reason (sm 12, text-tertiary).
+- The Locked chip is the board's neutral chip.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The owner's Smart Plant Pot page with the attention banner Locked: in campaign Presell Round 1 and its message above the breadcrumb](docs/changelog/2026-12-09-presell-project-after.png)
+
+![Earn › Sell under the same banner, PlantPal's Physical copies open in the drawer: chip Locked and Locked · in the presell campaign until Dec 23, 2026](docs/changelog/2026-12-09-presell-earn-sell-after.png)
+
+![The buyer's marketplace page: In a presell campaign: Presell Round 1, It is sold as a Utility NFT until Dec 23, 2026. Its details can't change until then.](docs/changelog/2026-12-09-presell-buyer-after.png)
+
+---
+
+## CL-101 Earn › Sell: NFT details, and Update NFT when the project has changed
+
+**In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a project's **Earn › Sell** (`/projects/<id>/earn/sell`, web), the **Main NFT** panel (a side drawer below a 1024 px wide board). This changes [CL-028](#cl-028-earn--sell-one-board-for-everything-you-sell).
+
+The Main NFT carries the project's details as they were when it got them: the name, the description, the cover and the products. When the project changes after that, the owner sees it here and sends the new details to the NFT.
+
+### What to build
+
+- [ ] A section **NFT details** in the Main NFT panel, after the selling part. Owner only. Not before the mint, not once the project is sold in full.
+- [ ] Up to date: badge **Up to date**, "The NFT shows the project's name, description, cover and products as they are now.", then when it got them: "Since the mint, {date}", "Sent when you listed it, {date}" or "Updated {date}".
+- [ ] Out of date: badge **Out of date**, "Changed since the NFT got its details: {what changed}." (e.g. "the name and the cover"), the button **Update NFT**, then "IDEEZA checks the new details, then puts them on the NFT. Nothing is charged." No wallet and no fee.
+- [ ] Update NFT sends a request to IDEEZA. Waiting: badge **Waiting for IDEEZA**, "Sent {date · time}. IDEEZA checks the new details, then updates {what changed} on the NFT.", the button **Cancel request**, then "You can cancel it until the NFT is updated."
+- [ ] Cancel request: "Request cancelled. The NFT keeps its details." and the section goes back to Out of date.
+- [ ] IDEEZA updates it: back to Up to date, "Updated {date}", and the page says "IDEEZA updated the NFT. It shows the project as it is now."
+- [ ] IDEEZA turns it down: an attention banner "IDEEZA didn't update the NFT" with IDEEZA's reason (e.g. "The name doesn't follow IDEEZA's listing rules. Change it, then send it again."), still Out of date, and the button reads **Send it again**.
+- [ ] Listing or relisting the Main NFT also gives it the project's details. While the Main listing is paused for a change, no button here: "Changed since the NFT got its details: {what changed}. Relisting the Main NFT sends them to it."
+- [ ] In a presell campaign ([CL-102](#cl-102-presell-campaign-the-project-is-locked-and-everyone-sees-why)) the campaign's line stands in place of the button.
+
+**Prototype only (nothing to build):** IDEEZA's check is a demo that takes every request after 20 seconds; a "Turn it down" link, marked Prototype only, shows the turned-down state.
+
+### Design
+
+- The panel's section with a hairline above it; heading + DS Badge (success, warning, info) on one row.
+- Lines md 14 text-secondary; the small line under the button sm 12 text-tertiary.
+- Update NFT, Send it again and Cancel request: A01 secondary, full width. The panel keeps its one primary for Sell or Mint.
+- The turned-down reason: DS Banner, attention tone.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Heart Rate Band's Main NFT panel: NFT details, Up to date, The NFT shows the project's name, description, cover and products as they are now, Since the mint, Dec 4, 2026](docs/changelog/2026-12-09-nft-details-up-to-date-after.png)
+
+![After the name changed: NFT details, Out of date, Changed since the NFT got its details: the name, the Update NFT button and Nothing is charged](docs/changelog/2026-12-09-nft-details-out-of-date-after.png)
+
+![Waiting for IDEEZA: Sent Dec 9, 2026 · 12:09 PM, Cancel request, You can cancel it until the NFT is updated, and the Prototype only Turn it down link](docs/changelog/2026-12-09-nft-details-waiting-after.png)
+
+![Turned down: the banner IDEEZA didn't update the NFT with The name doesn't follow IDEEZA's listing rules, and the button Send it again](docs/changelog/2026-12-09-nft-details-turned-down-after.png)
 
 ---
 
@@ -3755,6 +3912,8 @@ A new feature, so there is no before.
 
 **In the prototype:** 25 November 2026 · **Jira:** not created yet · **Production:** Not started
 
+**Changed by [CL-104](#cl-104-marketplace-page-the-creators-rights-and-the-holder-benefits-as-a-buyer-reads-them)** (9 December 2026): the Legal information block's note reads "As stated by the creator — not verified." for a buyer. Build that from CL-104.
+
 **Screen:** Explore marketplace › every details page: a project (`/marketplace/<project>`) and a product (`/marketplace/<project>/products/<product>`), for every project on the marketplace. Web.
 
 Every marketplace project and product shows its information the same way: one page layout, and one right rail with its blocks in one order.
@@ -5120,6 +5279,8 @@ On main since 13 October 2026, so there is no Before.
 
 **In the prototype:** 18 November 2026 · **Jira:** [PR-9660](https://ideeza.atlassian.net/browse/PR-9660) · **Production:** Not started
 
+**Changed by [CL-101](#cl-101-earn--sell-nft-details-and-update-nft-when-the-project-has-changed) and [CL-102](#cl-102-presell-campaign-the-project-is-locked-and-everyone-sees-why)** (9 December 2026): the Main NFT panel has NFT details with Update NFT, and a presell campaign locks the board's tiles that aren't on sale. Build those parts from CL-101 and CL-102.
+
 **Changed by [CL-039](#cl-039-earn--sell-every-tile-says-which-nft-it-is)** (19 November 2026): every tile names its type with an icon and a line, there are no column heads, a product's Main cell says *No Main NFT*, and a row's name sits beside its tiles from a 960 px wide board. Build those parts from CL-039.
 
 **Screen:** a project's **Earn › Sell** (`/projects/<id>/earn/sell`, web), and the header and tabs of every Earn tab.
@@ -5518,6 +5679,8 @@ Demo stand-ins (prototype only): purchases are those of the demo creator picked 
 
 **In the prototype:** 17 November 2026 · **Jira:** not created yet · **Production:** Not started
 
+**Changed by [CL-103](#cl-103-explore-marketplace-cards-minted-or-lazy-mint-and-a-card-for-each-copy-resold)** (9 December 2026): a For sale card whose Main NFT is on sale says Minted or Lazy mint, and each copy a holder resells is a Resale card of its own, with a Physical copy's units left. Build those parts from CL-103.
+
 **Screen:** Explore marketplace, `/marketplace`: the card grid on the **For sale**, **Sold** and **Purchased** tabs. Each card is now the design system's Asset Card (M25), with its hover, and its NFT tags can be clicked.
 
 ### What to build
@@ -5580,6 +5743,8 @@ Demo stand-ins (prototype only): the Testnet demo strip above the grid and on ev
 ## CL-018 Marketplace details: a shop page with one buy box
 
 **In the prototype:** 17 November 2026 · **Jira:** [PR-9661](https://ideeza.atlassian.net/browse/PR-9661) · **Production:** Not started
+
+**Changed by [CL-102](#cl-102-presell-campaign-the-project-is-locked-and-everyone-sees-why) and [CL-104](#cl-104-marketplace-page-the-creators-rights-and-the-holder-benefits-as-a-buyer-reads-them)** (9 December 2026): a project in a presell campaign shows the buyer its banner; the Utility NFT pill shows after the status chip; the note under the rights names the creator. Build those parts from CL-102 and CL-104.
 
 **Changed by [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules)** (29 November 2026): the **Team** tab is named **Contributors** and lists the name and role of the people with access now (requests, invites and ended access aren't shown or counted). It was never built: build CL-059.
 
