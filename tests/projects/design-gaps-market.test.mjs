@@ -1,5 +1,6 @@
 // Explore marketplace design gaps (2026-12-06): the Main NFT's mint badge on a card (gap 37), a holder's copy on
 // sale as a card with its units left (gap 36), and the way back to your own project stays the Testnet strip's (gap 21, owner 2026-11-15).
+// Re-check 2026-12-09: the buyer's legal footnote (gaps 4, 14) and the Utility NFT pill on the marketplace page (gap 9).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -209,4 +210,19 @@ test("your own listing's way back is the Testnet strip's Your project page, neve
   assert.match(strip, /href=\{`\/projects\/\$\{projectId\}`\}/);
   assert.match(strip, /Your project page/);
   assert.match(read("components/marketplace/market-slots.tsx"), /<DemoBuyerBanner className="mb-10" projectId=\{project\.id\} \/>/);
+});
+
+// ─────────────── re-check 2026-12-09: what a buyer reads on the marketplace page ───────────────
+
+test("a buyer reads the rights as the creator's, the owner as their own (gap items 4 and 14)", () => {
+  const legal = read("components/projects/details/rail-legal.tsx");
+  assert.match(legal, /editable \? "As stated by you — not verified\." : "As stated by the creator — not verified\."/);
+  assert.match(legal, /\{footnoteOf\(editable\)\}/);
+  assert.doesNotMatch(legal, /\{FOOTNOTE\}/, "no one fixed footnote for owner and buyer alike");
+});
+
+test("the marketplace page shows the Utility NFT pill after the status chip, as Preview as buyer does (gap item 9)", () => {
+  const header = read("components/marketplace/market-header.tsx");
+  assert.match(header, /import \{ UtilityPill \} from "@\/components\/projects\/listing\/utility-pill";/);
+  assert.match(header, /const PARTS = \{ titleRow: \[MarketShare\], statusRow: \[UtilityPill\] \};/);
 });
