@@ -62,6 +62,7 @@ import { ListCard, ListRow } from "../kit/list";
 import { PickList } from "../kit/pick-list";
 import { Sheet } from "../kit/sheet";
 import { Thumb } from "../project/parts";
+import { ProjectChoices } from "@/components/create/project-choices";
 
 type Kind = "new" | "join" | "version";
 
@@ -247,20 +248,78 @@ function SavePanel({ job, info: infoProp, onClose }: { job: BuildJob; info: Save
     return <SavedPanel project={project} kind={saved.kind} product={single ? product : joinNames} many={!single} version={n} onClose={onClose} />;
   }
 
-  const title = kind === "new" ? "Save project" : kind === "version" ? `Save version ${n}` : joinTarget ? `Add to ${joinTarget.name}` : "Add to a project";
-  const sheetDescription =
-    kind === "new"
-      ? "Name it and say what it's for. You can change both later on the project page."
-      : version
-        ? `This is a rebuild in the chat “${version.chatTitle}”, so it becomes version ${n} of ${version.project.name}. Version ${n - 1} stays in the project's history.`
-        : joinTarget
-          ? single
-            ? `${product} joins ${joinTarget.name} as a new product. The project's name and description stay as they are.`
-            : `${joinNames} join ${joinTarget.name} as new products. The project's name and description stay as they are.`
-          : single
-            ? `Pick the project ${product} joins. Its name and description stay as they are.`
-            : `Pick the project ${joinNames} join. Its name and description stay as they are.`;
-  const primaryLabel = kind === "new" ? "Save project" : kind === "version" ? `Save version ${n}` : "Add to project";
+  // CL-082: the project is chosen here, and whatever is saved stays a draft (the web's save-step.tsx words).
+  const count = 1 + (job.companions?.length ?? 0);
+  // The product is named once, in the name field (audit L5: the title and both options named it too).
+  const title = version ? `Save version ${n}` : single ? "Save" : `Save ${count} products`;
+  const sheetDescription = version
+    ? `This is a rebuild in the chat “${version.chatTitle}”, so it becomes version ${n} of ${version.project.name}. Version ${n - 1} stays in the project's history.`
+    : single
+      ? "It stays a draft until you publish it. Saving doesn't use one of your plan's projects."
+      : "They stay a draft until you publish them. Saving doesn't use one of your plan's projects.";
+  const primaryLabel = version ? `Save version ${n}` : kind === "join" ? (joinTarget ? `Add to ${joinTarget.name}` : "Add to a project") : "Save as new project";
+  const pickMode = (m: "new" | "existing") => {
+    setRefusal(null);
+    setChanging(false);
+    if (m === "new") setDraftMode("new");
+    else switchToJoin();
+  };
+  const newFields = (
+    <div className="flex flex-col gap-6">
+      <Field label="Project name" htmlFor={nameId} error={shown ? check.name.error ?? undefined : undefined}>
+        <TextInput id={nameId} size="xl" value={name} onValueChange={setName} invalid={shown && !!check.name.error} maxLength={120} />
+      </Field>
+                  <Field label="Description" htmlFor={descId} aside={ai.pill} error={shown ? check.description.error ?? undefined : undefined}>
+        <Textarea id={descId} value={description} onValueChange={setDescription} rows={4} invalid={shown && !!check.description.error} />
+      </Field>
+      <p className={cn(T.meta, "-mt-3 text-text-tertiary")}>Optional.</p>
+      {choices.length > 1 && (
+        <div className="flex flex-col gap-3">
+          <p className={T.meta}>Cover</p>
+          <p className={T.meta}>Shown on the project card in My projects.</p>
+          <div role="radiogroup" aria-label="Cover" className="flex gap-4 overflow-x-auto pb-1">
+            {choices.map((c) => (
+              <button
+                key={c.productId}
+                type="button"
+                role="radio"
+                aria-checked={cover === c.productId}
+                aria-label={c.name}
+                onClick={() => setCover(c.productId)}
+                className={cn(
+                  "relative size-[120px] shrink-0 overflow-hidden rounded-xl border-[length:var(--border-width-2)] border-solid outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
+                  cover === c.productId ? "border-border-brand" : "border-border-subtle",
+                )}
+              >
+                <Image src={c.imageUrl} alt="" fill sizes="120px" className="object-cover" unoptimized />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+  const existingBody = choosing ? (
+    <PickList
+      label="Your projects"
+      value={joinTarget?.id ?? null}
+      options={joinable.map((p) => ({ value: p.id, label: p.name, helper: `${countLabel(p.products?.length || 1)} · updated ${formatShortDate(p.updatedAt, now)}` }))}
+      onPick={pickProject}
+    />
+  ) : joinTarget ? (
+    <div className="flex flex-col gap-3">
+      <ListCard label="Project">
+        <ListRow
+          leading={<Thumb url={coverOf(joinTarget, buildsOf(joinTarget, builds))} icon={Folder01Icon} className="size-[44px]" />}
+          title={joinTarget.name}
+          meta={`${countLabel(joinTarget.products?.length || 1)} · updated ${formatShortDate(joinTarget.updatedAt, now)}`}
+          value="Change"
+          onClick={() => setChanging(true)}
+        />
+      </ListCard>
+      <p className={T.meta}>Its name and description stay as they are.</p>
+    </div>
+  ) : null;
   const changes = version ? <VersionChangesRows project={version.project} job={job} lineage={info.lineage} now={now} previous={n - 1} /> : null;
 
   return (
@@ -271,7 +330,7 @@ function SavePanel({ job, info: infoProp, onClose }: { job: BuildJob; info: Save
         title={title}
         description={sheetDescription}
         actions={
-          <Button size="xl" className="w-full" loading={saving} onClick={submit} disabled={!!blocked}>
+          <Button size="lg" className="w-full" loading={saving} onClick={submit} disabled={!!blocked}>
             {primaryLabel}
           </Button>
         }
@@ -288,78 +347,26 @@ function SavePanel({ job, info: infoProp, onClose }: { job: BuildJob; info: Save
         {kind === "new" && info.broken && <Banner tone="attention">{info.broken}</Banner>}
         {(refusal || blocked) && <Banner tone="attention">{refusal ?? blocked}</Banner>}
 
-        {kind === "new" && (
-          <>
-            <Field label="Project name" htmlFor={nameId} error={shown ? check.name.error ?? undefined : undefined}>
-              <TextInput id={nameId} size="xl" value={name} onValueChange={setName} invalid={shown && !!check.name.error} maxLength={120} />
-            </Field>
-            {canJoin && (
-              <ListCard label="Project">
-                <ListRow icon={Folder01Icon} title="Add it to a project you already have instead" onClick={switchToJoin} />
-              </ListCard>
-            )}
-            <Field label="Description" htmlFor={descId} aside={ai.pill} error={shown ? check.description.error ?? undefined : undefined}>
-              <Textarea id={descId} value={description} onValueChange={setDescription} rows={4} invalid={shown && !!check.description.error} />
-            </Field>
-            <p className={cn(T.meta, "-mt-3 text-text-tertiary")}>Optional.</p>
-            {choices.length > 1 && (
-              <div className="flex flex-col gap-3">
-                <p className={T.rowTitle}>Cover</p>
-                <p className={T.meta}>Shown on the project card in My projects.</p>
-                <div role="radiogroup" aria-label="Cover" className="flex gap-4 overflow-x-auto pb-1">
-                  {choices.map((c) => (
-                    <button
-                      key={c.productId}
-                      type="button"
-                      role="radio"
-                      aria-checked={cover === c.productId}
-                      aria-label={c.name}
-                      onClick={() => setCover(c.productId)}
-                      className={cn(
-                        "relative size-[120px] shrink-0 overflow-hidden rounded-xl border-[length:var(--border-width-2)] border-solid outline-none focus-visible:ring-2 focus-visible:ring-border-focus",
-                        cover === c.productId ? "border-border-brand" : "border-border-subtle",
-                      )}
-                    >
-                      <Image src={c.imageUrl} alt="" fill sizes="120px" className="object-cover" unoptimized />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </>
-        )}
-
-        {kind === "join" &&
-          (choosing ? (
-            // The web's chooser as the sheet's own pick rows (a pick applies on tap).
-            <div className="flex flex-col gap-2">
-              <PickList
-                label="New project"
-                value={null}
-                options={[{ value: NEW_PROJECT, label: "+ New project", helper: "This product becomes its first." }]}
-                onPick={pickProject}
-              />
-              <Eyebrow tone="tertiary" as="h3" className="pt-4">
-                Your projects
-              </Eyebrow>
-              <PickList
-                label="Your projects"
-                value={joinTarget?.id ?? null}
-                options={joinable.map((p) => ({ value: p.id, label: p.name, helper: `${countLabel(p.products?.length || 1)} · updated ${formatShortDate(p.updatedAt, now)}` }))}
-                onPick={pickProject}
+        {kind !== "version" &&
+          (canJoin ? (
+            <div className="flex flex-col gap-5">
+              <p className={T.section}>Where should it go?</p>
+              <ProjectChoices
+                label="Where should it go?"
+                mode={kind === "join" ? "existing" : "new"}
+                onMode={pickMode}
+                newWhy={single ? "It becomes the project's first product." : "They become the project's first products."}
+                existingWhy={single ? "It joins the project as a new product." : "They join the project as new products."}
+                newBody={newFields}
+                existingBody={existingBody}
               />
             </div>
-          ) : joinTarget ? (
-            <ListCard label="Project">
-              <ListRow
-                leading={<Thumb url={coverOf(joinTarget, buildsOf(joinTarget, builds))} icon={Folder01Icon} className="size-[44px]" />}
-                title={joinTarget.name}
-                meta={`${countLabel(joinTarget.products?.length || 1)} · updated ${formatShortDate(joinTarget.updatedAt, now)}`}
-                value="Change"
-                onClick={() => setChanging(true)}
-              />
-            </ListCard>
-          ) : null)}
+          ) : (
+            <>
+              {!single && kind === "new" && <p className={T.body}>{count} products start one new project together.</p>}
+              {kind === "new" ? newFields : existingBody}
+            </>
+          ))}
 
         {kind === "version" && version && (
           <>
@@ -457,7 +464,7 @@ function SavedPanel({
       description={`${notice.body}${notice.publishLine ? " When it’s ready, publish it from the project page." : ""}`}
       // One primary; ✕, swipe and the scrim go back to the chat (kit rule: no button that only closes).
       actions={
-        <Button size="xl" className="w-full" onClick={() => router.push(`/m/projects/${project.id}`)}>
+        <Button size="lg" className="w-full" onClick={() => router.push(`/m/projects/${project.id}`)}>
           View project
         </Button>
       }
@@ -467,7 +474,7 @@ function SavedPanel({
           <Icon icon={Folder01Icon} size={20} />
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className={cn(T.bodyStrong, "truncate")}>{project.name}</span>
+          <span className={cn(T.body, "truncate text-text-primary")}>{project.name}</span>
           <span className={T.meta}>
             {n} {n === 1 ? "product" : "products"} · {STATUS_WORD[status]}
           </span>

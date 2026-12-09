@@ -64,6 +64,8 @@ export function CurrentCreditScreen() {
   const lots = React.useMemo(() => lotsOf(ledger), [ledger]);
   const month = planReady ? allowanceOf(ledger, lots, sub, now) : null;
   const expiring = expiringFirst(lots, now);
+  // What the balance buys in the new AI flow: whole products, one price at Start (Medium, the default Quality).
+  const products = Math.floor(balance / wholeProductCost());
   const out = hydrated && balance === 0;
   const low = hydrated && runningLow(balance, lowAt);
   const recent = ledger.slice(-3).reverse();
@@ -104,7 +106,7 @@ export function CurrentCreditScreen() {
             label="Current balance"
             meta={
               <span>
-                ≈ {n(balance)} concept drawings or {n(Math.floor(balance / wholeProductCost()))} one-product builds
+                ≈ {n(products)} {products === 1 ? "product" : "products"} at Medium
                 {expiring ? ` · ${n(expiring.credits)} expire ${dateOf(expiring.expiresAt)}` : ""}
               </span>
             }

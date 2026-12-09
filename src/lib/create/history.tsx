@@ -536,6 +536,14 @@ export function statusOf(job: BuildJob): BuildStatus {
   return deriveStatus(allItems(job));
 }
 
+/** A build that is waiting or running: its chat must not book another. */
+export function liveBuild(job: BuildJob): boolean {
+  return job.status === "queued" || job.status === "running";
+}
+/** A build booked a moment ago, before the builds state has it: the same tick's second call returns it. */
+const bookedNow = new Map<string, BuildJob>();
+const BOOKED_FRESH_MS = 15_000;
+
 /** Is this job actually occupying the single build worker?
  *
  *  Not `job.status === "running"`, which is what every caller used to ask.
@@ -1470,6 +1478,14 @@ export function CreateHistoryProvider({
       picks?: Record<string, PiecePick>;
     }) => {
       const now = Date.now();
+      // One build per chat at a time: a second owner of the same chat (the
+      // phone and the web, two tabs, a screen and the phone's run keeper)
+      // gets the build already booked, never a second one and a second charge.
+      const booked =
+        buildsRef.current.find((b) => b.chatId === input.chatId && liveBuild(b)) ??
+        bookedNow.get(input.chatId);
+      if (booked && liveBuild(booked) && (now - booked.createdAt < BOOKED_FRESH_MS || buildsRef.current.some((b) => b.id === booked.id && liveBuild(b))))
+        return booked;
       const id = makeId("build");
       // One build runs at a time — a second one waits its turn rather
       // than competing for the same worker.
@@ -1510,6 +1526,7 @@ export function CreateHistoryProvider({
         createdAt: now,
         updatedAt: now,
       };
+      bookedNow.set(input.chatId, job);
       setBuilds((arr) => [job, ...arr]);
       // Mark the source turn as used-for-build so the chat surface can
       // show "Built into <id>" inline.
@@ -1748,6 +1765,8 @@ export function CreateHistoryProvider({
       if (!b || statusOf(b) !== "queued") return arr;
       return arr.filter((x) => x.id !== buildId);
     });
+    // A cancelled build is never handed back as the chat's live one (Start again books a new build).
+    for (const [chatId, job] of bookedNow) if (job.id === buildId) bookedNow.delete(chatId);
   }, []);
 
   const retryBuild = React.useCallback((buildId: string) => {

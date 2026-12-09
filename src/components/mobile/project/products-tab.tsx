@@ -16,11 +16,13 @@
 //   inspiration image (CL-027), Quality (CL-021, the level picked last, here
 //   or on the AI tab), Enhance and ✦, with no cost line under it — the AI
 //   tab's box says none either (owner 2026-11-22: one rule for the box on the
-//   phone); out of credits, the AI tab's own row above the box ("You're out of
-//   credits.", Buy credits → Plan & pricing › Credits, the next plan up,
-//   CL-032); ✦ stores the picture, then starts the chat that adds it
-//   (`createChat(prompt, { quality, addTo, ...image })`), which opens on the AI
-//   tab — the web opens the chat too; Back;
+//   phone); short of one product's price at that Quality (5, 8 or 11, the
+//   picture included: the AI run's one price at Start, as the web's Add a
+//   product), the AI tab's own row above the box ("You need 8 credits to
+//   start. You have 4." or "You're out of credits.", Buy credits → Plan &
+//   pricing › Credits, the next plan up, CL-032); ✦ stores the picture, then
+//   starts the run that adds it (`createChat(prompt, { quality, addTo, ...image })`),
+//   which opens its run screen — the web opens its workspace too; Back;
 // · Build manually: nothing is built by hand on the phone (owner 2026-11-22:
 //   "Build manually works nowhere on the mobile app"), so the option stays in
 //   the list but says so, and pressing it shows where it works: a state card
@@ -35,8 +37,11 @@ import { Add01Icon, AiMagicIcon, Copy01Icon, LaptopIcon, PackageIcon, PencilEdit
 import { Icon } from "@/components/dashboard/icon";
 import { Button } from "@/components/ideeza/button";
 import { SearchInput } from "@/components/ideeza/search-input";
-import { CONCEPT_COST, useCredits } from "@/lib/create/credits";
+import { useCredits } from "@/lib/create/credits";
+import { wholeProductCost } from "@/lib/create/pieces";
 import { productsOf, statusOf, useCreateHistory } from "@/lib/create/history";
+import { beginRun } from "@/lib/ai-run/store";
+import { PHONE_RUNS } from "@/lib/mobile-ai/runs";
 import { can } from "@/lib/manual/permissions";
 import { piecesOf } from "@/lib/manual/project-read";
 import { PRODUCT_SORTS, PRODUCT_TOOLS_FROM, filterProductRows, parseProductSort, phoneProjectHref, type ProductSort } from "@/lib/manual/phone-project";
@@ -351,14 +356,19 @@ function BuildWithAi({ onStarted }: { onStarted: () => void }) {
   // The AI tab's Quality, remembered across both boxes: the next idea starts at the one picked last.
   const [quality, setQuality] = useLastQuality();
   const [starting, setStarting] = React.useState(false);
-  const canRender = !hydrated || balance >= CONCEPT_COST;
-  const short = `You need ${CONCEPT_COST} credit to start. You have ${balance}.`;
+  // The AI run takes the new product's whole build at Start, the picture included (the web's Add a product): one
+  // product's price at the Quality picked holds the box, never a single concept credit. Add a product never meets
+  // the drafts room: the product joins this project.
+  const price = wholeProductCost(quality);
+  const canRender = !hydrated || balance >= price;
+  const short = `You need ${price} credits to start. You have ${balance}.`;
 
   // `image`: the inspiration image, already stored by the box; the new product's concept is drawn from it.
   const start = (text: string, image?: PromptImage) => {
     if (starting || !canRender) return false;
     setStarting(true);
     const chat = createChat(text, { quality, addTo: project.id, ...image });
+    if (PHONE_RUNS) beginRun(chat.id);
     onStarted();
     router.push(`/m/ai/chat/${encodeURIComponent(chat.id)}`);
     return true;
@@ -367,7 +377,7 @@ function BuildWithAi({ onStarted }: { onStarted: () => void }) {
   return (
     <div className="flex flex-col gap-4 pb-4">
       {/* Out of credits: the AI tab's row, above the box (never a warning under the form). */}
-      {hydrated && !canRender && <OutOfCreditsRow onBuy={() => router.push("/m/plans?tab=credits")} />}
+      {hydrated && !canRender && <OutOfCreditsRow short={balance > 0 ? short : undefined} onBuy={() => router.push("/m/plans?tab=credits")} />}
       {/* The AI tab's Prompt Box (it brings its own 16 px sides): the mic, Enhance and ✦. */}
       <div className="-mx-8">
         <PromptBox

@@ -26,8 +26,10 @@
 // · All holds the purchases too (CL-037, the web's all-tab.ts): one order, one
 //   search, one count; a whole project bought shows once, as the creator's own
 //   project, its line starting "Bought from {creator}" (CL-038);
-// · under the top bar, the plan's projects used: "2 of 3 projects used", and
-//   with every one in use "· Builder gives you 20" to Builder's checkout (CL-034);
+// · under the top bar, the plan's two counts as the web says them (CL-082): "Projects: 0 of 3 used ·
+//   Drafts: 1 of 6" — a project counts only once it is published, drafts have their own room, twice the
+//   projects — then what counts, and with either full "· Builder gives you 20" to Builder's checkout;
+//   a draft's card says "Next: publish" (hintOf);
 // · a card's hint while a video renders: "Video rendering · {p}%" / "Video
 //   waiting to render" (CL-015); signed while videos are still made: the chip
 //   "Waiting for videos" and "Next: review {n} videos" (CL-030).
@@ -44,7 +46,7 @@ import { SearchInput } from "@/components/ideeza/search-input";
 import { Skeleton } from "@/components/ideeza/skeleton";
 import { useMinuteClock } from "@/components/create/build-status";
 import { allTabOf, type AllEntry } from "@/components/projects/all-tab";
-import { useProjectRoom } from "@/components/projects/project-limit";
+import { useDraftRoom, useProjectRoom } from "@/components/projects/project-limit";
 import { usePurchased } from "@/components/projects/purchased/use-purchased";
 import { ICONS } from "@/components/projects/status-chip";
 import { StorageErrorBanner } from "@/components/projects/storage-error-banner";
@@ -425,15 +427,17 @@ export function MyProjectsScreen() {
   );
 }
 
-/** "2 of 3 projects used" under the top bar — and, with every one in use, the way to more: "· Builder gives you 20",
- *  to that plan's checkout (CL-034; monthly from Free, else the cycle paid by). None on Disruptor. */
+/** The plan's two counts under the top bar, in the web's words (CL-082, my-projects.tsx ProjectsUsage): projects count
+ *  only once published; drafts have their own room. With either in use, the way to more: "· Builder gives you 20", to
+ *  that plan's checkout (monthly from Free, else the cycle paid by). None on Disruptor. */
 function ProjectsUsage() {
   const room = useProjectRoom();
-  if (!room.ready) return null;
-  const href = room.full && room.pitch ? `/m/plans/checkout?plan=${room.pitch.tier}&cycle=${room.cycle}` : null;
+  const drafts = useDraftRoom();
+  if (!room.ready || !drafts.ready) return null;
+  const href = (room.full || drafts.full) && room.pitch ? `/m/plans/checkout?plan=${room.pitch.tier}&cycle=${room.cycle}` : null;
   return (
     <p className={cn(T.meta, "px-8 pb-4 tabular-nums")}>
-      {room.held} of {room.allowed} projects used
+      Projects: {room.held} of {room.allowed} used · Drafts: {drafts.held} of {drafts.allowed}
       {href && room.pitch && (
         <>
           {" · "}
@@ -442,6 +446,8 @@ function ProjectsUsage() {
           </Link>
         </>
       )}
+      {/* The cards below also show samples and bought projects, which never take a slot (the web's line). */}
+      <span className="block text-text-tertiary">Only projects you made and published count; drafts, samples and projects you bought don’t.</span>
     </p>
   );
 }

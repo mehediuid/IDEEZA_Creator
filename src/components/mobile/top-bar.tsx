@@ -36,6 +36,11 @@ export function TopBar({
   actions = [],
   align = "center",
   plain = true,
+  sub,
+  onSub,
+  subTone = "default",
+  lead,
+  end,
   className,
 }: {
   title?: React.ReactNode;
@@ -52,6 +57,16 @@ export function TopBar({
   /** Back and the actions as plain icons (DS ghost), Back a chevron, at the screen's edges: every
    *  bar since 2026-12-01 (owner). `false`: the boxed Secondary buttons. Still 44 px targets. */
   plain?: boolean;
+  /** A status line under the title (an IDEEZA AI run: "Building · 2 of 6 pieces ready"), read out when it changes. */
+  sub?: React.ReactNode;
+  /** The status names something to do ("3 need you"): it opens it (a status mark leads to its action). */
+  onSub?: () => void;
+  /** `warning`: the status waits for the person ("Needs you · 1 question"), in the warning ink. */
+  subTone?: "default" | "warning";
+  /** Drawn after Back, before the title: an IDEEZA AI run's picture once the page's own picture scrolls away. */
+  lead?: React.ReactNode;
+  /** One button before the actions (an IDEEZA AI run's Save / Publish once it is built). */
+  end?: React.ReactNode;
   className?: string;
 }) {
   const goBack = useGoBack(typeof back === "string" ? back : "/m");
@@ -79,10 +94,38 @@ export function TopBar({
           />
         )}
       </div>
-      {title != null && (
+      {lead}
+      {title != null && sub == null && (
         <TitleTag className={cn(T.screenTitle, "min-w-0 flex-1 truncate", align === "start" ? "text-left" : "text-center")}>{title}</TitleTag>
       )}
+      {title != null && sub != null && (
+        <div className={cn("flex min-w-0 flex-1 flex-col", align === "start" ? "items-start" : "items-center")}>
+          {/* The name stays the screens' 16/600 with its status under it (owner 2026-12-09: the run's 14 px name
+              was one more size beside every other screen's title). */}
+          <TitleTag className={cn(T.screenTitle, "w-full truncate", align === "start" ? "text-left" : "text-center")}>{title}</TitleTag>
+          {onSub ? (
+            <button
+              type="button"
+              onClick={onSub}
+              aria-live="polite"
+              className={cn(
+                T.meta,
+                "-my-3 inline-flex min-h-[32px] max-w-full items-center gap-1 truncate outline-none focus-visible:underline",
+                subTone === "warning" ? "text-text-warning" : "text-text-brand",
+              )}
+            >
+              {sub}
+              <span aria-hidden>›</span>
+            </button>
+          ) : (
+            <p aria-live="polite" className={cn(T.meta, "w-full truncate", subTone === "warning" && "text-text-warning", align === "start" ? "text-left" : "text-center")}>
+              {sub}
+            </p>
+          )}
+        </div>
+      )}
       <div className={cn(slot, "justify-end")}>
+        {end}
         {actions.map((a) => (
           <IconButton
             key={a.label}

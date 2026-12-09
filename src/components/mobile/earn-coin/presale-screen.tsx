@@ -385,7 +385,7 @@ function NeedWalletStep({ error }: { error: string | null }) {
 // ── the buy form (Figma 229602 before connecting, 229701 empty, 229801 filled, 229902 the coin list) ──
 
 const BOX = "flex flex-col gap-4 rounded-xl border-[length:var(--border-width-1)] border-solid border-border bg-bg-surface px-8 py-6 text-left focus-within:ring-2 focus-within:ring-border-focus";
-const INPUT = cn(T.bodyLg, "min-w-0 flex-1 bg-transparent tabular-nums outline-none placeholder:text-text-tertiary");
+const INPUT = cn(T.body, "min-w-0 flex-1 bg-transparent tabular-nums outline-none placeholder:text-text-tertiary");
 /** Before a wallet is connected the form only quotes: no balance stops it. */
 const NO_LIMIT = { coin: "1000000000", gas: "1000000000" };
 

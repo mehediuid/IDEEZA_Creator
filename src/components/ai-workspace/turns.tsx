@@ -453,7 +453,7 @@ function usedIn(turn: AiTurnT, r: Run): number {
 }
 
 /** IDEEZA AI's words with what it stresses in `**…**` drawn semibold ("I have **4 quick questions**"). */
-function Words({ text }: { text: string }) {
+export function Words({ text }: { text: string }) {
   const parts = text.split(/\*\*(.+?)\*\*/g);
   if (parts.length === 1) return <>{text}</>;
   return (

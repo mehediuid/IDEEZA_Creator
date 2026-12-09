@@ -15,6 +15,13 @@
 // line of the prompt or the pieces); a failed build carries one disclosure row
 // (Steps · k of n ready) with Try again at its end.
 //
+// An IDEEZA AI run (D1: every new idea on the phone) is listed as the web's History lists one
+// (history-page.tsx): its one name (runNameOf), its build's picture, how many products, its one
+// status in the engine's words (runStatusOf: "Waiting for your answers", "Ready to start",
+// "1 question", "Ready · 1 issue"), "Not saved" once built and not saved, Needs attention when
+// something waits for the maker; its rows open the run screen (/m/ai/chat/<id>) as it stands now,
+// never the old build screen. Older chats keep their rows as they were.
+//
 // The tab, the filter and the search are client state kept in the address
 // by replaceState: a tap never waits for the server and works offline, and a
 // reload keeps them. The Figma draws this switch segmented (visual-10).
@@ -39,8 +46,11 @@ import {
   type BuildEntry,
   type HistoryFilter,
   type HistoryTab,
+  type PromptEntry,
 } from "@/lib/create/history-list";
-import { ITEM_LABELS, queuedAhead, rollupBuild, statusOf, useCreateHistory, type BuildItemKind, type BuildJob, type ChatSession } from "@/lib/create/history";
+import { queuedAhead, rollupBuild, statusOf, useCreateHistory, type BuildItemKind, type BuildJob, type ChatSession } from "@/lib/create/history";
+import { useAiRuns } from "@/lib/ai-run/store";
+import { PIECE_NAME, PIECE_ORDER, runNameOf, runStatusOf, runUnsaved, type HeadlineTone } from "@/lib/ai-run/status";
 import { useManualProjects } from "@/lib/manual/projects";
 import { useDates } from "@/lib/settings/use-dates";
 import { cn } from "@/lib/utils";
@@ -56,6 +66,16 @@ import { DeleteChatSheet } from "./delete-chat-sheet";
 
 const TAB_VALUES: readonly HistoryTab[] = ["prompts", "builds"];
 const FILTER_VALUES = HISTORY_FILTERS.map((f) => f.id) as readonly HistoryFilter[];
+/** A run's status as a badge: what waits for the maker in the brand ink, a check's note in the warning's, a failure in
+ *  the error's (the web's dot colours, STATUS_DOT). */
+const HEADLINE_TONE: Record<HeadlineTone, "brand" | "success" | "error" | "warning" | "neutral"> = {
+  needs: "brand",
+  error: "error",
+  busy: "neutral",
+  review: "warning",
+  ok: "success",
+};
+
 /** Rows shown at a time; Show more adds as many again (the web pages its History). */
 const PAGE = 12;
 
@@ -104,6 +124,8 @@ export function AiHistory() {
   const [deleting, setDeleting] = React.useState<ChatSession | null>(null);
   const { hydrated, chats, builds, attentionBuilds, retryBuild, retryBuildItem } = useCreateHistory();
   const { projects } = useManualProjects();
+  // Chats that are IDEEZA AI runs: read for their words only (the engine is the run screen's).
+  const runs = useAiRuns();
   const dates = useDates();
   const [now] = React.useState(() => Date.now());
 
@@ -112,6 +134,9 @@ export function AiHistory() {
     const attention = new Set(attentionBuilds.map((a) => a.job.id));
     const inputs = builds.map((b) => {
       const rollup = rollupBuild(b);
+      // A run's build says the run's own status: what waits for the maker, not "ready and unsaved" (the web's rule).
+      const run = runs[b.chatId];
+      const headline = run ? runStatusOf(run, b, chats.find((c) => c.id === b.chatId)) : null;
       return {
         id: b.id,
         chatId: b.chatId,
@@ -128,19 +153,36 @@ export function AiHistory() {
         progress: rollup.progress,
         projectId: b.projectId,
         projectName: b.projectId ? projectName.get(b.projectId) : undefined,
-        attention: attention.has(b.id),
+        attention: run ? !!headline && ["needs", "review", "error"].includes(headline.tone) : attention.has(b.id),
+        headline: run ? (headline ?? undefined) : undefined,
+        unsaved: run ? runUnsaved(b) : undefined,
         ahead: queuedAhead(b, builds),
         products: [{ id: "primary", name: b.title, items: b.items }, ...(b.companions ?? []).map((c) => ({ id: c.id, name: c.name, items: c.items }))],
       };
     });
+    const newestJob = (chatId: string) => builds.filter((b) => b.chatId === chatId).sort((a, b) => b.updatedAt - a.updatedAt)[0] ?? null;
     return {
       prompts: promptEntries(
         chats.map((c) => ({ id: c.id, title: c.title, prompt: firstPrompt(c), imageUrl: newestImage(c), updatedAt: c.updatedAt })),
         inputs,
-      ),
+      ).map((e): PromptEntry => {
+        const run = runs[e.chatId];
+        if (!run) return e;
+        // The run's one name, its build's picture and its one status, as its run screen says them.
+        const job = newestJob(e.chatId);
+        const savedName = job?.projectId ? projectName.get(job.projectId) : undefined;
+        return {
+          ...e,
+          name: runNameOf({ chatTitle: e.name, job, savedName }),
+          imageUrl: job?.conceptImageUrl || e.imageUrl,
+          status: runStatusOf(run, job, chats.find((c) => c.id === e.chatId)) ?? undefined,
+          unsaved: runUnsaved(job),
+          products: job ? 1 + (job.companions?.length ?? 0) : undefined,
+        };
+      }),
       buildRows: buildEntries(inputs, new Set(chats.map((c) => c.id))),
     };
-  }, [chats, builds, projects, attentionBuilds]);
+  }, [chats, builds, projects, attentionBuilds, runs]);
 
   const buildById = React.useMemo(() => new Map(builds.map((b) => [b.id, b])), [builds]);
   // The same retry the build's own card offers: a build a system error stopped starts over;
@@ -161,7 +203,9 @@ export function AiHistory() {
   const shownPrompts = narrowPrompts(prompts, query);
   const shownBuilds = narrowBuilds(buildRows, filter, query);
   const list = tab === "prompts" ? shownPrompts : shownBuilds;
-  const attentionCount = attentionBuilds.filter((a) => !a.job.attentionDismissedAt).length;
+  // A run needs attention while something in it waits for the maker; an older chat's build as before.
+  const attentionCount =
+    attentionBuilds.filter((a) => !a.job.attentionDismissedAt && !runs[a.job.chatId]).length + buildRows.filter((r) => runs[r.chatId] && r.attention).length;
   const setSearch = (q: string) => {
     setQuery(q);
     setShown(PAGE);
@@ -255,18 +299,34 @@ export function AiHistory() {
                 const chat = chats.find((c) => c.id === p.chatId) ?? null;
                 return (
                   <li key={p.chatId} className="flex items-center">
-                    <Link href={`/m/ai/chat/${p.chatId}`} className={cn(LIST_ROW, "min-w-0 flex-1 items-start gap-5 pr-2")}>
+                    <Link href={`/m/ai/chat/${encodeURIComponent(p.chatId)}`} className={cn(LIST_ROW, "min-w-0 flex-1 items-start gap-5 pr-2")}>
                       <Thumb url={p.imageUrl} />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="flex items-baseline justify-between gap-3">
                           <span className={cn(T.rowTitle, "truncate")}>{p.name}</span>
                           <span className={cn(T.meta, "shrink-0 text-text-tertiary")}>{dates.stamp(p.ts, now)}</span>
                         </span>
-                        <span className={cn(T.meta, "truncate")}>{p.prompt}</span>
-                        <span className={cn(T.meta, "truncate text-text-tertiary")}>
-                          {p.projectName ? `In ${p.projectName} · ` : ""}
-                          {p.builds ? `${p.builds} ${p.builds === 1 ? "build" : "builds"}` : "No build yet"}
+                        <span className={cn(T.meta, "truncate")}>
+                          {!p.projectName && p.unsaved ? "Not saved · " : ""}
+                          {p.prompt}
                         </span>
+                        {p.status ? (
+                          <span className="flex min-w-0 items-center gap-3 pt-1">
+                            <Badge tone={HEADLINE_TONE[p.status.tone]} className="shrink-0 whitespace-nowrap">
+                              {p.status.text}
+                            </Badge>
+                            <span className={cn(T.meta, "min-w-0 truncate text-text-tertiary")}>
+                              {p.projectName ? `In ${p.projectName}` : ""}
+                              {p.projectName && p.products && p.products > 1 ? " · " : ""}
+                              {p.products && p.products > 1 ? `${p.products} products` : ""}
+                            </span>
+                          </span>
+                        ) : (
+                          <span className={cn(T.meta, "truncate text-text-tertiary")}>
+                            {p.projectName ? `In ${p.projectName} · ` : ""}
+                            {p.builds ? `${p.builds} ${p.builds === 1 ? "build" : "builds"}` : "No build yet"}
+                          </span>
+                        )}
                       </span>
                     </Link>
                     {chat && (
@@ -287,7 +347,7 @@ export function AiHistory() {
             <ul aria-label="Builds" className={cn(LIST_CARD, LIST_DIVIDERS)}>
               {shownBuilds.slice(0, shown).map((b) => {
                 const job = buildById.get(b.id);
-                return <BuildRow key={b.id} row={b} now={now} onRetry={job ? () => retry(job) : undefined} onRetryStep={(productId, kind) => retryStep(b, productId, kind)} />;
+                return <BuildRow key={b.id} row={b} run={!!runs[b.chatId]} now={now} onRetry={job ? () => retry(job) : undefined} onRetryStep={(productId, kind) => retryStep(b, productId, kind)} />;
               })}
             </ul>
           )}
@@ -319,25 +379,47 @@ function waitFact(b: BuildEntry): string | null {
 
 /** A build: tap opens its pieces; a waiting or paused one says where it stands; a failed one has Try again
  *  and its steps, each failed step with Retry. */
-function BuildRow({ row: b, now, onRetry, onRetryStep }: { row: BuildEntry; now: number; onRetry?: () => void; onRetryStep: (productId: string, kind: string) => void }) {
+function BuildRow({
+  row: b,
+  run,
+  now,
+  onRetry,
+  onRetryStep,
+}: {
+  row: BuildEntry;
+  /** Its chat is an IDEEZA AI run. */
+  run: boolean;
+  now: number;
+  onRetry?: () => void;
+  onRetryStep: (productId: string, kind: string) => void;
+}) {
   const dates = useDates();
   const [open, setOpen] = React.useState(false);
   const s = STATUS[b.status];
   const failed = b.status === "failed" && !b.older;
   const done = b.products.reduce((n, g) => n + g.done, 0);
   const all = b.products.reduce((n, g) => n + g.steps.length, 0);
+  // A run's newest build opens its run screen, as it stands now; an older build of a run, or a chat's, its pieces.
+  const href = run && !b.older ? `/m/ai/chat/${encodeURIComponent(b.chatId)}` : `/m/ai/build/${b.id}`;
+  // A run's ready build says what still waits (its run screen's words); "Ready" only when nothing does.
+  const badge =
+    b.status === "ready" && b.headline && b.headline.tone !== "ok"
+      ? { word: b.headline.text, tone: HEADLINE_TONE[b.headline.tone] }
+      : { word: b.status === "building" && b.progress !== undefined ? `${s.word} · ${b.progress}%` : s.word, tone: s.tone };
   return (
     <li>
-      <Link href={`/m/ai/build/${b.id}`} className={cn(LIST_ROW, "items-start gap-5")}>
+      <Link href={href} className={cn(LIST_ROW, "items-start gap-5")}>
         <Thumb url={b.imageUrl} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="flex items-start justify-between gap-3">
             <span className={cn(T.rowTitle, "truncate")}>{b.name}</span>
-            <Badge tone={s.tone}>{b.status === "building" && b.progress !== undefined ? `${s.word} · ${b.progress}%` : s.word}</Badge>
+            <Badge tone={badge.tone} className="shrink-0">
+              {badge.word}
+            </Badge>
           </span>
           <span className={cn(T.meta, "truncate")}>
             {b.products.length} {b.products.length === 1 ? "product" : "products"} · {done} of {all} pieces
-            {b.projectName && b.projectName !== b.name ? ` · ${b.projectName}` : ""}
+            {b.projectName && b.projectName !== b.name ? ` · ${b.projectName}` : b.unsaved ? " · Not saved" : ""}
           </span>
           <span className={cn(T.meta, "text-text-tertiary")}>
             {dates.stamp(b.createdAt, now)}
@@ -374,11 +456,12 @@ function BuildRow({ row: b, now, onRetry, onRetryStep }: { row: BuildEntry; now:
           {open && (
             <ul className={cn("mx-8 mb-4 rounded-lg bg-bg-subtle px-6", LIST_DIVIDERS)}>
               {b.products.flatMap((g) =>
-                g.steps.map((st) => (
+                // The pieces in the web's one order, by their web names (D27).
+                [...g.steps].sort((x, y) => PIECE_ORDER.indexOf(x.kind as BuildItemKind) - PIECE_ORDER.indexOf(y.kind as BuildItemKind)).map((st) => (
                   <li key={`${g.id}-${st.kind}`} className="flex min-h-[48px] items-center gap-4 py-2">
                     <span className={cn(T.rowTitle, "min-w-0 flex-1 truncate")}>
                       {b.products.length > 1 ? `${g.name} · ` : ""}
-                      {ITEM_LABELS[st.kind as BuildItemKind] ?? st.kind}
+                      {PIECE_NAME[st.kind as BuildItemKind] ?? st.kind}
                     </span>
                     {st.status === "failed" ? (
                       <Button hierarchy="secondary" size="lg" onClick={() => onRetryStep(g.id, st.kind)}>

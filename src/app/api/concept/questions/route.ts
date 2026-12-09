@@ -64,7 +64,7 @@ async function briefWithAI(prompt: string): Promise<IdeaBrief | null> {
   const text = unfence(answer ?? "");
   if (!text || text.length > 12000) return null;
   try {
-    return parseBrief(JSON.parse(text));
+    return parseBrief(JSON.parse(text), prompt);
   } catch {
     return null;
   }

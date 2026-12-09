@@ -53,7 +53,7 @@ export function SheetSelect({
           className,
         )}
       >
-        <span className={cn(T.bodyLg, "truncate", picked ? "text-[color:var(--color-input-text)]" : "text-[color:var(--color-input-placeholder)]")}>
+        <span className={cn(T.body, "truncate", picked ? "text-[color:var(--color-input-text)]" : "text-[color:var(--color-input-placeholder)]")}>
           {picked?.label ?? placeholder}
         </span>
         <span className="text-[color:var(--color-icon-default)]">

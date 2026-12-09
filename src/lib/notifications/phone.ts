@@ -100,11 +100,22 @@ export function phoneGroups(
 // ─────────────────────────── what each notice offers ───────────────────────────
 
 /** The notice's button, by what it is (its id says: "build:…:retry", "sale:…"). */
-export function actionLabelOf(n: Pick<Notice, "id" | "kind">): string {
+export function actionLabelOf(n: Pick<Notice, "id" | "kind"> & { href?: string }): string {
   const [type, , reason] = n.id.split(":");
   switch (type) {
     case "build":
       return reason === "retry" ? "Try again" : reason === "credits" ? "Buy credits" : reason === "cap" ? "See limits" : "Review build";
+    case "run": {
+      // An IDEEZA AI run's moment (`run:<chat>:<moment>:…`, lib/ai-run/notices.ts): the step it waits on.
+      const moment = n.id.split(":")[2];
+      if (moment === "q" || moment === "asks") return "Answer";
+      if (moment === "issue") return "Review";
+      if (moment === "change") return "See the price";
+      if (moment === "plan") return "See the plan";
+      if (moment === "paused") return n.href?.includes("need=limit") ? "See limits" : "Buy credits";
+      if (moment === "failed" || moment === "draw-failed") return "Try again";
+      return "Open";
+    }
     case "msg":
       return "Reply";
     case "req":
@@ -210,6 +221,9 @@ export function phoneHrefOf(n: Pick<Notice, "href" | "projectId">): string {
   if (path.startsWith("/messages")) return "/m/messages";
   const chat = /^\/chat\/([^/]+)/.exec(path);
   if (chat) return `/m/ai/chat/${chat[1]}`;
+  // An IDEEZA AI run (the web's workspace) opens as the phone's run, its need kept (`?need=`).
+  const run = /^\/ai\/([^/]+)/.exec(path);
+  if (run) return `/m/ai/chat/${run[1]}${qs}`;
   const build = /^\/build\/([^/]+)/.exec(path);
   if (build) return `/m/ai/build/${build[1]}`;
 

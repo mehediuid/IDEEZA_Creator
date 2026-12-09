@@ -142,18 +142,20 @@ function Layer({
   open,
   onClose,
   label,
+  initialFocus,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   label: string;
+  initialFocus?: React.RefObject<HTMLElement | null>;
   children: (panel: React.RefObject<HTMLDivElement | null>) => React.ReactNode;
 }) {
   const panel = React.useRef<HTMLDivElement>(null);
   const forced = React.useContext(ForcedThemeContext);
   const base = useLayer(open, onClose);
   const keyboard = useVisibleViewport();
-  useDialogFocus(open, panel);
+  useDialogFocus(open, panel, initialFocus);
   if (!open) return null;
   return createPortal(
     <div
@@ -210,6 +212,7 @@ export function Sheet({
   hideClose,
   footer,
   fill,
+  initialFocus,
   children,
 }: {
   open: boolean;
@@ -227,10 +230,13 @@ export function Sheet({
   footer?: React.ReactNode;
   /** The tall sheet: as high as a sheet goes (61 under the top), the content filling it. */
   fill?: boolean;
+  /** What takes focus when the sheet opens (a composer the sheet was opened to type in); the
+   *  first control when left out. */
+  initialFocus?: React.RefObject<HTMLElement | null>;
   children?: React.ReactNode;
 }) {
   return (
-    <Layer open={open} onClose={onClose} label={title}>
+    <Layer open={open} onClose={onClose} label={title} initialFocus={initialFocus}>
       {(panel) => <SheetPanel panel={panel} {...{ onClose, title, description, actions, hideClose, footer, fill, children }} />}
     </Layer>
   );

@@ -37,7 +37,8 @@ import { ProgressBar } from "@/components/ideeza/progress-bar";
 import { coversFor, PcbPreview, WiringPreview } from "@/components/create/deliverable-previews";
 import { fileFor, save } from "@/components/projects/product/product-deliverables";
 import { bomFor, firmwareFor, isSampleModel, netsFor } from "@/lib/create/build-artifacts";
-import { ITEM_LABELS, useCreateHistory, type BuildItem, type BuildItemKind, type BuildProduct } from "@/lib/create/history";
+import { useCreateHistory, type BuildItem, type BuildItemKind, type BuildProduct } from "@/lib/create/history";
+import { PIECE_NAME, pieceInSentence } from "@/lib/ai-run/status";
 import { PIECES, isLeftOut } from "@/lib/create/pieces";
 import { offMarketNow, sampleProjectOf } from "@/lib/manual/phone-project";
 import { copiesFromOf, notBuiltCostLine, notBuiltTitle, parsePiece, phoneProductPath } from "@/lib/manual/phone-product";
@@ -96,7 +97,7 @@ function PieceView({ kind }: { kind: BuildItemKind | null }) {
   if (hiddenCode) {
     // 10ya: the firmware exists; it comes with a copy — the same footer as the other pieces.
     return (
-      <Screen top={<TopBar back={back} title={ITEM_LABELS.code} />} footer={<BuyFooter />} className="px-8 pb-8">
+      <Screen top={<TopBar back={back} title={PIECE_NAME.code} />} footer={<BuyFooter />} className="px-8 pb-8">
         <div className="flex flex-col gap-8">
           <p className={T.meta}>{`${name} · version ${version?.shown ?? 1} · files come with a copy`}</p>
           <PieceMissing title="The firmware comes with a copy" body={`Buy a copy of ${name} to read its code and download it.`} back={back} />
@@ -106,7 +107,7 @@ function PieceView({ kind }: { kind: BuildItemKind | null }) {
   }
   if (!kind || !job || !bp || !shown) {
     return (
-      <Screen top={<TopBar back={back} title={kind ? ITEM_LABELS[kind] : "Piece"} />} className="px-8 pb-8">
+      <Screen top={<TopBar back={back} title={kind ? PIECE_NAME[kind] : "Piece"} />} className="px-8 pb-8">
         <PieceMissing title="This piece isn’t in this build" body="Its link doesn’t match a piece of this product’s build." back={back} />
       </Screen>
     );
@@ -115,12 +116,12 @@ function PieceView({ kind }: { kind: BuildItemKind | null }) {
   const ready = state === "ready";
   const sub = `${name} · version ${version?.shown ?? 1} · ${downloads ? "view only on a phone" : "files come with a copy"}`;
   return (
-    <Screen top={<TopBar back={back} title={ITEM_LABELS[kind]} />} footer={<PieceFooter kind={kind} bp={bp} state={state} />}>
+    <Screen top={<TopBar back={back} title={PIECE_NAME[kind]} />} footer={<PieceFooter kind={kind} bp={bp} state={state} />}>
       <div className="flex flex-col gap-8 px-8 pb-12">
         <p className={T.meta}>{sub}</p>
         {state === "notBuilt" ? (
           <div className="flex flex-col items-center">
-            <EmptyState icon={PIECE_ICON[kind]} title={notBuiltTitle(kind)} body={PIECES[kind].addsLater} className="pb-4" />
+            <EmptyState icon={PIECE_ICON[kind]} title={notBuiltTitle(PIECE_NAME[kind])} body={PIECES[kind].addsLater} className="pb-4" />
             <p className={cn(T.meta, "text-center")}>{notBuiltCostLine(kind)}</p>
           </div>
         ) : state === "failed" ? (
@@ -136,7 +137,7 @@ function PieceView({ kind }: { kind: BuildItemKind | null }) {
               body={`This piece is still being built — ${Math.round(shown.progress)}%. You can leave this screen.`}
               className="pb-0"
             />
-            <ProgressBar value={shown.progress} label={`${ITEM_LABELS[kind]} build`} className="w-full" />
+            <ProgressBar value={shown.progress} label={`${PIECE_NAME[kind]} build`} className="w-full" />
           </div>
         ) : state === "pending" ? (
           <EmptyState icon={Clock01Icon} title="Waiting to be built" body={`This piece is waiting to be built. ${waitingLine(kind, bp)}`} />
@@ -152,7 +153,7 @@ function PieceView({ kind }: { kind: BuildItemKind | null }) {
 /** What a waiting piece waits for: the pieces it is made from that aren't ready yet. */
 function waitingLine(kind: BuildItemKind, bp: BuildProduct): string {
   const before = PIECES[kind].needs.filter((n) => n !== "parts" && bp.items.some((i) => i.kind === n && i.status !== "ready" && i.status !== "skipped"));
-  return before.length ? `It starts once the ${before.map((k) => PIECES[k].name).join(" and ")} ${before.length === 1 ? "is" : "are"} done.` : "It starts once the build reaches it.";
+  return before.length ? `It starts once the ${before.map(pieceInSentence).join(" and ")} ${before.length === 1 ? "is" : "are"} done.` : "It starts once the build reaches it.";
 }
 
 function Covers({ kind, bp }: { kind: BuildItemKind; bp: BuildProduct }) {
@@ -413,7 +414,7 @@ function PieceFooter({ kind, bp, state }: { kind: BuildItemKind; bp: BuildProduc
             className="w-full"
             onClick={() => {
               retryBuildItem(rebuild.id, kind, bp.id);
-              toast({ title: `Rebuilding ${ITEM_LABELS[kind]}` });
+              toast({ title: `Rebuilding ${PIECE_NAME[kind]}` });
             }}
           >
             Rebuild this piece
@@ -505,7 +506,7 @@ function BuyFooter() {
 function SamplePiece({ projectId, product, kind }: { projectId: string; product: PostProduct; kind: BuildItemKind }) {
   const back = `${phoneProductPath(projectId, product.id)}?tab=build`;
   return (
-    <Screen top={<TopBar back={back} title={ITEM_LABELS[kind]} />}>
+    <Screen top={<TopBar back={back} title={PIECE_NAME[kind]} />}>
       <div className="flex flex-col gap-8 px-8 pb-12">
         <p className={T.meta}>{product.name} · files come with a copy</p>
         {kind === "parts" ? (
@@ -541,7 +542,7 @@ function SamplePiece({ projectId, product, kind }: { projectId: string; product:
           </div>
         ) : (
           <Banner tone="info" title="Comes with a copy">
-            {`${ITEM_LABELS[kind]} files come with a copy of ${product.name}.`}
+            {`${PIECE_NAME[kind]} files come with a copy of ${product.name}.`}
           </Banner>
         )}
       </div>
