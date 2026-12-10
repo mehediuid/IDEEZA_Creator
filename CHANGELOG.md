@@ -6,6 +6,7 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-108](#cl-108-print-a-product-on-your-own-3d-printer-from-its-3d-module-tab) | Print a product on your own 3D printer, from its 3D Module tab | 10 Dec 2026 | Not created yet | Not started |
 | [CL-107](#cl-107-ai-questions-before-drawing-what-you-already-said-isnt-asked-again) | AI questions before drawing: what you already said isn't asked again | 10 Dec 2026 | Not created yet | Not started |
 | [CL-106](#cl-106-mobile-app-every-text-field-reads-at-14-px) | Mobile app: every text field reads at 14 px | 10 Dec 2026 | Not created yet | Not started |
 | [CL-105](#cl-105-mobile-app-ai-ask-plan-then-one-screen-from-your-idea-to-a-built-product) | Mobile app AI: ask, plan, then one screen from your idea to a built product | 10 Dec 2026 | Not created yet | Not started |
@@ -137,6 +138,96 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-108 Print a product on your own 3D printer, from its 3D Module tab
+
+**In the prototype:** 10 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a product page's 3D Module tab (`/projects/<id>/products/<productId>?tab=3d`), the product's Print page (`/projects/<id>/products/<productId>/print`), and a bought Physical NFT copy's 3D model tab on the Purchased page (`/projects/purchased/<id>`). Website only: the mobile app has no Print.
+
+The product's case is printed on the maker's own 3D printer. IDEEZA's own slicer page shows the plate and every layer; Print connects the printer and sends the job to it. No file is downloaded and no AI credits are used. Manufacturing stays where it is (Send to manufacturing in the product's ⋯ menu).
+
+### What to build
+
+3D Module tab
+
+- [ ] Under the 3D model's picture: "View in 3D" and "Print", side by side, both secondary buttons. Nothing else in the tab: no print details, no "What this covers" list.
+- [ ] With the 3D viewer open, Print sits under the viewer.
+- [ ] Print shows only to someone who may print it: the product's maker on their own product page, and a Physical NFT holder on the Purchased page. Not on a marketplace page, a buyer preview or an Innovations post. No Print when the product has no case to print.
+- [ ] Print opens the Print page.
+
+Print page
+
+- [ ] Breadcrumb "My projects › Smart Plant Pot › PlantPal › Print" (the product opens on its 3D Module tab), title "Print PlantPal", line "Connect your printer, check the plate and every layer, then Print."
+- [ ] A view card with "Plate · Layers". Plate: the printer's plate with its build volume and the case's parts laid out on it. Layers: the nozzle's lines of one layer over the layers below, a slider "Layer 60 of 185 · 12.00 mm" and a key of what is on the plate (Outer wall, Inner wall, Solid floor and top, Infill, Support, Brim). Drag turns the view, scroll zooms. "Slicing…" shows while the layers are worked out.
+- [ ] When the parts need more than one plate, "Plate 1 · Plate 2 …" picks which one is shown.
+- [ ] No printer picked yet: the view says "Pick your printer · The plate, the time and the print follow the printer you print on."
+- [ ] Under the view: Time ("1 h 33 min"), Filament ("34 g · 11.2 m"), Layers, Plates, and Print, the page's one primary button.
+- [ ] The properties sit beside the view on a wide screen and under it on a narrower one:
+- [ ] Printer: a list of 10 printers, each with its plate size (Bambu Lab A1, A1 mini, P1S, X1 Carbon, Prusa MK4S, Prusa MINI+, Creality Ender-3 V3, Creality K1, Anycubic Kobra 3, Elegoo Neptune 4) and "Another printer" (Width, Depth, Height and Nozzle in mm). Under it whether it fits: "Fits on one plate." in green, "Fits on 2 plates.", or a warning "The base is 300 × 200 × 40 mm; your printer takes 256 × 256 × 256 mm."
+- [ ] Under that, the connection: "Not connected · Connect" or "● Connected · Disconnect".
+- [ ] Material: PLA · PETG · ASA · TPU, starting on the product's own case material, with a line like "Tough, everyday · nozzle 240 °C, bed 75 °C".
+- [ ] Quality: Draft · Standard · Fine, with "0.2 mm layers" (0.28 / 0.2 / 0.12 mm).
+- [ ] Infill: a slider 0–100 % in steps of 5, 15 % to start, "How full the inside is. 15 % is plenty for a case."
+- [ ] Walls: 2 · 3 · 4.
+- [ ] Supports and brim: "Supports where it hangs over" on, with "None needed" or "Added under parts that hang over"; "Brim" off, "A thin rim round the first layer, so it stays down".
+- [ ] Scale shows only when a part is too big or the scale isn't 100 %: a slider 10–100 % and a link "Scale to fit (78 %)", or "Printed smaller than the real product."
+- [ ] On the plate: each printed part (Enclosure base, Enclosure lid) with its size and how many to print, 0 to 10.
+- [ ] Not printed: the board and its parts ("Main board · PCB-01", up to 8, then "and 3 more") with "A filament printer can't make a circuit board or chips. Send to manufacturing makes them."
+- [ ] "Back to the recommended settings" puts every setting back.
+- [ ] The settings are kept for each product; the printer is kept for every product.
+
+Print
+
+- [ ] Print waits, and the reason shows under the totals: "Pick your printer first.", "Getting the print ready…", "A part is bigger than your printer. Scale it to fit first.", "Bambu Lab A1 is printing this now.", "Sending it to your printer…", or a copy's units (below).
+- [ ] Printer not connected yet: a dialog "Connect your printer" · "Turn the printer on and keep it on the same Wi-Fi as this computer." · "Looking for printers on your network…", then the printer found: "Bambu Lab A1 · Found on your network · 192.168.1.130". Buttons Cancel and "Connect and print" (primary, on the right). "Connecting…" while it joins. Connect in the properties opens the same dialog with "Connect".
+- [ ] Once connected, Print goes straight to the printer: "Sending it to your printer" with a thin progress line, then a card "Printing on Bambu Lab A1 · 2 %", a thin line, "Layer 3 of 185 · done about 6:23 PM" and "Stop print" (secondary).
+- [ ] Done: "Printed on Bambu Lab A1 · Finished at 6:23 PM. Take it off the plate once it has cooled." Stopped: "Stopped on Bambu Lab A1 · Stopped at layer 40 of 185. Print starts it again from the first layer."
+- [ ] Nothing is downloaded at any point. No credits are used.
+
+A bought Physical NFT copy
+
+- [ ] On the Purchased page, Physical NFT tab, a product's 3D model tab has the same Print. It opens the same Print page over the Purchased page, with ‹ back to the copy and the title "Print Room Sensor".
+- [ ] The properties add "Each print uses 1 unit of your copy · 39 left".
+- [ ] Each print uses one unit of the copy that covers the product with the most units left (not a copy that is for sale). Print first asks: "Print uses your copy's units · This copy can make 39 more units. Printing uses 1." with Cancel and "Print · use 1 unit". A plate with 2 of a part uses 2 units ("Print · use 2 units").
+- [ ] No units left: Print waits with "This copy has no units left."; fewer than the plate makes: "This copy has 1 unit left; the plate makes 2."
+- [ ] A Virtual NFT copy has no Print.
+
+**Prototype only:** the printer isn't really looked for. The prototype "finds" the printer picked in the list, with a made-up local address, and the print runs as a clock on the page. The real product finds the printer on the network and sends it the sliced job (Bambu printers as .gcode.3mf, others as G-code).
+
+### Design
+
+- 3D Module tab: DS Button secondary md with the 3D-printer icon.
+- Print page: DS Breadcrumb; cards on surface with a border and radius 2xl; the view on the page colour; DS Segmented (tint, sm) for Plate · Layers, Plate n, Material, Quality, Walls; DS SelectMenu, Slider, Toggle, NumberInput; DS Button primary md for Print; DS StateCard when no printer is picked.
+- Connect dialog: DS ModalFrame xs; the found printer in a brand-tinted row with the printer icon; Spinner while looking. Copy question: DS ConfirmDialog.
+- Sending and printing: DS ProgressBar sm, Spinner, Button secondary sm for Stop print.
+- The plate, its grid and the toolpath colours are read from the DS colours, so they follow light and dark.
+
+### Screenshots — A new feature, so there is no before
+
+The 3D Module tab: View in 3D and Print, nothing else.
+
+![PlantPal's product page on the 3D Module tab: the 3D model's picture, "The 3D model loads when you open it.", then View in 3D and Print side by side](docs/changelog/2026-12-10-print-3d-module-tab-after.png)
+
+The Print page, printing, with the properties beside it.
+
+![Print PlantPal: the plate with the enclosure base and lid, a card "Printing on Bambu Lab A1 · 2 %" with Stop print, the totals 1 h 33 min · 34 g · 11.2 m · 185 layers · 1 plate, and the properties: Bambu Lab A1, Fits on one plate, Connected · Disconnect, PETG, Standard, Infill 15 %, Walls 2, Supports on, Brim off, On the plate, Not printed](docs/changelog/2026-12-10-print-page-after.png)
+
+Print with the printer not connected yet.
+
+![The Connect your printer dialog: "Bambu Lab A1 · Found on your network · 192.168.1.130", Cancel and Connect and print](docs/changelog/2026-12-10-print-connect-after.png)
+
+![The printing card "Printing on Bambu Lab A1 · 0 %", "Layer 1 of 185 · done about 6:23 PM" and Stop print, over the totals; Print waits; the properties under it say Connected · Disconnect](docs/changelog/2026-12-10-print-printing-after.png)
+
+The Layers view.
+
+![The Layers view at layer 60 of 185 · 12.00 mm: the walls of the base and lid with a solid floor in yellow, the slider, and the key Outer wall, Inner wall, Solid floor and top, Infill](docs/changelog/2026-12-10-print-layers-after.png)
+
+A bought Physical NFT copy asks before it uses a unit.
+
+![Print Room Sensor over the Purchased page with the question "Print uses your copy's units · This copy can make 39 more units. Printing uses 1." and Cancel · Print · use 1 unit](docs/changelog/2026-12-10-print-copy-units-after.png)
 
 ---
 
