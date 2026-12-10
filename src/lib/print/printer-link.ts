@@ -11,7 +11,12 @@ import type { PrinterId } from "./profiles";
 const LINK_KEY = "ideeza:print:link";
 const JOBS_KEY = "ideeza:print:jobs";
 
-export type PrinterLink = { printerId: PrinterId; name: string; address: string; at: number };
+export type PrinterLink = {
+  printerId: PrinterId;
+  name: string;
+  address: string;
+  at: number;
+};
 
 export type PrintJob = {
   id: string;
@@ -23,6 +28,11 @@ export type PrintJob = {
   seconds: number;
   layers: number;
   stoppedAt: number | null;
+  /** Each plate's print time and layers, in the order the printer prints them (one plate after another). Older
+   *  prints have none: they read as one plate of `layers`. */
+  plates?: { seconds: number; layers: number }[];
+  /** The filament the print uses, grams. */
+  grams?: number;
 };
 
 const listeners = new Set<() => void>();
@@ -57,8 +67,14 @@ function write(key: string, value: unknown) {
   notify();
 }
 
-let linkCache: { raw: string | null; value: PrinterLink | null } = { raw: null, value: null };
-export function usePrinterLink(): [PrinterLink | null, (next: PrinterLink | null) => void] {
+let linkCache: { raw: string | null; value: PrinterLink | null } = {
+  raw: null,
+  value: null,
+};
+export function usePrinterLink(): [
+  PrinterLink | null,
+  (next: PrinterLink | null) => void,
+] {
   const value = React.useSyncExternalStore(
     subscribe,
     () => {
@@ -67,7 +83,10 @@ export function usePrinterLink(): [PrinterLink | null, (next: PrinterLink | null
         let v: PrinterLink | null = null;
         try {
           const o = raw ? JSON.parse(raw) : null;
-          v = o && typeof o.printerId === "string" && typeof o.name === "string" ? (o as PrinterLink) : null;
+          v =
+            o && typeof o.printerId === "string" && typeof o.name === "string"
+              ? (o as PrinterLink)
+              : null;
         } catch {
           v = null;
         }
@@ -77,10 +96,16 @@ export function usePrinterLink(): [PrinterLink | null, (next: PrinterLink | null
     },
     () => null,
   );
-  return [value, React.useCallback((next: PrinterLink | null) => write(LINK_KEY, next), [])];
+  return [
+    value,
+    React.useCallback((next: PrinterLink | null) => write(LINK_KEY, next), []),
+  ];
 }
 
-let jobsCache: { raw: string | null; value: PrintJob[] } = { raw: null, value: [] };
+let jobsCache: { raw: string | null; value: PrintJob[] } = {
+  raw: null,
+  value: [],
+};
 const NO_JOBS: PrintJob[] = [];
 function readJobs(): PrintJob[] {
   const raw = readRaw(JOBS_KEY);
@@ -88,7 +113,12 @@ function readJobs(): PrintJob[] {
     let v: PrintJob[] = [];
     try {
       const o = raw ? JSON.parse(raw) : [];
-      v = Array.isArray(o) ? o.filter((j) => j && typeof j.id === "string" && typeof j.startedAt === "number") : [];
+      v = Array.isArray(o)
+        ? o.filter(
+            (j) =>
+              j && typeof j.id === "string" && typeof j.startedAt === "number",
+          )
+        : [];
     } catch {
       v = [];
     }
@@ -115,5 +145,10 @@ export function stopPrintJob(id: string, at: number) {
 /** A printer on your network, as the prototype finds it: the model you print on, at a home address. */
 export function foundPrinter(printerId: PrinterId, name: string): PrinterLink {
   const n = [...printerId].reduce((a, c) => a + c.charCodeAt(0), 0);
-  return { printerId, name, address: `192.168.1.${20 + (n % 200)}`, at: Date.now() };
+  return {
+    printerId,
+    name,
+    address: `192.168.1.${20 + (n % 200)}`,
+    at: Date.now(),
+  };
 }

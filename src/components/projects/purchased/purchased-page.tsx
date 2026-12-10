@@ -841,8 +841,12 @@ function ProductDetail({
   href: string | null;
   print: CopyPrint | null;
 }) {
-  const [printing, setPrinting] = React.useState(false);
-  const place = React.useMemo<PrintPlace | null>(() => (print ? { ...print, open: () => setPrinting(true) } : null), [print]);
+  // The copy's 3D print, open over the page; "watch" when it opened from "Printing · n %" (its Printing window first).
+  const [printing, setPrinting] = React.useState<false | "edit" | "watch">(false);
+  const place = React.useMemo<PrintPlace | null>(
+    () => (print ? { ...print, open: (watch?: boolean) => setPrinting(watch ? "watch" : "edit") } : null),
+    [print],
+  );
   const pieces = build ? PIECES_OF[kind].filter((t) => build.bp.items.some((it) => it.kind === t.id)) : [];
   const tabs: TabDef<DetailTab>[] = [{ id: "overview", label: "Overview" }, ...pieces.map((t) => ({ id: t.id as DetailTab, label: t.label }))];
   const [tab, setTab] = React.useState<DetailTab>("overview");
@@ -897,7 +901,15 @@ function ProductDetail({
             <PrintPlaceContext.Provider value={place}>
               <ProductPiecePanel job={build.job} product={build.bp} kind={tab} chatHref={null} />
             </PrintPlaceContext.Provider>
-            {printing && place && <PrintOverlay job={build.job} bp={build.bp} place={place} onClose={() => setPrinting(false)} />}
+            {printing && place && (
+              <PrintOverlay
+                job={build.job}
+                bp={build.bp}
+                place={place}
+                watchFirst={printing === "watch"}
+                onClose={() => setPrinting(false)}
+              />
+            )}
           </PieceDownloads.Provider>
         </DeliverablesAccess.Provider>
       ) : null}

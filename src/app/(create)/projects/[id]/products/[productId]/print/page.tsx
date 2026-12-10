@@ -5,7 +5,7 @@ import * as React from "react";
 import type { Metadata } from "next";
 import { PrintPage } from "@/components/print/print-page";
 
-export const metadata: Metadata = { title: "Print · IDEEZA" };
+export const metadata: Metadata = { title: "3D print · IDEEZA" };
 
 export default async function ProductPrintPage({ params }: { params: Promise<{ id: string; productId: string }> }) {
   const { id, productId } = await params;

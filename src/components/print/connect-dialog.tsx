@@ -25,8 +25,16 @@ export function ConnectDialog(props: Props) {
   return <Connect {...props} printer={props.printer} />;
 }
 
-function Connect({ open, printer, printAfter, onConnected, onClose }: Props & { printer: Printer }) {
-  const [stage, setStage] = React.useState<"search" | "found" | "joining">("search");
+function Connect({
+  open,
+  printer,
+  printAfter,
+  onConnected,
+  onClose,
+}: Props & { printer: Printer }) {
+  const [stage, setStage] = React.useState<"search" | "found" | "joining">(
+    "search",
+  );
   React.useEffect(() => {
     const t = window.setTimeout(() => setStage("found"), 1500);
     return () => window.clearTimeout(t);
@@ -45,33 +53,59 @@ function Connect({ open, printer, printAfter, onConnected, onClose }: Props & { 
       description="Turn the printer on and keep it on the same Wi-Fi as this computer."
       footer={
         <div className="flex justify-end gap-3">
-          <Button type="button" hierarchy="secondary" size="md" onClick={onClose}>
+          <Button
+            type="button"
+            hierarchy="secondary"
+            size="md"
+            onClick={onClose}
+          >
             Cancel
           </Button>
-          <Button type="button" hierarchy="primary" size="md" loading={stage === "joining"} aria-disabled={stage !== "found" ? true : undefined} onClick={() => stage === "found" && join()}>
+          <Button
+            type="button"
+            hierarchy="primary"
+            size="md"
+            loading={stage === "joining"}
+            aria-disabled={stage !== "found" ? true : undefined}
+            onClick={() => stage === "found" && join()}
+          >
             {printAfter ? "Connect and print" : "Connect"}
           </Button>
         </div>
       }
     >
-      <div aria-live="polite">
+      <div
+        aria-live="polite"
+        className="flex items-center gap-4 rounded-lg border border-solid border-border px-4 py-3"
+      >
         {stage === "search" ? (
-          <div className="flex items-center gap-3 rounded-xl border border-solid border-border px-4 py-4 text-md text-text-secondary">
-            <Spinner size={16} />
-            Looking for printers on your network…
-          </div>
+          <>
+            <span className="inline-flex size-10 shrink-0 items-center justify-center">
+              <Spinner size={16} />
+            </span>
+            <span className="text-md leading-md text-text-secondary">
+              Looking for printers on your network…
+            </span>
+          </>
         ) : (
-          <div className="flex items-center gap-4 rounded-xl border border-solid border-border-brand bg-bg-brand-subtle px-4 py-4">
-            <span aria-hidden className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-bg-surface text-[color:var(--color-icon-brand)]">
+          <>
+            <span
+              aria-hidden
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-bg-subtle text-[color:var(--color-icon-secondary)]"
+            >
               <Icon icon={ThreeDPrinterIcon} size={20} />
             </span>
             <span className="flex min-w-0 flex-col">
-              <span className="text-md font-semibold text-text-primary">{printer.name}</span>
-              <span className="text-sm text-text-secondary">
-                {stage === "joining" ? "Connecting…" : `Found on your network · ${found.address}`}
+              <span className="text-md font-medium leading-md text-text-primary">
+                {printer.name}
+              </span>
+              <span className="text-sm leading-sm text-text-secondary">
+                {stage === "joining"
+                  ? "Connecting…"
+                  : `Found on your network · ${found.address}`}
               </span>
             </span>
-          </div>
+          </>
         )}
       </div>
     </ModalFrame>

@@ -6,7 +6,7 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
-| [CL-108](#cl-108-print-a-product-on-your-own-3d-printer-from-its-3d-module-tab) | Print a product on your own 3D printer, from its 3D Module tab | 10 Dec 2026 | Not created yet | Not started |
+| [CL-108](#cl-108-3d-print-a-product-on-your-own-printer-from-its-3d-module-tab) | 3D print a product on your own printer, from its 3D Module tab | 10 Dec 2026 | Not created yet | Not started |
 | [CL-107](#cl-107-ai-questions-before-drawing-what-you-already-said-isnt-asked-again) | AI questions before drawing: what you already said isn't asked again | 10 Dec 2026 | Not created yet | Not started |
 | [CL-106](#cl-106-mobile-app-every-text-field-reads-at-14-px) | Mobile app: every text field reads at 14 px | 10 Dec 2026 | Not created yet | Not started |
 | [CL-105](#cl-105-mobile-app-ai-ask-plan-then-one-screen-from-your-idea-to-a-built-product) | Mobile app AI: ask, plan, then one screen from your idea to a built product | 10 Dec 2026 | Not created yet | Not started |
@@ -141,93 +141,144 @@ docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 
 ---
 
-## CL-108 Print a product on your own 3D printer, from its 3D Module tab
+## CL-108 3D print a product on your own printer, from its 3D Module tab
 
 **In the prototype:** 10 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
-**Screen:** a product page's 3D Module tab (`/projects/<id>/products/<productId>?tab=3d`), the product's Print page (`/projects/<id>/products/<productId>/print`), and a bought Physical NFT copy's 3D model tab on the Purchased page (`/projects/purchased/<id>`). Website only: the mobile app has no Print.
+**Screen:** a product page's 3D Module tab (`/projects/<id>/products/<productId>?tab=3d`), the product's 3D print page (`/projects/<id>/products/<productId>/print`), and a bought Physical NFT copy's 3D model tab on the Purchased page (`/projects/purchased/<id>`). Website only: the mobile app has no 3D print.
 
-The product's case is printed on the maker's own 3D printer. IDEEZA's own slicer page shows the plate and every layer; Print connects the printer and sends the job to it. No file is downloaded and no AI credits are used. Manufacturing stays where it is (Send to manufacturing in the product's ⋯ menu).
+The product's case is printed on the maker's own 3D printer. The 3D print page is laid out like the slicer screen the dev team shared: a bar on top, the print setup on the left, the plate in the middle and the Process settings on the right, with every one of its options. "3D print" connects the printer and sends the job to it, and a Printing window shows the part being built. No file is downloaded and no AI credits are used. Manufacturing stays where it is (Send to manufacturing in the product's ⋯ menu, and for the board and chips on this page).
 
 ### What to build
 
 3D Module tab
 
-- [ ] Under the 3D model's picture: "View in 3D" and "Print", side by side, both secondary buttons. Nothing else in the tab: no print details, no "What this covers" list.
-- [ ] With the 3D viewer open, Print sits under the viewer.
-- [ ] Print shows only to someone who may print it: the product's maker on their own product page, and a Physical NFT holder on the Purchased page. Not on a marketplace page, a buyer preview or an Innovations post. No Print when the product has no case to print.
-- [ ] Print opens the Print page.
+- [ ] Under the 3D model's picture: "View in 3D" and "3D print", side by side, both secondary buttons. Nothing else in the tab.
+- [ ] While this product prints, the button reads "Printing · 16 %" and opens the 3D print page with its Printing window open.
+- [ ] 3D print shows only to someone who may print it: the product's maker on their own product page, and a Physical NFT holder on the Purchased page. Not on a marketplace page, a buyer preview or an Innovations post. No 3D print when the product has no case to print.
 
-Print page
+The bar
 
-- [ ] Breadcrumb "My projects › Smart Plant Pot › PlantPal › Print" (the product opens on its 3D Module tab), title "Print PlantPal", line "Connect your printer, check the plate and every layer, then Print."
-- [ ] A view card with "Plate · Layers". Plate: the printer's plate with its build volume and the case's parts laid out on it. Layers: the nozzle's lines of one layer over the layers below, a slider "Layer 60 of 185 · 12.00 mm" and a key of what is on the plate (Outer wall, Inner wall, Solid floor and top, Infill, Support, Brim). Drag turns the view, scroll zooms. "Slicing…" shows while the layers are worked out.
-- [ ] When the parts need more than one plate, "Plate 1 · Plate 2 …" picks which one is shown.
-- [ ] No printer picked yet: the view says "Pick your printer · The plate, the time and the print follow the printer you print on."
-- [ ] Under the view: Time ("1 h 33 min"), Filament ("34 g · 11.2 m"), Layers, Plates, and Print, the page's one primary button.
-- [ ] The properties sit beside the view on a wide screen and under it on a narrower one:
-- [ ] Printer: a list of 10 printers, each with its plate size (Bambu Lab A1, A1 mini, P1S, X1 Carbon, Prusa MK4S, Prusa MINI+, Creality Ender-3 V3, Creality K1, Anycubic Kobra 3, Elegoo Neptune 4) and "Another printer" (Width, Depth, Height and Nozzle in mm). Under it whether it fits: "Fits on one plate." in green, "Fits on 2 plates.", or a warning "The base is 300 × 200 × 40 mm; your printer takes 256 × 256 × 256 mm."
-- [ ] Under that, the connection: "Not connected · Connect" or "● Connected · Disconnect".
-- [ ] Material: PLA · PETG · ASA · TPU, starting on the product's own case material, with a line like "Tough, everyday · nozzle 240 °C, bed 75 °C".
-- [ ] Quality: Draft · Standard · Fine, with "0.2 mm layers" (0.28 / 0.2 / 0.12 mm).
-- [ ] Infill: a slider 0–100 % in steps of 5, 15 % to start, "How full the inside is. 15 % is plenty for a case."
-- [ ] Walls: 2 · 3 · 4.
-- [ ] Supports and brim: "Supports where it hangs over" on, with "None needed" or "Added under parts that hang over"; "Brim" off, "A thin rim round the first layer, so it stays down".
-- [ ] Scale shows only when a part is too big or the scale isn't 100 %: a slider 10–100 % and a link "Scale to fit (78 %)", or "Printed smaller than the real product."
-- [ ] On the plate: each printed part (Enclosure base, Enclosure lid) with its size and how many to print, 0 to 10.
-- [ ] Not printed: the board and its parts ("Main board · PCB-01", up to 8, then "and 3 more") with "A filament printer can't make a circuit board or chips. Send to manufacturing makes them."
-- [ ] "Back to the recommended settings" puts every setting back.
-- [ ] The settings are kept for each product; the printer is kept for every product.
+- [ ] ‹ (back to the product's 3D Module tab), "3D print · PlantPal", a badge "2 parts on the plate", and "Parts ▾": each printed part with a tick; unticking one leaves it off the plate ("Left off the plate"), a part with copies says "2 copies".
+- [ ] On the right, one status line: "Ready to print on Bambu Lab A1 mini", "Print connects Bambu Lab A1 mini first", "Slicing…" with a spinner, or why Print waits (below). Hidden when the page is narrow.
+- [ ] Print: the page's one primary button. While the job is sent or printed it reads "Sending" (spinner) or "Printing · 16 %" and opens the Printing window.
+
+Layout
+
+- [ ] From a 960 px page the three panels sit side by side: left 296 px, the plate, right 304 px (312 and 328 px from 1280). Under 960 px they stack: the plate first (560 px tall), then the setup, then Process. Each panel scrolls on its own.
+
+Left panel
+
+- [ ] PRINTER: a list of 10 printers (Bambu Lab A1, A1 mini, P1S, X1 Carbon, Prusa MK4S, Prusa MINI+, Creality Ender-3 V3, Creality K1, Anycubic Kobra 3, Elegoo Neptune 4) and "Another printer" (Width, Depth, Height and Nozzle in mm). Under it "Plate 180 × 180 × 180 mm · nozzle 0.4 mm" and "Connected · Disconnect" or "Not connected · Connect".
+- [ ] FILAMENT: a "1" chip, the material ("PETG"), "Nozzle 240 °C · bed 75 °C" and Edit. Edit opens a drawer "Filament 1 · Tough, everyday" with Filament (Material, Density g/cm³, Cost $/kg "For the cost of each print."), Temperature (Nozzle first layer, Nozzle other layers, Bed first layer, Bed other layers, °C) and Flow and cooling (Flow ratio, Fastest it prints mm/s, Fan %).
+- [ ] OBJECT: the part picked (Enclosure base, Enclosure lid; a click on the plate picks one too), Copies 0–10 with − and +, and "Copy 1 of 2" when there are several. Then a grid X · Y · Z: Size mm, Scale %, Rot °, Turn (−90° and +90° for each axis) and Pos mm (Z greyed: every part stands on the plate). Reset orientation, Keep proportions (on), Auto orient, Center on plate, Reset, and "Auto orient turns it the way up that needs the least support."
+- [ ] PRINT MODE: Auto · Fast · Mixed · 5-axis. Mixed and 5-axis are greyed. Under it: "Auto picks Fast for Bambu Lab A1 mini: flat layer on flat layer, as every 3-axis printer prints. Mixed and 5-axis tilt the part as it prints and need a 5-axis printer." Then a checkbox "Show overhang colours on model", the key Fine · Borderline · "Overhang, past 45°", and "Supports: None needed" (or where they are added).
+- [ ] RESULT: "Bambu Lab A1 mini · Fast · PETG · 0.2 · Standard", four tiles Print time (1 h 22 min), Filament (34 g), Cost ($0.75), Layers (50), and "11.1 m of filament" ("· 2 plates" when there are more). "Scale to fit (78 %)" when a part is too big, "Back to 100 %" once scaled. While a print runs, its card sits here: "Printing · 16 %", a thin line, "Bambu Lab A1 mini · layer 22 of 132 · done about 8:10 PM" and Show (opens the Printing window); then "Printed" or "Stopped" with the time.
+- [ ] NOT PRINTED: the board and its parts ("Main board, nRF52832, MAX30102 pulse sensor, BMA400 accelerometer and 3 more. A filament printer can't make a circuit board or chips.") and Send to manufacturing (the product's own; not on a bought copy).
+
+The plate
+
+- [ ] Top left: Model · Toolpaths. Model adds "Lay flat" (lays the picked part, or every part, on its biggest flat face). Toolpaths adds "Plan", "Travel" and "Colour: Line type ▾" (Line type, Speed, Line width).
+- [ ] Top right: "Arrange" once a part has been moved by hand (puts every part back where the layout had it), "‹ Plate 1 of 2 ›" when the parts need more than one plate, and Iso · Top · Front · Side.
+- [ ] Model: the printer's plate and build volume with the parts on it. Drag a part to move it ("Drag a part to move it" at the bottom right). Picked: arrow keys move it 1 mm (Shift 10 mm), R turns it 90°, Esc lets it go. A part off the plate or on another turns red and Print waits.
+- [ ] With "Show overhang colours on model" on, the parts are coloured where they hang over: fine, borderline, overhang.
+- [ ] Toolpaths: the layers up to the one picked, the picked layer's lines on top. A layer slider stands upright at the right (1 to 50) with "Layer 16 of 50 · 3.20 mm" under the view. Plan opens "Moves 50 of 96": steps the nozzle round the layer, a small nozzle marks where it is. Travel shows the moves where it doesn't print. Under the plate a key of the line types with their time ("Outer wall 8 min · Inner wall 5 min · Top surface 7 min · Solid infill 44 min · Sparse infill 5 min"); a click hides or shows one.
+- [ ] Bottom: "2 parts · 120 × 54 × 12 mm · ✓ Fits on 1 plate", zoom − 100 % + (100 % shows the whole plate; a narrow plate column stands further back so the whole plate still fits) and full screen. Drag turns the view, scroll zooms.
+
+Process (right panel)
+
+- [ ] "Process", an Advanced switch, the preset (Draft · Standard · Fine, each with "0.2 mm layers"), then "Every setting is the profile's own. Change one and it slices again by itself." or "3 settings changed · Reset to profile". Search settings finds a setting in any tab.
+- [ ] Tabs, always all of them: Quality · Strength · Speed · 5-Axis · Support · Others · Machine; a dot on a tab with a changed setting. Each setting has its unit, one line of why, and ↺ beside a changed value to put it back.
+- [ ] Quality: Layer height (Layer height, First layer height), Line width (Default, First layer, Outer wall, Inner wall, Top surface, Sparse infill, Solid infill, Support), Seam (Seam position), Precision (Hole size, Outline size, Elephant foot).
+- [ ] Strength: Walls (Wall loops), Top and bottom (Top layers, Bottom layers, Top surface pattern, Bottom surface pattern), Infill (Sparse infill density, Sparse infill pattern, Infill direction).
+- [ ] Speed: First layer, Other layers (Outer wall, Inner wall, Sparse infill, Solid infill, Top surface, Support), Travel.
+- [ ] 5-Axis: "5-axis settings tilt the part while it prints. Bambu Lab A1 mini prints in 3 axes, flat layer on flat layer, so there is nothing to set here."
+- [ ] Support: Supports (Supports, Threshold angle, From the plate only), Gaps (Gap under the part, Gap round the part, Line spacing), Raft (Raft layers).
+- [ ] Others: Skirt (Skirt loops, Skirt distance), Brim (Brim, Brim width).
+- [ ] Machine: Retraction (Retraction length, Retraction speed, Lift on travel).
+- [ ] Advanced off hides only the expert settings (all of Line width and Precision, the surface patterns, Infill direction, Solid infill, Top surface and Support speeds, the support gaps, Skirt distance, Retraction speed) and says "11 more in this tab with Advanced on. Show them". A changed expert setting always shows.
+- [ ] The settings are kept for each product; the printer and the Advanced switch for every product.
 
 Print
 
-- [ ] Print waits, and the reason shows under the totals: "Pick your printer first.", "Getting the print ready…", "A part is bigger than your printer. Scale it to fit first.", "Bambu Lab A1 is printing this now.", "Sending it to your printer…", or a copy's units (below).
-- [ ] Printer not connected yet: a dialog "Connect your printer" · "Turn the printer on and keep it on the same Wi-Fi as this computer." · "Looking for printers on your network…", then the printer found: "Bambu Lab A1 · Found on your network · 192.168.1.130". Buttons Cancel and "Connect and print" (primary, on the right). "Connecting…" while it joins. Connect in the properties opens the same dialog with "Connect".
-- [ ] Once connected, Print goes straight to the printer: "Sending it to your printer" with a thin progress line, then a card "Printing on Bambu Lab A1 · 2 %", a thin line, "Layer 3 of 185 · done about 6:23 PM" and "Stop print" (secondary).
-- [ ] Done: "Printed on Bambu Lab A1 · Finished at 6:23 PM. Take it off the plate once it has cooled." Stopped: "Stopped on Bambu Lab A1 · Stopped at layer 40 of 185. Print starts it again from the first layer."
+- [ ] Print waits, and the bar's status says why: "Pick your printer first.", "Getting the print ready…", "A part is bigger than your printer. Scale it to fit first.", "A part is off the plate. Move it back, or press Arrange.", "Two parts are on top of each other. Move them apart, or press Arrange.", "This product has no case to print.", or a copy's units (below).
+- [ ] Printer not connected yet: a dialog "Connect your printer · Turn the printer on and keep it on the same Wi-Fi as this computer.", "Looking for printers on your network…", then "Bambu Lab A1 mini · Found on your network · 192.168.1.204", with Cancel and "Connect and print" (primary, on the right). Connect in the left panel opens the same dialog with "Connect".
+- [ ] Connected: Print sends the job to the printer and the Printing window opens.
+
+The Printing window
+
+- [ ] Opens by itself when Print sends the job, and when 3D print is opened while this product prints (once: closed, it stays closed). Opens again from "Printing · 16 %" in the bar, Show in Result and "Printing · 16 %" on the 3D Module tab. A bottom sheet on a phone.
+- [ ] Title by state: "Sending PlantPal to Bambu Lab A1 mini", "Printing PlantPal", "PlantPal is printed", "Print of PlantPal stopped". Under it "On Bambu Lab A1 mini · started 6:36 PM".
+- [ ] Left: the parts on the plate, close up, as the printer builds them: every layer printed so far, and a small nozzle moving along the layer it is on. "Plate 1 of 2" over it when there are several plates. Printed: the whole part.
+- [ ] Right: "23 %" with a badge (Sending, Printing, Printed, Stopped), a progress bar, and what it is doing: "Now: sparse infill on layer 31 of 132" ("plate 2 of 2, layer …" with several plates), "Finished at 8:10 PM, 1 h 34 min after it started." or "Stopped at 7:02 PM on layer 31 of 132."
+- [ ] Six tiles: Time left (1 h 12 min) and Done about (8:10 PM) while printing (Print time and Done about while sending; Printed for and Finished or Stopped after), Layer (31 of 132), Filament (9 of 38 g), Nozzle (210 °C) and Bed (60 °C), the first layer's temperatures on the first layer, "Cooling" once printed or stopped.
+- [ ] A line with an info icon: "You can close this window or leave this page: Bambu Lab A1 mini prints on its own. Open 3D print again to see it or stop it." Printed: "Let the plate cool for a few minutes, then take the parts off." Stopped: "What is on the plate stays as it was at layer 31. Take it off before you print again: Print starts from the first layer."
+- [ ] Foot: Stop print (secondary, left, only while printing) and Close (primary, right; "Done" once printed). Stop print asks first: "Stop the print? · Bambu Lab A1 mini stops at layer 31 of 132. What is on the plate can't go on from there: Print starts again from the first layer." with Keep printing and Stop print.
 - [ ] Nothing is downloaded at any point. No credits are used.
 
 A bought Physical NFT copy
 
-- [ ] On the Purchased page, Physical NFT tab, a product's 3D model tab has the same Print. It opens the same Print page over the Purchased page, with ‹ back to the copy and the title "Print Room Sensor".
-- [ ] The properties add "Each print uses 1 unit of your copy · 39 left".
-- [ ] Each print uses one unit of the copy that covers the product with the most units left (not a copy that is for sale). Print first asks: "Print uses your copy's units · This copy can make 39 more units. Printing uses 1." with Cancel and "Print · use 1 unit". A plate with 2 of a part uses 2 units ("Print · use 2 units").
+- [ ] On the Purchased page, Physical NFT tab, a product's 3D model tab has the same 3D print. It opens the same 3D print page over the Purchased page, with ‹ back to the copy and "3D print · Room Sensor".
+- [ ] The Printer section adds "Your copy: 40 units left · 1 a print".
+- [ ] Each print uses one unit of the copy that covers the product with the most units left (not a copy that is for sale). Print first asks "Print uses your copy's units · This copy can make 40 more units. Printing uses 1." with Cancel and "Print · use 1 unit". A plate with 2 of a part uses 2 units ("Print · use 2 units").
 - [ ] No units left: Print waits with "This copy has no units left."; fewer than the plate makes: "This copy has 1 unit left; the plate makes 2."
-- [ ] A Virtual NFT copy has no Print.
+- [ ] A Virtual NFT copy has no 3D print.
 
-**Prototype only:** the printer isn't really looked for. The prototype "finds" the printer picked in the list, with a made-up local address, and the print runs as a clock on the page. The real product finds the printer on the network and sends it the sliced job (Bambu printers as .gcode.3mf, others as G-code).
+### What differs from the dev team's slicer screen
+
+- Open STL and Sample parts → "Parts ▾": the product's own printed parts are already on the plate.
+- Slice plate and Export G-code → one Print: it slices by itself on every change and sends the job to the connected printer; nothing is downloaded.
+- The "NO MODEL" badge → "2 parts on the plate"; "Load a model first" → the status line beside Print.
+- Engine version and the Theme switch are left out (the app's theme is in Settings).
+- The printer is picked and connected at the top of the left panel; theirs named it only in Result.
+- Mixed and 5-axis are greyed with why (no printer on the list prints in 5 axes); the 5-Axis tab says so.
+- Advanced hides only the expert settings and says how many; every tab always shows. Reset to profile says how many settings it puts back, and each changed value has its own ↺.
+
+**Prototype only:** the printer isn't really looked for. The prototype "finds" the printer picked in the list, with a made-up local address, and the print runs as a clock on the page. The real product finds the printer on the network and sends it the sliced job (Bambu printers as .gcode.3mf, others as G-code) and reads its real progress, layer and temperatures.
 
 ### Design
 
 - 3D Module tab: DS Button secondary md with the 3D-printer icon.
-- Print page: DS Breadcrumb; cards on surface with a border and radius 2xl; the view on the page colour; DS Segmented (tint, sm) for Plate · Layers, Plate n, Material, Quality, Walls; DS SelectMenu, Slider, Toggle, NumberInput; DS Button primary md for Print; DS StateCard when no printer is picked.
-- Connect dialog: DS ModalFrame xs; the found printer in a brand-tinted row with the printer icon; Spinner while looking. Copy question: DS ConfirmDialog.
-- Sending and printing: DS ProgressBar sm, Spinner, Button secondary sm for Stop print.
-- The plate, its grid and the toolpath colours are read from the DS colours, so they follow light and dark.
+- The bar: 48 px, surface colour, a hairline under it; DS Badge neutral, DS Menu for Parts, DS Button primary sm for Print.
+- Panels: surface colour with hairlines; section heads in caps (sm, semibold, caps tracking, tertiary); DS SelectMenu, TextInput, NumberInput, Checkbox, Toggle, Segmented (tint, sm), SearchInput, IconButton secondary sm for the turns; the panel's tab strip for the Process tabs; DS Drawer for Filament 1.
+- Result tiles: subtle background, radius lg, label sm medium, value md medium.
+- The plate: the AI workspace's canvas frame (bars 8 px off the edges, zoom bar at the bottom centre). The plate, its grid, the overhang colours and the line colours are read from the DS colours, so they follow light and dark.
+- Connect dialog: DS ModalFrame xs. Copy question and Stop the print?: DS ConfirmDialog.
+- Printing window: DS ModalFrame lg (a sheet under 768 px), DS Badge (neutral, brand, success, warning), DS ProgressBar md, tiles as Result's, DS Button secondary md and primary md.
 
 ### Screenshots — A new feature, so there is no before
 
-The 3D Module tab: View in 3D and Print, nothing else.
+The 3D Module tab: View in 3D and 3D print, nothing else.
 
-![PlantPal's product page on the 3D Module tab: the 3D model's picture, "The 3D model loads when you open it.", then View in 3D and Print side by side](docs/changelog/2026-12-10-print-3d-module-tab-after.png)
+![PulseBand's product page on the 3D Module tab: the 3D model's picture, "The 3D model loads when you open it.", then View in 3D and 3D print side by side](docs/changelog/2026-12-10-print-3d-module-tab-after.png)
 
-The Print page, printing, with the properties beside it.
+The 3D print page: the bar, the setup on the left, the plate, Process on the right.
 
-![Print PlantPal: the plate with the enclosure base and lid, a card "Printing on Bambu Lab A1 · 2 %" with Stop print, the totals 1 h 33 min · 34 g · 11.2 m · 185 layers · 1 plate, and the properties: Bambu Lab A1, Fits on one plate, Connected · Disconnect, PETG, Standard, Infill 15 %, Walls 2, Supports on, Brim off, On the plate, Not printed](docs/changelog/2026-12-10-print-page-after.png)
+![3D print · PulseBand: the bar with "2 parts on the plate", Parts, "Ready to print on Bambu Lab A1 mini" and Print; the left panel with Printer (Bambu Lab A1 mini, Connected · Disconnect), Filament 1 PETG, Object with the X Y Z grid and the turn buttons; the plate with the band's two parts in Model view; Process with Standard, Search settings and the Quality tab](docs/changelog/2026-12-10-print-page-after.png)
+
+Toolpaths with Plan: the moves of one layer, the layer slider and the key of line types with their time.
+
+![The Toolpaths view at layer 16 of 50 · 3.20 mm with Plan on, "Moves 50 of 96", the upright layer slider and the key Outer wall 8 min, Inner wall 5 min, Top surface 7 min, Solid infill 44 min, Sparse infill 5 min](docs/changelog/2026-12-10-print-toolpaths-after.png)
+
+Print mode, Result and Not printed on the left; Advanced on and the Strength tab on the right.
+
+![The left panel scrolled to Print mode (Auto · Fast · Mixed · 5-axis, the line about Fast, Show overhang colours on model), Result (Bambu Lab A1 mini · Fast · PETG · 0.2 · Standard, 1 h 22 min, 34 g, $0.75, 50 layers) and Not printed with Send to manufacturing; Process with Advanced on and the Strength tab: Wall loops, Top layers, Bottom layers, Top surface pattern, Bottom surface pattern, Sparse infill density 15 %](docs/changelog/2026-12-10-print-setup-advanced-after.png)
+
+Filament 1 · Edit.
+
+![The Filament 1 drawer, "Tough, everyday": Material PETG, Density 1.27 g/cm³, Cost 22 $/kg, the four temperatures 240 / 240 / 75 / 75 °C, Flow ratio 1, Fastest it prints 120 mm/s, Fan 50 %](docs/changelog/2026-12-10-print-filament-after.png)
 
 Print with the printer not connected yet.
 
-![The Connect your printer dialog: "Bambu Lab A1 · Found on your network · 192.168.1.130", Cancel and Connect and print](docs/changelog/2026-12-10-print-connect-after.png)
+![The Connect your printer dialog: "Bambu Lab A1 mini · Found on your network · 192.168.1.204", Cancel and Connect and print](docs/changelog/2026-12-10-print-connect-after.png)
 
-![The printing card "Printing on Bambu Lab A1 · 0 %", "Layer 1 of 185 · done about 6:23 PM" and Stop print, over the totals; Print waits; the properties under it say Connected · Disconnect](docs/changelog/2026-12-10-print-printing-after.png)
+The Printing window.
 
-The Layers view.
-
-![The Layers view at layer 60 of 185 · 12.00 mm: the walls of the base and lid with a solid floor in yellow, the slider, and the key Outer wall, Inner wall, Solid floor and top, Infill](docs/changelog/2026-12-10-print-layers-after.png)
+![Printing PlantPal, on Bambu Lab A1 mini, started 6:36 PM: the two parts close up with 31 layers built, 23 % with a Printing badge, "Now: sparse infill on layer 31 of 132", Time left 1 h 12 min, Done about 8:10 PM, Layer 31 of 132, Filament 9 of 38 g, Nozzle 210 °C, Bed 60 °C, the line that the window can be closed, Stop print and Close](docs/changelog/2026-12-10-print-printing-after.png)
 
 A bought Physical NFT copy asks before it uses a unit.
 
-![Print Room Sensor over the Purchased page with the question "Print uses your copy's units · This copy can make 39 more units. Printing uses 1." and Cancel · Print · use 1 unit](docs/changelog/2026-12-10-print-copy-units-after.png)
+![3D print · Room Sensor over the Purchased page, the Printer section saying "Your copy: 40 units left · 1 a print", and the question "Print uses your copy's units · This copy can make 40 more units. Printing uses 1." with Cancel and Print · use 1 unit](docs/changelog/2026-12-10-print-copy-units-after.png)
 
 ---
 

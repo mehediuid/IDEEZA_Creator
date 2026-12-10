@@ -26,9 +26,22 @@ export function ProductPrintPlace({
   const place = React.useMemo<PrintPlace | null>(
     () =>
       on
-        ? { projectId: project.id, productId: product.id, title: product.name, units: null, open: () => router.push(printHref(project.id, product.id)) }
+        ? {
+            projectId: project.id,
+            productId: product.id,
+            title: product.name,
+            units: null,
+            open: (watch) =>
+              router.push(
+                printHref(project.id, product.id) + (watch ? "?watch=1" : ""),
+              ),
+          }
         : null,
     [on, project.id, product.id, product.name, router],
   );
-  return <PrintPlaceContext.Provider value={place}>{children}</PrintPlaceContext.Provider>;
+  return (
+    <PrintPlaceContext.Provider value={place}>
+      {children}
+    </PrintPlaceContext.Provider>
+  );
 }

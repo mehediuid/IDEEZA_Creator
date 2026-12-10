@@ -8,15 +8,33 @@
 import * as React from "react";
 import { isSampleModel } from "@/lib/create/build-artifacts";
 import type { BuildJob, BuildProduct } from "@/lib/create/history";
-import { fitMesh, meshOfPart, printableOf, type Mesh, type NotPrinted, type PrintPart } from "@/lib/print/parts";
-import { printerOf, type Printer, type PrintSettings } from "@/lib/print/profiles";
+import {
+  fitMesh,
+  meshOfPart,
+  printableOf,
+  type Mesh,
+  type NotPrinted,
+  type PrintPart,
+} from "@/lib/print/parts";
+import {
+  printerOf,
+  type Printer,
+  type PrintSettings,
+} from "@/lib/print/profiles";
 import { slice, type SliceResult } from "@/lib/print/slice";
-import { usePrinterChoice, usePrintSettings, type PrinterChoice } from "@/lib/print/store";
+import {
+  usePrinterChoice,
+  usePrintSettings,
+  type PrinterChoice,
+} from "@/lib/print/store";
 import { deriveAssembly } from "@/lib/three/assembly";
 
 /** A model file's triangles, y up as three.js reads it. */
 async function trianglesOf(url: string): Promise<Float32Array> {
-  const [{ GLTFLoader }, THREE] = await Promise.all([import("three/examples/jsm/loaders/GLTFLoader.js"), import("three")]);
+  const [{ GLTFLoader }, THREE] = await Promise.all([
+    import("three/examples/jsm/loaders/GLTFLoader.js"),
+    import("three"),
+  ]);
   const gltf = await new GLTFLoader().loadAsync(url);
   gltf.scene.updateMatrixWorld(true);
   const out: number[] = [];
@@ -51,17 +69,37 @@ export type PrintParts = {
   failed: boolean;
 };
 
-export function usePrintParts(job: BuildJob, product: BuildProduct): PrintParts {
+export function usePrintParts(
+  job: BuildJob,
+  product: BuildProduct,
+): PrintParts {
   const primary = product.id === "primary";
-  const meshUrl = primary && job.modelGlbUrl && !isSampleModel(job.modelGlbUrl) ? job.modelGlbUrl : undefined;
+  const meshUrl =
+    primary && job.modelGlbUrl && !isSampleModel(job.modelGlbUrl)
+      ? job.modelGlbUrl
+      : undefined;
   const { printed, notPrinted, material, size } = React.useMemo(() => {
-    const a = deriveAssembly({ title: product.title, parts: product.parts, spec: product.spec, meshUrl });
+    const a = deriveAssembly({
+      title: product.title,
+      parts: product.parts,
+      spec: product.spec,
+      meshUrl,
+    });
     const r = (n: number) => Math.round(n);
-    return { ...printableOf(a), material: a.material ?? null, size: [r(a.size.l), r(a.size.w), r(a.size.h)] as [number, number, number] };
+    return {
+      ...printableOf(a),
+      material: a.material ?? null,
+      size: [r(a.size.l), r(a.size.w), r(a.size.h)] as [number, number, number],
+    };
   }, [product.title, product.parts, product.spec, meshUrl]);
-  const [loaded, setLoaded] = React.useState<{ key: string; meshes: { part: PrintPart; mesh: Mesh }[] } | null>(null);
+  const [loaded, setLoaded] = React.useState<{
+    key: string;
+    meshes: { part: PrintPart; mesh: Mesh }[];
+  } | null>(null);
   const [failed, setFailed] = React.useState(false);
-  const key = printed.map((p) => `${p.id}:${p.size.join("x")}:${p.meshUrl ?? ""}`).join("|");
+  const key = printed
+    .map((p) => `${p.id}:${p.size.join("x")}:${p.meshUrl ?? ""}`)
+    .join("|");
 
   React.useEffect(() => {
     let live = true;
@@ -93,7 +131,14 @@ export function usePrintParts(job: BuildJob, product: BuildProduct): PrintParts 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  return { printed, notPrinted, meshes: loaded?.key === key ? loaded.meshes : null, material, size, failed };
+  return {
+    printed,
+    notPrinted,
+    meshes: loaded?.key === key ? loaded.meshes : null,
+    material,
+    size,
+    failed,
+  };
 }
 
 export type PrintState = {
@@ -109,14 +154,28 @@ export type PrintState = {
   slicing: boolean;
 };
 
-export function usePrint(projectId: string, job: BuildJob, product: BuildProduct): PrintState {
+export function usePrint(
+  projectId: string,
+  job: BuildJob,
+  product: BuildProduct,
+): PrintState {
   const parts = usePrintParts(job, product);
   const [choice, setChoice] = usePrinterChoice();
   const printer = printerOf(choice.id, choice.other);
-  const [settings, setSettings, resetSettings] = usePrintSettings(projectId, product.id, parts.material);
-  const [answer, setAnswer] = React.useState<{ input: unknown; result: SliceResult } | null>(null);
+  const [settings, setSettings, resetSettings] = usePrintSettings(
+    projectId,
+    product.id,
+    parts.material,
+  );
+  const [answer, setAnswer] = React.useState<{
+    input: unknown;
+    result: SliceResult;
+  } | null>(null);
   const input = React.useMemo(
-    () => (printer && parts.meshes ? { parts: parts.meshes, printer, settings } : null),
+    () =>
+      printer && parts.meshes
+        ? { parts: parts.meshes, printer, settings }
+        : null,
     // `printer` is rebuilt each render from `choice`; its fields are what matter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [parts.meshes, choice, settings],
@@ -129,5 +188,15 @@ export function usePrint(projectId: string, job: BuildJob, product: BuildProduct
     return () => window.clearTimeout(t);
   }, [input]);
   const result = answer && answer.input === input ? answer.result : null;
-  return { parts, choice, setChoice, printer, settings, setSettings, resetSettings, result, slicing: !!input && !result };
+  return {
+    parts,
+    choice,
+    setChoice,
+    printer,
+    settings,
+    setSettings,
+    resetSettings,
+    result,
+    slicing: !!input && !result,
+  };
 }

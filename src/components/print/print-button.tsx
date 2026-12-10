@@ -1,7 +1,9 @@
 "use client";
 
-// Print on the 3D Module tab (owner, 2026-12-10): one Print button, nothing else beside it. It opens the
-// Print page, where the printer is connected, everything is shown, and Print sends it to the printer.
+// 3D print on the 3D Module tab (owner, 2026-12-10): one button, nothing else beside it, named for what it does with
+// the model in view ("3D print", not a bare Print). It opens the 3D print page, where the printer is connected, every
+// setting is, and Print sends it to the printer. While this product prints it says so ("Printing · 42 %") and opens
+// the 3D print page on its Printing window.
 
 import * as React from "react";
 import { ThreeDPrinterIcon } from "@hugeicons/core-free-icons";
@@ -12,14 +14,35 @@ import { isSampleModel } from "@/lib/create/build-artifacts";
 import { printableOf } from "@/lib/print/parts";
 import { deriveAssembly } from "@/lib/three/assembly";
 import { cn } from "@/lib/utils";
-import { usePrintPlace } from "./print-place";
+import { useJobView, usePrintPlace } from "./print-place";
 
-export function PrintButton({ job, product, className }: { job: BuildJob; product: BuildProduct; className?: string }) {
+export function PrintButton({
+  job,
+  product,
+  className,
+}: {
+  job: BuildJob;
+  product: BuildProduct;
+  className?: string;
+}) {
   const place = usePrintPlace();
+  const run = useJobView(place?.projectId ?? "", place?.productId ?? "");
+  const printing = run?.status === "printing";
   const primary = product.id === "primary";
-  const meshUrl = primary && job.modelGlbUrl && !isSampleModel(job.modelGlbUrl) ? job.modelGlbUrl : undefined;
+  const meshUrl =
+    primary && job.modelGlbUrl && !isSampleModel(job.modelGlbUrl)
+      ? job.modelGlbUrl
+      : undefined;
   const printable = React.useMemo(
-    () => printableOf(deriveAssembly({ title: product.title, parts: product.parts, spec: product.spec, meshUrl })).printed.length > 0,
+    () =>
+      printableOf(
+        deriveAssembly({
+          title: product.title,
+          parts: product.parts,
+          spec: product.spec,
+          meshUrl,
+        }),
+      ).printed.length > 0,
     [product.title, product.parts, product.spec, meshUrl],
   );
   if (!place || !printable) return null;
@@ -29,10 +52,14 @@ export function PrintButton({ job, product, className }: { job: BuildJob; produc
       hierarchy="secondary"
       size="md"
       iconLeading={<Icon icon={ThreeDPrinterIcon} size={16} />}
-      onClick={place.open}
-      className={cn("[@media(pointer:coarse)]:min-h-[var(--touch-min)]", className)}
+      onClick={() => place.open(printing)}
+      className={cn(
+        "[@media(pointer:coarse)]:min-h-[var(--touch-min)]",
+        printing && "tabular-nums",
+        className,
+      )}
     >
-      Print
+      {printing ? `Printing · ${Math.round(run.progress * 100)} %` : "3D print"}
     </Button>
   );
 }

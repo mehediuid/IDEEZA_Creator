@@ -32,7 +32,10 @@ export type NotPrinted = { ref: string; name: string };
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /** The printed parts and the ones that aren't, from the product's 3D Module. */
-export function printableOf(a: Assembly): { printed: PrintPart[]; notPrinted: NotPrinted[] } {
+export function printableOf(a: Assembly): {
+  printed: PrintPart[];
+  notPrinted: NotPrinted[];
+} {
   const printed: PrintPart[] = [];
   const notPrinted: NotPrinted[] = [];
   for (const p of a.parts) {
@@ -40,7 +43,8 @@ export function printableOf(a: Assembly): { printed: PrintPart[]; notPrinted: No
       notPrinted.push({ ref: p.ref, name: p.name });
       continue;
     }
-    const kind: PrintPartKind = p.shape === "shell-base" ? "cup" : p.shape === "mesh" ? "mesh" : "plate";
+    const kind: PrintPartKind =
+      p.shape === "shell-base" ? "cup" : p.shape === "mesh" ? "mesh" : "plate";
     printed.push({
       id: p.id,
       ref: p.ref,
@@ -57,8 +61,13 @@ export function printableOf(a: Assembly): { printed: PrintPart[]; notPrinted: No
 
 /** "the enclosure base and lid" / "the enclosure" — the parts a print makes, in a line. */
 export function printedWords(parts: readonly PrintPart[]): string {
-  const names = parts.map((p) => p.name.replace(/^Enclosure /, "").toLowerCase());
-  if (parts.length === 1) return parts[0].kind === "mesh" ? "the enclosure" : `the enclosure ${names[0]}`;
+  const names = parts.map((p) =>
+    p.name.replace(/^Enclosure /, "").toLowerCase(),
+  );
+  if (parts.length === 1)
+    return parts[0].kind === "mesh"
+      ? "the enclosure"
+      : `the enclosure ${names[0]}`;
   return `the enclosure ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
@@ -68,12 +77,25 @@ export function printedWords(parts: readonly PrintPart[]): string {
 export type Mesh = Float32Array;
 
 /** Two triangles of a four-sided face, wound so the face points out of the solid. */
-function quad(out: number[], a: number[], b: number[], c: number[], d: number[]) {
+function quad(
+  out: number[],
+  a: number[],
+  b: number[],
+  c: number[],
+  d: number[],
+) {
   out.push(...a, ...c, ...b, ...a, ...d, ...c);
 }
 
 /** A closed box from (x0, y0, z0) to (x1, y1, z1). */
-export function boxMesh(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Mesh {
+export function boxMesh(
+  x0: number,
+  y0: number,
+  z0: number,
+  x1: number,
+  y1: number,
+  z1: number,
+): Mesh {
   const o: number[] = [];
   const p = (x: number, y: number, z: number) => [x, y, z];
   quad(o, p(x0, y0, z0), p(x1, y0, z0), p(x1, y1, z0), p(x0, y1, z0)); // bottom
@@ -124,8 +146,16 @@ export function meshOfPart(part: PrintPart): Mesh | null {
 
 /** A loaded model's triangles (three.js y up), turned to z up, scaled to fit `size` the way the 3D
  *  viewer fits the concept case (one scale, the smallest that fits), centred, standing on z = 0. */
-export function fitMesh(yUp: Float32Array, size: [number, number, number]): Mesh {
-  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+export function fitMesh(
+  yUp: Float32Array,
+  size: [number, number, number],
+): Mesh {
+  let minX = Infinity,
+    minY = Infinity,
+    minZ = Infinity,
+    maxX = -Infinity,
+    maxY = -Infinity,
+    maxZ = -Infinity;
   const n = yUp.length / 3;
   const out = new Float32Array(yUp.length);
   for (let i = 0; i < n; i++) {
@@ -143,7 +173,11 @@ export function fitMesh(yUp: Float32Array, size: [number, number, number]): Mesh
     if (z < minZ) minZ = z;
     if (z > maxZ) maxZ = z;
   }
-  const k = Math.min(size[0] / (maxX - minX || 1), size[1] / (maxY - minY || 1), size[2] / (maxZ - minZ || 1));
+  const k = Math.min(
+    size[0] / (maxX - minX || 1),
+    size[1] / (maxY - minY || 1),
+    size[2] / (maxZ - minZ || 1),
+  );
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
   for (let i = 0; i < n; i++) {
@@ -156,7 +190,11 @@ export function fitMesh(yUp: Float32Array, size: [number, number, number]): Mesh
 
 /** The mesh's real footprint and height once fitted. */
 export function meshSize(m: Mesh): [number, number, number] {
-  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = 0;
+  let minX = Infinity,
+    minY = Infinity,
+    maxX = -Infinity,
+    maxY = -Infinity,
+    maxZ = 0;
   for (let i = 0; i < m.length; i += 3) {
     minX = Math.min(minX, m[i]);
     maxX = Math.max(maxX, m[i]);
