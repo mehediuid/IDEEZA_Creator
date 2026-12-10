@@ -91,6 +91,7 @@ import { useEditProductDetails } from "./edit-product-details";
 import { DeliverablesAccess } from "./product-deliverables";
 import { ClampedText, ConceptImage } from "./product-identity";
 import { ProductMenu } from "./product-menu";
+import { ProductPrintPlace } from "@/components/print/product-print-place";
 import { ProductRail } from "./product-rail";
 import { CreatorRailBlock, StoryRailBlock } from "@/components/marketplace/market-rail";
 import { MarketReportMenu } from "@/components/marketplace/report-menu";
@@ -475,6 +476,7 @@ function ProductPageBody({ id, productId, context }: { id: string; productId: st
             <DeliverablesAccess.Provider
               value={can(viewer, "deliverables.download", canCtxOf(view, viewer, { productId: product.id }))}
             >
+              <ProductPrintPlace project={project} product={product} on={ownerFacts && context === "project" && !market && !isPreview(viewer)}>
               <ProductTabs
                 key={`${product.id}:${version?.shown ?? 0}`}
                 slot={slot}
@@ -485,6 +487,7 @@ function ProductPageBody({ id, productId, context }: { id: string; productId: st
                 onTab={(tab) => router.replace(`${pathname}${withQuery(search, { tab })}`, { scroll: false })}
                 post={post ? { locked: (tab) => <LockedPiecePanel post={post} kind={tab} /> } : undefined}
               />
+              </ProductPrintPlace>
             </DeliverablesAccess.Provider>
           </div>
         }

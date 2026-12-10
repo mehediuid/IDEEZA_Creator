@@ -82,6 +82,8 @@ import { purchasedEarnHref } from "./earn/href";
 import { perTokenText } from "@/lib/market/resale-desk";
 import { usePurchased } from "./use-purchased";
 import { useCancelledUnitsReturn } from "@/components/manufacturing/units-return";
+import { PrintPlaceContext, type PrintPlace } from "@/components/print/print-place";
+import { PrintOverlay } from "@/components/print/print-overlay";
 
 const H2 = "text-xl font-bold leading-xl text-text-primary";
 const H3 = "text-lg font-semibold leading-lg text-text-primary";
@@ -135,6 +137,8 @@ function OpensAsProject({ href }: { href: string }) {
 
 type BodyProps = { p: PurchasedProject; buyer: DemoBuyer; initialTab: OfferTab | null };
 type ProductBuild = { job: BuildJob; bp: BuildProduct } | null;
+/** A Physical copy's print, before the page gives it a way to open. */
+type CopyPrint = Omit<PrintPlace, "open">;
 
 function SampleBody(props: BodyProps) {
   const m = sampleMarketOf(props.p.id);
@@ -429,9 +433,34 @@ function KindPanel({
     { label: "Paid", value: paidOf(lines) },
     { label: "Purchased from", value: p.creator },
   ];
+  // Print (owner, 2026-12-10): a Physical copy prints its product's case on your own printer, one unit a print,
+  // from the copy covering it with the most units left (not one for sale).
+  const printFor = (x: PostProduct, build: ProductBuild): CopyPrint | null => {
+    if (kind !== "physical" || !build) return null;
+    let best: { c: PurchaseLine["copies"][number]; units: CopyUnits } | null = null;
+    for (const l of lines) {
+      if (l.unitsPerCopy === null || (l.product !== null && l.product !== x.name)) continue;
+      for (const c of l.copies) {
+        if (c.listing) continue;
+        const units = copyUnitsOf(c.key, l.unitsPerCopy, buyer.id, log);
+        if (!best || units.left > best.units.left) best = { c, units };
+      }
+    }
+    if (!best) return null;
+    const { c, units } = best;
+    return {
+      projectId: p.id,
+      productId: x.id,
+      title: x.name,
+      units: {
+        left: units.left,
+        take: (n) => appendUnits({ id: `pr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`, copyKey: c.key, holder: buyer.id, units: n, at: Date.now() }),
+      },
+    };
+  };
   return (
     <div className="flex flex-col gap-10">
-      {covered.length > 0 && <ProductsView kind={kind} post={post} covered={covered} buildOf={buildOf} />}
+      {covered.length > 0 && <ProductsView kind={kind} post={post} covered={covered} buildOf={buildOf} printFor={printFor} />}
       <YourCopies
         projectId={p.id}
         projectName={p.name}
@@ -740,6 +769,7 @@ function ProductsView({
   covered,
   buildOf,
   productHref,
+  printFor,
 }: {
   kind: PurchaseKind;
   post: InnovationPost;
@@ -747,6 +777,8 @@ function ProductsView({
   buildOf: (i: number) => ProductBuild;
   /** A Main NFT's products are the buyer's: each opens in their project. */
   productHref?: (i: number) => string;
+  /** Where a Physical copy prints the product from (its units); none for other kinds. */
+  printFor?: (x: PostProduct, build: ProductBuild) => CopyPrint | null;
 }) {
   const [at, setAt] = React.useState(0);
   const cur = covered[Math.min(at, covered.length - 1)];
@@ -786,6 +818,7 @@ function ProductsView({
         build={buildOf(cur.i)}
         postTitle={post.title}
         href={productHref ? productHref(cur.i) : null}
+        print={printFor ? printFor(cur.x, buildOf(cur.i)) : null}
       />
     </section>
   );
@@ -799,13 +832,17 @@ function ProductDetail({
   build,
   postTitle,
   href,
+  print,
 }: {
   kind: PurchaseKind;
   product: PostProduct;
   build: ProductBuild;
   postTitle: string;
   href: string | null;
+  print: CopyPrint | null;
 }) {
+  const [printing, setPrinting] = React.useState(false);
+  const place = React.useMemo<PrintPlace | null>(() => (print ? { ...print, open: () => setPrinting(true) } : null), [print]);
   const pieces = build ? PIECES_OF[kind].filter((t) => build.bp.items.some((it) => it.kind === t.id)) : [];
   const tabs: TabDef<DetailTab>[] = [{ id: "overview", label: "Overview" }, ...pieces.map((t) => ({ id: t.id as DetailTab, label: t.label }))];
   const [tab, setTab] = React.useState<DetailTab>("overview");
@@ -857,7 +894,10 @@ function ProductDetail({
         <DeliverablesAccess.Provider value>
           {/* The files come from each copy's Download files, which takes a unit (owner, 2026-11-25): no piece download here. */}
           <PieceDownloads.Provider value={false}>
-            <ProductPiecePanel job={build.job} product={build.bp} kind={tab} chatHref={null} />
+            <PrintPlaceContext.Provider value={place}>
+              <ProductPiecePanel job={build.job} product={build.bp} kind={tab} chatHref={null} />
+            </PrintPlaceContext.Provider>
+            {printing && place && <PrintOverlay job={build.job} bp={build.bp} place={place} onClose={() => setPrinting(false)} />}
           </PieceDownloads.Provider>
         </DeliverablesAccess.Provider>
       ) : null}

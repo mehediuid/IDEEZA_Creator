@@ -41,6 +41,7 @@ import { ITEM_LABELS, type BuildItem, type BuildItemKind, type BuildJob, type Bu
 import { deriveAssembly, enclosureOnly } from "@/lib/three/assembly";
 import { cn } from "@/lib/utils";
 import { ConceptImage } from "./product-identity";
+import { PrintButton } from "@/components/print/print-button";
 
 /** Whether this viewer may take the firmware and the files away: the product page provides
  *  `can(viewer, "deliverables.download", view.canCtx)` (O12, P2-MARKETPLACE-21). */
@@ -103,6 +104,7 @@ export function ProductPiecePanel({
 /** The review's layout: the artifact, and the 260 px aside beside it once the
  *  page is 640 px wide; below that the aside stacks under it, full width. */
 function Split({ artifact, aside }: { artifact: React.ReactNode; aside: React.ReactNode }) {
+  if (aside === null) return <div className="min-w-0">{artifact}</div>;
   return (
     <div className="grid gap-8 [@container(min-width:640px)]:grid-cols-[minmax(0,1fr)_260px]">
       <div className="min-w-0">{artifact}</div>
@@ -376,18 +378,22 @@ function ModelTab({ job, product, kind }: { job: BuildJob; product: BuildProduct
               />
             ) : null}
             <p className="text-md text-text-secondary">The 3D model loads when you open it.</p>
-            <Button
-              hierarchy="secondary"
-              size="md"
-              onClick={() => setOpen(true)}
-              iconLeading={<Icon icon={ThreeDViewIcon} size={16} />}
-              className="[@media(pointer:coarse)]:min-h-[var(--touch-min)]"
-            >
-              View in 3D
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                hierarchy="secondary"
+                size="md"
+                onClick={() => setOpen(true)}
+                iconLeading={<Icon icon={ThreeDViewIcon} size={16} />}
+                className="[@media(pointer:coarse)]:min-h-[var(--touch-min)]"
+              >
+                View in 3D
+              </Button>
+              {kind === "3d" && <PrintButton job={job} product={product} />}
+            </div>
           </div>
         }
-        aside={<Covers kind={kind} job={job} product={product} ready />}
+        // The 3D Module tab is the model and Print, nothing under them (owner, 2026-12-10).
+        aside={kind === "3d" ? null : <Covers kind={kind} job={job} product={product} ready />}
       />
     );
   }
@@ -399,7 +405,7 @@ function ModelTab({ job, product, kind }: { job: BuildJob; product: BuildProduct
       <div ref={viewerRef} tabIndex={-1} role="region" aria-label={`${kind === "assembly" ? "Assembly" : "3D Module"} of ${product.name}`} className="outline-none">
         <ModelPanelLazy key={product.id} assembly={assembly} shellNote={shellNote} />
       </div>
-      <Covers kind={kind} job={job} product={product} ready />
+      {kind === "3d" ? <PrintButton job={job} product={product} className="self-start" /> : <Covers kind={kind} job={job} product={product} ready />}
     </div>
   );
 }
