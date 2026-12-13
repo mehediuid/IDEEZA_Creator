@@ -6,6 +6,20 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-122](#cl-122-small-fix-a-page-no-longer-scrolls-the-whole-window) | Small fix: a page no longer scrolls the whole window | 13 Dec 2026 | Not created yet | Not started |
+| [CL-121](#cl-121-the-creators-wallet-in-nft-details-and-changing-the-wallet-before-the-mint) | The creator's wallet in NFT details, and changing the wallet before the mint | 13 Dec 2026 | Not created yet | Not started |
+| [CL-120](#cl-120-verify-your-identity-before-buying-on-the-marketplace) | Verify your identity before buying on the marketplace | 13 Dec 2026 | Not created yet | Not started |
+| [CL-119](#cl-119-product-label-draft-public-or-private) | Product label: Draft, Public or Private | 13 Dec 2026 | Not created yet | Not started |
+| [CL-118](#cl-118-media-upload-and-delete-pictures) | Media: upload and delete pictures | 13 Dec 2026 | Not created yet | Not started |
+| [CL-117](#cl-117-several-networks-in-one-project) | Several networks in one project | 13 Dec 2026 | Not created yet | Not started |
+| [CL-116](#cl-116-legal-information-on-the-marketplace-product-page) | Legal information on the marketplace product page | 13 Dec 2026 | Not created yet | Not started |
+| [CL-115](#cl-115-auction-the-winner-claims-the-nft) | Auction: the winner claims the NFT | 13 Dec 2026 | Not created yet | Not started |
+| [CL-114](#cl-114-pause-and-resume-a-copys-sales) | Pause and resume a copy's sales | 13 Dec 2026 | Not created yet | Not started |
+| [CL-113](#cl-113-sales-on-marketplace-pages) | Sales on marketplace pages | 13 Dec 2026 | Not created yet | Not started |
+| [CL-112](#cl-112-views-and-appreciations-on-project-and-product-pages) | Views and appreciations on project and product pages | 13 Dec 2026 | Not created yet | Not started |
+| [CL-111](#cl-111-comments-on-project-and-product-pages) | Comments on project and product pages | 13 Dec 2026 | Not created yet | Not started |
+| [CL-110](#cl-110-the-app-on-the-project-page) | The app on the project page | 13 Dec 2026 | Not created yet | Not started |
+| [CL-109](#cl-109-download-the-files-you-made) | Download the files you made | 13 Dec 2026 | Not created yet | Not started |
 | [CL-108](#cl-108-3d-print-a-product-on-your-own-printer-from-its-3d-module-tab) | 3D print a product on your own printer, from its 3D Module tab | 10 Dec 2026 | Not created yet | Not started |
 | [CL-107](#cl-107-ai-questions-before-drawing-what-you-already-said-isnt-asked-again) | AI questions before drawing: what you already said isn't asked again | 10 Dec 2026 | Not created yet | Not started |
 | [CL-106](#cl-106-mobile-app-every-text-field-reads-at-14-px) | Mobile app: every text field reads at 14 px | 10 Dec 2026 | Not created yet | Not started |
@@ -141,9 +155,579 @@ docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 
 ---
 
+## CL-122 Small fix: a page no longer scrolls the whole window
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Every page inside the app's sidebar layout. It was seen on Explore marketplace sample pages and on Innovations posts.
+
+### What to build
+
+- [ ] The app's main scroll area is the one that scrolls. Hidden text meant only for screen readers (labels, "unread" notes, a comment box's hidden parts) must stay inside that area, so it can never make the whole browser window scroll.
+- [ ] Check: on a marketplace sample page and on an Innovations post, scroll to the bottom. The sidebar stays in place, and the window itself never scrolls.
+
+### Design
+
+- No visible change.
+
+### Screenshots
+
+No new screen.
+
+---
+
+## CL-121 The creator's wallet in NFT details, and changing the wallet before the mint
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Explore marketplace details pages (project, and sample projects), the box's **NFT details** and **View on blockchain**; and the wallet line in the mint review and in the Add to marketplace review.
+
+### What to build
+
+**Creator's wallet, so a buyer knows who is paid**
+
+- [ ] **NFT details** (the folded part of the buyer box, on the Main NFT tab and on every Physical NFT and Virtual NFT tab) gets a row **"Creator's wallet"** after the other facts: the wallet address shortened (for example "0x3f9a…c21d"), with a small copy button.
+- [ ] The copy button's tooltip and screen-reader name is "Copy the creator's wallet address". It copies the full address and the page says "Wallet address copied". If the browser refuses, it says "Couldn't copy the address. Try again."
+- [ ] **View on blockchain** ("On the blockchain") lists the same row, "Creator's wallet", with the same copy button: after "Held by" for a Main NFT, after "Your copies" for a Physical or Virtual NFT.
+- [ ] The creator's wallet is always the wallet the creator is paid to (the mint's Payout wallet). It does not change when the NFT is sold: "Held by" says who holds the NFT now.
+
+**Change the wallet before the mint**
+
+- [ ] The wallet that mints the NFT, and is paid for its sales, can be changed until the token is on the blockchain, and while the mint is lazy (the token is minted at the first sale). Once the token is on the blockchain it is fixed.
+- [ ] In the wallet line of the mint review ("You only sign — nothing is charged", or "Nothing is charged until you approve in your wallet"), and in the Add to marketplace review, a secondary small button **"Change wallet"** sits at the line's end while a wallet is connected. Wrap it under the line on a narrow screen.
+- [ ] It opens a menu of the wallet's accounts. Each row: the account's name, its shortened address as the hint, and a tick on the one in use.
+- [ ] Picking another account switches at once, with no extra confirm. The wallet line under the button follows the new account.
+- [ ] Picking the account already in use does nothing.
+- [ ] The button is hidden when no wallet is connected (the wallet dialog connects one when you sign).
+- [ ] The button is hidden in the Add to marketplace review when the project's token is already on the blockchain, and when you edit a listing that mints at once (On chain minting).
+- [ ] After a lazy mint, the project rail's **Payout wallet** row keeps its own change, as before. This entry adds nothing there.
+
+**Prototype only (nothing to build):** another creator's sample project has no mint record, so its row shows a fixed demo address for that creator; the accounts under Change wallet are the demo wallet's three accounts.
+
+### Design
+
+- NFT details row: the same label over value pair as the other facts (label sm text-tertiary, value md text-primary), the copy button a small ghost icon button (44 px touch size on a phone or a touch screen).
+- "On the blockchain" dialog: the address and its copy button on the value side of the row.
+- Change wallet: DS Button, secondary, size sm, with a DS Menu (aligned to the end) of the accounts.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![NFT details open on the marketplace page: Listing, Share, Royalties, Minting, Chain and Collection, then Creator's wallet 0x955d…ed95 with its copy button, and the toast Wallet address copied](docs/changelog/2026-12-13-gaps-creator-wallet-after.png)
+
+![The mint review's wallet line, You only sign — nothing is charged, Demo account 1 · 0x955d…ed95, with Change wallet open on Demo account 1, 2 and 3](docs/changelog/2026-12-13-gaps-change-wallet-after.png)
+
+---
+
+## CL-120 Verify your identity before buying on the marketplace
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Every Explore marketplace page (`/marketplace/…`, projects, products and samples), before the wallet's confirm. The phone app is not changed.
+
+### What to build
+
+**When it asks**
+
+- [ ] Before any paid purchase on Explore marketplace (Buy now, Place bid, Claim the NFT, and Buy on a copy a holder resells), an account that never verified its identity sees one dialog first. It asks once, then never again.
+- [ ] An account that is already verified goes straight to the wallet's confirm, as before. Signatures, listings and anything that is not a purchase or a bid never ask.
+- [ ] It uses the same identity record as Settings › Get paid. Verifying here counts for a withdrawal later, and verifying in Get paid counts here.
+
+**The dialog**
+
+- [ ] Title "Verify your identity to buy". Line under it: "IDEEZA checks who buys NFTs once. It takes a minute."
+- [ ] Footer: **Cancel** (ghost) and **Verify now** (primary), on the right. On a phone width the dialog rises from the bottom as a sheet.
+- [ ] **Verify now** shows the same Level 1 step as Settings › Get paid: legal name and country. The line changes to "Your legal name and country. Asked once: buying and withdrawing both count it."
+- [ ] The footer then reads **Cancel** and **Verify and continue**. The form's own errors show as in Get paid.
+- [ ] When it is done, the dialog closes and the wallet's confirm opens on the same page with the same pick (the same use, price and bid), nothing to choose again.
+- [ ] **Cancel**, Escape or a click outside leaves the page as it was. Nothing is bought, nothing is charged, and no error shows.
+
+### Design
+
+- DS ModalFrame, small (a sheet on a phone); primary buttons large, at least 44 px on a touch screen.
+- The identity form is the one Get paid already uses. Do not draw a second one.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The dialog Verify your identity to buy over the Physical NFT tab: IDEEZA checks who buys NFTs once. It takes a minute., with Cancel and Verify now](docs/changelog/2026-12-13-gaps-verify-identity-after.png)
+
+---
+
+## CL-119 Product label: Draft, Public or Private
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a product's page on the owner's side (`/projects/<id>/products/<product>`), the title row. This changes [CL-015](#cl-015-product-and-project-pages-the-missing-controls).
+
+### What to build
+
+**The label**
+
+- [ ] Beside the product's name, a small label with an icon: **Draft**, **Public** or **Private**. It is the same chip the project's header wears (same size, same tones).
+- [ ] **Draft** (neutral tone, circle icon) while the project is a draft, and also when the product was added after the project was published (it was not part of what went out).
+- [ ] **Public** (success tone, globe icon) when people can find the project: it is shared on Innovations, or its Main NFT or any of its Physical NFT or Virtual NFT copies is on Explore marketplace.
+- [ ] **Private** (success tone, lock icon) when the project is published but none of that is true.
+- [ ] Hover shows what it means, and screen readers hear it after the word:
+  - Draft: "Not published yet. Only you can see it."
+  - Public: "People can find it on Innovations or Explore marketplace."
+  - Private: "Published, but only you can see it."
+- [ ] The label shows on the owner's page only. Explore marketplace's page, an Innovations post's product page, a preview and every other viewer leave it out.
+- [ ] It follows the project. Publishing, sharing, listing or taking a listing off changes the word without a reload.
+- [ ] On a phone width the label wraps under the name when the name is long. It never cuts the name.
+
+### Design
+
+- DS Badge, the project header's chip: 22 px tall, text-sm (12 px) semibold, icon 12 px. Neutral for Draft, success for Public and Private.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![PlantPal's product page: the Public label beside its name, and 485 views · 41 appreciations under the build line](docs/changelog/2026-12-13-gaps-product-label-after.png)
+
+---
+
+## CL-118 Media: upload and delete pictures
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a project's page, **Media** tab (`/projects/<id>?tab=media`), the picture grid and its lightbox; the same pictures on Explore marketplace's page and as the project's cover. This changes [CL-015](#cl-015-product-and-project-pages-the-missing-controls).
+
+### What to build
+
+**Upload pictures**
+
+- [ ] The owner sees **Upload pictures** (secondary, small, with an upload icon) at the right of the grid's heading. With no pictures at all it sits in the empty state under "No pictures yet. Concept images from AI builds appear here, or upload your own." Other viewers see neither the button nor that line (they keep "No images yet — concept images from AI builds appear here.").
+- [ ] It takes PNG, JPG or WebP, up to 10 at a time, each up to 20 MB. A line under the button says "PNG, JPG or WebP, up to 10 at a time." until something needs saying.
+- [ ] Each picture is resized to at most 1,600 px on its longest side before it is kept (a bit smaller again if it is still over 1 MB).
+- [ ] While they upload the button reads "Uploading 1 picture" or "Uploading 3 pictures" and shows a spinner. When done, screen readers hear "{name} was added to Media." or "3 pictures were added to Media."
+- [ ] The picture's name is its file name without the extension, at most 60 characters. Its caption reads "{name} · Uploaded" (build pictures read "{name} · v2").
+- [ ] Uploaded pictures come first, newest first, then the build pictures. Once there are uploads the grid's heading reads **Pictures** (before: "From your builds"). A buyer's heading stays **Images**.
+- [ ] What can't go in is said in red under the button, in one line:
+  - More than ten: "Only the first 10 were added. Pick up to 10 at a time."
+  - A wrong type: "{file name} isn't a PNG, JPG or WebP."
+  - Too large: "{file name} is larger than 20 MB."
+  - Three files are named; after that "{n} more couldn't be added."
+  - A picture that couldn't be kept: "1 picture couldn't be kept. Try again." or "{n} pictures couldn't be kept. Try again."
+- [ ] An uploaded picture can be the cover, like a build picture (Use as cover / Stop using as cover). With no cover chosen and no build picture, the newest upload is the cover.
+
+**Delete a picture**
+
+- [ ] Every picture's top right has a small **Delete picture** icon button beside Use as cover (owner only; the lightbox shows the picture, not the button).
+- [ ] It opens a confirm: title "Delete this picture?", button **Delete picture**, then:
+  - an uploaded picture: "{name} will be removed from this project."
+  - a build picture: "{name} leaves Media. It stays in its build."
+- [ ] If it is the cover, the confirm adds "It is the cover now, so the next picture becomes the cover." (or, when it is the last one, "It is the cover now, so the project will have no cover picture."). Confirming moves the cover to the next picture.
+- [ ] A deleted build picture is hidden from Media, from the cover and from the marketplace page; it stays in its build.
+- [ ] After deleting, screen readers hear "{name} was deleted." or "{name} was taken off Media. It stays in its build."
+
+**Who can change pictures, and when**
+
+- [ ] Only the owner's own page. Explore marketplace's page, Preview as buyer and a contributor's preview show the pictures with no buttons.
+- [ ] A draft or a published project that is not for sale can be changed freely.
+- [ ] A live Buy now listing asks first: the pause confirm opens, as it does for the cover and for the name. An auction running, a project sold in full and a presell campaign refuse, and the red line under the button says why (the same lines as Use as cover).
+- [ ] The pictures are the project's: My projects cards, the marketplace page and Explore marketplace cards read the same cover and the same list.
+
+### Design
+
+- Upload pictures: DS Button secondary, size sm, upload icon 16 px. Delete: DS IconButton secondary sm, delete icon 16 px, on the same translucent surface as Use as cover, 8 px from the tile's corner; the two sit side by side.
+- Confirm: DS ConfirmDialog with the delete icon. Lines under the button: text-sm (12 px), secondary colour, red for what went wrong.
+- Touch targets are the touch minimum on a phone width.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The Media tab: Upload pictures at the heading's right, the red line old.gif isn't a PNG, JPG or WebP., uploaded pictures captioned Uploaded with Use as cover and Delete on each, and the build picture PlantPal · v1 as the cover](docs/changelog/2026-12-13-gaps-media-pictures-after.png)
+
+---
+
+## CL-117 Several networks in one project
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a project's page, **Network** tab (`/projects/<id>?tab=network`), and the Connection Map (`/projects/<id>/network`, with `?net=<id>` for a further network). The phone's network screen deletes only the network it shows.
+
+### What to build
+
+**More than one network**
+
+- [ ] A project can hold several networks. The first is made with **Create Network**, as before.
+- [ ] Once there is one, **Add network** (secondary, small, plus icon) sits at the right of the tab's heading. It opens the same Create Network steps for a further network, saved beside the others. The name field starts as "{project name} network 2" (3, 4 …).
+- [ ] The heading reads **Network** with one, and **Networks · 2** (3, 4 …) with more.
+- [ ] Each network is its own section, set apart by a hairline: its summary, its connections, its products and their roles, **View Network** and **Delete**.
+- [ ] **View Network** opens that network's Connection Map, where its settings are edited. The address carries which one; the first network needs no extra part.
+- [ ] A map address naming a network that doesn't exist opens the first one.
+
+**Delete a network**
+
+- [ ] **Delete** (ghost, small, trash icon) beside View Network. It asks: title "Delete {network name}?" ("Delete Unnamed Network?" with no name), button **Delete network**, and "Its connections, roles and product settings go. The products themselves and the project's other networks stay as they are."
+- [ ] Deleting from the Connection Map takes you back to the project's Network tab. With other networks left, they stay.
+- [ ] Deleting the last one brings back the empty state with **Create Network**.
+
+**Who sees what**
+
+- [ ] Add network and Delete are for someone who can manage the network. A locked project (sold in full, a presell campaign) and Preview as buyer show every network read-only: summary, connections, products and roles, with no View Network, Add network or Delete. With none: "This project has no network."
+- [ ] Surfaces that read "the network" (the phone, the AI build, the product page's Network row, tutorials) keep reading the first network.
+
+### Design
+
+- Add network: DS Button secondary sm, plus icon 16 px. Delete: DS Button ghost sm. Confirm: DS ConfirmDialog with the trash icon. Sections after the first sit 48 px below the one above, under a 1 px border with 16 px padding.
+- Touch minimum height on a phone width.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The Network tab headed Networks · 2 with Add network: Sleep-stage ring and Sleep-stage ring network 2, each with Delete and View Network, its connections and its products](docs/changelog/2026-12-13-gaps-networks-after.png)
+
+---
+
+## CL-116 Legal information on the marketplace product page
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Explore marketplace › a project's product page (`/marketplace/<project>/products/<product>`), the rail. This changes [CL-104](#cl-104-marketplace-page-the-creators-rights-and-the-holder-benefits-as-a-buyer-reads-them).
+
+### What to build
+
+- [ ] The rail of a product page on Explore marketplace gets the **Legal information** block of its project, the same block the project page shows: each Patent, Copyright and Trademark as the creator typed it (a trademark's attorney on its own line, a right with a link opens its link), then "As stated by the creator — not verified."
+- [ ] Place: the last block in the rail, after the product's Specs and Build check.
+- [ ] It shows only when the project has rights. With none, nothing shows, and there is no "Add a right" for a visitor.
+- [ ] A product has no rights of its own: the block is the project's. It is only on Explore marketplace. The owner's own product page and the Innovations post's product page are not changed.
+
+### Design
+
+- The same rail block as the project page's Legal information. No new component.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![PlantPal's product page on Explore marketplace: the rail's Sales (1 sale), Specs and Build check, then Legal information with the patent US 11,234,567 B2 and As stated by the creator — not verified.](docs/changelog/2026-12-13-gaps-legal-product-after.png)
+
+---
+
+## CL-115 Auction: the winner claims the NFT
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Explore marketplace › a project with an ended auction (the buyer box); the bell; Earn › Sell (the Main NFT tile); the project header's status line. This changes [CL-016](#cl-016-marketplace-safer-auctions-and-listings) and [CL-028](#cl-028-earn--sell-one-board-for-everything-you-sell).
+
+### What to build
+
+**Who wins**
+
+- [ ] When an auction ends with bids, the winner is the highest bid (the earliest one on a tie) whose wallet still covers the bid and the network fee. It is the same rule the creator's Close uses.
+- [ ] The winner or the creator can complete the sale, whichever comes first. It can never happen twice. If the creator closed it, or another bid wins now, the claim stops with "The creator closed this auction before you claimed it." or "Another bid wins this auction now."
+
+**The winner's buy box**
+
+- [ ] Instead of the bid form: "You won the auction" (success ink), then "Your winning bid of {amount} pays for it. Claim the NFT to sign and get {the whole project | n% of the project}."
+- [ ] One primary full-width button **"Claim the NFT"** (44 px). It opens the wallet's confirm titled "Claim the NFT" with the project and share, "Winning bid", what happens to the token (minted on this sale for a lazy mint, otherwise moved to the winner's wallet), "Paying from" the wallet, and the fee note. The held bid is what is paid, so nothing is charged twice.
+- [ ] After it is signed the box shows "Claimed. You own {n}% of {project}. {Token} was minted to / moved to {name}'s wallet." The sale appears everywhere a sale appears: Purchased, Sales, both wallets, and the creator's Earn.
+- [ ] The button holds while the wallet request is open (so it cannot be pressed twice).
+- [ ] Before the winner has the identity check, the Claim button asks for it first (see [CL-120](#cl-120-verify-your-identity-before-buying-on-the-marketplace)).
+
+**Everyone else**
+
+- [ ] Another visitor reads "The auction ended. {winner} won it." and "Winning bid {amount}." If they bid: "Your bid is back in your wallet."
+- [ ] A visitor who is only previewing the page as a buyer reads who won, with no button.
+- [ ] Nobody bid: "Ended with no bids." No bid could be paid: "The auction ended without a sale: no bid could be paid." Both are as before.
+
+**The bell, and the creator**
+
+- [ ] The bell gets one notice per ended auction that has a bid and is not sold yet: tag "Marketplace · Auction", title "You won the auction for {project}", body "{winner} · winning bid {amount} · Claim the NFT", opening the project's marketplace page. It is urgent, said once, and gone once the NFT is sold.
+- [ ] The creator reads, in the project header's status line: "Auction ended · waiting for {winner} to claim, or close it". With no bid it stays "Auction ended · close it to settle".
+- [ ] The creator's Main NFT tile in Earn › Sell shows the chip **Ended** (warning), the price is the top bid, and the line under it reads "Waiting for {winner} to claim". The tile carries the "ending soon" attention mark.
+- [ ] The creator's own Close still works as before.
+
+**Prototype only (nothing to build):** the winner is one of the demo buyers, and the bell shows the notice in the same browser for any demo account.
+
+### Design
+
+- The winner's buy box: success-ink semibold line, md secondary text, then the primary lg button, 44 px high.
+- The creator's chip is the Sell board's own warning chip.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The winner's buy box after an auction: Winning bid 0.1 ETH, Ended Dec 13, 2026, You won the auction, and the button Claim the NFT](docs/changelog/2026-12-13-gaps-auction-claim-after.png)
+
+---
+
+## CL-114 Pause and resume a copy's sales
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Earn › Sell (each Physical NFT and Virtual NFT use of a project or product), and Explore marketplace details pages (the buyer box, the page header, the product card line). This changes [CL-028](#cl-028-earn--sell-one-board-for-everything-you-sell) and [CL-049](#cl-049-explore-marketplace-details-the-same-page-and-rail-everywhere).
+
+### What to build
+
+**The creator pauses a copy**
+
+- [ ] Each listed Physical NFT or Virtual NFT use (Personal use, Business use) gets a secondary button **"Pause sales"** after Edit, Remove listing and Add copies. Nothing to sign and no dialog: it is one click.
+- [ ] A paused use shows a warning badge **"Paused"** in its head, and the line "Paused {date}. Buyers see it on Explore marketplace, but can't buy it until you resume." The button now reads **"Resume sales"**.
+- [ ] A live announcement says "{Use} paused. Buyers see it, but can't buy it until you resume." / "{Use} is on sale again."
+- [ ] Editing a paused use keeps it paused. Only Resume sales puts it back on sale, at the same terms.
+- [ ] The button is hidden while the project is sold in full (the copies are off the marketplace then).
+- [ ] If the save fails, the error shows in a banner above the uses and no change is made.
+- [ ] On the Earn › Sell board, a copy tile whose every use still for sale is paused shows the chip **"Paused"** (warning) instead of "On sale". Sold-out uses do not count.
+
+**What a buyer sees**
+
+- [ ] The paused use stays in the Use rows, greyed and unpickable, with the word **"Paused"** where its price was. Under the rows: "Paused by the creator — it can't be bought right now."
+- [ ] If a buyer already has the purchase dialog open when the creator pauses it, the buy stops with the same line.
+- [ ] The buyer box opens on a use that is not paused when there is one.
+- [ ] The product card's sale line ("Physical NFT on sale · from 0.008 ETH") ignores paused uses. With only paused uses it shows no sale line.
+- [ ] The phone app's Use rows (product Buy a copy sheet and a project's copies) show the same greyed "Paused".
+
+**A paused Main NFT, while copies are on sale**
+
+- [ ] Copies sell on their own. While the Main NFT listing is paused but at least one Physical NFT or Virtual NFT use is on sale (not paused, not sold out), the project's marketplace page stays open for everyone.
+- [ ] The **Main NFT** tab says "Paused by the creator — it can't be bought right now." The copies can be bought.
+- [ ] In the page header the status line beside the Paused chip reads, for everyone but the owner, "The creator paused the Main NFT for now". The owner still reads their own step (relist it).
+- [ ] When the Main NFT is paused and nothing is on sale, the page still reads "This project is off the marketplace for now", as before. A holder of the project still gets the page.
+
+### Design
+
+- Pause sales / Resume sales: DS Button, secondary, md, 44 px on a touch screen, in the row of Edit · Remove listing · Add copies.
+- "Paused": DS Badge, warning tone. The greyed Use row is the disabled Radio row used for Sold out.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Earn › Sell, Physical copies of the whole project: Personal use with the Paused badge, the line Paused Dec 13, 2026. Buyers see it on Explore marketplace, but can't buy it until you resume., and the button Resume sales](docs/changelog/2026-12-13-gaps-pause-sales-after.png)
+
+![The Physical NFT tab on Explore marketplace: Personal use greyed with Paused where its price was, Business use picked at 0.04 ETH, and the line Paused by the creator — it can't be bought right now.](docs/changelog/2026-12-13-gaps-paused-copy-after.png)
+
+![Smart Plant Pot on Explore marketplace while its Main NFT is paused: the Paused chip and The creator paused the Main NFT for now, and the Physical NFT tab still selling Personal use at 0.03 ETH with Buy now](docs/changelog/2026-12-13-gaps-paused-main-after.png)
+
+---
+
+## CL-113 Sales on marketplace pages
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Explore marketplace › a project's page, a project's product page, and a sample project's page, the rail. This changes [CL-049](#cl-049-explore-marketplace-details-the-same-page-and-rail-everywhere).
+
+### What to build
+
+**The block**
+
+- [ ] A rail block **"Sales"** shows who bought, for every visitor. Place: after Creator and On Innovations, before the page's facts (Details, Legal information, Project log).
+- [ ] Heading "Sales", with the count beside it: "1 sale", "3 sales".
+- [ ] One row per sale, newest first. Left to right: the person's DS Avatar (small, their initials), their **name** (semibold; a link to their profile, like every name in the app) over **what they bought** (12 px, secondary), then the **price** (for example "0.05 ETH") over the **date**, right-aligned.
+- [ ] What they bought, in the marketplace's words: "Main NFT" (a whole-project Main NFT), "Main NFT · 25%" (a share), "Physical NFT · Personal use", "Virtual NFT · Business use". On a project page a copy of one product also names the product ("Virtual NFT · Personal use · Smart Plant Pot"). A copy bought from a holder reads "Physical NFT · bought from Leo".
+- [ ] Five rows show first. With more, a secondary button **"Show all {n}"** opens a dialog titled "Sales", described "{n} sales of {name}, newest first.", with every row.
+- [ ] No sales, no block, and no hairline is left behind.
+- [ ] The list has the screen-reader label "Sales of {name}" (in the dialog "Every sale of {name}").
+- [ ] No payouts, fees or wallet addresses in it. It is the public face of the owner's sales.
+
+**Which sales**
+
+- [ ] A project page: every sale of the project (its Main NFT, its whole-project copies, its products' copies, and resales of any of them).
+- [ ] A product page: only that product's copies and their resales. The block is titled with the product's name in its label.
+- [ ] A sample project (another creator's): the purchases made of it in this browser, and the resales of its copies. A sample's product pages have no Sales block (a sample sells copies of the whole project).
+- [ ] The owner's own page keeps Earn › Money › Sales, which is unchanged. The block is for Explore marketplace only, not for the owner's page or the Innovations post.
+
+### Design
+
+- The rail block frame used by Creator and On Innovations (RailBlock), with the count as its quiet meta.
+- Names md semibold, what-line and date sm, prices md medium with tabular numbers.
+- Show all: DS Button, secondary, md, 44 px on a phone. The dialog is the DS ModalFrame, small.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The Sales block on Smart Plant Pot's marketplace page: 5 sales, each with the person, what they bought (for example Virtual NFT · Personal use · PlantPal), the price and the date](docs/changelog/2026-12-13-gaps-sales-block-after.png)
+
+---
+
+## CL-112 Views and appreciations on project and product pages
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a project's page header on the owner's side and on Explore marketplace (`/projects/<id>`, `/marketplace/<id>`); a product's page header (`/projects/<id>/products/<product>`, `/marketplace/<id>/products/<product>`); product cards on the Products tab; **My projects** cards (`/projects`); a sample's pages on Explore marketplace. This changes [CL-018](#cl-018-marketplace-details-a-shop-page-with-one-buy-box) and [CL-029](#cl-029-innovations-post-the-story-page-with-an-on-marketplace-card).
+
+### What to build
+
+**The counts line**
+
+- [ ] One quiet line: an eye and "1.2k views", then a heart and "84 appreciations" ("1 view", "1 appreciation"). Numbers use the app's short form (1.2k).
+- [ ] With no views and no appreciations it says only "No views yet".
+- [ ] It sits under the title on a project's and a product's page, at the foot of each product card on the Products tab, and under the facts on each My projects card.
+- [ ] The line is the same count as the item's Innovations post: a project is counted once, wherever it is shown, and its product cards count that product.
+- [ ] Not shown while only the maker can see the project (a Draft, or Private and not shared on Innovations). My projects cards then carry no line.
+- [ ] Until the counts are read the line keeps its height and shows nothing, so the page does not jump.
+
+**How a view is counted**
+
+- [ ] A visit to the item's page on Explore marketplace, or to a sample's page, adds one view, **at most once a day** for each person on each item. Coming back the next day adds one more.
+- [ ] The owner's own views never count: not on their own project or product page, and not when they look at their own project on Explore marketplace.
+- [ ] A product never shows more views or appreciations than its project.
+
+**Appreciate on Explore marketplace**
+
+- [ ] On a project's and a product's page on Explore marketplace (and a sample's), **Appreciate** sits in the title row beside Share: a heart and "Appreciate", which turns to "Appreciated" (pressed, on the brand tint) when pressed. Pressing again takes it back.
+- [ ] It is the post's own Appreciate, in a quiet tone: it adds to the same count. The buy box keeps the page's one brand-filled button.
+- [ ] The owner never sees it on their own pages.
+- [ ] If the choice can't be kept: "Couldn't save that in this browser. Try again."
+
+**Not shown here**
+
+- [ ] XP is not shown with projects or products. XP lives only in the avatar menu's XP.
+
+**Prototype only (nothing to build):** the four demo projects start with seeded numbers so a new account does not read zero, and the owner's own project on Explore marketplace counts a view, because the prototype shops there as a demo buyer.
+
+### Design
+
+- Counts line: text-sm (12 px), secondary colour, icons 14 px (eye, heart; the heart is heavier once you appreciated), items 6 px apart. Heights stay at 20 px.
+- Appreciate: the Innovations post's Appreciate button, size sm, secondary hierarchy, heart 14 px, no count inside it (the counts line says how many).
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Smart Plant Pot on Explore marketplace: Appreciate beside Share in the title row, and 883 views · 71 appreciations under the listing line](docs/changelog/2026-12-13-gaps-views-appreciate-after.png)
+
+---
+
+## CL-111 Comments on project and product pages
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a project's page on the owner's side and on Explore marketplace (`/projects/<id>`, `/marketplace/<id>`), a product's page in every place it opens (the owner's, Explore marketplace's, the Innovations post's), and a sample project's and product's pages on Explore marketplace. This changes [CL-029](#cl-029-innovations-post-the-story-page-with-an-on-marketplace-card).
+
+### What to build
+
+**One conversation per project, one per product**
+
+- [ ] A project's page ends with a **Comments** section: the same section the Innovations post has (DS M100 Comments). It is the **same conversation** as the project's Innovations post, so a comment written on the post shows on the project's pages and the other way round. Sharing the project never loses or moves a comment.
+- [ ] A product has its own conversation, shown on its page wherever it opens: the owner's page, Explore marketplace and the post's product page.
+- [ ] A sample's pages on Explore marketplace show the post's own conversation; its products have theirs.
+- [ ] The section sits at the end of the main column, under the tabs, set apart by a hairline, with the page's usual toast: "Comment posted", "Comment deleted · Undo", "Link copied".
+
+**What it says**
+
+- [ ] Heading: "No comments yet" with none, else "{n} Comment" / "{n} Comments" with the sort.
+- [ ] The empty line reads "Share what you think about this project." on a project and "Share what you think about this product." on a product. The box says "Write a comment…".
+- [ ] "Copy link" points to the page the person is on (the project's, the product's or the post's), then `#comment-<id>`.
+
+**Who can do what**
+
+- [ ] Everyone who can open the page can comment, reply, appreciate a comment and report one, as on the post.
+- [ ] The maker, on their own project and its products, can also hide and delete others' comments, as on their post.
+- [ ] A project only its maker can see (a Draft, or Private and not shared on Innovations) has no Comments section: nobody else can read it.
+- [ ] The project's shared chip ("Shared") and the post's links count the same conversation. The product's comment count on its post page links to the product's own Comments section on that page.
+
+### Design
+
+- The post's Comments section, unchanged (DS M100). The section is a 1 px hairline above, 48 px padding, 64 px under the tabs on the project page.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Comments at the end of the Smart Plant Pot project page: 2 Comments sorted Top, one written on its Innovations post and one on the project page, then Who can comment: Anyone and the comment box](docs/changelog/2026-12-13-gaps-comments-after.png)
+
+---
+
+## CL-110 The app on the project page
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the project page's right rail on the owner's side and on Explore marketplace (`/projects/<id>`, `/marketplace/<id>`), after the facts and before Legal; Messages (`/messages/new`). This changes [CL-049](#cl-049-explore-marketplace-details-the-same-page-and-rail-everywhere).
+
+### What to build
+
+**The App block**
+
+- [ ] Once the project has a **built app** (made with project ⋯ Add App), the rail shows an **App** block with the app's name, a phone icon, and "Version 1.0 · 1 KB" (its version and size). A project with no app, or an app not built yet, shows no block.
+- [ ] The Smart Plant Pot demo project has a sample app, "PlantPal", "Sample app · Prototype only". Other apps carry a neutral **Prototype only** tag.
+- [ ] Beside the page the button fills the rail's width. Once the rail sits under the page it keeps its own width.
+
+**Who sees which button**
+
+- [ ] **The owner**, and a buyer who **holds an NFT of the project** (its Main NFT, or a Physical NFT or Virtual NFT copy of the project or of one of its products): **Download app (.apk)**, secondary, with a download icon.
+- [ ] **Anyone else on Explore marketplace**: **Ask the owner for the app**, secondary, with a message icon. It opens a conversation with the creator about the project, with "Could you share the {project name} app?" already typed in the box. It is not sent until the person presses Send, also when a conversation with that creator already exists.
+- [ ] **Preview as buyer** and a contributor's preview: the facts and "The owner and anyone who holds an NFT of this project can download it.", with no button.
+- [ ] Held rights are the viewer's own (a buyer who holds one sees Download app, as the owner does).
+
+**Prototype only (nothing to build):** the App Builder makes no installable Android app yet, so **Download app (.apk)** gives a small text file named like "plantpal-1-0-sample.apk" that says what it is. The real product hands out the built app.
+
+### Design
+
+- A rail block (title "App", the app's name beside it): 32 px rounded tile with the phone icon (18 px), name text-md (14 px) semibold, version line text-sm (12 px) secondary. Buttons: DS Button secondary md. Touch minimum height on a phone width.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The project rail's App block: a phone icon, PlantPal, Version 1.0 · 180 bytes, Sample app · Prototype only, and the button Download app (.apk)](docs/changelog/2026-12-13-gaps-app-block-after.png)
+
+---
+
+## CL-109 Download the files you made
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a product's page, **PCB** tab and **3D Module** tab (`/projects/<id>/products/<product>?tab=pcb` and `?tab=3d`); the project page's ⋯ menu (`/projects/<id>`). This changes [CL-015](#cl-015-product-and-project-pages-the-missing-controls) and [CL-108](#cl-108-3d-print-a-product-on-your-own-printer-from-its-3d-module-tab).
+
+### What to build
+
+**PCB tab: Download production files**
+
+- [ ] Under **Downloads**, a secondary button **Download production files** with the line "Gerber layers, drill files, pick-and-place and the parts list, in one .zip."
+- [ ] It gives one .zip, `<product>-production-files.zip`, holding a folder `<product>-production` with, for the board the build drew:
+  - Gerber layers in millimetres: top and bottom copper, solder mask, paste and silkscreen, and the board outline (nine `.gbr` files);
+  - Excellon drill files: plated holes and unplated holes (`-PTH.drl`, `-NPTH.drl`);
+  - the pick-and-place file (`-pick-and-place.csv`);
+  - the parts list (`-bom.csv`) when the parts list is ready;
+  - a `README.txt` that lists the files, the board size, the part count and the holes.
+- [ ] While the board is not there the button stays, disabled, with the reason under it: "Ready once the PCB is built." / "The PCB didn't finish. Try it again in the chat." / "This product has no PCB."
+- [ ] A board with no parts says "This board has no parts on it yet, so there are no files to make." If making the files fails: "The production files couldn't be made. Try again." (red).
+- [ ] Shown only to someone who may take the product's files (the owner, a holder of a Physical NFT or Virtual NFT on the Purchased page). Everyone else sees no button.
+
+**3D Module tab: Download 3D model (.glb)**
+
+- [ ] Beside **3D print** (and on the empty-model card beside View in 3D), a secondary button **Download 3D model (.glb)** with a download icon. It shows a spinner while the file is fetched.
+- [ ] It shows only when the build made a real 3D model of this product, and only for someone who may take the files. A product with no real model, or a stand-in model, has no button.
+- [ ] If the file can't be fetched: "The 3D model couldn't be downloaded. Try again." (red).
+
+**Project ⋯ menu: Download all files**
+
+- [ ] A row **Download all files** with "Every product's files in one .zip", under Send to manufacturing, in the owner's ⋯ menu.
+- [ ] It gives one .zip, `<project>-all-files.zip`, with a folder per project product (name made safe; two products with one name get "-2"). Each folder holds what the product's page offers: the firmware project in `firmware/` (or the single sketch), the parts list, the netlist, the 3D model (`.glb`) when real, and the production files in `production/`. Products that were removed from the project are left out.
+- [ ] Screen readers hear "Getting the files ready…" and then "Downloaded every file of {project name}.", or "There were no files to download yet.", or "Downloaded. A 3D model couldn't be added; try again for it.", or "The files couldn't be downloaded. Try again."
+- [ ] While no product has anything built, the row is greyed with "Nothing is built yet. Files come once a product is built."
+
+### Design
+
+- Buttons: DS Button secondary md; reason and helper lines text-sm (12 px), secondary colour (red for an error). Download icon 16 px. Touch minimum height on a phone width.
+- ⋯ row: the menu's usual row with icon, label and one line under it.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![PlantPal's PCB tab: the board drawing, and under Downloads the buttons Download netlist (CSV) and Download production files, with the line Gerber layers, drill files, pick-and-place and the parts list, in one .zip](docs/changelog/2026-12-13-gaps-production-files-after.png)
+
+![Smart Plant Pot's ⋯ menu open: Edit name and description, View post, Send to manufacturing, Download all files with Every product's files in one .zip, Delete project greyed, and Put in a presell campaign; the header shows 882 views and 71 appreciations](docs/changelog/2026-12-13-gaps-download-all-after.png)
+
+---
+
 ## CL-108 3D print a product on your own printer, from its 3D Module tab
 
 **In the prototype:** 10 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-109](#cl-109-download-the-files-you-made)** (13 December 2026): the 3D Module tab also has Download 3D model (.glb) beside 3D print when the build made a real model. Build that from CL-109.
 
 **Screen:** a product page's 3D Module tab (`/projects/<id>/products/<productId>?tab=3d`), the product's 3D print page (`/projects/<id>/products/<productId>/print`), and a bought Physical NFT copy's 3D model tab on the Purchased page (`/projects/purchased/<id>`). Website only: the mobile app has no 3D print.
 
@@ -463,6 +1047,8 @@ A new feature, so there is no before.
 ## CL-104 Marketplace page: the creator's rights and the holder benefits, as a buyer reads them
 
 **In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-116](#cl-116-legal-information-on-the-marketplace-product-page)** (13 December 2026): a product's page on Explore marketplace shows the project's Legal information block at the end of its rail. Build that from CL-116.
 
 **Screen:** Explore marketplace › a project's details page (`/marketplace/<project>`), web: the title's status row and the rail's **Legal information** block. This changes [CL-018](#cl-018-marketplace-details-a-shop-page-with-one-buy-box) and [CL-049](#cl-049-explore-marketplace-details-the-same-page-and-rail-everywhere).
 
@@ -4239,6 +4825,8 @@ A new feature, so there is no before.
 
 **In the prototype:** 25 November 2026 · **Jira:** not created yet · **Production:** Not started
 
+**Changed by [CL-110](#cl-110-the-app-on-the-project-page), [CL-113](#cl-113-sales-on-marketplace-pages) and [CL-114](#cl-114-pause-and-resume-a-copys-sales)** (13 December 2026): the rail gets an App block and a Sales block, and a paused Main NFT no longer hides the page while a copy is on sale. Build that from CL-110, CL-113 and CL-114.
+
 **Changed by [CL-104](#cl-104-marketplace-page-the-creators-rights-and-the-holder-benefits-as-a-buyer-reads-them)** (9 December 2026): the Legal information block's note reads "As stated by the creator — not verified." for a buyer. Build that from CL-104.
 
 **Screen:** Explore marketplace › every details page: a project (`/marketplace/<project>`) and a product (`/marketplace/<project>/products/<product>`), for every project on the marketplace. Web.
@@ -5553,6 +6141,8 @@ One AI video takes minutes, and a project with 5 products needs 6 of them (one p
 
 **In the prototype:** 13 October 2026 (written into this changelog on 18 November 2026) · **Jira:** [PR-9662](https://ideeza.atlassian.net/browse/PR-9662) · **Production:** Not started
 
+**Changed by [CL-111](#cl-111-comments-on-project-and-product-pages) and [CL-112](#cl-112-views-and-appreciations-on-project-and-product-pages)** (13 December 2026): the post's comments are the same conversation as the project's own pages, each product has its own, and its views and appreciations are the count the project's pages and cards show. Build that from CL-111 and CL-112.
+
 **Screen:** Innovations › a post, `/innovations/<post>`, and a product of the post, `/innovations/<post>/products/<product>`. The post is where a shared project is shown, learned from and talked about. Buying happens only on its Marketplace page ([CL-018](#cl-018-marketplace-details-a-shop-page-with-one-buy-box)).
 
 ### What to build
@@ -5605,6 +6195,8 @@ On main since 13 October 2026, so there is no Before.
 ## CL-028 Earn › Sell: one board for everything you sell
 
 **In the prototype:** 18 November 2026 · **Jira:** [PR-9660](https://ideeza.atlassian.net/browse/PR-9660) · **Production:** Not started
+
+**Changed by [CL-114](#cl-114-pause-and-resume-a-copys-sales) and [CL-115](#cl-115-auction-the-winner-claims-the-nft)** (13 December 2026): each Physical NFT and Virtual NFT use has Pause sales and Resume sales, and an ended auction's Main NFT tile reads Waiting for the winner to claim. Build that from CL-114 and CL-115.
 
 **Changed by [CL-101](#cl-101-earn--sell-nft-details-and-update-nft-when-the-project-has-changed) and [CL-102](#cl-102-presell-campaign-the-project-is-locked-and-everyone-sees-why)** (9 December 2026): the Main NFT panel has NFT details with Update NFT, and a presell campaign locks the board's tiles that aren't on sale. Build those parts from CL-101 and CL-102.
 
@@ -6071,6 +6663,8 @@ Demo stand-ins (prototype only): the Testnet demo strip above the grid and on ev
 
 **In the prototype:** 17 November 2026 · **Jira:** [PR-9661](https://ideeza.atlassian.net/browse/PR-9661) · **Production:** Not started
 
+**Changed by [CL-111](#cl-111-comments-on-project-and-product-pages) and [CL-112](#cl-112-views-and-appreciations-on-project-and-product-pages)** (13 December 2026): the page has a views and appreciations line, Appreciate beside Share, and Comments at the end. Build that from CL-111 and CL-112.
+
 **Changed by [CL-102](#cl-102-presell-campaign-the-project-is-locked-and-everyone-sees-why) and [CL-104](#cl-104-marketplace-page-the-creators-rights-and-the-holder-benefits-as-a-buyer-reads-them)** (9 December 2026): a project in a presell campaign shows the buyer its banner; the Utility NFT pill shows after the status chip; the note under the rights names the creator. Build those parts from CL-102 and CL-104.
 
 **Changed by [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules)** (29 November 2026): the **Team** tab is named **Contributors** and lists the name and role of the people with access now (requests, invites and ended access aren't shown or counted). It was never built: build CL-059.
@@ -6231,6 +6825,8 @@ No screenshot: the change lives in dialogs and disabled rows; What to build list
 
 **In the prototype:** 17 November 2026 · **Jira:** not created yet · **Production:** Not started
 
+**Changed by [CL-115](#cl-115-auction-the-winner-claims-the-nft)** (13 December 2026): once an auction ends with a bid, the winner can claim the NFT themselves (You won the auction, Claim the NFT) and the creator's Close stays. Build that from CL-115.
+
 **Screen:** web app. The phone app (`/m`) is not part of this entry.
 - Explore marketplace, a project's page (`/marketplace/<id>`): the Main NFT's **Buy now**, the auction card, the copy offers.
 - Explore marketplace, a product's page (`/marketplace/<id>/products/<productId>`): the copy offers.
@@ -6288,6 +6884,8 @@ No screenshot: the change lives in dialogs and disabled rows; What to build list
 ## CL-015 Product and project pages: the missing controls
 
 **In the prototype:** 17 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Changed by [CL-109](#cl-109-download-the-files-you-made), [CL-111](#cl-111-comments-on-project-and-product-pages), [CL-112](#cl-112-views-and-appreciations-on-project-and-product-pages), [CL-118](#cl-118-media-upload-and-delete-pictures) and [CL-119](#cl-119-product-label-draft-public-or-private)** (13 December 2026): the project's ⋯ menu has Download all files, the PCB tab Download production files and the 3D Module tab Download 3D model (.glb); the pages show views and appreciations and end with Comments; the Media tab uploads and deletes pictures; a Draft, Public or Private label sits beside the product's name. Build that from CL-109, CL-111, CL-112, CL-118 and CL-119.
 
 **Screen:** web app. The phone app (`/m`) is not part of this entry.
 - Product page, owner's view (`/projects/<id>/products/<productId>`): the ⋯ menu beside **Open in editor**, the description under the title, the new **Sales** tab (`?tab=customers`), the Specs block in the right rail, and the 3D Module tab (`?tab=3d`).

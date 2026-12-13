@@ -18,6 +18,7 @@
 // nothing from contributors.ts, which builds on it.
 
 import { dateText } from "../freelance/money";
+import { checkVesting, type Vesting, type VestingRow } from "./vesting";
 import type {
   AccessEvent,
   AccessEventKind,
@@ -426,13 +427,16 @@ export type InviteInput = {
   /** YYYY-MM-DD, or "" for no end date. */
   expires: string;
   share: string;
+  /** An Owner's vesting rows while Enable vesting is on; null or absent while it is off. */
+  vesting?: VestingRow[] | null;
 };
-export type InviteField = "role" | "email" | "share" | "modules" | "expires";
+export type InviteField = "role" | "email" | "share" | "vesting" | "modules" | "expires";
 export type InviteValue = {
   name: string;
   email: string;
   role: ContributorRole;
   share: number;
+  vesting?: Vesting;
   access?: AccessLevel;
   modules?: ModuleId[];
   expiresAt?: number;
@@ -443,7 +447,7 @@ export type InviteCheck =
   | { ok: true; value: InviteValue }
   | { ok: false; errors: Partial<Record<InviteField, string>>; first: InviteField };
 
-const INVITE_ORDER: readonly InviteField[] = ["role", "email", "share", "modules", "expires"];
+const INVITE_ORDER: readonly InviteField[] = ["role", "email", "share", "vesting", "modules", "expires"];
 
 /** The Add form's checks, in the form's order. `people`: who an email can belong to; `max`: the most
  *  rows a project holds; `maxShare`: what an Owner can be given (Splits' maxShareFor). */
@@ -470,6 +474,12 @@ export function checkInvite(
     if ("error" in s) errors.share = s.error;
     else share = s.share;
   }
+  let vesting: Vesting | undefined;
+  if (input.role === "coOwner" && input.vesting) {
+    const v = checkVesting(input.vesting, share);
+    if (!v.ok) errors.vesting = v.error;
+    else vesting = v.vesting;
+  }
   const choices = input.role ? accessChoicesOf(input.role) : [];
   const access = choices.includes(input.access) ? input.access : choices[0];
   if (access) {
@@ -489,6 +499,7 @@ export function checkInvite(
       email,
       role: input.role,
       share,
+      ...(vesting ? { vesting } : null),
       ...(access ? { access, modules: access === "edit" ? orderModules(input.modules) : undefined } : null),
       ...(expiresAt !== undefined ? { expiresAt } : null),
       person,
@@ -506,7 +517,7 @@ const event = (kind: AccessEventKind, at: number, extra: Omit<AccessEvent, "kind
 const withEvent = (c: Contributor, e: AccessEvent): AccessEvent[] => [...(c.activity ?? []), e];
 
 /** `c` without `keys` (optional fields only). */
-function without(c: Contributor, ...keys: (keyof ContributorAccess)[]): Contributor {
+function without(c: Contributor, ...keys: (keyof ContributorAccess | "vesting")[]): Contributor {
   const out = { ...c };
   for (const k of keys) delete out[k];
   return out;
@@ -531,6 +542,7 @@ export function invitedRow(id: string, value: InviteValue, now: number): Contrib
     name: value.name,
     role: value.role,
     share: value.role === "coOwner" ? value.share : 0,
+    ...(value.role === "coOwner" && value.vesting ? { vesting: value.vesting } : null),
     addedAt: now,
     email: value.email,
     ...(value.person ? { tone: value.person.tone, freelancerId: value.person.id, acceptsAt: now + ACCEPT_MS } : null),
@@ -547,9 +559,10 @@ export function invitedRow(id: string, value: InviteValue, now: number): Contrib
 export function reinvited(c: Contributor, value: InviteValue, now: number): Contributor {
   const level = levelFields(value.role, value.access, value.modules);
   return {
-    ...without(answered(c), "access", "modules", "expiresAt", "acceptsAt"),
+    ...without(answered(c), "access", "modules", "expiresAt", "acceptsAt", "vesting"),
     role: value.role,
     share: value.role === "coOwner" ? value.share : 0,
+    ...(value.role === "coOwner" && value.vesting ? { vesting: value.vesting } : null),
     email: value.email,
     ...(value.person ? { tone: value.person.tone, freelancerId: value.person.id, acceptsAt: now + ACCEPT_MS } : null),
     ...level,

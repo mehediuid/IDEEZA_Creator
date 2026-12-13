@@ -22,6 +22,8 @@ import { Button, buttonVariants } from "@/components/ideeza/button";
 import { Radio } from "@/components/ideeza/checkbox";
 import { TextInput } from "@/components/ideeza/text-input";
 import { useStoreWrite } from "@/components/projects/details/use-store-write";
+import { useMinuteClock } from "@/components/projects/details/use-project-page-data";
+import { vestingLineOf } from "@/lib/manual/vesting";
 import {
   CONTRIBUTOR_NAME_MAX,
   CONTRIBUTORS_MAX,
@@ -105,6 +107,7 @@ export function Splits() {
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className={cn(T.body, "truncate text-text-primary")}>{row.name}</span>
                     {row.sub && <span className={T.meta}>{row.sub}</span>}
+                    {row.vesting && <VestingMeta of={row.vesting} />}
                   </span>
                   <span className={cn(T.body, "shrink-0 text-text-primary")}>{value}</span>
                 </>
@@ -211,7 +214,8 @@ function ContributorSheet({ editing, onClose }: { editing: Contributor | null; o
     }
     const result = checkContributor(draft, { others: retryingFailedAdd ? others.filter((c) => c.id !== pending!.contributor.id) : others, maxShare });
     if (!result.ok) {
-      const el = result.first === "role" ? document.getElementById(roleId)?.querySelector<HTMLElement>('[role="radio"]') : document.getElementById(ids[result.first].id);
+      // The phone sets no vesting (an Owner's schedule is set on the website), so "vesting" never comes first here.
+      const el = result.first === "role" ? document.getElementById(roleId)?.querySelector<HTMLElement>('[role="radio"]') : result.first === "vesting" ? null : document.getElementById(ids[result.first].id);
       el?.focus();
       return;
     }
@@ -344,6 +348,13 @@ function ContributorSheet({ editing, onClose }: { editing: Contributor | null; o
                 {majority}
               </p>
             )}
+            {editing?.vesting && (
+              // Vesting is set on the website (Add / Edit contributor); here it is said, and kept while the share stays.
+              <p className={EARN_NOTE}>
+                <VestingMeta of={editing} plain />
+                {Number(draft.share) === editing.share ? " Change the parts on the website." : " Changing the share turns vesting off."}
+              </p>
+            )}
           </Field>
         )}
         {editing && (
@@ -372,4 +383,12 @@ function ContributorSheet({ editing, onClose }: { editing: Contributor | null; o
       )}
     </>
   );
+}
+
+/** An Owner's vesting, as the website's Splits says it ("Vests 5% on Mar 13, 2027 · …"). */
+function VestingMeta({ of, plain }: { of: Pick<Contributor, "share" | "addedAt" | "vesting">; plain?: boolean }) {
+  const now = useMinuteClock();
+  const line = vestingLineOf(of, now);
+  if (!line) return null;
+  return plain ? <>{`${line}.`}</> : <span className={T.meta}>{line}</span>;
 }

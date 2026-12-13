@@ -26,6 +26,7 @@
 
 import type { Network } from "../brief/types";
 import type { Sale } from "../market/types";
+import { vestedShareAt, type Vesting } from "../manual/vesting";
 import { IDZ_USD_PRICE } from "../wallet/idz-price";
 import { addAmounts, compareAmounts, formatAmount, fromMicros, subAmounts, toMicros } from "../wallet/money";
 import type { Amount, Coin } from "../wallet/types";
@@ -389,7 +390,7 @@ export function formatUsd(a: Amount): string {
 export type ShareProject = {
   id: string;
   name: string;
-  contributors: readonly { role: string; share: number; addedAt: number }[];
+  contributors: readonly { role: string; share: number; addedAt: number; vesting?: Vesting }[];
 };
 
 export type EarningSale = Pick<Sale, "id" | "projectId" | "at" | "item" | "token" | "price" | "fees" | "payout">;
@@ -416,13 +417,15 @@ export type Earning = {
  * Your part of one sale, in percent. A Main sale sells a share of the project
  * out of your own holding, so it is all yours. A copy sale is split by who
  * held the project when it sold: co-owners added by then and the shares
- * sold before it take theirs; you keep the rest (never below 0).
+ * sold before it take theirs; you keep the rest (never below 0). A co-owner
+ * whose share vests takes only the parts vested by the sale's day; the rest
+ * is still yours then (vesting.ts).
  */
 export function shareOfSale(sale: EarningSale, project: ShareProject, projectSales: readonly EarningSale[]): number {
   if (sale.item.nft === "main") return 100;
   const coOwners = project.contributors
     .filter((c) => c.role === "coOwner" && c.share > 0 && c.addedAt <= sale.at)
-    .reduce((sum, c) => sum + c.share, 0);
+    .reduce((sum, c) => sum + vestedShareAt(c, sale.at), 0);
   const sold = projectSales
     .filter((s) => s.projectId === sale.projectId && s.item.nft === "main" && s.at < sale.at)
     .reduce((sum, s) => sum + (s.item.nft === "main" ? s.item.sharePct : 0), 0);
