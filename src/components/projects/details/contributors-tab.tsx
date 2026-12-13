@@ -38,11 +38,13 @@ import type { Contributor } from "@/lib/manual/p2-types";
 import { onProject } from "@/lib/manual/contributor-access";
 import { can } from "@/lib/manual/permissions";
 import { useManualProjects } from "@/lib/manual/projects";
+import { vestingLinesOf } from "@/lib/manual/vesting";
 import { cn } from "@/lib/utils";
 import { contributorPreviewEntry, useFocusAfterPreview } from "./buyer-preview";
 import { ContributorDialog } from "./contributor-dialog";
 import { useEnterContributorPreview } from "./contributor-preview-banner";
 import type { SlotProps } from "./slots";
+import { useMinuteClock } from "./use-project-page-data";
 
 /** ≥ 24 px on a fine pointer, ≥ 44 px on a coarse one (P2-CONTRIB-2's row
  *  actions, in the wide table). The stacked card always uses 44 px, both ways:
@@ -321,7 +323,21 @@ function PersonCell({ row }: { row: RosterRow }) {
 }
 
 function ShareCell({ row }: { row: RosterRow }) {
-  return <span aria-label={row.share.label !== row.share.text ? row.share.label : undefined}>{row.share.text}</span>;
+  const now = useMinuteClock();
+  const lines = row.vesting ? vestingLinesOf(row.vesting, now) : [];
+  const share = <span aria-label={row.share.label !== row.share.text ? row.share.label : undefined}>{row.share.text}</span>;
+  if (!lines.length) return share;
+  // A vesting share: the whole share, then when its parts become theirs, one part a line.
+  return (
+    <span className="flex flex-col">
+      {share}
+      {lines.map((l) => (
+        <span key={l} className="text-sm leading-sm text-text-secondary">
+          {l}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 function RowActions({

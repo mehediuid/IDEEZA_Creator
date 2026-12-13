@@ -5,7 +5,8 @@
 // over the people IDEEZA knows, here the sample freelancers, D1) and a greyed
 // Send Invitation show. With a role: Email, Starting Access (View Only · Edit),
 // Modules they can work in, Access expires, Invite Link with Copy, and Send
-// Invitation. An Owner also gets Splits' Share field and checks (D11), and has
+// Invitation. An Owner also gets Splits' Share field and checks (D11), Enable vesting under it
+// (vesting-fields.tsx: the share in parts that become theirs over time), and has
 // full access with no end date, so those two fields read as locked; a Viewer
 // only views. Edit with no module turns the field red and holds Send (G11);
 // View Only locks the modules to "All modules · read-only" (G12).
@@ -41,6 +42,8 @@ import { FREELANCERS, matchesFreelancer } from "@/lib/freelance/people";
 import { cn } from "@/lib/utils";
 import { useStoreWrite } from "../use-store-write";
 import { ModulePicker } from "./module-picker";
+import { VestingFields } from "./vesting-fields";
+import { rowsOf, type VestingRow } from "@/lib/manual/vesting";
 import { Field, LockedField, PersonAvatar } from "./parts";
 
 /** The time a write is stamped with, read when the control is pressed (never during render). */
@@ -94,6 +97,9 @@ export function AddContributorDialog({
   const [expires, setExpires] = React.useState("");
   const [share, setShare] = React.useState("");
   const [shareTouched, setShareTouched] = React.useState(false);
+  const [vestingOn, setVestingOn] = React.useState(false);
+  const [vestingRows, setVestingRows] = React.useState<VestingRow[]>([]);
+  const [vestingTouched, setVestingTouched] = React.useState(false);
   const [key] = React.useState(newKey);
   const [copied, setCopied] = React.useState(false);
   const [pending, setPending] = React.useState<Contributor | null>(null);
@@ -113,7 +119,7 @@ export function AddContributorDialog({
   };
 
   const check = checkInvite(
-    { role, email, access, modules, expires, share },
+    { role, email, access, modules, expires, share, vesting: vestingOn ? vestingRows : null },
     { list, people: KNOWN_PEOPLE, now, maxShare, max: CONTRIBUTORS_MAX },
   );
   const errors = check.ok ? {} : check.errors;
@@ -164,8 +170,20 @@ export function AddContributorDialog({
   const emailError = emailTouched || (email.trim() !== "" && !emailProblem(email)) ? errors.email : undefined;
   const shareError = shareTouched ? errors.share : undefined;
   const reason = !check.ok
-    ? errors.role ?? (!emailError ? errors.email : undefined) ?? (!shareError ? errors.share : undefined) ?? null
+    ? errors.role ??
+      (!emailError ? errors.email : undefined) ??
+      (!shareError ? errors.share : undefined) ??
+      (!vestingTouched ? errors.vesting : undefined) ??
+      null
     : null;
+  const toggleVesting = () => {
+    if (!vestingOn && !vestingRows.length) setVestingRows(rowsOf(undefined, share));
+    setVestingOn(!vestingOn);
+  };
+  const editRows = (rows: VestingRow[]) => {
+    setVestingRows(rows);
+    setVestingTouched(true);
+  };
 
   const memberMatches = memberQuery.trim() && memberQuery !== member?.name ? FREELANCERS.filter((f) => matchesFreelancer(f, memberQuery)).slice(0, 5) : [];
   const roleOptions: SelectOption<ContributorRole>[] = CONTRIBUTOR_ROLES.map((r) => ({
@@ -257,7 +275,11 @@ export function AddContributorDialog({
                 <NumberInput
                   id={ids.share}
                   value={share}
-                  onChange={setShare}
+                  onChange={(v) => {
+                    setShare(v);
+                    // A single part follows the share until the parts are worked on by hand.
+                    if (vestingRows.length === 1 && !vestingTouched) setVestingRows([{ ...vestingRows[0], share: v }]);
+                  }}
                   onBlur={() => setShareTouched(true)}
                   min={1}
                   max={maxShare}
@@ -267,6 +289,19 @@ export function AddContributorDialog({
                 />
                 {majority && <span className="text-sm leading-sm text-text-secondary">{majority}</span>}
               </Field>
+            )}
+
+            {role === "coOwner" && (
+              <VestingFields
+                on={vestingOn}
+                onToggle={toggleVesting}
+                rows={vestingRows}
+                onRows={editRows}
+                share={Number.isInteger(Number(share)) && Number(share) > 0 ? Number(share) : 0}
+                from={now}
+                now={now}
+                showError={vestingTouched}
+              />
             )}
 
             {role === "coOwner" ? (

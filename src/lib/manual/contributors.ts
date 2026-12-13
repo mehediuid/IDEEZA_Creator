@@ -13,6 +13,7 @@ import { formatDate } from "./project-summary";
 import { can, type Viewer } from "./permissions";
 import { accessIn, hasAccessNow, holdsShare, onProject, sameAccess, shareProblem } from "./contributor-access";
 import type { Contributor, ContributorRole, Holder, Holding, OwnershipSplit } from "./p2-types";
+import { checkVesting, normalizeVesting, type Vesting, type VestingRow } from "./vesting";
 
 /** Every role, in the order a role is chosen (Add New Contributor, Splits' dialog). */
 export const CONTRIBUTOR_ROLES: readonly ContributorRole[] = ["viewer", "editor", "coOwner", "freelancer"];
@@ -62,6 +63,7 @@ function sameRow(raw: Record<string, unknown>, row: Contributor): boolean {
     raw.share === row.share &&
     raw.addedAt === row.addedAt &&
     (raw.updatedAt ?? undefined) === row.updatedAt &&
+    JSON.stringify(raw.vesting ?? null) === JSON.stringify(row.vesting ?? null) &&
     sameAccess(raw, row)
   );
 }
@@ -105,6 +107,9 @@ export function contributorsIn(raw: unknown): Contributor[] | undefined {
       }
     }
     const share = role === "coOwner" ? rawShare : 0;
+    // A schedule counts only on an Owner, and only while its parts still add up to the share.
+    const vesting = role === "coOwner" ? normalizeVesting(x.vesting) : undefined;
+    const keepVesting = vesting && vesting.parts.reduce((sum, p) => sum + p.share, 0) === share ? vesting : undefined;
     const row: Contributor = {
       id,
       name: x.name as string,
@@ -112,6 +117,7 @@ export function contributorsIn(raw: unknown): Contributor[] | undefined {
       share,
       addedAt: x.addedAt as number,
       ...(isFiniteNumber(x.updatedAt) ? { updatedAt: x.updatedAt } : null),
+      ...(keepVesting ? { vesting: keepVesting } : null),
       ...accessIn(x, role),
     };
     if (!sameRow(x, row)) same = false;
@@ -123,13 +129,14 @@ export function contributorsIn(raw: unknown): Contributor[] | undefined {
 
 // ─────────────────────────── the dialog (P2-CONTRIB-4/5) ───────────────────────────
 
-export type ContributorInput = { name: string; role: ContributorRole | null; share: string };
-export type ContributorField = "name" | "role" | "share";
+/** `vesting`: the rows while Enable vesting is on, null while it is off. */
+export type ContributorInput = { name: string; role: ContributorRole | null; share: string; vesting?: VestingRow[] | null };
+export type ContributorField = "name" | "role" | "share" | "vesting";
 export type ContributorCheck =
-  | { ok: true; value: Pick<Contributor, "name" | "role" | "share"> }
+  | { ok: true; value: Pick<Contributor, "name" | "role" | "share" | "vesting"> }
   | { ok: false; errors: Partial<Record<ContributorField, string>>; first: ContributorField };
 
-const FIELD_ORDER: readonly ContributorField[] = ["name", "role", "share"];
+const FIELD_ORDER: readonly ContributorField[] = ["name", "role", "share", "vesting"];
 
 /** P2-CONTRIB-5's table, run on submit and re-run on every change after the first. */
 export function checkContributor(
@@ -152,20 +159,44 @@ export function checkContributor(
     if ("error" in s) errors.share = s.error;
     else share = s.share;
   }
+  let vesting: Vesting | undefined;
+  if (input.role === "coOwner" && input.vesting) {
+    const v = checkVesting(input.vesting, share);
+    if (!v.ok) errors.vesting = v.error;
+    else vesting = v.vesting;
+  }
 
   const first = FIELD_ORDER.find((f) => errors[f]);
   if (first) return { ok: false, errors, first };
-  return { ok: true, value: { name, role: input.role as ContributorRole, share } };
+  // `vesting` is present only when the form shows it (the website's dialogs; the phone's Splits doesn't): absent keeps
+  // a schedule as it is, present-but-empty turns it off.
+  return { ok: true, value: { name, role: input.role as ContributorRole, share, ...(input.role === "coOwner" && input.vesting !== undefined ? { vesting } : null) } };
 }
 
 export function withContributor(
   list: readonly Contributor[],
-  value: Pick<Contributor, "name" | "role" | "share">,
+  value: Pick<Contributor, "name" | "role" | "share" | "vesting">,
   now: number,
   id?: string,
 ): Contributor[] {
-  if (id) return list.map((c) => (c.id === id ? { ...c, ...value, updatedAt: now } : c));
+  // A form that shows vesting sets it (empty = off); one that doesn't keeps the schedule while the share stays the same.
+  if (id) {
+    return list.map((c) => {
+      if (c.id !== id) return c;
+      const sets = "vesting" in value;
+      const base = sets || c.share !== value.share ? withoutVesting(c) : c;
+      const next: Contributor = { ...base, ...value, updatedAt: now };
+      return sets && !value.vesting ? withoutVesting(next) : next;
+    });
+  }
   return [...list, { id: newContributorId(), ...value, addedAt: now }];
+}
+
+function withoutVesting(c: Contributor): Contributor {
+  if (!("vesting" in c)) return c;
+  const rest = { ...c };
+  delete rest.vesting;
+  return rest;
 }
 
 export function withoutContributor(list: readonly Contributor[], id: string): Contributor[] {
@@ -197,6 +228,8 @@ export type RosterRow = {
   sub?: "From a sale";
   demo?: true;
   contributorId?: string;
+  /** An Owner whose share vests: what the line under their share reads from (vesting.ts vestingLineOf). */
+  vesting?: Pick<Contributor, "share" | "addedAt" | "vesting">;
 };
 
 function isBuyerHolding(h: Holding): h is Holding & { holder: Extract<Holder, { kind: "buyer" }> } {
@@ -244,6 +277,7 @@ export function rosterOf(input: {
       share: shareCell(c.role, c.share),
       added: { at: c.addedAt, text: formatDate(c.addedAt) },
       contributorId: c.id,
+      ...(c.role === "coOwner" && c.vesting ? { vesting: { share: c.share, addedAt: c.addedAt, vesting: c.vesting } } : null),
     });
   }
 

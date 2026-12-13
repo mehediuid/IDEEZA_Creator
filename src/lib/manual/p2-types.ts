@@ -6,6 +6,7 @@
 //
 // Types only, with relative imports.
 
+import type { Vesting } from "./vesting";
 import type { ProjectVideoStatus } from "../video/project-video";
 import type { ProductVideoStatus } from "../video/types";
 import type { DemoBuyerId } from "../wallet/types";
@@ -21,6 +22,8 @@ export type Contributor = {
   share: number;
   addedAt: number;
   updatedAt?: number;
+  /** An Owner's share given in parts over time (vesting.ts); without it the whole share is theirs at once. */
+  vesting?: Vesting;
 } & ContributorAccess;
 
 /** D10's 21 modules, in the picker's order (contributor-access.ts MODULES). */
