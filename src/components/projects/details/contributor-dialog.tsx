@@ -47,6 +47,8 @@ import { maxShareFor, ownershipOf } from "@/lib/manual/ownership";
 import type { Contributor, ContributorRole, OwnershipSplit } from "@/lib/manual/p2-types";
 import { type ContributorRefusal, type ManualProject, useManualProjects } from "@/lib/manual/projects";
 import { useStoreWrite } from "./use-store-write";
+import { VestingFields } from "./contributors/vesting-fields";
+import { rowsOf } from "@/lib/manual/vesting";
 import { useMarket } from "@/lib/market/market-store";
 import { cn } from "@/lib/utils";
 
@@ -89,8 +91,18 @@ export function ContributorDialog({
   const maxShare = maxShareFor(ownership, editing);
 
   const [draft, setDraft] = React.useState<ContributorInput>(
-    editing ? { name: editing.name, role: editing.role, share: editing.share ? String(editing.share) : "" } : { name: "", role: null, share: "" },
+    editing
+      ? {
+          name: editing.name,
+          role: editing.role,
+          share: editing.share ? String(editing.share) : "",
+          vesting: editing.vesting ? rowsOf(editing.vesting, String(editing.share)) : null,
+        }
+      : { name: "", role: null, share: "", vesting: null },
   );
+  // The parts count from the day they were added (today for someone new).
+  const [openedAt] = React.useState(() => Date.now());
+  const vestingId = React.useId();
   const [submitted, setSubmitted] = React.useState(false);
   const [refusal, setRefusal] = React.useState<ContributorRefusal | null>(null);
   const [pending, setPending] = React.useState<Pending | null>(null);
@@ -120,7 +132,7 @@ export function ContributorDialog({
   const revertUncommitted = () => {
     if (!pending) return;
     if (pending.kind === "add") removeContributor(project.id, pending.contributor.id);
-    else if (editing) updateContributor(project.id, editing.id, { name: editing.name, role: editing.role, share: editing.share });
+    else if (editing) updateContributor(project.id, editing.id, { name: editing.name, role: editing.role, share: editing.share, vesting: editing.vesting });
   };
 
   const handleCancel = () => {
@@ -149,6 +161,8 @@ export function ContributorDialog({
       nameRef.current?.focus();
     } else if (field === "role") {
       roleGroupRef.current?.querySelector<HTMLButtonElement>('[role="radio"]')?.focus();
+    } else if (field === "vesting") {
+      document.getElementById(vestingId)?.querySelector<HTMLElement>("input")?.focus();
     } else {
       document.getElementById(shareId)?.focus();
     }
@@ -326,7 +340,8 @@ export function ContributorDialog({
               value={draft.share}
               onChange={(share) => {
                 setRefusal(null);
-                setDraft((d) => ({ ...d, share }));
+                // A single part follows the share.
+                setDraft((d) => ({ ...d, share, vesting: d.vesting?.length === 1 ? [{ ...d.vesting[0], share }] : d.vesting }));
               }}
               min={1}
               max={maxShare}
@@ -348,6 +363,23 @@ export function ContributorDialog({
               </p>
             )}
           </div>
+        )}
+
+        {draft.role === "coOwner" && (
+          <VestingFields
+            id={vestingId}
+            on={draft.vesting != null}
+            onToggle={() => setDraft((d) => ({ ...d, vesting: d.vesting != null ? null : rowsOf(editing?.vesting, d.share) }))}
+            rows={draft.vesting ?? []}
+            onRows={(rows) => {
+              setRefusal(null);
+              setDraft((d) => ({ ...d, vesting: rows }));
+            }}
+            share={Number.isInteger(Number(draft.share)) && Number(draft.share) > 0 ? Number(draft.share) : 0}
+            from={editing?.addedAt ?? openedAt}
+            now={openedAt}
+            showError={submitted}
+          />
         )}
       </form>
     </ModalFrame>

@@ -13,11 +13,31 @@ import { MoreVerticalIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Menu, type MenuItem } from "@/components/ideeza";
 import { ROLE_WORD } from "@/lib/manual/contributors";
-import { accessCellOf, ownershipCellOf, statusOf } from "@/lib/manual/contributor-access";
+import { accessCellOf, holdsShare, ownershipCellOf, statusOf } from "@/lib/manual/contributor-access";
+import { vestingLinesOf } from "@/lib/manual/vesting";
 import type { Contributor } from "@/lib/manual/p2-types";
 import { PersonAvatar, StatusChip } from "./parts";
 
 const HEADS = ["Name", "Role", "Access", "Ownership", "Status"] as const;
+
+/** Under an Owner's share while it vests: when its parts become theirs (vesting.ts). */
+function VestingLine({ c, now }: { c: Contributor; now: number }) {
+  const lines = holdsShare(c) ? vestingLinesOf(c, now) : [];
+  return lines.map((l) => (
+    <span key={l} className="block text-sm leading-sm text-text-tertiary">
+      {l}
+    </span>
+  ));
+}
+
+function OwnershipCell({ c, now }: { c: Contributor; now: number }) {
+  return (
+    <>
+      {ownershipCellOf(c)}
+      <VestingLine c={c} now={now} />
+    </>
+  );
+}
 
 function RowMenu({ c, items }: { c: Contributor; items: MenuItem[] }) {
   return (
@@ -81,7 +101,10 @@ export function ContributorsTable({
                 </th>
                 <td className="px-8 py-5 text-text-secondary">{ROLE_WORD[c.role]}</td>
                 <td className="px-8 py-5 text-text-secondary">{accessCellOf(c, now)}</td>
-                <td className="px-8 py-5 tabular-nums text-text-secondary">{ownershipCellOf(c)}</td>
+                <td className="px-8 py-5 tabular-nums text-text-secondary">
+                  {ownershipCellOf(c)}
+                  <VestingLine c={c} now={now} />
+                </td>
                 <td className="px-8 py-5">
                   <StatusChip status={statusOf(c, now)} />
                 </td>
@@ -108,7 +131,7 @@ export function ContributorsTable({
                 [
                   ["Role", ROLE_WORD[c.role]],
                   ["Access", accessCellOf(c, now)],
-                  ["Ownership", ownershipCellOf(c)],
+                  ["Ownership", <OwnershipCell key="o" c={c} now={now} />],
                 ] as const
               ).map(([k, v]) => (
                 <div key={k} className="flex items-center justify-between gap-6">

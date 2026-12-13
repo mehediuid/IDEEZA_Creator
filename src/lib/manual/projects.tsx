@@ -969,7 +969,7 @@ export function applyPatch(p: ManualProject, patch: ProjectPatch, now: number): 
 // ─────────────── The contributor writers' pure core (P2-CONTRIB-5/6) ───────────────
 
 /** What the Contributor dialog hands a writer, after `checkContributor`. */
-export type ContributorValue = Pick<Contributor, "name" | "role" | "share">;
+export type ContributorValue = Pick<Contributor, "name" | "role" | "share" | "vesting">;
 /** Why a writer refused. `over100`: the co-owners plus the sold shares would
  *  pass 100 % (the ownership invariant), or — once a Main share has sold —
  *  reach it, leaving the maker nothing (R2-5). */
@@ -990,9 +990,11 @@ function contributorValueOf(v: ContributorValue): ContributorValue | null {
   if (!name || Array.from(name).length > CONTRIBUTOR_NAME_MAX) return null;
   if (!CONTRIBUTOR_ROLES.includes(v.role)) return null;
   if (v.role !== "coOwner") return { name, role: v.role, share: 0 };
-  return Number.isInteger(v.share) && v.share >= 1 && v.share <= 100
-    ? { name, role: "coOwner", share: v.share }
-    : null;
+  if (!(Number.isInteger(v.share) && v.share >= 1 && v.share <= 100)) return null;
+  // A schedule is kept only when its parts add up to the share (vesting.ts). `vesting` stays present when it was
+  // passed (even empty: vesting turned off), so withContributor can tell "off" from "not in this form".
+  const vesting = v.vesting?.parts.length && v.vesting.parts.reduce((sum, p) => sum + p.share, 0) === v.share ? v.vesting : undefined;
+  return { name, role: "coOwner", share: v.share, ...("vesting" in v ? { vesting } : null) };
 }
 
 const sameName = (a: string, b: string) => norm(a) === norm(b);
