@@ -66,11 +66,13 @@ function Shell({ children }: { children: React.ReactNode }) {
       </div>
       {/* The scroll-padding is the height of a bar fixed or stuck over main
           while a page shows one (useMainScrollPadding), so focus never lands
-          under it. */}
+          under it. `relative`: main is the page's scroll box, so an absolutely
+          placed screen-reader-only label anywhere inside it stays inside it
+          instead of making the whole window scroll (2026-12-13). */}
       <main
         id="main-content"
         tabIndex={-1}
-        className="min-h-0 flex-1 overflow-y-auto outline-none [scroll-padding-bottom:var(--main-obscured-bottom,0px)] [scroll-padding-top:var(--main-obscured-top,0px)] print:overflow-visible"
+        className="relative min-h-0 flex-1 overflow-y-auto outline-none [scroll-padding-bottom:var(--main-obscured-bottom,0px)] [scroll-padding-top:var(--main-obscured-top,0px)] print:overflow-visible"
       >
         {children}
       </main>

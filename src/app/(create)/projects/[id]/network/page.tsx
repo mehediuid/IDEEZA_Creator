@@ -10,9 +10,13 @@ export const metadata: Metadata = { title: "Network · IDEEZA" };
 
 export default async function ProjectNetworkPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  /** `?net=`: which of the project's networks (gap item 23). */
+  searchParams: Promise<{ net?: string | string[] }>;
 }) {
   const { id } = await params;
-  return <ConnectionMapPage id={id} />;
+  const { net } = await searchParams;
+  return <ConnectionMapPage id={id} net={typeof net === "string" ? net : null} />;
 }

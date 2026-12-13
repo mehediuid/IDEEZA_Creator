@@ -16,6 +16,8 @@
 // - Send to manufacturing (D3, A12) — makes a manufacturing draft of every built
 //   board and 3D part and opens its Manufacturing Details; with nothing built it
 //   stays, aria-disabled, saying so;
+// - Download all files (gap item 3) — one .zip with a folder per product, holding what its
+//   product page offers; aria-disabled with the reason while nothing is built;
 // - Delete project… — set apart, in the error colour. While a rule
 //   blocks it (§3.8.4: a sale, an auction, a listing, a co-owner, a presell
 //   campaign's lock) it stays in the menu, aria-disabled, with the reason under it;
@@ -35,6 +37,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
   Delete02Icon,
+  Download04Icon,
   FactoryIcon,
   MoreHorizontalIcon,
   News01Icon,
@@ -61,6 +64,7 @@ import { openVideosPanel } from "@/components/video-jobs/videos-panel-store";
 import { mineSlugOf, postHref } from "@/lib/innovations/slug";
 import { cn } from "@/lib/utils";
 import { ShareDialog } from "../share-dialog";
+import { downloadProjectFiles, projectFilesBlockOf, type ProjectFileProduct } from "../product/product-files";
 import type { SlotProps } from "./slots";
 
 type Item = {
@@ -130,6 +134,12 @@ export function ProjectMenu({
     return { project: mfgProject, products, block: sendBlockOf(mfgProject, products) };
   }, [project.id, project.name, view.products, presell]);
 
+  // Download all files (gap item 3): the products in the project now, each with its build, typed in full.
+  const fileProducts = React.useMemo<ProjectFileProduct[]>(
+    () => view.products.filter((p) => p.dropped === null).map((p) => ({ name: p.name, job: p.built?.ref.job ?? null, bp: p.built?.product ?? null })),
+    [view.products],
+  );
+
   const items: Item[][] = [
     [
       ...(canEdit ? [{ id: "edit", label: "Edit name and description", icon: PencilEdit01Icon, run: onEdit }] : []),
@@ -163,6 +173,28 @@ export function ProjectMenu({
         icon: FactoryIcon,
         unavailable: manufacture.block ?? sendRefused ?? undefined,
         run: () => setSendRefused(send(manufacture.project, manufacture.products)),
+      },
+      // Every product's files in one .zip, a folder each (gap item 3); greyed with the reason while nothing is built.
+      {
+        id: "download-all",
+        label: "Download all files",
+        sub: "Every product's files in one .zip",
+        icon: Download04Icon,
+        unavailable: projectFilesBlockOf(fileProducts) ?? undefined,
+        run: () => {
+          announce("Getting the files ready…");
+          void downloadProjectFiles(project.name, fileProducts)
+            .then((r) =>
+              announce(
+                !r.saved
+                  ? "There were no files to download yet."
+                  : r.lost
+                    ? "Downloaded. A 3D model couldn't be added; try again for it."
+                    : `Downloaded every file of ${project.name}.`,
+              ),
+            )
+            .catch(() => announce("The files couldn't be downloaded. Try again."));
+        },
       },
     ],
     can(viewer, "project.delete")

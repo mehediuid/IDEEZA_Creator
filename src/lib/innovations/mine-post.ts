@@ -17,6 +17,7 @@ import { PROJECT_VIDEO_KEY } from "../video/types";
 import { PROJECT_VIDEO_TITLE } from "../video/video-copy";
 import { ME } from "./people";
 import { mineSlugOf, postIdOfProject } from "./slug";
+import { ownProjectBaseOf } from "./item-counts";
 import type { InnovationPost, PostMedia, PostPart, PostPiece, PostProduct, PostVideo } from "./types";
 
 // The post's own five (types.ts PostPiece); a build's Assembly is not one of
@@ -147,7 +148,7 @@ export function minePostOf(project: ManualProject, view: ProjectView, network: s
     products,
     partsCount: products.reduce((n, p) => n + p.parts.length, 0),
     listing: listingOf(project, view),
-    base: { appreciations: 0, views: 0 },
+    base: ownProjectBaseOf(project.id),
     shared: typeof project.showcasedAt === "number",
   };
 }

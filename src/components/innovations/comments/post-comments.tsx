@@ -93,8 +93,16 @@ import {
 import { CommentThread } from "./comment-thread";
 import { CommentsContext, TAP, type CommentsUi } from "./comments-context";
 
+/** What a thread hangs on: an Innovations post, or a project or product page's own thread
+ *  (item-comments.tsx, gap 6), which needs only its id, its maker and where a link to it goes. */
+export type CommentSubject = Pick<InnovationPost, "id" | "creator"> & { slug?: string };
+
 export type PostCommentsProps = {
-  post: InnovationPost;
+  post: CommentSubject;
+  /** Where "Copy link" points, before `#comment-<id>`: the post by default. */
+  linkPath?: string;
+  /** What the empty state invites a comment on. */
+  about?: "project" | "product";
   /** This browser made the post: the maker's menu (Hide, Delete) and the Maker badge on its own words. */
   owner: boolean;
   seed: CommentSeed;
@@ -125,7 +133,7 @@ const ACTION_LABEL: Record<CommentAction, string> = {
 const FLASH_MS = 1600;
 const SAVE_FAILED = "Couldn't save that. Your browser's storage may be full.";
 
-export function PostComments({ post, owner, seed, focusComposer }: PostCommentsProps) {
+export function PostComments({ post, owner, seed, focusComposer, linkPath, about = "project" }: PostCommentsProps) {
   const { hydrated, comments, reported, write } = usePostComments(post.id, seed);
   const toast = usePostToast();
   const now = useNow();
@@ -257,7 +265,7 @@ export function PostComments({ post, owner, seed, focusComposer }: PostCommentsP
   };
 
   const copyLink = async (c: PostComment) => {
-    const url = `${window.location.origin}${postHref(post.slug)}#${commentAnchor(c.id)}`;
+    const url = `${window.location.origin}${linkPath ?? (post.slug ? postHref(post.slug) : window.location.pathname)}#${commentAnchor(c.id)}`;
     toast((await copyText(url)) ? "Link copied" : "Couldn't copy the link. Your browser blocked it.");
   };
 
@@ -496,7 +504,7 @@ export function PostComments({ post, owner, seed, focusComposer }: PostCommentsP
           {empty && !refusal ? (
             <div className="flex flex-col items-center gap-2 py-6 text-center">
               <p className="text-lg leading-lg text-text-secondary">Be the first to comment</p>
-              <p className="text-md leading-md text-text-tertiary">Share what you think about this project.</p>
+              <p className="text-md leading-md text-text-tertiary">{`Share what you think about this ${about}.`}</p>
             </div>
           ) : null}
         </CommentsContext.Provider>

@@ -66,7 +66,9 @@ import { ActivityNow } from "@/components/projects/details/activity/now-block";
 import { usePurchase } from "./purchase-dialog";
 import { PurchasedSummary } from "./purchased-summary";
 import { NFT_PARAM, offerTabOf } from "./offer-tab";
-import { AuctionTop, DealFacts, isLazy, LegalLine, MoreFacts, OfferTabs, OfferTop, soldWhatOf, ViewOnChain, WalletLine, type OfferTab } from "./offer-parts";
+import { AuctionTop, CreatorWalletRow, DealFacts, isLazy, LegalLine, MoreFacts, OfferTabs, OfferTop, soldWhatOf, ViewOnChain, WalletLine, type OfferTab } from "./offer-parts";
+import { payoutAddressOf } from "@/lib/wallet/mint";
+import { AuctionEnded } from "./auction-claim";
 import { useCreatorName } from "./use-creator-name";
 import { buyerLabel } from "@/lib/wallet/identities";
 
@@ -161,10 +163,13 @@ function MainFacts({ project, listing, view }: { project: SlotProps["project"]; 
   const soldPct = sales.reduce((n, s) => n + (s.item.nft === "main" ? s.item.sharePct : 0), 0);
   const buyers = [...new Set(sales.map((s) => buyerLabel(s.buyerId)))];
   const holder = buyers.length === 0 ? creator : soldPct >= 100 ? buyers.join(", ") : [creator, ...buyers].join(", ");
+  // The wallet the creator is paid to (gap 35): the mint's payout wallet, a lazy mint's too.
+  const creatorWallet = payoutAddressOf(view.mint.record);
   return (
     <>
       <MoreFacts>
         <DealFacts listing={listing} view={view} />
+        <CreatorWalletRow address={creatorWallet} />
         <ActivityNow
           variant="line"
           projectId={project.id}
@@ -182,6 +187,7 @@ function MainFacts({ project, listing, view }: { project: SlotProps["project"]; 
           tokenId: view.mint.tokenId,
           lazy: isLazy(listing, view),
           holder,
+          creatorWallet,
           txs: sales.map((s) => ({ at: s.at, txHash: s.txHash, serial: null, mine: false })),
         }}
       />
@@ -252,6 +258,7 @@ function PreviewBody({
           canBuy={false}
           buyBusy={false}
           onBuyNow={() => {}}
+          endedBody={<AuctionEnded project={project} view={view} listing={listing} bids={view.bids} buyerId={null} clock={clock} canClaim={false} onClaimed={() => {}} />}
           facts={<AuctionTop listing={listing} auction={auction} />}
           details={
             <>
@@ -382,6 +389,23 @@ function BuyerBody({
             buyBusy={busy}
             buyHeld={held}
             onBuyNow={() => void purchase("auctionBuyNow")}
+            endedBody={
+              <AuctionEnded
+                project={project}
+                view={view}
+                listing={listing}
+                bids={view.bids}
+                buyerId={buyerId}
+                clock={clock}
+                canClaim={canBuy}
+                onClaimed={(done) =>
+                  afterClose(() => {
+                    summaryRef.current?.focus();
+                    announce(done);
+                  })
+                }
+              />
+            }
             facts={<AuctionTop listing={listing} auction={auction} />}
             details={
             <>

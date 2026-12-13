@@ -24,7 +24,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ThreeDViewIcon } from "@hugeicons/core-free-icons";
+import { Download04Icon, ThreeDViewIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import {
   coversFor,
@@ -42,6 +42,7 @@ import { deriveAssembly, enclosureOnly } from "@/lib/three/assembly";
 import { cn } from "@/lib/utils";
 import { ConceptImage } from "./product-identity";
 import { PrintButton } from "@/components/print/print-button";
+import { ProductionDownload } from "./production-download";
 
 /** Whether this viewer may take the firmware and the files away: the product page provides
  *  `can(viewer, "deliverables.download", view.canCtx)` (O12, P2-MARKETPLACE-21). */
@@ -258,7 +259,9 @@ function Downloads({ kind, job, product, ready }: { kind: BuildItemKind; job: Bu
   const [model, setModel] = React.useState<"idle" | "busy" | "failed">("idle");
   const file = allowed && ready ? fileFor(kind, product) : null;
   const glb = allowed && ready && kind === "3d" ? modelFileOf(job, product) : null;
-  if (!shown || (allowed && !file && !glb)) return null;
+  // The PCB keeps its production files' button even before the board is built: disabled, saying why (gap 3).
+  const production = allowed && kind === "pcb";
+  if (!shown || (allowed && !file && !glb && !production)) return null;
 
   const downloadModel = async (target: { url: string; filename: string }) => {
     setModel("busy");
@@ -277,7 +280,7 @@ function Downloads({ kind, job, product, ready }: { kind: BuildItemKind; job: Bu
       <h3 id={id} className="text-md font-semibold text-text-primary">
         Downloads
       </h3>
-      {file || glb ? (
+      {file || glb || production ? (
         <>
           {file && (
             <Button type="button" hierarchy="secondary" size="md" onClick={() => save(file)} className={BUTTON}>
@@ -301,11 +304,54 @@ function Downloads({ kind, job, product, ready }: { kind: BuildItemKind; job: Bu
           <p aria-live="polite" className="text-md text-text-error empty:hidden">
             {model === "failed" ? "The 3D model couldn't be downloaded. Try again." : ""}
           </p>
+          {production && <ProductionDownload job={job} product={product} allowed={allowed} shown={shown} />}
         </>
       ) : (
         <p className="text-md text-text-secondary">Firmware and downloads come with a purchase.</p>
       )}
     </section>
+  );
+}
+
+/** The 3D Module tab's own download, beside 3D print (gap item 3, owner 2026-12-13: it went with the side
+ *  column on 10 Dec). Only for a viewer who may take the files (`DeliverablesAccess`), only where the piece
+ *  shows its downloads (`PieceDownloads`), and only when the build made a real model of this product. */
+function ModelDownload({ job, product }: { job: BuildJob; product: BuildProduct }) {
+  const shown = React.useContext(PieceDownloads);
+  const allowed = React.useContext(DeliverablesAccess);
+  const [state, setState] = React.useState<"idle" | "busy" | "failed">("idle");
+  const glb = shown && allowed ? modelFileOf(job, product) : null;
+  if (!glb) return null;
+  const take = async () => {
+    if (state === "busy") return;
+    setState("busy");
+    try {
+      const res = await fetch(glb.url);
+      if (!res.ok) throw new Error(String(res.status));
+      saveBlob(await res.blob(), glb.filename);
+      setState("idle");
+    } catch {
+      setState("failed");
+    }
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <Button
+        type="button"
+        hierarchy="secondary"
+        size="md"
+        loading={state === "busy"}
+        iconLeading={<Icon icon={Download04Icon} size={16} />}
+        onClick={() => void take()}
+        data-model-download
+        className="[@media(pointer:coarse)]:min-h-[var(--touch-min)]"
+      >
+        Download 3D model (.glb)
+      </Button>
+      <p aria-live="polite" className="text-sm text-text-error empty:hidden">
+        {state === "failed" ? "The 3D model couldn't be downloaded. Try again." : ""}
+      </p>
+    </div>
   );
 }
 
@@ -389,6 +435,7 @@ function ModelTab({ job, product, kind }: { job: BuildJob; product: BuildProduct
                 View in 3D
               </Button>
               {kind === "3d" && <PrintButton job={job} product={product} />}
+              {kind === "3d" && <ModelDownload job={job} product={product} />}
             </div>
           </div>
         }
@@ -405,7 +452,14 @@ function ModelTab({ job, product, kind }: { job: BuildJob; product: BuildProduct
       <div ref={viewerRef} tabIndex={-1} role="region" aria-label={`${kind === "assembly" ? "Assembly" : "3D Module"} of ${product.name}`} className="outline-none">
         <ModelPanelLazy key={product.id} assembly={assembly} shellNote={shellNote} />
       </div>
-      {kind === "3d" ? <PrintButton job={job} product={product} className="self-start" /> : <Covers kind={kind} job={job} product={product} ready />}
+      {kind === "3d" ? (
+        <div className="flex flex-wrap items-start gap-3">
+          <PrintButton job={job} product={product} />
+          <ModelDownload job={job} product={product} />
+        </div>
+      ) : (
+        <Covers kind={kind} job={job} product={product} ready />
+      )}
     </div>
   );
 }

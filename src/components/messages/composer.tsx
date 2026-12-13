@@ -8,11 +8,13 @@
 // project": a conversation is already about one (owner, 2026-12-02).
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { Add01Icon, Cancel01Icon, Image01Icon, Pdf01Icon, SentIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { IconButton, Menu, Spinner, Textarea } from "@/components/ideeza";
 import { sendMessage, type NewConversation } from "@/lib/messages/actions";
 import { fileError } from "@/lib/messages/rules";
+import { START_TEXT_PARAM } from "@/lib/messages/links";
 import { COUNT_FROM, FILE_TYPES, FILES_MAX, TEXT_MAX, type ContextRef, type PersonId } from "@/lib/messages/types";
 import { cn } from "@/lib/utils";
 import { sizeOf } from "./message-files";
@@ -61,7 +63,9 @@ export function Composer({
   onSent: (conversationId: string) => void;
 }) {
   const { me, meAs, unreadable, people } = useMessagesView();
-  const [text, setText] = React.useState("");
+  // An entry point may type the first line for them (`?text=`); it waits in the box until they send it.
+  const params = useSearchParams();
+  const [text, setText] = React.useState(() => params.get(START_TEXT_PARAM) ?? "");
   const [files, setFiles] = React.useState<File[]>([]);
   const [fileErrors, setFileErrors] = React.useState<string[]>([]);
   const [error, setError] = React.useState<string | null>(null);

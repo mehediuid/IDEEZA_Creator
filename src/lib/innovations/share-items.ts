@@ -17,6 +17,7 @@
 
 import { stageLabelOf } from "./clips";
 import { SAMPLE_POSTS } from "./sample-posts";
+import { ownProjectBaseOf } from "./item-counts";
 import type { InnovationPost, PostPerson } from "./types";
 
 export type ShareKind = "project" | "product";
@@ -127,7 +128,7 @@ export function mineShareItem(id: string, input: MineShareInput): ShareItem | nu
     creator: input.creator,
     stage: input.stage,
     postId: `${MINE}${input.projectId}`,
-    base: { appreciations: 0, views: 0 },
+    base: ownProjectBaseOf(input.projectId),
   };
 }
 

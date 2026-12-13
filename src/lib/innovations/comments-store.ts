@@ -1,6 +1,9 @@
 // A post's comments, live: `ideeza:innovations:comments:<postId>` through the
 // shared key store (key-store.ts), so a comment written on the post moves the
-// count on its feed card and on the project page at once.
+// count on its feed card and on the project page at once. A project's own
+// thread is its post's id, a product's `product:<project thread>:<product>`
+// (threads.ts, gap 6): the post, the project page and its Explore
+// marketplace page read the same key.
 //
 // Until the first write, a post reads its seed: the sample conversation of a
 // sample post (plan D7), nothing on this browser's own. The first write stores
@@ -20,6 +23,7 @@ import type { SettingsV1 } from "../settings/prefs";
 import { useSettings } from "../settings/use-settings";
 import { commentCount, storedCommentsIn, type MakerRules, type PostComment, type StoredComments } from "./comments";
 import { ME_ID } from "./types";
+import { isOwnThread } from "./threads";
 
 export const COMMENTS_KEY = (postId: string) => `ideeza:innovations:comments:${postId}`;
 
@@ -89,7 +93,8 @@ export function useMakerRulesFor(postId: string | null): MakerRules | undefined 
   const blocked = useBlockedAuthors();
   const { tieOf } = useMessagePeople();
   const now = useBreakClock(settings);
-  const mine = !!postId?.startsWith("mine:");
+  // Your own post, or the thread of your own project or product (threads.ts): the same thread.
+  const mine = isOwnThread(postId);
   return React.useMemo(() => {
     if (!mine) return undefined;
     const mayComment = (authorId: string) =>

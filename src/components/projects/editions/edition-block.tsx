@@ -11,7 +11,8 @@
 //   ("Personal use", "Business use"), "Price" and "Price with future
 //   updates", "+{n} new" after Add copies until the next sale, and either Add
 //   to marketplace or the listed prices with Edit · Remove listing · Add
-//   copies. Add to marketplace asks the scope's readiness first: one
+//   copies · Pause sales (gap 8/10: the copy stays on Explore marketplace,
+//   greyed, "Paused", until Resume sales; nothing to sign). Add to marketplace asks the scope's readiness first: one
 //   product's video ("edition", errata 16), or every product's for the whole
 //   project ("sell"). The Main listing is never asked (owner, 2026-10-11).
 //   Creating a track is the row's Sell flow (P1-3); the row also says why
@@ -44,7 +45,10 @@ import { readinessFactsOf, readinessOf, videosBlockerOf } from "@/lib/manual/rea
 import {
   editionChainOf,
   editionGate,
+  isTrackPaused,
   lockedListReason,
+  pauseTrack,
+  resumeTrack,
   trackCardOf,
   tracksOf,
   unlistTrack,
@@ -53,6 +57,7 @@ import {
 import { copiesSoldLineOf, KIND_LABEL, PRICE_LABEL, trackNameOf, USE_LABEL } from "@/lib/market/sell-flow";
 import type { EditionKind, EditionTrack, EditionUse, Listing } from "@/lib/market/types";
 import { formatAmount } from "@/lib/wallet/money";
+import { formatDate } from "@/lib/manual/project-summary";
 import { cn } from "@/lib/utils";
 import { dialogBlockerOf, ReadinessDialog, videosWaitOf } from "../details/readiness-dialog";
 import { RailBlock, RailFact, RailFacts } from "../details/rail-block";
@@ -166,6 +171,22 @@ export function EditionTracks({
     done(`${trackNameOf(track)} removed from the marketplace.`, `${firstControlId(track.id)}-list`);
   };
 
+  // Pause sales / Resume sales (gap 8/10): no dialog, nothing to sign — the copy stays listed.
+  const togglePause = (track: EditionTrack) => {
+    const paused = isTrackPaused(track);
+    const w = writeTracks(project.id, (all) => (paused ? resumeTrack(all, track.id, Date.now()) : pauseTrack(all, track.id, Date.now())));
+    if (!w.ok) {
+      setNote(null);
+      setRemoveError(w.message);
+      announce(w.message);
+      return;
+    }
+    done(
+      paused ? `${trackNameOf(track)} is on sale again.` : `${trackNameOf(track)} paused. Buyers see it, but can't buy it until you resume.`,
+      `${firstControlId(track.id)}-pause`,
+    );
+  };
+
   if (blocked || ofKind.length === 0) return null;
   const d = dialog;
   return (
@@ -179,6 +200,7 @@ export function EditionTracks({
             {note}
           </p>
         )}
+        {removeError && !d && <Banner tone="error">{removeError}</Banner>}
         <ul role="list" aria-label={`${KIND_LABEL[kind]} of ${name}`} className="m-0 flex list-none flex-col gap-6 p-0">
           {ofKind.map((t) => (
             <li key={t.id}>
@@ -192,6 +214,7 @@ export function EditionTracks({
                 onEdit={() => open({ kind: "edit", track: t })}
                 onRemove={() => open({ kind: "remove", track: t })}
                 onAdd={() => open({ kind: "add", track: t })}
+                onPause={() => togglePause(t)}
               />
             </li>
           ))}
@@ -276,6 +299,7 @@ function TrackHead({ track, view, plain = false }: { track: EditionTrack; view: 
         {plain ? copiesSoldLineOf(card) : card.soldLine}
       </span>
       {card.newBadge && <Badge tone="info">{card.newBadge}</Badge>}
+      {plain && isTrackPaused(track) && <Badge tone="warning">Paused</Badge>}
     </div>
   );
 }
@@ -304,6 +328,7 @@ function TrackCard({
   onEdit,
   onRemove,
   onAdd,
+  onPause,
 }: {
   track: EditionTrack;
   view: ProductSlotProps["view"];
@@ -314,9 +339,11 @@ function TrackCard({
   onEdit: () => void;
   onRemove: () => void;
   onAdd: () => void;
+  onPause: () => void;
 }) {
   const id = firstControlId(track.id);
   const hiddenLine = `Off Explore marketplace: ${projectName} was sold in full.`;
+  const paused = isTrackPaused(track);
   return (
     <section aria-label={trackNameOf(track)} className="flex flex-col gap-5 rounded-lg border border-solid border-border p-6">
       <TrackHead track={track} view={view} plain />
@@ -324,6 +351,11 @@ function TrackCard({
         <>
           <Prices listing={track.listing} plain />
           {hidden && <p className="m-0 text-md text-text-secondary">{hiddenLine}</p>}
+          {paused && !hidden && (
+            <p className="m-0 text-md text-text-secondary">
+              Paused {formatDate(track.listing.pausedAt ?? track.listing.updatedAt)}. Buyers see it on Explore marketplace, but can&apos;t buy it until you resume.
+            </p>
+          )}
           <div className="flex flex-wrap gap-4">
             <Button id={`${id}-edit`} type="button" hierarchy="secondary" size="md" className={TAP} onClick={onEdit}>
               Edit
@@ -334,6 +366,11 @@ function TrackCard({
             <Button id={`${id}-add`} type="button" hierarchy="secondary" size="md" className={TAP} onClick={onAdd}>
               Add copies
             </Button>
+            {!hidden && (
+              <Button id={`${id}-pause`} type="button" hierarchy="secondary" size="md" className={TAP} onClick={onPause}>
+                {paused ? "Resume sales" : "Pause sales"}
+              </Button>
+            )}
           </div>
         </>
       ) : listBlocked ? (

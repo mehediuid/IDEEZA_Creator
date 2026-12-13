@@ -1,7 +1,7 @@
 // The network a project's products form — which of them talk to each other,
 // over which protocol, and what each one does (Figma "Add Network", section
-// 44533:123190). One network per project, stored beside the project in this
-// browser (see store.ts).
+// 44533:123190). A project may have several networks (dev team's gap list,
+// item 23), stored beside the project in this browser (see store.ts).
 
 /** The Figma table's twelve protocols, by the two-letter key the protocol
  *  table and dropdown print beside each name — and the two radios the spec
@@ -129,6 +129,9 @@ export type ProductField = Exclude<keyof ProductSettings, "touched">;
 
 export type Network = {
   version: 1;
+  /** Which of the project's networks this is (gap item 23: a project may have several). A network
+   *  stored before there could be several reads as "main". */
+  id?: string;
   projectId: string;
   name: string;
   cloudName: string;

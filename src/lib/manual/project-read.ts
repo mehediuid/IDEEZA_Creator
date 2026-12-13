@@ -41,6 +41,7 @@ import type {
 import { listingLogOf } from "../market/listing";
 import { marketLogOf } from "../market/market-log";
 import { holdingOf } from "../market/sales";
+import { pictureOfSource } from "./project-media";
 import type { Amount, Charge, MintView } from "../wallet/types";
 import { DEMO_ACCOUNTS } from "../wallet/identities";
 import type { Token } from "../brief/types";
@@ -576,20 +577,25 @@ export function projectLogOf(p: ManualProject, brief: BriefState | null, facts: 
  *  else null. */
 export function coverOf(p: ManualProject, refs: BuildRef[]): string | null {
   const pick = p.cover;
+  // A picture the owner uploaded to Media (gap item 24) can be the cover too; a build picture deleted
+  // from Media is never one (project-media.ts).
+  const hidden = new Set(p.media?.hidden ?? []);
+  const uploaded = pictureOfSource(p.media, pick);
+  if (uploaded) return uploaded.url;
   if (pick) {
     const job = refs.find((r) => r.buildId === pick.buildId)?.job;
     const img = job ? productsOf(job).find((x) => x.id === pick.productId)?.conceptImageUrl : undefined;
-    if (img) return img;
+    if (img && !hidden.has(img)) return img;
   }
   const when = (r: BuildRef) => r.savedAt ?? r.job?.createdAt ?? 0;
   const newest = refs.filter((r) => r.job).sort((a, b) => when(b) - when(a));
   const primary = newest[0]?.job?.conceptImageUrl;
-  if (primary) return primary;
+  if (primary && !hidden.has(primary)) return primary;
   for (const r of newest) {
-    const img = r.job ? productsOf(r.job).find((x) => x.conceptImageUrl)?.conceptImageUrl : undefined;
+    const img = r.job ? productsOf(r.job).find((x) => x.conceptImageUrl && !hidden.has(x.conceptImageUrl))?.conceptImageUrl : undefined;
     if (img) return img;
   }
-  return null;
+  return p.media?.pictures.at(-1)?.url ?? null;
 }
 
 /** The concept a booked product was drawn from, as its chat still has it —

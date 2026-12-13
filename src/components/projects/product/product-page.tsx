@@ -94,11 +94,17 @@ import { ProductMenu } from "./product-menu";
 import { ProductPrintPlace } from "@/components/print/product-print-place";
 import { ProductRail } from "./product-rail";
 import { CreatorRailBlock, StoryRailBlock } from "@/components/marketplace/market-rail";
+import { MarketSalesBlock } from "@/components/marketplace/sales-block";
+import { RailLegal } from "../details/rail-legal";
 import { MarketReportMenu } from "@/components/marketplace/report-menu";
 import { productReportIdOf } from "@/lib/data/reports";
 import type { ProductSlotProps } from "./product-slots";
 import { LockLine, ProductLoading, ProductMissing, UNBUILT } from "./product-states";
 import { ProductTabs } from "./product-tabs";
+import { ProductComments } from "@/components/innovations/comments/item-comments";
+import { AppreciateToggle, ownProductItem, ProductCountsLine } from "@/components/innovations/item-counts";
+import { productThreadId } from "@/lib/innovations/threads";
+import { ProductLabelChip } from "./product-label-chip";
 import { VersionNoticeBlock, VersionSelect } from "./product-version";
 import { When } from "./when";
 import { ActivityNow } from "../details/activity/now-block";
@@ -197,7 +203,8 @@ function ProductPageBody({ id, productId, context }: { id: string; productId: st
   // The Innovations post this page belongs to ("post" context): its title, slug, listing and comments.
   const postCtx = context === "post";
   const post = React.useMemo(() => (postCtx && project && view ? minePostOf(project, view) : null), [postCtx, project, view]);
-  const comments = useCommentCount(post ? post.id : null, NO_SEED);
+  // A product's own thread (gap 6): the count the post context's links show.
+  const comments = useCommentCount(post ? productThreadId(postIdOfProject(id), productId) : null, NO_SEED);
   // Explore marketplace names the creator as a buyer knows them, never "you" (owner, 2026-11-15).
   const creatorName = useCreatorName();
 
@@ -364,18 +371,23 @@ function ProductPageBody({ id, productId, context }: { id: string; productId: st
                           {name}
                         </h1>
                         <div className="flex shrink-0 items-center gap-4">
+                          <AppreciateToggle item={ownProductItem(project.id, product.id)} />
                           <MarketShareButton itemId={shareItemId("mine", project.id, product.id)} title={name} />
                           <MarketReportMenu reportId={productReportIdOf(postIdOfProject(project.id), product.id)} target="product" />
                         </div>
                       </div>
                     ) : (
-                      <h1
-                        ref={titleRef}
-                        tabIndex={-1}
-                        className="min-w-0 break-words text-3xl font-semibold leading-3xl tracking-slight text-text-primary outline-none"
-                      >
-                        {name}
-                      </h1>
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+                        <h1
+                          ref={titleRef}
+                          tabIndex={-1}
+                          className="min-w-0 break-words text-3xl font-semibold leading-3xl tracking-slight text-text-primary outline-none"
+                        >
+                          {name}
+                        </h1>
+                        {/* Draft, Public or Private, the project header's chip (gap item 29). */}
+                        {viewer.kind === "local-owner" && <ProductLabelChip project={project} view={view} product={product} />}
+                      </div>
                     )}
                     {(meta || (ownerFacts && version && version.options.length > 1)) && (
                       <div className="flex flex-col gap-3 [@container(min-width:560px)]:flex-row [@container(min-width:560px)]:flex-wrap [@container(min-width:560px)]:items-center [@container(min-width:560px)]:gap-x-6">
@@ -385,6 +397,7 @@ function ProductPageBody({ id, productId, context }: { id: string; productId: st
                         {meta && <p className="text-sm text-text-secondary">{meta}</p>}
                       </div>
                     )}
+                    <ProductCountsLine project={project} view={view} productId={product.id} countView={market} />
                     {description ? (
                       <ClampedText text={description} />
                     ) : canEditDetails ? (
@@ -489,6 +502,7 @@ function ProductPageBody({ id, productId, context }: { id: string; productId: st
               />
               </ProductPrintPlace>
             </DeliverablesAccess.Provider>
+            <ProductComments project={project} view={view} viewer={viewer} productId={product.id} context={context} />
           </div>
         }
         rail={
@@ -503,9 +517,11 @@ function ProductPageBody({ id, productId, context }: { id: string; productId: st
                 <>
                   <CreatorRailBlock project={project} view={view} viewer={viewer} />
                   <StoryRailBlock project={project} viewer={viewer} />
+                  <MarketSalesBlock project={project} view={view} viewer={viewer} product={product} />
                 </>
               ) : undefined
             }
+            facts={market ? <RailLegal project={project} view={view} viewer={viewer} brief={ready.brief} now={ready.now} announce={announce} /> : undefined}
           />
         }
       />

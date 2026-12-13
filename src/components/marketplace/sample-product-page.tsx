@@ -13,6 +13,9 @@
 // - the tabs the post shows (PostProductTabs): Media, 3D model and Parts open
 //   to everyone; PCB, Firmware and Wiring come with a copy, and say how to get
 //   one;
+// - its views and appreciations under "Part of" (gap 15), Appreciate beside
+//   Share, and its own Comments at the end of the main column (gap 6): the
+//   product's thread, the same as on its Innovations post's product page;
 // - the rail on one surface: Creator → On Innovations → Specs. A sample sells
 //   copies of the whole project, never of one product, so — as on a listing's
 //   product with no copies of its own (owner, 2026-11-15) — there is no
@@ -33,6 +36,8 @@ import { PostProductTabs, SampleProductActivity } from "@/components/innovations
 import { PostMissing } from "@/components/innovations/post-states";
 import { PostToastProvider } from "@/components/innovations/toast";
 import { MarketShareButton } from "@/components/shares/share-button";
+import { SampleProductComments } from "@/components/innovations/comments/item-comments";
+import { AppreciateToggle, ItemCountsLine, sampleProductItem } from "@/components/innovations/item-counts";
 import { shareItemId } from "@/lib/innovations/share-items";
 import type { PostProduct } from "@/lib/innovations/types";
 import type { SampleMarket } from "@/lib/market/sample-market";
@@ -103,6 +108,7 @@ function SampleProductBody({ market, product }: { market: SampleMarket; product:
                       {product.name}
                     </h1>
                     <div className="flex shrink-0 items-center gap-4">
+                      <AppreciateToggle item={sampleProductItem(post, product.id)} />
                       <MarketShareButton itemId={shareItemId("sample", feedId, product.id)} title={product.name} />
                       <MarketReportMenu reportId={productReportIdOf(post.id, product.id)} target="product" />
                     </div>
@@ -117,6 +123,7 @@ function SampleProductBody({ market, product }: { market: SampleMarket; product:
                       {post.creator.name}
                     </PersonName>
                   </p>
+                  <ItemCountsLine item={sampleProductItem(post, product.id)} countView />
                   {product.summary && <ClampedText text={product.summary} />}
                   <SampleProductActivity post={post} productId={product.id} name={product.name} />
                 </div>
@@ -125,6 +132,7 @@ function SampleProductBody({ market, product }: { market: SampleMarket; product:
             <div className="flex min-w-0 flex-col gap-8">
               <PostProductTabs post={post} product={product} mine={null} />
             </div>
+            <SampleProductComments post={post} productId={product.id} linkPath={`/marketplace/${feedId}/products/${product.id}`} />
           </div>
         }
         rail={

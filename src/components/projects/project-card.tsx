@@ -16,7 +16,8 @@
 // The source, the version and the status line live on the project page.
 // A project in Manufacturing adds one quiet line under the facts — "Manufacturing · In Progress ·
 // +2 more" — so My projects says which ones are (owner, 2026-11-30); the details are on the project
-// page's Manufacturing line and in Manufacturing.
+// page's Manufacturing line and in Manufacturing. A project others can see adds its views and
+// appreciations in one quiet line (gap 15, 2026-12-13), the same count as its page and its post.
 //
 // Grid vs. row (LST-56, LST-57) is one DOM tree that repaints itself via a
 // container query on the list's own content box ([container-type:inline-size],
@@ -46,6 +47,8 @@ import { useProjectVideos } from "@/lib/video/store";
 import { cardText, renderHintOf, type IconName, type ProjectSummary, type ListQuery } from "@/lib/manual/project-summary";
 import { cn } from "@/lib/utils";
 import { ManufacturingCardLine } from "@/components/manufacturing/details/manufacturing-now";
+import { ItemCountsLine, ownProjectItem } from "@/components/innovations/item-counts";
+import { threadOpenFor } from "@/lib/innovations/threads";
 
 // ───────────────────────── the card ─────────────────────────
 
@@ -132,6 +135,8 @@ export function ProjectCard({
             {matchedProductName && <span> · matches {matchedProductName}</span>}
           </p>
           <ManufacturingCardLine target={{ projectId: summary.id }} />
+          {/* Views and appreciations (gap 15): the project page's and its post's own count. */}
+          {threadOpenFor(summary.status, summary.showcase !== null) && <ItemCountsLine item={ownProjectItem(summary.id)} className="mt-2" />}
         </div>
       </div>
 

@@ -16,7 +16,8 @@
 //   then the read-only header naming the creator (market-header.tsx);
 // - the rail: its lead is the buyer rail (the buy box) and the Creator block
 //   together (MarketLead), above the tabs on a narrow page; then On
-//   Innovations (market-rail.tsx), Details, Legal (only when filled) and the
+//   Innovations (market-rail.tsx), Sales (who bought, for everyone: gaps 14
+//   and 18, sales-block.tsx), Details, Legal (only when filled) and the
 //   Project log (public lines only). Outcome, Versions and Manage are the
 //   owner's and are absent.
 
@@ -33,6 +34,8 @@ import { PresellBuyerBannerSlot } from "@/components/projects/details/presell-ba
 import { DemoBuyerBanner } from "./demo-buyer-banner";
 import { MarketHeader } from "./market-header";
 import { CreatorRailBlock, StoryRailBlock } from "./market-rail";
+import { threadOpenFor } from "@/lib/innovations/threads";
+import { MarketSalesBlock } from "./sales-block";
 
 function DemoBannerSlot({ project }: SlotProps) {
   return <DemoBuyerBanner className="mb-10" projectId={project.id} />;
@@ -62,6 +65,7 @@ function MarketProductsSlot({ project, view, now }: SlotProps) {
       canAddProduct={false}
       now={now}
       productHref={(productId) => `/marketplace/${project.id}/products/${productId}`}
+      counts={threadOpenFor(view.summary.status, typeof project.showcasedAt === "number")}
     />
   );
 }
@@ -78,6 +82,17 @@ function MarketLead(props: SlotProps) {
   );
 }
 
+/** On Innovations, then Sales: the Marketplace box's neighbours come first, then who bought (each block
+ *  returns null when it has nothing, so no hairline is left behind). */
+function StoryAndSalesSlot(props: SlotProps) {
+  return (
+    <>
+      <StoryRailBlock {...props} />
+      <MarketSalesBlock {...props} />
+    </>
+  );
+}
+
 export const MARKET_SLOTS: ProjectSlots = {
   banners: [DemoBannerSlot, PresellBuyerBannerSlot],
   header: MarketHeader,
@@ -87,10 +102,12 @@ export const MARKET_SLOTS: ProjectSlots = {
     network: SLOTS.tabs.network,
     contributors: SLOTS.tabs.contributors,
   },
+  afterTabs: SLOTS.afterTabs,
   rail: {
     marketplace: MarketLead,
-    story: StoryRailBlock,
+    story: StoryAndSalesSlot,
     details: SLOTS.rail.details,
+    app: SLOTS.rail.app,
     legal: SLOTS.rail.legal,
     log: SLOTS.rail.log,
   },

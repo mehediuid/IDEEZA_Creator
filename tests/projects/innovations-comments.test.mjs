@@ -153,7 +153,7 @@ test("reactions: toggles, views once, follow overrides the dataset", () => {
   r = R.withFollow(r, "c4", true);
   assert.equal(R.follows(r, "c4", false), true);
   assert.equal(R.follows(R.withFollow(r, "c1", false), "c1", true), false);
-  assert.deepEqual(R.reactionsIn({ appreciated: ["a", 1], follow: { c1: true, c2: "x" } }), { v: 1, appreciated: ["a"], saved: [], viewed: [], follow: { c1: true } });
+  assert.deepEqual(R.reactionsIn({ appreciated: ["a", 1], follow: { c1: true, c2: "x" } }), { v: 1, appreciated: ["a"], saved: [], viewed: [], follow: { c1: true }, days: {} });
 });
 
 test("post addresses: a project's slug carries its id, so it never collides", () => {

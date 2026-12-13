@@ -17,7 +17,7 @@ import { manufacturerIdOfPerson, manufacturerOf } from "@/lib/manufacturing/manu
 import { MANUFACTURING_KEY, decodeManufacturing } from "@/lib/manufacturing/store";
 import { useManualProjects } from "@/lib/manual/projects";
 import { keyOfNew, setMember, type NewConversation } from "@/lib/messages/actions";
-import { conversationHref, parseStart } from "@/lib/messages/links";
+import { conversationHref, parseStart, START_TEXT_PARAM } from "@/lib/messages/links";
 import { canStart, conversationByKey, latestContextOf, sameContext, startRefusalOf, stateOf } from "@/lib/messages/rules";
 import { ME, type ContextRef, type Participant, type Subject } from "@/lib/messages/types";
 import { ConversationView } from "./conversation-view";
@@ -100,8 +100,8 @@ export function StartView() {
   React.useEffect(() => {
     if (!existingId) return;
     if (declined) setMember(existingId, me, { declined: false, folder: "inbox" });
-    router.replace(conversationHref(existingId, { about: context }));
-  }, [existingId, declined, me, context, router]);
+    router.replace(conversationHref(existingId, { about: context, text: params.get(START_TEXT_PARAM) }));
+  }, [existingId, declined, me, context, router, params]);
 
   if (!resolved || existingId) return <PaneLoading />;
   if (!resolved.ok) return <PaneState title={resolved.title} body={resolved.body} back />;

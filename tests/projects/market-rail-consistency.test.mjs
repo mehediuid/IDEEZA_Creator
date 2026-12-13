@@ -70,12 +70,13 @@ test("a sample's page uses the listing page's frame and one rail surface, never 
   assert.match(page, /<ProjectFrame/);
   assert.match(page, /banner=\{<DemoBuyerBanner className="mb-10" sample \/>\}/, "banner, then breadcrumb, as a listing's page");
   assert.match(page, /<SampleOfferBox market=\{market\} announce=\{announce\} initialTab=\{initialTab\} \/>\s*<SampleCreatorBlock post=\{post\} \/>/);
-  assert.match(page, /<RailRest label="Project record">\s*<SampleStoryBlock post=\{post\} \/>\s*<RecentBlock lines=\{logLines\} \/>/);
+  assert.match(page, /<RailRest label="Project record">\s*<SampleStoryBlock post=\{post\} \/>\s*<SampleSalesBlock feedId=\{feedId\} title=\{post\.title\} \/>\s*<RecentBlock lines=\{logLines\} \/>/);
   assert.match(page, /<StatusChip status=\{status\.status\} word=\{status\.word\} \/>/);
   assert.match(page, /<DescriptionText text=\{post\.description\} \/>/);
   assert.match(page, /heading="Project activity"/);
   // The Products part as a listing's page has it (owner, 2026-11-24): the same tab strip, cards and image grid.
-  assert.match(page, /main=\{<SampleTabs post=\{post\} feedId=\{feedId\} \/>\}/);
+  // Then the sample post's comments under the tabs (gap item 6, 2026-12-13): the same thread as its Innovations post.
+  assert.match(page, /main=\{\s*<>\s*<SampleTabs post=\{post\} feedId=\{feedId\} \/>\s*<ItemComments threadId=\{post\.id\}/);
   assert.match(page, /const SAMPLE_TABS = \["products", "media"\] as const;/);
   assert.match(page, /<TabStrip\s+label="Project sections"/);
   assert.match(page, /\{active === "media" \? <SampleMediaTab post=\{post\} \/> : <SampleProductsTab post=\{post\} feedId=\{feedId\} \/>\}/);
@@ -88,7 +89,8 @@ test("a sample's page uses the listing page's frame and one rail surface, never 
   const tab = read("components/projects/details/products-tab.tsx");
   assert.match(tab, /<ProductsSection\s/, "a listing's Products tab is drawn by the same frame");
   assert.match(tab, /<ProductCardFrame name=\{name\} href=\{href\}/);
-  assert.match(read("components/projects/details/media-tab.tsx"), /\{ownerFacts \? "From your builds" : "Images"\}/, "a buyer never reads 'your builds'");
+  // A buyer never reads "your builds"; the owner's heading says "Pictures" once they have uploaded some (gap item 24, 2026-12-13).
+  assert.match(read("components/projects/details/media-tab.tsx"), /\{!ownerFacts \? "Images" : project\.media\?\.pictures\.length \? "Pictures" : "From your builds"\}/, "a buyer never reads 'your builds'");
   for (const f of ["sample-market-page.tsx", "sample-offer-box.tsx", "sample-product-page.tsx", "rail-blocks.tsx", "market-rail.tsx"]) {
     assert.doesNotMatch(read(MARKET + f), /\bCARD\b|NARROW_ONLY|WIDE_ONLY/, `${f}: no card per block, no second copy for a narrow page`);
   }
@@ -144,17 +146,18 @@ const reports = await import("../../.tmp-test/lib/data/reports.js");
 test("View on blockchain: every NFT tab shows its record, and nothing links to an explorer (owner, 2026-11-24)", () => {
   const date = () => "Nov 18, 2026";
   const tx = (over) => ({ at: 1, txHash: "0x" + "ab".repeat(32), serial: null, mine: false, ...over });
-  const main = chain.chainRowsOf({ kind: "main", network: "baseSepolia", collection: "IDEEZA Creators", tokenId: null, lazy: true, holder: "Tomas Berg", txs: [] }, date);
-  assert.deepEqual(main.map((r) => r.label), ["Blockchain", "Collection", "Token", "Held by", "Last transaction"]);
+  const main = chain.chainRowsOf({ kind: "main", network: "baseSepolia", collection: "IDEEZA Creators", tokenId: null, lazy: true, holder: "Tomas Berg", creatorWallet: "0x" + "12".repeat(20), txs: [] }, date);
+  // Gap 35 (2026-12-13): the creator's wallet joins the record, after Held by.
+  assert.deepEqual(main.map((r) => r.label), ["Blockchain", "Collection", "Token", "Held by", "Creator's wallet", "Last transaction"]);
   assert.equal(main.find((r) => r.label === "Token").value, "Minted when it's bought");
   assert.equal(main.find((r) => r.label === "Last transaction").value, "None yet");
-  const own = chain.chainRowsOf({ kind: "main", network: "baseSepolia", collection: "My IDEEZA Collection", tokenId: 3, lazy: true, holder: "Maya Karim", txs: [] }, date);
+  const own = chain.chainRowsOf({ kind: "main", network: "baseSepolia", collection: "My IDEEZA Collection", tokenId: 3, lazy: true, holder: "Maya Karim", creatorWallet: "0x" + "12".repeat(20), txs: [] }, date);
   assert.equal(own.find((r) => r.label === "Token").value, "#3 · minted when it's bought");
   const copy = chain.chainRowsOf(
-    { kind: "copy", network: "baseSepolia", collection: "IDEEZA Creators", minted: 2, of: 50, txs: [tx({ serial: 1, mine: true, at: 1 }), tx({ serial: 2, at: 2, txHash: "0x" + "cd".repeat(32) })] },
+    { kind: "copy", network: "baseSepolia", collection: "IDEEZA Creators", minted: 2, of: 50, creatorWallet: "0x" + "12".repeat(20), txs: [tx({ serial: 1, mine: true, at: 1 }), tx({ serial: 2, at: 2, txHash: "0x" + "cd".repeat(32) })] },
     date,
   );
-  assert.deepEqual(copy.map((r) => r.label), ["Blockchain", "Collection", "Copies minted", "Your copies", "Last transaction"]);
+  assert.deepEqual(copy.map((r) => r.label), ["Blockchain", "Collection", "Copies minted", "Your copies", "Creator's wallet", "Last transaction"]);
   assert.equal(copy.find((r) => r.label === "Copies minted").value, "2 of 50");
   assert.equal(copy.find((r) => r.label === "Your copies").value, "#1");
   assert.match(copy.find((r) => r.label === "Last transaction").value, /^0xcdcd…cdcd · Nov 18, 2026$/, "the newest transaction");

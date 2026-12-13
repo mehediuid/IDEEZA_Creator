@@ -104,12 +104,19 @@ export function AddNetworkDialog({
   refs,
   onClose,
   onViewNetwork,
+  networkId,
+  defaultName,
 }: {
   project: ManualProject;
   /** Every build the project holds — each product's parts come from its own (COR-48). */
   refs: BuildRef[];
   onClose: () => void;
   onViewNetwork: () => void;
+  /** A further network of the project (Add network, gap item 23): saved under this id beside the others.
+   *  Absent = the project's first network. */
+  networkId?: string;
+  /** The name field's first value; the project's name when absent. */
+  defaultName?: string;
 }) {
   const products = React.useMemo(() => networkProducts(project, refs), [project, refs]);
 
@@ -123,7 +130,7 @@ export function AddNetworkDialog({
   const [mapping, setMapping] = React.useState(false);
   const [pendingLink, setPendingLink] = React.useState(false);
 
-  const [name, setName] = React.useState(project.name);
+  const [name, setName] = React.useState(defaultName ?? project.name);
   const [cloudName, setCloudName] = React.useState(compact(project.name));
   const [cloudPassword, setCloudPassword] = React.useState("");
   // Red only once the maker has left the field empty, not the moment the
@@ -280,6 +287,7 @@ export function AddNetworkDialog({
     const now = Date.now();
     const network: Network = {
       version: 1,
+      ...(networkId ? { id: networkId } : null),
       projectId: project.id,
       name: name.trim(),
       cloudName: cloudName.trim(),
