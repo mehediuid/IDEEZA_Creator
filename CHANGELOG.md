@@ -6,6 +6,7 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-123](#cl-123-contributors-vest-an-owners-share-in-parts-over-time) | Contributors: vest an Owner's share in parts over time | 13 Dec 2026 | Not created yet | Not started |
 | [CL-122](#cl-122-small-fix-a-page-no-longer-scrolls-the-whole-window) | Small fix: a page no longer scrolls the whole window | 13 Dec 2026 | Not created yet | Not started |
 | [CL-121](#cl-121-the-creators-wallet-in-nft-details-and-changing-the-wallet-before-the-mint) | The creator's wallet in NFT details, and changing the wallet before the mint | 13 Dec 2026 | Not created yet | Not started |
 | [CL-120](#cl-120-verify-your-identity-before-buying-on-the-marketplace) | Verify your identity before buying on the marketplace | 13 Dec 2026 | Not created yet | Not started |
@@ -152,6 +153,66 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-123 Contributors: vest an Owner's share in parts over time
+
+**In the prototype:** 13 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** A project page's **Contributors** tab › **Add New Contributor** (`/projects/<project>?tab=contributors`), and **Earn › Money › Splits** › **Add contributor** / **Edit** (`/projects/<project>/earn/money`). Web. The phone app shows vesting but doesn't set it.
+
+When the project's owner adds someone as **Owner** with a share, they can give that share in parts that become the person's over time. For example 10%: 5% after 3 months, and the other 5% three months after that. The options show only while **Enable vesting** is on. This comes from the Figma's Contributors flow ("Enable Vesting", a date per part, "Add Another Vesting"), which CL-059 left out.
+
+### What to build
+
+**The switch**
+
+- [ ] Under an Owner's **Share (%)** field, in Add New Contributor and in Splits' Add / Edit contributor: **Enable vesting**, with the line "Give the share in parts over time. Each part becomes theirs on its date; until then it stays with you." and a switch on the right. It is off to begin with, and shows only for the Owner role.
+- [ ] Off: the whole share is theirs from the day they're added, as today.
+
+**The parts (while it is on)**
+
+- [ ] The two columns are named once, over the parts: **Share (%)** and **After (months)**. Each part is one row: its share, how many whole months after they're added it becomes theirs, and a remove button (bin icon, named "Remove part 2"). The remove button is not shown while only one part is left.
+- [ ] Under each row: "Part 1 · becomes theirs on Mar 13, 2027": the day they were added plus that many months (the month's last day when the month is shorter). Until the months are a number: "Part 1 · 1 to 120 months after they're added".
+- [ ] Turning it on starts with one part holding the whole share, after 3 months. While that is the only part and nobody has changed it by hand, it follows the Share field.
+- [ ] **Add another vesting** adds a part 3 months after the last one, holding the share not placed yet (empty when all of it is placed). Up to 12 parts; at 12 the button is greyed, with "Up to 12 parts." beside it.
+- [ ] With two parts or more, a line under the button adds them up: "5% + 5% = 10% of the 10% share".
+- [ ] The invite or the change can't be sent until the parts are right. In Add New Contributor, **Send Invitation** stays greyed with the first problem as its reason; once the parts have been worked on, the problem shows in red under them instead. In Splits, **Save changes** shows it in red under the parts and moves the cursor into them. The problems:
+  - "Set when each part vests: 1 to 120 months after they're added."
+  - "Each part has to come later than the one before it."
+  - "Give each part a share."
+  - "Use whole numbers for each part, like 5."
+  - "The parts add up to 8%. They need to add up to the 10% share."
+- [ ] Splits' **Edit** opens a person who vests with the switch on and their parts. A part whose date has come is greyed (that share is theirs already), and its line reads "Part 1 · theirs since Mar 13, 2027". Turning the switch off and saving gives them the whole share now.
+
+**What it means**
+
+- [ ] The whole share is set aside for them at once. It counts in what is left to give, so nobody else can be given it.
+- [ ] A part counts as theirs only from its date; until then a copy sale pays that part to the project's creator. Example, 10% vesting as 5% + 5%: a copy sold before the first date gives the creator 100% of what the sale pays out, after the first date 95%, after the second 90%.
+- [ ] Inviting someone again (a Declined, Revoked or Ended row) starts without vesting unless it is turned on again.
+
+**Where it shows**
+
+- [ ] Contributors table, **Ownership** column: the share, then one small line per part: "Vests 5% on Mar 13, 2027" and "5% on Jun 13, 2027". Once a part's date has come: "5% is theirs" and "5% on Jun 13, 2027". Once every part has come: "Fully vested". The cards at phone width show the same lines under Ownership.
+- [ ] Earn › Money › Splits table, **Share** column: the same lines. One part per line, so Edit, Remove and Preview stay inside the table.
+- [ ] Phone app, Earn › Money › Splits: the same line under the person's name. Its Edit sheet has no vesting controls. Under the share field it gives the line, then "Change the parts on the website." while the share is unchanged, or "Changing the share turns vesting off." once it differs. Saving a different share turns vesting off.
+
+### Design
+
+- Switch: DS Toggle (A10), sm, with a 44 px touch area on a touch screen; label md (14 px) medium in text-primary; line sm (12 px) in text-secondary.
+- Parts: DS Number Input lg, two columns of the same width; column names md in the input label colour; part lines sm in text-tertiary; remove = DS Icon Button, ghost, md; **Add another vesting** = DS Button, secondary, sm, with a plus icon; the error line sm in the input error colour.
+- Table lines: sm, one per part (text-tertiary in Contributors, text-secondary in Splits).
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![Before: Add New Contributor with role Owner, email ana.silva@example.com and Share 10%, then Starting Access Full and the modules; no vesting](docs/changelog/2026-12-13-contributor-vesting-before.png) | ![After: the same form with Enable vesting on, the columns Share (%) and After (months), 5% after 3 months (Part 1 · becomes theirs on Mar 13, 2027), 5% after 6 months (Part 2 · becomes theirs on Jun 13, 2027), Add another vesting, and 5% + 5% = 10% of the 10% share](docs/changelog/2026-12-13-contributor-vesting-after.png) |
+
+![Contributors tab: ana.silva@example.com, Owner, Full, Ownership 10% with Vests 5% on Mar 13, 2027 and 5% on Jun 13, 2027 under it, Invited](docs/changelog/2026-12-13-contributor-vesting-table-after.png)
+
+![Earn › Money › Splits: You 90%, ana.silva@example.com Owner 10% with Vests 5% on Mar 13, 2027 and 5% on Jun 13, 2027 under it, then Edit, Remove and Preview](docs/changelog/2026-12-13-contributor-vesting-splits-after.png)
 
 ---
 
@@ -4041,6 +4102,8 @@ Shown on a dialog that is new in this release, so there is no before.
 ## CL-059 Project Contributors: who has access, with which role and modules
 
 **In the prototype:** 29 November 2026 · **Jira:** [PR-9844](https://ideeza.atlassian.net/browse/PR-9844) · **Production:** Ready for development
+
+**Changed by [CL-123](#cl-123-contributors-vest-an-owners-share-in-parts-over-time)** (13 December 2026): an Owner's share can be given in parts over time with **Enable vesting** under Share (%), in Add New Contributor and in Splits' Add / Edit contributor; a part counts as theirs (and is paid from sales) only from its date, and the Ownership and Share columns show when each part comes. Build that from CL-123.
 
 **Screen:** A project page's **Contributors** tab (`/projects/<project>?tab=contributors`; `?tab=team` opens it too). The owner manages people here. Everyone else sees a read-only list. Web.
 
