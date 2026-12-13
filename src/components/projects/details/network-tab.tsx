@@ -21,7 +21,7 @@ import { can, type CanContext, type Viewer } from "@/lib/manual/permissions";
 import type { BuildRef } from "@/lib/manual/project-read";
 import { NetworkSection, NetworkSummary } from "@/components/network/network-section";
 import { networkProducts } from "@/lib/network/products";
-import { useProjectNetwork } from "@/lib/network/store";
+import { useProjectNetworks } from "@/lib/network/store";
 
 export function NetworkTab({
   project,
@@ -43,7 +43,7 @@ export function NetworkTab({
 }
 
 function NetworkReadOnly({ project, refs }: { project: ManualProject; refs: BuildRef[] }) {
-  const { hydrated, network } = useProjectNetwork(project.id);
+  const { hydrated, networks } = useProjectNetworks(project.id);
   const products = React.useMemo(() => networkProducts(project, refs), [project, refs]);
 
   // The page's skeleton waits for the network store, so this is a frame at most.
@@ -54,8 +54,12 @@ function NetworkReadOnly({ project, refs }: { project: ManualProject; refs: Buil
       <h2 id="network-heading" className="text-2xl font-semibold leading-2xl text-text-primary">
         Network
       </h2>
-      {network ? (
-        <NetworkSummary project={project} network={network} products={products} readOnly />
+      {networks.length ? (
+        networks.map((n, i) => (
+          <div key={n.id ?? i} className={i > 0 ? "mt-12 border-t border-solid border-border pt-4" : undefined}>
+            <NetworkSummary project={project} network={n} products={products} readOnly />
+          </div>
+        ))
       ) : (
         <p className="mt-4 text-md text-text-secondary">This project has no network.</p>
       )}

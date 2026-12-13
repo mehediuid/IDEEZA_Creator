@@ -26,7 +26,8 @@
 
 import { earnedOf, payoutLinesText, type PayoutLine } from "../commerce/payout";
 import { compareAmounts, formatAmount } from "../wallet/money";
-import { soldOf, tracksOf } from "./editions";
+import { isTrackPaused, soldOf, tracksOf } from "./editions";
+import { bidderNameOf } from "./listing";
 import { USE_LABEL, type CopyRowState } from "./sell-flow";
 import { PROJECT_SCOPE, type EditionKind, type EditionTrack, type ListingView, type Sale } from "./types";
 
@@ -113,12 +114,14 @@ export function copyTileOf(f: {
   const listed = mine.filter((t) => t.listing !== null);
   const soldOutTrack = (t: EditionTrack) => soldOf(t.id, [...f.sales]) >= t.supply.total;
   const allSoldOut = listed.length > 0 && listed.every(soldOutTrack);
-  const live = f.state.kind === "manage" && listed.some((t) => !soldOutTrack(t));
+  const live = f.state.kind === "manage" && listed.some((t) => !soldOutTrack(t) && !isTrackPaused(t));
+  // Every copy still for sale is paused by the creator (gap 8/10).
+  const allPaused = listed.length > 0 && listed.every((t) => soldOutTrack(t) || isTrackPaused(t)) && listed.some(isTrackPaused);
   const total = mine.reduce((n, t) => n + t.supply.total, 0);
   const sold = own.length;
 
   let chip: DeskTile["chip"];
-  if (f.state.kind === "manage") chip = allSoldOut ? { label: "Sold out", tone: "brand" } : { label: "On sale", tone: "success" };
+  if (f.state.kind === "manage") chip = allSoldOut ? { label: "Sold out", tone: "brand" } : allPaused ? { label: "Paused", tone: "warning" } : { label: "On sale", tone: "success" };
   else if (f.state.kind === "sell") chip = { label: "Not selling", tone: "neutral" };
   else if (f.state.link === "mint") chip = { label: "Not minted yet", tone: "neutral" };
   else if (f.state.line.startsWith("Stopped")) chip = { label: "Stopped", tone: "neutral" };
@@ -171,10 +174,13 @@ export function mainTileOf(f: {
     const l = v.listing;
     if (l.type === "auction") {
       const top = v.auction?.top ?? null;
-      chip = { label: "Auction", tone: "success" };
+      const ended = v.auction?.phase === "ended";
+      chip = ended ? { label: "Ended", tone: "warning" } : { label: "Auction", tone: "success" };
       price = formatAmount(top ? top.amount : (l.minBid ?? "0"), l.token);
-      uses = top ? "Top bid" : "Opening bid";
+      // Gap 7: an ended auction waits for its winner to claim it, or for the creator to close it.
+      uses = ended && top ? `Waiting for ${bidderNameOf(top.bidderId)} to claim` : top ? "Top bid" : "Opening bid";
       if (v.auction?.phase === "endingSoon") attention = ATTENTION.endingSoon;
+      if (ended) attention = ATTENTION.endingSoon;
     } else {
       chip = { label: "On sale", tone: "success" };
       price = formatAmount(l.price ?? "0", l.token);

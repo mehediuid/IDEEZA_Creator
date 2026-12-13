@@ -35,6 +35,7 @@ import {
   Bookmark02Icon,
   BookmarkCheck02Icon,
   Cancel01Icon,
+  Delete02Icon,
   Image01Icon,
   PlayIcon,
 } from "@hugeicons/core-free-icons";
@@ -75,6 +76,11 @@ import {
 import { cn } from "@/lib/utils";
 import { useStoreWrite } from "./use-store-write";
 import { SnapshotsGroup } from "./snapshots-group";
+import { PicturesLine, UploadPictures, usePictureEdits } from "./media-pictures";
+import { UPLOAD_BUILD_ID } from "@/lib/manual/project-media";
+
+const TILE_CONTROL =
+  "bg-[color-mix(in_srgb,var(--color-bg-surface)_calc(var(--opacity-overlay)*100%),transparent)] max-md:size-[var(--touch-min)] [@media(pointer:coarse)]:size-[var(--touch-min)]";
 
 // ─────────────────────────── tiles (CNT-9) ───────────────────────────
 
@@ -86,6 +92,8 @@ export type MediaTile = {
   version: number;
   buildId: string;
   productId: string;
+  /** An uploaded picture's id (gap item 24): it is the project's own, not a build's. */
+  upload?: string;
 };
 
 /**
@@ -119,6 +127,25 @@ export function mediaTilesOf(refs: BuildRef[]): MediaTile[] {
   }
   return tiles;
 }
+
+/** The Media tab's pictures (gap item 24): the uploaded ones, newest first, then the build pictures not
+ *  deleted from Media. The marketplace page reads the same list. */
+export function pictureTilesOf(project: Pick<ManualProject, "media">, refs: BuildRef[]): MediaTile[] {
+  const hidden = new Set(project.media?.hidden ?? []);
+  const uploads: MediaTile[] = [...(project.media?.pictures ?? [])].reverse().map((p) => ({
+    key: `upload:${p.id}`,
+    url: p.url,
+    name: p.name,
+    version: 0,
+    buildId: UPLOAD_BUILD_ID,
+    productId: p.id,
+    upload: p.id,
+  }));
+  return [...uploads, ...mediaTilesOf(refs).filter((t) => !hidden.has(t.url))];
+}
+
+/** "PlantPal · v2", or "Desk photo · Uploaded". */
+export const tileCaptionOf = (tile: MediaTile) => (tile.upload ? `${tile.name} · Uploaded` : `${tile.name} · v${tile.version}`);
 
 const VISIBLE_STEP = 24; // CNT-11: the first 24, then "Show more (n)" — no numbered pages.
 const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
@@ -161,7 +188,7 @@ export function MediaTab({ project, refs, viewer, canCtx: ctx, announce }: Media
     if (coverWrite) announce(coverWrite.said);
     setCoverWrite(null);
   });
-  const tiles = React.useMemo(() => mediaTilesOf(refs), [refs]);
+  const tiles = React.useMemo(() => pictureTilesOf(project, refs), [project, refs]);
   // `productsOfProject` over the page's own refs is the view's `products`.
   const allProducts = React.useMemo(() => productsOfProject(project, refs), [project, refs]);
   const products = React.useMemo(() => currentProductsOf(allProducts), [allProducts]);
@@ -180,6 +207,9 @@ export function MediaTab({ project, refs, viewer, canCtx: ctx, announce }: Media
   // don't show (Preview as buyer); no control either once the project is locked.
   const ownerFacts = can(viewer, "facts.seeOwnerOnly", ctx);
   const showCoverControl = can(viewer, "product.edit", ctx);
+  // Pictures (gap item 24): the owner uploads and deletes; a lock (sold in full, a presell campaign) says why not.
+  const pictures = usePictureEdits({ project, tiles, coverUrl, gate, announce });
+  const canUpload = ownerFacts && viewer.kind === "local-owner";
 
   // The tile takes focus as it opens the lightbox (Safari doesn't focus a
   // clicked button), so the dialog's focus return always lands on it.
@@ -204,11 +234,18 @@ export function MediaTab({ project, refs, viewer, canCtx: ctx, announce }: Media
       {ownerFacts && <SnapshotsGroup projectId={project.id} canRemove={showCoverControl} />}
 
       {tiles.length === 0 ? (
-        <EmptyMedia />
+        <EmptyMedia action={canUpload ? <UploadPictures edits={pictures} /> : null} line={canUpload ? <PicturesLine edits={pictures} /> : null} />
       ) : (
         <>
-          {/* A buyer's page never says "your" for the maker's builds (owner, 2026-11-24): "Images", as a sample's. */}
-          <h3 className="mt-7 text-md font-semibold text-text-secondary">{ownerFacts ? "From your builds" : "Images"}</h3>
+          {/* A buyer's page never says "your" for the maker's builds (owner, 2026-11-24): "Images", as a sample's.
+              Once the owner has uploaded pictures, they sit with the build pictures under "Pictures" (gap item 24). */}
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <h3 className="text-md font-semibold text-text-secondary">
+              {!ownerFacts ? "Images" : project.media?.pictures.length ? "Pictures" : "From your builds"}
+            </h3>
+            {canUpload && <UploadPictures edits={pictures} />}
+          </div>
+          {canUpload && <PicturesLine edits={pictures} />}
           {(coverNote || write.failed) && (
             <Banner tone="attention" className="mt-4">
               {coverNote ?? WRITE_FAILED}
@@ -225,6 +262,7 @@ export function MediaTab({ project, refs, viewer, canCtx: ctx, announce }: Media
                   // Use as cover on every other tile; Stop only on the maker's own pick.
                   coverControl={!showCoverControl ? null : !isCover ? "use" : pinned ? "stop" : null}
                   hideCoverChip={!ownerFacts}
+                  onDelete={showCoverControl ? () => pictures.askDelete(tile) : undefined}
                   onOpen={(el) => openLightbox(i, el)}
                   onToggleCover={() => {
                     // A live listing pauses first (P2-LISTING-13); an auction or the lock refuses.
@@ -257,6 +295,7 @@ export function MediaTab({ project, refs, viewer, canCtx: ctx, announce }: Media
           onClose={closeLightbox}
         />
       )}
+      {pictures.dialog}
       {gate.dialog}
     </section>
   );
@@ -677,15 +716,17 @@ function PosterButton({ take, name, onOpen }: { take: VideoTake; name: string; o
 
 // ─────────────────────────── empty (CNT-13) ───────────────────────────
 
-function EmptyMedia() {
+function EmptyMedia({ action = null, line = null }: { action?: React.ReactNode; line?: React.ReactNode }) {
   return (
     <div className="mt-7 flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-bg-surface px-10 py-16 text-center">
       <span aria-hidden className="text-text-tertiary">
         <Icon icon={Image01Icon} size={24} />
       </span>
       <p className="max-w-[56ch] text-md text-text-secondary">
-        {"No images yet — concept images from AI builds appear here."}
+        {action ? "No pictures yet. Concept images from AI builds appear here, or upload your own." : "No images yet — concept images from AI builds appear here."}
       </p>
+      {action}
+      {line}
     </div>
   );
 }
@@ -701,6 +742,7 @@ export function MediaTileCard({
   hideCoverChip,
   onOpen,
   onToggleCover,
+  onDelete,
 }: {
   tile: MediaTile;
   isCover: boolean;
@@ -710,9 +752,11 @@ export function MediaTileCard({
   hideCoverChip: boolean;
   onOpen: (trigger: HTMLElement) => void;
   onToggleCover?: () => void;
+  /** Delete this picture (gap item 24): an uploaded one goes, a build picture leaves Media only. */
+  onDelete?: () => void;
 }) {
   const [broken, setBroken] = React.useState(false);
-  const caption = `${tile.name} · v${tile.version}`;
+  const caption = tileCaptionOf(tile);
 
   return (
     <li className="relative">
@@ -727,7 +771,7 @@ export function MediaTileCard({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={tile.url}
-              alt={`${tile.name} concept image, v${tile.version}`}
+              alt={tile.upload ? `${tile.name}, uploaded picture` : `${tile.name} concept image, v${tile.version}`}
               loading="lazy"
               decoding="async"
               onError={() => setBroken(true)}
@@ -749,16 +793,32 @@ export function MediaTileCard({
         </Badge>
       )}
 
-      {coverControl && onToggleCover && (
-        <IconButton
-          hierarchy="secondary"
-          size="sm"
-          icon={<Icon icon={coverControl === "stop" ? BookmarkCheck02Icon : Bookmark02Icon} size={16} />}
-          aria-label={`${coverControl === "stop" ? "Stop using as cover" : "Use as cover"} — ${caption}`}
-          title={coverControl === "stop" ? "Stop using as cover" : "Use as cover"}
-          onClick={onToggleCover}
-          className="absolute right-2 top-2 bg-[color-mix(in_srgb,var(--color-bg-surface)_calc(var(--opacity-overlay)*100%),transparent)] max-md:size-[var(--touch-min)] [@media(pointer:coarse)]:size-[var(--touch-min)]"
-        />
+      {((coverControl && onToggleCover) || onDelete) && (
+        <div className="absolute right-2 top-2 flex gap-2">
+          {coverControl && onToggleCover && (
+            <IconButton
+              hierarchy="secondary"
+              size="sm"
+              icon={<Icon icon={coverControl === "stop" ? BookmarkCheck02Icon : Bookmark02Icon} size={16} />}
+              aria-label={`${coverControl === "stop" ? "Stop using as cover" : "Use as cover"} — ${caption}`}
+              title={coverControl === "stop" ? "Stop using as cover" : "Use as cover"}
+              onClick={onToggleCover}
+              className={TILE_CONTROL}
+            />
+          )}
+          {onDelete && (
+            <IconButton
+              hierarchy="secondary"
+              size="sm"
+              icon={<Icon icon={Delete02Icon} size={16} />}
+              aria-label={`Delete picture — ${caption}`}
+              title="Delete picture"
+              onClick={onDelete}
+              data-picture-delete
+              className={TILE_CONTROL}
+            />
+          )}
+        </div>
       )}
     </li>
   );
@@ -808,7 +868,7 @@ export function MediaLightbox({
   }, [index, tiles.length, onClose, onIndexChange]);
 
   if (!tile || typeof document === "undefined") return null;
-  const caption = `${tile.name} · v${tile.version}`;
+  const caption = tileCaptionOf(tile);
 
   return createPortal(
     <div
@@ -864,7 +924,7 @@ export function MediaLightbox({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={tile.url}
-        alt={`${tile.name} concept image, v${tile.version}`}
+        alt={tile.upload ? `${tile.name}, uploaded picture` : `${tile.name} concept image, v${tile.version}`}
         onClick={(e) => e.stopPropagation()}
         className="relative max-h-[85vh] max-w-[90vw] rounded-lg object-contain"
       />

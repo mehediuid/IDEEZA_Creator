@@ -6,6 +6,11 @@
 // the project. A demo buyer who already holds part of it still gets the page:
 // what they bought, and its files, stay theirs.
 //
+// Copies sell on their own (selling rules), so while the Main NFT listing is
+// paused but a Physical NFT or Virtual NFT copy is still on sale, the page
+// stays: the Main NFT tab says "Paused by the creator — it can't be bought
+// right now." and the copies can be bought (gap 8/10, owner 2026-12-13).
+//
 // Wraps /marketplace/[id] and its product pages; anything but a paused
 // listing renders the page as it is.
 
@@ -20,6 +25,8 @@ import { useMinuteClock } from "@/components/projects/details/use-project-page-d
 import { resolveProject } from "@/lib/manual/project-route";
 import { useManualProjects } from "@/lib/manual/projects";
 import { listingViewOf } from "@/lib/market/listing";
+import { liveTracksOf } from "@/lib/market/editions";
+import { useEditions } from "@/lib/market/editions-store";
 import { useMarket } from "@/lib/market/market-store";
 import type { ListingMetadata } from "@/lib/market/types";
 import { useActiveBuyer } from "@/lib/wallet/use-demo-wallet";
@@ -33,12 +40,14 @@ export function OffMarketGate({ id, children }: { id: string; children: React.Re
   const { hydrated: marketHydrated, data } = useMarket();
   const { buyer } = useActiveBuyer();
   const now = useMinuteClock();
-  if (!hydrated || !marketHydrated) return <ProjectSkeleton />;
-  const project = resolveProject(projects, id);
+  const project = hydrated ? resolveProject(projects, id) : null;
+  const { hydrated: editionsHydrated, record: tracks } = useEditions(project?.id);
+  if (!hydrated || !marketHydrated || (project && !editionsHydrated)) return <ProjectSkeleton />;
   if (!project) return <>{children}</>;
   const listing = listingViewOf(project.id, { ...data, now, current: NO_METADATA });
   const holds = data.sales.some((s) => s.projectId === project.id && s.buyerId === buyer.id);
-  if (listing.kind !== "paused" || holds) return <>{children}</>;
+  const copiesOnSale = liveTracksOf(tracks, data.sales, false).length > 0;
+  if (listing.kind !== "paused" || holds || copiesOnSale) return <>{children}</>;
   return <OffMarket id={id} />;
 }
 

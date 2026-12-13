@@ -376,6 +376,9 @@ export function soldPartsOf(
  * | sold | "Sold 10% to Mira (demo creator) · Sep 28, 2026" · "Sold to …" · "Sold 30% in 3 sales · last Sep 28"; a visitor: "Sold · Sep 28, 2026" |
  * | minted | v1: "Minted · the brief record isn't in this browser" |
  */
+/** What a buyer reads beside the Paused chip: the Main NFT can't be bought; any copy still on sale can. */
+export const PAUSED_VISITOR_LINE = "The creator paused the Main NFT for now";
+
 export function statusLineOf(status: ProjectStatus, f: StatusLineFacts): string {
   const listing = f.listing ?? NO_LISTING;
   switch (status) {
@@ -743,7 +746,14 @@ export function headerText(s: ProjectSummary, ctx: HeaderCtx = {}): HeaderText {
 
   // The Sold line names the buyer to the owner only; everyone else reads "Sold · {date}" (§3.2).
   const seesBuyers = can(viewer, "customers.see");
-  const line = s.status === "sold" && s.sold && !seesBuyers ? joinSoldLine(s.sold.visitor) : s.statusLine;
+  // A paused Main NFT: "relist it…" is the owner's own step; anyone else reads what it means for them
+  // (gap 8/10, 2026-12-13: the page stays while its copies are on sale).
+  const line =
+    s.status === "sold" && s.sold && !seesBuyers
+      ? joinSoldLine(s.sold.visitor)
+      : s.status === "paused" && !seesBuyers
+      ? PAUSED_VISITOR_LINE
+      : s.statusLine;
   const buyer = s.status === "sold" && seesBuyers ? (s.sold?.owner.buyer ?? null) : null;
   const soldBuyerLink: SoldBuyerLink | null =
     buyer && s.sold

@@ -31,6 +31,7 @@ import { follows, type Reactions } from "./reactions";
 import { SAMPLE_POSTS } from "./sample-posts";
 import { parseShareItemId, webItemHref } from "./share-items";
 import { commentAnchor, mineSlugOf, postHref, postProductHref } from "./slug";
+import { ownProjectBaseOf } from "./item-counts";
 import type { InnovationPost, PostPerson } from "./types";
 
 export type ClipKind = "project" | "product";
@@ -239,7 +240,7 @@ export function mineClipsOf(input: MineClipInput): FeedClip[] {
     category: null,
     creator: input.creator,
     followedByDataset: false,
-    base: { appreciations: 0, views: 0 },
+    base: ownProjectBaseOf(input.projectId),
     sharedAt: input.sharedAt,
     source: "mine" as const,
     stage: input.stage,

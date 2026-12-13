@@ -32,7 +32,7 @@ import type { ProjectView } from "@/lib/manual/project-read";
 import { formatDate } from "@/lib/manual/project-summary";
 import type { ManualProject } from "@/lib/manual/projects";
 import { checkoutBlocks, IN_CHECKOUT_BUYER_LINE } from "@/lib/market/checkout-hold";
-import { editionChainOf, trackCardOf, tracksOf } from "@/lib/market/editions";
+import { editionChainOf, isTrackPaused, trackCardOf, tracksOf } from "@/lib/market/editions";
 import { readMarketNow } from "@/lib/market/market-store";
 import { plainUseWords, withUseWords } from "@/lib/market/phone-sell";
 import type { Resale } from "@/lib/market/resales";
@@ -70,7 +70,7 @@ export type UseChoiceOf = {
   /** Can be picked (listed and not sold out). */
   open: boolean;
   /** Said in the price's place when it can't be picked. */
-  aside: "Not on sale" | "Sold out" | null;
+  aside: "Not on sale" | "Sold out" | "Paused" | null;
   /** Every unit left is in another checkout: its Buy now waits (CL-016). */
   held: boolean;
 };
@@ -88,7 +88,9 @@ export function copyUseChoicesOf(view: ProjectView, kind: EditionKind, othersIn:
     if (!track) return { type: "use", key, tab: kind, use, track: null, open: false, aside: "Not on sale", held: false };
     const card = trackCardOf(track, view.sales);
     const held = !card.soldOut && checkoutBlocks(othersIn(track.id), card.total - card.sold);
-    return { type: "use", key, tab: kind, use, track, open: !card.soldOut, aside: card.soldOut ? "Sold out" : null, held };
+    // Gap 8/10: a copy the creator paused stays, greyed, "Paused".
+    const paused = !card.soldOut && isTrackPaused(track);
+    return { type: "use", key, tab: kind, use, track, open: !card.soldOut && !paused, aside: card.soldOut ? "Sold out" : paused ? "Paused" : null, held };
   });
 }
 

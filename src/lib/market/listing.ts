@@ -13,6 +13,7 @@ import { formatDate, type ProjectLogEntry, type Readiness } from "../manual/publ
 import { NETWORKS, LISTING_TYPES, TOKENS_BY_NETWORK } from "../brief/types";
 import { normalizeAmount } from "../wallet/money";
 import { auctionStateOf, timeLeftLabel } from "./auction";
+import { DEMO_BUYERS } from "../wallet/identities";
 import type {
   Bid,
   Listing,
@@ -217,6 +218,11 @@ export function listingViewOf(
  *  stand on their own; `none`/`ended`/`sold` need the mint phrase or the
  *  ownership split too, so `statusLineOf` (T10) composes those itself from
  *  `ProjectView`. */
+/** A bidder's first name, as Explore marketplace shows it ("Mira"). */
+export function bidderNameOf(id: string): string {
+  return DEMO_BUYERS.find((b) => b.id === id)?.name ?? "the winner";
+}
+
 export function listingStatusLine(v: ListingView, now: number): string | null {
   if (v.kind === "live") {
     if (v.listing.type === "buyNow") {
@@ -224,6 +230,8 @@ export function listingStatusLine(v: ListingView, now: number): string | null {
       return `Listed ${formatDate(v.listing.listedAt)} · Buy now · ${price}`;
     }
     const a = v.auction;
+    // Gap 7: the winner may claim it themselves, so the creator reads who it waits for.
+    if (a && a.phase === "ended" && a.top) return `Auction ended · waiting for ${bidderNameOf(a.top.bidderId)} to claim, or close it`;
     if (!a || a.phase === "ended") return "Auction ended · close it to settle";
     const left = timeLeftLabel(a.msLeft);
     return a.top ? `Auction · top bid ${a.top.amount} ${v.listing.token} · ${left}` : `Auction · no bids yet · ${left}`;

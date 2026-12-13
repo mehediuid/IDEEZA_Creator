@@ -33,7 +33,7 @@ import {
   settingsFor,
 } from "@/lib/network/derive";
 import { networkProducts } from "@/lib/network/products";
-import { deleteNetwork, saveNetwork, useProjectNetwork } from "@/lib/network/store";
+import { deleteNetwork, saveNetwork, useProjectNetworks } from "@/lib/network/store";
 import type { MapLink, Network, ProtocolKey } from "@/lib/network/types";
 import { AddNetworkDialog, BreakingCopy } from "./add-network-dialog";
 import { ConfirmDialog, HowToDrawDialog } from "./dialogs";
@@ -56,14 +56,16 @@ function formatEdited(ts: number): string {
   });
 }
 
-export function ConnectionMapPage({ id }: { id: string }) {
+/** `net`: which of the project's networks (`?net=`, gap item 23); none or an unknown one opens the first. */
+export function ConnectionMapPage({ id, net = null }: { id: string; net?: string | null }) {
   const router = useRouter();
   const { hydrated, projects } = useManualProjects();
   const { hydrated: buildsHydrated, builds } = useCreateHistory();
   const project = projects.find((p) => p.id === id) ?? projects.find((p) => p.slug === id) ?? null;
   // Every build the project holds, not project.buildId alone (COR-48, COR-86).
   const refs = React.useMemo(() => (project ? buildsOf(project, builds) : []), [project, builds]);
-  const { hydrated: netHydrated, network } = useProjectNetwork(project?.id);
+  const { hydrated: netHydrated, networks } = useProjectNetworks(project?.id);
+  const network = (net ? networks.find((n) => n.id === net) : null) ?? networks[0] ?? null;
   const products = React.useMemo(() => (project ? networkProducts(project, refs) : []), [project, refs]);
   const [creating, setCreating] = React.useState(false);
 
@@ -102,7 +104,7 @@ export function ConnectionMapPage({ id }: { id: string }) {
       </nav>
 
       {network ? (
-        <MapView key={network.createdAt} network={network} products={products} projectId={project.id} onDeleted={() => router.push(`/projects/${project.id}`)} />
+        <MapView key={`${network.id}:${network.createdAt}`} network={network} products={products} projectId={project.id} onDeleted={() => router.push(`/projects/${project.id}?tab=network`)} />
       ) : (
         // The empty region spans the frame; only its contents are centred.
         <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-border bg-bg-surface px-10 py-24 text-center">
@@ -360,7 +362,7 @@ function MapView({
             setSettingsOpen(false);
           }}
           onDelete={() => {
-            deleteNetwork(projectId);
+            deleteNetwork(projectId, network.id);
             onDeleted();
           }}
         />

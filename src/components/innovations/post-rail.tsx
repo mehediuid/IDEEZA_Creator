@@ -189,27 +189,37 @@ export function AppreciateButton({
   counts,
   onToggle,
   size,
+  tone = "primary",
+  showCount = true,
   className,
 }: {
   counts: PostCounts;
   onToggle: () => void;
-  size: "lg" | "xl";
+  size: "sm" | "lg" | "xl";
+  /** "quiet" where the page's one brand fill is something else (Explore marketplace's buy box, gap 15). */
+  tone?: "primary" | "quiet";
+  /** False where the counts line beside it already says how many. */
+  showCount?: boolean;
   className?: string;
 }) {
   const on = counts.appreciated;
   return (
     <Button
       type="button"
-      hierarchy={on ? "secondary" : "primary"}
+      hierarchy={on || tone === "quiet" ? "secondary" : "primary"}
       size={size}
       aria-pressed={on}
       onClick={onToggle}
-      iconLeading={<Icon icon={FavouriteIcon} size={16} strokeWidth={on ? 2.2 : 1.5} />}
+      iconLeading={<Icon icon={FavouriteIcon} size={size === "sm" ? 14 : 16} strokeWidth={on ? 2.2 : 1.5} />}
       className={cn(on && "border-border-brand bg-bg-brand-subtle text-text-brand hover:bg-bg-brand-subtle", TAP, className)}
     >
       {on ? "Appreciated" : "Appreciate"}
-      <span aria-hidden>·</span>
-      <span className="tabular-nums">{formatCount(counts.appreciations)}</span>
+      {showCount && (
+        <>
+          <span aria-hidden>·</span>
+          <span className="tabular-nums">{formatCount(counts.appreciations)}</span>
+        </>
+      )}
     </Button>
   );
 }

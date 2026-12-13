@@ -12,7 +12,9 @@
 // - Use: Personal use and Business use, always both (owner, 2026-11-16:
 //   "there is no place to choose private or commercial use when buying"),
 //   each with its own price; a use the creator didn't list reads "Not on
-//   sale" and a sold-out one "Sold out" — both stay, greyed, unpickable;
+//   sale", a sold-out one "Sold out" and one whose sales the creator paused
+//   "Paused" (gap 8/10, with "Paused by the creator — it can't be bought
+//   right now." under the rows) — all stay, greyed, unpickable;
 // - no Version choice (owner, 2026-11-15: "this won't be there"): the copy
 //   sells at its listing's Price, the one price the Sell flow asks for;
 // - the picked offer as the overline, its price large, the sold count under it;
@@ -35,7 +37,7 @@ import type { ProjectView } from "@/lib/manual/project-read";
 import { formatDate } from "@/lib/manual/project-summary";
 import { checkoutBlocks, IN_CHECKOUT_BUYER_LINE } from "@/lib/market/checkout-hold";
 import { useCheckoutHolds } from "@/lib/market/checkout-hold-store";
-import { editionChainOf, trackCardOf, tracksOf } from "@/lib/market/editions";
+import { COPY_PAUSED_LINE, editionChainOf, isTrackPaused, trackCardOf, tracksOf } from "@/lib/market/editions";
 import { KIND_LABEL, USE_LABEL } from "@/lib/market/sell-flow";
 import type { Token } from "@/lib/brief/types";
 import type { EditionKind, EditionTrack, EditionUse, Listing, Sale } from "@/lib/market/types";
@@ -44,7 +46,8 @@ import { compareAmounts, formatAmount } from "@/lib/wallet/money";
 import { networkLabelOf } from "@/lib/wallet/request-view";
 import type { DemoBuyerId } from "@/lib/wallet/types";
 import { cn } from "@/lib/utils";
-import { ChoiceRows, FactGrid, MoreFacts, OfferTop, ViewOnChain, WalletLine } from "./offer-parts";
+import { ChoiceRows, CreatorWalletRow, FactGrid, MoreFacts, OfferTop, ViewOnChain, WalletLine } from "./offer-parts";
+import { payoutAddressOf } from "@/lib/wallet/mint";
 import { useEditionPurchase, type EditionTier } from "./purchase-dialog";
 import { HolderOffers } from "./holder-offers";
 import { useResales } from "@/components/projects/purchased/resales-store";
@@ -73,11 +76,12 @@ export function listedKindsOf(view: ProjectView, scopeId: string): EditionKind[]
 /** "Physical NFT on sale · from 0.008 ETH": what of a product's own is listed, at its lowest This
  *  version price — the shop's product card line (CL-018), read by the phone's product rows too. */
 export function saleLineOf(view: ProjectView, productId: string): string | null {
-  const kinds = listedKindsOf(view, productId);
+  // A paused copy is shown on the page, but isn't on sale (gap 8/10).
+  const kinds = KINDS.filter((k) => listedOf(view, productId, k).some((t) => !isTrackPaused(t)));
   if (!kinds.length) return null;
   let low: { regular: string; token: Token } | null = null;
   for (const t of tracksOf(productId, view.editions)) {
-    if (!t.listing || !kinds.includes(t.kind)) continue;
+    if (!t.listing || isTrackPaused(t) || !kinds.includes(t.kind)) continue;
     if (!low || (t.listing.token === low.token && compareAmounts(t.listing.regular, low.regular) < 0)) low = t.listing;
   }
   const what = kinds.length > 1 ? "Physical and Virtual NFTs" : KIND_LABEL[kinds[0]];
@@ -116,7 +120,7 @@ export function CopyPanel({
 }) {
   const offers = listedOf(view, scopeId, kind);
   const buyerId = viewer.kind === "demo-buyer" ? viewer.buyerId : null;
-  const firstOpen = offers.find((t) => !trackCardOf(t, view.sales).soldOut) ?? offers[0];
+  const firstOpen = offers.find((t) => !trackCardOf(t, view.sales).soldOut && !isTrackPaused(t)) ?? offers[0];
   const [pickedUse, setPickedUse] = React.useState<string | null>(null);
   const resales = useResales();
   const main: Listing | null = view.listing.kind === "none" ? null : view.listing.listing;
@@ -124,6 +128,8 @@ export function CopyPanel({
   if (!firstOpen || !chain) return null;
   const track = offers.find((t) => t.id === pickedUse) ?? firstOpen;
   const card = trackCardOf(track, view.sales);
+  const paused = isTrackPaused(track);
+  const anyPaused = offers.some(isTrackPaused);
   // The listing's Price. Where the Sell flow's "Price with future updates" was left empty (the same
   // price), the updates come with it, as before.
   const tier: EditionTier = track.listing.regular === track.listing.extended ? "extended" : "regular";
@@ -150,16 +156,18 @@ export function CopyPanel({
           const t = offers.find((o) => o.use === use);
           if (!t) return { value: `none:${use}`, label: USE_LABEL[use], aside: "Not on sale", disabled: true };
           const soldOut = trackCardOf(t, view.sales).soldOut;
+          const off = !soldOut && isTrackPaused(t);
           return {
             value: t.id,
             label: USE_LABEL[use],
-            aside: soldOut ? "Sold out" : formatAmount(t.listing.regular, t.listing.token),
-            disabled: soldOut,
+            aside: soldOut ? "Sold out" : off ? "Paused" : formatAmount(t.listing.regular, t.listing.token),
+            disabled: soldOut || off,
             owned: ownedOn(t.id),
             detail: kind === "physical" ? unitsUpToOf(unitsAllowanceOf(USE_LABEL[use] as UnitsUse)) : undefined,
           };
         })}
       />
+      {anyPaused && <p className="m-0 text-md text-text-secondary">{COPY_PAUSED_LINE}</p>}
 
       <OfferTop
         overline={name}
@@ -171,7 +179,7 @@ export function CopyPanel({
         }
       />
 
-      {buyerId && !card.soldOut && (
+      {buyerId && !card.soldOut && !paused && (
         <BuyCopy
           project={project}
           view={view}
@@ -199,6 +207,7 @@ export function CopyPanel({
             { label: "Collection", value: chain.collection || "—" },
           ]}
         />
+        <CreatorWalletRow address={payoutAddressOf(view.mint.record)} />
         <p className="m-0 text-sm text-text-tertiary">
           Royalties are a share of resales, if marketplaces honour them. Lazy: the token is minted when you buy.
         </p>
@@ -212,6 +221,7 @@ export function CopyPanel({
           collection: chain.collection,
           minted: card.sold,
           of: card.total,
+          creatorWallet: payoutAddressOf(view.mint.record),
           txs: view.sales
             .filter((s) => s.item.nft !== "main" && s.item.trackId === track.id)
             .map((s) => ({

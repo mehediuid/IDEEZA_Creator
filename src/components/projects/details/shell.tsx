@@ -148,6 +148,7 @@ export function ProjectShell({
             >
               <Panel {...props} />
             </div>
+            {slots.afterTabs?.map((S, i) => <S key={i} {...props} />)}
           </>
         }
         rail={

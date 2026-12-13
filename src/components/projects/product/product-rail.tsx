@@ -39,6 +39,7 @@ export function ProductRail({
   partChanges,
   post,
   buyer,
+  facts,
 }: {
   slot: ProductSlotProps;
   /** This product inside the build of the version on screen; null when none stands behind it. */
@@ -52,6 +53,9 @@ export function ProductRail({
   /** Explore marketplace: the Creator and On Innovations blocks under the Marketplace block, as on
    *  every marketplace page (owner, 2026-11-24: one rail everywhere; marketplace/rail-blocks.tsx). */
   buyer?: React.ReactNode;
+  /** After Specs and Build check — the product's facts — as Legal follows Details on the project page:
+   *  Explore marketplace's Legal information block (gap 4), absent while the project has no rights. */
+  facts?: React.ReactNode;
 }) {
   const Marketplace = PRODUCT_SLOTS.rail.marketplace;
   const network = useNetworkFact(slot, !post);
@@ -62,6 +66,7 @@ export function ProductRail({
       {buyer}
       {(built || network) && <ProductSpecsBlock product={built} partChanges={partChanges} network={network} />}
       {confidence && <ProductCheckBlock confidence={confidence} />}
+      {facts}
       {post ?? (
         <ProductEditorBlock
           project={slot.project}

@@ -470,6 +470,7 @@ export function ListingDialog({ mode, project, view, brief, now, listing, onClos
               <WalletFactLine
                 type={(editing ? editing.mintingType === "instant" : mints && input.mintingType === "instant") ? "instant" : "lazy"}
                 network={network}
+                changeable={mintStatus !== "onChain" && !(editing && editing.mintingType === "instant")}
               />
             </div>
           )}

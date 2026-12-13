@@ -174,7 +174,8 @@ function NetworkView({ network, products, projectId, canManage }: { network: Net
         verb="Delete network"
         destructive
         onConfirm={() => {
-          deleteNetwork(projectId);
+          // This network only: the project's others stay (gap item 23).
+          deleteNetwork(projectId, network.id);
           toast({ title: "Network deleted" });
           router.replace(phoneProjectHref(projectId));
         }}

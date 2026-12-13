@@ -46,6 +46,7 @@ import { Icon } from "@/components/dashboard/icon";
 import { Badge, Banner } from "@/components/ideeza";
 import { LeaveButton } from "@/components/create/leave-button";
 import { SharedPostChip } from "@/components/innovations/shared-post-chip";
+import { ProjectCountsLine } from "@/components/innovations/item-counts";
 import { PersonName } from "@/components/profile/person-name";
 import { ShowcaseChip, StatusChip } from "@/components/projects/status-chip";
 import { LockLine } from "@/components/projects/product/product-states";
@@ -256,6 +257,8 @@ export function ProjectHeader({
               </React.Fragment>
             ))}
           </p>
+          {/* Views and appreciations, one count with the post and the cards (gap 15). */}
+          <ProjectCountsLine project={project} view={view} countView={context === "market"} />
 
           {text.lockLine && (
             <LockLine line={text.lockLine}>

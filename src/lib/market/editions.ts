@@ -43,7 +43,9 @@ function listingIn(v: unknown): TrackListing | null {
   if (!isStr(token) || !TOKENS.has(token) || !isStr(regular) || !isStr(extended)) return null;
   if (toMicros(regular) === null || toMicros(extended) === null) return null;
   if (!isNum(royaltyPct) || !isNum(listedAt) || !isNum(updatedAt)) return null;
-  return { token: token as TrackListing["token"], regular, extended, royaltyPct, listedAt, updatedAt };
+  const out: TrackListing = { token: token as TrackListing["token"], regular, extended, royaltyPct, listedAt, updatedAt };
+  if (isNum(v.pausedAt)) out.pausedAt = v.pausedAt;
+  return out;
 }
 
 /** Every stored `EditionTrack`, malformed rows dropped — never repaired. A project-scope track
@@ -85,11 +87,19 @@ export function tracksOf(productId: string, tracks: EditionTrack[]): EditionTrac
 
 export const isProjectScope = (productId: string): boolean => productId === PROJECT_SCOPE;
 
-/** What a buyer can buy now: listed and not sold out, none while the project is sold in full. */
+/** What a buyer can buy now: listed, not paused and not sold out, none while the project is sold in full. */
 export function liveTracksOf(tracks: readonly EditionTrack[], sales: Sale[], locked: boolean): EditionTrack[] {
   if (locked) return [];
-  return tracks.filter((t) => t.listing !== null && soldOf(t.id, sales) < t.supply.total);
+  return tracks.filter((t) => t.listing !== null && !isTrackPaused(t) && soldOf(t.id, sales) < t.supply.total);
 }
+
+/** The creator paused this copy's sales (gap 8/10): listed, shown greyed, not for sale. */
+export function isTrackPaused(t: Pick<EditionTrack, "listing">): boolean {
+  return t.listing !== null && typeof t.listing.pausedAt === "number";
+}
+
+/** The buyer's line under the Use rows while a use is paused: the Main listing's own words. */
+export const COPY_PAUSED_LINE = "Paused by the creator — it can't be bought right now.";
 
 /** How many units of a track have sold (CUSTOMERS' sales for this track,
  *  P2-TABS-27's "NFTs sold {s}/{t}"). */
@@ -232,8 +242,30 @@ export function listTrack(tracks: EditionTrack[], trackId: string, terms: TrackT
 /** P2-TABS-27 Edit: a listed track's token, prices and royalties; use and supply stay. */
 export function editTrackListing(tracks: EditionTrack[], trackId: string, terms: TrackTerms, now: number): EditionTrack[] | null {
   return mapTrack(tracks, trackId, (t) =>
-    t.listing ? { ...t, listing: { ...termsOf(terms), listedAt: t.listing.listedAt, updatedAt: now } } : null,
+    t.listing
+      ? {
+          ...t,
+          // A paused copy stays paused through an edit: only Resume sales puts it back on sale.
+          listing: { ...termsOf(terms), listedAt: t.listing.listedAt, updatedAt: now, ...(isTrackPaused(t) ? { pausedAt: t.listing.pausedAt } : null) },
+        }
+      : null,
   );
+}
+
+/** Pause sales (gap 8/10): a listed copy stays on the page at its price, and nobody can buy it until
+ *  `resumeTrack`. Nothing on chain changes (a lazy listing), so there is nothing to sign. */
+export function pauseTrack(tracks: EditionTrack[], trackId: string, now: number): EditionTrack[] | null {
+  return mapTrack(tracks, trackId, (t) => (t.listing && !isTrackPaused(t) ? { ...t, listing: { ...t.listing, pausedAt: now, updatedAt: now } } : null));
+}
+
+/** Resume sales: the paused copy sells again at the same terms. */
+export function resumeTrack(tracks: EditionTrack[], trackId: string, now: number): EditionTrack[] | null {
+  return mapTrack(tracks, trackId, (t) => {
+    if (!t.listing || !isTrackPaused(t)) return null;
+    const { pausedAt: _gone, ...rest } = t.listing;
+    void _gone;
+    return { ...t, listing: { ...rest, updatedAt: now } };
+  });
 }
 
 /** P2-TABS-27 Remove listing: back to "Add to marketplace"; the supply and its sales stay. */

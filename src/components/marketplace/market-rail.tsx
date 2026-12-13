@@ -22,6 +22,7 @@ import { useMakerPostCount, makerLineOf } from "@/components/innovations/post-ra
 import type { SlotProps } from "@/components/projects/details/slots";
 import { useCommentCount, type CommentSeed } from "@/lib/innovations/comments-store";
 import { countsOf, useReactions } from "@/lib/innovations/reactions";
+import { ownProjectBaseOf } from "@/lib/innovations/item-counts";
 import { mineSlugOf, postHref, postIdOfProject } from "@/lib/innovations/slug";
 import { ME_ID } from "@/lib/innovations/types";
 import { ME } from "@/lib/messages/types";
@@ -56,7 +57,7 @@ export function StoryRailBlock({ project, viewer }: Pick<SlotProps, "project" | 
   const { reactions } = useReactions();
   const comments = useCommentCount(shared ? postId : null, NO_SEED);
   if (!shared || viewer.kind !== "demo-buyer") return null;
-  const { appreciations } = countsOf(reactions, postId, { appreciations: 0, views: 0 });
+  const { appreciations } = countsOf(reactions, postId, ownProjectBaseOf(project.id));
   return (
     <OnInnovationsBlock title={project.name} href={postHref(mineSlugOf(project))} appreciations={appreciations} comments={comments ?? 0} />
   );

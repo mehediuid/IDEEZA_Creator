@@ -60,7 +60,8 @@ import { useResales } from "@/components/projects/purchased/resales-store";
 import { sampleSaleKeyOf } from "@/lib/market/purchases";
 import { holderOf } from "@/lib/market/resales";
 import { HolderOffers } from "./holder-offers";
-import { ChoiceRows, FactGrid, LegalLine, MoreFacts, OfferTabs, OfferTop, ViewOnChain, WalletLine, type OfferTab } from "./offer-parts";
+import { ChoiceRows, CreatorWalletRow, FactGrid, LegalLine, MoreFacts, OfferTabs, OfferTop, ViewOnChain, WalletLine, type OfferTab } from "./offer-parts";
+import { sampleCreatorWallet } from "@/lib/market/chain-record";
 
 /** The web's words for a project sold in full (lib/market/purchase.ts). */
 const LOCKED = "This project was sold in full, so its NFTs aren't for sale any more.";
@@ -200,6 +201,7 @@ function MainPanel({
             { label: "Collection", value: SAMPLE_COLLECTION },
           ]}
         />
+        <CreatorWalletRow address={sampleCreatorWallet(post.creator.id)} />
         <p className="m-0 text-sm text-text-tertiary">{FACTS_NOTE}</p>
         <ActivityLine last={state.soldTo} listedAt={post.sharedAt} />
       </MoreFacts>
@@ -212,6 +214,7 @@ function MainPanel({
           tokenId: null,
           lazy: true,
           holder: state.soldTo ? buyerLabel(state.soldTo.buyerId) : post.creator.name,
+          creatorWallet: sampleCreatorWallet(post.creator.id),
           txs: state.soldTo ? [{ at: state.soldTo.at, txHash: state.soldTo.txHash, serial: null, mine: state.soldTo.buyerId === buyerId }] : [],
         }}
       />
@@ -297,6 +300,7 @@ function CopyPanel({
             { label: "Collection", value: SAMPLE_COLLECTION },
           ]}
         />
+        <CreatorWalletRow address={sampleCreatorWallet(post.creator.id)} />
         <p className="m-0 text-sm text-text-tertiary">{FACTS_NOTE}</p>
         <ActivityLine last={state.sales.at(-1) ?? null} listedAt={post.sharedAt} />
       </MoreFacts>
@@ -308,6 +312,7 @@ function CopyPanel({
           collection: SAMPLE_COLLECTION,
           minted: state.count,
           of: state.of,
+          creatorWallet: sampleCreatorWallet(post.creator.id),
           txs: state.sales.map((s) => ({
             at: s.at,
             txHash: s.txHash,

@@ -6,6 +6,10 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-108](#cl-108-3d-print-a-product-on-your-own-printer-from-its-3d-module-tab) | 3D print a product on your own printer, from its 3D Module tab | 10 Dec 2026 | Not created yet | Not started |
+| [CL-107](#cl-107-ai-questions-before-drawing-what-you-already-said-isnt-asked-again) | AI questions before drawing: what you already said isn't asked again | 10 Dec 2026 | Not created yet | Not started |
+| [CL-106](#cl-106-mobile-app-every-text-field-reads-at-14-px) | Mobile app: every text field reads at 14 px | 10 Dec 2026 | Not created yet | Not started |
+| [CL-105](#cl-105-mobile-app-ai-ask-plan-then-one-screen-from-your-idea-to-a-built-product) | Mobile app AI: ask, plan, then one screen from your idea to a built product | 10 Dec 2026 | Not created yet | Not started |
 | [CL-104](#cl-104-marketplace-page-the-creators-rights-and-the-holder-benefits-as-a-buyer-reads-them) | Marketplace page: the creator's rights and the holder benefits, as a buyer reads them | 9 Dec 2026 | Not created yet | Not started |
 | [CL-103](#cl-103-explore-marketplace-cards-minted-or-lazy-mint-and-a-card-for-each-copy-resold) | Explore marketplace cards: Minted or Lazy mint, and a card for each copy resold | 9 Dec 2026 | Not created yet | Not started |
 | [CL-102](#cl-102-presell-campaign-the-project-is-locked-and-everyone-sees-why) | Presell campaign: the project is locked, and everyone sees why | 9 Dec 2026 | Not created yet | Not started |
@@ -134,6 +138,325 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-108 3D print a product on your own printer, from its 3D Module tab
+
+**In the prototype:** 10 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a product page's 3D Module tab (`/projects/<id>/products/<productId>?tab=3d`), the product's 3D print page (`/projects/<id>/products/<productId>/print`), and a bought Physical NFT copy's 3D model tab on the Purchased page (`/projects/purchased/<id>`). Website only: the mobile app has no 3D print.
+
+The product's case is printed on the maker's own 3D printer. The 3D print page is laid out like the slicer screen the dev team shared: a bar on top, the print setup on the left, the plate in the middle and the Process settings on the right, with every one of its options. "3D print" connects the printer and sends the job to it, and a Printing window shows the part being built. No file is downloaded and no AI credits are used. Manufacturing stays where it is (Send to manufacturing in the product's ⋯ menu, and for the board and chips on this page).
+
+### What to build
+
+3D Module tab
+
+- [ ] Under the 3D model's picture: "View in 3D" and "3D print", side by side, both secondary buttons. Nothing else in the tab.
+- [ ] While this product prints, the button reads "Printing · 16 %" and opens the 3D print page with its Printing window open.
+- [ ] 3D print shows only to someone who may print it: the product's maker on their own product page, and a Physical NFT holder on the Purchased page. Not on a marketplace page, a buyer preview or an Innovations post. No 3D print when the product has no case to print.
+
+The bar
+
+- [ ] ‹ (back to the product's 3D Module tab), "3D print · PlantPal", a badge "2 parts on the plate", and "Parts ▾": each printed part with a tick; unticking one leaves it off the plate ("Left off the plate"), a part with copies says "2 copies".
+- [ ] On the right, one status line: "Ready to print on Bambu Lab A1 mini", "Print connects Bambu Lab A1 mini first", "Slicing…" with a spinner, or why Print waits (below). Hidden when the page is narrow.
+- [ ] Print: the page's one primary button. While the job is sent or printed it reads "Sending" (spinner) or "Printing · 16 %" and opens the Printing window.
+
+Layout
+
+- [ ] From a 960 px page the three panels sit side by side: left 296 px, the plate, right 304 px (312 and 328 px from 1280). Under 960 px they stack: the plate first (560 px tall), then the setup, then Process. Each panel scrolls on its own.
+
+Left panel
+
+- [ ] PRINTER: a list of 10 printers (Bambu Lab A1, A1 mini, P1S, X1 Carbon, Prusa MK4S, Prusa MINI+, Creality Ender-3 V3, Creality K1, Anycubic Kobra 3, Elegoo Neptune 4) and "Another printer" (Width, Depth, Height and Nozzle in mm). Under it "Plate 180 × 180 × 180 mm · nozzle 0.4 mm" and "Connected · Disconnect" or "Not connected · Connect".
+- [ ] FILAMENT: a "1" chip, the material ("PETG"), "Nozzle 240 °C · bed 75 °C" and Edit. Edit opens a drawer "Filament 1 · Tough, everyday" with Filament (Material, Density g/cm³, Cost $/kg "For the cost of each print."), Temperature (Nozzle first layer, Nozzle other layers, Bed first layer, Bed other layers, °C) and Flow and cooling (Flow ratio, Fastest it prints mm/s, Fan %).
+- [ ] OBJECT: the part picked (Enclosure base, Enclosure lid; a click on the plate picks one too), Copies 0–10 with − and +, and "Copy 1 of 2" when there are several. Then a grid X · Y · Z: Size mm, Scale %, Rot °, Turn (−90° and +90° for each axis) and Pos mm (Z greyed: every part stands on the plate). Reset orientation, Keep proportions (on), Auto orient, Center on plate, Reset, and "Auto orient turns it the way up that needs the least support."
+- [ ] PRINT MODE: Auto · Fast · Mixed · 5-axis. Mixed and 5-axis are greyed. Under it: "Auto picks Fast for Bambu Lab A1 mini: flat layer on flat layer, as every 3-axis printer prints. Mixed and 5-axis tilt the part as it prints and need a 5-axis printer." Then a checkbox "Show overhang colours on model", the key Fine · Borderline · "Overhang, past 45°", and "Supports: None needed" (or where they are added).
+- [ ] RESULT: "Bambu Lab A1 mini · Fast · PETG · 0.2 · Standard", four tiles Print time (1 h 22 min), Filament (34 g), Cost ($0.75), Layers (50), and "11.1 m of filament" ("· 2 plates" when there are more). "Scale to fit (78 %)" when a part is too big, "Back to 100 %" once scaled. While a print runs, its card sits here: "Printing · 16 %", a thin line, "Bambu Lab A1 mini · layer 22 of 132 · done about 8:10 PM" and Show (opens the Printing window); then "Printed" or "Stopped" with the time.
+- [ ] NOT PRINTED: the board and its parts ("Main board, nRF52832, MAX30102 pulse sensor, BMA400 accelerometer and 3 more. A filament printer can't make a circuit board or chips.") and Send to manufacturing (the product's own; not on a bought copy).
+
+The plate
+
+- [ ] Top left: Model · Toolpaths. Model adds "Lay flat" (lays the picked part, or every part, on its biggest flat face). Toolpaths adds "Plan", "Travel" and "Colour: Line type ▾" (Line type, Speed, Line width).
+- [ ] Top right: "Arrange" once a part has been moved by hand (puts every part back where the layout had it), "‹ Plate 1 of 2 ›" when the parts need more than one plate, and Iso · Top · Front · Side.
+- [ ] Model: the printer's plate and build volume with the parts on it. Drag a part to move it ("Drag a part to move it" at the bottom right). Picked: arrow keys move it 1 mm (Shift 10 mm), R turns it 90°, Esc lets it go. A part off the plate or on another turns red and Print waits.
+- [ ] With "Show overhang colours on model" on, the parts are coloured where they hang over: fine, borderline, overhang.
+- [ ] Toolpaths: the layers up to the one picked, the picked layer's lines on top. A layer slider stands upright at the right (1 to 50) with "Layer 16 of 50 · 3.20 mm" under the view. Plan opens "Moves 50 of 96": steps the nozzle round the layer, a small nozzle marks where it is. Travel shows the moves where it doesn't print. Under the plate a key of the line types with their time ("Outer wall 8 min · Inner wall 5 min · Top surface 7 min · Solid infill 44 min · Sparse infill 5 min"); a click hides or shows one.
+- [ ] Bottom: "2 parts · 120 × 54 × 12 mm · ✓ Fits on 1 plate", zoom − 100 % + (100 % shows the whole plate; a narrow plate column stands further back so the whole plate still fits) and full screen. Drag turns the view, scroll zooms.
+
+Process (right panel)
+
+- [ ] "Process", an Advanced switch, the preset (Draft · Standard · Fine, each with "0.2 mm layers"), then "Every setting is the profile's own. Change one and it slices again by itself." or "3 settings changed · Reset to profile". Search settings finds a setting in any tab.
+- [ ] Tabs, always all of them: Quality · Strength · Speed · 5-Axis · Support · Others · Machine; a dot on a tab with a changed setting. Each setting has its unit, one line of why, and ↺ beside a changed value to put it back.
+- [ ] Quality: Layer height (Layer height, First layer height), Line width (Default, First layer, Outer wall, Inner wall, Top surface, Sparse infill, Solid infill, Support), Seam (Seam position), Precision (Hole size, Outline size, Elephant foot).
+- [ ] Strength: Walls (Wall loops), Top and bottom (Top layers, Bottom layers, Top surface pattern, Bottom surface pattern), Infill (Sparse infill density, Sparse infill pattern, Infill direction).
+- [ ] Speed: First layer, Other layers (Outer wall, Inner wall, Sparse infill, Solid infill, Top surface, Support), Travel.
+- [ ] 5-Axis: "5-axis settings tilt the part while it prints. Bambu Lab A1 mini prints in 3 axes, flat layer on flat layer, so there is nothing to set here."
+- [ ] Support: Supports (Supports, Threshold angle, From the plate only), Gaps (Gap under the part, Gap round the part, Line spacing), Raft (Raft layers).
+- [ ] Others: Skirt (Skirt loops, Skirt distance), Brim (Brim, Brim width).
+- [ ] Machine: Retraction (Retraction length, Retraction speed, Lift on travel).
+- [ ] Advanced off hides only the expert settings (all of Line width and Precision, the surface patterns, Infill direction, Solid infill, Top surface and Support speeds, the support gaps, Skirt distance, Retraction speed) and says "11 more in this tab with Advanced on. Show them". A changed expert setting always shows.
+- [ ] The settings are kept for each product; the printer and the Advanced switch for every product.
+
+Print
+
+- [ ] Print waits, and the bar's status says why: "Pick your printer first.", "Getting the print ready…", "A part is bigger than your printer. Scale it to fit first.", "A part is off the plate. Move it back, or press Arrange.", "Two parts are on top of each other. Move them apart, or press Arrange.", "This product has no case to print.", or a copy's units (below).
+- [ ] Printer not connected yet: a dialog "Connect your printer · Turn the printer on and keep it on the same Wi-Fi as this computer.", "Looking for printers on your network…", then "Bambu Lab A1 mini · Found on your network · 192.168.1.204", with Cancel and "Connect and print" (primary, on the right). Connect in the left panel opens the same dialog with "Connect".
+- [ ] Connected: Print sends the job to the printer and the Printing window opens.
+
+The Printing window
+
+- [ ] Opens by itself when Print sends the job, and when 3D print is opened while this product prints (once: closed, it stays closed). Opens again from "Printing · 16 %" in the bar, Show in Result and "Printing · 16 %" on the 3D Module tab. A bottom sheet on a phone.
+- [ ] Title by state: "Sending PlantPal to Bambu Lab A1 mini", "Printing PlantPal", "PlantPal is printed", "Print of PlantPal stopped". Under it "On Bambu Lab A1 mini · started 6:36 PM".
+- [ ] Left: the parts on the plate, close up, as the printer builds them: every layer printed so far, and a small nozzle moving along the layer it is on. "Plate 1 of 2" over it when there are several plates. Printed: the whole part.
+- [ ] Right: "23 %" with a badge (Sending, Printing, Printed, Stopped), a progress bar, and what it is doing: "Now: sparse infill on layer 31 of 132" ("plate 2 of 2, layer …" with several plates), "Finished at 8:10 PM, 1 h 34 min after it started." or "Stopped at 7:02 PM on layer 31 of 132."
+- [ ] Six tiles: Time left (1 h 12 min) and Done about (8:10 PM) while printing (Print time and Done about while sending; Printed for and Finished or Stopped after), Layer (31 of 132), Filament (9 of 38 g), Nozzle (210 °C) and Bed (60 °C), the first layer's temperatures on the first layer, "Cooling" once printed or stopped.
+- [ ] A line with an info icon: "You can close this window or leave this page: Bambu Lab A1 mini prints on its own. Open 3D print again to see it or stop it." Printed: "Let the plate cool for a few minutes, then take the parts off." Stopped: "What is on the plate stays as it was at layer 31. Take it off before you print again: Print starts from the first layer."
+- [ ] Foot: Stop print (secondary, left, only while printing) and Close (primary, right; "Done" once printed). Stop print asks first: "Stop the print? · Bambu Lab A1 mini stops at layer 31 of 132. What is on the plate can't go on from there: Print starts again from the first layer." with Keep printing and Stop print.
+- [ ] Nothing is downloaded at any point. No credits are used.
+
+A bought Physical NFT copy
+
+- [ ] On the Purchased page, Physical NFT tab, a product's 3D model tab has the same 3D print. It opens the same 3D print page over the Purchased page, with ‹ back to the copy and "3D print · Room Sensor".
+- [ ] The Printer section adds "Your copy: 40 units left · 1 a print".
+- [ ] Each print uses one unit of the copy that covers the product with the most units left (not a copy that is for sale). Print first asks "Print uses your copy's units · This copy can make 40 more units. Printing uses 1." with Cancel and "Print · use 1 unit". A plate with 2 of a part uses 2 units ("Print · use 2 units").
+- [ ] No units left: Print waits with "This copy has no units left."; fewer than the plate makes: "This copy has 1 unit left; the plate makes 2."
+- [ ] A Virtual NFT copy has no 3D print.
+
+### What differs from the dev team's slicer screen
+
+- Open STL and Sample parts → "Parts ▾": the product's own printed parts are already on the plate.
+- Slice plate and Export G-code → one Print: it slices by itself on every change and sends the job to the connected printer; nothing is downloaded.
+- The "NO MODEL" badge → "2 parts on the plate"; "Load a model first" → the status line beside Print.
+- Engine version and the Theme switch are left out (the app's theme is in Settings).
+- The printer is picked and connected at the top of the left panel; theirs named it only in Result.
+- Mixed and 5-axis are greyed with why (no printer on the list prints in 5 axes); the 5-Axis tab says so.
+- Advanced hides only the expert settings and says how many; every tab always shows. Reset to profile says how many settings it puts back, and each changed value has its own ↺.
+
+**Prototype only:** the printer isn't really looked for. The prototype "finds" the printer picked in the list, with a made-up local address, and the print runs as a clock on the page. The real product finds the printer on the network and sends it the sliced job (Bambu printers as .gcode.3mf, others as G-code) and reads its real progress, layer and temperatures.
+
+### Design
+
+- 3D Module tab: DS Button secondary md with the 3D-printer icon.
+- The bar: 48 px, surface colour, a hairline under it; DS Badge neutral, DS Menu for Parts, DS Button primary sm for Print.
+- Panels: surface colour with hairlines; section heads in caps (sm, semibold, caps tracking, tertiary); DS SelectMenu, TextInput, NumberInput, Checkbox, Toggle, Segmented (tint, sm), SearchInput, IconButton secondary sm for the turns; the panel's tab strip for the Process tabs; DS Drawer for Filament 1.
+- Result tiles: subtle background, radius lg, label sm medium, value md medium.
+- The plate: the AI workspace's canvas frame (bars 8 px off the edges, zoom bar at the bottom centre). The plate, its grid, the overhang colours and the line colours are read from the DS colours, so they follow light and dark.
+- Connect dialog: DS ModalFrame xs. Copy question and Stop the print?: DS ConfirmDialog.
+- Printing window: DS ModalFrame lg (a sheet under 768 px), DS Badge (neutral, brand, success, warning), DS ProgressBar md, tiles as Result's, DS Button secondary md and primary md.
+
+### Screenshots — A new feature, so there is no before
+
+The 3D Module tab: View in 3D and 3D print, nothing else.
+
+![PulseBand's product page on the 3D Module tab: the 3D model's picture, "The 3D model loads when you open it.", then View in 3D and 3D print side by side](docs/changelog/2026-12-10-print-3d-module-tab-after.png)
+
+The 3D print page: the bar, the setup on the left, the plate, Process on the right.
+
+![3D print · PulseBand: the bar with "2 parts on the plate", Parts, "Ready to print on Bambu Lab A1 mini" and Print; the left panel with Printer (Bambu Lab A1 mini, Connected · Disconnect), Filament 1 PETG, Object with the X Y Z grid and the turn buttons; the plate with the band's two parts in Model view; Process with Standard, Search settings and the Quality tab](docs/changelog/2026-12-10-print-page-after.png)
+
+Toolpaths with Plan: the moves of one layer, the layer slider and the key of line types with their time.
+
+![The Toolpaths view at layer 16 of 50 · 3.20 mm with Plan on, "Moves 50 of 96", the upright layer slider and the key Outer wall 8 min, Inner wall 5 min, Top surface 7 min, Solid infill 44 min, Sparse infill 5 min](docs/changelog/2026-12-10-print-toolpaths-after.png)
+
+Print mode, Result and Not printed on the left; Advanced on and the Strength tab on the right.
+
+![The left panel scrolled to Print mode (Auto · Fast · Mixed · 5-axis, the line about Fast, Show overhang colours on model), Result (Bambu Lab A1 mini · Fast · PETG · 0.2 · Standard, 1 h 22 min, 34 g, $0.75, 50 layers) and Not printed with Send to manufacturing; Process with Advanced on and the Strength tab: Wall loops, Top layers, Bottom layers, Top surface pattern, Bottom surface pattern, Sparse infill density 15 %](docs/changelog/2026-12-10-print-setup-advanced-after.png)
+
+Filament 1 · Edit.
+
+![The Filament 1 drawer, "Tough, everyday": Material PETG, Density 1.27 g/cm³, Cost 22 $/kg, the four temperatures 240 / 240 / 75 / 75 °C, Flow ratio 1, Fastest it prints 120 mm/s, Fan 50 %](docs/changelog/2026-12-10-print-filament-after.png)
+
+Print with the printer not connected yet.
+
+![The Connect your printer dialog: "Bambu Lab A1 mini · Found on your network · 192.168.1.204", Cancel and Connect and print](docs/changelog/2026-12-10-print-connect-after.png)
+
+The Printing window.
+
+![Printing PlantPal, on Bambu Lab A1 mini, started 6:36 PM: the two parts close up with 31 layers built, 23 % with a Printing badge, "Now: sparse infill on layer 31 of 132", Time left 1 h 12 min, Done about 8:10 PM, Layer 31 of 132, Filament 9 of 38 g, Nozzle 210 °C, Bed 60 °C, the line that the window can be closed, Stop print and Close](docs/changelog/2026-12-10-print-printing-after.png)
+
+A bought Physical NFT copy asks before it uses a unit.
+
+![3D print · Room Sensor over the Purchased page, the Printer section saying "Your copy: 40 units left · 1 a print", and the question "Print uses your copy's units · This copy can make 40 more units. Printing uses 1." with Cancel and Print · use 1 unit](docs/changelog/2026-12-10-print-copy-units-after.png)
+
+---
+
+## CL-107 AI questions before drawing: what you already said isn't asked again
+
+**In the prototype:** 10 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the questions IDEEZA AI asks before it draws, on the web (`/ai/<id>`) and in the mobile app (`/m/ai/chat/<id>`). **Changes [CL-090](#cl-090-ai-workspace-ideeza-ai-asks-what-an-idea-needs-before-it-draws)** (never built: build this one where they differ).
+
+Two rules about what IDEEZA AI already knows. The questions look as in CL-090; only which ones are asked, and which pick comes first, changes.
+
+### What to build
+
+- [ ] An answer about power given before Start counts after the build too. If you answered "Wall outlet" (or USB, a battery, solar), the build doesn't come back with "Use Wall adapter?" as a new question. Charging questions are a different thing and are still asked.
+- [ ] A topic the idea already settles is not asked: "a smart plant pot that waters itself" lists "Watering: Waters itself" under what IDEEZA AI already knows, with no Watering question.
+- [ ] When a question is still asked and one of its options is what the idea says, that option comes first and is the pick. "Choose the rest for me" can never pick against the idea (it never answers "Watering: No" for a pot that waters itself).
+- [ ] The same holds for the next round of questions after your answers.
+
+### Screenshots
+
+No new screen: the questions and the plan look as in CL-090 and CL-105. Here the idea "a smart plant pot that waters itself" settles the watering, so it is listed, not asked:
+
+![The plan for Smart Plant Pot: What you chose starts with "Watering · your idea: Waters itself", then Control Automatic, Power Rechargeable battery, Size Small, tabletop, Setting Indoors, Connection No connection, Extras Water-level alert; Start · 8 credits](docs/changelog/2026-12-10-m-ai-plan-after.png)
+
+---
+
+## CL-106 Mobile app: every text field reads at 14 px
+
+**In the prototype:** 10 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** every text field in the mobile app (`/m`): Log In, Sign up, search, the AI tab's prompt box, the run's chat box, sheet fields, the presale amount, share captions. **Changes [CL-076](#cl-076-mobile-app-log-in-and-sign-up-the-way-in-opens-on-log-in-with-a-larger-form)**: the Log In and Sign up fields keep their 48 px height, their words are 14 px, not 16. Build that where they differ.
+
+### What changed
+
+- The words you type and the placeholder were 16 px in the large fields (Log In, Sign up, search, the prompt box), 14 px in others. They are 14 px everywhere now.
+- The fields keep their own heights (44 / 48 px), padding and icons.
+
+### What to build
+
+- [ ] Every text field and text box in the mobile app reads at Body/SM 14/20 regular, the value and the placeholder.
+- [ ] Field heights, padding, radius and icons stay as each field's size says (Log In 48 px, search 44 px).
+- [ ] The code fields (the 6 boxes of a sign-in code) keep their large digits.
+- [ ] iPhone: Safari zooms into a field under 16 px on focus. The app stops that zoom on iOS only (the page keeps pinch-to-zoom); other phones are unchanged.
+- [ ] The website keeps each field size's own text size.
+
+### Design
+
+- DS Text Input and Search Input, their sizes unchanged; text Body/SM (font-size md 14, line height md 20).
+
+### Screenshots — Before → After
+
+Before:
+
+![Log In before: the email and password fields, their placeholders "Enter your email" and "8 characters and more" at 16 px](docs/changelog/2026-12-02-m-log-in-after.png)
+
+After:
+
+![Log In after: the same 48 px fields, maya@example.test typed in the email field and the password placeholder at 14 px](docs/changelog/2026-12-10-m-log-in-fields-after.png)
+
+---
+
+## CL-105 Mobile app AI: ask, plan, then one screen from your idea to a built product
+
+**In the prototype:** 10 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the mobile app's AI tab (`/m/ai`) and every new idea's screen (`/m/ai/chat/<id>`); the full-screen piece viewer; the bar above the tabs, the AI tab's icon and the bell. Mobile app only. **Changes [CL-008](#cl-008-mobile-app-create-flow-the-image-first-the-3d-as-the-result)** (never built: build this one). Chats made before this keep their old screen.
+
+You type an idea; IDEEZA AI asks what it needs one question at a time, shows the plan, and after Start you can put the phone away. One screen reads as the conversation, top to bottom in time, and the results show as pictures of each piece. It is the same run as the website's AI workspace (CL-081 to CL-096): a run started on the phone opens on the web and the other way round. Nothing is edited by hand on the phone: "Edit on a computer" gives the run's web address.
+
+A new feature, so there is no before.
+
+### What to build
+
+**Start**
+
+- [ ] The AI tab's box says the price of one product at the quality picked: "8 credits a product at Medium quality. Nothing is charged until you press Start."
+- [ ] Generate waits while that can't be paid: "You need 8 credits to start. You have 4." with Buy credits. At the Running low setting: "Only 6 credits left."
+- [ ] Every draft in use: "You're keeping 6 of 6 drafts" with See my drafts (CL-082).
+- [ ] Offline, the idea is kept and sends by itself once back online.
+
+**Before drawing**
+
+- [ ] "Reading your idea", then "Thinking about your answers" between rounds, on the moving dot field.
+- [ ] One question a screen: "1 of 4", the question, its options with Recommended first, "Something else…" with a mic, Back to the previous question, "Choose the rest for me" while two or more are left, Next (Done on the last) on the right.
+- [ ] The plan: "The plan is ready", the main product (locked, with its badge), the other products ticked with why and "You chose …"; unticked reads "Left out: not drawn or charged". "What you chose" opens a sheet that reopens any answer. The cost line, "About 2 min", and Start · 16 credits on the right.
+- [ ] Short of credits on the plan: "This needs 24 credits. You have 18. Enough for 2 of 3 products. Untick one, or buy credits." with Buy credits; Start waits. Offline: "You're offline. Start when you're back online."
+
+**The run screen: one conversation**
+
+- [ ] The top bar: the run's name (16, semibold) over one status line (12): "Drawing the concept", "Building · 62 %", "Version 2 · Drawing the new look", "Stopped at 57 %", "Working out your change", "Waiting for your yes ›", "1 needs you ›" (brand for a question, warning for an issue), "Ready · all checks passed". A 2 pt line under the bar shows the same % while work runs. Once the results scroll out of view, a 32 px thumbnail of the newest picture sits beside Back; tapping it scrolls back.
+- [ ] At the right of the top bar: Save, then Publish, then Open project, always the screen's only brand-filled button.
+- [ ] Everything reads top to bottom in time: your idea, the questions and your answers (one bubble with each question and your answer), the plan, "Started.", the work, then what came after. "Choose the rest for me" shows as your words and IDEEZA AI answers "I picked the rest: Wall outlet · Compact · Indoors on a desk · Dimmable light."
+- [ ] Each IDEEZA AI turn: "IDEEZA AI · 8:04" (12) over its words (14). "Thought about it · 3 steps" opens its steps.
+- [ ] The screen opens on the newest, follows new things while you are at the end, and shows "New below" only when something arrived while you scrolled up.
+
+**The results as pictures**
+
+- [ ] A 3 × 2 grid: Concept, Schematic, PCB, 3D Module, BOM, Firmware. Each tile is a picture of the piece over its name: the concept picture, the schematic sheet, the PCB, a still of the 3D Module, the BOM's first part names, the Firmware's first file names.
+- [ ] A tile's state: drawing or building shows the dots with the seconds or "%" and a spinner by the name; an issue shows ⚠ by the name; a piece that stopped says "Stopped at 57 %"; one that didn't finish says so. A tap opens the piece in the viewer.
+- [ ] One full grid is on the screen at a time: what you have now, at the newest point where work ended in a version (the build, a change's new version, a restore).
+- [ ] An older version folds to one row in its place: its picture, "Version 1 · 6 pieces · 1:26 AM", Restore (only when it isn't the current one) and View (the Versions sheet).
+- [ ] A change being made is a small card: "Version 2", "2 of 6 pieces being redone", only those pieces' tiles, and "The other 4 pieces stay as they are." The version you have stays whole above it until the new one is ready.
+- [ ] When it is ready: "Version 2 is ready.", the previous grid folds to its row, and the new grid marks the redone tiles "Updated".
+- [ ] Restore: "Restored Version 1. No credits were used." and that version's grid comes to the bottom.
+- [ ] A new look that didn't come out: "The new look didn't come out, so nothing else was redone. Version 1 stays. Your credits are back." with Ask again.
+- [ ] Several products: one switcher over the grid with every product's whole name (it scrolls when they don't fit), "v2" once a product has been changed, a mark for a question or an issue. The grid shows the product picked.
+
+**A change**
+
+- [ ] Typed in the chat box (or Ask about … from the viewer, which puts the piece or part in the box as a chip): IDEEZA AI works it out step by step, then says in one sentence what it redoes and what stays ("I'll draw a new look, then redo the 3D Module from it. The Schematic, PCB, BOM and Firmware stay as they are.").
+- [ ] Cancel and Make the change with its price inside the button (the credit badge, as on the web). Nothing is charged until Make the change.
+- [ ] Short of credits: "This needs 4 credits. You have 2." and Buy credits in the same place.
+
+**The foot**
+
+- [ ] The AI tab's chat box is there in every state, quiet at rest. While a build runs or a change is worked out its send button is Stop.
+- [ ] Words typed while a question waits answer it; otherwise they become a change. During a build they stay in the box: "Changes open once this build finishes. Your words are kept."
+- [ ] Above the box, a strip when something waits for you: a mark, a 14 headline, a 12 line and one action on the right ("1 of 2" with ‹ › when several): Answer, Review, "Continue the build?" with Continue, Try again, Buy credits, See limits.
+- [ ] The same strip warns about credits: "This needs 8 credits." / "You're out of credits." (with "They come back on 1 Jan." on a paid plan) / "Only 6 credits left." at the Running low setting, with Buy credits.
+- [ ] ⋯ is about this run only: Versions (when there are several), Download files, Steps and costs, Network (several products), Edit on a computer, Report a problem, Delete this chat.
+
+**Sheets**
+
+- [ ] Decision: walks what waits, "1 of 3 · Power"; a question: Use this part · 2 credits / Pick another part (options with their prices) / Why this one?; an issue: its place, the headline, what to do, Fix it · 3 credits / Keep it as is (a check that didn't run: Open the PCB / Got it).
+- [ ] Versions with Restore ("Restoring uses no credits."), Steps and costs (each step and its credits), Network, Download files (named by piece), Edit on a computer (the run's web address and Copy link), Report a problem, Delete this chat.
+- [ ] Save: titled "Save" ("Save 2 products" for several, "Save version 2" for a later version), "It stays a draft until you publish it. Saving doesn't use one of your plan's projects.", New project / A project I have (CL-082).
+
+**The viewer**
+
+- [ ] Full screen and view only. Top: ✕, the product's name (with several products "VoxLamp ▾" opens Products to switch), ⋯.
+- [ ] Under it the pieces as tabs, 12 regular: Schematic · PCB · 3D Module · BOM · Firmware, scrolling sideways when they don't fit, the selected one kept in view, a spinner or ⚠ on a tab that is building or has an issue.
+- [ ] The Concept is not a tab once there is a 3D Module: a small "Concept" button at the top right of the 3D view opens the picture, and "3D Module" in the same place goes back; the 3D Module tab stays selected.
+- [ ] Schematic and PCB as drawings (pinch, pan, double-tap to fit; ⋯ Layers, Jump to section; PCB 2D · 3D). 3D Module live with Explode, views and materials; tap a part to ask about it. BOM as a list; Firmware as its folders and files, read only.
+- [ ] The foot at 12 regular: the check's verdict on its own row ("Design check: no problems" ›, opens the check), the piece's numbers under their labels (Parts 5 · Size 60.0 × 31.0 mm), the piece's control and "Ask about the PCB" on the right.
+- [ ] A sideways swipe on the bars moves to the next piece; a drag on the tabs or the Explode slider never does. A piece still being made takes shape as on the web; stopped: "Stopped at 57 %" with Continue.
+
+**Away from the run**
+
+- [ ] The bell, the bar above the tabs, a toast and the AI tab's icon say each moment once: a question, the plan, an issue, a priced change, paused, failed, ready. Never for the run on screen. Each opens the run on that thing.
+- [ ] The bar above the tabs: the run's name over its state ("Building · 77 %", "Needs you · Power"), Answer / Review / Open on the right. The AI tab's icon: a thin ring of the build's % and a count only when the run needs you.
+- [ ] The Feed's clips have nothing over them for a run.
+
+### Design
+
+- Mobile type roles only: 16 semibold titles, 14 regular reading, 12 regular meta; the viewer's tabs and foot 12 regular.
+- One brand fill per screen: Save / Publish / Open project in the top bar. An action on one item is a DS Button secondary sm with a 44 pt touch area; Cancel is ghost sm. Make the change is the DS inverse (white) button on the dark theme and secondary on the light theme, with the DS CreditBadge inside.
+- Tiles: 4:3 picture on bg-subtle in a rounded-xl bordered card, name at 12; "Updated" is a DS Badge brand. The product switcher and the folded version rows are bordered rounded-xl rows on bg-surface.
+- Sheets are the kit's M09 sheets and M12 menus; tabs are M14 Line (12 regular here).
+
+### Screenshots
+
+A new feature, so there is no before.
+
+**Before drawing**
+
+![One question a screen: Smart Plant Pot, a progress line, "How should you set or control the watering?" with Automatic (Recommended, picked), Set a schedule, Phone app and Something else…; Choose the rest for me and Next at the foot](docs/changelog/2026-12-10-m-ai-question-after.png)
+
+![The plan: "The plan is ready", "You have 18 credits. Nothing is drawn or charged until you press Start.", the Smart Plant Pot card, What you chose with each answer as a row that reopens it, and Start · 8 credits](docs/changelog/2026-12-10-m-ai-plan-after.png)
+
+**The run screen and its results**
+
+![A built run, Voice-Controlled Desk Lamp, "Ready · all checks passed": "I picked the rest: Wall outlet · Compact · Indoors on a desk · Dimmable light.", Started., the grid of Concept, Schematic, PCB, 3D Module, BOM and Firmware pictures, "Voice-Controlled Desk Lamp is ready. Every piece passed its check.", Try asking, the chat box with Medium; Save at the top right](docs/changelog/2026-12-10-m-ai-run-built-after.png)
+
+![Two products: a switcher over the grid with Voice-Controlled Desk Lamp (picked) and Wireless remote, each with a mark; "Everything is built. 2 things wait for your review."; the strip "Power · Wireless remote … 1 of 3" with Answer above the chat box; "3 need you ›" under the name](docs/changelog/2026-12-10-m-ai-two-products-after.png)
+
+**A change**
+
+![A change priced: "make the base round" in your bubble, then IDEEZA AI · The change: "I'll draw a new look, then redo the 3D Module from it. The Schematic, PCB, BOM and Firmware stay as they are." with Cancel and a white Make the change with the 4-credit badge inside; "Waiting for your yes ›" under the name](docs/changelog/2026-12-10-m-ai-change-priced-after.png)
+
+![The change at work: Version 1's grid stays whole, then "Drawing the new look. Then the 3D Module." and the card "Version 2 · 2 of 6 pieces being redone" with the Concept drawing (7 s) and the 3D Module waiting, "The other 4 pieces stay as they are."; the 2 pt line and "Version 2 · Drawing the new look" in the top bar](docs/changelog/2026-12-10-m-ai-change-running-after.png)
+
+![Version 2 ready: Version 1 folded to one row (its picture, 6 pieces · 2:28 AM, Restore, View), "Version 2 is ready." and the full grid with Updated on the Concept and the 3D Module](docs/changelog/2026-12-10-m-ai-version-2-after.png)
+
+**The viewer**
+
+![The PCB in the viewer: ✕, Voice-Controlled Desk Lamp, ⋯; the tabs Schematic, PCB (selected), 3D Module, BOM, Firmware; the board drawing; "Design check: no problems" ›; Parts 5 · Size 60.0 × 31.0 mm; 2D · 3D and Ask about the PCB](docs/changelog/2026-12-10-m-ai-viewer-pcb-after.png)
+
+![The 3D Module in the viewer: the 3D Module tab selected, a small Concept button at the top right of the view, the model, "Assembly check: no problems" ›, Parts 5 · Case 2 pieces · Size 61 × 47 × 11 mm, Explode, "Tap a part to ask about it." and Ask about the 3D Module](docs/changelog/2026-12-10-m-ai-viewer-3d-after.png)
 
 ---
 
@@ -910,6 +1233,8 @@ A new feature, so there is no before.
 ## CL-090 AI workspace: IDEEZA AI asks what an idea needs before it draws
 
 **In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-107](#cl-107-ai-questions-before-drawing-what-you-already-said-isnt-asked-again)** (10 December 2026): a power answer given before Start is not asked again after the build, and a topic the idea already settles is not asked (its option comes first when a question still is). It was never built: build CL-107 where they differ.
 
 **Screen:** `/ai/<id>`, right after Generate.
 
@@ -1688,6 +2013,8 @@ The mobile app was never built (no ticket in development), so there is no before
 ## CL-076 Mobile app Log In and Sign up: the way in opens on Log In, with a larger form
 
 **In the prototype:** 2 December 2026 · **Jira:** [PR-9944](https://ideeza.atlassian.net/browse/PR-9944) · **Production:** Ready for development
+
+**Changed by [CL-106](#cl-106-mobile-app-every-text-field-reads-at-14-px)** (10 December 2026): the fields keep their 48 px height; the words in them are 14 px, not 16. Build that from CL-106.
 
 **Screen:** Log In (`/m/sign-in`), Sign up (`/m/sign-up`), and every way into the app that opened Welcome (`/m/welcome`). Mobile app only. This changes [CL-009](#cl-009-mobile-app-splash-onboarding-welcome-and-log-in): there is no Welcome screen any more, and Log In and Sign up are laid out again.
 
@@ -6469,6 +6796,8 @@ Demo stand-ins (prototype only): suspended and expired have no cause in the demo
 ## CL-008 Mobile app create flow: the image first, the 3D as the result
 
 **In the prototype:** 9 November 2026 · **Jira:** not created yet (a Story under PR-9008 once Jira is connected) · **Production:** Not started
+
+**Changed by [CL-105](#cl-105-mobile-app-ai-ask-plan-then-one-screen-from-your-idea-to-a-built-product)** (10 December 2026): every new idea on the phone is now one run: questions one at a time, the plan with Start, then one screen that reads as the conversation with the results as pictures, and a view-only viewer. Chats made before it keep this screen. It was never built: build CL-105.
 
 **Screen:** the mobile app's AI Product Generate chat (`/m/ai`, then the chat), in
 the phone prototype at `/m`. This release brings the `/m` mobile prototype to the

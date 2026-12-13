@@ -2,7 +2,7 @@
 
 // What an Innovations post's product view shares with the product page in its
 // "post" context (a post of this browser's own project, plan §6): the locked
-// pieces' panel (D2), the product switcher, the way back to the post's
+// pieces' panel (D2), the product switcher, the way to the product's own
 // comments, and the rail's "Open to everyone" and "Questions" blocks.
 
 import * as React from "react";
@@ -12,7 +12,7 @@ import { ArrowRight01Icon, Comment01Icon, SquareLock02Icon, Tick02Icon } from "@
 import { Icon } from "@/components/dashboard/icon";
 import { buttonVariants } from "@/components/ideeza";
 import { RailBlock } from "@/components/projects/details/rail-block";
-import { postHref, postProductHref } from "@/lib/innovations/slug";
+import { postProductHref } from "@/lib/innovations/slug";
 import { ME_ID, type InnovationPost } from "@/lib/innovations/types";
 import { usePurchased } from "@/components/projects/purchased/use-purchased";
 import { heldFilesHrefOf } from "@/lib/market/purchases";
@@ -131,31 +131,33 @@ export function LockedPiecePanel({ post, kind }: { post: InnovationPost; kind: L
   );
 }
 
-export function commentsOnPostLabel(comments: number | null): string {
-  return comments === null ? "Comments on the post" : comments === 0 ? "Comment on the post" : `${comments} ${comments === 1 ? "comment" : "comments"} on the post`;
+/** The way to a product page's own thread (gap 6: one per product), further down the same page. */
+export function commentsOnProductLabel(comments: number | null): string {
+  return comments === null ? "Comments" : comments === 0 ? "Comment on this product" : `${comments} ${comments === 1 ? "comment" : "comments"}`;
 }
 
-/** Above the product header: the post's other products, and the way to its comments (they are per post). */
+/** Above the product header: the post's other products, and the way to this product's comments, at the
+ *  end of the page (gap 6, 2026-12-13: a product has its own thread). */
 export function PostProductLinks({ post, productId, comments }: { post: InnovationPost; productId: string; comments: number | null }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-6">
       {post.products.length > 1 && <ProductSwitcher post={post} current={productId} />}
       <Link
-        href={`${postHref(post.slug)}#comments`}
+        href="#comments"
         className={cn(
           "ml-auto inline-flex items-center gap-3 rounded-sm text-md font-semibold leading-md text-text-brand outline-none hover:text-text-brand-hover focus-visible:ring-2 focus-visible:ring-border-focus",
           TAP,
         )}
       >
         <Icon icon={Comment01Icon} size={16} />
-        {commentsOnPostLabel(comments)}
+        {commentsOnProductLabel(comments)}
       </Link>
     </div>
   );
 }
 
 /** The product page's rail blocks in the "post" context, in its own rail idiom (no card in a card). */
-export function PostRailBlocks({ post, productName, comments }: { post: InnovationPost; productName: string; comments: number | null }) {
+export function PostRailBlocks({ productName, comments }: { post: InnovationPost; productName: string; comments: number | null }) {
   return (
     <>
       <RailBlock title="Open to everyone">
@@ -176,11 +178,11 @@ export function PostRailBlocks({ post, productName, comments }: { post: Innovati
       </RailBlock>
       <RailBlock title="Questions">
         <Link
-          href={`${postHref(post.slug)}#comments`}
+          href="#comments"
           className="group flex items-center gap-6 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
         >
           <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-md font-semibold leading-md text-text-primary group-hover:underline">Ask about {productName} on the post</span>
+            <span className="text-md font-semibold leading-md text-text-primary group-hover:underline">Ask about {productName}</span>
             {comments ? <span className="text-sm leading-sm text-text-secondary">{`${comments} ${comments === 1 ? "comment" : "comments"} so far.`}</span> : null}
           </span>
           <span aria-hidden className="shrink-0 text-text-tertiary">

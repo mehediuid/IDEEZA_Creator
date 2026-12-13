@@ -6,15 +6,21 @@
 // link would claim a page that doesn't exist), so the rows are the record
 // itself and the dialog says there is no explorer page yet.
 // - Main NFT: Blockchain, Collection, Token (its number, and "minted when
-//   it's bought" while a lazy mint has no sale), Held by, Last transaction.
+//   it's bought" while a lazy mint has no sale), Held by, Creator's wallet,
+//   Last transaction.
 // - A copy (one use of Physical or Virtual NFT): Blockchain, Collection,
-//   Copies minted (each copy is minted when it is bought), Your copies, Last
-//   transaction.
+//   Copies minted (each copy is minted when it is bought), Your copies,
+//   Creator's wallet, Last transaction.
+// "Creator's wallet" (gap 35) is the wallet the creator is paid to: for a
+// listing of this browser's its mint's payout wallet (Earn › Sell › Mint
+// details › Payout wallet; a lazy mint has one too), for another creator's
+// sample a stable demo address of theirs (`sampleCreatorWallet`). Whoever holds
+// the NFT now, it stays the creator's; "Held by" says who holds it.
 //
 // Pure. Relative imports only (node:test loads the compiled module).
 
 import type { Network } from "../brief/types";
-import { shortAddress } from "../wallet/demo-wallet";
+import { demoHex, shortAddress } from "../wallet/demo-wallet";
 import { networkLabelOf } from "../wallet/request-view";
 
 /** One transaction of the NFT: a sale, which mints a lazy token or a copy. */
@@ -29,6 +35,8 @@ export type ChainRecord =
       lazy: boolean;
       /** Who holds it now: the creator, or its buyers. */
       holder: string;
+      /** The creator's payout wallet, in full. */
+      creatorWallet: string;
       txs: readonly ChainTx[];
     }
   | {
@@ -38,10 +46,21 @@ export type ChainRecord =
       /** Copies minted so far — every copy sold — and of how many. */
       minted: number;
       of: number | null;
+      /** The creator's payout wallet, in full. */
+      creatorWallet: string;
       txs: readonly ChainTx[];
     };
 
-export type ChainRow = { label: string; value: string };
+/** The row's label, shared by NFT details and the dialog. */
+export const CREATOR_WALLET_LABEL = "Creator's wallet";
+
+/** Another creator's sample has no mint record here: a demo address of theirs, the same on every visit. */
+export function sampleCreatorWallet(creatorId: string): string {
+  return `0x${demoHex(`ideeza:testnet-demo:creator:${creatorId}`, 40)}`;
+}
+
+/** `copy`: the full address, for the row's copy button. */
+export type ChainRow = { label: string; value: string; copy?: string };
 
 export function chainRowsOf(r: ChainRecord, date: (at: number) => string): ChainRow[] {
   const last = [...r.txs].sort((a, b) => b.at - a.at)[0] ?? null;
@@ -60,11 +79,13 @@ export function chainRowsOf(r: ChainRecord, date: (at: number) => string): Chain
             : "Minted"
           : "Minted when it's bought";
     rows.push({ label: "Token", value: token }, { label: "Held by", value: r.holder });
+    rows.push({ label: CREATOR_WALLET_LABEL, value: shortAddress(r.creatorWallet), copy: r.creatorWallet });
   } else {
     const mine = r.txs.filter((t) => t.mine && t.serial !== null).map((t) => `#${t.serial}`);
     rows.push(
       { label: "Copies minted", value: r.of !== null ? `${r.minted} of ${r.of}` : String(r.minted) },
       { label: "Your copies", value: mine.length > 0 ? mine.join(", ") : "None" },
+      { label: CREATOR_WALLET_LABEL, value: shortAddress(r.creatorWallet), copy: r.creatorWallet },
     );
   }
   rows.push({ label: "Last transaction", value: last ? `${shortAddress(last.txHash)} · ${date(last.at)}` : "None yet" });
