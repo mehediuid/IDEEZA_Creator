@@ -40,6 +40,7 @@ import { MediaTab } from "./media-tab";
 import { NetworkTab } from "./network-tab";
 import { ProjectNotFound, ProjectSkeleton } from "./page-states";
 import { ProductsTab } from "./products-tab";
+import { RailApp } from "./rail-app";
 import { RailDetails } from "./rail-details";
 import { RailLegal } from "./rail-legal";
 import { RailLog } from "./rail-log";
@@ -54,6 +55,8 @@ import { UtilityPill } from "@/components/projects/listing/utility-pill";
 import { TeamTab } from "./team-tab";
 import { ContributorsPanel } from "./contributors/contributors-panel";
 import { useSampleContributors } from "./contributors/use-contributors";
+import { ProjectComments } from "@/components/innovations/comments/item-comments";
+import { threadOpenFor } from "@/lib/innovations/threads";
 
 // ─────────────────────────── the slot adapters ───────────────────────────
 
@@ -94,6 +97,7 @@ function ProductsSlot({ project, view, viewer, now }: SlotProps) {
       canAddProduct={can(viewer, "product.add", view.canCtx)}
       now={now}
       productHref={(productId) => `/projects/${project.id}/products/${productId}${query}`}
+      counts={threadOpenFor(view.summary.status, typeof project.showcasedAt === "number")}
     />
   );
 }
@@ -152,6 +156,11 @@ function UtilityPillSlot(props: SlotProps) {
   return buyerSide(props.viewer) ? <UtilityPill {...props} /> : null;
 }
 
+// Gap 6's wiring: the Comments section after the tabs (item-comments.tsx).
+function ProjectCommentsSlot({ project, view, viewer }: SlotProps) {
+  return <ProjectComments project={project} view={view} viewer={viewer} />;
+}
+
 // ─────────────────────────── the page's composition ───────────────────────────
 
 /** Exported for its `banners`, which the product page and Earn show too, so a preview reads the
@@ -177,11 +186,17 @@ export const SLOTS: ProjectSlots = {
     network: NetworkSlot,
     contributors: ContributorsSlot,
   },
+  // The project's Comments (gap 6): its own thread, which its Innovations post shows too.
+  afterTabs: [
+    ProjectCommentsSlot,
+  ],
   rail: {
     marketplace: MarketplaceSlot,
     // A project bought whole: what was bought, from whom, for what (rail-purchase.tsx).
     purchase: RailPurchase,
     details: DetailsSlot,
+    // The project's built app (gap item 3): download for the owner, holders ask or download (rail-app.tsx).
+    app: RailApp,
     legal: LegalSlot,
     versions: RailVersions,
     log: RailLog,

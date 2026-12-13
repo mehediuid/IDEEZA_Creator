@@ -15,12 +15,16 @@
 // - the rail as the project page's one surface (ProjectFrame, COR-54): the
 //   Marketplace box (sample-offer-box.tsx) and the Creator block lead it —
 //   under the header in one column, so the price is never below the fold —
-//   then On Innovations and Recent (lib/manual/sample-record.ts);
+//   then On Innovations, Sales (who bought, gaps 14 and 18) and Recent
+//   (lib/manual/sample-record.ts);
 // - the tabs a listing's page has, Products and Media, the same cards and
 //   image grid (sample-products.tsx), each product opening its marketplace
 //   page (sample-product-page.tsx);
-// - the story and the conversation stay on the post: "On Innovations" says
-//   how many and links there, never a copy.
+// - the story stays on the post ("On Innovations" says how many and links
+//   there); the conversation is the post's own thread, shown here too as the
+//   page's Comments (gap 6, 2026-12-13), so a comment written on either is on
+//   both. Views and appreciations sit under "Created by" (gap 15): this visit
+//   counts once a day, and Appreciate in the title row is the post's.
 // Share sits at the end of the title row (owner, 2026-11-22): Share to
 // Innovations while the sample is on the Marketplace, then Copy link and the
 // networks (shares/share-button.tsx).
@@ -42,6 +46,8 @@ import { PostMediaStage } from "@/components/innovations/post-media";
 import { PostToastProvider } from "@/components/innovations/toast";
 import { useSampleSales } from "@/components/mobile/project-earn/buyer/sample-sales-store";
 import { MarketShareButton } from "@/components/shares/share-button";
+import { AFTER_TABS, ItemComments } from "@/components/innovations/comments/item-comments";
+import { AppreciateToggle, ItemCountsLine, sampleProjectItem } from "@/components/innovations/item-counts";
 import { useCommentCount } from "@/lib/innovations/comments-store";
 import { countsOf, useReactions } from "@/lib/innovations/reactions";
 import { sampleJourneyOf } from "@/lib/innovations/sample-activity";
@@ -57,6 +63,7 @@ import type { OfferTab } from "./offer-parts";
 import { OnInnovationsBlock, SampleCreatorBlock } from "./rail-blocks";
 import { MarketReportMenu } from "./report-menu";
 import { SampleOfferBox } from "./sample-offer-box";
+import { SampleSalesBlock } from "./sales-block";
 import { SampleMediaTab, SampleProductsTab } from "./sample-products";
 
 export function SampleMarketPage({ market, initialTab = null }: { market: SampleMarket; initialTab?: OfferTab | null }) {
@@ -143,6 +150,7 @@ function SampleMarketBody({ market, initialTab }: { market: SampleMarket; initia
                     </h1>
                   </div>
                   <div className="ml-auto flex shrink-0 items-center gap-4">
+                    <AppreciateToggle item={sampleProjectItem(post)} />
                     <MarketShareButton itemId={feedId} title={post.title} />
                     <MarketReportMenu reportId={post.id} target="project" />
                   </div>
@@ -160,6 +168,7 @@ function SampleMarketBody({ market, initialTab }: { market: SampleMarket; initia
                     <React.Fragment key={m}> · {m}</React.Fragment>
                   ))}
                 </p>
+                <ItemCountsLine item={sampleProjectItem(post)} countView />
                 <DescriptionText text={post.description} />
                 <ActivityNow projectId={post.id} target={{ kind: "project" }} defaultAt={post.createdAt} heading="Project activity" journey={journey} />
               </div>
@@ -172,10 +181,16 @@ function SampleMarketBody({ market, initialTab }: { market: SampleMarket; initia
             <SampleCreatorBlock post={post} />
           </div>
         }
-        main={<SampleTabs post={post} feedId={feedId} />}
+        main={
+          <>
+            <SampleTabs post={post} feedId={feedId} />
+            <ItemComments threadId={post.id} creator={post.creator} owner={false} seed={sampleSeedOf(post.id)} linkPath={`/marketplace/${feedId}`} about="project" className={AFTER_TABS} />
+          </>
+        }
         rail={
           <RailRest label="Project record">
             <SampleStoryBlock post={post} />
+            <SampleSalesBlock feedId={feedId} title={post.title} />
             <RecentBlock lines={logLines} />
           </RailRest>
         }

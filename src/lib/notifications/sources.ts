@@ -23,7 +23,7 @@ import { conversationHref } from "../messages/links";
 import { entriesOf, isUnread, stateOf, subjectNameOf, visibleTo } from "../messages/rules";
 import { ME, type Conversation, type MessageEntry, type MessagesData } from "../messages/types";
 import type { VideoJob } from "../video/jobs";
-import { formatAmount } from "../wallet/money";
+import { compareAmounts, formatAmount } from "../wallet/money";
 import type { Token } from "../brief/types";
 import { buyerLabel } from "../wallet/identities";
 import type { Notice } from "./types";
@@ -250,6 +250,32 @@ export function marketNotices(m: MarketInput, projects: readonly { id: string; n
       href: earnHref(l.projectId, "sell"),
       at: l.endsAt - HOUR,
       projectId: l.projectId,
+    });
+  }
+
+  // Gap 7: an ended auction with a bid waits for its winner, who can claim it on Explore marketplace. Said
+  // once (one id per auction); gone once it sells, by a claim or the creator's Close. The top bid names the
+  // winner here; the claim itself rechecks that their demo wallet still covers it.
+  for (const l of m.listings) {
+    const project = nameOf.get(l.projectId);
+    if (!project || l.type !== "auction" || l.status !== "live" || !l.endsAt || l.endsAt > now || sold.has(l.id)) continue;
+    let top: MarketInput["bids"][number] | null = null;
+    for (const b of m.bids) {
+      if (b.listingId !== l.id) continue;
+      const cmp = top ? compareAmounts(b.amount, top.amount) : 1;
+      if (cmp > 0 || (cmp === 0 && top && b.at < top.at)) top = b;
+    }
+    if (!top) continue;
+    out.push({
+      id: `auction-won:${l.id}`,
+      kind: "marketplace",
+      tag: "Marketplace · Auction",
+      title: `You won the auction for ${project}`,
+      body: `${buyerLabel(top.bidderId)} · winning bid ${formatAmount(top.amount, top.token)} · Claim the NFT`,
+      href: `/marketplace/${l.projectId}`,
+      at: l.endsAt,
+      projectId: l.projectId,
+      urgent: true,
     });
   }
   return out;

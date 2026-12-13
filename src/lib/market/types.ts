@@ -104,6 +104,9 @@ export type EditionTrack = {
     royaltyPct: number;
     listedAt: number;
     updatedAt: number;
+    /** The creator paused sales of this copy (gap 8/10): it stays on the page, greyed, and can't be
+     *  bought until they resume it. Absent while it sells. */
+    pausedAt?: number;
   };
   demo: true;
 };

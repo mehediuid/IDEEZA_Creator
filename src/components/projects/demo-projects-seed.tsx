@@ -42,6 +42,7 @@ import { MESSAGES_KEY } from "@/lib/messages/types";
 import { buildsOf, productsOfProject } from "@/lib/manual/project-read";
 import type { ManualProject } from "@/lib/manual/projects";
 import type { BuildJob } from "@/lib/create/history";
+import { plantDemoApp } from "@/lib/project-app/app-record";
 
 type WithId = { id: string };
 
@@ -336,7 +337,9 @@ export function DemoProjectsSeed() {
     const planted = plantDemoProjects(storage, now);
     const acquired = plantAcquired(storage);
     const manufacturing = plantDemoManufacturing(storage, now);
-    if (planted || acquired || manufacturing) notifyStores();
+    // The Smart Plant Pot's built sample app (gap item 3, Prototype only), once per account.
+    const app = plantDemoApp(storage, now, (id) => hasId(readList(storage, PROJECTS_KEY) ?? [], id));
+    if (planted || acquired || manufacturing || app) notifyStores();
   }, []);
   return null;
 }

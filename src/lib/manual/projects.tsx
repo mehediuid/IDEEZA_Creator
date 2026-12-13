@@ -49,6 +49,7 @@ import { holdsShare } from "./contributor-access";
 import { normalizeLegal } from "./legal";
 import { dispatchProjectDeleted } from "./events";
 import { sharePostIn, type SharePost } from "./share-post";
+import { mediaIn, type ProjectMedia } from "./project-media";
 import { deleteBlockOfGuards } from "./guards";
 import { readThroughHooks, wroteThroughHooks } from "./record-hooks";
 import { normalizeMintRecord } from "../wallet/mint";
@@ -173,6 +174,9 @@ export type ManualProject = {
   /** A project bought whole (its Main NFT, from another creator's listing): who made it and what was paid
    *  (owner, 2026-11-19: the buyer gets full control, browsed like any own project; lib/demo/acquired-projects.ts). */
   acquired?: { from: string; feedId: string; saleId: string; at: number; price: string; token: string };
+  /** The Media tab's own pictures (gap item 24): uploaded ones, and build pictures deleted from Media
+   *  (project-media.ts). Absent = none uploaded, none hidden. */
+  media?: ProjectMedia;
 };
 
 /** What updateProject takes. Its product rows may come without ids (the Brief's Step 1 writes
@@ -516,6 +520,7 @@ const KEPT_FIELDS = {
   legal: legalIn,
   descriptionHint: descriptionHintIn,
   post: sharePostIn,
+  media: mediaIn,
 } satisfies { [K in keyof ManualProject]?: (raw: unknown) => ManualProject[K] };
 
 // Normalize projects loaded from storage: backfill slugs (unique within the

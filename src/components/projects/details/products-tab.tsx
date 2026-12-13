@@ -59,6 +59,7 @@ import {
   type StagePill,
 } from "@/lib/manual/products-tab-view";
 import { cn } from "@/lib/utils";
+import { ItemCountsLine, ownProductItem, type CountedItem } from "@/components/innovations/item-counts";
 
 const NO_CARD: ProductCardView = { video: null, stage: null };
 
@@ -81,6 +82,7 @@ export function ProductsTab({
   canAddProduct,
   now,
   productHref,
+  counts = false,
 }: {
   projectId: string;
   projectName: string;
@@ -99,6 +101,8 @@ export function ProductsTab({
   now: number;
   /** A product page's address, with the viewer's preview carried (COR-37). */
   productHref: (productId: string) => string;
+  /** Each card's views and appreciations (gap 15): while people other than the maker can see the project. */
+  counts?: boolean;
 }) {
   const heading = React.useMemo(() => {
     const rows: HeadingRow[] = products.map((pp) => ({
@@ -159,6 +163,7 @@ export function ProductsTab({
               href={productHref(pp.id)}
               showOwnerOnlyFacts={showOwnerOnlyFacts}
               now={now}
+              counted={counts ? ownProductItem(projectId, pp.id) : null}
             />
           ))}
         </>
@@ -262,6 +267,7 @@ function ProductCard({
   href,
   showOwnerOnlyFacts,
   now,
+  counted,
 }: {
   pp: ProjectProduct;
   card: ProductCardView;
@@ -269,6 +275,7 @@ function ProductCard({
   href: string;
   showOwnerOnlyFacts: boolean;
   now: number;
+  counted: CountedItem | null;
 }) {
   const name = displayProductName(pp.name);
   const built = pp.built;
@@ -327,6 +334,7 @@ function ProductCard({
           Built with your part changes: {partChangesLine}
         </p>
       )}
+      {counted && <ItemCountsLine item={counted} className="mt-auto pt-2" />}
     </ProductCardFrame>
   );
 }

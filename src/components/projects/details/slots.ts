@@ -48,8 +48,9 @@ export type PanelSlot = React.ComponentType<SlotProps>;
  *  side (`buyerSide`), which reads Marketplace · About · Legal · Recent. The
  *  owner's rail is About · Versions · Recent (owner, 2026-10-11): Share to
  *  Innovations and Delete project live in the header's ⋯ menu. On Innovations is
- *  Explore marketplace's alone (owner, 2026-11-15; market-rail.tsx). */
-export const RAIL_ORDER = ["marketplace", "purchase", "story", "details", "legal", "versions", "log"] as const;
+ *  Explore marketplace's alone (owner, 2026-11-15; market-rail.tsx). App (gap item 3) shows once the
+ *  project has a built app, on every side (rail-app.tsx). */
+export const RAIL_ORDER = ["marketplace", "purchase", "story", "details", "app", "legal", "versions", "log"] as const;
 export type RailBlockId = (typeof RAIL_ORDER)[number];
 
 /** The listing start's props — "Add to marketplace" / "List another share"
@@ -87,6 +88,8 @@ export type ProjectSlots = {
     network?: PanelSlot;
     contributors?: PanelSlot;
   };
+  /** Sections after the tab panel, at the end of the main column: the project's Comments (gap 6). */
+  afterTabs?: React.ComponentType<SlotProps>[];
   /** Rendered in RAIL_ORDER inside the rail surface. Each block wraps itself in
    *  <RailBlock>; a block with nothing real in it returns null, which leaves no
    *  divider behind (COR-54). */

@@ -55,6 +55,7 @@ import { readEditions } from "@/lib/market/editions-store";
 import {
   editionChainOf,
   isProjectScope,
+  isTrackPaused,
   KIND_WORD,
   nextSerialOf,
   soldOf,
@@ -240,6 +241,7 @@ export const TIER_LINE: Record<EditionTier, string> = {
 function trackClosedReason(project: ManualProject, track: EditionTrack, tier: EditionTier, data: MarketData, price: string): string | null {
   const cur = readEditions(track.projectId).find((t) => t.id === track.id);
   if (!cur || !cur.listing) return TRACK_GONE;
+  if (isTrackPaused(cur)) return PAUSED;
   if (projectLockOf(project, data.sales) !== null) return SOLD_IN_FULL;
   if (soldOf(cur.id, data.sales) >= cur.supply.total) return SOLD_OUT;
   const nowPrice = tier === "extended" ? cur.listing.extended : cur.listing.regular;

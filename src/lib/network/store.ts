@@ -1,7 +1,14 @@
-// A project's network, kept in this browser beside the project itself
-// (`ideeza:network:<projectId>`). One hook reads it, so the review card, the
+// A project's networks, kept in this browser beside the project itself
+// (`ideeza:network:<projectId>`). One hook reads them, so the review card, the
 // project page and the Connection Map page always agree — and a save on one
 // of them reaches the others without a reload.
+//
+// A project may have several networks (dev team's gap list, item 23). The key
+// then holds `{ version: 2, networks: [...] }`; a key written before holds one
+// network and reads as the list of that one, id "main" — nothing is moved or
+// lost, and it is written as a list only once a second network is added.
+// Everything that reads "the" network (the phone, the AI create flow, the
+// buyer preview, tutorials…) keeps reading the first one.
 
 import * as React from "react";
 import { PROTOCOL_KEYS } from "./catalog";
@@ -64,31 +71,92 @@ function readRaw(projectId: string): string | null {
   }
 }
 
-export function readNetwork(projectId: string): Network | null {
-  const raw = readRaw(projectId);
-  if (!raw) return null;
+/** A network stored before there could be several. */
+export const FIRST_NETWORK_ID = "main";
+
+/** Every network a stored value holds, in order, each with its id. */
+export function networksIn(raw: unknown, projectId: string): Network[] {
+  if (isObj(raw) && raw.version === 2 && Array.isArray(raw.networks)) {
+    const seen = new Set<string>();
+    const out: Network[] = [];
+    raw.networks.forEach((n, i) => {
+      const net = sanitizeNetwork(n, projectId);
+      if (!net) return;
+      let id = isObj(n) && typeof n.id === "string" && n.id ? n.id : i === 0 ? FIRST_NETWORK_ID : `net_${i}`;
+      while (seen.has(id)) id = `${id}_${i}`;
+      seen.add(id);
+      out.push({ ...net, id });
+    });
+    return out;
+  }
+  const one = sanitizeNetwork(raw, projectId);
+  return one ? [{ ...one, id: one.id ?? FIRST_NETWORK_ID }] : [];
+}
+
+function parse(raw: string | null, projectId: string): Network[] {
+  if (!raw) return [];
   try {
-    return sanitizeNetwork(JSON.parse(raw), projectId);
+    return networksIn(JSON.parse(raw), projectId);
   } catch {
-    return null;
+    return [];
   }
 }
 
-export function saveNetwork(network: Network): void {
+export function readNetworks(projectId: string): Network[] {
+  return parse(readRaw(projectId), projectId);
+}
+
+/** The project's first network: what every one-network surface reads. */
+export function readNetwork(projectId: string): Network | null {
+  return readNetworks(projectId)[0] ?? null;
+}
+
+/** One network of the project by its id (`?net=`), else the first. */
+export function readNetworkById(projectId: string, id: string | null | undefined): Network | null {
+  const all = readNetworks(projectId);
+  return (id ? all.find((n) => n.id === id) : null) ?? all[0] ?? null;
+}
+
+/** A new network's id, unique in the project. */
+export function newNetworkId(): string {
+  return `net_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
+/** The value a list of networks is stored as: one network on its own (as before) while it is the only
+ *  one with the first id, else the list. */
+export function storedNetworksOf(list: Network[]): unknown {
+  if (list.length === 1 && (list[0].id ?? FIRST_NETWORK_ID) === FIRST_NETWORK_ID) {
+    const { id: _id, ...one } = list[0];
+    void _id;
+    return one;
+  }
+  return { version: 2, networks: list };
+}
+
+function write(projectId: string, list: Network[]): void {
   try {
-    window.localStorage.setItem(
-      KEY(network.projectId),
-      JSON.stringify({ ...network, updatedAt: Date.now() }),
-    );
+    if (list.length) window.localStorage.setItem(KEY(projectId), JSON.stringify(storedNetworksOf(list)));
+    else window.localStorage.removeItem(KEY(projectId));
   } catch {}
   window.dispatchEvent(new Event(EVENT));
 }
 
-export function deleteNetwork(projectId: string): void {
-  try {
-    window.localStorage.removeItem(KEY(projectId));
-  } catch {}
-  window.dispatchEvent(new Event(EVENT));
+/** The list after a save: the network with the same id replaced; without an id the first one (a
+ *  one-network surface editing "the" network); an id not in the list added at the end. */
+export function withNetworkSaved(list: Network[], network: Network, now: number): Network[] {
+  const next = { ...network, updatedAt: now };
+  if (!network.id) return list.length ? [{ ...next, id: list[0].id }, ...list.slice(1)] : [{ ...next, id: FIRST_NETWORK_ID }];
+  const at = list.findIndex((n) => n.id === network.id);
+  return at < 0 ? [...list, next] : list.map((n, i) => (i === at ? next : n));
+}
+
+export function saveNetwork(network: Network): void {
+  write(network.projectId, withNetworkSaved(readNetworks(network.projectId), network, Date.now()));
+}
+
+/** Deletes one network by its id; without an id every network of the project (the project is going). */
+export function deleteNetwork(projectId: string, networkId?: string): void {
+  write(projectId, networkId ? readNetworks(projectId).filter((n) => n.id !== networkId) : []);
 }
 
 function subscribe(onChange: () => void) {
@@ -102,25 +170,30 @@ function subscribe(onChange: () => void) {
 
 const SERVER = "\u0000server";
 
-/** The project's network, live. `hydrated` is false until the browser's
+function useRaw(projectId: string | null | undefined) {
+  return React.useSyncExternalStore(
+    subscribe,
+    () => (projectId ? readRaw(projectId) : null),
+    () => SERVER,
+  );
+}
+
+/** Every network of the project, live. */
+export function useProjectNetworks(projectId: string | null | undefined): { hydrated: boolean; networks: Network[] } {
+  const raw = useRaw(projectId);
+  return React.useMemo(
+    () => (raw === SERVER ? { hydrated: false, networks: [] } : { hydrated: true, networks: projectId ? parse(raw, projectId) : [] }),
+    [raw, projectId],
+  );
+}
+
+/** The project's first network, live. `hydrated` is false until the browser's
  *  copy has been read, so a surface never flashes "No network yet" at a
  *  project that has one. */
 export function useProjectNetwork(projectId: string | null | undefined): {
   hydrated: boolean;
   network: Network | null;
 } {
-  const raw = React.useSyncExternalStore(
-    subscribe,
-    () => (projectId ? readRaw(projectId) : null),
-    () => SERVER,
-  );
-  return React.useMemo(() => {
-    if (raw === SERVER) return { hydrated: false, network: null };
-    if (!raw || !projectId) return { hydrated: true, network: null };
-    try {
-      return { hydrated: true, network: sanitizeNetwork(JSON.parse(raw), projectId) };
-    } catch {
-      return { hydrated: true, network: null };
-    }
-  }, [raw, projectId]);
+  const { hydrated, networks } = useProjectNetworks(projectId);
+  return React.useMemo(() => ({ hydrated, network: networks[0] ?? null }), [hydrated, networks]);
 }

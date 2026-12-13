@@ -11,21 +11,28 @@
 //
 // WalletFactLine — the info box beside it: what the wallet will be asked for
 // ("You only sign — nothing is charged" / "Nothing is charged until you
-// approve in your wallet") and where the wallet stands. A fact, not a
-// control: connecting, switching and paying happen in the request dialog.
+// approve in your wallet") and where the wallet stands. Connecting and paying
+// happen in the request dialog. Before the mint the maker may change which
+// wallet mints and gets paid (owner 2026-12-13: "the wallet can be changed
+// before the mint, and while it is a lazy mint"): with a connected wallet the
+// line carries "Change wallet", a DS Menu of the demo accounts; after a lazy
+// mint the rail's Payout wallet row keeps its own change (P2-MINT-11).
 // The balance and the can't-afford warning are read from the wallet AND the
 // marketplace (errata 29), so a seller's payouts count.
 //
 // Both carry TestnetDemoBadge: every demo money surface does.
 
 import * as React from "react";
-import { TestnetDemoBadge } from "@/components/ideeza";
+import { Button, Menu, TestnetDemoBadge } from "@/components/ideeza";
 import type { Intent, Network } from "@/lib/brief/types";
 import { useMarket } from "@/lib/market/market-store";
 import { mintCostRows } from "@/lib/wallet/mint";
 import { mintShortfallOf, walletFactLineOf, type MintShortfall } from "@/lib/wallet/request-view";
 import type { MintType } from "@/lib/wallet/types";
-import { useDemoWallet } from "@/lib/wallet/use-demo-wallet";
+import { makerId, readWallet, shortAddress, walletSwitchAccount } from "@/lib/wallet/demo-wallet";
+import { DEMO_ACCOUNTS } from "@/lib/wallet/identities";
+import type { AccountIndex } from "@/lib/wallet/types";
+import { useDemoWallet, writeDemoWallet } from "@/lib/wallet/use-demo-wallet";
 import { cn } from "@/lib/utils";
 import { useWalletClock } from "./wallet-dialog";
 
@@ -107,12 +114,15 @@ export function WalletFactLine({
   network,
   id,
   className,
+  changeable = true,
 }: {
   type: MintType;
   network: Network;
   /** For a CTA's aria-describedby. */
   id?: string;
   className?: string;
+  /** False once the token is on chain: its wallet is fixed from then on. */
+  changeable?: boolean;
 }) {
   const wallet = useDemoWallet();
   const { data: market } = useMarket();
@@ -138,11 +148,40 @@ export function WalletFactLine({
         // Not read yet: a reserved line, never a flash of "No wallet connected" (P2-MINT-1).
         <span aria-hidden className="block h-[20px] w-3/4 rounded-md bg-bg-subtle" />
       ) : (
-        <p className={cn("text-md leading-relaxed", warning ? "font-medium text-text-primary" : "text-text-secondary")}>
-          {fact.line}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <p className={cn("min-w-0 flex-1 text-md leading-relaxed", warning ? "font-medium text-text-primary" : "text-text-secondary")}>
+            {fact.line}
+          </p>
+          {changeable && wallet.identities[makerId(wallet.account)]?.connected === true && <ChangeWallet account={wallet.account} />}
+        </div>
       )}
       <p className="text-md leading-relaxed text-text-secondary">{COPY_NOTE}</p>
     </div>
+  );
+}
+
+/** "Change wallet": which demo account mints this and is paid for its sales. The switch keeps the
+ *  connection (a real wallet's account switch), so the line under it names the new account at once. */
+function ChangeWallet({ account }: { account: AccountIndex }) {
+  return (
+    <Menu
+      label="Change wallet"
+      align="end"
+      items={DEMO_ACCOUNTS.map((a) => ({
+        id: `account-${a.index}`,
+        label: a.label,
+        hint: shortAddress(a.address),
+        selected: a.index === account,
+        onSelect: () => {
+          if (a.index === account) return;
+          writeDemoWallet(walletSwitchAccount(readWallet(), a.index as AccountIndex));
+        },
+      }))}
+      trigger={(props) => (
+        <Button {...props} type="button" hierarchy="secondary" size="sm">
+          Change wallet
+        </Button>
+      )}
+    />
   );
 }

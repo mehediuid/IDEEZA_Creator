@@ -42,10 +42,20 @@ export function messagesHref(as?: PersonId): string {
   return withAs(MESSAGES_HREF, new URLSearchParams(), as);
 }
 
-export function conversationHref(id: string, opts: { as?: PersonId; about?: ContextRef | null } = {}): string {
+export function conversationHref(id: string, opts: { as?: PersonId; about?: ContextRef | null; text?: string | null } = {}): string {
   const q = new URLSearchParams();
   if (opts.about) q.set("about", aboutParamOf(opts.about));
+  if (opts.text) q.set(START_TEXT_PARAM, opts.text);
   return withAs(`${MESSAGES_HREF}/${encodeURIComponent(id)}`, q, opts.as);
+}
+
+/** `?text=`: words typed into the message box for the person, never sent until they press Send ("Could you
+ *  share the PlantPal app?", the project page's App block — gap item 3). */
+export const START_TEXT_PARAM = "text";
+
+/** An entry point's address with its first line typed for them. */
+export function withStartText(href: string, text: string): string {
+  return `${href}${href.includes("?") ? "&" : "?"}${START_TEXT_PARAM}=${encodeURIComponent(text)}`;
 }
 
 export function startHref(p: StartParams, as?: PersonId): string {

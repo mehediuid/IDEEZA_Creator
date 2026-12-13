@@ -27,16 +27,18 @@ import { ProjectHeader } from "@/components/projects/details/header";
 import { UtilityPill } from "@/components/projects/listing/utility-pill";
 import type { HeaderSlotProps, SlotProps } from "@/components/projects/details/slots";
 import { MarketShareButton } from "@/components/shares/share-button";
+import { AppreciateToggle, ownProjectItem } from "@/components/innovations/item-counts";
 import { minePostOf } from "@/lib/innovations/mine-post";
 import { shareItemId } from "@/lib/innovations/share-items";
 import { postIdOfProject } from "@/lib/innovations/slug";
 import { MarketReportMenu } from "./report-menu";
 import { useCreatorName } from "./use-creator-name";
 
-/** The title row's Share, then ⋯ with Report project (owner, 2026-11-24), pushed to the row's end. */
+/** The title row's Appreciate (gap 15), Share, then ⋯ with Report project (owner, 2026-11-24), pushed to the row's end. */
 function MarketShare({ project }: SlotProps) {
   return (
     <div className="ml-auto flex shrink-0 items-center gap-4">
+      <AppreciateToggle item={ownProjectItem(project.id)} />
       <MarketShareButton itemId={shareItemId("mine", project.id)} title={project.name.trim() || "Untitled project"} />
       <MarketReportMenu reportId={postIdOfProject(project.id)} target="project" />
     </div>

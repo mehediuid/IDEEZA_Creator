@@ -68,7 +68,7 @@ import { useJourney } from "@/lib/manual/journey-store";
 import { buyTitleOf, copyBarLine, copyPickTitle, holderPickTitle, openingTabOf, pickedChoiceOf } from "@/lib/market/buy-pick";
 import { checkoutBlocks, IN_CHECKOUT_BUYER_LINE } from "@/lib/market/checkout-hold";
 import { useCheckoutHolds } from "@/lib/market/checkout-hold-store";
-import { editionChainOf, trackCardOf } from "@/lib/market/editions";
+import { editionChainOf, isTrackPaused, trackCardOf } from "@/lib/market/editions";
 import { lowestOf } from "@/lib/market/market-list";
 import { readMarketNow } from "@/lib/market/market-store";
 import { plainUseWords, withUseWords } from "@/lib/market/phone-sell";
@@ -233,7 +233,9 @@ export function BuyCopy({ open, onClose, onFiles }: { open: boolean; onClose: ()
       ? USES.map((use) => {
           const t = ofKind.find((x) => x.use === use) ?? null;
           const soldOut = t ? trackCardOf(t, view.sales).soldOut : false;
-          return { type: "use", key: `use:${use}`, kind: k, use, track: t, open: t !== null && !soldOut, aside: !t ? "Not on sale" : soldOut ? "Sold out" : null };
+          // Gap 8/10: a copy the creator paused stays, greyed, "Paused".
+          const paused = t !== null && !soldOut && isTrackPaused(t);
+          return { type: "use", key: `use:${use}`, kind: k, use, track: t, open: t !== null && !soldOut && !paused, aside: !t ? "Not on sale" : soldOut ? "Sold out" : paused ? "Paused" : null };
         })
       : [];
     const holders: CopyChoice[] = holdersOf(k).map((r) => ({ type: "holder", key: `holder:${r.id}`, kind: k, open: true, resale: r }));

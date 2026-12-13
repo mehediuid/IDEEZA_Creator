@@ -24,6 +24,7 @@ import { sampleJourneyOf } from "@/lib/innovations/sample-activity";
 import type { InnovationPost } from "@/lib/innovations/types";
 import { currentOf, labelOf, shortOf } from "@/lib/manual/journey";
 import { sampleProductHref } from "@/lib/market/sample-market";
+import { ItemCountsLine, sampleProductItem } from "@/components/innovations/item-counts";
 
 /** As many facts as a listing's card shows (Size, Board, Power, Radio). */
 const CARD_FACTS = 4;
@@ -47,6 +48,7 @@ export function SampleProductsTab({ post, feedId }: { post: InnovationPost; feed
             stage={current ? { short: shortOf(current), ariaLabel: `Now: ${labelOf(current)}` } : null}
           >
             <CardFacts facts={p.specs.slice(0, CARD_FACTS)} />
+            <ItemCountsLine item={sampleProductItem(post, p.id)} className="mt-auto pt-2" />
           </ProductCardFrame>
         );
       })}

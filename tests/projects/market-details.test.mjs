@@ -55,7 +55,8 @@ test("the Main NFT tab: overline and price, the button, the wallet, the legal li
   assert.match(parts, /grid grid-cols-3/);
   // The facts and the activity fold under NFT details.
   assert.match(parts, /aria-expanded=\{open\}/);
-  assert.match(rail, /<MoreFacts>\s*<DealFacts listing=\{listing\} view=\{view\} \/>\s*<ActivityNow/);
+  // Gap 35 (2026-12-13): the creator's wallet sits under the deal's facts.
+  assert.match(rail, /<MoreFacts>\s*<DealFacts listing=\{listing\} view=\{view\} \/>\s*<CreatorWalletRow address=\{creatorWallet\} \/>\s*<ActivityNow/);
 });
 
 test("one Marketplace box: Main NFT / Physical NFT / Virtual NFT tabs, one panel at a time, the project's own copies only", () => {
@@ -76,7 +77,8 @@ test("a copy tab is the same buy box: Use always offered (both uses, each with i
   // Owner, 2026-11-16: "no place to choose private or commercial use when buying" — both uses, always.
   assert.match(panel, /<ChoiceRows\s+legend="Use"[\s\S]*options=\{USES\.map\(/);
   assert.match(panel, /aside: "Not on sale", disabled: true/, "a use the creator didn't list stays, greyed");
-  assert.match(panel, /aside: soldOut \? "Sold out" : formatAmount\(t\.listing\.regular, t\.listing\.token\)/, "each use shows its price");
+  // Gap 8/10 (2026-12-13): a use the creator paused reads "Paused", greyed, like a sold-out one.
+  assert.match(panel, /aside: soldOut \? "Sold out" : off \? "Paused" : formatAmount\(t\.listing\.regular, t\.listing\.token\)/, "each use shows its price");
   // Owner, 2026-11-15: "this won't be there" — no Version choice; the copy sells at its listing's Price.
   assert.doesNotMatch(panel, /legend="Version"/);
   assert.doesNotMatch(panel, /TIER_WORD|TIER_HELP/, "no version word anywhere in the tab");
@@ -94,7 +96,9 @@ test("Creator and On Innovations are the buyer view's own rail blocks", () => {
   // The Creator block rides in the lead with the buy box, so a narrow page keeps it above the tabs.
   assert.match(slots, /<BuyerRail \{\.\.\.props\} \/>\s*<CreatorRailBlock \{\.\.\.props\} \/>/);
   assert.match(slots, /marketplace: MarketLead,/);
-  assert.match(slots, /story: StoryRailBlock,/);
+  // Gaps 14/18 (2026-12-13): On Innovations, then Sales, in the story slot.
+  assert.match(slots, /story: StoryAndSalesSlot,/);
+  assert.match(slots, /<StoryRailBlock \{\.\.\.props\} \/>\s*<MarketSalesBlock \{\.\.\.props\} \/>/);
   const blocks = read(MARKET + "market-rail.tsx");
   assert.match(blocks, /<AskCreator projectId=\{project\.id\}/);
   assert.match(blocks, /href=\{postHref\(mineSlugOf\(project\)\)\}/);

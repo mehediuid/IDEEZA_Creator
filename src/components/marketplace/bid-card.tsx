@@ -133,6 +133,7 @@ export function BidCard({
   details,
   wallet,
   announce,
+  endedBody,
 }: {
   project: ManualProject;
   listing: Listing;
@@ -154,6 +155,8 @@ export function BidCard({
   details?: React.ReactNode;
   wallet: React.ReactNode;
   announce: (message: string) => void;
+  /** Once ended: who won, and the winner's "Claim the NFT" (gap 7, auction-claim.tsx). Without it, the sentence. */
+  endedBody?: React.ReactNode;
 }) {
   const ended = state.phase === "ended";
   const leads = buyerId !== null && state.top?.bidderId === buyerId;
@@ -190,7 +193,7 @@ export function BidCard({
       {facts}
       <BidHistory listing={listing} bids={bids} buyerId={buyerId} now={clock} />
       {ended ? (
-        <p className="text-md text-text-primary">{endedLine(listing, state, buyerId)}</p>
+        (endedBody ?? <p className="text-md text-text-primary">{endedLine(listing, state, buyerId)}</p>)
       ) : (
         <>
           {leads && (

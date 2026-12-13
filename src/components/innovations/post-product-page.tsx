@@ -11,8 +11,10 @@
 //   parts and specs, read as a visitor, with this view's locked pieces and
 //   links. A sample post has no project behind it, so this page draws it: its
 //   3D tab shows its render and says so, and its parts are the post's list.
-// - Comments are per post, not per product: the header and the rail link back
-//   to the post's thread.
+// - A product has its own thread (gap 6, 2026-12-13): its Comments close the
+//   main column, and the header's link and the rail's Questions go there. The
+//   post's thread stays the project's. Its views and appreciations (gap 15)
+//   sit under the header; a visitor's visit counts once a day.
 
 import * as React from "react";
 import Link from "next/link";
@@ -24,7 +26,10 @@ import { TabStrip, type TabDef } from "@/components/projects/details/tab-strip";
 import { DeliverablesAccess, ProductPiecePanel } from "@/components/projects/product/product-deliverables";
 import { productsOf, useCreateHistory, type BuildJob, type BuildProduct } from "@/lib/create/history";
 import { useCommentCount, type CommentSeed } from "@/lib/innovations/comments-store";
-import { postHref } from "@/lib/innovations/slug";
+import { postHref, postProductHref } from "@/lib/innovations/slug";
+import { productThreadId } from "@/lib/innovations/threads";
+import { SampleProductComments } from "./comments/item-comments";
+import { ItemCountsLine, sampleProductItem } from "./item-counts";
 import { ME_ID, PIECE_LABEL, type InnovationPost, type PostPiece, type PostProduct } from "@/lib/innovations/types";
 import { cn } from "@/lib/utils";
 import { CARD, ImageGone, partsLabel, PostBreadcrumb, PostImg } from "./post-bits";
@@ -74,12 +79,16 @@ function useBuildOf(product: PostProduct): { job: BuildJob; bp: BuildProduct } |
   }, [builds, product.build]);
 }
 
-function ProductBody({ post, product, seed, mine }: { post: InnovationPost; product: PostProduct; seed: CommentSeed; mine: MinePostFacts | null }) {
+/** A product's thread starts empty (gap 6): a sample's seeded conversation is its post's. */
+const NO_SEED: CommentSeed = () => [];
+
+function ProductBody({ post, product, mine }: { post: InnovationPost; product: PostProduct; seed: CommentSeed; mine: MinePostFacts | null }) {
   const index = post.products.indexOf(product);
-  const comments = useCommentCount(post.id, seed);
+  const comments = useCommentCount(productThreadId(post.id, product.id), NO_SEED);
   const { titleRef, live } = usePageArrival(`${post.id}:${product.id}`, product.name, `${product.name} · ${post.title} · Innovations · IDEEZA`);
 
-  const threadHref = `${postHref(post.slug)}#comments`;
+  const threadHref = "#comments";
+  const owner = post.creator.id === ME_ID;
   const meta = [`Product ${index + 1} of ${post.products.length}`, product.parts.length > 0 ? partsLabel(product.parts.length) : null].filter(Boolean).join(" · ");
 
   return (
@@ -103,6 +112,7 @@ function ProductBody({ post, product, seed, mine }: { post: InnovationPost; prod
             </h1>
             <p className="text-md leading-md text-text-secondary">{meta}</p>
             {product.summary && <p className="max-w-[62ch] text-md leading-relaxed text-text-primary">{product.summary}</p>}
+            <ItemCountsLine item={sampleProductItem(post, product.id)} countView={!owner} />
             <SampleProductActivity post={post} productId={product.id} name={product.name} />
           </div>
         </header>
@@ -110,6 +120,7 @@ function ProductBody({ post, product, seed, mine }: { post: InnovationPost; prod
         <div className={POST_COLUMNS}>
           <div className="flex min-w-0 flex-col gap-8">
             <PostProductTabs post={post} product={product} mine={mine} />
+            <SampleProductComments post={post} productId={product.id} linkPath={postProductHref(post.slug, product.id)} />
           </div>
 
           <aside aria-label="Product facts" className="flex min-w-0 flex-col gap-8">
@@ -150,7 +161,7 @@ function ProductBody({ post, product, seed, mine }: { post: InnovationPost; prod
               <span className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="text-md font-semibold leading-md text-text-primary">Questions about {product.name}?</span>
                 <span className="text-sm leading-sm text-text-secondary">
-                  Ask on the post.
+                  Ask in the comments below.
                   {comments ? ` ${comments} ${comments === 1 ? "comment" : "comments"} so far.` : ""}
                 </span>
               </span>

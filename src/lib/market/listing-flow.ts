@@ -17,7 +17,7 @@ import { formatAmount } from "../wallet/money";
 import type { Charge, MintStatus, MintType, SummaryRow, WalletRequest } from "../wallet/types";
 import { auctionStateOf, bidsOf, timeLeftLabel, type SettleResult } from "./auction";
 import { feePercentText, payoutOf } from "./fee";
-import { AUCTION_BIDS_LINE, cancelBlockOf } from "./listing";
+import { AUCTION_BIDS_LINE, bidderNameOf, cancelBlockOf } from "./listing";
 import { listingInputFromBrief, listingInputFromListing, sellingSteps, type ListingInput } from "./listing-form";
 import type { Bid, Listing, ListingView, UtilityBenefit } from "./types";
 
@@ -382,7 +382,12 @@ export function marketplaceCardOf(view: ListingView, ctx: { bids: Bid[]; now: nu
           : { text: timeLeftLabel(a.msLeft), tone: a.phase === "endingSoon" ? "warning" : "success" },
         facts,
         closeReady: ended,
-        closeHint: ended ? null : `You can close it once it ends on ${formatDateTime(endsAt)}.`,
+        // Gap 7: once ended the top bidder may claim it before the creator closes it.
+        closeHint: ended
+          ? a.top
+            ? `Ended · waiting for ${bidderNameOf(a.top.bidderId)} to claim, or close it.`
+            : null
+          : `You can close it once it ends on ${formatDateTime(endsAt)}.`,
         bids: count,
         cancellable: cancelBlockOf(l, ctx.bids, ctx.now) === null,
         fixedNote: count > 0 ? AUCTION_BIDS_LINE : null,

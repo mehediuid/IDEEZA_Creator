@@ -77,6 +77,7 @@ import { ListingCard, ListingCardSkeleton, type CardStats } from "./listing-card
 import { useCreator } from "./use-creator-name";
 import { countsOf, useReactions } from "@/lib/innovations/reactions";
 import { postIdOfProject } from "@/lib/innovations/slug";
+import { ownProjectBaseOf } from "@/lib/innovations/item-counts";
 import { recordSearch } from "@/lib/data/activity-log";
 import { motionReduced } from "@/lib/settings/appearance";
 
@@ -264,7 +265,7 @@ export function MarketplacePage() {
     if (sample) return countsOf(reactions, sample.post.id, sample.post.base);
     const row = summaries.get(projectId);
     return row && typeof row.project.showcasedAt === "number"
-      ? countsOf(reactions, postIdOfProject(projectId), { appreciations: 0, views: 0 })
+      ? countsOf(reactions, postIdOfProject(projectId), ownProjectBaseOf(projectId))
       : null;
   };
 

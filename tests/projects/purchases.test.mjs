@@ -150,7 +150,8 @@ test("Download files sits on each bought copy and a Physical download uses 1 uni
   assert.doesNotMatch(web, /font-mono text-lg tabular-nums/, "the number is a title, not code");
   const deliverables = read("components/projects/product/product-deliverables.tsx");
   assert.match(deliverables, /export const PieceDownloads = React\.createContext\(true\);/);
-  assert.match(deliverables, /if \(!shown \|\| \(allowed && !file && !glb\)\) return null;/);
+  // The PCB's production files (gap item 3, 2026-12-13) keep their place too, never on a page that hides downloads.
+  assert.match(deliverables, /if \(!shown \|\| \(allowed && !file && !glb && !production\)\) return null;/);
   const phoneCopy = read("components/mobile/purchased/copy-screen.tsx");
   assert.match(phoneCopy, /title="Download the files for 1 unit\?"/);
   assert.match(phoneCopy, /<InfoButton title=\{number\} label=\{`What \$\{number\} means`\}>/);

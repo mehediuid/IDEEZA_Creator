@@ -17,16 +17,17 @@
 // - LegalLine: the one legal line under the Main NFT, always shown.
 
 import * as React from "react";
-import { ArrowDown01Icon, Blockchain01Icon, Wallet01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, Blockchain01Icon, Copy01Icon, Wallet01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { Badge, ModalFrame, Radio, TestnetDemoBadge } from "@/components/ideeza";
+import { Badge, IconButton, ModalFrame, Radio, TestnetDemoBadge } from "@/components/ideeza";
+import { usePostToast } from "@/components/innovations/toast";
 import { useWalletRequest } from "@/components/wallet/wallet-provider";
 import { SHARE_SALE_NOTE } from "@/lib/commerce/share-copy";
 import type { Network, Token } from "@/lib/brief/types";
 import type { ProjectView } from "@/lib/manual/project-read";
 import { formatDate, formatDateTime } from "@/lib/manual/project-summary";
 import { DEMO_MINT_FOOTNOTE } from "@/lib/manual/rail-copy";
-import { chainRowsOf, type ChainRecord } from "@/lib/market/chain-record";
+import { chainRowsOf, CREATOR_WALLET_LABEL, type ChainRecord } from "@/lib/market/chain-record";
 import { timeLeftLabel } from "@/lib/market/auction";
 import { useMarket } from "@/lib/market/market-store";
 import type { AuctionState, EditionKind, Listing } from "@/lib/market/types";
@@ -278,7 +279,10 @@ export function ViewOnChain({ what, record }: { what: string; record: ChainRecor
             {rows.map((r) => (
               <React.Fragment key={r.label}>
                 <dt className="text-sm font-medium text-text-secondary">{r.label}</dt>
-                <dd className="m-0 min-w-0 break-words text-md font-medium tabular-nums text-text-primary">{r.value}</dd>
+                <dd className="m-0 flex min-w-0 items-center gap-2 break-words text-md font-medium tabular-nums text-text-primary">
+                  {r.value}
+                  {r.copy && <CopyAddress address={r.copy} />}
+                </dd>
               </React.Fragment>
             ))}
           </dl>
@@ -286,6 +290,57 @@ export function ViewOnChain({ what, record }: { what: string; record: ChainRecor
         </div>
       </ModalFrame>
     </>
+  );
+}
+
+/** The clipboard, with the older copy command where the browser refuses the newer one. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  }
+}
+
+/** A copy button for a wallet address (gap 35): the full address to the clipboard, said in the page's toast. */
+export function CopyAddress({ address }: { address: string }) {
+  const toast = usePostToast();
+  return (
+    <IconButton
+      type="button"
+      size="sm"
+      hierarchy="ghost"
+      aria-label="Copy the creator's wallet address"
+      icon={<Icon icon={Copy01Icon} size={16} />}
+      className="max-md:size-[var(--touch-min)] [@media(pointer:coarse)]:size-[var(--touch-min)]"
+      onClick={async () => {
+        toast((await copyText(address)) ? "Wallet address copied" : "Couldn't copy the address. Try again.");
+      }}
+    />
+  );
+}
+
+/** NFT details' "Creator's wallet" row (gap 35): the wallet the creator is paid to, shortened, with a copy
+ *  button — the same row the "On the blockchain" dialog lists. Whoever holds the NFT, it is the creator's. */
+export function CreatorWalletRow({ address }: { address: string }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <span className="text-sm text-text-tertiary">{CREATOR_WALLET_LABEL}</span>
+      <span className="flex min-w-0 items-center gap-2 text-md tabular-nums text-text-primary">
+        <span title={address}>{shortAddress(address)}</span>
+        <CopyAddress address={address} />
+      </span>
+    </div>
   );
 }
 
