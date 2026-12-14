@@ -6,6 +6,8 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-125](#cl-125-creator-journey-five-stages-that-lead-a-free-creator-to-1000-ai-credits) | Creator journey: five stages that lead a Free creator to 1,000 AI credits | 15 Dec 2026 | Not created yet | Not started |
+| [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow) | AI credits: a product costs 100 at Medium, and plans and packs follow | 15 Dec 2026 | Not created yet | Not started |
 | [CL-123](#cl-123-contributors-vest-an-owners-share-in-parts-over-time) | Contributors: vest an Owner's share in parts over time | 13 Dec 2026 | Not created yet | Not started |
 | [CL-122](#cl-122-small-fix-a-page-no-longer-scrolls-the-whole-window) | Small fix: a page no longer scrolls the whole window | 13 Dec 2026 | Not created yet | Not started |
 | [CL-121](#cl-121-the-creators-wallet-in-nft-details-and-changing-the-wallet-before-the-mint) | The creator's wallet in NFT details, and changing the wallet before the mint | 13 Dec 2026 | Not created yet | Not started |
@@ -153,6 +155,142 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-125 Creator journey: five stages that lead a Free creator to 1,000 AI credits
+
+**In the prototype:** 15 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Home (`/`), a small card in the hero's top-right corner that opens a panel; the phone app's AI tab (`/m/ai`), a pill in the top bar that opens the same panel in a bottom sheet. Also: the checkout (`?coupon=`), the project limit card (web Publish dialog and mint page, phone Publish sheet), the own profile (web and phone) and the Creator block of the user's own listings.
+
+A push from IDEEZA's side for Free users: five stages of three steps that lead a creator towards public work (Innovations shares, marketplace listings). Stages 1, 3 and 5 pay a prize. Sign-up's 150 credits plus the prizes 150, 200 and 500 make the 1,000 the card promises. Every feature of the app stays open to everyone; only the journey's own stages open in order. The steps never mention plans or upgrading: where a step meets Free's own limits, the app's limit card speaks.
+
+### What to build
+
+**Who sees it**
+
+- [ ] Only an account that started on Free. After a move to a paid plan it stays until every stage is settled, so a prize can still be claimed; then it goes away.
+- [ ] **Hide for 7 days** in the panel. Hidden, the card goes quiet (its ring only) and opening it offers **Show it again**.
+
+**The stages**
+
+| Stage | Name | Steps | Prize |
+| --- | --- | --- | --- |
+| 1 | First product | Build your first product · Share it on Innovations · List it, or give it to the community | 150 credits |
+| 2 | Ready to sell | Add a photo and a few lines about you · Write a business plan for {project} · Comment on another creator's project | None: "No prize here. It opens Stage 3: 200 credits." |
+| 3 | Grow | Add a second product to {project} · Share 2 projects on Innovations · List or give 2 projects | 200 credits, and no IDEEZA fee on your first sale |
+| 4 | Go further | Connect {project}'s products in a network · Ask a manufacturer for a quote · Add pictures of your own to a project's Media | None: "No prize here. It opens Stage 5: 500 credits." |
+| 5 | Creator | Add a third product to {project} · Share 3 projects on Innovations · List or give 4 projects | 500 credits, and a Founding creator badge on your profile; a coupon the moment it opens |
+
+- [ ] {project} is the user's project with the most finished products (the newest on a tie). A product counts once every piece of its build is ready.
+- [ ] "List or give" counts a project that is listed, paused, sold or given, or has a copy on sale. Keep private never counts. Free publishes 3 projects, so Stage 5's fourth listing meets Free's own limit card.
+- [ ] Steps complete from what the user really does, never from a tick, and count in any order inside an open stage. The demo's planted projects, shares and bought projects never count.
+- [ ] A stage opens when every stage before it has its three steps done (not when a prize is claimed). A locked stage still shows its steps, greyed with a lock, and "Opens when Stage {n−1} is done." Work done earlier counts the moment its stage opens.
+- [ ] A stage that was already done when the journey first counted the account shows as "Done earlier", with no prize.
+- [ ] Stage 1's list starts with "Join IDEEZA", ticked and struck through. It is not one of the three steps the stage counts.
+
+**The card (web Home)**
+
+- [ ] In the hero's top-right corner from 1280 px; narrower, it takes its own line over the heading. A small dark card: a progress ring with a coins icon, "Earn 1,000 AI credits" and "Next: {the next step in a few words}" (e.g. "Next: List or give a project"), and a ›.
+- [ ] Before any prize is claimed it leads with all 1,000; after a claim it says what is left: "Earn 700 more AI credits".
+- [ ] When a prize waits: a gift icon, "150 AI credits are yours", "Stage 1 is done" and a white **Claim** in place of the ›.
+- [ ] Its border has one light running round it (a brighter ring and two lights while a prize waits). With reduced motion it stays still.
+
+**The panel**
+
+- [ ] Head: "Creator journey · Stage {n} of 5" and "1,000 AI credits · 150 already yours from sign-up". Then the path: the five stages as tabs on one line, evenly spaced (← → Home End move between them). Prize stages show their credits and number; Stages 2 and 4 a small mark and their number. The stage in view is spelled "Stage {n}" inside the only box on the path; hovering another stage lights its mark and number, never a second box. Done stages show a tick, locked stages a lock.
+- [ ] It opens on the stage the user is on. Body: "Stage {n} · {name}", what it gives, and on the right "Almost there: 1 step left", "{n} steps left", "Ready to claim", "Claimed", "Done earlier" or "Locked". Then the three steps (ticked and struck through when done; the next one with a gift icon, bold) and one button to the next step, or **Claim {n} credits**.
+- [ ] The button lands where the step is done: Share opens the project page with its share dialog, Add a product with its Add a product dialog, a listing step opens Earn › Sell, Complete your profile opens Edit profile, the business plan the project's business plan page, a comment Innovations, the network the project's Network tab, the quote Manufacturing, pictures the project's Media tab, Write your idea puts the cursor in Home's idea box.
+- [ ] **Claim** adds the credits at once and the head turns into "Stage {n} done · +{n} AI credits added" while the next stage opens below. Each prize is added once, never expires, and Credit history names it "Creator journey · Stage {n}".
+- [ ] Foot: "Each stage opens the next. Every feature stays open." and **Hide for 7 days**. Escape or a click outside closes the panel and puts the focus back on the card.
+
+**Phone app**
+
+- [ ] A smaller pill in the AI tab's top bar beside ⋯: the ring and "Earn 1,000" ("Claim 150" while a prize waits; hidden, the ring alone). It opens the same panel in a bottom sheet titled "Creator journey".
+- [ ] Steps whose screens are only on the website (business plan, quote, pictures) say so in place of a button: "… on the IDEEZA website, on a computer."
+
+**Rewards besides credits**
+
+- [ ] **Stage 3, no IDEEZA fee on the first sale:** after the Stage 3 claim, the first sale of the user's own project keeps the whole price (the 2.5% IDEEZA fee is 0 for that one sale). After the claim Stage 3 says "Your next sale keeps the whole price: IDEEZA takes no fee from it.", and once used "Your first sale kept the whole price: no IDEEZA fee."
+- [ ] **Stage 5, a coupon the moment it opens:** JOURNEY50, 50% off the first month of Tinkerer, billed monthly only, for 30 days from the day Stage 5 opened, once per account, one discount per order like every plan coupon. Before Stage 5 opens its panel says "When it opens, a coupon: 50% off your first month of Tinkerer."; once open, a coupon box with **Use it**, which opens the checkout with the code typed in.
+- [ ] While the coupon works, the project limit card names it: "+2 with Tinkerer", "Tinkerer gives you 5. Your coupon JOURNEY50 takes 50% off your first month of Tinkerer, until {date}." and the button **Update plan · 5 projects · first month 50% off** (to the checkout with the code).
+- [ ] **Stage 5 claimed, the badge:** "Founding creator" (a brand badge with an award icon) beside the name on the user's own profile (web and phone) and in the Creator block of their own listings.
+
+**Prototype only (nothing to build):** the only sale of your own project that happens in your own browser is closing an auction, so that is where the fee-free sale is taken in the prototype; buy-now sales come from other accounts.
+
+### Design
+
+- Card and panel head on the app's gift surface (the welcome offer's violet stage); words in white at the DS opacities; prizes in the display font, extra bold. The running light on the card's border is the one approved glow in the app.
+- Panel: DS elevation, radius 2xl; the path's picked box is a glass box (white at the pressed opacity with the glass border); steps md (14 px); status and lines sm (12 px); the step button = DS Button primary, full width; Hide for 7 days = DS Link.
+- Phone: the panel inside the kit's bottom sheet.
+- Badge: DS Badge, tone brand, sm.
+
+### Screenshots — a new feature, so there is no before
+
+![Home with the Creator journey card in the top-right corner: coins ring, "Earn 1,000 AI credits", "Next: List or give a project" and ›, beside the heading "What will you build today?"](docs/changelog/2026-12-15-journey-card-after.png)
+
+![The panel open on Stage 1: head "Creator journey · Stage 1 of 5", "1,000 AI credits · 150 already yours from sign-up", the path 150 (Stage 1 in the box), 2, 200, 4, 500; body "Stage 1 · First product", "Almost there: 1 step left", Join IDEEZA, Build your first product and Share it on Innovations ticked, "List it, or give it to the community" next, button List Sleep Ring, Hide for 7 days](docs/changelog/2026-12-15-journey-stage1-after.png)
+
+![Stage 1 done: the card reads "150 AI credits are yours · Stage 1 is done" with a white Claim; the panel says Ready to claim, all four lines ticked, button Claim 150 credits](docs/changelog/2026-12-15-journey-claim-after.png)
+
+![After Claim: head "Stage 1 done · +150 AI credits added", Stage 1 ticked on the path and Stage 2 in the box; "Stage 2 · Ready to sell", "3 steps left", "No prize here. It opens Stage 3: 200 credits.", steps Add a photo and a few lines about you, Write a business plan for Sleep Ring, Comment on another creator's project, button Complete your profile; the card now reads "Earn 700 more AI credits · Next: Complete your profile"](docs/changelog/2026-12-15-journey-claimed-after.png)
+
+![Stage 3 picked while locked: "Stage 3 · Grow", Locked, "200 credits, and no IDEEZA fee on your first sale", three greyed steps and "Opens when Stage 2 is done."](docs/changelog/2026-12-15-journey-stage3-after.png)
+
+![Stage 5 picked while locked: "Stage 5 · Creator", Locked, "500 credits, and a Founding creator badge on your profile", "When it opens, a coupon: 50% off your first month of Tinkerer.", steps Add a third product to Sleep Ring, Share 3 projects on Innovations, List or give 4 projects, and "Opens when Stage 4 is done."](docs/changelog/2026-12-15-journey-stage5-after.png)
+
+![Phone: the AI tab's pill "Earn 1,000" opened as a bottom sheet "Creator journey" with the same head, path and Stage 1 steps, button List Sleep Ring and Hide for 7 days](docs/changelog/2026-12-15-journey-phone-after.png)
+
+---
+
+## CL-124 AI credits: a product costs 100 at Medium, and plans and packs follow
+
+**In the prototype:** 15 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Every place that names AI credits: Settings › **Plan & pricing** (`/settings/plan`: plan cards, **Compare plans**, the FAQ; `?tab=credits`: the packs, **Custom amount**, **Credit alerts and limits**), the **Buy credits** dialog, the checkout, the AI workspace (`/ai/<id>`: the Start card, priced changes, Steps and costs), Home's and the phone AI tab's prices, the sidebar's Upgrade card, the website's **Pricing** page and the landing's **Start Free** section, Help (FAQ) and Tutorials. Web and phone.
+
+One credit is worth less than before, so a build costs a bigger number and every plan and pack gives a bigger number. Nobody's credits lose value: a balance saved before is read once at the new scale.
+
+### What to build
+
+**What AI work costs**
+
+- [ ] A whole product: **70**, **100** or **130** credits at Low, Medium or High quality. The pieces: 3D Module, PCB and Firmware 15, 25 or 35 each by quality; Schematic 15 and Assembly 10 at any quality; the BOM free; Optimize 15. Picking fewer pieces costs less, as before.
+- [ ] The first concept picture comes with the product's price. Every other picture (a refine, a regenerate) costs 15.
+- [ ] A change in the AI workspace is priced by the pieces it redoes, at the quality picked: a new look is 50 at Medium (the picture 15, the 3D Module 25, Assembly 10), a power change 50 (PCB 25, Schematic 15, Assembly 10, the BOM free).
+- [ ] Every sentence that names a build's price says "70, 100 or 130 credits per product, by its Quality". The phone AI tab: "100 credits a product at Medium quality. Nothing is charged until you press Start."
+- [ ] Free and unchanged: Try again on anything that didn't come out, publishing, listing, giving, videos, the passport and 3D printing.
+
+**What plans give**
+
+- [ ] **Free 150 AI credits, once** (still once in an account's life, never expiring). Tinkerer **500** a month, Builder **700** a month, Disruptor **1,500** a month. Plan prices, projects, exports and contributors stay as they are.
+- [ ] The plan cards ("AI credits: 150 once", "AI credits: 700 / month"), Compare plans' **AI credits** row, the FAQ answers, the website's Pricing page and the landing's Start Free cards ("150 AI credits to start, once. Paid plans add AI credits every month.") all read these numbers.
+- [ ] A new account starts with Free's 150 and nothing else (there is no separate starting balance any more).
+
+**What packs give**
+
+- [ ] Starter $5: **300** credits. Pro $10 (Most popular): **600 + 60** bonus = **660**. Power $20: **1,200 + 200** bonus = **1,400**. The Builder and Disruptor discounts on packs stay 15% and 25% (35% yearly).
+- [ ] Custom amount: **$0.03** a credit, from **100** credits up to 1,000,000.
+- [ ] A plan gives more for the same money than a pack (Tinkerer 500 for $8, Builder 700 for $10, Disruptor 1,500 for $20), and a custom amount costs the most.
+
+**Settings and alerts**
+
+- [ ] **Running low at** starts at **100** (one Medium product). The monthly limit and the Running low number go up to 1,250,000.
+- [ ] A balance, its history lines and the alert settings saved before this change are read once at ×12.5 (8 credits then = 100 now) and kept from then on. Amounts in dollars never change.
+- [ ] Redeem codes keep the credits they name (IDEEZA100 gives 100, now one Medium product).
+
+### Design
+
+- No new parts: the same credit chips, cards and lines with the new numbers.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![Before: Plan & pricing, Compare plans, AI credits row 10, 50, 300, 1,200; AI credits given Once, Monthly, Monthly, Monthly](docs/changelog/2026-12-15-credit-prices-plans-before.png) | ![After: the same table, AI credits row 150, 500, 700, 1,500; AI credits given Once, Monthly, Monthly, Monthly; published projects 3, 5, 20, 50 unchanged](docs/changelog/2026-12-15-credit-prices-plans-after.png) |
+| ![Before: Plan & pricing › Credits, Purchase AI credits, Starter $5 with 100 credits, Pro $10 with 180 + 20, Power $20 with 400 + 50](docs/changelog/2026-12-15-credit-prices-packs-before.png) | ![After: Purchase AI credits with Current balance 150 credits; Starter $5 Base credits 300, Total credit 300; Pro $10 Base 600, Bonus +60, Total 660; Power $20 Base 1,200, Bonus +200, Total 1,400](docs/changelog/2026-12-15-credit-prices-packs-after.png) |
+| ![Before, phone AI tab: "8 credits a product at Medium quality. Nothing is charged until you press Start."](docs/changelog/2026-12-15-credit-prices-phone-before.png) | ![After, phone AI tab: "100 credits a product at Medium quality. Nothing is charged until you press Start.", with the Earn 1,000 pill of CL-125 in the top bar](docs/changelog/2026-12-15-credit-prices-phone-after.png) |
 
 ---
 
@@ -989,6 +1127,8 @@ After:
 
 **In the prototype:** 10 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the AI tab's line is "100 credits a product at Medium quality." and the short-of-credits lines name the new prices. Build that from CL-124.
+
 **Screen:** the mobile app's AI tab (`/m/ai`) and every new idea's screen (`/m/ai/chat/<id>`); the full-screen piece viewer; the bar above the tabs, the AI tab's icon and the bell. Mobile app only. **Changes [CL-008](#cl-008-mobile-app-create-flow-the-image-first-the-3d-as-the-result)** (never built: build this one). Chats made before this keep their old screen.
 
 You type an idea; IDEEZA AI asks what it needs one question at a time, shows the plan, and after Start you can put the phone away. One screen reads as the conversation, top to bottom in time, and the results show as pictures of each piece. It is the same run as the website's AI workspace (CL-081 to CL-096): a run started on the phone opens on the web and the other way round. Nothing is edited by hand on the phone: "Edit on a computer" gives the run's web address.
@@ -1416,6 +1556,8 @@ Changes [CL-003](#cl-003-landing-page-the-way-into-ideeza)'s "Below 1280 px the 
 
 **In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): Start Free reads the new plan credits: "150 AI credits to start, once.", Tinkerer 500, Builder 700, Disruptor 1,500 a month. Build that from CL-124.
+
 **Screen:** the landing page (`/landing`, and `/` for anyone signed out): the hero, What You Can Do, Ownership & Monetization, Manufacturing Network, and two new sections, Start Free and Questions.
 
 Changes [CL-003](#cl-003-landing-page-the-way-into-ideeza)'s "**What You Can Do:** AI Design Generation · Engineer Mode · Digital Ownership; a slider with a pager on narrow screens", "**Ownership & Monetization:** Secure Digital Ownership · Sell on the Marketplace · Recurring Royalties" and "**Manufacturing Network:** four step tabs (Your Design · Prototype · Review & Approve · Production)", and adds to its hero (build this one where they differ). Before, the page described IDEEZA but showed little of it: an empty window under the hero and cards drawn as mock-ups. Now the page shows the real product, and one product, **Desk Companion Robot**, goes through every screen: its idea, its schematic, its board, its code, its 3D Module, its listing, its NFTs and its manufacturing.
@@ -1542,6 +1684,8 @@ Tablet and phone layouts of these sections: [CL-099](#cl-099-website-tablet-and-
 ## CL-097 Website: share previews, robots and sitemap, a public Pricing page, a not-found page
 
 **In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the Pricing page reads the new plan credits: Free 150 once, Tinkerer 500, Builder 700, Disruptor 1,500 a month. Build that from CL-124.
 
 **Screen:** the share preview of every page; `/pricing`; any address that is no page of IDEEZA (for example `/landing-x`); `/robots.txt` and `/sitemap.xml`; Sign up and Sign in (where they take you back to).
 
@@ -2359,6 +2503,8 @@ A new feature, so there is no before.
 ## CL-081 AI workspace: one page from your idea to a built product
 
 **In the prototype:** 6 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): a whole product costs 70, 100 or 130 credits by quality, the first picture included; a change is priced by the pieces it redoes (a new look 50 at Medium). Build that from CL-124.
 
 **Changed by [CL-084](#cl-084-ai-workspace-the-piece-tabs-in-the-top-bar-and-the-piece-filling-the-canvas) to [CL-091](#cl-091-ai-workspace-pieces-take-shape-on-the-canvas-one-frame-per-picture-a-thin-progress-line)** (9 December 2026): the pieces are tabs in the top bar (Schematic · PCB · 3D Module · Concept · BOM · Firmware), the right rail moves into one drawer, each piece has its own canvas (Edit manually, real drawings, the design check, views and materials, the firmware project), IDEEZA AI asks what the idea needs before it draws, a part picked in a view goes to the chat only with Add to chat, and Try again carries no "Free" tag. It was never built: where they differ, build those.
 
@@ -4984,6 +5130,8 @@ A fix to pages that were never built, so there is no before.
 
 **In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
 
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): Running low starts at 100 credits. Build that from CL-124.
+
 **Screen:** Settings (`/settings`). Web.
 
 Settings opens on whose settings these are, with the search right there, and then four short cards that say where the maker stands, each with the one thing to do there.
@@ -5094,6 +5242,8 @@ A new feature, so there is no before.
 ## CL-045 Small web fixes found while matching the phone
 
 **In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the build price words now say 70, 100 or 130 credits per product, by its Quality. Build that from CL-124.
 
 **Screen:** the AI chat's concept canvas (its **Network** section); Settings › **Get paid** (`/settings/get-paid`), its **Withdraw** dialog and the statement download; the words about build prices in Help (FAQ), Tutorials, **Buy credits** and the Plan & pricing FAQ; the **Tour Guide**. Web.
 
@@ -5227,6 +5377,8 @@ A change to a question that was never built (CL-034 has no ticket yet: build thi
 ## CL-042 The Free plan's AI credits come once
 
 **In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): Free's once-only AI credits are now 150, and a new account has no other starting balance. Build that from CL-124.
 
 **Screen:** Settings › **Plan & pricing** (`/settings/plan`: the plan cards, **Compare plans**, the FAQ), the sidebar's **Upgrade** card, the *You're out of credits* line (Home and the concept chat), the bell's notices, Help and Tutorials. In the mobile app: Profile › Plan & pricing row, **Current credit** (`/m/plans/credits`), **Compare plans**, Plans and Billing. This changes [CL-032](#cl-032-upgrade-nudges-the-next-plan-shown-where-a-maker-runs-short).
 
@@ -5784,6 +5936,10 @@ A new feature, so there is no before.
 
 **In the prototype:** 18 November 2026 · **Jira:** Not created yet · **Production:** Not started
 
+**Changed by [CL-125](#cl-125-creator-journey-five-stages-that-lead-a-free-creator-to-1000-ai-credits)** (15 December 2026): while a Free user's journey coupon JOURNEY50 works, the limit card offers Tinkerer with it: "+2 with Tinkerer", the coupon line and **Update plan · 5 projects · first month 50% off**. Build that from CL-125.
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the lines name the new credits: Builder 700 AI credits a month, Disruptor 1,500. Build that from CL-124.
+
 **Changed by [CL-082](#cl-082-drafts-you-pick-the-project-when-you-save-and-it-counts-toward-your-plan-only-once-its-published)** (6 December 2026): a project counts toward the plan only once it is published; the build and Save never check it, and the plan card shows in the Publish dialog and on the mint page instead. Drafts have their own room (twice the projects). It was never built: build CL-082.
 
 **Changed by [CL-043](#cl-043-the-project-question-after-an-ai-idea-several-products-start-a-new-project)** (24 November 2026): several products always start a new project (the question asks only its name, and the build gate offers no *Use a project I have* for them); one product picks between two radio cards, **New project** and **A project I have**. Build the project question from CL-043; the plan's card stays as here.
@@ -5882,6 +6038,8 @@ Every plan comes with a number of projects: Free 3, Tinkerer 5, Builder 20, Disr
 
 **In the prototype:** 18 November 2026 · **Jira:** Not created yet · **Production:** Not started
 
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the packs are now Starter 300, Pro 600 + 60 bonus = 660 and Power 1,200 + 200 bonus = 1,400; a custom amount is $0.03 a credit, from 100. Build that from CL-124.
+
 **Screen:** Settings › Plan & pricing › **Credits** (`/settings/plan?tab=credits`), the **Buy credits** dialog, the pack checkout (`/settings/plan/checkout?pack=pro`), and every other place that lists the packs (web; the phone app reads the same list).
 
 The packs gave more credits for the money than the plans did: Pro was 550 credits for $10, while the $10 Builder plan gives 300 a month, so "get a plan for more credits" wasn't true. The owner decided (upgrade plan, 8 November 2026) that Builder and Disruptor are always the better buy per credit. The pack prices stay the same; Pro and Power now give fewer credits.
@@ -5937,6 +6095,8 @@ The packs gave more credits for the money than the plans did: Pro was 550 credit
 ## CL-032 Upgrade nudges: the next plan, shown where a maker runs short
 
 **In the prototype:** 18 November 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the numbers follow the new credit prices: Builder 700 AI credits a month, Disruptor 1,500, Running low at 100 by default, one concept picture 15. Build that from CL-124.
 
 **Changed by [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules)** (29 November 2026): the project's **Team** tab is the **Contributors** tab (`?tab=team` still opens it), and the plan's contributors note sits under its table. It was never built: build CL-059.
 
@@ -7556,6 +7716,8 @@ cards (18542:22943).
 
 **In the prototype:** 5 November 2026 · **Jira:** [PR-9062](https://ideeza.atlassian.net/browse/PR-9062) · **Production:** Ready for development
 
+**Changed by [CL-125](#cl-125-creator-journey-five-stages-that-lead-a-free-creator-to-1000-ai-credits)** (15 December 2026): a coupon can be limited to monthly billing (JOURNEY50 is), and the checkout opens with a code typed in from `?coupon=`. Build that from CL-125.
+
 **Screen:** Settings › Plan & pricing › Checkout (`/settings/plan/checkout?plan=…&cycle=…`),
 the invoice and Billing history. From the User Panel V2 Figma, ✅ Pricing ›
 Upgrade Package flow: *Have a Coupon?*, *Coupon active*, *Coupon Invalid*, *Coupon Applied*.
@@ -7640,6 +7802,8 @@ Upgrade Package flow: *Have a Coupon?*, *Coupon active*, *Coupon Invalid*, *Coup
 ## CL-004 Welcome offer: 50% off the first payment, for 12 hours
 
 **In the prototype:** 4 November 2026 · **Jira:** [PR-9013](https://ideeza.atlassian.net/browse/PR-9013) · **Production:** Ready for development
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the plans' AI credits a month are now Tinkerer 500, Builder 700 and Disruptor 1,500. Build that from CL-124.
 
 **Screen:** Home (a pop-up after the Welcome), the sidebar's Upgrade card,
 Settings › Plan & pricing (`/settings/plan`), Checkout and the invoice.
