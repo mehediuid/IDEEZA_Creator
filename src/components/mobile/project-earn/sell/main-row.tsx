@@ -40,6 +40,8 @@
 //     Done) when the project has one (EARN-15, the web's Sell).
 // Remove (14c) asks first and pays the network fee only on chain.
 
+import { readJourneyRecord } from "@/components/journey/use-journey";
+import { journeyFeeBps } from "@/lib/journey/rewards";
 import * as React from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Cancel01Icon, Certificate01Icon, Clock01Icon, Copy01Icon, Delete02Icon, Invoice03Icon, PencilEdit01Icon, Store01Icon, Tick02Icon, Wallet01Icon } from "@hugeicons/core-free-icons";
@@ -863,7 +865,14 @@ function CloseAuctionSheet({ listing, now, onClose, onDone }: { listing: Listing
         collection: cur.collection,
         benefits: cur.benefits,
       },
-      { sales: m.sales, mint: mintViewOf(p, brief, m.sales), ownership: { creatorPct: split.maker }, now: at },
+      {
+        sales: m.sales,
+        mint: mintViewOf(p, brief, m.sales),
+        ownership: { creatorPct: split.maker },
+        now: at,
+        // The creator journey's Stage 3: the first sale after its claim keeps the whole price.
+        feeBps: journeyFeeBps(readJourneyRecord(), m.sales, p.id, (id) => projects.some((x) => x.id === id)),
+      },
     );
     if ("ok" in sale) {
       const winner = buyerLabel(settled.bid.bidderId);

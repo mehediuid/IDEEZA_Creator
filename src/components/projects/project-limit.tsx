@@ -21,6 +21,8 @@ import { Folder01Icon, FolderEditIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Button, buttonVariants } from "@/components/ideeza";
 import { useWelcomeOffer } from "@/components/credits/welcome-offer";
+import { useJourneyCoupon } from "@/components/journey/use-journey";
+import { COUPON_WORDS, couponCheckoutHref, couponLastDay } from "@/lib/journey/rewards";
 import { offerPrice } from "@/lib/account/welcome-offer";
 import { readBriefDraft } from "@/lib/brief/project-brief";
 import { checkoutHref } from "@/lib/create/checkout-route";
@@ -127,12 +129,18 @@ export function ProjectLimitCard({
 }) {
   const room = useProjectRoom();
   const offer = useWelcomeOffer();
+  const journeyCoupon = useJourneyCoupon();
   const headingId = React.useId();
   if (!room.full) return null;
 
+  // The creator journey's Stage 5 coupon, while it works on Free: the card names its plan instead.
+  const coupon = room.tier === "free" ? journeyCoupon : null;
+  const couponPlan = planOf("tinkerer");
   const { pitch, plan } = room;
   const tiles = Math.min(room.allowed, MAX_TILES);
-  const more = pitch ? pitch.projects - room.allowed : 0;
+  // The tile after the folders names the plan the card offers (the coupon's, while it works).
+  const offered = coupon ? couponPlan : pitch;
+  const more = offered ? offered.projects - room.allowed : 0;
   // The welcome offer halves the first payment while it runs (Free only).
   const offerLive = offer.ready && offer.live && room.tier === "free";
   const price = pitch
@@ -157,12 +165,12 @@ export function ProjectLimitCard({
             <Icon icon={Folder01Icon} size={20} />
           </span>
         ))}
-        {more > 0 && pitch && (
+        {more > 0 && offered && (
           <span
             aria-hidden
             className="inline-flex h-[40px] items-center rounded-lg border border-dashed border-border-strong px-6 text-md font-medium leading-md text-text-tertiary"
           >
-            +{more.toLocaleString("en-US")} with {pitch.name}
+            +{more.toLocaleString("en-US")} with {offered.name}
           </span>
         )}
       </div>
@@ -174,12 +182,22 @@ export function ProjectLimitCard({
         <p className="text-md leading-md text-text-secondary">
           {projectName ?? "This project"} stays a draft, with everything it has. To publish it, make room or get more
           projects.
-          {pitch && price && ` ${pitch.name} gives you ${pitch.projects.toLocaleString("en-US")} for ${price}.`}
+          {coupon
+            ? ` ${couponPlan.name} gives you ${couponPlan.projects.toLocaleString("en-US")}. Your coupon ${coupon.code} takes ${COUPON_WORDS}, until ${couponLastDay(coupon)}.`
+            : pitch && price && ` ${pitch.name} gives you ${pitch.projects.toLocaleString("en-US")} for ${price}.`}
         </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-6">
-        {pitch && room.upgradeHref && (
+        {coupon && (
+          <Link href={couponCheckoutHref()} className={buttonVariants({ hierarchy: "primary", size: "md" })}>
+            Update plan
+            <span className="font-regular opacity-[var(--opacity-overlay)]">
+              · {couponPlan.projects.toLocaleString("en-US")} projects · first month {coupon.value}% off
+            </span>
+          </Link>
+        )}
+        {!coupon && pitch && room.upgradeHref && (
           <Link href={room.upgradeHref} className={buttonVariants({ hierarchy: "primary", size: "md" })}>
             Upgrade to {pitch.name}
             <span className="font-regular opacity-[var(--opacity-overlay)]">

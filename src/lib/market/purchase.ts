@@ -117,6 +117,9 @@ export type MakeSaleCtx = {
   /** `view.lock !== null`. Without it, the lock is read from `sales` and
    *  `creatorPct` the way `lockOf` reads it: 0 % left after a Main sale. */
   locked?: boolean;
+  /** IDEEZA's fee for this sale, in basis points; IDEEZA_FEE_BPS when absent. 0 for the creator
+   *  journey's fee-free first sale (lib/journey/rewards.ts). */
+  feeBps?: number;
 };
 
 /** The sale's `txHash`: deterministic for a given sale id, always
@@ -157,8 +160,9 @@ export function makeSale(input: MakeSaleInput, ctx: MakeSaleCtx): Sale | SaleRef
   }
 
   const id = randomId("sale_");
-  const ideeza = ideezaFeeOf(input.price);
-  const payout = payoutOf(input.price);
+  const feeBps = ctx.feeBps ?? IDEEZA_FEE_BPS;
+  const ideeza = ideezaFeeOf(input.price, feeBps);
+  const payout = payoutOf(input.price, feeBps);
   const gas = estimateGas(input.network);
   // Editions are always lazy: each unit is minted by its own sale (P2-TABS-25).
   const edition = input.item.nft !== "main";
@@ -177,7 +181,7 @@ export function makeSale(input: MakeSaleInput, ctx: MakeSaleCtx): Sale | SaleRef
     via: input.via,
     token: input.token,
     price: input.price,
-    fees: { ideezaBps: IDEEZA_FEE_BPS, ideeza, network: { coin: gas.native as Coin, amount: String(gas.fee) } },
+    fees: { ideezaBps: feeBps, ideeza, network: { coin: gas.native as Coin, amount: String(gas.fee) } },
     payout,
     royaltiesPct: input.royaltiesPct,
     mint: !edition && ctx.mint.record ? ctx.mint.record.type : "lazy",

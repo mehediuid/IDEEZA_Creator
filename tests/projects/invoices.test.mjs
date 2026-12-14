@@ -93,7 +93,7 @@ test("what a cancel or a smaller plan takes away", () => {
   const builder = P.planOf("builder");
   const disruptor = P.planOf("disruptor");
   assert.deepEqual(P.lossesOf(builder, free), [
-    "Monthly AI credits: 300 → none",
+    "Monthly AI credits: 700 → none",
     "AI queue: Priority → Basic",
     "Published projects: 20 → 3",
     "Exports: 50 → 2 a month",

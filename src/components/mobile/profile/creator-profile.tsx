@@ -21,6 +21,7 @@
 // Follow + Message are no longer a sticky bar (owner 2026-11-24: "no need to push the user to
 // message"): they sit with the profile's facts, where your own profile has Edit profile.
 
+import { FoundingBadge } from "@/components/journey/founding-badge";
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -468,6 +469,7 @@ function OwnProfile({
           meta={meta}
           relation={null}
           openTo={fields.openTo ? OPEN_TO_WORDS[fields.openTo] : null}
+          badge={<FoundingBadge />}
         />
         <Stats stats={profileStatsOf(made, 0)} />
         <About text={fields.bio} prompt={owner ? <Prompt onClick={edit}>Add a few lines about your work</Prompt> : undefined} />

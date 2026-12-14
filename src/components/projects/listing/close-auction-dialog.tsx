@@ -16,6 +16,8 @@
 // sells), the dialog says why and offers "Close without a sale" (R5-19).
 // A sale that sells the project in full takes its edition listings off too.
 
+import { readJourneyRecord } from "@/components/journey/use-journey";
+import { journeyFeeBps } from "@/lib/journey/rewards";
 import * as React from "react";
 import { Banner, Button, ModalFrame } from "@/components/ideeza";
 import { unlistTracksIfLocked } from "@/components/marketplace/purchase-dialog";
@@ -137,7 +139,14 @@ export function CloseAuctionDialog({
         collection: cur.collection,
         benefits: cur.benefits,
       },
-      { sales: m.sales, mint: mintViewOf(p, brief, m.sales), ownership: { creatorPct: split.maker }, now: at },
+      {
+        sales: m.sales,
+        mint: mintViewOf(p, brief, m.sales),
+        ownership: { creatorPct: split.maker },
+        now: at,
+        // The creator journey's Stage 3: the first sale after its claim keeps the whole price.
+        feeBps: journeyFeeBps(readJourneyRecord(), m.sales, p.id, (id) => projects.some((x) => x.id === id)),
+      },
     );
     if ("ok" in sale) {
       const winner = buyerLabel(settled.bid.bidderId);

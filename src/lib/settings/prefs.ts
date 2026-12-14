@@ -9,6 +9,7 @@
 // field to DEFAULT_SETTINGS, so one bad value never resets the rest.
 
 import { dateChoiceFrom } from "./regions";
+import { CREDIT_UNIT, toCurrentUnit } from "../create/credit-unit";
 
 export const SETTINGS_KEY = "ideeza:settings";
 /** Fired on window after a write, so every reader in this tab re-renders. */
@@ -106,6 +107,9 @@ export interface SettingsV1 {
     keepSearchHistory: boolean;
   };
   credits: {
+    /** The credit unit `lowAt` and `monthlyCap` are in (create/credit-unit.ts); older settings
+     *  are read at ×12.5. */
+    unit: number;
     lowAt: number;
     expiryReminderDays: number;
     monthlyCap: number | null;
@@ -160,9 +164,10 @@ export const DEFAULT_SETTINGS: SettingsV1 = Object.freeze({
   blocking: { hiddenWords: [] },
   privacy: { searchEngines: false, keepSearchHistory: false },
   credits: {
-    // "Running low" at or under 8: two product builds (4 each), so the
+    // "Running low" at or under 100: one Medium product (owner, 2026-12-14), so the
     // warning comes while there's still room to finish what you started (V11).
-    lowAt: 8,
+    unit: CREDIT_UNIT,
+    lowAt: 100,
     expiryReminderDays: 14,
     monthlyCap: null,
     confirmAbove: null,
@@ -218,7 +223,11 @@ export function normalizeSettings(raw: unknown): SettingsV1 {
   const au = isObj(r.audience) ? r.audience : {};
   const b = isObj(r.blocking) ? r.blocking : {};
   const p = isObj(r.privacy) ? r.privacy : {};
-  const c = isObj(r.credits) ? r.credits : {};
+  const c0 = isObj(r.credits) ? r.credits : {};
+  // Credit numbers saved before today's prices read at ×12.5 (create/credit-unit.ts).
+  const old = Object.keys(c0).length > 0 && c0.unit !== CREDIT_UNIT;
+  const up = (v: unknown) => (old && typeof v === "number" && Number.isFinite(v) ? toCurrentUnit(v) : v);
+  const c: Obj = { ...c0, lowAt: up(c0.lowAt), monthlyCap: up(c0.monthlyCap) };
   const t = isObj(c.autoTopUp) ? c.autoTopUp : {};
   const quietUntil = au.quietUntil;
 
@@ -270,7 +279,8 @@ export function normalizeSettings(raw: unknown): SettingsV1 {
       keepSearchHistory: bool(p.keepSearchHistory, d.privacy.keepSearchHistory),
     },
     credits: {
-      lowAt: count(c.lowAt, d.credits.lowAt, 100_000),
+      unit: CREDIT_UNIT,
+      lowAt: count(c.lowAt, d.credits.lowAt, 1_250_000),
       expiryReminderDays: count(c.expiryReminderDays, d.credits.expiryReminderDays, 365),
       monthlyCap: countOrNull(c.monthlyCap, d.credits.monthlyCap),
       confirmAbove: countOrNull(c.confirmAbove, d.credits.confirmAbove),

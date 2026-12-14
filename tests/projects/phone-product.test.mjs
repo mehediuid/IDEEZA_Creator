@@ -81,9 +81,9 @@ test("the line under each piece", () => {
   assert.equal(line("code", "failed", false), "This piece failed in this build.");
   assert.equal(line("wiring", "building"), "This piece is still being built — 64%.");
   assert.equal(line("code", "waiting"), "This piece is waiting to be built.");
-  assert.equal(line("assembly", "notBuilt"), "Not built · 1 credit to add");
-  assert.equal(line("3d", "notBuilt"), "Not built · 2 credits to add");
-  assert.equal(p.notBuiltCostLine("3d"), "2 credits · about 30 s at Medium");
+  assert.equal(line("assembly", "notBuilt"), "Not built · 10 credits to add");
+  assert.equal(line("3d", "notBuilt"), "Not built · 25 credits to add");
+  assert.equal(p.notBuiltCostLine("3d"), "25 credits · about 30 s at Medium");
   assert.equal(p.aboutPieceTime(75), "about 1 min 15 s");
   assert.equal(p.aboutPieceTime(120), "about 2 min");
   assert.equal(p.notBuiltTitle("3D Module"), "3D Module isn’t built yet");
