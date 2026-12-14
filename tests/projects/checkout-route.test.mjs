@@ -14,7 +14,7 @@ test("an order's address and back", () => {
     { kind: "plan", tier: "builder", cycle: "monthly" },
     { kind: "plan", tier: "disruptor", cycle: "yearly" },
     { kind: "pack", id: "pro" },
-    { kind: "custom", credits: 80 },
+    { kind: "custom", credits: 250 },
   ]) {
     const href = R.checkoutHref(order);
     assert.ok(href.startsWith("/settings/plan/checkout?"));
@@ -29,11 +29,11 @@ test("a plan without a cycle is monthly; Free and unknown plans aren't bought", 
   assert.equal(R.checkoutOrderOf(q("plan=builder&cycle=weekly")), null);
 });
 
-test("a pack must exist; a custom amount must be a whole number of at least 50", () => {
+test("a pack must exist; a custom amount must be a whole number of at least 100", () => {
   assert.equal(R.checkoutOrderOf(q("pack=mega")), null);
-  assert.equal(R.checkoutOrderOf(q("credits=49")), null);
+  assert.equal(R.checkoutOrderOf(q("credits=99")), null);
   assert.equal(R.checkoutOrderOf(q("credits=12.5")), null);
   assert.equal(R.checkoutOrderOf(q("credits=abc")), null);
-  assert.deepEqual(R.checkoutOrderOf(q("credits=50")), { kind: "custom", credits: 50 });
+  assert.deepEqual(R.checkoutOrderOf(q("credits=100")), { kind: "custom", credits: 100 });
   assert.equal(R.checkoutOrderOf(q("")), null);
 });

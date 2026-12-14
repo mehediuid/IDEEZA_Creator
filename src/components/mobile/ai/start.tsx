@@ -39,6 +39,7 @@ import { beginRun } from "@/lib/ai-run/store";
 import { PHONE_RUNS } from "@/lib/mobile-ai/runs";
 import type { PromptImage } from "@/components/dashboard/prompt-card";
 import { IDEAS, IDEAS_SHOWN, ideasAt } from "@/lib/mobile-ai/flow";
+import { PhoneJourneyPill } from "@/components/journey/journey-phone";
 import { Screen } from "../screen";
 import { MORE_ICON, TopBar } from "../top-bar";
 import { ActionSheet } from "../kit/sheet";
@@ -121,7 +122,13 @@ export function AiStart() {
     <div className="relative isolate h-full">
       <AiWash />
       <Screen
-        top={<TopBar actions={[{ icon: MORE_ICON, label: "More", onClick: () => setMenu(true) }]} />}
+        top={
+          <TopBar
+            // The creator journey (Free only): a small glowing pill beside ⋯ (N3).
+            end={<PhoneJourneyPill onWrite={() => document.getElementById(inputId)?.focus()} />}
+            actions={[{ icon: MORE_ICON, label: "More", onClick: () => setMenu(true) }]}
+          />
+        }
         footer={
           <div className="pb-5 pt-4">
             {/* Out of credits: one slim state row above the composer with its one action and the next

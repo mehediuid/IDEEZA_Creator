@@ -86,6 +86,7 @@ export function Identity({
   meta,
   relation,
   openTo,
+  badge,
 }: {
   titleRef?: React.Ref<HTMLHeadingElement>;
   name: string;
@@ -99,6 +100,8 @@ export function Identity({
   /** How they are tied to you; only you see it. */
   relation: string | null;
   openTo: string | null;
+  /** A badge the creator earned, beside the name (the creator journey's Founding creator). */
+  badge?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -108,6 +111,7 @@ export function Identity({
             {name}
           </h1>
           {demo && <Badge tone="neutral">Demo creator</Badge>}
+          {badge}
         </div>
         {latinName && <p className={cn(T.meta, "text-text-tertiary")}>{latinName}</p>}
         {headline && <div className={cn(T.body, "text-text-primary")}>{headline}</div>}

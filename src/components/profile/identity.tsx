@@ -48,6 +48,7 @@ export function IdentityHead({
   since,
   relation,
   phoneMenu,
+  badge,
 }: {
   titleRef?: React.Ref<HTMLHeadingElement>;
   avatar: { initials: string; color: string | null; src: string | null };
@@ -65,6 +66,8 @@ export function IdentityHead({
   relation: string | null;
   /** At phone width the actions move to a bottom bar; ⋯ stays here, by the name. */
   phoneMenu?: React.ReactNode;
+  /** A badge the creator earned, beside the name (the creator journey's Founding creator). */
+  badge?: React.ReactNode;
 }) {
   return (
     <div data-tour="profile-head" className="flex flex-col gap-8">
@@ -90,6 +93,7 @@ export function IdentityHead({
             {name}
           </h1>
           {demo && <Badge tone="neutral">Demo creator</Badge>}
+          {badge}
         </div>
         {latinName && <p className="text-sm leading-sm text-text-tertiary">{latinName}</p>}
         {headline && <div className="mt-2 text-lg leading-lg text-text-secondary [text-wrap:pretty]">{headline}</div>}

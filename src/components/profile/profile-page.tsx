@@ -19,6 +19,7 @@
 // `?edit=1` on your own profile opens Edit profile on arrival (Settings ›
 // Account's Edit profile); closing it takes the parameter off the address.
 
+import { FoundingBadge } from "@/components/journey/founding-badge";
 import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -471,6 +472,7 @@ function OwnProfile({
               localTime={fields.location && audience.showLocalTime ? localTimeOf(fields.timeZone, now, dateLocale) : null}
               since={since}
               relation={null}
+              badge={<FoundingBadge />}
             />
             {owner && (
               <>

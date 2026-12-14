@@ -45,10 +45,10 @@ export const PLANS: readonly Plan[] = [
   // Projects: Free 3 · Tinkerer 5 · Builder 20 · Disruptor 50 (owner, 2026-11-03), and the
   // one allowance that is enforced — a new project past it waits for a bigger plan
   // (upgrade plan decision 2, components/projects/project-limit.tsx).
-  { tier: "free", name: "Free", tagline: "Free forever", monthly: 0, credits: 10, queue: "Basic queue", projects: 3, exports: 2, contributors: 0 },
-  { tier: "tinkerer", name: "Tinkerer", tagline: "Explore IDEEZA", monthly: 8, credits: 50, queue: "Standard queue, peak waits possible", projects: 5, exports: 5, contributors: 1 },
-  { tier: "builder", name: "Builder", tagline: "For building and selling", monthly: 10, credits: 300, queue: "Priority queue", projects: 20, exports: 50, contributors: 20, popular: true },
-  { tier: "disruptor", name: "Disruptor", tagline: "For a hardware business", monthly: 20, credits: 1200, queue: "Fast-track queue, shortest waits", projects: 50, exports: 300, contributors: 200 },
+  { tier: "free", name: "Free", tagline: "Free forever", monthly: 0, credits: 150, queue: "Basic queue", projects: 3, exports: 2, contributors: 0 },
+  { tier: "tinkerer", name: "Tinkerer", tagline: "Explore IDEEZA", monthly: 8, credits: 500, queue: "Standard queue, peak waits possible", projects: 5, exports: 5, contributors: 1 },
+  { tier: "builder", name: "Builder", tagline: "For building and selling", monthly: 10, credits: 700, queue: "Priority queue", projects: 20, exports: 50, contributors: 20, popular: true },
+  { tier: "disruptor", name: "Disruptor", tagline: "For a hardware business", monthly: 20, credits: 1500, queue: "Fast-track queue, shortest waits", projects: 50, exports: 300, contributors: 200 },
 ];
 
 /** Drafts a plan keeps: twice its projects (owner 2026-12-03, report LSQUG71isiWGrHEKoGwH1v D6).
@@ -70,7 +70,7 @@ export function creditsMonthly(tier: PlanTier): boolean {
   return tier !== "free";
 }
 
-/** A plan's credits in words: "300 AI credits a month", Free "10 AI credits, once". */
+/** A plan's credits in words: "700 AI credits a month", Free "150 AI credits, once". */
 export function creditsWordsOf(p: Plan): string {
   return `${count(p.credits)} AI credits${creditsMonthly(p.tier) ? " a month" : ", once"}`;
 }
@@ -92,8 +92,8 @@ export function featuresOf(p: Plan): string[] {
   ];
 }
 
-/** What gets smaller moving from one plan to another: "AI credits: 300 → 50 a month", to Free
- *  "Monthly AI credits: 300 → none" (Free's come once). Empty when nothing does. */
+/** What gets smaller moving from one plan to another: "AI credits: 700 → 500 a month", to Free
+ *  "Monthly AI credits: 700 → none" (Free's come once). Empty when nothing does. */
 export function lossesOf(from: Plan, to: Plan): string[] {
   const out: string[] = [];
   const queueName = (q: string) => q.split(",")[0].replace(/ queue$/, "");

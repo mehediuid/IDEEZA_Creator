@@ -49,6 +49,8 @@ import { cn } from "@/lib/utils";
 import { ListCard, ListRow } from "../kit/list";
 import { T } from "../type";
 import { checkoutPath } from "./parts";
+import { useJourneyCoupon } from "@/components/journey/use-journey";
+import { COUPON_WORDS, couponCheckoutHref, couponLastDay } from "@/lib/journey/rewards";
 
 const MY_PROJECTS_HREF = "/m/projects";
 
@@ -333,12 +335,18 @@ export function PublishLimitCard({
 }) {
   const room = useProjectRoom();
   const offer = useWelcomeOffer();
+  const journeyCoupon = useJourneyCoupon();
   const headingId = React.useId();
   if (!room.full) return null;
 
+  // The creator journey's Stage 5 coupon, while it works on Free: the card names its plan instead.
+  const coupon = room.tier === "free" ? journeyCoupon : null;
+  const couponPlan = planOf("tinkerer");
   const { pitch, plan } = room;
   const tiles = Math.min(room.allowed, MAX_TILES);
-  const more = pitch ? pitch.projects - room.allowed : 0;
+  // The tile after the folders names the plan the card offers (the coupon's, while it works).
+  const offered = coupon ? couponPlan : pitch;
+  const more = offered ? offered.projects - room.allowed : 0;
   // The welcome offer halves the first payment while it runs (Free only).
   const offerLive = offer.ready && offer.live && room.tier === "free";
   const price = pitch
@@ -355,9 +363,9 @@ export function PublishLimitCard({
             <Icon icon={Folder01Icon} size={20} />
           </span>
         ))}
-        {more > 0 && pitch && (
+        {more > 0 && offered && (
           <span aria-hidden className={cn(T.rowTitle, "inline-flex h-[40px] items-center rounded-lg border-[length:var(--border-width-1)] border-dashed border-border-strong px-6 text-text-tertiary")}>
-            +{more.toLocaleString("en-US")} with {pitch.name}
+            +{more.toLocaleString("en-US")} with {offered.name}
           </span>
         )}
       </div>
@@ -367,11 +375,21 @@ export function PublishLimitCard({
         </h3>
         <p className={T.body}>
           {projectName} stays a draft, with everything it has. To publish it, make room or get more projects.
-          {pitch && price && ` ${pitch.name} gives you ${pitch.projects.toLocaleString("en-US")} for ${price}.`}
+          {coupon
+            ? ` ${couponPlan.name} gives you ${couponPlan.projects.toLocaleString("en-US")}. Your coupon ${coupon.code} takes ${COUPON_WORDS}, until ${couponLastDay(coupon)}.`
+            : pitch && price && ` ${pitch.name} gives you ${pitch.projects.toLocaleString("en-US")} for ${price}.`}
         </p>
       </div>
       <div className="flex flex-col items-stretch gap-4">
-        {pitch && (
+        {coupon && (
+          <Link href={couponCheckoutHref(true)} onClick={onLeave} className={cn(buttonVariants({ hierarchy: "primary", size: "xl" }), "w-full")}>
+            Update plan
+            <span className="font-regular opacity-[var(--opacity-overlay)]">
+              · {couponPlan.projects.toLocaleString("en-US")} projects · first month {coupon.value}% off
+            </span>
+          </Link>
+        )}
+        {!coupon && pitch && (
           <Link href={checkoutPath(pitch.tier, room.cycle)} onClick={onLeave} className={cn(buttonVariants({ hierarchy: "primary", size: "xl" }), "w-full")}>
             Upgrade to {pitch.name}
             <span className="font-regular opacity-[var(--opacity-overlay)]">· {pitch.projects.toLocaleString("en-US")} projects</span>

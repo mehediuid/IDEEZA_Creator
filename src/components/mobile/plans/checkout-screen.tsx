@@ -37,7 +37,7 @@ import { planSummaryOf } from "@/lib/account/money-phone";
 import { useDefaultToken } from "@/lib/account/payment";
 import { invoiceNumber, invoicesOf } from "@/lib/account/invoices";
 import { OFFER_OFF, countdown, offerPrice, spendOffer } from "@/lib/account/welcome-offer";
-import { checkCoupon, couponRule, couponSaving, couponsUsed, pickDiscount, type AppliedCoupon, type Coupon } from "@/lib/create/coupons";
+import { COUPONS, checkCoupon, couponRule, couponSaving, couponsUsed, pickDiscount, type AppliedCoupon, type Coupon } from "@/lib/create/coupons";
 import { needsConfirm } from "@/lib/create/credit-limits";
 import { VALIDITY_MONTHS, addMonths, coinAmount, usd } from "@/lib/create/credit-pricing";
 import { checkoutOrderOf, type CheckoutOrder } from "@/lib/create/checkout-route";
@@ -45,6 +45,8 @@ import { useCredits } from "@/lib/create/credits";
 import { useCreatePlan, useCreditDiscount } from "@/lib/create/plan";
 import { planOf, priceOf, quoteUpgrade, relationOf } from "@/lib/create/plans";
 import { useSettings } from "@/lib/settings/use-settings";
+import { useJourneyRecord } from "@/components/journey/use-journey";
+import { journeyCouponOf } from "@/lib/journey/rewards";
 import { compareAmounts, formatAmount } from "@/lib/wallet/money";
 import { networkLabelOf } from "@/lib/wallet/request-view";
 import { cn } from "@/lib/utils";
@@ -186,7 +188,12 @@ function Checkout({ order }: { order: CheckoutOrder }) {
   const [orderId, setOrderId] = React.useState(() => newOrderId(order.kind === "plan" ? "plan" : "order"));
   const [now] = React.useState(() => Date.now());
   const [coupon, setCoupon] = React.useState<Coupon | null>(null);
-  const [couponDraft, setCouponDraft] = React.useState("");
+  const query = useSearchParams();
+  // A link may carry its coupon (the creator journey's "Use it"): typed in for the maker, not applied.
+  const [couponDraft, setCouponDraft] = React.useState(() => query.get("coupon") ?? "");
+  const { record: journey } = useJourneyRecord();
+  const journeyCoupon = journeyCouponOf(journey);
+  const codes = journeyCoupon ? [...COUPONS, journeyCoupon] : COUPONS;
   const [couponMsg, setCouponMsg] = React.useState<CouponMessage | null>(null);
   // `paying` is state, so two presses in one tick would both read false: the lock is a ref.
   const inFlight = React.useRef(false);
@@ -278,7 +285,7 @@ function Checkout({ order }: { order: CheckoutOrder }) {
   // ── the coupon (the web's rules and words) ──
   const applyCoupon = () => {
     if (!isPlan || paying) return;
-    const r = checkCoupon(couponDraft, { tier: order.tier, due: quote!.due, now: wallClock(), used });
+    const r = checkCoupon(couponDraft, { tier: order.tier, due: quote!.due, now: wallClock(), used, cycle }, codes);
     if (!r.ok) {
       setCouponMsg({ text: r.message, tone: "error" });
       return;
@@ -299,7 +306,7 @@ function Checkout({ order }: { order: CheckoutOrder }) {
   /** Pay checks the code again: one that stopped working comes off, and nothing is charged. */
   const couponStillGood = (): boolean => {
     if (!isPlan || !couponApplied) return true;
-    const r = checkCoupon(couponApplied.code, { tier: order.tier, due: quote!.due, now: wallClock(), used });
+    const r = checkCoupon(couponApplied.code, { tier: order.tier, due: quote!.due, now: wallClock(), used, cycle }, codes);
     if (r.ok) return true;
     setCoupon(null);
     setCouponDraft(couponApplied.code);

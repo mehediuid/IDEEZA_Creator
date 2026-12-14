@@ -5,10 +5,10 @@
 // can be added later, from the build review or the product page, and is
 // made for what the product already has.
 //
-// The prices are hypothetical — the owner's to set. Each Quality has its
-// own price (owner, 2026-11-01): the PCB, Code and the 3D Module are 1, 2
-// or 3 credits at Low, Medium or High; Assembly and Wiring 1 each at any
-// level; the Parts list free. The whole product is 5, 8 or 11 credits.
+// The prices are the owner's (2026-12-14, business case 8U3dfxrJwiqvVcrqBAdVUY): each Quality
+// has its own price — the PCB, Code and the 3D Module are 15, 25 or 35 credits at Low, Medium
+// or High; Wiring (the schematic) 15 and Assembly 10 at any level; the Parts list free;
+// Optimize 15. The whole product is 70, 100 or 130 credits (was 5, 8 or 11, ×12.5).
 //
 // Quality is one choice per product now (owner, 2026-11-01): it starts at
 // the level picked on Home with the idea, and the card's Quality menu
@@ -69,7 +69,7 @@ export type PieceInfo = {
 };
 
 /** Optimize costs the same for every piece that has it. */
-export const OPTIMIZE_COST = 1;
+export const OPTIMIZE_COST = 15;
 
 export const PIECES: Record<BuildItemKind, PieceInfo> = {
   "3d": {
@@ -78,7 +78,7 @@ export const PIECES: Record<BuildItemKind, PieceInfo> = {
     note: "enclosure",
     needs: ["parts"],
     quality: true,
-    price: { low: 1, medium: 2, high: 3 },
+    price: { low: 15, medium: 25, high: 35 },
     seconds: { low: 20, medium: 30, high: 75 },
     optimize: "Print-ready: wall check, supports",
     optimizeSeconds: 20,
@@ -89,7 +89,7 @@ export const PIECES: Record<BuildItemKind, PieceInfo> = {
     sub: "Schematic and routed board, design-rule checked",
     needs: ["parts"],
     quality: true,
-    price: { low: 1, medium: 2, high: 3 },
+    price: { low: 15, medium: 25, high: 35 },
     seconds: { low: 25, medium: 40, high: 90 },
     optimize: "Smallest board, fewest layers",
     optimizeSeconds: 30,
@@ -100,7 +100,7 @@ export const PIECES: Record<BuildItemKind, PieceInfo> = {
     sub: "Code for the board, ready to flash",
     needs: ["pcb", "parts"],
     quality: true,
-    price: { low: 1, medium: 2, high: 3 },
+    price: { low: 15, medium: 25, high: 35 },
     seconds: { low: 12, medium: 20, high: 45 },
     optimize: "Low power — longer battery life",
     optimizeSeconds: 15,
@@ -111,7 +111,7 @@ export const PIECES: Record<BuildItemKind, PieceInfo> = {
     sub: "The board and its parts in place, inside the enclosure",
     needs: ["pcb", "3d", "parts"],
     quality: false,
-    price: { low: 1, medium: 1, high: 1 },
+    price: { low: 10, medium: 10, high: 10 },
     seconds: { low: 25, medium: 25, high: 25 },
     optimize: null,
     optimizeSeconds: 0,
@@ -122,7 +122,7 @@ export const PIECES: Record<BuildItemKind, PieceInfo> = {
     sub: "How every part connects, pin by pin",
     needs: ["pcb", "parts"],
     quality: false,
-    price: { low: 1, medium: 1, high: 1 },
+    price: { low: 15, medium: 15, high: 15 },
     seconds: { low: 15, medium: 15, high: 15 },
     optimize: null,
     optimizeSeconds: 0,
@@ -338,13 +338,13 @@ export function isLeftOut(item: BuildItem): boolean {
   return item.status === "skipped" && item.omitted === true;
 }
 
-/** A whole product's build — every piece, nothing optimized — at one Quality: 5, 8 or 11 credits
+/** A whole product's build — every piece, nothing optimized — at one Quality: 70, 100 or 130 credits
  *  at Low, Medium or High. The words that price a build read it, so they never drift. */
 export function wholeProductCost(quality: PieceQuality = DEFAULT_QUALITY): number {
   return pickCost(defaultPick(quality));
 }
 
-/** "5, 8 or 11": a whole product's build at Low, Medium and High. */
+/** "70, 100 or 130": a whole product's build at Low, Medium and High. */
 export const WHOLE_PRODUCT_COSTS: string = (() => {
   const c = QUALITIES.map((q) => String(wholeProductCost(q)));
   return c.length > 1 ? `${c.slice(0, -1).join(", ")} or ${c[c.length - 1]}` : c.join("");

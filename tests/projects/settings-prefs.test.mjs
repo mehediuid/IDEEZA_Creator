@@ -29,7 +29,7 @@ test("a broken field falls back alone; the rest is kept", () => {
   const s = normalizeSettings({
     notifications: { digest: "hourly", channels: { marketplace: { web: false, email: "yes" } } },
     language: { dateLocale: "en-IN", voice: "klingon" },
-    credits: { lowAt: -5, monthlyCap: 200, confirmAbove: 0 },
+    credits: { unit: 2, lowAt: -5, monthlyCap: 200, confirmAbove: 0 },
     audience: { comment: "work", quietUntil: "soon" },
   });
   assert.equal(s.notifications.digest, "instant");

@@ -196,6 +196,186 @@ html[data-sidebar="collapsed"] aside[data-collapsed="false"] {
     linear-gradient(160deg, var(--color-violet-900) 0%, var(--color-violet-950) 60%, var(--color-gray-950) 100%);
 }
 
+/* The creator journey's pill (components/journey, owner 2026-12-14). It stands on the gift stage
+ * (.ix-offer-stage) with no glow around it; the effect is on its border (owner: "remove the glow
+ * from the background, put the effect on the border, and it animates"). OrbitBorder
+ * (journey-panel.tsx) draws the pill's outline as SVG with pathLength 100, so a dash is the same
+ * share of any width and the light runs round at an even pace: a quiet violet ring, a tail of
+ * faint white strokes laid over each other, each shorter and all ending at the head, so it brightens
+ * smoothly towards it, and a short white head with a small light of its
+ * own (a second svg, so only the head carries the drop-shadow). A prize waiting to be claimed (`-hot`) brightens the ring and runs the light twice as fast. Reduced
+ * motion (reset.css) leaves the light still. DS colours at DS opacities only. */
+.ix-journey-orbit {
+  position: absolute;
+  inset: calc(var(--border-width-1-5) / 2);
+  width: calc(100% - var(--border-width-1-5));
+  height: calc(100% - var(--border-width-1-5));
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke-width: var(--border-width-1-5);
+  stroke-linecap: round;
+}
+
+.ix-journey-orbit-head-light {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--color-white) calc(var(--opacity-muted) * 100%), transparent));
+}
+
+.ix-journey-orbit-base {
+  stroke: color-mix(in srgb, var(--color-violet-300) calc(var(--opacity-disabled) * 100%), transparent);
+}
+
+.ix-journey-orbit [data-l] {
+  stroke: color-mix(in srgb, var(--color-white) calc(var(--opacity-pressed) * 100%), transparent);
+  animation-duration: 5s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.ix-journey-orbit .ix-journey-orbit-head {
+  stroke: var(--color-white);
+}
+
+.ix-journey-hot .ix-journey-orbit-base {
+  stroke: color-mix(in srgb, var(--color-violet-300) calc(var(--opacity-muted) * 100%), transparent);
+}
+
+.ix-journey-hot .ix-journey-orbit [data-l] {
+  animation-duration: 2.5s;
+}
+
+/* Each stroke of the tail runs its own length; all of them end at the head. */
+.ix-journey-orbit [data-l="40"] {
+  stroke-dasharray: 40 60;
+  animation-name: ix-journey-orbit-40;
+}
+
+@keyframes ix-journey-orbit-40 {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.ix-journey-orbit [data-l="33"] {
+  stroke-dasharray: 33 67;
+  animation-name: ix-journey-orbit-33;
+}
+
+@keyframes ix-journey-orbit-33 {
+  from {
+    stroke-dashoffset: -7;
+  }
+  to {
+    stroke-dashoffset: -107;
+  }
+}
+
+.ix-journey-orbit [data-l="27"] {
+  stroke-dasharray: 27 73;
+  animation-name: ix-journey-orbit-27;
+}
+
+@keyframes ix-journey-orbit-27 {
+  from {
+    stroke-dashoffset: -13;
+  }
+  to {
+    stroke-dashoffset: -113;
+  }
+}
+
+.ix-journey-orbit [data-l="21"] {
+  stroke-dasharray: 21 79;
+  animation-name: ix-journey-orbit-21;
+}
+
+@keyframes ix-journey-orbit-21 {
+  from {
+    stroke-dashoffset: -19;
+  }
+  to {
+    stroke-dashoffset: -119;
+  }
+}
+
+.ix-journey-orbit [data-l="16"] {
+  stroke-dasharray: 16 84;
+  animation-name: ix-journey-orbit-16;
+}
+
+@keyframes ix-journey-orbit-16 {
+  from {
+    stroke-dashoffset: -24;
+  }
+  to {
+    stroke-dashoffset: -124;
+  }
+}
+
+.ix-journey-orbit [data-l="11"] {
+  stroke-dasharray: 11 89;
+  animation-name: ix-journey-orbit-11;
+}
+
+@keyframes ix-journey-orbit-11 {
+  from {
+    stroke-dashoffset: -29;
+  }
+  to {
+    stroke-dashoffset: -129;
+  }
+}
+
+.ix-journey-orbit [data-l="7"] {
+  stroke-dasharray: 7 93;
+  animation-name: ix-journey-orbit-7;
+}
+
+@keyframes ix-journey-orbit-7 {
+  from {
+    stroke-dashoffset: -33;
+  }
+  to {
+    stroke-dashoffset: -133;
+  }
+}
+
+.ix-journey-orbit [data-l="4"] {
+  stroke-dasharray: 4 96;
+  animation-name: ix-journey-orbit-4;
+}
+
+@keyframes ix-journey-orbit-4 {
+  from {
+    stroke-dashoffset: -36;
+  }
+  to {
+    stroke-dashoffset: -136;
+  }
+}
+
+.ix-journey-orbit [data-l="2"] {
+  stroke-dasharray: 2 98;
+  animation-name: ix-journey-orbit-2;
+}
+
+@keyframes ix-journey-orbit-2 {
+  from {
+    stroke-dashoffset: -38;
+  }
+  to {
+    stroke-dashoffset: -138;
+  }
+}
+
+/* The reward path inside the journey: the lit prize is ringed, no blur. */
+.ix-journey-node {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-white) calc(var(--opacity-pressed) * 100%), transparent);
+}
+
 /* The hackathon page's closing headline (components/hackathons/sections.tsx,
  * owner 2026-11-16: the "shiny text" concept in our colours). A white band at
  * 100 degrees crosses the brand-violet words every 3 s. The gradient is three
