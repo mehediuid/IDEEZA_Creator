@@ -26,6 +26,7 @@ import { ownProjectBaseOf } from "@/lib/innovations/item-counts";
 import { mineSlugOf, postHref, postIdOfProject } from "@/lib/innovations/slug";
 import { ME_ID } from "@/lib/innovations/types";
 import { ME } from "@/lib/messages/types";
+import { FoundingBadge } from "@/components/journey/founding-badge";
 import { AskCreator } from "./buyer-rail";
 import { CreatorBlock, OnInnovationsBlock } from "./rail-blocks";
 import { useCreator } from "./use-creator-name";
@@ -41,9 +42,12 @@ export function CreatorRailBlock({ project, view, viewer }: Pick<SlotProps, "pro
     <CreatorBlock
       initials={creator.initials}
       name={
-        <PersonName id={ME} className="truncate">
-          {creator.name}
-        </PersonName>
+        <span className="inline-flex min-w-0 items-center gap-3">
+          <PersonName id={ME} className="truncate">
+            {creator.name}
+          </PersonName>
+          <FoundingBadge />
+        </span>
       }
       supporting={makerLineOf(count)}
       actions={[<AskCreator projectId={project.id} sales={view.sales} buyerId={viewer.buyerId} key="ask" />]}

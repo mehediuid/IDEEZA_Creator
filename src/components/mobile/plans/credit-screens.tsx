@@ -22,7 +22,7 @@ import { allowanceOf, lotStateOf, type LotState } from "@/lib/account/money-phon
 import { runningLow } from "@/lib/create/credit-limits";
 import { lotsOf, type Lot } from "@/lib/create/credit-lots";
 import { usd } from "@/lib/create/credit-pricing";
-import { describeEntry, useCredits, type CreditEntry } from "@/lib/create/credits";
+import { describeEntry, isJourneyGrant, useCredits, type CreditEntry } from "@/lib/create/credits";
 import { wholeProductCost } from "@/lib/create/pieces";
 import { useCreatePlan, useCreditDiscount } from "@/lib/create/plan";
 import { creditsMonthly } from "@/lib/create/plans";
@@ -201,6 +201,7 @@ function lotName(e: CreditEntry | undefined): string {
   if (!e) return "Credits";
   if (e.reason === "purchase") return e.pack ? `${e.pack} pack` : "Custom credit";
   if (e.reason === "seed") return "Starting balance";
+  if (isJourneyGrant(e)) return e.pack ?? "Creator journey";
   if (e.reason === "grant") return `${e.pack ?? "Plan"} plan credits`;
   if (e.reason === "redeem") return `Code ${e.code ?? ""}`.trimEnd();
   return "Top up";

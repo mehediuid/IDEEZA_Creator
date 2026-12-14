@@ -32,6 +32,7 @@ import { ProjectInfoModal } from "./project-info-modal";
 import { HeroGlow } from "./hero-glow";
 import { DELIVERABLE_ICON } from "./deliverable-icon";
 import { SourceNudge } from "@/components/auth/source-picker";
+import { JourneyPill } from "@/components/journey/journey-pill";
 import { PromptCard, useLastQuality, type PromptImage } from "./prompt-card";
 import { Icon } from "./icon";
 
@@ -217,6 +218,8 @@ export function WorkspacePrompt() {
   return (
     <div className="relative flex min-h-full w-full flex-col pb-32">
       <HeroGlow />
+      {/* The creator journey: a small glowing pill in the empty top-right corner (Free only). */}
+      <JourneyPill />
 
       {/* Hero — centered narrow column. */}
       <div className="relative mx-auto w-full max-w-[760px] px-[var(--layout-page-inset)] pt-32">

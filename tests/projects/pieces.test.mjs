@@ -25,9 +25,9 @@ import { readFileSync } from "node:fs";
 test("the whole product: the editor's five pieces and the Parts list, at Medium", () => {
   const p = defaultPick();
   assert.deepEqual(pickedKinds(p), ["pcb", "code", "3d", "assembly", "wiring", "parts"]);
-  // PCB, Code and 3D Module at 2 credits each at Medium, Assembly and
-  // Wiring 1 each; Parts free.
-  assert.equal(pickCost(p), 8);
+  // PCB, Code and 3D Module at 25 credits each at Medium, Wiring 15,
+  // Assembly 10; Parts free.
+  assert.equal(pickCost(p), 100);
   assert.equal(pickSummary(p), "Whole product");
   assert.equal(aboutTime(pickSeconds(p)), "about 1 min");
 });
@@ -95,10 +95,10 @@ test("a custom pick counts the five pieces a maker picks", () => {
 test("presets, quality and optimize change the cost and the time", () => {
   const pcb = withPreset(defaultPick(), "pcb");
   assert.equal(presetOf(pcb), "pcb");
-  assert.equal(pickCost(pcb), 2);
+  assert.equal(pickCost(pcb), 25);
   assert.equal(aboutTime(pickSeconds(pcb)), "about 45 s");
   const high = { ...pcb, pcb: { ...pcb.pcb, quality: "high", optimize: true } };
-  assert.equal(pickCost(high), 4);
+  assert.equal(pickCost(high), 50);
   // 5 s of parts, then 90 s at High plus 30 s optimizing.
   assert.equal(pickSeconds(high), 125);
   const none = Object.fromEntries(Object.entries(defaultPick()).map(([k, c]) => [k, { ...c, on: false }]));
@@ -120,9 +120,9 @@ test("only a piece the maker left out can be added later", () => {
 });
 
 test("Low, Medium and High each have their own price", () => {
-  assert.equal(pickCost(withQuality(defaultPick(), "low")), 5);
-  assert.equal(pickCost(withQuality(defaultPick(), "medium")), 8);
-  assert.equal(pickCost(withQuality(defaultPick(), "high")), 11);
+  assert.equal(pickCost(withQuality(defaultPick(), "low")), 70);
+  assert.equal(pickCost(withQuality(defaultPick(), "medium")), 100);
+  assert.equal(pickCost(withQuality(defaultPick(), "high")), 130);
   // Low is quicker, High slower.
   const sec = (q) => pickSeconds(withQuality(defaultPick(), q));
   assert.ok(sec("low") < sec("medium") && sec("medium") < sec("high"));
@@ -134,11 +134,11 @@ test("a product starts at the Quality its chat was started with on Home", () => 
   assert.equal(p.pcb.quality, "high");
   // Pieces without levels keep Medium, which their price ignores.
   assert.equal(p.wiring.quality, "medium");
-  assert.equal(pickCost(p), 11);
+  assert.equal(pickCost(p), 130);
   // A level chosen on the card wins over the chat's.
   const chosen = cleanPick({ pcb: { on: true, quality: "low" }, code: { on: true, quality: "low" }, "3d": { on: true, quality: "low" } }, "high");
   assert.equal(qualityOf(chosen), "low");
-  assert.equal(pickCost(chosen), 5);
+  assert.equal(pickCost(chosen), 70);
 });
 
 test("the card's Quality sets every piece that has one", () => {
@@ -150,10 +150,10 @@ test("the card's Quality sets every piece that has one", () => {
   assert.deepEqual(pickedKinds(withQuality(withPreset(defaultPick(), "enclosure"), "high")), ["3d", "parts"]);
 });
 
-test("a whole product's build is 5, 8 or 11 credits by Quality, and the words say so", () => {
-  assert.deepEqual([wholeProductCost("low"), wholeProductCost("medium"), wholeProductCost("high")], [5, 8, 11]);
-  assert.equal(wholeProductCost(), 8);
-  assert.equal(WHOLE_PRODUCT_COSTS, "5, 8 or 11");
+test("a whole product's build is 70, 100 or 130 credits by Quality, and the words say so", () => {
+  assert.deepEqual([wholeProductCost("low"), wholeProductCost("medium"), wholeProductCost("high")], [70, 100, 130]);
+  assert.equal(wholeProductCost(), 100);
+  assert.equal(WHOLE_PRODUCT_COSTS, "70, 100 or 130");
   // The FAQs and tutorials (web and phone) no longer price a build at 4 a product.
   for (const path of ["lib/support/faq.ts", "lib/tutorials/content.ts", "components/credits/plans-panel.tsx"]) {
     const text = readFileSync(new URL(`../../src/${path}`, import.meta.url), "utf8");

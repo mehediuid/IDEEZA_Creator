@@ -8,6 +8,7 @@
 // - `kind` and `value`: percent off (30 = 30%), or dollars off (5 = $5).
 // - `plans`: the paid plans it works on, or "all".
 // - `ends`: the last day it works, "YYYY-MM-DD"; it works to the end of that day (UTC).
+// - `cycles`: the billing it works on, when not every one (the creator journey's coupon: monthly only).
 //
 // How a code is used (decisions D1–D9, docs/guides/features/ai-create-flow.md):
 // - It comes off what is left to pay today, after the unused time of the plan
@@ -20,6 +21,7 @@
 //
 // Pure, relative imports only.
 
+import type { BillingCycle } from "./credit-pricing";
 import type { PlanTier } from "./plans";
 
 export type PaidTier = Exclude<PlanTier, "free">;
@@ -33,6 +35,8 @@ export type Coupon = {
   plans: "all" | readonly PaidTier[];
   /** The last day it works, "YYYY-MM-DD" (UTC). */
   ends: string;
+  /** The billing it works on; every cycle when absent. */
+  cycles?: readonly BillingCycle[];
 };
 
 /** The codes that work. Add, change or end one here. */
@@ -78,11 +82,12 @@ export function couponRule(c: Coupon): string {
   return c.kind === "percent" ? `${c.value}% off` : `${money(c.value)} off`;
 }
 
-/** "Builder" · "Tinkerer and Builder" · "every paid plan". */
+/** "Builder" · "Tinkerer and Builder" · "every paid plan" · "Tinkerer, billed monthly". */
 export function couponPlans(c: Coupon): string {
-  if (c.plans === "all") return "every paid plan";
+  const billed = c.cycles?.length === 1 ? `, billed ${c.cycles[0]}` : "";
+  if (c.plans === "all") return `every paid plan${billed}`;
   const names = c.plans.map((t) => PLAN_NAMES[t]);
-  return names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return (names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`) + billed;
 }
 
 /** What a coupon takes off an amount due: a share of it, or its dollars capped at it. */
@@ -106,7 +111,7 @@ const endedOn = (c: Coupon) =>
 /** Whether a typed code works for this plan now, and what it takes off `due`. */
 export function checkCoupon(
   raw: string,
-  ctx: { tier: PlanTier; due: number; now: number; used: ReadonlySet<string> },
+  ctx: { tier: PlanTier; due: number; now: number; used: ReadonlySet<string>; cycle?: BillingCycle },
   list: readonly Coupon[] = COUPONS,
 ): CouponCheck {
   const code = normalizeCode(raw);
@@ -114,7 +119,7 @@ export function checkCoupon(
   const c = list.find((x) => normalizeCode(x.code) === code);
   if (!c) return { ok: false, reason: "unknown", message: "Sorry, this coupon is not valid. Check the spelling and try again." };
   if (ctx.now > couponEndsAt(c)) return { ok: false, reason: "ended", message: `Sorry, this coupon ended on ${endedOn(c)}.` };
-  if (ctx.tier === "free" || (c.plans !== "all" && !c.plans.includes(ctx.tier)))
+  if (ctx.tier === "free" || (c.plans !== "all" && !c.plans.includes(ctx.tier)) || (c.cycles && ctx.cycle && !c.cycles.includes(ctx.cycle)))
     return { ok: false, reason: "plan", message: `Sorry, this coupon is for ${couponPlans(c)} only.` };
   if (ctx.used.has(code)) return { ok: false, reason: "used", message: "You've already used this coupon. Each one works once." };
   const saving = couponSaving(c, ctx.due);

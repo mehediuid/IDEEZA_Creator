@@ -11,7 +11,12 @@
 // Data only, with relative imports, so node:test reads the same content.
 
 import { WHOLE_PRODUCT_COSTS } from "../create/pieces";
+import { CREDIT_PACKS, CUSTOM_MIN } from "../create/credit-pricing";
+import { PLANS, type PlanTier } from "../create/plans";
 import type { TutorialBlock, TutorialCategory } from "./types";
+
+const n = (v: number) => v.toLocaleString("en-US");
+const planCredits = (tier: PlanTier) => n(PLANS.find((p) => p.tier === tier)?.credits ?? 0);
 
 const VIDEO_REWARD = "2";
 
@@ -219,16 +224,14 @@ export const TUTORIAL_CATEGORIES: readonly TutorialCategory[] = [
             "Select your name in the sidebar: the Credits card shows what you have left. Press Buy credits to go to the Credits tab of Plan & pricing, where you can buy a pack:",
           ),
           list(
-            "Starter: 100 credits for $5.",
-            "Pro: 180 credits plus 20 bonus for $10.",
-            "Power: 400 credits plus 50 bonus for $20.",
+            ...CREDIT_PACKS.map((k) => `${k.name}: ${n(k.base)} credits${k.bonus > 0 ? ` plus ${n(k.bonus)} bonus` : ""} for $${k.price}.`),
           ),
           p(
-            "You can also enter a custom amount of at least 50 credits. Credits you buy last 12 months, and IDEEZA always spends the ones that expire first.",
+            `You can also enter a custom amount of at least ${n(CUSTOM_MIN)} credits. Credits you buy last 12 months, and IDEEZA always spends the ones that expire first.`,
           ),
           h2("Choose a plan"),
           p(
-            "The Upgrade card in the sidebar opens Pricing. It lists four plans, billed monthly or yearly with 20% off: Free with 10 AI credits once, Tinkerer with 50 for $8 a month, Builder with 300 for $10, and Disruptor with 1,200 for $20. Bigger plans add a faster queue, room for more projects and contributors, and a discount on credit packs. A project counts toward your plan only once you publish it: everything you save stays a draft until then, and drafts have their own room, twice your plan's projects. No plan ever stands between you and minting, listing or selling.",
+            `The Upgrade card in the sidebar opens Pricing. It lists four plans, billed monthly or yearly with 20% off: Free with ${planCredits("free")} AI credits once, Tinkerer with ${planCredits("tinkerer")} for $8 a month, Builder with ${planCredits("builder")} for $10, and Disruptor with ${planCredits("disruptor")} for $20. Bigger plans add a faster queue, room for more projects and contributors, and a discount on credit packs. A project counts toward your plan only once you publish it: everything you save stays a draft until then, and drafts have their own room, twice your plan's projects. No plan ever stands between you and minting, listing or selling.`,
           ),
           h2("Paying in the demo"),
           p(

@@ -15,10 +15,12 @@ const T0 = Date.UTC(2026, 3, 15, 12); // 15 Apr 2026, as the design's history
 test("the three packs, priced so a plan is always the better buy (upgrade plan, decision 1)", () => {
   assert.deepEqual(
     P.CREDIT_PACKS.map((p) => [p.name, p.price, p.base + p.bonus]),
-    [["Starter", 5, 100], ["Pro", 10, 200], ["Power", 20, 450]],
+    [["Starter", 5, 300], ["Pro", 10, 660], ["Power", 20, 1400]],
   );
-  // Builder: 300 credits for $10 a month — cheaper per credit than any pack.
-  for (const p of P.CREDIT_PACKS) assert.ok(p.price / (p.base + p.bonus) > 10 / 300, `${p.name} costs more per credit than Builder`);
+  // A plan gives more than a pack of the same money: Builder 700 for $10, Disruptor 1,500 for $20.
+  for (const p of P.CREDIT_PACKS) assert.ok(p.price / (p.base + p.bonus) >= 10 / 700, `${p.name} costs no less per credit than Builder`);
+  assert.ok(P.CREDIT_PACKS[1].base + P.CREDIT_PACKS[1].bonus < 700, "Pro holds less than a Builder month for the same $10");
+  assert.ok(P.CREDIT_PACKS[2].base + P.CREDIT_PACKS[2].bonus < 1500, "Power holds less than a Disruptor month");
   assert.equal(P.CREDIT_PACKS.find((p) => p.popular).id, "pro");
 });
 
@@ -36,25 +38,26 @@ test("plan discounts follow the comparison table, and prices are computed from t
   assert.equal(P.discountRows().length, 4);
 });
 
-test("a custom amount: $0.10 a credit, at least 50", () => {
-  assert.deepEqual(P.customPrice(60), { base: 6, final: 6, saved: 0 });
-  assert.equal(P.customAmountError(40), "Enter at least 50 credits");
-  assert.equal(P.customAmountError(50), null);
+test("a custom amount: $0.03 a credit, at least 100", () => {
+  assert.deepEqual(P.customPrice(200), { base: 6, final: 6, saved: 0 });
+  assert.deepEqual(P.customPrice(60), { base: 1.8, final: 1.8, saved: 0 }, "to the cent, no −0 saving");
+  assert.equal(P.customAmountError(40), "Enter at least 100 credits");
+  assert.equal(P.customAmountError(100), null);
   assert.equal(P.customAmountError(12.5), "Enter a whole number of credits");
-  assert.equal(P.customAmountError(NaN), "Enter at least 50 credits");
+  assert.equal(P.customAmountError(NaN), "Enter at least 100 credits");
 });
 
-test("a better deal: 60 custom credits ($6) → Starter, 100 for $5", () => {
-  assert.equal(P.betterDeal(60).id, "starter");
-  assert.equal(P.betterDeal(200).id, "pro"); // $20 custom vs 200 for $10
-  assert.equal(P.betterDeal(500), null); // more than any pack holds
-  assert.equal(P.betterDeal(5000), null); // more than any pack holds
+test("a better deal: 200 custom credits ($6) → Starter, 300 for $5", () => {
+  assert.equal(P.betterDeal(200).id, "starter");
+  assert.equal(P.betterDeal(400).id, "pro"); // $12 custom vs 660 for $10
+  assert.equal(P.betterDeal(1500), null); // more than any pack holds
+  assert.equal(P.betterDeal(50000), null); // more than any pack holds
   assert.equal(P.betterDeal(40), null); // not a valid amount
 });
 
 test("the pack that covers a shortfall", () => {
   assert.equal(P.packCovering(3).id, "starter");
-  assert.equal(P.packCovering(101).id, "pro");
+  assert.equal(P.packCovering(301).id, "pro");
   assert.equal(P.packCovering(5000).id, "power");
 });
 

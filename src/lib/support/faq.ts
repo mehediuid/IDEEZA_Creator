@@ -15,6 +15,10 @@
 // the two equal.
 
 import { WHOLE_PRODUCT_COSTS } from "../create/pieces";
+import { PLANS, type PlanTier } from "../create/plans";
+
+/** A plan's AI credits as the plan card says them ("1,500"). */
+const credits = (tier: PlanTier) => (PLANS.find((p) => p.tier === tier)?.credits ?? 0).toLocaleString("en-US");
 
 /** "Schematic, PCB, 3D Module, BOM, Firmware and Assembly": the pieces a build makes for each product. */
 export const BUILD_PIECES = "Schematic, PCB, 3D Module, BOM, Firmware and Assembly";
@@ -42,7 +46,7 @@ export const FAQS: readonly FaqItem[] = [
   {
     id: "pricing",
     q: "Pricing & availability",
-    a: "Free is $0 with 10 AI credits, once. Tinkerer is $8 a month (50 credits), Builder $10 (300 credits) and Disruptor $20 (1,200 credits). Paying yearly takes 20% off. Every plan, Free included, can mint, list and buy.",
+    a: `Free is $0 with ${credits("free")} AI credits, once. Tinkerer is $8 a month (${credits("tinkerer")} credits), Builder $10 (${credits("builder")} credits) and Disruptor $20 (${credits("disruptor")} credits). Paying yearly takes 20% off. Every plan, Free included, can mint, list and buy.`,
     link: { label: "Compare plans", href: "/m/plans" },
   },
   {

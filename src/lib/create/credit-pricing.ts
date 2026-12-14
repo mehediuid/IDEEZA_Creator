@@ -32,20 +32,20 @@ export type CreditPack = {
 };
 
 // Owner decision 1 of the upgrade plan (2026-11-08): a plan is always the
-// better buy per credit. The design's packs (Pro 550 for $10, Power 1,150 for
-// $20) gave more credits than the $10 Builder plan's 300 a month, so "get a
-// plan for more credits" wasn't true. Now: about 5¢ a credit in a pack
-// (4.4¢ for Power), against 3.3¢ on Builder and 1.7¢ on Disruptor.
+// better buy per credit. Prices of 2026-12-14 (business case 8U3dfxrJwiqvVcrqBAdVUY,
+// a Medium product = 100 credits): a pack is 1.4–1.7¢ a credit, a plan of the same
+// money gives more (Tinkerer 500 for $8, Builder 700 for $10, Disruptor 1,500 for $20),
+// and a custom amount costs the most, 3¢.
 export const CREDIT_PACKS: readonly CreditPack[] = [
-  { id: "starter", name: "Starter", price: 5, base: 100, bonus: 0 },
-  { id: "pro", name: "Pro", price: 10, base: 180, bonus: 20, popular: true },
-  { id: "power", name: "Power", price: 20, base: 400, bonus: 50 },
+  { id: "starter", name: "Starter", price: 5, base: 300, bonus: 0 },
+  { id: "pro", name: "Pro", price: 10, base: 600, bonus: 60, popular: true },
+  { id: "power", name: "Power", price: 20, base: 1200, bonus: 200 },
 ];
 
 /** A custom amount: dollars per credit, and the least that can be bought. */
-export const CUSTOM_RATE = 0.1;
-export const CUSTOM_MIN = 50;
-export const CUSTOM_MAX = 100_000;
+export const CUSTOM_RATE = 0.03;
+export const CUSTOM_MIN = 100;
+export const CUSTOM_MAX = 1_000_000;
 
 /** Bought credits expire this many months after the purchase. */
 export const VALIDITY_MONTHS = 12;
@@ -87,9 +87,11 @@ const cents = (n: number) => Math.round(n * 100) / 100;
 
 export type Price = { base: number; final: number; saved: number };
 
-function priced(base: number, discount: number): Price {
+function priced(raw: number, discount: number): Price {
+  // To the cent first: 60 × $0.03 is 1.7999…, which left a saving of −0 beside a $1.80 price.
+  const base = cents(raw);
   const final = cents(base * (1 - discount));
-  return { base: cents(base), final, saved: cents(base - final) };
+  return { base, final, saved: cents(base - final) + 0 };
 }
 
 export function packPrice(pack: CreditPack, discount = 0): Price {

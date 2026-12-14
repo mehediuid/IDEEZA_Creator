@@ -1,9 +1,8 @@
 "use client";
 
-// CreditsProvider — the user's local credits ledger. A full-product
-// build (3D + PCB + firmware) costs BUILD_COST credits, and every
-// concept render — the first draft, a refine and a regenerate alike —
-// costs CONCEPT_COST. Charging refines alone would have left the
+// CreditsProvider — the user's local credits ledger. A build is priced by
+// its pieces (pieces.ts), the first concept drawing comes with it, and every
+// other concept render — a refine and a regenerate alike — costs CONCEPT_COST. Charging refines alone would have left the
 // loophole open: regenerate runs the same model for the same money, so
 // anyone avoiding the charge would just press that instead. There is no
 // backend yet, so this is a local balance. Credits come in as lots — the
@@ -25,18 +24,21 @@ import { withinCap } from "./credit-limits";
 import { readSettings } from "../settings/prefs";
 import { VALIDITY_MONTHS, addMonths } from "./credit-pricing";
 import { redeemOrderId } from "./redeem-codes";
+import { CREDIT_UNIT, toCurrentUnit } from "./credit-unit";
 
-/** What building ONE product costs. A build covers every product in the
- *  project, each with its own five deliverables, so the price is per product —
- *  see `buildCost`. */
-export const BUILD_COST = 4;
-/** What one concept render costs — first draft, refine or regenerate. */
-export const CONCEPT_COST = 1;
+/** What building ONE product cost before What to build priced it piece by piece (4 credits in
+ *  unit 1, 50 now): still what a build from then counts, and the default of a charge with no
+ *  price. A build covers every product in the project, so the price is per product — see
+ *  `buildCost`. Today's builds are priced by their pieces (pieces.ts `pickCost`). */
+export const BUILD_COST = 50;
+/** What one concept render costs — a refine or a regenerate; the first drawing comes with the
+ *  build's price (owner, 2026-12-14: 15). */
+export const CONCEPT_COST = 15;
 
 /** What a build of `products` products costs. The gate and the canvas quote
  *  this and the worker charges it: they used to quote BUILD_COST × products
  *  while the worker charged a flat BUILD_COST, so a two-product build said
- *  8 credits and took 4. */
+ *  twice what it took. */
 export function buildCost(products: number): number {
   return BUILD_COST * Math.max(1, Math.trunc(products));
 }
@@ -109,8 +111,21 @@ export type CreditsState = {
   ledger: CreditEntry[];
 };
 
+/** A ledger saved in unit 1 (credit-unit.ts) in today's unit: every amount ×12.5, the balance
+ *  the sum of its lines again, so the lots and the balance stay one story. */
+export function inCurrentUnit(state: CreditsState): CreditsState {
+  const ledger = state.ledger.map((e) => ({
+    ...e,
+    delta: toCurrentUnit(e.delta),
+    ...(typeof e.bonus === "number" ? { bonus: toCurrentUnit(e.bonus) } : {}),
+  }));
+  return { balance: ledger.reduce((sum, e) => sum + e.delta, 0), ledger };
+}
+
 const STORAGE_KEY = "ideeza:create:credits";
-const SEED_BALANCE = 8;
+/** A new account starts with none: Free's one grant of plan credits is its whole start (owner,
+ *  2026-12-14: sign-up = 150). Older ledgers keep the starting balance they were given. */
+const SEED_BALANCE = 0;
 
 // Safe placeholder for the pre-hydration render only — never shown,
 // since readers render a hidden shell until `hydrated` is true.
@@ -121,6 +136,7 @@ function makeId(): string {
 }
 
 function seedState(): CreditsState {
+  if (SEED_BALANCE <= 0) return { balance: 0, ledger: [] };
   return {
     balance: SEED_BALANCE,
     ledger: [
@@ -134,7 +150,7 @@ function loadStored(): CreditsState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return seedState();
-    const parsed = JSON.parse(raw) as Partial<CreditsState>;
+    const parsed = JSON.parse(raw) as Partial<CreditsState> & { unit?: number };
     if (
       typeof parsed.balance !== "number" ||
       Number.isNaN(parsed.balance) ||
@@ -142,7 +158,8 @@ function loadStored(): CreditsState {
     ) {
       return seedState();
     }
-    return { balance: parsed.balance, ledger: parsed.ledger };
+    const stored = { balance: parsed.balance, ledger: parsed.ledger };
+    return parsed.unit === CREDIT_UNIT ? stored : inCurrentUnit(stored);
   } catch {
     return seedState();
   }
@@ -324,6 +341,13 @@ export function expireState(state: CreditsState, now: number): CreditsState {
   return next;
 }
 
+// A creator journey prize (lib/journey/steps.ts `prizeOrderId`): a grant whose pack names the stage
+// ("Creator journey · Stage 1"), never expiring, shown by that name rather than as plan credits.
+export const JOURNEY_ORDER_PREFIX = "journey:";
+export function isJourneyGrant(e: { reason: string; orderId?: string; pack?: string }): boolean {
+  return e.reason === "grant" && !!e.pack && !!e.orderId?.startsWith(JOURNEY_ORDER_PREFIX);
+}
+
 // One-line description of a ledger entry for display. `subject`
 // names what was charged — the build's title — because the id alone
 // ("build_t4p17pf3_…") tells the reader nothing.
@@ -339,7 +363,7 @@ export function describeEntry(entry: CreditEntry, subject?: string): string {
     case "purchase":
       return `${sign}${amount} ${entry.pack ? `${entry.pack} pack` : "Credits bought"}`;
     case "grant":
-      return `${sign}${amount} ${entry.pack ?? "Plan"} plan credits`;
+      return isJourneyGrant(entry) ? `${sign}${amount} ${entry.pack}` : `${sign}${amount} ${entry.pack ?? "Plan"} plan credits`;
     case "expiry":
       return `${sign}${amount} Expired`;
     case "redeem":
@@ -423,7 +447,7 @@ export function CreditsProvider({
   React.useEffect(() => {
     if (!hydrated) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, unit: CREDIT_UNIT }));
     } catch {}
   }, [state, hydrated]);
 

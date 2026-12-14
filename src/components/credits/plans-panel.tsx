@@ -67,6 +67,8 @@ const n = (v: number) => v.toLocaleString("en-US");
 const price = (v: number) => (Number.isInteger(v) ? `$${v}` : usd(v));
 
 const PAID = PLANS.filter((p) => p.monthly > 0);
+/** A plan's AI credits as its card says them ("1,500"). */
+const planCredits = (tier: PlanTier) => (PLANS.find((p) => p.tier === tier)?.credits ?? 0).toLocaleString("en-US");
 const FREE = planOf("free");
 const PLAN_ORDER: readonly PlanTier[] = ["free", "tinkerer", "builder", "disruptor"];
 
@@ -526,20 +528,20 @@ export const FAQ: Record<FaqTab, { q: string; a: string }[]> = {
     },
   ],
   tinkerer: [
-    { q: "What's in the Tinkerer plan?", a: "50 AI credits a month, the standard queue, 5 projects, 5 exports a month and 1 contributor, for $8 a month or $6.40 a month billed yearly." },
+    { q: "What's in the Tinkerer plan?", a: `${planCredits("tinkerer")} AI credits a month, the standard queue, 5 projects, 5 exports a month and 1 contributor, for $8 a month or $6.40 a month billed yearly.` },
     { q: "Do I get a credit discount on Tinkerer?", a: "No. The credit discount comes with Builder (15%, or 25% yearly) and Disruptor (25%, or 35% yearly)." },
   ],
   builder: [
     {
       q: "What makes the Builder plan right for makers?",
-      a: "300 AI credits a month, the priority queue, 20 projects, 50 exports a month and 20 contributors, so you can prototype, build and sell with a team.",
+      a: `${planCredits("builder")} AI credits a month, the priority queue, 20 projects, 50 exports a month and 20 contributors, so you can prototype, build and sell with a team.`,
     },
     { q: "How much do I save on credits with Builder?", a: "15% on every credit you buy, or 25% when you pay yearly." },
   ],
   disruptor: [
     {
       q: "What's the biggest advantage of the Disruptor plan?",
-      a: "1,200 AI credits a month, the fast-track queue with the shortest waits, 50 projects, 720p AI video, and 25% off credits (35% yearly).",
+      a: `${planCredits("disruptor")} AI credits a month, the fast-track queue with the shortest waits, 50 projects, 720p AI video, and 25% off credits (35% yearly).`,
     },
     { q: "Can I make 720p videos on other plans?", a: "No. Other plans make 480p videos; 720p comes with Disruptor." },
   ],

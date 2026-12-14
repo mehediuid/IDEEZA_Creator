@@ -15,7 +15,7 @@ const pay = (orderId, amount = 10) => ({ orderId, amount, paidWith: "IDZ · demo
 
 test("the plans, as the Monthly cards price them; annual is 20% off", () => {
   assert.deepEqual(P.PLANS.map((p) => [p.name, p.monthly, p.credits]), [
-    ["Free", 0, 10], ["Tinkerer", 8, 50], ["Builder", 10, 300], ["Disruptor", 20, 1200],
+    ["Free", 0, 150], ["Tinkerer", 8, 500], ["Builder", 10, 700], ["Disruptor", 20, 1500],
   ]);
   assert.equal(P.PLANS.find((p) => p.popular).tier, "builder");
   assert.deepEqual(P.priceOf("builder", "monthly"), { perMonth: 10, period: 10 });
@@ -85,7 +85,7 @@ test("a renewal keeps the plan and is recorded as not charged", () => {
 test("a paid plan owes one grant each monthly period, ending with the period", () => {
   const builder = P.startPlan(P.freeSubscription(T0, "sub_a"), "builder", "monthly", T0, pay("o"));
   const g = P.grantDue(builder, new Set(), T0 + DAY);
-  assert.deepEqual({ id: g.orderId, credits: g.credits, plan: g.plan }, { id: `grant_${builder.id}_0`, credits: 300, plan: "Builder" });
+  assert.deepEqual({ id: g.orderId, credits: g.credits, plan: g.plan }, { id: `grant_${builder.id}_0`, credits: 700, plan: "Builder" });
   assert.equal(g.expiresAt, addMonths(T0, 1));
   assert.equal(P.grantDue(builder, new Set([`grant_${builder.id}_0`]), T0 + DAY), null);
   assert.equal(P.grantDue(builder, new Set([`grant_${builder.id}_0`]), addMonths(T0, 1) + DAY).orderId, `grant_${builder.id}_1`);
@@ -94,7 +94,7 @@ test("a paid plan owes one grant each monthly period, ending with the period", (
 test("Free's credits come once, ever, and never run out of time — no refill (owner 2026-11-24)", () => {
   const free = P.freeSubscription(T0, "sub_a");
   const g = P.grantDue(free, new Set(), T0 + DAY);
-  assert.deepEqual({ id: g.orderId, credits: g.credits, plan: g.plan, expiresAt: g.expiresAt }, { id: P.FREE_GRANT_ID, credits: 10, plan: "Free", expiresAt: null });
+  assert.deepEqual({ id: g.orderId, credits: g.credits, plan: g.plan, expiresAt: g.expiresAt }, { id: P.FREE_GRANT_ID, credits: 150, plan: "Free", expiresAt: null });
   // Had once: nothing more, next month or a year on, nor on a fresh Free subscription after a paid plan.
   const had = new Set([P.FREE_GRANT_ID]);
   assert.equal(P.grantDue(free, had, addMonths(T0, 1) + DAY), null);
@@ -128,30 +128,30 @@ test("the next plan credits: a paid plan's period end, none on Free or when the 
 });
 
 test("a plan's credits in words: Free once, the others a month", () => {
-  assert.equal(P.creditsWordsOf(P.planOf("free")), "10 AI credits, once");
-  assert.equal(P.creditsWordsOf(P.planOf("builder")), "300 AI credits a month");
-  assert.equal(P.featuresOf(P.planOf("free"))[0], "10 AI credits, once");
-  assert.ok(P.lossesOf(P.planOf("builder"), P.planOf("free")).includes("Monthly AI credits: 300 → none"));
-  assert.ok(P.lossesOf(P.planOf("builder"), P.planOf("tinkerer")).includes("AI credits: 300 → 50 a month"));
+  assert.equal(P.creditsWordsOf(P.planOf("free")), "150 AI credits, once");
+  assert.equal(P.creditsWordsOf(P.planOf("builder")), "700 AI credits a month");
+  assert.equal(P.featuresOf(P.planOf("free"))[0], "150 AI credits, once");
+  assert.ok(P.lossesOf(P.planOf("builder"), P.planOf("free")).includes("Monthly AI credits: 700 → none"));
+  assert.ok(P.lossesOf(P.planOf("builder"), P.planOf("tinkerer")).includes("AI credits: 700 → 500 a month"));
 });
 
 test("a grant on the ledger: a lot that expires with its period, spent before bought credits", () => {
   let s = { balance: 0, ledger: [] };
-  s = C.purchaseState(s, { orderId: "buy", base: 100, bonus: 0, price: 5, paidWith: "IDZ · demo wallet", ts: T0 });
+  s = C.purchaseState(s, { orderId: "buy", base: 300, bonus: 0, price: 5, paidWith: "IDZ · demo wallet", ts: T0 });
   const g = P.grantDue(P.startPlan(P.freeSubscription(T0), "builder", "monthly", T0, pay("o")), new Set(), T0);
   s = C.grantState(s, g);
-  assert.equal(s.balance, 400);
+  assert.equal(s.balance, 1000);
   assert.equal(C.grantState(s, g), s); // once
-  assert.equal(C.describeEntry(s.ledger.at(-1)), "+300 Builder plan credits");
+  assert.equal(C.describeEntry(s.ledger.at(-1)), "+700 Builder plan credits");
   // chargeState stamps the charge with the clock: hold it inside the grant's period, so the test
   // doesn't start failing once the real date passes it (it did on 2026-11-14).
   const realNow = Date.now;
   Date.now = () => T0 + DAY;
   try {
-    s = C.chargeState(s, "b1", 4).state;
+    s = C.chargeState(s, "b1", 100).state;
   } finally {
     Date.now = realNow;
   }
-  assert.deepEqual(L.lotsOf(s.ledger).map((l) => l.remaining), [100, 296]); // the grant expires first
-  assert.equal(C.expireState(s, addMonths(T0, 1) + DAY).balance, 100);
+  assert.deepEqual(L.lotsOf(s.ledger).map((l) => l.remaining), [300, 600]); // the grant expires first
+  assert.equal(C.expireState(s, addMonths(T0, 1) + DAY).balance, 300);
 });

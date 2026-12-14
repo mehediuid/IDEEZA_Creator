@@ -167,7 +167,7 @@ function whole(t: string, min: number, max: number): number | null {
 /** The typed form → the values to save, or what is wrong with each field. */
 export function readLimitsForm(f: LimitsForm): { ok: true; value: LimitsValue } | { ok: false; errors: Partial<Record<keyof LimitsForm, string>> } {
   const errors: Partial<Record<keyof LimitsForm, string>> = {};
-  const lowAt = whole(f.lowAt, 0, 100_000);
+  const lowAt = whole(f.lowAt, 0, 1_250_000);
   if (lowAt === null) errors.lowAt = "Enter a whole number of credits, 0 or more";
   const days = whole(f.remindDays, 1, 365);
   if (days === null) errors.remindDays = "Enter a number of days from 1 to 365";

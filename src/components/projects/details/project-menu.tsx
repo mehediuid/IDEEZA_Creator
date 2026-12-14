@@ -64,6 +64,7 @@ import { openVideosPanel } from "@/components/video-jobs/videos-panel-store";
 import { mineSlugOf, postHref } from "@/lib/innovations/slug";
 import { cn } from "@/lib/utils";
 import { ShareDialog } from "../share-dialog";
+import { takeJourneyOpen } from "@/lib/journey/open";
 import { downloadProjectFiles, projectFilesBlockOf, type ProjectFileProduct } from "../product/product-files";
 import type { SlotProps } from "./slots";
 
@@ -113,6 +114,11 @@ export function ProjectMenu({
   // Always the share dialog: the videos, then the post's story and status (owner, 2026-10-12).
   // Once shared, the post's own controls (Edit post, Stop sharing) live on the post (plan D8).
   const share = () => setLayer("share");
+  // The journey's "Share" lands here with the share dialog open (lib/journey/open.ts).
+  React.useEffect(() => {
+    // Opened on the next frame (the address is read once; a second run of the effect finds it gone).
+    if (canShare && !shared && takeJourneyOpen("share")) requestAnimationFrame(() => setLayer("share"));
+  }, [canShare, shared]);
   // A post signed while its videos were still being made waits for them (owner, 2026-11-18).
   const { store: held } = useHeld();
   const waitingShare = heldOf(held, project.id).some((i) => i.kind === "share");

@@ -47,17 +47,18 @@ test("D2 says the plan is the better buy only when it is true, and only on Free 
 
 test("E1: use over the last 30 days, refunds taken back; the smallest plan that covers it", () => {
   const ledger = [
-    { reason: "concept", delta: -1, ts: NOW - DAY },
-    { reason: "build", delta: -8, ts: NOW - 3 * DAY },
-    { reason: "refund", delta: 8, ts: NOW - 3 * DAY },
-    { reason: "build", delta: -11, ts: NOW - 5 * DAY },
-    { reason: "build", delta: -40, ts: NOW - 40 * DAY },
+    { reason: "concept", delta: -15, ts: NOW - DAY },
+    { reason: "build", delta: -100, ts: NOW - 3 * DAY },
+    { reason: "refund", delta: 100, ts: NOW - 3 * DAY },
+    { reason: "build", delta: -130, ts: NOW - 5 * DAY },
+    { reason: "build", delta: -500, ts: NOW - 40 * DAY },
   ];
-  assert.deepEqual(U.usageOf(ledger, 2, NOW), { credits: 12, projects: 2 });
-  assert.equal(U.fitsYou({ credits: 8, projects: 1 }), "free");
-  assert.equal(U.fitsYou({ credits: 12, projects: 2 }), "tinkerer");
-  assert.equal(U.fitsYou({ credits: 120, projects: 3 }), "builder");
-  assert.equal(U.fitsYou({ credits: 5000, projects: 3 }), "disruptor", "past every plan: the top one");
+  assert.deepEqual(U.usageOf(ledger, 2, NOW), { credits: 145, projects: 2 });
+  assert.equal(U.fitsYou({ credits: 100, projects: 1 }), "free");
+  assert.equal(U.fitsYou({ credits: 200, projects: 2 }), "tinkerer");
+  assert.equal(U.fitsYou({ credits: 600, projects: 3 }), "builder");
+  assert.equal(U.fitsYou({ credits: 1200, projects: 3 }), "disruptor");
+  assert.equal(U.fitsYou({ credits: 50000, projects: 3 }), "disruptor", "past every plan: the top one");
 });
 
 test("C5: a project fits until the plan's allowance is used", () => {
@@ -139,8 +140,8 @@ test("the stored record survives junk and keeps accounts apart", () => {
 });
 
 test("what a pitched plan gives, in the maker's terms", () => {
-  assert.deepEqual(U.pitchPerks(U.pitchPlan("free")), ["300 credits every month", "packs 15% off", "your builds go first"]);
-  assert.deepEqual(U.pitchPerks(U.pitchPlan("builder")), ["1,200 credits every month", "packs 25% off", "720p video"]);
+  assert.deepEqual(U.pitchPerks(U.pitchPlan("free")), ["700 credits every month", "packs 15% off", "your builds go first"]);
+  assert.deepEqual(U.pitchPerks(U.pitchPlan("builder")), ["1,500 credits every month", "packs 25% off", "720p video"]);
 });
 
 // ── the bell (upgrade plan C4, D3, F1) ──────────────────────────────────

@@ -13,7 +13,7 @@
 //   now, and under a hairline what a plan saves, with Compare plans.
 // - Redeem a code (redeem-code.tsx; owner, 2026-11-16, not in Figma): a code's
 //   free credits straight into the balance.
-// - Custom amount: at least 50 credits at $0.10 each, the price and the
+// - Custom amount: at least 100 credits at $0.03 each, the price and the
 //   rate (and your discount), Purchase credits; when a pack gives as many for
 //   less, "Better deal available!" with Switch to pack.
 // Purchase goes to the checkout page (checkout-page.tsx). Under them, Credit
@@ -42,7 +42,7 @@ import {
   usd,
 } from "@/lib/create/credit-pricing";
 import { lotsOf } from "@/lib/create/credit-lots";
-import { useCredits, type CreditEntry } from "@/lib/create/credits";
+import { isJourneyGrant, useCredits, type CreditEntry } from "@/lib/create/credits";
 import { useCreatePlan, useCreditDiscount } from "@/lib/create/plan";
 import { planOf } from "@/lib/create/plans";
 import { cn } from "@/lib/utils";
@@ -270,6 +270,7 @@ function lotName(e: CreditEntry | undefined): string {
   if (!e) return "Credits";
   if (e.reason === "purchase") return e.pack ? `${e.pack} pack` : "Custom credit";
   if (e.reason === "seed") return "Starting balance";
+  if (isJourneyGrant(e)) return e.pack ?? "Creator journey";
   if (e.reason === "grant") return "Plan credits";
   if (e.reason === "redeem") return `Code ${e.code ?? ""}`.trimEnd();
   return "Top up";
