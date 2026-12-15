@@ -68,7 +68,7 @@ import { addCollection, readCollections, type WalletCollection } from "@/lib/bri
 import { LISTED_LINE, liveSubline, pendingCardLine, pendingSubline } from "@/lib/brief/success-copy";
 import { royaltyText, SHARE_SALE_NOTE } from "@/lib/commerce/share-copy";
 import type { Readiness } from "@/lib/manual/p2-types";
-import { forSaleNowOf, phoneEarnHref, phoneMarketHref, phoneProductVideoHref, shareOffFeedLineOf } from "@/lib/manual/phone-earn";
+import { SHARE_OFF_FEED_LINE, forSaleNowOf, phoneEarnHref, phoneMarketHref, phoneProductVideoHref, shareOffFeedLineOf } from "@/lib/manual/phone-earn";
 import { phoneProjectPath } from "@/lib/manual/phone-project";
 import { displayProductName } from "@/lib/manual/products-tab-view";
 import type { ProjectProduct } from "@/lib/manual/project-read";
@@ -133,13 +133,19 @@ const REVIEW_LINE: Record<Intent, string> = {
   save: "Check what you're keeping, then sign once in your wallet — it's free.",
 };
 
+/** Opened to share a Draft (`earnShareMintHref`): a private mint has nothing for sale, so its post
+ *  goes on the Timeline, and the line says so. */
+const SHARE_TITLE = "Share to Feed";
+const SHARE_DETAILS_LINE = "A draft is minted first, so your name stays on it. Nothing of it is for sale, so the post shows on your Timeline; it joins the Feed once it’s for sale.";
+const SHARE_REVIEW_LINE = "Check what you're sharing, then sign once in your wallet — it's free.";
+
 /** "Step 2 of 3 · Details · Review and sign · Done" — the steps the flow walks. */
 export function stepLineOf(step: MintStepId, skipChoose: boolean): string {
   const steps = skipChoose ? MINT_STEPS.filter((s) => s !== "choose") : MINT_STEPS;
   return [`Step ${steps.indexOf(step) + 1} of ${steps.length}`, ...steps.map((s) => MINT_STEP_LABEL[s])].join(" · ");
 }
 
-export function MintIntro({ step, intent, skipChoose }: { step: MintStepId; intent: Intent | null; skipChoose: boolean }) {
+export function MintIntro({ step, intent, skipChoose, sharing = false }: { step: MintStepId; intent: Intent | null; skipChoose: boolean; sharing?: boolean }) {
   const i = intent ?? "sell";
   const steps = skipChoose ? MINT_STEPS.filter((s) => s !== "choose") : MINT_STEPS;
   const at = steps.indexOf(step);
@@ -147,8 +153,10 @@ export function MintIntro({ step, intent, skipChoose }: { step: MintStepId; inte
     step === "choose"
       ? ["Mint your project", "Minting records that you made it first. Choose how it goes out — you can still list a private project later."]
       : step === "details"
-        ? [DETAILS_TITLE[i], DETAILS_LINE[i]]
-        : ["Review and sign", REVIEW_LINE[i]];
+        ? sharing
+          ? [SHARE_TITLE, SHARE_DETAILS_LINE]
+          : [DETAILS_TITLE[i], DETAILS_LINE[i]]
+        : ["Review and sign", sharing ? SHARE_REVIEW_LINE : REVIEW_LINE[i]];
   return (
     <div className="flex flex-col gap-4 pt-2">
       <div className="flex flex-col gap-3">
@@ -239,7 +247,10 @@ export function MintDetails({
   shortfall,
   tried,
   videosReady = true,
+  sharing = false,
 }: {
+  /** Opened to share a Draft: the share is already chosen, so there is no toggle for it. */
+  sharing?: boolean;
   state: MintState;
   onChange: (patch: Partial<MintState>) => void;
   now: number;
@@ -313,7 +324,7 @@ export function MintDetails({
   );
   // Share to Feed after every intent, as the web's Share to Innovations (SOC-6): a Sell is for sale,
   // so its post is on the Feed; a gift or a private mint lists nothing, so the toggle says where it goes.
-  const share = (
+  const share = sharing ? null : (
     <ShareToggle checked={state.shareToNewsfeed} onChange={(v) => onChange({ shareToNewsfeed: v })} line={intent === "sell" ? null : shareOffFeedLineOf(intent === "give")} />
   );
   const story = state.shareToNewsfeed && (
@@ -529,6 +540,8 @@ function CollectionField({
 
 const SHARED_AS: Record<Intent, string> = { sell: "Listed for sale", give: "Given to the community", save: "Kept private" };
 const VIDEOS_OPTIONAL = "Videos are optional when you keep it private.";
+/** A private save that also shares: the mint doesn't wait, the post does (the web's words). */
+const VIDEOS_FOR_POST = "The mint doesn't wait for videos. Your post is shared once every product has one.";
 const VIDEOS_READY = "Every video is ready.";
 const MINT_HANDLED = ["ownership", "videos"] as const;
 const LIST_HANDLED = ["ownership", "videos", "license", "minted"] as const;
@@ -600,7 +613,7 @@ export function MintReview({
   // the ladder's missing steps. Everything they already set (what is minted, the terms, the cost,
   // each sale, ready videos) folds into one closed row whose line says the gist.
   const videoSpot = gate.gated && videosNotStartedOf(gate.readiness).length > 0 ? "first" : gate.gated && videosBlockerOf(gate.readiness) ? "next" : "last";
-  const videos = <VideosBlock projectId={project.id} projectName={project.name} readiness={gate.readiness} gated={gate.gated} selling={selling} first={videoSpot === "first"} />;
+  const videos = <VideosBlock projectId={project.id} projectName={project.name} readiness={gate.readiness} gated={gate.gated} selling={selling} sharesPost={state.intent === "save" && state.shareToNewsfeed} first={videoSpot === "first"} />;
   const [detailsOpen, setDetailsOpen] = React.useState(false);
   const detailsId = React.useId();
   const price = summary.find((r) => r.label === "Buy now" || r.label === "Auction");
@@ -671,6 +684,7 @@ function VideosBlock({
   readiness,
   gated,
   selling,
+  sharesPost = false,
   first = false,
 }: {
   projectId: string;
@@ -678,6 +692,8 @@ function VideosBlock({
   readiness: Readiness;
   gated: boolean;
   selling: boolean;
+  /** A private save that also shares: its post waits for the videos. */
+  sharesPost?: boolean;
   first?: boolean;
 }) {
   const router = useRouter();
@@ -687,7 +703,9 @@ function VideosBlock({
   // signature — a Sell's listing waits for it.
   const startBlocker = gated ? videosStartBlockerOf(readiness) : null;
   const line = !gated
-    ? VIDEOS_OPTIONAL
+    ? sharesPost
+      ? VIDEOS_FOR_POST
+      : VIDEOS_OPTIONAL
     : (startBlocker ?? (blocker ? (selling ? `${blocker} ${heldNoteOf("Explore marketplace", videoCountOf(readiness).total)}` : blocker) : VIDEOS_READY));
   const ok = gated && !blocker;
   const pv = readiness.project;
@@ -880,11 +898,14 @@ export function MintDone({
   project,
   products,
   warning,
+  sharing = false,
 }: {
   state: MintState;
   project: ManualProject;
   products: ProjectProduct[];
   warning: string | null;
+  /** Opened to share a Draft: the title says where the post went, or that it waits. */
+  sharing?: boolean;
 }) {
   const { jobs, now } = useVideoJobs();
   const { record: videos } = useProjectVideos(project.id);
@@ -906,10 +927,24 @@ export function MintDone({
   const toast = useToast();
   const waitingSale = intent === "sell" && waiting.some((i) => i.kind === "main");
   const badge = live && !waitingSale ? DONE_BADGE[intent] : null;
-  const title = waitingSale ? "Minted · listing waits for videos" : intent === "give" ? "Given to the community" : "Mint complete";
+  const waitingShare = sharing && waiting.some((i) => i.kind === "share");
+  const sharedNow = sharing && typeof project.showcasedAt === "number";
+  const title = waitingSale
+    ? "Minted · listing waits for videos"
+    : waitingShare
+      ? "Minted · your post waits for videos"
+      : sharedNow
+        ? "Shared to your Timeline"
+        : intent === "give"
+          ? "Given to the community"
+          : "Mint complete";
   const subline = waitingSale
     ? "It goes on Explore marketplace by itself when every video is ready — we'll tell you."
-    : live
+    : waitingShare
+      ? "It goes on your Timeline by itself when every video is ready — we'll tell you."
+      : sharedNow
+        ? SHARE_OFF_FEED_LINE
+        : live
       ? intent === "sell"
         ? LISTED_LINE
         : liveSubline(intent, ready > 0 || own.state === "ready")

@@ -25,9 +25,9 @@ import { NARROW_COLUMN, Page } from "@/components/ideeza/page";
 import { ProjectNotFound } from "@/components/projects/details/page-states";
 import { ProjectLimitCard, useProjectRoom } from "@/components/projects/project-limit";
 import { useStatusOf } from "@/components/projects/saved-dialog";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { ManualProject } from "@/lib/manual/projects";
-import { earnHref } from "@/lib/manual/earn-route";
+import { MINT_SHARE_PARAM, earnHref } from "@/lib/manual/earn-route";
 import { useManualProjects } from "@/lib/manual/projects";
 import { useMarket } from "@/lib/market/market-store";
 import { cn } from "@/lib/utils";
@@ -62,12 +62,14 @@ function MintGate({ project }: { project: ManualProject }) {
   const status = useStatusOf(project);
   const room = useProjectRoom();
   const router = useRouter();
+  // Opened to share (`earnShareMintHref`): the limit card says what the user came to do.
+  const sharing = useSearchParams().get(MINT_SHARE_PARAM) === "1";
   if (!room.ready) return <MintSkeleton />;
   if (status === "draft" && room.full) {
     return (
       <Page>
         <div className={cn(NARROW_COLUMN, "flex flex-col gap-8")}>
-          <h1 className="m-0 text-xl font-semibold leading-xl text-text-primary">Publish {project.name}</h1>
+          <h1 className="m-0 text-xl font-semibold leading-xl text-text-primary">{sharing ? `Share ${project.name} on Innovations` : `Publish ${project.name}`}</h1>
           <ProjectLimitCard
             projectName={project.name}
             onKeepDraft={() => router.push(`/projects/${encodeURIComponent(project.id)}`)}

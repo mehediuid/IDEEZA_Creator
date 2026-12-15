@@ -48,6 +48,10 @@ const BLOCKCHAIN_PLACEHOLDER = "Choose your prefer blockchain";
 /** Keep private's one line under Choose collection (P2-MINT-6). */
 const SAVE_SIGNATURE_LINE =
   "Saved with a free signature — nothing is charged. You can mint it on chain when you list it.";
+/** Opened to share a Draft on Innovations (`earnShareMintHref`): the page speaks of sharing. */
+const SHARE_HEADING = "Share to Innovations";
+const SHARE_SUB =
+  "It goes on Innovations once you sign. A draft is minted first, so your name stays on it; it isn't for sale until you sell it.";
 /** Under the story of a private mint posted to Innovations: the post needs its videos. */
 const SHOWCASE_NOTE =
   "It's shared once every product has a video — the mint doesn't wait for them, and you can make them after.";
@@ -90,7 +94,10 @@ export function StepDetails({
   mintStatus,
   mintAddress,
   videosReady = true,
+  sharing = false,
 }: {
+  /** Opened to share a Draft on Innovations: the share is already chosen (no box to tick). */
+  sharing?: boolean;
   /** Every current product has a ready video: Share to Innovations then shares at the mint. */
   videosReady?: boolean;
   state: MintState;
@@ -155,8 +162,8 @@ export function StepDetails({
 
   return (
     <BriefCard
-      title={HEADING[intent]}
-      description={SUB_BY_INTENT[intent]}
+      title={sharing ? SHARE_HEADING : HEADING[intent]}
+      description={sharing ? SHARE_SUB : SUB_BY_INTENT[intent]}
       descriptionClassName="text-md text-text-secondary"
       onBack={onBack}
     >
@@ -241,7 +248,7 @@ export function StepDetails({
               <p className="m-0 text-md text-text-secondary">{SAVE_SIGNATURE_LINE}</p>
             </div>
             <div className="flex flex-col gap-5">
-              <OwnerAndShare state={state} onChange={onChange} />
+              <OwnerAndShare state={state} onChange={onChange} share={!sharing} />
             </div>
             {state.shareToNewsfeed && (
               <StoryPanel state={state} onChange={onChange} note={videosReady ? undefined : SHOWCASE_NOTE} />
@@ -277,8 +284,9 @@ export function StepDetails({
   );
 }
 
-/** The two confirms a Give and a private mint end on: who owns it, and where it goes. */
-function OwnerAndShare({ state, onChange }: { state: MintState; onChange: (p: Partial<MintState>) => void }) {
+/** The two confirms a Give and a private mint end on: who owns it, and where it goes. `share`
+ *  false: the share is already chosen (the mint was opened to share), so there is no box for it. */
+function OwnerAndShare({ state, onChange, share = true }: { state: MintState; onChange: (p: Partial<MintState>) => void; share?: boolean }) {
   return (
     <>
       <Check
@@ -286,11 +294,13 @@ function OwnerAndShare({ state, onChange }: { state: MintState; onChange: (p: Pa
         checked={state.confirmOwnership}
         onChange={(v) => onChange({ confirmOwnership: v })}
       />
-      <Check
-        label="Share to Innovations"
-        checked={state.shareToNewsfeed}
-        onChange={(v) => onChange({ shareToNewsfeed: v })}
-      />
+      {share && (
+        <Check
+          label="Share to Innovations"
+          checked={state.shareToNewsfeed}
+          onChange={(v) => onChange({ shareToNewsfeed: v })}
+        />
+      )}
     </>
   );
 }

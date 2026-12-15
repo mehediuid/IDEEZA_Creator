@@ -27,7 +27,7 @@ upgrading, the app's limit cards speak there.
 
 | Stage | Name | Steps | Prize |
 |---|---|---|---|
-| 1 | First product | Build your first product · Share it on Innovations · List it, or give it to the community | 150 credits |
+| 1 | First product | Build your first product · Share a project on Innovations · List a project, or give it to the community | 150 credits |
 | 2 | Ready to sell | Add a photo and a few lines about you · Write a business plan for a project · Comment on another creator's project | none ("It opens Stage 3: 200 credits") |
 | 3 | Grow | Add a second product · Share 2 projects · List or give 2 projects | 200 credits + no IDEEZA fee on the first sale |
 | 4 | Go further | Connect a project's products in a network · Ask a manufacturer for a quote · Add pictures of your own to a project's Media | none ("It opens Stage 5: 500 credits") |
@@ -73,11 +73,16 @@ until a prize is claimed, then says what is still to earn ("650 more").
   (`components/journey/journey-phone.tsx`), opening the same panel in a bottom sheet. Steps whose
   screens are only on the website (business plan, quote, pictures) say so instead of a button.
 
-A step's button lands where the step is done: Share opens the project page with the share dialog
-(`?journey=share`), Add a product with the Add a product dialog (`?journey=add-product`), list
-opens Earn › Sell, profile opens Edit profile, business plan the project's business plan page,
-comment Innovations (phone: Feed), network the project's Network tab, quote Manufacturing,
-pictures the project's Media tab, Write your idea focuses the idea box.
+A step's button: profile opens Edit profile, comment Innovations (phone: Feed), quote
+Manufacturing, Write your idea focuses the idea box, and every step about a project opens My
+projects (below).
+
+No step names a project (owner 2026-12-15): any of the user's own projects counts. A step about a
+project (add a product, share, list or give, business plan, network, pictures) has the button
+"Choose a project", which opens My projects, where the user picks which one; a line under it says
+what to do there ("Open a project, then ⋯ › Share to Innovations."). With no project left that
+could move the step, the button starts a new idea instead (`picks` in lib/journey/facts.ts,
+`actionOf` in components/journey/journey-panel.tsx).
 
 The "New creators" row on Innovations was removed with the 7 / 14 days it held (owner: not
 effective).
@@ -85,7 +90,7 @@ effective).
 ## Code
 
 - Rules: `src/lib/journey/steps.ts` (pure), facts: `src/lib/journey/facts.ts`, rewards:
-  `src/lib/journey/rewards.ts`, links: `src/lib/journey/open.ts`. Tests:
+  `src/lib/journey/rewards.ts`. Tests:
   `tests/projects/creator-journey.test.mjs`.
 - Host: `components/journey/use-journey.ts` reads the stores (projects, builds, market, profile +
   photo, business plans, comments on others' threads, networks, manufacturing requests, Media)

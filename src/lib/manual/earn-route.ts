@@ -89,6 +89,17 @@ export function earnMintHref(projectId: string, intent?: PublishIntent): string 
   return `/projects/${encodeURIComponent(projectId)}/earn/mint${intent ? `?intent=${intent}` : ""}`;
 }
 
+/** The mint opened to share a Draft on Innovations (owner 2026-12-15: "I came to share it — why a
+ *  'Keep it private' page, and why tick Share to Innovations again?"). A Draft must be minted
+ *  before it goes on Innovations, so this is the private save with the share already chosen: the
+ *  page is titled Share to Innovations, has no Share box to tick, and its button says Sign and share. */
+export function earnShareMintHref(projectId: string): string {
+  return `${earnMintHref(projectId, "save")}&${MINT_SHARE_PARAM}=1`;
+}
+
+/** The query flag `earnShareMintHref` adds. */
+export const MINT_SHARE_PARAM = "share";
+
 /** The intent a mint link carries, when it is one. */
 export function publishIntentOf(raw: string | null): PublishIntent | null {
   return raw === "save" || raw === "give" || raw === "sell" ? raw : null;

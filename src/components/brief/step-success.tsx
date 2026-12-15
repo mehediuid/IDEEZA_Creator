@@ -70,7 +70,10 @@ export function StepSuccess({
   projectName,
   projectId,
   products,
+  sharing = false,
 }: {
+  /** Opened to share a Draft on Innovations (`earnShareMintHref`): the heading says where it went. */
+  sharing?: boolean;
   state: Pick<MintState, "intent">;
   onBrowse: (href: string) => void;
   projectName: string;
@@ -106,10 +109,25 @@ export function StepSuccess({
   // the listing waits off the marketplace — never "Listed" until it is.
   const { store: heldStore } = useHeld();
   const waitingSale = intent === "sell" && projectId ? heldOf(heldStore, projectId).some((i) => i.kind === "main") : false;
-  const heading = waitingSale ? "Minted · listing waits for videos" : isLive ? HEADING_LIVE_BY_INTENT[intent] : "Mint complete";
+  // Shared from a Draft: on Innovations now, or the post waits for its videos (brief-app holds it).
+  const waitingShare = sharing && projectId ? heldOf(heldStore, projectId).some((i) => i.kind === "share") : false;
+  const sharedNow = sharing && typeof project?.showcasedAt === "number";
+  const heading = waitingSale
+    ? "Minted · listing waits for videos"
+    : waitingShare
+      ? "Minted · your post waits for videos"
+      : sharedNow
+        ? "Shared on Innovations"
+        : isLive
+          ? HEADING_LIVE_BY_INTENT[intent]
+          : "Mint complete";
   const subline = waitingSale
     ? "It goes on Explore marketplace by itself when every video is ready — we'll tell you."
-    : isLive
+    : waitingShare
+      ? "It goes on Innovations by itself when every video is ready — we'll tell you."
+      : sharedNow
+        ? "Anyone can see it on Innovations. It isn't for sale until you sell it."
+        : isLive
       ? liveSubline(intent, ready.length > 0 || projectTake !== null)
       : pendingSubline();
 
