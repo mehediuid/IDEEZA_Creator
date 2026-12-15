@@ -6,6 +6,7 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-126](#cl-126-share-a-draft-the-mint-is-titled-for-sharing-and-it-needs-room-in-the-plan) | Share a Draft: the mint is titled for sharing, and it needs room in the plan | 15 Dec 2026 | Not created yet | Not started |
 | [CL-125](#cl-125-creator-journey-five-stages-that-lead-a-free-creator-to-1000-ai-credits) | Creator journey: five stages that lead a Free creator to 1,000 AI credits | 15 Dec 2026 | Not created yet | Not started |
 | [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow) | AI credits: a product costs 100 at Medium, and plans and packs follow | 15 Dec 2026 | Not created yet | Not started |
 | [CL-123](#cl-123-contributors-vest-an-owners-share-in-parts-over-time) | Contributors: vest an Owner's share in parts over time | 13 Dec 2026 | Not created yet | Not started |
@@ -158,6 +159,37 @@ docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 
 ---
 
+## CL-126 Share a Draft: the mint is titled for sharing, and it needs room in the plan
+
+**In the prototype:** 15 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a Draft project's ⋯ › **Share to Innovations** (web) and ⋯ › **Share to Feed** (phone app), which open the mint at `/projects/{id}/earn/mint?intent=save&share=1` (phone `/m/projects/{id}/earn/mint?intent=save&share=1`). This changes [CL-082](#cl-082-drafts-you-pick-the-project-when-you-save-and-it-counts-toward-your-plan-only-once-its-published) (where the plan's projects are checked).
+
+A project can only be shared once it is minted. The mint makes it Private, and a Private project takes one of the plan's published projects, so a share needs room in the plan. A plain Draft is never shared. Before, Share to Innovations on a Draft landed on the plain mint page titled "Keep it private · Only you can see this", where the user still had to tick Share to Innovations. If no video was started, the mint went through without the post, and on the phone this path minted past the plan's limit.
+
+### What to build
+
+- [ ] On a Draft, ⋯ › Share to Innovations reads "Minted first, then shared" under its name and opens the mint made for sharing. On the phone, ⋯ › Share to Feed · Mint it first › **Go to mint** opens the same.
+- [ ] **Details:** title "Share to Innovations" and the line "It goes on Innovations once you sign. A draft is minted first, so your name stays on it; it isn't for sale until you sell it." Then chain, collection, "I confirm I am the rightful owner of this idea" and the story box, already open. There is no Share to Innovations box to tick: the share is already chosen.
+- [ ] **Phone Details:** title "Share to Feed" and the line "A draft is minted first, so your name stays on it. Nothing of it is for sale, so the post shows on your Timeline; it joins the Feed once it's for sale." There is no Share toggle.
+- [ ] **Review:** "Check what goes on Innovations, then sign once in your wallet — it's free." (phone: "Check what you're sharing, …"). Shared as reads "On Innovations, not for sale". The button reads **Sign and share**.
+- [ ] Every video must be started before it can be signed, the same rule as the share dialog: "Start every video first: {names} haven't started yet." with **Make videos**. A video still rendering doesn't stop the signature; the post waits for it.
+- [ ] **Done:** "Shared on Innovations" with "Anyone can see it on Innovations. It isn't for sale until you sell it." If a video is still being made, it reads "Minted · your post waits for videos" with "It goes on Innovations by itself when every video is ready — we'll tell you." The phone reads "Shared to your Timeline", or "Minted · your post waits for videos".
+- [ ] **No room in the plan:** with every one of the plan's projects in use, the mint shows the project limit card in place of the form, on the web (heading "Share {project} on Innovations") and on the phone's Mint screen. The phone's mint screen now checks the plan for any Draft, whichever way it was opened.
+- [ ] The plain Keep private mint with Share to Innovations ticked changes too. Review's Shared as reads "On Innovations, not for sale" (it said "Kept private"). The videos line reads "The mint doesn't wait for videos. Your post goes on Innovations once every product has one." (it said "Videos are optional when you keep it private.")
+
+### Design
+
+- No new parts: the mint flow's own card, the DS Checkbox for the ownership confirm, and the story panel. The project limit card is the existing one.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![The mint opened from Share to Innovations on a Draft, before: title "Keep it private", "Only you can see this. Minting keeps your name on it — you can share or sell it later.", and the boxes "I confirm I am the rightful owner of this idea" and "Share to Innovations" to tick above the story box](docs/changelog/2026-12-15-share-mint-before.png) | ![The same mint after: title "Share to Innovations", "It goes on Innovations once you sign. A draft is minted first, so your name stays on it; it isn't for sale until you sell it.", only the ownership confirm, and the story box already open](docs/changelog/2026-12-15-share-mint-after.png) |
+
+---
+
 ## CL-125 Creator journey: five stages that lead a Free creator to 1,000 AI credits
 
 **In the prototype:** 15 December 2026 · **Jira:** Not created yet · **Production:** Not started
@@ -177,13 +209,13 @@ A push from IDEEZA's side for Free users: five stages of three steps that lead a
 
 | Stage | Name | Steps | Prize |
 | --- | --- | --- | --- |
-| 1 | First product | Build your first product · Share it on Innovations · List it, or give it to the community | 150 credits |
-| 2 | Ready to sell | Add a photo and a few lines about you · Write a business plan for {project} · Comment on another creator's project | None: "No prize here. It opens Stage 3: 200 credits." |
-| 3 | Grow | Add a second product to {project} · Share 2 projects on Innovations · List or give 2 projects | 200 credits, and no IDEEZA fee on your first sale |
-| 4 | Go further | Connect {project}'s products in a network · Ask a manufacturer for a quote · Add pictures of your own to a project's Media | None: "No prize here. It opens Stage 5: 500 credits." |
-| 5 | Creator | Add a third product to {project} · Share 3 projects on Innovations · List or give 4 projects | 500 credits, and a Founding creator badge on your profile; a coupon the moment it opens |
+| 1 | First product | Build your first product · Share a project on Innovations · List a project, or give it to the community | 150 credits |
+| 2 | Ready to sell | Add a photo and a few lines about you · Write a business plan for a project · Comment on another creator's project | None: "No prize here. It opens Stage 3: 200 credits." |
+| 3 | Grow | Add a second product to a project · Share 2 projects on Innovations · List or give 2 projects | 200 credits, and no IDEEZA fee on your first sale |
+| 4 | Go further | Connect a project's products in a network · Ask a manufacturer for a quote · Add pictures of your own to a project's Media | None: "No prize here. It opens Stage 5: 500 credits." |
+| 5 | Creator | Add a third product to a project · Share 3 projects on Innovations · List or give 4 projects | 500 credits, and a Founding creator badge on your profile; a coupon the moment it opens |
 
-- [ ] {project} is the user's project with the most finished products (the newest on a tie). A product counts once every piece of its build is ready.
+- [ ] No step names a project: any of the user's own projects counts. "A second/third product to a project" counts the project with the most finished products; a product counts once every piece of its build is ready.
 - [ ] "List or give" counts a project that is listed, paused, sold or given, or has a copy on sale. Keep private never counts. Free publishes 3 projects, so Stage 5's fourth listing meets Free's own limit card.
 - [ ] Steps complete from what the user really does, never from a tick, and count in any order inside an open stage. The demo's planted projects, shares and bought projects never count.
 - [ ] A stage opens when every stage before it has its three steps done (not when a prize is claimed). A locked stage still shows its steps, greyed with a lock, and "Opens when Stage {n−1} is done." Work done earlier counts the moment its stage opens.
@@ -201,7 +233,8 @@ A push from IDEEZA's side for Free users: five stages of three steps that lead a
 
 - [ ] Head: "Creator journey · Stage {n} of 5" and "1,000 AI credits · 150 already yours from sign-up". Then the path: the five stages as tabs on one line, evenly spaced (← → Home End move between them). Prize stages show their credits and number; Stages 2 and 4 a small mark and their number. The stage in view is spelled "Stage {n}" inside the only box on the path; hovering another stage lights its mark and number, never a second box. Done stages show a tick, locked stages a lock.
 - [ ] It opens on the stage the user is on. Body: "Stage {n} · {name}", what it gives, and on the right "Almost there: 1 step left", "{n} steps left", "Ready to claim", "Claimed", "Done earlier" or "Locked". Then the three steps (ticked and struck through when done; the next one with a gift icon, bold) and one button to the next step, or **Claim {n} credits**.
-- [ ] The button lands where the step is done: Share opens the project page with its share dialog, Add a product with its Add a product dialog, a listing step opens Earn › Sell, Complete your profile opens Edit profile, the business plan the project's business plan page, a comment Innovations, the network the project's Network tab, the quote Manufacturing, pictures the project's Media tab, Write your idea puts the cursor in Home's idea box.
+- [ ] A step about a project (add a product, share, list or give, business plan, network, pictures) has the button **Choose a project**: it opens My projects, where the user picks any project, and never jumps into one project for them. One line under the button says what to do there: "Open a project, then Add a product.", "Open a project, then ⋯ › Share to Innovations.", "Open a project, then Publish, or Earn › Sell.", "Open a project, then Generate business plan.", "Open a project, then its Network tab.", "Open a project, then its Media tab." With no project left that could move the step, the button is **Start a new idea** (it puts the cursor in Home's idea box).
+- [ ] The other buttons: Complete your profile opens Edit profile, a comment opens Innovations, the quote opens Manufacturing, Write your idea puts the cursor in Home's idea box.
 - [ ] **Claim** adds the credits at once and the head turns into "Stage {n} done · +{n} AI credits added" while the next stage opens below. Each prize is added once, never expires, and Credit history names it "Creator journey · Stage {n}".
 - [ ] Foot: "Each stage opens the next. Every feature stays open." and **Hide for 7 days**. Escape or a click outside closes the panel and puts the focus back on the card.
 
@@ -209,6 +242,7 @@ A push from IDEEZA's side for Free users: five stages of three steps that lead a
 
 - [ ] A smaller pill in the AI tab's top bar beside ⋯: the ring and "Earn 1,000" ("Claim 150" while a prize waits; hidden, the ring alone). It opens the same panel in a bottom sheet titled "Creator journey".
 - [ ] Steps whose screens are only on the website (business plan, quote, pictures) say so in place of a button: "… on the IDEEZA website, on a computer."
+- [ ] **Choose a project** opens the phone's My projects; its lines say "Open a project, then ⋯ › Share to Feed.", "Open a project, then Earn › Sell.", "Open a project, then Network."
 
 **Rewards besides credits**
 
@@ -230,17 +264,17 @@ A push from IDEEZA's side for Free users: five stages of three steps that lead a
 
 ![Home with the Creator journey card in the top-right corner: coins ring, "Earn 1,000 AI credits", "Next: List or give a project" and ›, beside the heading "What will you build today?"](docs/changelog/2026-12-15-journey-card-after.png)
 
-![The panel open on Stage 1: head "Creator journey · Stage 1 of 5", "1,000 AI credits · 150 already yours from sign-up", the path 150 (Stage 1 in the box), 2, 200, 4, 500; body "Stage 1 · First product", "Almost there: 1 step left", Join IDEEZA, Build your first product and Share it on Innovations ticked, "List it, or give it to the community" next, button List Sleep Ring, Hide for 7 days](docs/changelog/2026-12-15-journey-stage1-after.png)
+![The panel open on Stage 1: head "Creator journey · Stage 1 of 5", "1,000 AI credits · 150 already yours from sign-up", the path 150 (Stage 1 in the box), 2, 200, 4, 500; body "Stage 1 · First product", "Almost there: 1 step left", Join IDEEZA, Build your first product and Share a project on Innovations ticked, "List a project, or give it to the community" next, button Choose a project with "Open a project, then Publish, or Earn › Sell." under it, Hide for 7 days](docs/changelog/2026-12-15-journey-stage1-after.png)
 
 ![Stage 1 done: the card reads "150 AI credits are yours · Stage 1 is done" with a white Claim; the panel says Ready to claim, all four lines ticked, button Claim 150 credits](docs/changelog/2026-12-15-journey-claim-after.png)
 
-![After Claim: head "Stage 1 done · +150 AI credits added", Stage 1 ticked on the path and Stage 2 in the box; "Stage 2 · Ready to sell", "3 steps left", "No prize here. It opens Stage 3: 200 credits.", steps Add a photo and a few lines about you, Write a business plan for Sleep Ring, Comment on another creator's project, button Complete your profile; the card now reads "Earn 700 more AI credits · Next: Complete your profile"](docs/changelog/2026-12-15-journey-claimed-after.png)
+![After Claim: head "Stage 1 done · +150 AI credits added", Stage 1 ticked on the path and Stage 2 in the box; "Stage 2 · Ready to sell", "3 steps left", "No prize here. It opens Stage 3: 200 credits.", steps Add a photo and a few lines about you, Write a business plan for a project, Comment on another creator's project, button Complete your profile; the card now reads "Earn 700 more AI credits · Next: Complete your profile"](docs/changelog/2026-12-15-journey-claimed-after.png)
 
-![Stage 3 picked while locked: "Stage 3 · Grow", Locked, "200 credits, and no IDEEZA fee on your first sale", three greyed steps and "Opens when Stage 2 is done."](docs/changelog/2026-12-15-journey-stage3-after.png)
+![Stage 3 picked while locked: "Stage 3 · Grow", Locked, "200 credits, and no IDEEZA fee on your first sale", three greyed steps (Add a second product to a project, Share 2 projects on Innovations, List or give 2 projects) and "Opens when Stage 2 is done."](docs/changelog/2026-12-15-journey-stage3-after.png)
 
-![Stage 5 picked while locked: "Stage 5 · Creator", Locked, "500 credits, and a Founding creator badge on your profile", "When it opens, a coupon: 50% off your first month of Tinkerer.", steps Add a third product to Sleep Ring, Share 3 projects on Innovations, List or give 4 projects, and "Opens when Stage 4 is done."](docs/changelog/2026-12-15-journey-stage5-after.png)
+![Stage 5 picked while locked: "Stage 5 · Creator", Locked, "500 credits, and a Founding creator badge on your profile", "When it opens, a coupon: 50% off your first month of Tinkerer.", steps Add a third product to a project, Share 3 projects on Innovations, List or give 4 projects, and "Opens when Stage 4 is done."](docs/changelog/2026-12-15-journey-stage5-after.png)
 
-![Phone: the AI tab's pill "Earn 1,000" opened as a bottom sheet "Creator journey" with the same head, path and Stage 1 steps, button List Sleep Ring and Hide for 7 days](docs/changelog/2026-12-15-journey-phone-after.png)
+![Phone: the AI tab's pill "Earn 1,000" opened as a bottom sheet "Creator journey" with the same head, path and Stage 1 steps, button Choose a project with "Open a project, then Earn › Sell." under it, and Hide for 7 days](docs/changelog/2026-12-15-journey-phone-after.png)
 
 ---
 
@@ -2431,6 +2465,8 @@ The new Banner and Text Area in the AI workspace: the question card (info) and t
 ## CL-082 Drafts: you pick the project when you save, and it counts toward your plan only once it's published
 
 **In the prototype:** 6 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-126](#cl-126-share-a-draft-the-mint-is-titled-for-sharing-and-it-needs-room-in-the-plan)** (15 December 2026): sharing a Draft mints it, so it meets the same project limit card. The phone's mint screen now checks the plan for a Draft too, whichever way it was opened. Build that from CL-126.
 
 **Screen:** Home (**Generate with AI**, **Build manually**), the AI workspace's **Save** ([CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)), a project's **Publish** dialog and its mint page, **My projects**, **Settings › Plan & pricing**. This changes [CL-034](#cl-034-projects-per-plan-a-new-project-waits-until-theres-room) (where the plan's projects are checked) and [CL-043](#cl-043-the-project-question-after-an-ai-idea-several-products-start-a-new-project) (the project question moves from after the idea to Save). Neither was built: build this one.
 
