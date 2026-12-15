@@ -1,7 +1,7 @@
 // What the journey reads, as plain data: the host (components/journey/use-journey.ts) turns the
 // stores into this, so the rules stay testable without them.
 
-import type { JourneyFacts } from "./steps";
+import type { JourneyFacts, JourneyPick } from "./steps";
 
 /** One of the user's own projects, as the journey sees it. */
 export type JourneyProject = {
@@ -37,23 +37,28 @@ export function journeyFactsOf(projects: readonly JourneyProject[], account: Jou
   // The lead project is the one with the most built products; on a tie, the first (newest) one.
   let lead: JourneyProject | null = null;
   for (const p of projects) if (p.built > 0 && (!lead || p.built > lead.built)) lead = p;
-  const ref = (p: JourneyProject | undefined) => (p ? { id: p.id, name: p.name } : null);
-  const leadFirst = [lead, ...projects].filter((p): p is JourneyProject => !!p);
-  // The project a share or listing step's button opens: the lead first, then the newest built one.
-  const firstBuilt = (want: (p: JourneyProject) => boolean) => ref(leadFirst.find((p) => p.built > 0 && want(p)));
+  const leadFirst = [lead, ...projects.filter((p) => p !== lead)].filter((p): p is JourneyProject => !!p);
+  // The projects that could still move a step, the lead first. Any of them counts (owner 2026-12-15:
+  // a step never names one project); the button goes to My projects while there is one.
+  const pick = (want: (p: JourneyProject) => boolean): JourneyPick[] => leadFirst.filter(want).map((p) => ({ id: p.id, name: p.name, built: p.built }));
   return {
     builtInOneProject: lead?.built ?? 0,
-    lead: ref(lead ?? undefined),
+    lead: lead ? { id: lead.id, name: lead.name } : null,
     sharedProjects: projects.filter((p) => p.shared).length,
     publicProjects: projects.filter((p) => p.public).length,
-    toShare: firstBuilt((p) => !p.shared),
-    toList: firstBuilt((p) => !p.public),
     profile: account.profile ? 1 : 0,
     businessPlans: projects.filter((p) => p.businessPlan).length,
     comments: account.comments,
     networks: projects.filter((p) => p.network).length,
     quotes: account.quotes,
     pictures: projects.filter((p) => p.pictures).length,
-    toPlan: ref(leadFirst.find((p) => !p.businessPlan)),
+    picks: {
+      build: pick((p) => p.built > 0),
+      share: pick((p) => p.built > 0 && !p.shared),
+      public: pick((p) => p.built > 0 && !p.public),
+      businessPlan: pick((p) => !p.businessPlan),
+      network: pick((p) => p.built >= 2 && !p.network),
+      pictures: pick((p) => !p.pictures),
+    },
   };
 }

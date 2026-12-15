@@ -34,7 +34,6 @@ import { Image02Icon, ImageNotFound02Icon, PlusSignIcon } from "@hugeicons/core-
 import { Icon } from "@/components/dashboard/icon";
 import { ConfidenceBadge } from "@/components/create/confidence-badge";
 import { useProjectEditGate } from "@/components/projects/use-edit-gate";
-import { takeJourneyOpen } from "@/lib/journey/open";
 import { AddProductDialog } from "./add-product-dialog";
 import { useManualProjects } from "@/lib/manual/projects";
 import {
@@ -212,11 +211,6 @@ function AddProductTile({ projectId, projectName }: { projectId: string; project
   const reason = gate.reasonOf("addProduct");
   const [open, setOpen] = React.useState(false);
   const [tried, setTried] = React.useState(false);
-  // The journey's "Add a product" lands here with the dialog open (lib/journey/open.ts).
-  React.useEffect(() => {
-    // Opened on the next frame (the address is read once; a second run of the effect finds it gone).
-    if (project && !reason && takeJourneyOpen("add-product")) requestAnimationFrame(() => setOpen(true));
-  }, [project, reason]);
   const subId = React.useId();
   const reasonId = React.useId();
   const shown = tried ? reason : null;

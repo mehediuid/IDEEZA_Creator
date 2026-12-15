@@ -10,16 +10,19 @@
 
 import * as React from "react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { NoteRemoveIcon } from "@hugeicons/core-free-icons";
 import { Skeleton } from "@/components/ideeza/skeleton";
 import { useBriefOpens } from "@/components/brief/use-brief-opens";
 import { useProjectPageData } from "@/components/projects/details/use-project-page-data";
+import { useProjectRoom } from "@/components/projects/project-limit";
 import { commercialFactsOf, commercialStateOf } from "@/lib/commerce/state";
 import { phoneEarnHref } from "@/lib/manual/phone-earn";
 import { useMarket } from "@/lib/market/market-store";
 import { EmptyState, NotFoundState } from "../../kit/state";
 import { Screen } from "../../screen";
 import { TopBar } from "../../top-bar";
+import { PublishLimitCard } from "../../plans/upsell";
 import { EarnProvider, type EarnCtx } from "../context";
 import { PhoneWalletScope } from "../phone-wallet";
 import type { Ready } from "../../project/context";
@@ -42,6 +45,19 @@ function MintReady({ data }: { data: Ready }) {
   const { project, view, brief } = data;
   const commercial = commercialStateOf(commercialFactsOf(project, brief, { listing: view.listing, sales: view.sales }));
   const ctx = React.useMemo<EarnCtx>(() => ({ ...data, commercial, announce: () => {} }), [data, commercial]);
+  const room = useProjectRoom();
+  const router = useRouter();
+  if (!room.ready) return <MintLoading />;
+  // A Draft minted takes one of the plan's projects, whichever way it came (Publish, or Share to
+  // Feed, which mints it first): with every one in use, the limit card instead of the flow, as the
+  // web's mint page (owner 2026-12-15: "to make it private it must have room in the plan").
+  if (view.summary.status === "draft" && room.full) {
+    return (
+      <Screen top={<TopBar back title="Mint" />} className="px-8 pb-8">
+        <PublishLimitCard projectName={project.name} onKeepDraft={() => router.push(`/m/projects/${encodeURIComponent(project.id)}`)} />
+      </Screen>
+    );
+  }
   return (
     <PhoneWalletScope>
       <EarnProvider value={ctx}>

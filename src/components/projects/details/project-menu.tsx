@@ -6,8 +6,8 @@
 // - Edit name and description — the one editor for both (edit-details.tsx);
 // - Share to Innovations / View post — what Showcase was: a flag that puts
 //   the project on the Innovations page for this browser (no sale, no wallet).
-//   On a Draft it reads "Mint it first · Go to mint" and opens the mint
-//   (owner, 2026-10-12: never a greyed item that leaves the maker guessing);
+//   On a Draft it reads "Minted first, then shared" and opens the mint made for sharing
+//   (earnShareMintHref: titled Share to Innovations, no box to tick; owner 2026-12-15);
 //   sharing first runs the
 //   videos-and-ownership gate (P2-VIDEO-15), opening the ReadinessDialog when
 //   something is missing. Once shared it opens the post, where Edit post and
@@ -50,7 +50,7 @@ import { IconButton } from "@/components/ideeza";
 import { DeleteProjectDialog } from "@/components/projects/delete-project-dialog";
 import { sendBlockOf, useSendToManufacturing } from "@/components/manufacturing/details/send-to-manufacturing";
 import type { ProjectProductLike } from "@/lib/manufacturing/from-project";
-import { earnMintHref } from "@/lib/manual/earn-route";
+import { earnShareMintHref } from "@/lib/manual/earn-route";
 import { can, deleteBlockOf } from "@/lib/manual/permissions";
 import { formatDate } from "@/lib/manual/project-summary";
 import { useManualProjects } from "@/lib/manual/projects";
@@ -64,7 +64,6 @@ import { openVideosPanel } from "@/components/video-jobs/videos-panel-store";
 import { mineSlugOf, postHref } from "@/lib/innovations/slug";
 import { cn } from "@/lib/utils";
 import { ShareDialog } from "../share-dialog";
-import { takeJourneyOpen } from "@/lib/journey/open";
 import { downloadProjectFiles, projectFilesBlockOf, type ProjectFileProduct } from "../product/product-files";
 import type { SlotProps } from "./slots";
 
@@ -114,11 +113,6 @@ export function ProjectMenu({
   // Always the share dialog: the videos, then the post's story and status (owner, 2026-10-12).
   // Once shared, the post's own controls (Edit post, Stop sharing) live on the post (plan D8).
   const share = () => setLayer("share");
-  // The journey's "Share" lands here with the share dialog open (lib/journey/open.ts).
-  React.useEffect(() => {
-    // Opened on the next frame (the address is read once; a second run of the effect finds it gone).
-    if (canShare && !shared && takeJourneyOpen("share")) requestAnimationFrame(() => setLayer("share"));
-  }, [canShare, shared]);
   // A post signed while its videos were still being made waits for them (owner, 2026-11-18).
   const { store: held } = useHeld();
   const waitingShare = heldOf(held, project.id).some((i) => i.kind === "share");
@@ -166,9 +160,9 @@ export function ProjectMenu({
                     ? "Waiting for videos · goes live when they're ready"
                     : shareCopy
                       ? "Show it on the Innovations page"
-                      : "Mint it first · Go to mint",
+                      : "Minted first, then shared",
                   icon: News01Icon,
-                  run: waitingShare ? () => openVideosPanel(project.id) : shareCopy ? share : () => router.push(earnMintHref(project.id, "save")),
+                  run: waitingShare ? () => openVideosPanel(project.id) : shareCopy ? share : () => router.push(earnShareMintHref(project.id)),
                 },
           ]
         : []),

@@ -49,7 +49,7 @@ import {
 } from "@/lib/brief/mint-flow";
 import { briefDraftKey } from "@/lib/brief/types";
 import { useCreateHistory } from "@/lib/create/history";
-import { earnHref, publishIntentOf } from "@/lib/manual/earn-route";
+import { MINT_SHARE_PARAM, earnHref, publishIntentOf } from "@/lib/manual/earn-route";
 import { ownershipOf } from "@/lib/manual/ownership";
 import type { Readiness } from "@/lib/manual/p2-types";
 import { buildsOf, listingMetadataOf, productRowsOf, productsOfProject, type ProjectProduct } from "@/lib/manual/project-read";
@@ -150,9 +150,13 @@ export function BriefApp({ projectId }: { projectId: string }) {
     if (initial?.step === "success" && (intent === initial.state.intent || intent === "save")) return null;
     return intent;
   });
+  // Opened to share a Draft on Innovations (`earnShareMintHref`): the private save with the share
+  // already chosen, so the page speaks of sharing and has no Share box to tick.
+  const [sharing] = React.useState(() => asked === "save" && search.get(MINT_SHARE_PARAM) === "1");
   const [state, setState] = React.useState<MintState>(() => ({
     ...(initial?.state ?? DEFAULT_MINT_STATE),
     ...(asked ? { intent: asked } : null),
+    ...(sharing ? { shareToNewsfeed: true } : null),
     projectId,
   }));
   const [step, setStep] = React.useState<MintStepId>(() => (asked ? "details" : (initial?.step ?? "choose")));
@@ -187,7 +191,9 @@ export function BriefApp({ projectId }: { projectId: string }) {
     [project, builds],
   );
   const { record: videos } = useProjectVideos(scope);
-  const purpose = gatePurposeOf(state.intent, state.shareToNewsfeed);
+  // Opened to share: the share dialog's own gate (every video started before it can go), so
+  // signing never mints it quietly without the post the user came for.
+  const purpose = sharing ? "showcase" : gatePurposeOf(state.intent, state.shareToNewsfeed);
   const factsOf = React.useCallback(
     (s: MintState, live: Pick<ReadinessFacts, "videos" | "jobs" | "now">): ReadinessFacts => ({
       products,
@@ -485,6 +491,7 @@ export function BriefApp({ projectId }: { projectId: string }) {
             creatorPct={creatorPct}
             mintStatus={mintStatus}
             mintAddress={project.mint?.wallet.address}
+            sharing={sharing}
             videosReady={gate.readiness.rules.find((r) => r.id === "videos")?.ok === true}
           />
         )}
@@ -501,6 +508,7 @@ export function BriefApp({ projectId }: { projectId: string }) {
             creatorPct={creatorPct}
             minting={minting}
             mintError={mintError}
+            sharing={sharing}
             onBack={goBack}
             onSign={() => void commit()}
           />
@@ -512,6 +520,7 @@ export function BriefApp({ projectId }: { projectId: string }) {
             projectName={project.name}
             projectId={scope}
             products={products}
+            sharing={sharing}
           />
         )}
       </MintChromeContext.Provider>

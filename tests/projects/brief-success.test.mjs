@@ -238,7 +238,7 @@ test("the video step left the Brief: the review shows the gate and opens the pro
   assert.doesNotMatch(review, /\?tab=media/);
   assert.match(review, /<VideoRow key=\{row\.productId\} row=\{row\} \/>/);
   // The gate the review reads is the Brief's own: Sell, Give, or a private mint posted to Innovations.
-  assert.match(app, /const purpose = gatePurposeOf\(state\.intent, state\.shareToNewsfeed\);/);
+  assert.match(app, /const purpose = sharing \? "showcase" : gatePurposeOf\(state\.intent, state\.shareToNewsfeed\);/);
   assert.match(app, /readiness: readinessOf\(factsOf\(state, \{ videos, jobs, now: videoNow \}\), purpose \?\? "sell"\)/);
 });
 

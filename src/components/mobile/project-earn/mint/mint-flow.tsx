@@ -53,6 +53,7 @@ import {
 import { briefDraftKey } from "@/lib/brief/types";
 import { bumpMinted } from "@/lib/brief/wallet";
 import { useCreateHistory } from "@/lib/create/history";
+import { MINT_SHARE_PARAM } from "@/lib/manual/earn-route";
 import { phoneEarnHref, phoneMintIntentOf } from "@/lib/manual/phone-earn";
 import { ownershipOf } from "@/lib/manual/ownership";
 import { buildsOf, listingMetadataOf, productsOfProject, type ProjectProduct } from "@/lib/manual/project-read";
@@ -139,9 +140,13 @@ export function MintFlow({ projectId }: { projectId: string }) {
     if (initial?.step === "success" && (intent === initial.state.intent || intent === "save")) return null;
     return intent;
   });
+  // Opened to share a Draft (`earnShareMintHref`, as the web): the private save with the share
+  // already chosen, so the screen speaks of sharing and has no Share toggle.
+  const [sharing] = React.useState(() => asked === "save" && search.get(MINT_SHARE_PARAM) === "1");
   const [state, setState] = React.useState<MintState>(() => ({
     ...(initial?.state ?? DEFAULT_MINT_STATE),
     ...(asked ? { intent: asked } : null),
+    ...(sharing ? { shareToNewsfeed: true } : null),
     projectId,
   }));
   // The stored step: choose, details or success. Review is the address's `step=review` over Details.
@@ -178,7 +183,8 @@ export function MintFlow({ projectId }: { projectId: string }) {
     [project, builds],
   );
   const { record: videos } = useProjectVideos(scope);
-  const purpose = gatePurposeOf(state.intent, state.shareToNewsfeed);
+  // Opened to share: the share's own gate (every video started first), as the web.
+  const purpose = sharing ? "showcase" : gatePurposeOf(state.intent, state.shareToNewsfeed);
   const factsOf = React.useCallback(
     (s: MintState, live: Pick<ReadinessFacts, "videos" | "jobs" | "now">): ReadinessFacts => ({
       products,
@@ -384,6 +390,7 @@ export function MintFlow({ projectId }: { projectId: string }) {
           step={step}
           state={state}
           type={type}
+          sharing={sharing}
           minting={minting}
           detailsReason={detailsReason}
           reviewReason={reviewReason}
@@ -400,7 +407,7 @@ export function MintFlow({ projectId }: { projectId: string }) {
       {/* A write the browser refused says so (EARN-18), as on the project screen. */}
       <StorageErrorBanner className="mx-8 mb-6" />
       <div ref={topRef} className="flex flex-col gap-8 px-8 pb-12 pt-2">
-        {step !== "success" && <MintIntro step={step} intent={state.intent} skipChoose={asked !== null} />}
+        {step !== "success" && <MintIntro step={step} intent={state.intent} skipChoose={asked !== null} sharing={sharing} />}
         {step === "choose" && <MintChoose intent={state.intent} onPick={(i) => patch({ intent: i })} />}
         {step === "details" && (
           <MintDetails
@@ -412,13 +419,14 @@ export function MintFlow({ projectId }: { projectId: string }) {
             mintAddress={project.mint?.wallet.address}
             shortfall={type === "instant" ? (shortfall?.missing ?? null) : null}
             tried={tried}
+            sharing={sharing}
             videosReady={gate.readiness.rules.find((r) => r.id === "videos")?.ok === true}
           />
         )}
         {step === "review" && (
           <MintReview state={state} project={project} products={products} gate={gate} type={type} now={now} creatorPct={creatorPct} mintError={minting ? null : mintError} />
         )}
-        {step === "success" && <MintDone state={state} project={project} products={products} warning={draftNotSaved ? DRAFT_NOT_SAVED : null} />}
+        {step === "success" && <MintDone state={state} project={project} products={products} sharing={sharing} warning={draftNotSaved ? DRAFT_NOT_SAVED : null} />}
       </div>
     </Screen>
   );
@@ -442,6 +450,7 @@ function MintFooter({
   step,
   state,
   type,
+  sharing,
   minting,
   detailsReason,
   reviewReason,
@@ -455,6 +464,8 @@ function MintFooter({
   step: MintStepId;
   state: MintState;
   type: MintType;
+  /** Opened to share a Draft: the button says Sign and share. */
+  sharing: boolean;
   minting: boolean;
   detailsReason: string | null;
   reviewReason: string | null;
@@ -503,7 +514,7 @@ function MintFooter({
       </Button>
     ) : (
       <Button size="xl" className="w-full" disabled={!!reviewReason || minting} loading={minting} aria-describedby={reviewReason ? reasonId : undefined} onClick={onSign}>
-        {minting ? "Waiting for your wallet…" : ctaOf(state, type)}
+        {minting ? "Waiting for your wallet…" : sharing ? "Sign and share" : ctaOf(state, type)}
       </Button>
     );
   // One primary, full width; Back is the top bar's (the same step back).

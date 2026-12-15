@@ -58,6 +58,11 @@ const SUB_BY_INTENT: Record<Intent, string> = {
   save: "Check what you're keeping, then sign once in your wallet — it's free.",
 };
 
+/** Opened to share a Draft on Innovations (`earnShareMintHref`). */
+const SHARE_SUB = "Check what goes on Innovations, then sign once in your wallet — it's free.";
+const SHARE_CTA = "Sign and share";
+const SHARED_ON_INNOVATIONS = "On Innovations, not for sale";
+
 const SHARED_AS: Record<Intent, string> = {
   sell: "Listed for sale",
   give: "Given to the community",
@@ -66,6 +71,8 @@ const SHARED_AS: Record<Intent, string> = {
 
 export const MAKE_VIDEOS = "Make videos";
 const VIDEOS_OPTIONAL = "Videos are optional when you keep it private.";
+/** A private save that also goes on Innovations: the mint doesn't wait, the post does. */
+const VIDEOS_FOR_POST = "The mint doesn't wait for videos. Your post goes on Innovations once every product has one.";
 const VIDEOS_READY = "Every video is ready.";
 /** The flow's own ownership confirm and its readiness gate already ask these. */
 const MINT_HANDLED = ["ownership", "videos"] as const;
@@ -94,7 +101,8 @@ function eachSaleRows(input: ListingInput, ctx: ListingCtx) {
 /** The terms Details set, as label/value rows. */
 function termsOf(s: MintState, intent: Intent, type: MintType, input: ListingInput): { label: string; value: string }[] {
   const rows = [
-    { label: "Shared as", value: SHARED_AS[intent] },
+    // A private save that also goes on Innovations isn't "Kept private": it's seen there, just not sold.
+    { label: "Shared as", value: intent === "save" && s.shareToNewsfeed ? SHARED_ON_INNOVATIONS : SHARED_AS[intent] },
     { label: "Blockchain", value: NETWORKS.find((n) => n.value === s.network)?.label ?? s.network },
     { label: "Collection", value: s.collection || "Not chosen" },
     { label: "Minting", value: type === "instant" ? "Instant — on chain now" : "Lazy — a free signature" },
@@ -125,7 +133,10 @@ export function StepReview({
   mintError,
   onBack,
   onSign,
+  sharing = false,
 }: {
+  /** Opened to share a Draft on Innovations: the words say share. */
+  sharing?: boolean;
   state: MintState;
   /** The engineering record, read back. */
   project: { id: string; name: string; description: string; detail: string };
@@ -161,7 +172,7 @@ export function StepReview({
   );
   const stepsId = React.useId();
   const canGo = !missing && !minting && ladder.ok;
-  const cta = commitCtaLabel(intent, type, { last: true, fromPreview: false, innovations: state.shareToNewsfeed });
+  const cta = sharing ? SHARE_CTA : commitCtaLabel(intent, type, { last: true, fromPreview: false, innovations: state.shareToNewsfeed });
   const { readiness, gated } = gate;
   const counts = readiness.counts;
   const videoCount = videoCountOf(readiness);
@@ -171,7 +182,9 @@ export function StepReview({
   // …once every video is in generation (owner, same day); one never started holds the signature.
   const startBlocker = gated ? videosStartBlockerOf(readiness) : null;
   const videosLine = !gated
-    ? VIDEOS_OPTIONAL
+    ? intent === "save" && state.shareToNewsfeed
+      ? VIDEOS_FOR_POST
+      : VIDEOS_OPTIONAL
     : startBlocker
       ? startBlocker
       : videosBlocker
@@ -181,7 +194,7 @@ export function StepReview({
   return (
     <BriefCard
       title="Review and sign"
-      description={SUB_BY_INTENT[intent]}
+      description={sharing ? SHARE_SUB : SUB_BY_INTENT[intent]}
       descriptionClassName="text-md text-text-secondary"
       onBack={minting ? undefined : onBack}
     >
