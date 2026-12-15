@@ -71,7 +71,7 @@ import { useHeldItems } from "../project-earn/video/held";
 import { useCreateHistory } from "@/lib/create/history";
 import { postIdOfProject } from "@/lib/innovations/slug";
 import { deletePlanOf, matchesTypedName } from "@/lib/manual/delete-plan";
-import { earnHref, earnMintHref, publishHrefOf, publishOptionsOf, type PublishIntent } from "@/lib/manual/earn-route";
+import { earnHref, earnShareMintHref, publishHrefOf, publishOptionsOf, type PublishIntent } from "@/lib/manual/earn-route";
 import { editorWorkOfProject } from "@/lib/manual/editor-work";
 import { readJourney } from "@/lib/manual/journey-store";
 import type { ReadinessPurpose } from "@/lib/manual/p2-types";
@@ -181,7 +181,7 @@ function MenuSheet({ open, onClose, onSheet }: { open: boolean; onClose: () => v
         description="Minting keeps your name on it before anyone sees it. Then share it to Feed."
         actions={
           <>
-            <Button size="xl" className="w-full" onClick={() => router.push(phoneHrefOf(earnMintHref(project.id, "save")) ?? "/m/projects")}>
+            <Button size="xl" className="w-full" onClick={() => router.push(phoneHrefOf(earnShareMintHref(project.id)) ?? "/m/projects")}>
               Go to mint
             </Button>
           </>

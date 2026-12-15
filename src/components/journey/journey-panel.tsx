@@ -22,13 +22,11 @@ import {
   journeyHeadline,
   nextPrizeStage,
   settledOf,
-  titleOf,
   type JourneyFacts,
+  type JourneyPickTrack,
   type JourneyStage,
   type JourneyStep,
 } from "@/lib/journey/steps";
-import { earnHref } from "@/lib/manual/earn-route";
-import { journeyOpenHref } from "@/lib/journey/open";
 import { cn } from "@/lib/utils";
 import type { Journey } from "./use-journey";
 
@@ -42,38 +40,41 @@ export const DISPLAY = "font-[family-name:var(--font-family-display)] font-extra
 const NODE_HOVER =
   "transition-colors duration-interaction group-hover:text-[color:var(--color-white)] group-hover:ring-[color:color-mix(in_srgb,var(--color-white)_calc(var(--opacity-overlay)*100%),transparent)]";
 
-/** A step's button: a page to go to, the prompt box to focus, or (on the phone) a step only the
- *  website has a screen for. */
-export type JourneyAction = { label: string; href: string } | { label: string; focus: true } | { label: string; web: true };
+/** A step's button: a page to go to (with a line of what to do there), the prompt box to focus, or
+ *  (on the phone) a step only the website has a screen for. */
+export type JourneyAction = { label: string; href: string; how?: string } | { label: string; focus: true } | { label: string; web: true };
 
-/** Where a step's button goes. `phone`: the phone app's own screens. */
+/** Where a step's button goes. `phone`: the phone app's own screens. A step about one of the user's
+ *  projects goes to My projects, where the user picks which one, since any of them counts (owner
+ *  2026-12-15: "with 3 projects, which one would I take? send me to My projects"); a line under the
+ *  button says what to do there. */
 export function actionOf(step: JourneyStep, f: JourneyFacts, phone: boolean): JourneyAction {
-  const page = (id: string, web: string, m: string) => (phone ? `/m/projects/${encodeURIComponent(id)}${m}` : web);
-  const project = (id: string, tab: string) => `/projects/${encodeURIComponent(id)}?tab=${tab}`;
   // Nothing built yet, or every built project already counted: the next step starts with an idea.
   const idea: JourneyAction = { label: f.builtInOneProject > 0 ? "Start a new idea" : "Write your idea", focus: true };
   const webOnly = (label: string): JourneyAction => ({ label, web: true });
+  const myProjects = (track: JourneyPickTrack, how: string): JourneyAction =>
+    f.picks[track].length === 0 ? idea : { label: "Choose a project", href: phone ? "/m/projects" : "/projects", how };
   switch (step.track) {
     case "build":
-      return step.goal > 1 && f.lead ? { label: "Add a product", href: page(f.lead.id, journeyOpenHref(f.lead.id, "add-product"), "") } : idea;
+      return step.goal === 1 ? idea : myProjects("build", "Open a project, then Add a product.");
     case "share":
-      return f.toShare ? { label: `Share ${f.toShare.name}`, href: page(f.toShare.id, journeyOpenHref(f.toShare.id, "share"), "?sheet=share") } : idea;
+      return myProjects("share", phone ? "Open a project, then ⋯ › Share to Feed." : "Open a project, then ⋯ › Share to Innovations.");
     case "public":
-      return f.toList ? { label: `List ${f.toList.name}`, href: page(f.toList.id, earnHref(f.toList.id, "sell"), "") } : idea;
+      return myProjects("public", phone ? "Open a project, then Earn › Sell." : "Open a project, then Publish, or Earn › Sell.");
     case "profile":
       return { label: "Complete your profile", href: phone ? "/m/profile/edit" : "/creators/me?edit=1" };
     case "businessPlan":
-      if (!f.toPlan) return idea;
-      return phone ? webOnly("Write a business plan") : { label: "Write a business plan", href: `/projects/${encodeURIComponent(f.toPlan.id)}/business-plan` };
+      if (phone) return f.picks.businessPlan.length > 0 ? webOnly("Write a business plan") : idea;
+      return myProjects("businessPlan", "Open a project, then Generate business plan.");
     case "comment":
       return { label: "Find a project to comment on", href: phone ? "/m" : "/innovations" };
     case "network":
-      return f.lead ? { label: "Connect your products", href: page(f.lead.id, project(f.lead.id, "network"), "/network") } : idea;
+      return myProjects("network", phone ? "Open a project, then Network." : "Open a project, then its Network tab.");
     case "quote":
       return phone ? webOnly("Ask for a quote") : { label: "Ask for a quote", href: "/manufacturing" };
     case "pictures":
-      if (!f.lead) return idea;
-      return phone ? webOnly("Add your own pictures") : { label: "Add your own pictures", href: project(f.lead.id, "media") };
+      if (phone) return f.picks.pictures.length > 0 ? webOnly("Add your own pictures") : idea;
+      return myProjects("pictures", "Open a project, then its Media tab.");
   }
 }
 
@@ -394,7 +395,7 @@ export function JourneyPanel({
                     )}
                   >
                     <span className="sr-only">{locked ? "Locked: " : isDone ? "Done: " : cur ? "Next: " : "To do: "}</span>
-                    {titleOf(st, facts)}
+                    {st.title}
                   </span>
                   {!locked && !isDone && st.goal > 1 && (
                     <span className="shrink-0 text-sm leading-md text-text-tertiary">
@@ -436,9 +437,12 @@ export function JourneyPanel({
             </button>
           ) : action ? (
             "href" in action ? (
-              <Link href={action.href} onClick={() => onAct(action)} className={cn(buttonVariants({ hierarchy: "primary", size: "lg" }), "mt-6 w-full")}>
-                {action.label}
-              </Link>
+              <>
+                <Link href={action.href} onClick={() => onAct(action)} className={cn(buttonVariants({ hierarchy: "primary", size: "lg" }), "mt-6 w-full")}>
+                  {action.label}
+                </Link>
+                {action.how && <p className="m-0 mt-3 text-center text-sm leading-xs text-text-tertiary">{action.how}</p>}
+              </>
             ) : "web" in action ? (
               <p className="m-0 mt-6 text-sm leading-xs text-text-tertiary">{action.label} on the IDEEZA website, on a computer.</p>
             ) : (

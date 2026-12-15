@@ -44,24 +44,26 @@ export type JourneyStepId =
   | "quote"
   | "pictures";
 
-/** A project the journey names in a step's words or links to. */
+/** A project the journey links to. */
 export type JourneyRef = { id: string; name: string };
+
+/** A project that could still move a step, with its built products. */
+export type JourneyPick = JourneyRef & { built: number };
+
+/** The steps about one of the user's projects (their button goes to My projects). */
+export type JourneyPickTrack = "build" | "share" | "public" | "businessPlan" | "network" | "pictures";
 
 /** What the journey reads of the user's own work (never the demo projects, never one bought whole). */
 export type JourneyFacts = {
   /** The most products with a finished build in one of the user's projects. */
   builtInOneProject: number;
-  /** The project those builds belong to (its name leads the product steps). */
+  /** The project those builds belong to. */
   lead: JourneyRef | null;
   /** The user's projects shared on Innovations. */
   sharedProjects: number;
   /** The user's projects out in public: listed, paused, sold or given, or with a copy on sale.
    *  Keep private never counts. */
   publicProjects: number;
-  /** A built project not on Innovations yet (the lead first), for the share steps' button. */
-  toShare: JourneyRef | null;
-  /** A built project not out in public yet (the lead first), for the listing steps' button. */
-  toList: JourneyRef | null;
   /** 1 once the profile has a photo and a few lines about you. */
   profile: number;
   /** The user's projects with a business plan written. */
@@ -74,8 +76,9 @@ export type JourneyFacts = {
   quotes: number;
   /** The user's projects with pictures of their own on Media. */
   pictures: number;
-  /** A project without a business plan (the lead first), for that step's button. */
-  toPlan: JourneyRef | null;
+  /** For each step about a project, every project that could still move it (the lead first). Any
+   *  of them counts; with none left, the step's button starts a new idea instead. */
+  picks: Record<JourneyPickTrack, JourneyPick[]>;
 };
 
 /** The lines a step counts along: the prize stages' three, and one for each small feature. */
@@ -86,8 +89,7 @@ export type JourneyStep = {
   track: JourneyTrack;
   /** How far the track has to get: products in one project, or projects shared / public, or 1. */
   goal: number;
-  /** The step in the app's words; `{name}` is the lead project's name, `{toPlan}` the project its
-   *  business plan step points at. */
+  /** The step in the app's words. It never names a project: any of the user's projects counts. */
   title: string;
   /** The step in a few words (the pill's second line, "Next: …"). */
   short: string;
@@ -144,8 +146,8 @@ export const JOURNEY_STAGES: readonly JourneyStage[] = [
     prize: 150,
     steps: [
       step("build", "build", 1, "Build your first product", "Build your first product"),
-      step("share", "share", 1, "Share it on Innovations", "Share it on Innovations"),
-      step("goPublic", "public", 1, "List it, or give it to the community", "List or give a project"),
+      step("share", "share", 1, "Share a project on Innovations", "Share a project"),
+      step("goPublic", "public", 1, "List a project, or give it to the community", "List or give a project"),
     ],
   },
   {
@@ -154,7 +156,7 @@ export const JOURNEY_STAGES: readonly JourneyStage[] = [
     prize: 0,
     steps: [
       step("profile", "profile", 1, "Add a photo and a few lines about you", "Complete your profile"),
-      step("businessPlan", "businessPlan", 1, "Write a business plan for {toPlan}", "Write a business plan"),
+      step("businessPlan", "businessPlan", 1, "Write a business plan for a project", "Write a business plan"),
       step("comment", "comment", 1, "Comment on another creator's project", "Comment on a project"),
     ],
   },
@@ -164,7 +166,7 @@ export const JOURNEY_STAGES: readonly JourneyStage[] = [
     prize: 200,
     feeFree: true,
     steps: [
-      step("secondProduct", "build", 2, "Add a second product to {name}", "Add a second product"),
+      step("secondProduct", "build", 2, "Add a second product to a project", "Add a second product"),
       step("shareTwo", "share", 2, "Share 2 projects on Innovations", "Share 2 projects"),
       step("publicTwo", "public", 2, "List or give 2 projects", "List or give 2 projects"),
     ],
@@ -174,7 +176,7 @@ export const JOURNEY_STAGES: readonly JourneyStage[] = [
     name: "Go further",
     prize: 0,
     steps: [
-      step("network", "network", 1, "Connect {name}'s products in a network", "Connect your products"),
+      step("network", "network", 1, "Connect a project's products in a network", "Connect your products"),
       step("quote", "quote", 1, "Ask a manufacturer for a quote", "Ask for a quote"),
       step("pictures", "pictures", 1, "Add pictures of your own to a project's Media", "Add your own pictures"),
     ],
@@ -186,7 +188,7 @@ export const JOURNEY_STAGES: readonly JourneyStage[] = [
     coupon: true,
     badge: true,
     steps: [
-      step("thirdProduct", "build", 3, "Add a third product to {name}", "Add a third product"),
+      step("thirdProduct", "build", 3, "Add a third product to a project", "Add a third product"),
       step("shareThree", "share", 3, "Share 3 projects on Innovations", "Share 3 projects"),
       step("publicFour", "public", 4, "List or give 4 projects", "List or give 4 projects"),
     ],
@@ -285,9 +287,6 @@ export function doneCount(f: JourneyFacts): number {
   return JOURNEY_STAGES.filter((s) => isOpen(s, f)).reduce((n, s) => n + s.steps.filter((st) => st.done(f)).length, 0);
 }
 
-export function titleOf(step: JourneyStep, f: JourneyFacts): string {
-  return step.title.replace("{name}", f.lead?.name || "a project").replace("{toPlan}", f.toPlan?.name || "a project");
-}
 
 /** A stage is settled once it needs nothing more: a prize stage claimed (or done before the journey
  *  counted the account), a stage without a prize done. */

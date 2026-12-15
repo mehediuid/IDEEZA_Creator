@@ -11,7 +11,6 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 const S = await import("../../.tmp-test/lib/journey/steps.js");
 const F = await import("../../.tmp-test/lib/journey/facts.js");
-const O = await import("../../.tmp-test/lib/journey/open.js");
 const R = await import("../../.tmp-test/lib/journey/rewards.js");
 const C = await import("../../.tmp-test/lib/create/coupons.js");
 const P = await import("../../.tmp-test/lib/market/purchase.js");
@@ -60,15 +59,31 @@ test("a new account starts on Stage 1 with nothing done, 1,000 to earn", () => {
   assert.deepEqual(Object.keys(rec.opened), ["1"], "only Stage 1 is open");
 });
 
-test("the lead project leads the product steps; the business plan step names a project without one", () => {
-  const f = F.journeyFactsOf([proj("a", { built: 1 }), proj("b", { built: 2, shared: true, businessPlan: true })]);
+test("a step never names one project: any of the user's projects counts, and the button offers each one that could move it", () => {
+  // Owner 2026-12-15: sharing another project than the one the button named counts too, so no
+  // step's words name a project.
+  for (const st of S.JOURNEY_STAGES.flatMap((x) => x.steps)) assert.doesNotMatch(st.title, /\{|Project /, `${st.id} names no project`);
+  const f = F.journeyFactsOf([proj("a", { built: 1 }), proj("b", { built: 2, shared: true, businessPlan: true }), proj("c", { built: 1 })]);
   assert.equal(f.lead.id, "b");
   assert.equal(f.builtInOneProject, 2);
-  assert.equal(S.titleOf(stage(3).steps[0], f), "Add a second product to Project b");
-  assert.equal(S.titleOf(stage(4).steps[0], f), "Connect Project b's products in a network");
-  assert.equal(S.titleOf(stage(2).steps[1], f), "Write a business plan for Project a", "b has its plan already");
-  assert.deepEqual(f.toShare, { id: "a", name: "Project a" });
-  assert.deepEqual(f.toList, { id: "b", name: "Project b" }, "the lead first");
+  assert.deepEqual(f.picks.build.map((p) => p.id), ["b", "a", "c"], "the lead first, then the others");
+  assert.deepEqual(f.picks.share.map((p) => p.id), ["a", "c"], "every built project not on Innovations yet");
+  assert.deepEqual(f.picks.public.map((p) => p.id), ["b", "a", "c"]);
+  assert.deepEqual(f.picks.businessPlan.map((p) => p.id), ["a", "c"], "b has its plan already");
+  assert.deepEqual(f.picks.network.map((p) => p.id), ["b"], "a network needs two products");
+  // Sharing c, not the lead and not the first offered, finishes the step the same way.
+  const shared = F.journeyFactsOf([proj("a", { built: 1 }), proj("b", { built: 2, businessPlan: true }), proj("c", { built: 1, shared: true })]);
+  assert.equal(stage(1).steps[1].done(shared), true);
+});
+
+test("a step about a project goes to My projects, where the user picks which one (any counts)", () => {
+  // Owner 2026-12-15: "with 3 projects, which one would I take? send me to My projects" — no button
+  // jumps into one project, and no list of projects inside the popover.
+  const panel = readFileSync("src/components/journey/journey-panel.tsx", "utf8");
+  assert.match(panel, /label: "Choose a project", href: phone \? "\/m\/projects" : "\/projects", how/);
+  assert.match(panel, /Open a project, then ⋯ › Share to Innovations\./, "a line under the button says what to do there");
+  assert.doesNotMatch(panel, /journeyOpenHref|earnMintHref|"choose" in action|`Share \$\{|`List \$\{/, "no button names or opens one project");
+  assert.equal(existsSync("src/lib/journey/open.ts"), false, "nothing opens a project's dialog from the journey any more");
 });
 
 test("each prize stage goes further along the same three lines as the one before it", () => {
@@ -244,10 +259,6 @@ test("only Free sees it; after an upgrade it stays until every stage is settled;
   assert.equal(S.hidden(hidden, T0 + 8 * DAY), false);
 });
 
-test("a step's link opens the dialog it needs on the project page, once", () => {
-  assert.equal(O.journeyOpenHref("proj 1", "share"), "/projects/proj%201?journey=share");
-});
-
 test("the New creators row is gone from Innovations (its days were dropped as a reward)", () => {
   assert.equal(existsSync("src/components/newsfeed/new-creators.tsx"), false);
   assert.doesNotMatch(readFileSync("src/components/newsfeed/newsfeed.tsx", "utf8"), /NewCreators/);
@@ -276,4 +287,31 @@ test("a locked stage names the stage right before it, and every stage's box has 
   assert.doesNotMatch(src, /w-\[48px\]/, "the stages without a prize had a box too tight for their name");
   assert.match(src, /on && GLASS,/, "only the picked stage draws a box");
   assert.doesNotMatch(src, /hover:bg-\[/, "a hovered stage's box sat glued to the picked one");
+});
+
+test("sharing a Draft opens the mint made for sharing: titled Share to Innovations, no box to tick, Sign and share", async () => {
+  // Owner 2026-12-15: "I came to share it — why a 'Keep it private' page, and why tick Share to
+  // Innovations again?" A Draft is minted before it goes on Innovations; the page now says share.
+  const route = await import("../../.tmp-test/lib/manual/earn-route.js");
+  assert.equal(route.earnShareMintHref("proj 1"), "/projects/proj%201/earn/mint?intent=save&share=1");
+  const read = (f) => readFileSync(f, "utf8");
+  assert.match(read("src/components/projects/details/project-menu.tsx"), /router\.push\(earnShareMintHref\(project\.id\)\)/, "web ⋯ › Share to Innovations on a Draft");
+  assert.match(read("src/components/mobile/project/sheets.tsx"), /earnShareMintHref\(project\.id\)/, "phone ⋯ › Share to Feed on a Draft");
+  const app = read("src/components/brief/brief-app.tsx");
+  assert.match(app, /\.\.\.\(sharing \? \{ shareToNewsfeed: true \} : null\)/, "the share is already chosen");
+  const details = read("src/components/brief/step-details.tsx");
+  assert.match(details, /title=\{sharing \? SHARE_HEADING : HEADING\[intent\]\}/);
+  assert.match(details, /const SHARE_HEADING = "Share to Innovations";/);
+  assert.match(details, /share=\{!sharing\}/, "no Share to Innovations box when the page was opened to share");
+  assert.match(read("src/components/brief/step-review.tsx"), /const SHARE_CTA = "Sign and share";/);
+  assert.match(read("src/components/mobile/project-earn/mint/mint-steps.tsx"), /const share = sharing \? null :/, "the phone has no Share toggle either");
+  // Every video started before it can be signed (the share dialog's own rule), so the mint never
+  // goes through without the post the user came for.
+  assert.match(app, /const purpose = sharing \? "showcase" :/);
+  assert.match(read("src/components/mobile/project-earn/mint/mint-flow.tsx"), /const purpose = sharing \? "showcase" :/);
+  // Sharing mints it, and a mint takes one of the plan's projects (owner 2026-12-15: "to make it
+  // private it must have room — a plain draft is never shared"): with no room, the limit card,
+  // on the web and on the phone, however the mint was opened.
+  assert.match(read("src/components/brief/mint-page.tsx"), /if \(status === "draft" && room\.full\)/);
+  assert.match(read("src/components/mobile/project-earn/mint/mint-screen.tsx"), /if \(view\.summary\.status === "draft" && room\.full\)[\s\S]*<PublishLimitCard/);
 });
