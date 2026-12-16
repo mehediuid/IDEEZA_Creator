@@ -13,7 +13,10 @@ export function VideosDialog({ request, onEnd }: { request: VideosRequest; onEnd
   const data = useProjectPageData(request.projectId, "project");
   const close = (done: boolean) => {
     onEnd();
-    if (done) request.announce?.("Every video is ready.");
+    if (done) {
+      const all = data.state === "ready" && data.view.videos.readiness.videos.rules.every((r) => r.ok);
+      request.announce?.(all ? "Every video is ready." : "Every video has started. They keep rendering.");
+    }
     requestAnimationFrame(() => {
       const at = document.activeElement;
       if ((!at || at === document.body) && request.opener?.isConnected) request.opener.focus();

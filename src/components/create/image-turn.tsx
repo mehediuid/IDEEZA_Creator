@@ -240,7 +240,7 @@ export function ImageTurn({
           type="button"
           onClick={onRefine}
           disabled={shortForRender}
-          aria-label={`Refine ${name} — ${CONCEPT_COST} credit`}
+          aria-label={`Refine ${name} — ${CONCEPT_COST} credits`}
           title={
             shortForRender
               ? NO_RENDER
@@ -258,7 +258,7 @@ export function ImageTurn({
           disabled={shortForRender}
           aria-disabled={regenerating || shortForRender}
           aria-pressed={regenerating}
-          aria-label={`Regenerate a fresh take of ${name} — ${CONCEPT_COST} credit`}
+          aria-label={`Regenerate a fresh take of ${name} — ${CONCEPT_COST} credits`}
           title={
             shortForRender
               ? NO_RENDER

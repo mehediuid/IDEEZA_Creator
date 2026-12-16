@@ -67,7 +67,7 @@ import { useProjectRoom } from "@/components/projects/project-limit";
 import { buildMakesNewProject } from "@/lib/create/upsell";
 import { useOnline } from "../kit/states";
 import { postJson } from "@/lib/create/post-json";
-import { RENDER_POLL_CEILING_MS } from "@/lib/create/render-wait";
+import { RENDER_POLL_CEILING_MS, RENDER_POLL_NET_TRIES } from "@/lib/create/render-wait";
 
 const POLL_MS = 2_500;
 /** Longer than the generator's own budget, so the server gives up first (render-wait.ts). */
@@ -89,10 +89,20 @@ class FailedRender extends Error {
 
 async function pollUntilReady(job: string): Promise<string> {
   const deadline = Date.now() + POLL_CEILING_MS;
+  let dropped = 0;
   for (;;) {
     if (Date.now() > deadline) throw new FailedRender("busy");
     await wait(POLL_MS);
-    const res = await fetch(`/api/concept/generate?job=${encodeURIComponent(job)}`);
+    let res: Response;
+    try {
+      res = await fetch(`/api/concept/generate?job=${encodeURIComponent(job)}`);
+    } catch {
+      // The network dropped this poll, not the render: ask again next round (RENDER_POLL_NET_TRIES).
+      dropped += 1;
+      if (dropped >= RENDER_POLL_NET_TRIES) throw new FailedRender("unreachable");
+      continue;
+    }
+    dropped = 0;
     const data = (await res.json().catch(() => ({}))) as { status?: string; imageUrl?: string; reason?: ConceptFailReason };
     if (!res.ok) throw new FailedRender(data.reason);
     if (data.status === "ready" && data.imageUrl) return data.imageUrl;

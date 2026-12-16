@@ -27,9 +27,12 @@ export function liveSubline(intent: Intent, hasClip: boolean): string {
       : "Stored in your library. Pick it up any time.";
 }
 
-/** A Save minted while its videos still render — what happens without you. */
-export function pendingSubline(): string {
-  return "Stored in your library. Its videos keep rendering — you can leave this page.";
+/** Minted while its videos still render — what happens without you. A Give is given the moment it is
+ *  signed (QA 2026-12-15: its done page said "Stored in your library" with the project already Given). */
+export function pendingSubline(intent: Intent = "save"): string {
+  return intent === "give"
+    ? "It's free to use and build on. Its videos keep rendering — you can leave this page."
+    : "Stored in your library. Its videos keep rendering — you can leave this page.";
 }
 
 /** The line in the pending card, while a Save's videos still render. */

@@ -16,7 +16,7 @@ import { ArrowDown01Icon, CheckmarkCircle02Icon, CircleIcon } from "@hugeicons/c
 import { Icon } from "@/components/dashboard/icon";
 import { Button, Radio, SelectMenu, Textarea, TextInput, type SelectOption } from "@/components/ideeza";
 import { ROYALTY_MAX, ROYALTY_MIN, TOKENS_BY_NETWORK, type Network, type Token } from "@/lib/brief/types";
-import { feePercentText, payoutOf } from "@/lib/market/fee";
+import { copyPayoutLineOf } from "@/lib/market/listing-form";
 import {
   NO_INCOME_LINE,
   NOTE_MAX,
@@ -27,7 +27,6 @@ import {
   type SellProblem,
 } from "@/lib/market/sell-flow";
 import type { EditionUse } from "@/lib/market/types";
-import { formatAmount, toMicros } from "@/lib/wallet/money";
 import { cn } from "@/lib/utils";
 import { CheckRow, ERROR, HINT, LABEL, TAP } from "../../editions/create-dialog";
 
@@ -209,13 +208,6 @@ const PROMISES: { field: "leadTime" | "refund" | "seller"; text: string }[] = [
   { field: "seller", text: "I'm the seller: I make, ship and support each one myself. IDEEZA doesn't make or ship it." },
 ];
 
-/** "You get 0.04875 ETH per copy after the 2.5% fee.", once the price reads as one. */
-function payoutLineOf(price: string, token: Token | null): string | null {
-  const micros = toMicros(price.trim());
-  if (!token || micros === null || micros <= BigInt(0)) return null;
-  return `You get ${formatAmount(payoutOf(price.trim()), token)} per copy after the ${feePercentText()} fee.`;
-}
-
 export function PriceStep({
   draft,
   change,
@@ -226,6 +218,7 @@ export function PriceStep({
   uses,
   moreOpen,
   onMoreOpen,
+  feeBps,
 }: StepProps & {
   network: Network;
   /** The track isn't created yet, so Copies is asked. */
@@ -233,6 +226,8 @@ export function PriceStep({
   uses: Choice<EditionUse>[];
   moreOpen: boolean;
   onMoreOpen: (open: boolean) => void;
+  /** The fee on the next sale (0 while the Creator journey's fee-free sale waits). */
+  feeBps?: number;
 }) {
   const tokens: SelectOption<Token>[] = TOKENS_BY_NETWORK[network].map((t) => ({ value: t, label: t }));
   const physical = draft.kind === "physical";
@@ -268,7 +263,7 @@ export function PriceStep({
       <NumberField
         id={`${prefix}-regular`}
         label="Price"
-        hint={payoutLineOf(draft.regular, draft.token)}
+        hint={copyPayoutLineOf(draft.regular, draft.token, feeBps)}
         value={draft.regular}
         onChange={(regular) => change({ regular })}
         error={errOf(problem, "regular")}

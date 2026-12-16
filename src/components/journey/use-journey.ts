@@ -13,12 +13,14 @@ import type { Coupon } from "@/lib/create/coupons";
 import { useCredits } from "@/lib/create/credits";
 import { useCreateHistory } from "@/lib/create/history";
 import { useCreatePlan } from "@/lib/create/plan";
+import { PLANS } from "@/lib/create/plans";
 import { takesPlanSlot } from "@/lib/create/upsell";
 import { COMMENTS_KEY, decodeComments } from "@/lib/innovations/comments-store";
 import { isOwnThread } from "@/lib/innovations/threads";
 import { ME_ID } from "@/lib/innovations/types";
 import { journeyFactsOf, type JourneyProject } from "@/lib/journey/facts";
-import { feeFreeWaiting, liveJourneyCoupon } from "@/lib/journey/rewards";
+import { feeFreeWaiting, liveJourneyCoupon, prizeExpiresAt } from "@/lib/journey/rewards";
+import { IDEEZA_FEE_BPS } from "@/lib/market/fee";
 import {
   claimed as claimedRecord,
   complete,
@@ -37,7 +39,9 @@ import {
   type JourneyRecord,
   type JourneyStage,
 } from "@/lib/journey/steps";
-import { readStoredKey, subscribeStores, useStoredKey, writeStoredKey } from "@/lib/key-store";
+import { parseStored, readStoredKey, subscribeStores, useStoredKey, writeStoredKey } from "@/lib/key-store";
+import { reportedIdParts } from "@/lib/data/reports";
+import { postIdOfProject } from "@/lib/innovations/slug";
 import { readBusinessPlan } from "@/lib/manual/business-plan-store";
 import { decodeManufacturing, MANUFACTURING_KEY } from "@/lib/manufacturing/store";
 import { buildsOf, productsOfProject } from "@/lib/manual/project-read";
@@ -58,6 +62,7 @@ const NO_METADATA: ListingMetadata = { name: "", description: "", products: [], 
 const PUBLIC = new Set(["listed", "paused", "sold", "given"]);
 const COMMENTS_PREFIX = COMMENTS_KEY("");
 const NETWORK_EVENT = "ideeza:network-change";
+const MINE = postIdOfProject("");
 
 export const decodeRecord = recordIn;
 
@@ -73,6 +78,20 @@ export function useJourneyCoupon(): Coupon | null {
   const { sub } = useCreatePlan();
   const [now] = React.useState(() => Date.now());
   return React.useMemo(() => liveJourneyCoupon(record, sub.orders, now), [record, sub.orders, now]);
+}
+
+/** The fee on the user's next sale of `projectId`, for the "Each sale" boxes and payout lines:
+ *  0 while Stage 3's fee-free sale waits and the project is the user's own, else IDEEZA's fee.
+ *  The sale itself reads the same rule (rewards.ts journeyFeeBps). */
+export function useNextSaleFeeBps(projectId: string): number {
+  const { record } = useJourneyRecord();
+  const { data: market } = useMarket();
+  const { projects } = useManualProjects();
+  return React.useMemo(() => {
+    const own = new Set(projects.filter((p) => takesPlanSlot(p.id)).map((p) => p.id));
+    if (!own.has(projectId)) return IDEEZA_FEE_BPS;
+    return feeFreeWaiting(record, market.sales, (id) => own.has(id)) ? 0 : IDEEZA_FEE_BPS;
+  }, [record, market.sales, projects, projectId]);
 }
 
 /** The record as it is now, outside React. */
@@ -114,6 +133,29 @@ function commentsOnOthers(): number {
   return n;
 }
 
+const REPORTED_POSTS_KEY = "ideeza:innovations:reported-posts";
+
+/** Projects reported from any account in this browser (each account keeps the reports it made, and
+ *  a signed-out account's wait under its parked prefix): "mine:<projectId>", or "…#<productId>" for
+ *  one of its products. Until there is moderation, a report is enough to stop it counting. */
+function reportedProjects(): Set<string> {
+  const out = new Set<string>();
+  try {
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (!key?.endsWith(REPORTED_POSTS_KEY)) continue;
+      const { value } = parseStored(window.localStorage.getItem(key));
+      if (!Array.isArray(value)) continue;
+      for (const id of value) {
+        if (typeof id !== "string") continue;
+        const post = reportedIdParts(id).postId;
+        if (post.startsWith(MINE)) out.add(post.slice(MINE.length));
+      }
+    }
+  } catch {}
+  return out;
+}
+
 /** Quote requests sent from the user's own projects (the planted sample work never counts). */
 function quotesFrom(own: ReadonlySet<string>): number {
   const data = decodeManufacturing(readStoredKey(MANUFACTURING_KEY));
@@ -137,6 +179,8 @@ export type Journey = {
   coupon: Coupon | null;
   /** Stage 3's fee-free first sale: still to come, already used, or not won yet. */
   feeFree: "waiting" | "used" | null;
+  /** The account's plan, as the listing step's room line reads it. */
+  plan: { name: string; projects: number };
   /** Adds the stage's prize to the ledger once and records it; false when it can't (not open, not
    *  complete, no prize, already had). */
   claim: (stage: JourneyStage) => boolean;
@@ -167,6 +211,7 @@ export function useJourney(): Journey {
 
   const facts = React.useMemo<JourneyFacts>(() => {
     void tick; // the reads below are of keys without a hook of their own
+    const reported = reportedProjects();
     const rows: JourneyProject[] = own.map((p) => {
       const refs = buildsOf(p, builds);
       const built = productsOfProject(p, refs).filter(
@@ -191,17 +236,22 @@ export function useJourney(): Journey {
         built,
         shared: typeof p.showcasedAt === "number",
         public: PUBLIC.has(status) || copyLive,
-        businessPlan: (readBusinessPlan(p.id)?.versions.length ?? 0) > 0,
+        // A plan with at least one section written (QA 2026-12-15: a run where the writer failed
+        // every section left an empty version, and the step was ticked).
+        businessPlan: (readBusinessPlan(p.id)?.versions ?? []).some((v) => v.sections.some((x) => x.state === "done")),
         network: readNetworks(p.id).some((n) => n.productIds.length >= 2),
         pictures: (mediaIn(p.media)?.pictures.length ?? 0) > 0,
+        reported: reported.has(p.id),
       };
     });
     return journeyFactsOf(rows, {
-      profile: !!photo.url && profile.bio.trim().length > 0,
+      // "A few lines about you": the headline or the About text (QA 2026-12-15: a maker who filled
+      // only the Headline, the form's first box, was never counted).
+      profile: !!photo.url && (profile.bio.trim().length > 0 || profile.headline.trim().length > 0),
       comments: commentsOnOthers(),
       quotes: quotesFrom(new Set(ownIds)),
     });
-  }, [own, ownIds, builds, market, now, tracks, profile.bio, photo.url, tick]);
+  }, [own, ownIds, builds, market, now, tracks, profile.bio, profile.headline, photo.url, tick]);
 
   const ready =
     projectsReady && historyReady && marketReady && planReady && profileReady && photo.hydrated && recordReady && editionsReady && credits.hydrated;
@@ -236,7 +286,7 @@ export function useJourney(): Journey {
       if (!current || stage.prize <= 0 || current.claimed[stage.n] != null) return false;
       if (!isOpen(stage, facts) || !complete(stage, facts)) return false;
       const at = Date.now();
-      credits.grant({ orderId: prizeOrderId(stage), credits: stage.prize, plan: `Creator journey · Stage ${stage.n}`, ts: at, expiresAt: null });
+      credits.grant({ orderId: prizeOrderId(stage), credits: stage.prize, plan: `Creator journey · Stage ${stage.n}`, ts: at, expiresAt: prizeExpiresAt(at) });
       writeStoredKey(JOURNEY_KEY, seenRecord(claimedRecord(current, stage, at), facts));
       return true;
     },
@@ -245,6 +295,10 @@ export function useJourney(): Journey {
 
   const ownSet = React.useMemo(() => new Set(ownIds), [ownIds]);
   const coupon = React.useMemo(() => liveJourneyCoupon(record, sub.orders, now), [record, sub.orders, now]);
+  const plan = React.useMemo(() => {
+    const p = PLANS.find((x) => x.tier === sub.tier) ?? PLANS[0];
+    return { name: p.name, projects: p.projects };
+  }, [sub.tier]);
   const feeFree = record?.claimed[3] == null ? null : feeFreeWaiting(record, market.sales, (id) => ownSet.has(id)) ? "waiting" : "used";
 
   return {
@@ -256,6 +310,7 @@ export function useJourney(): Journey {
     hidden: !!record && isHidden(record, now),
     coupon,
     feeFree,
+    plan,
     claim,
     hide: () => write((r) => hiddenFor(r, Date.now())),
     unhide: () => write((r) => ({ ...r, hiddenUntil: undefined })),

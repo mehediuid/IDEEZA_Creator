@@ -97,3 +97,19 @@ test("DRAW-3: Try again never carries a Free tag (owner 2026-12-08: \"who told y
   // The build card still hides the piece line it shows itself, old wording and new.
   assert.match(read("src/components/ai-workspace/turns.tsx"), /\/: the \.\+ didn't finish\\\. Try\/,/);
 });
+
+test("QA 2026-12-15: a poll the network drops doesn't fail a picture still being drawn", () => {
+  // One dropped poll (a reload, a restart, a phone between masts) turned a render still going on the
+  // server into "didn't come out". Both pages now ask again next round; only RENDER_POLL_NET_TRIES
+  // drops in a row count as unreachable.
+  const wait = readFileSync("src/lib/create/render-wait.ts", "utf8");
+  assert.match(wait, /export const RENDER_POLL_NET_TRIES = 5;/);
+  for (const file of ["src/components/mobile/ai/use-concept-flow.ts", "src/components/create/concept-chat.tsx"]) {
+    const src = readFileSync(file, "utf8");
+    const poll = src.slice(src.indexOf("async function pollUntilReady"), src.indexOf("async function pollUntilReady") + 1200);
+    assert.match(poll, /let dropped = 0;/, file);
+    assert.match(poll, /try \{\s*res = await fetch\(/, file);
+    assert.match(poll, /if \(dropped >= RENDER_POLL_NET_TRIES\) throw new FailedRender\("unreachable"\);/, file);
+    assert.match(poll, /dropped = 0;/, file);
+  }
+});

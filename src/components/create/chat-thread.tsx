@@ -877,7 +877,7 @@ function AddProductSection({
 
   const suggested = available.length > 0 && (
     <div className="flex flex-wrap items-center gap-4">
-      <span className="text-sm text-text-tertiary">Suggested · {CONCEPT_COST} credit each</span>
+      <span className="text-sm text-text-tertiary">Suggested · {CONCEPT_COST} credits each</span>
       {available.map((a) => (
         <button
           key={a.id}
@@ -885,7 +885,7 @@ function AddProductSection({
           data-testid="available-product"
           onClick={() => onAddOffered(a.id)}
           disabled={shortForRender}
-          aria-label={`Add ${a.name} — ${CONCEPT_COST} credit. ${a.why}`}
+          aria-label={`Add ${a.name} — ${CONCEPT_COST} credits. ${a.why}`}
           title={shortForRender ? noCredits : a.why}
           className={chip}
         >
@@ -949,7 +949,7 @@ function AddProductSection({
               ) : (
                 <>
                   <Icon icon={Add01Icon} size={14} />
-                  Add · {CONCEPT_COST} credit
+                  Add · {CONCEPT_COST} credits
                 </>
               )}
             </button>

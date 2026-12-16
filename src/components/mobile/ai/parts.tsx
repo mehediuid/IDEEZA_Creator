@@ -166,8 +166,8 @@ export function CreditsInfoSheet({ open, onClose }: { open: boolean; onClose: ()
   const { hydrated, balance } = useCredits();
   const rows: [string, string][] = [
     ["Reading your idea", "Free"],
-    ["Each concept drawn", `${CONCEPT_COST} credit`],
-    ["Refine or Regenerate", `${CONCEPT_COST} credit each`],
+    ["Each concept drawn", `${CONCEPT_COST} credits`],
+    ["Refine or Regenerate", `${CONCEPT_COST} credits each`],
     ["Edit spec", "Free"],
     ...QUALITIES.map((q): [string, string] => [`Building a product · ${QUALITY_INFO[q].label}`, `${pickCost(defaultPick(q))} credits`]),
     ["Parts list", "Free with every build"],

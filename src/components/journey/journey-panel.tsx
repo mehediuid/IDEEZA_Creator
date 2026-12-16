@@ -12,7 +12,7 @@ import Link from "next/link";
 import { GiftIcon, SquareLock02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { buttonVariants } from "@/components/ideeza";
-import { COUPON_COMES, COUPON_WORDS, FOUNDING_BADGE, couponCheckoutHref, couponLastDay } from "@/lib/journey/rewards";
+import { COUPON_COMES, COUPON_WORDS, FOUNDING_BADGE, PRIZE_LASTS, couponCheckoutHref, couponLastDay, prizeLastsLine, reportedLineOf, roomLineOf } from "@/lib/journey/rewards";
 import {
   JOURNEY_SIGNUP,
   JOURNEY_STAGES,
@@ -22,6 +22,7 @@ import {
   journeyHeadline,
   nextPrizeStage,
   settledOf,
+  stepTitle,
   type JourneyFacts,
   type JourneyPickTrack,
   type JourneyStage,
@@ -65,13 +66,13 @@ export function actionOf(step: JourneyStep, f: JourneyFacts, phone: boolean): Jo
       return { label: "Complete your profile", href: phone ? "/m/profile/edit" : "/creators/me?edit=1" };
     case "businessPlan":
       if (phone) return f.picks.businessPlan.length > 0 ? webOnly("Write a business plan") : idea;
-      return myProjects("businessPlan", "Open a project, then Generate business plan.");
+      return myProjects("businessPlan", "Open a project, then Earn › Business plan.");
     case "comment":
       return { label: "Find a project to comment on", href: phone ? "/m" : "/innovations" };
     case "network":
       return myProjects("network", phone ? "Open a project, then Network." : "Open a project, then its Network tab.");
     case "quote":
-      return phone ? webOnly("Ask for a quote") : { label: "Ask for a quote", href: "/manufacturing" };
+      return phone ? webOnly("Ask for a quote") : myProjects("quote", "Open a project, then ⋯ › Send to manufacturing.");
     case "pictures":
       if (phone) return f.picks.pictures.length > 0 ? webOnly("Add your own pictures") : idea;
       return myProjects("pictures", "Open a project, then its Media tab.");
@@ -323,6 +324,12 @@ export function JourneyPanel({
   const finished = !!celebrate && now.finished;
   const head = journeyHeadline(now);
   const coupon = selected.coupon && !locked ? journey.coupon : null;
+  const claimedAt = rec?.claimed[selected.n];
+  // A prize's credits last 12 months from the claim (owner 2026-12-16): said beside the prize.
+  const lasts = !prize ? null : claimedAt != null ? prizeLastsLine(selected.prize, claimedAt) : done ? null : PRIZE_LASTS;
+  // "Needs room for 4 published projects. Free has 3.": a fact about the step, never a nudge.
+  const room = done ? null : roomLineOf(selected, journey.plan);
+  const reported = done ? null : reportedLineOf(selected, facts.reported);
 
   return (
     <div className="flex flex-col">
@@ -358,6 +365,7 @@ export function JourneyPanel({
             <span className={cn("shrink-0 text-sm", done || locked ? "text-text-tertiary" : "font-semibold text-text-brand")}>{status}</span>
           </div>
           <p className="m-0 text-sm leading-xs text-text-tertiary">{givesOf(selected)}</p>
+          {lasts && <p className="m-0 text-sm leading-xs text-text-tertiary">{lasts}</p>}
           {selected.coupon && locked && <p className="m-0 text-sm leading-xs text-text-tertiary">{COUPON_COMES}</p>}
           <ul className="m-0 mt-6 flex list-none flex-col gap-4 p-0">
             {/* Joining is Stage 1's first line, always done (sign-up's credits are already theirs);
@@ -395,7 +403,7 @@ export function JourneyPanel({
                     )}
                   >
                     <span className="sr-only">{locked ? "Locked: " : isDone ? "Done: " : cur ? "Next: " : "To do: "}</span>
-                    {st.title}
+                    {stepTitle(st, phone)}
                   </span>
                   {!locked && !isDone && st.goal > 1 && (
                     <span className="shrink-0 text-sm leading-md text-text-tertiary">
@@ -406,6 +414,8 @@ export function JourneyPanel({
               );
             })}
           </ul>
+          {room && <p className="m-0 mt-5 text-sm leading-xs text-text-secondary">{room}</p>}
+          {reported && <p className="m-0 mt-5 text-sm leading-xs text-text-secondary">{reported}</p>}
           {/* Stages open one after another, so a locked stage names the one right before it (owner
               2026-12-14: the old line named Stage 1 under every locked stage). */}
           {locked && selected.n > 1 && (

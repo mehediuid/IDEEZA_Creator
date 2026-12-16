@@ -33,6 +33,7 @@ import { useVideoJobs } from "@/components/video-jobs/video-jobs-provider";
 import { MintCostRows, WalletFactLine, useMintShortfall } from "@/components/wallet/mint-cost";
 import { useMint } from "@/components/wallet/use-mint";
 import { useWalletRequest } from "@/components/wallet/wallet-provider";
+import { useNextSaleFeeBps } from "@/components/journey/use-journey";
 import { estimateGas } from "@/lib/brief/gas";
 import type { Network } from "@/lib/brief/types";
 import { bumpMinted } from "@/lib/brief/wallet";
@@ -44,7 +45,6 @@ import { normalizeProjects, PROJECTS_KEY, useManualProjects, type ManualProject 
 import { readinessFactsOf, readinessOf, videoCountOf, videosBlockerOf, videosStartBlockerOf } from "@/lib/manual/readiness";
 import { hold, heldId } from "@/lib/market/held";
 import { heldNoteOf } from "@/lib/video/video-copy";
-import { FEE_LABEL } from "@/lib/market/fee";
 import { createListing, editListing, listingViewOf } from "@/lib/market/listing";
 import {
   COLLECTION_UNKNOWN,
@@ -65,7 +65,7 @@ import {
 import {
   listingInputFromListing,
   listingProblems,
-  listingSummaryRows,
+  eachSaleRowsOf,
   type ListingCtx,
   type ListingInput,
 } from "@/lib/market/listing-form";
@@ -220,7 +220,8 @@ export function ListingDialog({ mode, project, view, brief, now, listing, onClos
   const mints = !editing && mintStatus !== "onChain" && !(mintStatus === "lazyMinted" && input.mintingType === "lazy");
   const shortfall = useMintShortfall(mints ? input.mintingType : "lazy", network ?? "mumbai");
 
-  const ctx: ListingCtx = { mode: editing ? "edit" : "add", now, creatorPct, original: editing ?? undefined };
+  const feeBps = useNextSaleFeeBps(project.id);
+  const ctx: ListingCtx = { mode: editing ? "edit" : "add", now, creatorPct, original: editing ?? undefined, feeBps };
   const problems = listingProblems(input, ctx);
   const firstReason = !network ? NETWORK_UNKNOWN : !input.collection ? COLLECTION_UNKNOWN : problems.first ?? shortfall?.missing ?? null;
 
@@ -386,7 +387,7 @@ export function ListingDialog({ mode, project, view, brief, now, listing, onClos
 
   const title = editing ? "Edit listing" : "Add to marketplace";
   const cta = editing ? (busy ? "Updating…" : "Update") : busy ? "Listing…" : "Add to marketplace";
-  const summary = summaryRows(input, ctx);
+  const summary = eachSaleRowsOf(input, ctx);
 
   return (
     <>
@@ -508,13 +509,6 @@ export function ListingDialog({ mode, project, view, brief, now, listing, onClos
       </ConfirmDialog>
     </>
   );
-}
-
-/** `listingSummaryRows`, except before a Buy-now price is typed: the rate alone, not "0 MATIC". */
-function summaryRows(input: ListingInput, ctx: ListingCtx) {
-  const priced = (toMicros(input.price.trim()) ?? BigInt(0)) > BigInt(0);
-  if (input.type === "buyNow" && !priced) return [{ label: FEE_LABEL, value: "taken from the price of each sale" }];
-  return listingSummaryRows(input, ctx);
 }
 
 /** The cost box's listing row: "Listing (Buy now) · 0.05 MATIC". */

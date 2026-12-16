@@ -35,6 +35,7 @@ import {
   PauseIcon,
   Tag01Icon,
 } from "@hugeicons/core-free-icons";
+import { useNextSaleFeeBps } from "@/components/journey/use-journey";
 import { Icon, type IconValue } from "@/components/dashboard/icon";
 import { TestnetDemoBadge } from "@/components/ideeza";
 import { can } from "@/lib/manual/permissions";
@@ -82,7 +83,8 @@ const LEAD = "m-0 rounded-sm text-md font-semibold text-text-primary outline-non
 export function ListingBody({ project, view, viewer, brief, now, announce }: SlotProps) {
   const stacked = useRailStacked();
   const [dialog, setDialog] = React.useState<Dialog>(null);
-  const card = marketplaceCardOf(view.listing, { bids: view.bids, now });
+  const feeBps = useNextSaleFeeBps(project.id);
+  const card = marketplaceCardOf(view.listing, { bids: view.bids, now, feeBps });
   const listing: Listing | null = "listing" in view.listing ? view.listing.listing : null;
   const manage = can(viewer, "listing.manage", view.canCtx);
   const closeHintId = React.useId();

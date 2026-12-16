@@ -342,7 +342,8 @@ export function expireState(state: CreditsState, now: number): CreditsState {
 }
 
 // A creator journey prize (lib/journey/steps.ts `prizeOrderId`): a grant whose pack names the stage
-// ("Creator journey · Stage 1"), never expiring, shown by that name rather than as plan credits.
+// ("Creator journey · Stage 1"), lasting 12 months from the claim (journey/rewards.ts PRIZE_MONTHS),
+// shown by that name rather than as plan credits.
 export const JOURNEY_ORDER_PREFIX = "journey:";
 export function isJourneyGrant(e: { reason: string; orderId?: string; pack?: string }): boolean {
   return e.reason === "grant" && !!e.pack && !!e.orderId?.startsWith(JOURNEY_ORDER_PREFIX);

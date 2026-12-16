@@ -47,3 +47,8 @@ export function feePercentText(bps = IDEEZA_FEE_BPS): string {
 
 /** "IDEEZA fee (2.5%)" */
 export const FEE_LABEL: string = `IDEEZA fee (${feePercentText()})`;
+
+/** "IDEEZA fee (0%)" at 0 bps: the label for a sale at another rate (the Creator journey's fee-free next sale). */
+export function feeLabelOf(bps = IDEEZA_FEE_BPS): string {
+  return `IDEEZA fee (${feePercentText(bps)})`;
+}

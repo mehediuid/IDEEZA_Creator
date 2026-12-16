@@ -19,8 +19,19 @@ upgrading, the app's limit cards speak there.
 - Only Free sees it. After an upgrade it stays until every stage is settled (N1), so Stage 5 can
   still be claimed.
 - A stage already finished when the journey first counted the account counts, with no prize (N6).
-- Prizes never expire (N4) and are kept in the credit ledger under `journey:stage-n`, so each is
-  added once. Credit history names them "Creator journey · Stage n".
+- A prize's credits last 12 months from the claim (owner 2026-12-16, replacing N4's "never expire"),
+  said beside each prize in the popover ("Credits last 12 months after you claim them.", then "Your
+  150 credits last until 16 Dec 2027."). They are kept in the credit ledger under `journey:stage-n`,
+  so each is added once, and are spent before Free's own credits (earliest expiry first). Credit
+  history names them "Creator journey · Stage n". Prizes claimed before this keep no end date.
+- A reported project (a report on it or one of its products, from any account in this browser)
+  counts for neither sharing nor listing; a stage that needs it waits, and the panel says "… was
+  reported, so it doesn't count here." A prize already claimed stays.
+- While Stage 3's fee-free sale waits, every "Each sale" box and payout line (listing, mint, copies,
+  Sell copies, the live listing card; web and phone) shows 0% for the next sale, with one line on why
+  (`useNextSaleFeeBps`, the sale itself reads the same rule).
+- A stage whose listing step needs more published projects than the plan holds says so plainly:
+  "Needs room for 4 published projects. Free has 3." Nothing more.
 - A record from the three-stage journey is read in five stages: its Stages 1, 2, 3 are now 1, 3, 5.
 
 ## Stages

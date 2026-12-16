@@ -147,10 +147,10 @@ function OldChat({ chatId }: { chatId: string }) {
   const footRight = job
     ? `Build · ${jobCost(job)} credits`
     : setup?.status === "answered"
-      ? `${conceptsDrawn} ${conceptsDrawn === 1 ? "concept" : "concepts"} · ${conceptsDrawn * CONCEPT_COST} ${conceptsDrawn === 1 ? "credit" : "credits"}`
+      ? `${conceptsDrawn} ${conceptsDrawn === 1 ? "concept" : "concepts"} · ${conceptsDrawn * CONCEPT_COST} ${conceptsDrawn * CONCEPT_COST === 1 ? "credit" : "credits"}`
       : asking
-        ? `${1 + picked.size} ${picked.size === 0 ? "concept" : "concepts"} · ${(1 + picked.size) * CONCEPT_COST} ${picked.size === 0 ? "credit" : "credits"}`
-        : "1 credit per concept";
+        ? `${1 + picked.size} ${picked.size === 0 ? "concept" : "concepts"} · ${(1 + picked.size) * CONCEPT_COST} ${(1 + picked.size) * CONCEPT_COST === 1 ? "credit" : "credits"}`
+        : `${CONCEPT_COST} credits per concept`;
 
   const isAnswered = setup?.status === "answered";
   // Image first (the owner's approved sample): once the concepts are on the

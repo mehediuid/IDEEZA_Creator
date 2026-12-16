@@ -9,7 +9,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight01Icon, Coins01Icon, GiftIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { journeyHeadline, stepsToGo, type JourneyStage } from "@/lib/journey/steps";
+import { JOURNEY_STAGES, journeyHeadline, stepsToGo, type JourneyStage } from "@/lib/journey/steps";
 import { cn } from "@/lib/utils";
 import { DISPLAY, JourneyPanel, ON_STAGE, ON_STAGE_SOFT, OrbitBorder, Ring, type JourneyAction } from "./journey-panel";
 import { useJourney, type Journey } from "./use-journey";
@@ -38,6 +38,21 @@ export function pillWords(j: Journey): PillWords {
       chip: "Claim",
       label: `Creator journey: ${n} AI credits are yours to claim`,
       hot: true,
+    };
+  }
+  // Every stage settled: shown only while the last claim's celebration is open (QA 2026-12-15: it read
+  // "earn 0 more AI credits, 0 steps to 500").
+  if (now.finished) {
+    const n = String(JOURNEY_STAGES.length);
+    return {
+      pre: "All ",
+      n,
+      post: " stages done",
+      shortPre: "All ",
+      next: "The creator journey is complete",
+      chip: "",
+      label: `Creator journey: all ${n} stages done`,
+      hot: false,
     };
   }
   // What is still there to earn (a stage finished before the journey counted the account has no prize).
@@ -97,10 +112,16 @@ export function JourneyPill() {
     };
   }, [open]);
 
-  // Escape and a click outside close it; the keyboard goes into it when it opens.
+  // The keyboard goes into it once it is on screen: it renders only after its place is measured, so
+  // focusing it when `open` turns true found nothing and Tab went on behind it.
+  const placed = place !== null;
+  React.useEffect(() => {
+    if (open && placed) panel.current?.focus({ preventScroll: true });
+  }, [open, placed]);
+
+  // Escape and a click outside close it.
   React.useEffect(() => {
     if (!open) return;
-    panel.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
@@ -120,7 +141,9 @@ export function JourneyPill() {
     };
   }, [open, close]);
 
-  if (!journey.show) return null;
+  // The last claim settles the journey, and `show` turns off at once: stay until its celebration
+  // (Stage 5 done, the badge) is closed (QA 2026-12-15: it vanished before it could say so).
+  if (!journey.show && !celebrate) return null;
 
   const words = pillWords(journey);
   const part = journey.now.claimable ? 1 : journey.now.doneInStage / journey.now.stage.steps.length;

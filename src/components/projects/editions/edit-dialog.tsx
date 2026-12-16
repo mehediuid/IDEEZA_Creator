@@ -135,7 +135,7 @@ export function EditDialog({
           <ReadOnlyField label="Number of NFTs" value={String(track.supply.total)} />
         </div>
         <EditionTermsFields network={chain.network} value={input} onChange={change} problem={problem} idPrefix={prefix} />
-        <EachSale input={input} />
+        <EachSale input={input} projectId={projectId} />
       </div>
     </ModalFrame>
   );
