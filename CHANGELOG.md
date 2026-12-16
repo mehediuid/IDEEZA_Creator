@@ -6,9 +6,10 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
-| [CL-126](#cl-126-share-a-draft-the-mint-is-titled-for-sharing-and-it-needs-room-in-the-plan) | Share a Draft: the mint is titled for sharing, and it needs room in the plan | 15 Dec 2026 | Not created yet | Not started |
-| [CL-125](#cl-125-creator-journey-five-stages-that-lead-a-free-creator-to-1000-ai-credits) | Creator journey: five stages that lead a Free creator to 1,000 AI credits | 15 Dec 2026 | Not created yet | Not started |
-| [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow) | AI credits: a product costs 100 at Medium, and plans and packs follow | 15 Dec 2026 | Not created yet | Not started |
+| [CL-127](#cl-127-two-small-fixes-found-while-testing-the-creator-journey-giving-a-project-and-the-videos-dialog) | Two small fixes found while testing the Creator journey: giving a project, and the Videos dialog | 16 Dec 2026 | Not created yet | Not started |
+| [CL-126](#cl-126-share-a-draft-the-mint-is-titled-for-sharing-and-it-needs-room-in-the-plan) | Share a Draft: the mint is titled for sharing, and it needs room in the plan | 15 Dec 2026 · updated 16 Dec | Not created yet | Not started |
+| [CL-125](#cl-125-creator-journey-five-stages-that-lead-a-free-creator-to-1000-ai-credits) | Creator journey: five stages that lead a Free creator to 1,000 AI credits | 15 Dec 2026 · updated 16 Dec | Not created yet | Not started |
+| [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow) | AI credits: a product costs 100 at Medium, and plans and packs follow | 15 Dec 2026 · updated 16 Dec | Not created yet | Not started |
 | [CL-123](#cl-123-contributors-vest-an-owners-share-in-parts-over-time) | Contributors: vest an Owner's share in parts over time | 13 Dec 2026 | Not created yet | Not started |
 | [CL-122](#cl-122-small-fix-a-page-no-longer-scrolls-the-whole-window) | Small fix: a page no longer scrolls the whole window | 13 Dec 2026 | Not created yet | Not started |
 | [CL-121](#cl-121-the-creators-wallet-in-nft-details-and-changing-the-wallet-before-the-mint) | The creator's wallet in NFT details, and changing the wallet before the mint | 13 Dec 2026 | Not created yet | Not started |
@@ -159,9 +160,39 @@ docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 
 ---
 
+## CL-127 Two small fixes found while testing the Creator journey: giving a project, and the Videos dialog
+
+**In the prototype:** 16 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the mint's done page after **Give** (`/projects/{id}/earn/mint?intent=give`, web), and the **Videos** dialog when a step opens it with **Make videos** (for example the mint's Review).
+
+Both were found while walking the whole Creator journey on 15 December 2026. Neither is part of the journey itself.
+
+### What to build
+
+**A given project's done page**
+
+- [ ] A project is given the moment it is signed, even while its videos still render. The done page then reads "Given to the community" with "It's free to use and build on. Its videos keep rendering — you can leave this page." Before, it read "Mint complete" and "Stored in your library. …", though the project was already given.
+- [ ] Its token line reads "Reserved — it exists on chain the first time someone takes it." A listing keeps "Reserved — it exists on chain after its first sale."
+
+**The Videos dialog opened from a step**
+
+- [ ] Its **Continue** opens once every video has started: rendering is enough, the same rule as the step behind it (see [CL-030](#cl-030-ai-videos-start-them-one-after-another-and-sell-while-they-render)). Before, Continue held "Waiting for 1 video to finish" while the step behind it could already be signed.
+- [ ] When the last video starts, it announces "Every video has started. They keep rendering." ("Every video is ready." only when every video is ready.)
+
+### Design
+
+- No new parts: the mint's done page and the Videos dialog as they are.
+
+### Screenshots
+
+Two lines of text and when one button opens, so there are no screenshots.
+
+---
+
 ## CL-126 Share a Draft: the mint is titled for sharing, and it needs room in the plan
 
-**In the prototype:** 15 December 2026 · **Jira:** Not created yet · **Production:** Not started
+**In the prototype:** 15 December 2026, updated 16 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
 **Screen:** a Draft project's ⋯ › **Share to Innovations** (web) and ⋯ › **Share to Feed** (phone app), which open the mint at `/projects/{id}/earn/mint?intent=save&share=1` (phone `/m/projects/{id}/earn/mint?intent=save&share=1`). This changes [CL-082](#cl-082-drafts-you-pick-the-project-when-you-save-and-it-counts-toward-your-plan-only-once-its-published) (where the plan's projects are checked).
 
@@ -172,6 +203,7 @@ A project can only be shared once it is minted. The mint makes it Private, and a
 - [ ] On a Draft, ⋯ › Share to Innovations reads "Minted first, then shared" under its name and opens the mint made for sharing. On the phone, ⋯ › Share to Feed · Mint it first › **Go to mint** opens the same.
 - [ ] **Details:** title "Share to Innovations" and the line "It goes on Innovations once you sign. A draft is minted first, so your name stays on it; it isn't for sale until you sell it." Then chain, collection, "I confirm I am the rightful owner of this idea" and the story box, already open. There is no Share to Innovations box to tick: the share is already chosen.
 - [ ] **Phone Details:** title "Share to Feed" and the line "A draft is minted first, so your name stays on it. Nothing of it is for sale, so the post shows on your Timeline; it joins the Feed once it's for sale." There is no Share toggle.
+- [ ] Details also says when the post goes up, the same rule Review shows: "It goes on Innovations once every product has a video. Start them before you sign; the post waits until they're ready." (phone: "It's shared once every product has a video. Start them before you sign; the post waits until they're ready.")
 - [ ] **Review:** "Check what goes on Innovations, then sign once in your wallet — it's free." (phone: "Check what you're sharing, …"). Shared as reads "On Innovations, not for sale". The button reads **Sign and share**.
 - [ ] Every video must be started before it can be signed, the same rule as the share dialog: "Start every video first: {names} haven't started yet." with **Make videos**. A video still rendering doesn't stop the signature; the post waits for it.
 - [ ] **Done:** "Shared on Innovations" with "Anyone can see it on Innovations. It isn't for sale until you sell it." If a video is still being made, it reads "Minted · your post waits for videos" with "It goes on Innovations by itself when every video is ready — we'll tell you." The phone reads "Shared to your Timeline", or "Minted · your post waits for videos".
@@ -192,7 +224,7 @@ A project can only be shared once it is minted. The mint makes it Private, and a
 
 ## CL-125 Creator journey: five stages that lead a Free creator to 1,000 AI credits
 
-**In the prototype:** 15 December 2026 · **Jira:** Not created yet · **Production:** Not started
+**In the prototype:** 15 December 2026, updated 16 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
 **Screen:** Home (`/`), a small card in the hero's top-right corner that opens a panel; the phone app's AI tab (`/m/ai`), a pill in the top bar that opens the same panel in a bottom sheet. Also: the checkout (`?coupon=`), the project limit card (web Publish dialog and mint page, phone Publish sheet), the own profile (web and phone) and the Creator block of the user's own listings.
 
@@ -217,6 +249,8 @@ A push from IDEEZA's side for Free users: five stages of three steps that lead a
 
 - [ ] No step names a project: any of the user's own projects counts. "A second/third product to a project" counts the project with the most finished products; a product counts once every piece of its build is ready.
 - [ ] "List or give" counts a project that is listed, paused, sold or given, or has a copy on sale. Keep private never counts. Free publishes 3 projects, so Stage 5's fourth listing meets Free's own limit card.
+- [ ] A project that has been reported (a report on the project or on one of its products) counts for neither sharing nor listing. Until there is moderation, a report is enough. While it keeps a step from being done, the stage says "{project} was reported, so it doesn't count here."
+- [ ] "Add a photo and a few lines about you" is done with a profile photo and either a Headline or About text. "Write a business plan for a project" is done once at least one section of a plan is written; a run where every section failed doesn't count.
 - [ ] Steps complete from what the user really does, never from a tick, and count in any order inside an open stage. The demo's planted projects, shares and bought projects never count.
 - [ ] A stage opens when every stage before it has its three steps done (not when a prize is claimed). A locked stage still shows its steps, greyed with a lock, and "Opens when Stage {n−1} is done." Work done earlier counts the moment its stage opens.
 - [ ] A stage that was already done when the journey first counted the account shows as "Done earlier", with no prize.
@@ -233,25 +267,32 @@ A push from IDEEZA's side for Free users: five stages of three steps that lead a
 
 - [ ] Head: "Creator journey · Stage {n} of 5" and "1,000 AI credits · 150 already yours from sign-up". Then the path: the five stages as tabs on one line, evenly spaced (← → Home End move between them). Prize stages show their credits and number; Stages 2 and 4 a small mark and their number. The stage in view is spelled "Stage {n}" inside the only box on the path; hovering another stage lights its mark and number, never a second box. Done stages show a tick, locked stages a lock.
 - [ ] It opens on the stage the user is on. Body: "Stage {n} · {name}", what it gives, and on the right "Almost there: 1 step left", "{n} steps left", "Ready to claim", "Claimed", "Done earlier" or "Locked". Then the three steps (ticked and struck through when done; the next one with a gift icon, bold) and one button to the next step, or **Claim {n} credits**.
-- [ ] A step about a project (add a product, share, list or give, business plan, network, pictures) has the button **Choose a project**: it opens My projects, where the user picks any project, and never jumps into one project for them. One line under the button says what to do there: "Open a project, then Add a product.", "Open a project, then ⋯ › Share to Innovations.", "Open a project, then Publish, or Earn › Sell.", "Open a project, then Generate business plan.", "Open a project, then its Network tab.", "Open a project, then its Media tab." With no project left that could move the step, the button is **Start a new idea** (it puts the cursor in Home's idea box).
-- [ ] The other buttons: Complete your profile opens Edit profile, a comment opens Innovations, the quote opens Manufacturing, Write your idea puts the cursor in Home's idea box.
-- [ ] **Claim** adds the credits at once and the head turns into "Stage {n} done · +{n} AI credits added" while the next stage opens below. Each prize is added once, never expires, and Credit history names it "Creator journey · Stage {n}".
-- [ ] Foot: "Each stage opens the next. Every feature stays open." and **Hide for 7 days**. Escape or a click outside closes the panel and puts the focus back on the card.
+- [ ] Under what a prize stage gives: "Credits last 12 months after you claim them." until it is claimed, then "Your {n} credits last until {date}." (e.g. "Your 150 credits last until 16 Dec 2027.").
+- [ ] A step about a project (add a product, share, list or give, business plan, quote, network, pictures) has the button **Choose a project**: it opens My projects, where the user picks any project, and never jumps into one project for them. One line under the button says what to do there: "Open a project, then Add a product.", "Open a project, then ⋯ › Share to Innovations.", "Open a project, then Publish, or Earn › Sell.", "Open a project, then Earn › Business plan.", "Open a project, then ⋯ › Send to manufacturing.", "Open a project, then its Network tab.", "Open a project, then its Media tab." With no project left that could move the step, the button is **Start a new idea** (it puts the cursor in Home's idea box).
+- [ ] The other buttons: Complete your profile opens Edit profile, a comment opens Innovations, Write your idea puts the cursor in Home's idea box.
+- [ ] **Claim** adds the credits at once and the head turns into "Stage {n} done · +{n} AI credits added" while the next stage opens below. Each prize is added once and lasts 12 months from the claim; prize credits are spent before Free's own, the soonest to run out first. Credit history names it "Creator journey · Stage {n}". Prizes claimed before this rule keep no end date.
+- [ ] The last claim (Stage 5) keeps the card and the panel on screen until its celebration is closed; meanwhile the card reads "All 5 stages done" and "The creator journey is complete". Then the journey goes away.
+- [ ] Foot: "Each stage opens the next. Every feature stays open." and **Hide for 7 days**. When the panel opens, the keyboard focus goes into it; Escape or a click outside closes it and puts the focus back on the card.
 
 **Phone app**
 
 - [ ] A smaller pill in the AI tab's top bar beside ⋯: the ring and "Earn 1,000" ("Claim 150" while a prize waits; hidden, the ring alone). It opens the same panel in a bottom sheet titled "Creator journey".
 - [ ] Steps whose screens are only on the website (business plan, quote, pictures) say so in place of a button: "… on the IDEEZA website, on a computer."
+- [ ] The share steps say "to your Feed": "Share a project to your Feed", "Share 2 projects to your Feed", "Share 3 projects to your Feed".
 - [ ] **Choose a project** opens the phone's My projects; its lines say "Open a project, then ⋯ › Share to Feed.", "Open a project, then Earn › Sell.", "Open a project, then Network."
 
 **Rewards besides credits**
 
 - [ ] **Stage 3, no IDEEZA fee on the first sale:** after the Stage 3 claim, the first sale of the user's own project keeps the whole price (the 2.5% IDEEZA fee is 0 for that one sale). After the claim Stage 3 says "Your next sale keeps the whole price: IDEEZA takes no fee from it.", and once used "Your first sale kept the whole price: no IDEEZA fee."
-- [ ] **Stage 5, a coupon the moment it opens:** JOURNEY50, 50% off the first month of Tinkerer, billed monthly only, for 30 days from the day Stage 5 opened, once per account, one discount per order like every plan coupon. Before Stage 5 opens its panel says "When it opens, a coupon: 50% off your first month of Tinkerer."; once open, a coupon box with **Use it**, which opens the checkout with the code typed in.
+- [ ] While it waits, every place that shows what a sale of the user's own project pays shows the next sale at 0%. The Each sale boxes read "IDEEZA fee (0%)" with the line "Your next sale keeps the whole price, a Creator journey prize. Sales after it pay 2.5%."; Sell copies' line under the price reads e.g. "You get all 0.05 ETH on your next sale, a Creator journey prize. After it, 0.04875 ETH per copy after the 2.5% IDEEZA fee."; an auction reads "You receive the whole winning bid". Web: the listing dialog, the mint's Review, the copies list and its edit, Sell copies, the project rail's live listing card. Phone: the listing form, the mint, a copy's edit, Sell copies, the Main NFT card.
+- [ ] A Buy now of the user's own listing takes it, as an auction close does.
+- [ ] **Stage 5, a coupon the moment it opens:** JOURNEY50, 50% off the first month of Tinkerer, billed monthly only, for 30 days from the day Stage 5 opened, once per account, one discount per order like every plan coupon. Before Stage 5 opens its panel says "When it opens, a coupon: 50% off your first month of Tinkerer."; once open, a coupon box with **Use it**, which opens the checkout with the code typed in. Once a Tinkerer plan has started, the box goes away (the coupon is for a first month).
+- [ ] When the welcome offer takes off as much as the coupon or more, the checkout keeps the welcome offer and says "Your welcome offer already saves as much ($x). One discount per order, so this coupon isn't added." ("more" when it saves more).
+- [ ] Stage 5 says "Needs room for 4 published projects. Free has 3." while the user's plan publishes fewer than 4. The plan's name and number follow the plan. It is a fact about the step: no button, no plan pitch.
 - [ ] While the coupon works, the project limit card names it: "+2 with Tinkerer", "Tinkerer gives you 5. Your coupon JOURNEY50 takes 50% off your first month of Tinkerer, until {date}." and the button **Update plan · 5 projects · first month 50% off** (to the checkout with the code).
 - [ ] **Stage 5 claimed, the badge:** "Founding creator" (a brand badge with an award icon) beside the name on the user's own profile (web and phone) and in the Creator block of their own listings.
 
-**Prototype only (nothing to build):** the only sale of your own project that happens in your own browser is closing an auction, so that is where the fee-free sale is taken in the prototype; buy-now sales come from other accounts.
+**Prototype only (nothing to build):** in the prototype a sale of your own project happens in your own browser only when you close an auction or buy your listing from another account here, so those are where the fee-free sale is taken. In the prototype a report is read from every account in the browser.
 
 ### Design
 
@@ -264,23 +305,27 @@ A push from IDEEZA's side for Free users: five stages of three steps that lead a
 
 ![Home with the Creator journey card in the top-right corner: coins ring, "Earn 1,000 AI credits", "Next: List or give a project" and ›, beside the heading "What will you build today?"](docs/changelog/2026-12-15-journey-card-after.png)
 
-![The panel open on Stage 1: head "Creator journey · Stage 1 of 5", "1,000 AI credits · 150 already yours from sign-up", the path 150 (Stage 1 in the box), 2, 200, 4, 500; body "Stage 1 · First product", "Almost there: 1 step left", Join IDEEZA, Build your first product and Share a project on Innovations ticked, "List a project, or give it to the community" next, button Choose a project with "Open a project, then Publish, or Earn › Sell." under it, Hide for 7 days](docs/changelog/2026-12-15-journey-stage1-after.png)
+![The panel open on Stage 1: head "Creator journey · Stage 1 of 5", "1,000 AI credits · 150 already yours from sign-up", the path 150 (Stage 1 in the box), 2, 200, 4, 500; body "Stage 1 · First product", "Almost there: 1 step left", "150 credits", "Credits last 12 months after you claim them.", Join IDEEZA, Build your first product and Share a project on Innovations ticked, "List a project, or give it to the community" next, button Choose a project with "Open a project, then Publish, or Earn › Sell." under it, Hide for 7 days](docs/changelog/2026-12-15-journey-stage1-after.png)
 
 ![Stage 1 done: the card reads "150 AI credits are yours · Stage 1 is done" with a white Claim; the panel says Ready to claim, all four lines ticked, button Claim 150 credits](docs/changelog/2026-12-15-journey-claim-after.png)
 
 ![After Claim: head "Stage 1 done · +150 AI credits added", Stage 1 ticked on the path and Stage 2 in the box; "Stage 2 · Ready to sell", "3 steps left", "No prize here. It opens Stage 3: 200 credits.", steps Add a photo and a few lines about you, Write a business plan for a project, Comment on another creator's project, button Complete your profile; the card now reads "Earn 700 more AI credits · Next: Complete your profile"](docs/changelog/2026-12-15-journey-claimed-after.png)
 
-![Stage 3 picked while locked: "Stage 3 · Grow", Locked, "200 credits, and no IDEEZA fee on your first sale", three greyed steps (Add a second product to a project, Share 2 projects on Innovations, List or give 2 projects) and "Opens when Stage 2 is done."](docs/changelog/2026-12-15-journey-stage3-after.png)
+![Stage 3 picked while locked: "Stage 3 · Grow", Locked, "200 credits, and no IDEEZA fee on your first sale", "Credits last 12 months after you claim them.", three greyed steps (Add a second product to a project, Share 2 projects on Innovations, List or give 2 projects) and "Opens when Stage 2 is done."](docs/changelog/2026-12-15-journey-stage3-after.png)
 
-![Stage 5 picked while locked: "Stage 5 · Creator", Locked, "500 credits, and a Founding creator badge on your profile", "When it opens, a coupon: 50% off your first month of Tinkerer.", steps Add a third product to a project, Share 3 projects on Innovations, List or give 4 projects, and "Opens when Stage 4 is done."](docs/changelog/2026-12-15-journey-stage5-after.png)
+![Stage 5 picked while locked: "Stage 5 · Creator", Locked, "500 credits, and a Founding creator badge on your profile", "Credits last 12 months after you claim them.", "When it opens, a coupon: 50% off your first month of Tinkerer.", steps Add a third product to a project, Share 3 projects on Innovations, List or give 4 projects, "Needs room for 4 published projects. Free has 3." and "Opens when Stage 4 is done."](docs/changelog/2026-12-15-journey-stage5-after.png)
 
-![Phone: the AI tab's pill "Earn 1,000" opened as a bottom sheet "Creator journey" with the same head, path and Stage 1 steps, button Choose a project with "Open a project, then Earn › Sell." under it, and Hide for 7 days](docs/changelog/2026-12-15-journey-phone-after.png)
+![Phone: the AI tab's pill "Earn 1,000" opened as a bottom sheet "Creator journey" with the same head and path; Stage 1's steps say "Share a project to your Feed"; button Choose a project with "Open a project, then Earn › Sell." under it, and Hide for 7 days](docs/changelog/2026-12-15-journey-phone-after.png)
+
+![A reported project: Stage 1 shows "2 steps left", Share a project on Innovations as the next step again and "Sleep Ring was reported, so it doesn't count here.", with the button Start a new idea](docs/changelog/2026-12-16-journey-reported-after.png)
+
+![Stage 3's fee-free sale waiting, in Sell physical copies of the whole project: Price 0.05 ETH with "You get all 0.05 ETH on your next sale, a Creator journey prize. After it, 0.04875 ETH per copy after the 2.5% IDEEZA fee." under it](docs/changelog/2026-12-16-journey-fee-free-line-after.png)
 
 ---
 
 ## CL-124 AI credits: a product costs 100 at Medium, and plans and packs follow
 
-**In the prototype:** 15 December 2026 · **Jira:** Not created yet · **Production:** Not started
+**In the prototype:** 15 December 2026, updated 16 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
 **Screen:** Every place that names AI credits: Settings › **Plan & pricing** (`/settings/plan`: plan cards, **Compare plans**, the FAQ; `?tab=credits`: the packs, **Custom amount**, **Credit alerts and limits**), the **Buy credits** dialog, the checkout, the AI workspace (`/ai/<id>`: the Start card, priced changes, Steps and costs), Home's and the phone AI tab's prices, the sidebar's Upgrade card, the website's **Pricing** page and the landing's **Start Free** section, Help (FAQ) and Tutorials. Web and phone.
 
@@ -292,6 +337,8 @@ One credit is worth less than before, so a build costs a bigger number and every
 
 - [ ] A whole product: **70**, **100** or **130** credits at Low, Medium or High quality. The pieces: 3D Module, PCB and Firmware 15, 25 or 35 each by quality; Schematic 15 and Assembly 10 at any quality; the BOM free; Optimize 15. Picking fewer pieces costs less, as before.
 - [ ] The first concept picture comes with the product's price. Every other picture (a refine, a regenerate) costs 15.
+- [ ] Every place that names a picture's price says 15: a suggested companion product ("Suggested · 15 credits each"), Refine and Regenerate, a concept change ("Each change costs 15 credits."), the FAQ ("A concept render (a first draft, a refine or a regenerate) uses 15 credits, …"), Tutorials, and the phone's concept screens.
+- [ ] With some credits left but fewer than a build needs, the line by the prompt reads "This needs 100 credits. You have 50." "You're out of credits." is said only at 0.
 - [ ] A change in the AI workspace is priced by the pieces it redoes, at the quality picked: a new look is 50 at Medium (the picture 15, the 3D Module 25, Assembly 10), a power change 50 (PCB 25, Schematic 15, Assembly 10, the BOM free).
 - [ ] Every sentence that names a build's price says "70, 100 or 130 credits per product, by its Quality". The phone AI tab: "100 credits a product at Medium quality. Nothing is charged until you press Start."
 - [ ] Free and unchanged: Try again on anything that didn't come out, publishing, listing, giving, videos, the passport and 3D printing.
