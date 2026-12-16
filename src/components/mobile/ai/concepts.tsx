@@ -223,7 +223,7 @@ export function ConceptStage({
       <ConceptHero row={row} turn={turn} flow={flow} now={now} onChange={() => onChange(row.productId)} onImage={() => onImage(row.productId)} />
       {!flow.held && (
         <div className="flex flex-col gap-3">
-          {flow.state.available.length > 0 && <p className={T.meta}>Suggested · 1 credit each</p>}
+          {flow.state.available.length > 0 && <p className={T.meta}>Suggested · {CONCEPT_COST} credits each</p>}
           <div className="flex flex-wrap gap-3">
             {flow.state.available.map((c) => (
               <Tag key={c.id} disabled={!flow.canRender || !flow.online} onClick={() => flow.addOffered(c.id)}>
@@ -845,7 +845,7 @@ export function RefineSheet({ flow, turnId, onClose }: { flow: ConceptFlow; turn
         onClose();
       }}
       title={`Refine ${name}`}
-      description={`The result lands as Concept ${label}.${nextIndex} — the original stays. Each change costs 1 credit.`}
+      description={`The result lands as Concept ${label}.${nextIndex} — the original stays. Each change costs ${CONCEPT_COST} credits.`}
     >
       {turn && (
         <>

@@ -18,6 +18,7 @@
 
 import { readJourneyRecord } from "@/components/journey/use-journey";
 import { journeyFeeBps } from "@/lib/journey/rewards";
+import { takesPlanSlot } from "@/lib/create/upsell";
 import * as React from "react";
 import { Banner, Button, ModalFrame } from "@/components/ideeza";
 import { unlistTracksIfLocked } from "@/components/marketplace/purchase-dialog";
@@ -145,7 +146,7 @@ export function CloseAuctionDialog({
         ownership: { creatorPct: split.maker },
         now: at,
         // The creator journey's Stage 3: the first sale after its claim keeps the whole price.
-        feeBps: journeyFeeBps(readJourneyRecord(), m.sales, p.id, (id) => projects.some((x) => x.id === id)),
+        feeBps: journeyFeeBps(readJourneyRecord(), m.sales, p.id, (id) => takesPlanSlot(id) && projects.some((x) => x.id === id)),
       },
     );
     if ("ok" in sale) {

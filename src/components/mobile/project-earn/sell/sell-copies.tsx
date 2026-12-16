@@ -53,7 +53,8 @@ import { phoneProductVideoHref } from "@/lib/manual/phone-earn";
 import { phoneProjectPath } from "@/lib/manual/phone-project";
 import { canCreate, createTrack, editionChainOf, listTrack, wholeNumberOf, type TrackTerms } from "@/lib/market/editions";
 import { readEditions, useEditions } from "@/lib/market/editions-store";
-import { feePercentText, payoutOf } from "@/lib/market/fee";
+import { copyPayoutLineOf } from "@/lib/market/listing-form";
+import { useNextSaleFeeBps } from "@/components/journey/use-journey";
 import {
   ALREADY_ON_SALE,
   draftOf,
@@ -83,7 +84,7 @@ import {
 import type { EditionKind, EditionTrack, EditionUse } from "@/lib/market/types";
 import { withUseWords } from "@/lib/market/phone-sell";
 import { readProjectVideos, useProjectVideos } from "@/lib/video/store";
-import { formatAmount, toMicros } from "@/lib/wallet/money";
+import { formatAmount } from "@/lib/wallet/money";
 import { networkLabelOf } from "@/lib/wallet/request-view";
 import { cn } from "@/lib/utils";
 import { ConfirmSheet } from "../../kit/confirm-sheet";
@@ -117,12 +118,6 @@ function decimal(raw: string): string {
   return dot === -1 ? kept : kept.slice(0, dot + 1) + kept.slice(dot + 1).replace(/\./g, "");
 }
 
-function payoutLineOf(price: string, token: Token | null): string | null {
-  const micros = toMicros(price.trim());
-  if (!token || micros === null || micros <= BigInt(0)) return null;
-  return `You get ${formatAmount(payoutOf(price.trim()), token)} per copy after the ${feePercentText()} IDEEZA fee.`;
-}
-
 export function SellCopiesSheet({
   scope,
   kind,
@@ -147,6 +142,7 @@ export function SellCopiesSheet({
   const { jobs, now } = useVideoJobs();
   const { record: tracks } = useEditions(project.id);
   const terms = useSellTerms(project.id);
+  const feeBps = useNextSaleFeeBps(project.id);
   const latestJobs = React.useRef(jobs);
   React.useEffect(() => {
     latestJobs.current = jobs;
@@ -180,6 +176,7 @@ export function SellCopiesSheet({
   const [kept, keep] = useBackState<SellForm | null>(`copies-form-${scope.id}-${kind}`, null);
   const form = kept ?? fresh;
   const { step, draft, dirty, more: moreOpen, created: createdHere } = form;
+  const payoutLine = copyPayoutLineOf(draft.regular, draft.token, feeBps);
   // The last form written, so two changes before the next render (taps in a row) both land.
   const written = React.useRef<SellForm | null>(null);
   const update = (patch: Partial<SellForm>) => {
@@ -433,7 +430,7 @@ export function SellCopiesSheet({
                   aria-describedby={`${prefix}-regular-err`}
                   onValueChange={(v) => change({ regular: decimal(v) })}
                 />
-                {!err("regular") && payoutLineOf(draft.regular, draft.token) && <span className={SUB}>{payoutLineOf(draft.regular, draft.token)}</span>}
+                {!err("regular") && payoutLine && <span className={SUB}>{payoutLine}</span>}
               </Field>
               {physical && (
                 <>

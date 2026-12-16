@@ -48,6 +48,7 @@ import * as React from "react";
 import Link from "next/link";
 import { AlertCircleIcon, ArrowDown01Icon, CheckmarkCircle01Icon, Coins01Icon, CircleIcon, Store01Icon, Tick02Icon, Wallet01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
+import { useNextSaleFeeBps } from "@/components/journey/use-journey";
 import { Field, useFieldIds } from "@/components/auth/auth-parts";
 import { INTENTS } from "@/components/brief/step-choose";
 import { Badge } from "@/components/ideeza/badge";
@@ -77,9 +78,8 @@ import { useManualProjects, type ManualProject } from "@/lib/manual/projects";
 import { videoCountOf, videosBlockerOf, videosNotStartedOf, videosStartBlockerOf } from "@/lib/manual/readiness";
 import { hold, heldId } from "@/lib/market/held";
 import { STORY_MAX, sharePostBlocker } from "@/lib/manual/share-post";
-import { FEE_LABEL } from "@/lib/market/fee";
 import { listingViewOf } from "@/lib/market/listing";
-import { listingInputFromBrief, listingProblems, listingSummaryRows, type ListingCtx, type ListingInput } from "@/lib/market/listing-form";
+import { eachSaleRowsOf, listingInputFromBrief, listingProblems, type ListingCtx, type ListingInput } from "@/lib/market/listing-form";
 import { useMarket } from "@/lib/market/market-store";
 import { randomId } from "@/lib/market/sales";
 import type { ListingMetadata } from "@/lib/market/types";
@@ -216,6 +216,8 @@ const NEW_COLLECTION = "__new__";
 const SAVE_SIGNATURE_LINE = "Saved with a free signature — nothing is charged. You can mint it on chain when you list it.";
 /** The web's note on a private mint's post while a video is missing (step-details.tsx). */
 const SHOWCASE_NOTE = "It's shared once every product has a video — the mint doesn't wait for them, and you can make them after.";
+/** Opened to share: the signature waits until every video has started, so the post can wait for them (QA 2026-12-15). */
+const SHARE_VIDEOS_NOTE = "It's shared once every product has a video. Start them before you sign; the post waits until they're ready.";
 /** Amount fields show a wrong typed value at once; the rest after they're left. */
 const AT_ONCE: ReadonlySet<ListingField> = new Set<ListingField>(["price", "minBid", "auctionBuyNow"]);
 
@@ -334,7 +336,7 @@ export function MintDetails({
       onChange={(story) => onChange({ story })}
       where={intent === "sell" ? "in Feed" : "on your Timeline"}
       // A private mint never waits for videos (the web's SHOWCASE_NOTE): it's shared once they're there.
-      note={intent === "save" && !videosReady ? SHOWCASE_NOTE : undefined}
+      note={intent === "save" && !videosReady ? (sharing ? SHARE_VIDEOS_NOTE : SHOWCASE_NOTE) : undefined}
     />
   );
   const lowFunds = shortfall && <Banner tone="attention">{shortfall}</Banner>;
@@ -596,15 +598,15 @@ export function MintReview({
   const intent: Intent = state.intent ?? "sell";
   const selling = intent === "sell";
   const input = listingInputFromBrief(briefStateOf(state));
-  const ctx: ListingCtx = { mode: "brief", now, creatorPct };
+  const feeBps = useNextSaleFeeBps(project.id);
+  const ctx: ListingCtx = { mode: "brief", now, creatorPct, feeBps };
   const ladder = useCommitCheck(
     selling ? "list" : "mint",
     { products: gate.readiness.products.map(() => ({ dropped: null })), sell: gate.readiness, commercial: "none", license: state.license },
     { handled: selling ? LIST_HANDLED : MINT_HANDLED },
   );
   const names = products.map((p) => displayProductName(p.name));
-  const priced = (toMicros(input.price.trim()) ?? BigInt(0)) > BigInt(0);
-  const eachSale = input.type === "buyNow" && !priced ? [{ label: FEE_LABEL, value: "taken from the price of each sale" }] : listingSummaryRows(input, ctx);
+  const eachSale = eachSaleRowsOf(input, ctx);
   const terms = termsOf(state, intent, type, input);
   const summary = selling ? terms.filter((r) => SUMMARY_TERMS.has(r.label) && r.label !== "Shared as") : [];
   const rest = terms.filter((r) => r.label !== "Shared as" && !(selling && SUMMARY_TERMS.has(r.label)));
@@ -948,7 +950,7 @@ export function MintDone({
       ? intent === "sell"
         ? LISTED_LINE
         : liveSubline(intent, ready > 0 || own.state === "ready")
-      : pendingSubline();
+      : pendingSubline(intent);
   const licenseLabel = LICENSES.find((l) => l.value === state.license)?.label;
 
   const proof = project.mint ? mintProofRows(project.mint, { owner: true }, intent) : [];

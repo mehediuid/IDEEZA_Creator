@@ -9,7 +9,8 @@ import type { BriefState, ListingType, Network, Token } from "../brief/types";
 import { ROYALTY_MAX, ROYALTY_MIN } from "../brief/types";
 import type { MintType, SummaryRow } from "../wallet/types";
 import { formatAmount, normalizeAmount, toMicros } from "../wallet/money";
-import { FEE_LABEL, feePercentText, ideezaFeeOf, payoutOf } from "./fee";
+import { FEE_FREE_LINE } from "../journey/rewards";
+import { feeLabelOf, feePercentText, IDEEZA_FEE_BPS, ideezaFeeOf, payoutOf } from "./fee";
 import type { Listing, UtilityBenefit } from "./types";
 
 export const AUCTION_MIN_MS = 5 * 60_000;
@@ -37,6 +38,9 @@ export type ListingCtx = {
   now: number;
   creatorPct: number;
   original?: Listing;
+  /** The fee on the next sale, when it isn't IDEEZA_FEE_BPS: 0 while the Creator journey's
+   *  fee-free sale waits (use-journey.ts useNextSaleFeeBps). */
+  feeBps?: number;
 };
 
 type FieldKey = keyof ListingInput;
@@ -239,20 +243,61 @@ export function sellingSteps(creatorPct: number): { value: number; label: string
 
 /** The form's summary, above the CTA. A row with an empty `label` reads as
  *  one whole sentence (the auction's second line); otherwise the display is
- *  "{label} · {value}" (P2-LISTING-4). */
-export function listingSummaryRows(i: ListingInput, _c: ListingCtx): SummaryRow[] {
-  void _c; // the rate is one constant today (IDEEZA_FEE_BPS); ctx is here for a future per-listing rate.
+ *  "{label} · {value}" (P2-LISTING-4). At `c.feeBps` 0 (the Creator journey's
+ *  fee-free next sale) the rows say 0% and one more line says why. */
+export function listingSummaryRows(i: ListingInput, c: ListingCtx): SummaryRow[] {
+  const bps = c.feeBps ?? IDEEZA_FEE_BPS;
+  const free = bps === 0;
+  const why: SummaryRow[] = free ? [{ label: "", value: FEE_FREE_LINE }] : [];
   if (i.type === "auction") {
     return [
-      { label: FEE_LABEL, value: "taken from the winning bid" },
-      { label: "", value: `You receive the winning bid minus ${feePercentText()}` },
+      { label: feeLabelOf(bps), value: free ? "nothing taken from your next sale" : "taken from the winning bid" },
+      { label: "", value: free ? "You receive the whole winning bid" : `You receive the winning bid minus ${feePercentText(bps)}` },
+      ...why,
     ];
   }
   const token = i.token ?? "ETH";
-  const fee = ideezaFeeOf(i.price || "0");
-  const payout = payoutOf(i.price || "0");
+  const fee = ideezaFeeOf(i.price || "0", bps);
+  const payout = payoutOf(i.price || "0", bps);
   return [
-    { label: FEE_LABEL, value: `${formatAmount(fee, token)} per sale` },
+    { label: feeLabelOf(bps), value: `${formatAmount(fee, token)} ${free ? "on your next sale" : "per sale"}` },
     { label: "You receive", value: formatAmount(payout, token) },
+    ...why,
   ];
+}
+
+/** A copy listing's "Each sale" lines: the rate, then what a copy pays the maker. At `bps` 0 (the
+ *  Creator journey's fee-free next sale) the lines say so and one more says why. */
+export function copySaleLinesOf(t: { token: Token | null | undefined; regular: string; extended: string }, bps = IDEEZA_FEE_BPS): string[] {
+  const free = bps === 0;
+  const ok = (v: string) => (toMicros(v.trim()) ?? BigInt(0)) > BigInt(0);
+  const rows = [`${feeLabelOf(bps)} · ${free ? "nothing taken from your next sale" : "taken from the price of each sale"}`];
+  const per = free ? "on your next sale" : "per copy";
+  if (t.token && ok(t.regular)) rows.push(`You receive ${formatAmount(payoutOf(t.regular.trim(), bps), t.token)} ${per}`);
+  if (t.token && ok(t.extended)) rows.push(`You receive ${formatAmount(payoutOf(t.extended.trim(), bps), t.token)} ${per} with future updates`);
+  if (free) rows.push(FEE_FREE_LINE);
+  return rows;
+}
+
+/** Sell copies' line under the price: "You get 0.04875 ETH per copy after the 2.5% IDEEZA fee.", once
+ *  the price reads as one. At `bps` 0 the next sale keeps the whole price, and the line says so first. */
+export function copyPayoutLineOf(price: string, token: Token | null, bps = IDEEZA_FEE_BPS): string | null {
+  const micros = toMicros(price.trim());
+  if (!token || micros === null || micros <= BigInt(0)) return null;
+  const after = `${formatAmount(payoutOf(price.trim()), token)} per copy after the ${feePercentText()} IDEEZA fee`;
+  return bps === 0 ? `You get all ${formatAmount(price.trim(), token)} on your next sale, a Creator journey prize. After it, ${after}.` : `You get ${after}.`;
+}
+
+/** "Each sale" as the forms show it: `listingSummaryRows`, except before a Buy-now price is typed —
+ *  the rate alone, not "0 MATIC". */
+export function eachSaleRowsOf(i: ListingInput, c: ListingCtx): SummaryRow[] {
+  const priced = (toMicros(i.price.trim()) ?? BigInt(0)) > BigInt(0);
+  if (i.type !== "buyNow" || priced) return listingSummaryRows(i, c);
+  const bps = c.feeBps ?? IDEEZA_FEE_BPS;
+  return bps === 0
+    ? [
+        { label: feeLabelOf(bps), value: "nothing taken from your next sale" },
+        { label: "", value: FEE_FREE_LINE },
+      ]
+    : [{ label: feeLabelOf(bps), value: "taken from the price of each sale" }];
 }

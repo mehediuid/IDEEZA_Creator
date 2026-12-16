@@ -17,8 +17,9 @@
 
 import { checkoutHref } from "../create/checkout-route";
 import { couponEndsAt, couponsUsed, type Coupon } from "../create/coupons";
-import { IDEEZA_FEE_BPS } from "../market/fee";
-import type { JourneyRecord } from "./steps";
+import { feePercentText, IDEEZA_FEE_BPS } from "../market/fee";
+import { addMonths } from "../create/credit-pricing";
+import type { JourneyRecord, JourneyStage } from "./steps";
 
 export const JOURNEY_COUPON = "JOURNEY50";
 export const COUPON_PERCENT = 50;
@@ -36,10 +37,17 @@ export function journeyCouponOf(rec: JourneyRecord | null): Coupon | null {
   return { code: JOURNEY_COUPON, kind: "percent", value: COUPON_PERCENT, plans: ["tinkerer"], cycles: ["monthly"], ends: ymd(opened + COUPON_DAYS * DAY) };
 }
 
-/** The coupon while it still works: Stage 5 open, not used on a plan order yet, not past its last day. */
-export function liveJourneyCoupon(rec: JourneyRecord | null, orders: readonly { coupon?: { code: string } }[], now: number): Coupon | null {
+/** The coupon while it still works: Stage 5 open, not used on a plan order yet, not past its last day,
+ *  and no Tinkerer started yet — it is for the first month of Tinkerer, which is gone once the account
+ *  has paid for one (QA 2026-12-15: paid with the welcome offer, the box still said "Use it"). */
+export function liveJourneyCoupon(
+  rec: JourneyRecord | null,
+  orders: readonly { coupon?: { code: string }; tier?: string; kind?: string }[],
+  now: number,
+): Coupon | null {
   const c = journeyCouponOf(rec);
   if (!c || couponsUsed(orders).has(JOURNEY_COUPON) || couponEndsAt(c) < now) return null;
+  if (orders.some((o) => o.tier === "tinkerer" && o.kind === "start")) return null;
   return c;
 }
 
@@ -73,10 +81,47 @@ export function journeyFeeBps(rec: JourneyRecord | null, sales: readonly SaleLik
   return used ? IDEEZA_FEE_BPS : 0;
 }
 
+/** Said under every "Each sale" box and payout line while the fee-free sale waits (owner 2026-12-16:
+ *  the box shows 0% for the next sale and one line on why). */
+export const FEE_FREE_LINE = `Your next sale keeps the whole price, a Creator journey prize. Sales after it pay ${feePercentText()}.`;
+
 /** Whether the fee-free first sale is still to come (claimed, not used yet). */
 export function feeFreeWaiting(rec: JourneyRecord | null, sales: readonly SaleLike[], own: (id: string) => boolean): boolean {
   const from = rec?.claimed[3];
   return from != null && !sales.some((s) => s.at >= from && s.fees.ideezaBps === 0 && own(s.projectId));
+}
+
+/** A prize's credits last this long from the claim (owner 2026-12-16, replacing "never expire"). They
+ *  are then spent before Free's own credits, which never run out (credit-lots.ts: earliest expiry first). */
+export const PRIZE_MONTHS = 12;
+
+/** When a prize claimed at `at` runs out. */
+export function prizeExpiresAt(at: number): number {
+  return addMonths(at, PRIZE_MONTHS);
+}
+
+/** Said beside a prize that is still to claim. */
+export const PRIZE_LASTS = `Credits last ${PRIZE_MONTHS} months after you claim them.`;
+
+/** Said once a prize is claimed: "Your 150 credits last until 16 Dec 2027." */
+export function prizeLastsLine(prize: number, claimedAt: number): string {
+  const day = new Date(prizeExpiresAt(claimedAt)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return `Your ${prize} credits last until ${day}.`;
+}
+
+/** A stage whose listing step needs more published projects than the plan holds says so, plainly
+ *  (owner 2026-12-16): "Needs room for 4 published projects. Free has 3." The fact, and nothing more. */
+export function roomLineOf(stage: JourneyStage, plan: { name: string; projects: number }): string | null {
+  const need = stage.steps.find((s) => s.track === "public")?.goal ?? 0;
+  if (need <= plan.projects) return null;
+  return `Needs room for ${need} published projects. ${plan.name} has ${plan.projects}.`;
+}
+
+/** Under a stage that counts shares or listings, when a reported project isn't counted: "Smart Lamp was
+ *  reported, so it doesn't count here." */
+export function reportedLineOf(stage: JourneyStage, names: readonly string[] | undefined): string | null {
+  if (!names?.length || !stage.steps.some((s) => s.track === "share" || s.track === "public")) return null;
+  return names.length === 1 ? `${names[0]} was reported, so it doesn't count here.` : `${names.length} reported projects don't count here.`;
 }
 
 /** The badge: Stage 5's prize was claimed. */

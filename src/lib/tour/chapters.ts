@@ -26,7 +26,7 @@ const PARTS: TourChapter[] = [
         target: "home-composer",
         page: "home",
         title: "Write your idea here",
-        body: `Describe what you want to make in plain words, like “a desk lamp that turns on when I clap”. A concept uses ${CONCEPT_COST} credit.`,
+        body: `Describe what you want to make in plain words, like “a desk lamp that turns on when I clap”. A concept uses ${CONCEPT_COST} credits.`,
       },
       {
         // 6/19 Start Your Project (Quick Start) + 7/19 Create New Project
@@ -61,7 +61,7 @@ const PARTS: TourChapter[] = [
       {
         target: "chat-concept",
         title: "Your concept",
-        body: "Each card is one product's concept. Describe a change in the box below, or press Refine or Regenerate, 1 credit each.",
+        body: `Each card is one product's concept. Describe a change in the box below, or press Refine or Regenerate, ${CONCEPT_COST} credits each.`,
       },
       {
         target: "chat-pick",
@@ -387,7 +387,7 @@ const PARTS: TourChapter[] = [
         // Plan & pricing opens on its plans; the Credits tab is chosen for the step.
         reveal: "plan-credits-tab",
         title: "Credits pay for AI",
-        body: `A concept uses ${CONCEPT_COST} credit; a build costs what you pick to build. Buy more here, or get more each month with a plan.`,
+        body: `A concept uses ${CONCEPT_COST} credits; a build costs what you pick to build. Buy more here, or get more each month with a plan.`,
       },
       {
         // 19/19 View Progress — in the account menu, which a phone keeps in its closed drawer.

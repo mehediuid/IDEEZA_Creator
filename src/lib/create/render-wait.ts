@@ -16,3 +16,9 @@ export const RENDER_POLL_CEILING_MS = RENDER_BUDGET_MS + 60_000;
 
 /** Past this a drawing card says the free image service is busy and keeps going by itself. */
 export const RENDER_SLOW_MS = 60_000;
+
+/** A page's poll that the network drops (the page reloading, the server restarting, a phone between masts) waits for
+ *  the next round instead of failing the picture: the render goes on on the server. Found in QA 2026-12-15, one dropped
+ *  poll turned a picture still being drawn into "didn't come out". Only this many drops in a row count as
+ *  unreachable. */
+export const RENDER_POLL_NET_TRIES = 5;

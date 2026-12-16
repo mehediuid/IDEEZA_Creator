@@ -536,7 +536,7 @@ export function mintProofRows(rec: MintRecord, o: { owner: boolean }, intent?: I
     key: "token",
     label: "Token",
     value: [text(`#${rec.tokenId}`)],
-    note: "Reserved — it exists on chain after its first sale.",
+    note: intent === "give" ? "Reserved — it exists on chain the first time someone takes it." : "Reserved — it exists on chain after its first sale.",
   });
   if (o.owner) {
     rows.push({ key: "signature", label: "Signature", value: [text(shortAddress(rec.signature ?? ""))] });

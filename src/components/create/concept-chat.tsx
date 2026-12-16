@@ -114,7 +114,7 @@ import {
 import { motionReduced } from "@/lib/settings/appearance";
 import { readSettings } from "@/lib/settings/prefs";
 import { askForPopupsAtBuild } from "@/components/notifications/browser-popups";
-import { RENDER_POLL_CEILING_MS } from "@/lib/create/render-wait";
+import { RENDER_POLL_CEILING_MS, RENDER_POLL_NET_TRIES } from "@/lib/create/render-wait";
 
 const POLL_MS = 2_500;
 /** Longer than the generator’s own budget, so the server is what gives up
@@ -302,12 +302,20 @@ function saveRereadTurnIds(ids: ReadonlySet<string>): void {
  *  never answers. */
 async function pollUntilReady(job: string): Promise<string> {
   const deadline = Date.now() + POLL_CEILING_MS;
+  let dropped = 0;
   for (;;) {
     if (Date.now() > deadline) throw new FailedRender("busy");
     await wait(POLL_MS);
-    const res = await fetch(
-      `/api/concept/generate?job=${encodeURIComponent(job)}`,
-    );
+    let res: Response;
+    try {
+      res = await fetch(`/api/concept/generate?job=${encodeURIComponent(job)}`);
+    } catch {
+      // The network dropped this poll, not the render: ask again next round (RENDER_POLL_NET_TRIES).
+      dropped += 1;
+      if (dropped >= RENDER_POLL_NET_TRIES) throw new FailedRender("unreachable");
+      continue;
+    }
+    dropped = 0;
     const data = (await res.json().catch(() => ({}))) as {
       status?: string;
       imageUrl?: string;

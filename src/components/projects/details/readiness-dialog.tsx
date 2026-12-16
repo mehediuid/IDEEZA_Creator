@@ -87,9 +87,9 @@ const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var
  *  fixed in the gate itself (Showcase's ownership box); and the videos alone, for the Videos
  *  dialog, whose only point is the videos. */
 export function dialogBlockerOf(readiness: Readiness): string | null {
-  if (readiness.purpose === "videos") {
-    return readiness.rules.find((r) => !r.ok && (r.id === "videos" || r.id === "projectVideo"))?.reason ?? null;
-  }
+  // The Videos dialog too waits only until every video has started (QA 2026-12-15: opened from the
+  // mint's Make videos, its Continue held "Waiting for 1 video to finish" while Sign behind it was open).
+  if (readiness.purpose === "videos") return videosStartBlockerOf(readiness);
   return (
     videosStartBlockerOf(readiness) ??
     readiness.rules.find((r) => !r.ok && r.fixedIn === "gate" && r.id !== "videos" && r.id !== "projectVideo")?.reason ??

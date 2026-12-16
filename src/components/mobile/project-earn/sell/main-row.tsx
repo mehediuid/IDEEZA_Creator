@@ -40,8 +40,9 @@
 //     Done) when the project has one (EARN-15, the web's Sell).
 // Remove (14c) asks first and pays the network fee only on chain.
 
-import { readJourneyRecord } from "@/components/journey/use-journey";
+import { readJourneyRecord, useNextSaleFeeBps } from "@/components/journey/use-journey";
 import { journeyFeeBps } from "@/lib/journey/rewards";
+import { takesPlanSlot } from "@/lib/create/upsell";
 import * as React from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Cancel01Icon, Certificate01Icon, Clock01Icon, Copy01Icon, Delete02Icon, Invoice03Icon, PencilEdit01Icon, Store01Icon, Tick02Icon, Wallet01Icon } from "@hugeicons/core-free-icons";
@@ -290,7 +291,8 @@ function MainNftScreen({
   const router = useRouter();
   const toast = useToast();
   const { state, steps, check, blocked, inCheckout, heldMain, heldRelist } = main;
-  const card = marketplaceCardOf(view.listing, { bids: view.bids, now });
+  const feeBps = useNextSaleFeeBps(project.id);
+  const card = marketplaceCardOf(view.listing, { bids: view.bids, now, feeBps });
   const cancelled = (message: string) => {
     announce(message);
     toast({ title: message });
@@ -464,7 +466,8 @@ function MainSummary({
   blocked: string | null;
   inCheckout: boolean;
 }) {
-  const { view, now } = useEarn();
+  const { view, now, project } = useEarn();
+  const feeBps = useNextSaleFeeBps(project.id);
   // A buyer is paying now (CL-016): the state line, in the live state's own colour.
   const checkout = inCheckout ? <p className={cn(T.meta, "text-text-success")}>{IN_CHECKOUT_OWNER_LINE}</p> : null;
   if (card.kind === "buyNow" && listing) {
@@ -476,7 +479,7 @@ function MainSummary({
         sub={`${listing.percentSelling}% of the project`}
         chip={<Badge tone="success">On the marketplace</Badge>}
         facts={[
-          { label: "You receive", value: formatAmount(payoutOf(listing.price ?? "0"), listing.token) },
+          { label: "You receive", value: formatAmount(payoutOf(listing.price ?? "0", feeBps), listing.token) },
           { label: "Royalties", value: `${listing.royaltiesPct}%` },
           { label: "Minting", value: listing.mintingType === "instant" ? "Instant" : "Lazy" },
         ]}
@@ -871,7 +874,7 @@ function CloseAuctionSheet({ listing, now, onClose, onDone }: { listing: Listing
         ownership: { creatorPct: split.maker },
         now: at,
         // The creator journey's Stage 3: the first sale after its claim keeps the whole price.
-        feeBps: journeyFeeBps(readJourneyRecord(), m.sales, p.id, (id) => projects.some((x) => x.id === id)),
+        feeBps: journeyFeeBps(readJourneyRecord(), m.sales, p.id, (id) => takesPlanSlot(id) && projects.some((x) => x.id === id)),
       },
     );
     if ("ok" in sale) {

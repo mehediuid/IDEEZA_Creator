@@ -69,6 +69,9 @@ import { DEMO_BUYERS } from "@/lib/wallet/identities";
 import { payoutAddressOf } from "@/lib/wallet/mint";
 import type { DemoBuyerId, WalletRequest } from "@/lib/wallet/types";
 import { useWalletRequest, type WalletRequestApi } from "@/components/wallet/wallet-provider";
+import { readJourneyRecord } from "@/components/journey/use-journey";
+import { journeyFeeBps } from "@/lib/journey/rewards";
+import { takesPlanSlot } from "@/lib/create/upsell";
 import { writeTracks } from "@/components/projects/editions/create-dialog";
 
 export const JUST_SOLD = "This listing was just sold.";
@@ -196,7 +199,15 @@ export function usePurchase({
                 collection: listing.collection,
                 benefits: listing.benefits,
               },
-              { sales: data.sales, mint: view.mint, ownership: { creatorPct: view.ownership.maker }, now: proof.at },
+              {
+                sales: data.sales,
+                mint: view.mint,
+                ownership: { creatorPct: view.ownership.maker },
+                now: proof.at,
+                // The creator journey's Stage 3: the first sale of the user's own project after its claim
+                // keeps the whole price (QA 2026-12-15: only a closed auction read it, a Buy now never did).
+                feeBps: journeyFeeBps(readJourneyRecord(), data.sales, project.id, (id) => takesPlanSlot(id)),
+              },
             );
             // A refusal here is the market's (sold, or the share went elsewhere): no retry clears it.
             if ("ok" in sale) {
@@ -353,6 +364,7 @@ export function useEditionPurchase({
                 ownership: { creatorPct: view.ownership.maker },
                 now: proof.at,
                 locked: projectLockOf(project, data.sales) !== null,
+                feeBps: journeyFeeBps(readJourneyRecord(), data.sales, project.id, (id) => takesPlanSlot(id)),
               },
             );
             if ("ok" in sale) return { ok: false, conflict: true, message: sale.message };

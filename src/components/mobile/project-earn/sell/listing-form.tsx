@@ -22,6 +22,7 @@
 
 import * as React from "react";
 import { Banner } from "@/components/ideeza/banner";
+import { useNextSaleFeeBps } from "@/components/journey/use-journey";
 import { Button } from "@/components/ideeza/button";
 import { TestnetDemoBadge } from "@/components/ideeza/testnet-demo-badge";
 import type { ListingField } from "@/components/projects/listing/listing-fields";
@@ -38,7 +39,6 @@ import { estimateGas } from "@/lib/brief/gas";
 import { bumpMinted } from "@/lib/brief/wallet";
 import { listingMetadataOf } from "@/lib/manual/project-read";
 import { useManualProjects } from "@/lib/manual/projects";
-import { FEE_LABEL } from "@/lib/market/fee";
 import { createListing, editListing, listingViewOf } from "@/lib/market/listing";
 import {
   COLLECTION_UNKNOWN,
@@ -55,7 +55,7 @@ import {
   listedMintingType,
   updatedAnnouncement,
 } from "@/lib/market/listing-flow";
-import { listingInputFromListing, listingProblems, listingSummaryRows, type ListingCtx, type ListingInput } from "@/lib/market/listing-form";
+import { eachSaleRowsOf, listingInputFromListing, listingProblems, type ListingCtx, type ListingInput } from "@/lib/market/listing-form";
 import { readMarketNow, useMarket } from "@/lib/market/market-store";
 import { randomId } from "@/lib/market/sales";
 import type { Listing, ListingMetadata } from "@/lib/market/types";
@@ -116,7 +116,8 @@ export function ListingFormLayer({ listing, onClose, onDone }: { listing: Listin
   const network = input.network;
   const mints = !editing && mintStatus !== "onChain" && !(mintStatus === "lazyMinted" && input.mintingType === "lazy");
   const shortfall = useMintShortfall(mints ? input.mintingType : "lazy", network ?? "mumbai");
-  const ctx: ListingCtx = { mode: editing ? "edit" : "add", now, creatorPct, original: editing ?? undefined };
+  const feeBps = useNextSaleFeeBps(project.id);
+  const ctx: ListingCtx = { mode: editing ? "edit" : "add", now, creatorPct, original: editing ?? undefined, feeBps };
   const problems = listingProblems(input, ctx);
   const firstReason = !network ? NETWORK_UNKNOWN : !input.collection ? COLLECTION_UNKNOWN : (problems.first ?? shortfall?.missing ?? null);
 
@@ -239,9 +240,7 @@ export function ListingFormLayer({ listing, onClose, onDone }: { listing: Listin
     if (!result.ok && result.reason !== "rejected") setError(result.message || STORAGE_FULL);
   };
 
-  const priced = (toMicros(input.price.trim()) ?? BigInt(0)) > BigInt(0);
-  const summary =
-    input.type === "buyNow" && !priced ? [{ label: FEE_LABEL, value: "taken from the price of each sale" }] : listingSummaryRows(input, ctx);
+  const summary = eachSaleRowsOf(input, ctx);
   const costRow =
     input.token && input.type === "buyNow" && toMicros(input.price.trim())
       ? { label: "Listing (Buy now)", amount: formatAmount(input.price, input.token) }

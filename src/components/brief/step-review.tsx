@@ -30,6 +30,7 @@
 import * as React from "react";
 import { Image01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
+import { useNextSaleFeeBps } from "@/components/journey/use-journey";
 import { ProgressBar, TestnetDemoBadge } from "@/components/ideeza";
 import { MintCostRows, WalletFactLine } from "@/components/wallet/mint-cost";
 import { ProjectVideoList, ProjectVideoRow } from "@/components/video-jobs/project-video-row";
@@ -38,8 +39,7 @@ import { briefStateOf, type MintState } from "@/lib/brief/mint-flow";
 import { LICENSES, NETWORKS, type Intent } from "@/lib/brief/types";
 import type { ProductReadiness } from "@/lib/manual/p2-types";
 import { displayProductName } from "@/lib/manual/products-tab-view";
-import { FEE_LABEL } from "@/lib/market/fee";
-import { listingInputFromBrief, listingSummaryRows, type ListingCtx, type ListingInput } from "@/lib/market/listing-form";
+import { eachSaleRowsOf, listingInputFromBrief, type ListingCtx, type ListingInput } from "@/lib/market/listing-form";
 import { commitCtaLabel } from "@/lib/wallet/mint";
 import { formatAmount, toMicros } from "@/lib/wallet/money";
 import type { MintType } from "@/lib/wallet/types";
@@ -89,13 +89,6 @@ function listingCostRow(input: ListingInput): { label: string; amount: string } 
   return toMicros(input.minBid.trim())
     ? { label: "Listing (Auction)", amount: `from ${formatAmount(input.minBid, token)}` }
     : undefined;
-}
-
-/** What each sale pays out (C10) — the rate alone before a Buy-now price is typed. */
-function eachSaleRows(input: ListingInput, ctx: ListingCtx) {
-  const priced = (toMicros(input.price.trim()) ?? BigInt(0)) > BigInt(0);
-  if (input.type === "buyNow" && !priced) return [{ label: FEE_LABEL, value: "taken from the price of each sale" }];
-  return listingSummaryRows(input, ctx);
 }
 
 /** The terms Details set, as label/value rows. */
@@ -162,7 +155,8 @@ export function StepReview({
   const reasonId = React.useId();
   const headingId = React.useId();
   const input = listingInputFromBrief(briefStateOf(state));
-  const listingCtx: ListingCtx = { mode: "brief", now, creatorPct };
+  const feeBps = useNextSaleFeeBps(project.id);
+  const listingCtx: ListingCtx = { mode: "brief", now, creatorPct, feeBps };
   // Nothing is minted until this commit, so "none" stands in; a Sell's minted step is the commit's own.
   const selling = intent === "sell";
   const ladder = useCommitCheck(
@@ -279,7 +273,7 @@ export function StepReview({
               <span className="text-xs font-bold uppercase tracking-caps text-text-tertiary">Each sale</span>
               <TestnetDemoBadge />
             </div>
-            {eachSaleRows(input, listingCtx).map((r, i) => (
+            {eachSaleRowsOf(input, listingCtx).map((r, i) => (
               <p key={i} className="m-0 text-md text-text-secondary">
                 {r.label ? (
                   <>

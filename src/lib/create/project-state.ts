@@ -11,6 +11,7 @@
 // anywhere in its dependency chain would not resolve.
 
 import type { Companion } from "./companions";
+import { CONCEPT_COST } from "./credits";
 import { cleanPick, isLeftOut, pickCost, pickSeconds, pickedKinds, type PiecePick } from "./pieces";
 import { asConceptSummary } from "../spec/hints";
 import type { ConceptPart, ConceptSummary } from "./concept";
@@ -880,7 +881,7 @@ export function nextStep(args: {
   if (failedRow) {
     return {
       tone: "attention",
-      text: `${failedRow.name} couldn't be drawn. Try again on its card · 1 credit.`,
+      text: `${failedRow.name} couldn't be drawn. Try again on its card · ${CONCEPT_COST} credits.`,
       target: { kind: "retry", productId: failedRow.productId },
       targetLabel: `Show on canvas — ${failedRow.name}'s Try again`,
     };

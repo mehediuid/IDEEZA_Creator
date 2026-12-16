@@ -19,6 +19,9 @@ export type JourneyProject = {
   network?: boolean;
   /** Pictures of the user's own on its Media tab. */
   pictures?: boolean;
+  /** Someone reported it, or one of its products (owner 2026-12-16: a reported project counts for
+   *  neither sharing nor listing). */
+  reported?: boolean;
 };
 
 /** What the journey reads that isn't a project. */
@@ -44,8 +47,8 @@ export function journeyFactsOf(projects: readonly JourneyProject[], account: Jou
   return {
     builtInOneProject: lead?.built ?? 0,
     lead: lead ? { id: lead.id, name: lead.name } : null,
-    sharedProjects: projects.filter((p) => p.shared).length,
-    publicProjects: projects.filter((p) => p.public).length,
+    sharedProjects: projects.filter((p) => p.shared && !p.reported).length,
+    publicProjects: projects.filter((p) => p.public && !p.reported).length,
     profile: account.profile ? 1 : 0,
     businessPlans: projects.filter((p) => p.businessPlan).length,
     comments: account.comments,
@@ -58,7 +61,11 @@ export function journeyFactsOf(projects: readonly JourneyProject[], account: Jou
       public: pick((p) => p.built > 0 && !p.public),
       businessPlan: pick((p) => !p.businessPlan),
       network: pick((p) => p.built >= 2 && !p.network),
+      // A quote starts from a built project's ⋯ › Send to manufacturing (QA 2026-12-15: the button went to
+      // Manufacturing, where only the planted sample drafts are, and a quote asked there never counts).
+      quote: pick((p) => p.built > 0),
       pictures: pick((p) => !p.pictures),
     },
+    reported: projects.filter((p) => p.reported && (p.shared || p.public)).map((p) => p.name),
   };
 }
