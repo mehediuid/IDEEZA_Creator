@@ -17,7 +17,9 @@ test("sidebar card and out-of-credits line: a refill date only when nextCreditsA
 
   const out = read("components/credits/out-of-credits.tsx");
   assert.match(out, /const nextAt = hydrated \? nextCreditsAt\(sub, now\) : null;/);
-  assert.match(out, /\{refill \? ` They refill on \$\{refill\}\.` : ""\}/);
+  assert.match(out, /`You're out of credits\.\$\{refill \? ` They refill on \$\{refill\}\.` : ""\}`/);
+  // QA 2026-12-15: a balance short of the price but not empty says what it needs, not "out".
+  assert.match(out, /balance > 0\s*\? `This needs \$\{need\} \$\{need === 1 \? "credit" : "credits"\}\. You have \$\{balance\}\.`/);
   assert.doesNotMatch(out, /creditPeriod/);
 });
 

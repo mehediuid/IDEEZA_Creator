@@ -19,7 +19,9 @@ export function PhoneJourneyPill({ onWrite }: { onWrite: () => void }) {
   const [open, setOpen] = React.useState(false);
   const [celebrate, setCelebrate] = React.useState<JourneyStage | null>(null);
 
-  if (!journey.show) return null;
+  // The last claim settles the journey, and `show` turns off at once: stay until its celebration
+  // (Stage 5 done, the badge) is closed (QA 2026-12-15: it vanished before it could say so).
+  if (!journey.show && !celebrate) return null;
 
   const words = pillWords(journey);
   const part = journey.now.claimable ? 1 : journey.now.doneInStage / journey.now.stage.steps.length;

@@ -33,6 +33,9 @@ test("no success line claims a post or a claimable drop, for any intent (COM-21)
     for (const hasClip of [true, false]) assert.doesNotMatch(liveSubline(intent, hasClip), CLAIMS);
   }
   assert.doesNotMatch(pendingSubline(), CLAIMS);
+  // QA 2026-12-15: a Give is given at signing, even while its videos render.
+  assert.doesNotMatch(pendingSubline("give"), CLAIMS);
+  assert.equal(pendingSubline("give"), "It's free to use and build on. Its videos keep rendering — you can leave this page.");
   assert.doesNotMatch(pendingCardLine(2), CLAIMS);
   assert.equal(liveSubline("give", true), "Your videos are final. It's free to use and build on.");
   assert.equal(liveSubline("give", false), "It's free to use and build on.");

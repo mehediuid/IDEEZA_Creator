@@ -40,7 +40,7 @@ import { OfferBanner, OfferSticker, useWelcomeOffer } from "./welcome-offer";
 import { discountFor, usd, type BillingCycle } from "@/lib/create/credit-pricing";
 import { useCreatePlan } from "@/lib/create/plan";
 import { useManualProjects } from "@/lib/manual/projects";
-import { useCredits } from "@/lib/create/credits";
+import { CONCEPT_COST, useCredits } from "@/lib/create/credits";
 import { WHOLE_PRODUCT_COSTS } from "@/lib/create/pieces";
 import { fitsYou, usageOf } from "@/lib/create/upsell";
 import { useProjectRoom } from "@/components/projects/project-limit";
@@ -512,7 +512,7 @@ export const FAQ: Record<FaqTab, { q: string; a: string }[]> = {
       q: "When does a project count toward my plan?",
       a: "Only when you publish it: Keep private, Give to the community or Sell. Everything AI makes, and every project you save, stays a draft until then. Drafts have their own allowance, twice your plan's projects: Free keeps 6, Tinkerer 10, Builder 40 and Disruptor 100.",
     },
-    { q: "What does a credit pay for?", a: `AI work. A concept render (a first draft, a refine or a regenerate) uses 1 credit, and a build uses ${WHOLE_PRODUCT_COSTS} for each product in it, by its Quality.` },
+    { q: "What does a credit pay for?", a: `AI work. A concept render (a first draft, a refine or a regenerate) uses ${CONCEPT_COST} credits, and a build uses ${WHOLE_PRODUCT_COSTS} for each product in it, by its Quality.` },
     {
       q: "When do I get my plan's credits?",
       a: "Free gives its credits once, when your account starts, and they never expire. A paid plan adds its credits at the start of each monthly period, and they last until the period ends. Credits you buy last 12 months. The credits that expire first are spent first.",

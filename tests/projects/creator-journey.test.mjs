@@ -14,6 +14,8 @@ const F = await import("../../.tmp-test/lib/journey/facts.js");
 const R = await import("../../.tmp-test/lib/journey/rewards.js");
 const C = await import("../../.tmp-test/lib/create/coupons.js");
 const P = await import("../../.tmp-test/lib/market/purchase.js");
+const LF = await import("../../.tmp-test/lib/market/listing-form.js");
+const FLOW = await import("../../.tmp-test/lib/market/listing-flow.js");
 
 const T0 = Date.UTC(2026, 11, 14, 12);
 const DAY = 86_400_000;
@@ -202,6 +204,9 @@ test("Stage 5's coupon: 50% off a first Tinkerer month, monthly only, 30 days fr
   assert.equal(R.liveJourneyCoupon(rec, [], T0 + DAY).code, "JOURNEY50");
   assert.equal(R.liveJourneyCoupon(rec, [{ coupon: { code: "JOURNEY50" } }], T0 + DAY), null, "once used, gone");
   assert.equal(R.liveJourneyCoupon(rec, [], T0 + 31 * DAY), null, "past its last day, gone");
+  // QA 2026-12-15: Tinkerer bought another way (the welcome offer) leaves no first month for it.
+  assert.equal(R.liveJourneyCoupon(rec, [{ tier: "tinkerer", kind: "start" }], T0 + DAY), null, "a Tinkerer already started, gone");
+  assert.equal(R.liveJourneyCoupon(rec, [{ tier: "tinkerer", kind: "renewal" }, { tier: "builder", kind: "start" }], T0 + DAY)?.code, "JOURNEY50");
   assert.match(R.couponCheckoutHref(), /^\/settings\/plan\/checkout\?plan=tinkerer&cycle=monthly&coupon=JOURNEY50$/);
   assert.match(R.couponCheckoutHref(true), /^\/m\/plans\/checkout\?plan=tinkerer&cycle=monthly&coupon=JOURNEY50$/);
 });
@@ -271,7 +276,7 @@ test("the steps never talk about plans or upgrading (the coupon's words live in 
       .split("\n")
       .filter((l) => !/^\s*(\/\/|\*|\/\*|import\b|\} from )/.test(l))
       .join("\n")
-      .replace(/business[ -]plan/g, "business-doc"); // the feature and its page, not a plan to buy
+      .replace(/[Bb]usiness[ -]plan/g, "business-doc"); // the feature and its tab (Earn › Business plan), not a plan to buy
     // A string on one line (a field named `plan` in code between two strings is not words).
     assert.doesNotMatch(words, /"[^"\n]*\b(upgrade|Upgrade|plan|Plan|Tinkerer|Builder plan|Pro)\b[^"\n]*"/, `${f} names a plan`);
     assert.doesNotMatch(words, /#[0-9a-fA-F]{3,8}\b|rgba?\(/, `${f} has a colour of its own`);
@@ -314,4 +319,138 @@ test("sharing a Draft opens the mint made for sharing: titled Share to Innovatio
   // on the web and on the phone, however the mint was opened.
   assert.match(read("src/components/brief/mint-page.tsx"), /if \(status === "draft" && room\.full\)/);
   assert.match(read("src/components/mobile/project-earn/mint/mint-screen.tsx"), /if \(view\.summary\.status === "draft" && room\.full\)[\s\S]*<PublishLimitCard/);
+});
+
+test("QA 2026-12-15: the keyboard goes into the panel once it is on screen", () => {
+  // The panel renders only after its place is measured; focusing it when `open` turned true found
+  // nothing, so Tab went on behind it to the page.
+  const src = readFileSync("src/components/journey/journey-pill.tsx", "utf8");
+  assert.match(src, /const placed = place !== null;/);
+  assert.match(src, /if \(open && placed\) panel\.current\?\.focus\(/);
+  assert.match(src, /\}, \[open, placed\]\);/);
+});
+
+test("QA 2026-12-15: the profile step counts a photo with the headline or the About text", () => {
+  const src = readFileSync("src/components/journey/use-journey.ts", "utf8");
+  assert.match(src, /profile: !!photo\.url && \(profile\.bio\.trim\(\)\.length > 0 \|\| profile\.headline\.trim\(\)\.length > 0\)/);
+});
+
+test("QA 2026-12-15: a business plan counts only once a section is written", () => {
+  const src = readFileSync("src/components/journey/use-journey.ts", "utf8");
+  assert.match(src, /businessPlan: \(readBusinessPlan\(p\.id\)\?\.versions \?\? \[\]\)\.some\(\(v\) => v\.sections\.some\(\(x\) => x\.state === "done"\)\)/);
+});
+
+test("QA 2026-12-15: the quote step goes to My projects, never to the sample drafts in Manufacturing", () => {
+  const panel = readFileSync("src/components/journey/journey-panel.tsx", "utf8");
+  assert.match(panel, /myProjects\("quote", "Open a project, then ⋯ › Send to manufacturing\."\)/);
+  assert.doesNotMatch(panel, /href: "\/manufacturing"/);
+  const f = F.journeyFactsOf([proj("a", { built: 1 }), proj("b", { built: 0 })]);
+  assert.deepEqual(f.picks.quote.map((p) => p.id), ["a"], "only a built project can be sent to manufacturing");
+});
+
+test("QA 2026-12-15: the last claim's celebration stays until it is closed", () => {
+  for (const f of ["src/components/journey/journey-pill.tsx", "src/components/journey/journey-phone.tsx"]) {
+    assert.match(readFileSync(f, "utf8"), /if \(!journey\.show && !celebrate\) return null;/, f);
+  }
+});
+
+test("QA 2026-12-15: a Buy now of the user's own listing reads Stage 3's fee-free first sale too", () => {
+  const src = readFileSync("src/components/marketplace/purchase-dialog.tsx", "utf8");
+  assert.equal((src.match(/feeBps: journeyFeeBps\(readJourneyRecord\(\), data\.sales, project\.id, \(id\) => takesPlanSlot\(id\)\)/g) ?? []).length, 2, "the Main NFT sale and a copy's sale");
+});
+
+test("QA 2026-12-15: on the phone a share step says Feed, never Innovations", () => {
+  const share = S.JOURNEY_STAGES.flatMap((s) => s.steps).filter((s) => s.track === "share");
+  for (const s of share) {
+    assert.match(S.stepTitle(s, false), / on Innovations$/);
+    assert.match(S.stepTitle(s, true), / to your Feed$/);
+    assert.doesNotMatch(S.stepTitle(s, true), /Innovations/);
+  }
+});
+
+// Owner's answers in the overview doc (2026-12-16): each "as recommended" row built.
+
+test("2026-12-16: after Stage 3 the Each sale boxes say 0% on the next sale and one line on why", () => {
+  const base = { mode: "add", now: T0, creatorPct: 100 };
+  const buyNow = { type: "buyNow", price: "0.05", token: "ETH" };
+  const free = LF.listingSummaryRows(buyNow, { ...base, feeBps: 0 });
+  assert.deepEqual(free.map((r) => [r.label, r.value]), [
+    ["IDEEZA fee (0%)", "0 ETH on your next sale"],
+    ["You receive", "0.05 ETH"],
+    ["", R.FEE_FREE_LINE],
+  ]);
+  const paid = LF.listingSummaryRows(buyNow, base);
+  assert.equal(paid[0].label, "IDEEZA fee (2.5%)");
+  assert.equal(paid.length, 2, "no line when the fee is IDEEZA's own");
+  const auction = LF.listingSummaryRows({ type: "auction", price: "", token: "ETH" }, { ...base, feeBps: 0 });
+  assert.equal(auction[1].value, "You receive the whole winning bid");
+  const unpriced = LF.eachSaleRowsOf({ type: "buyNow", price: "", token: "ETH" }, { ...base, feeBps: 0 });
+  assert.deepEqual(unpriced.map((r) => r.value), ["nothing taken from your next sale", R.FEE_FREE_LINE]);
+  const copies = LF.copySaleLinesOf({ token: "ETH", regular: "0.04", extended: "" }, 0);
+  assert.deepEqual(copies, ["IDEEZA fee (0%) · nothing taken from your next sale", "You receive 0.04 ETH on your next sale", R.FEE_FREE_LINE]);
+  assert.match(LF.copyPayoutLineOf("0.04", "ETH", 0), /^You get all 0\.04 ETH on your next sale, a Creator journey prize\. After it, 0\.039 ETH per copy after the 2\.5% IDEEZA fee\.$/);
+  assert.equal(LF.copyPayoutLineOf("0.04", "ETH"), "You get 0.039 ETH per copy after the 2.5% IDEEZA fee.");
+  assert.match(R.FEE_FREE_LINE, /Sales after it pay 2\.5%\.$/);
+});
+
+test("2026-12-16: every Each sale box and payout line reads the next sale's fee", () => {
+  const files = {
+    "src/components/projects/listing/listing-dialog.tsx": /feeBps \}/,
+    "src/components/brief/step-review.tsx": /creatorPct, feeBps \}/,
+    "src/components/mobile/project-earn/sell/listing-form.tsx": /feeBps \}/,
+    "src/components/mobile/project-earn/mint/mint-steps.tsx": /creatorPct, feeBps \}/,
+    "src/components/projects/editions/list-dialog.tsx": /copySaleLinesOf\(input, useNextSaleFeeBps\(projectId\)\)/,
+    "src/components/mobile/project-earn/sell/copy-row.tsx": /copySaleLinesOf\(input, feeBps\)/,
+    "src/components/projects/earn/sell/sell-steps.tsx": /copyPayoutLineOf\(draft\.regular, draft\.token, feeBps\)/,
+    "src/components/mobile/project-earn/sell/sell-copies.tsx": /copyPayoutLineOf\(draft\.regular, draft\.token, feeBps\)/,
+    "src/components/projects/details/rail-marketplace.tsx": /now, feeBps \}/,
+    "src/components/mobile/project-earn/sell/main-row.tsx": /now, feeBps \}/,
+  };
+  for (const [f, re] of Object.entries(files)) {
+    const src = readFileSync(f, "utf8");
+    assert.match(src, re, f);
+    assert.doesNotMatch(src, /taken from the price of each sale" \}\]/, `${f}: no hand-written 2.5% row left`);
+  }
+});
+
+test("2026-12-16: the live listing card says the whole price while the fee-free sale waits", () => {
+  const listing = { id: "l1", projectId: "a", type: "buyNow", price: "0.05", token: "ETH", percentSelling: 100, royaltiesPct: 10, mintingType: "lazy", listedAt: T0, status: "listed" };
+  const card = FLOW.marketplaceCardOf({ kind: "live", listing }, { bids: [], now: T0, feeBps: 0 });
+  assert.match(JSON.stringify(card.facts), /0\.05 ETH on your next sale, no IDEEZA fee/);
+  assert.match(JSON.stringify(FLOW.marketplaceCardOf({ kind: "live", listing }, { bids: [], now: T0 }).facts), /0\.04875 ETH per sale/);
+});
+
+test("2026-12-16: Stage 5 says plainly that it needs room for 4 published projects", () => {
+  assert.equal(R.roomLineOf(stage(5), { name: "Free", projects: 3 }), "Needs room for 4 published projects. Free has 3.");
+  assert.equal(R.roomLineOf(stage(5), { name: "Tinkerer", projects: 5 }), null, "a plan with room: no line");
+  assert.equal(R.roomLineOf(stage(3), { name: "Free", projects: 3 }), null, "2 published projects fit Free");
+  assert.doesNotMatch(R.roomLineOf(stage(5), { name: "Free", projects: 3 }), /upgrade|plan/i);
+  const panel = readFileSync("src/components/journey/journey-panel.tsx", "utf8");
+  assert.match(panel, /const room = done \? null : roomLineOf\(selected, journey\.plan\);/);
+});
+
+test("2026-12-16: a prize's credits last 12 months after the claim, said beside it", () => {
+  assert.equal(R.PRIZE_MONTHS, 12);
+  assert.equal(R.PRIZE_LASTS, "Credits last 12 months after you claim them.");
+  const at = Date.UTC(2026, 11, 16, 9);
+  assert.equal(new Date(R.prizeExpiresAt(at)).toISOString().slice(0, 10), "2027-12-16");
+  assert.equal(R.prizeLastsLine(150, at), "Your 150 credits last until 16 Dec 2027.");
+  const host = readFileSync("src/components/journey/use-journey.ts", "utf8");
+  assert.match(host, /expiresAt: prizeExpiresAt\(at\)/);
+  assert.doesNotMatch(host, /Creator journey · Stage \$\{stage\.n\}`, ts: at, expiresAt: null/);
+});
+
+test("2026-12-16: a reported project counts for neither sharing nor listing, and the panel says so", () => {
+  const f = F.journeyFactsOf([
+    proj("a", { built: 1, shared: true, public: true, reported: true, name: "Smart Lamp" }),
+    proj("b", { built: 1, shared: true }),
+  ]);
+  assert.equal(f.sharedProjects, 1);
+  assert.equal(f.publicProjects, 0);
+  assert.deepEqual(f.reported, ["Smart Lamp"]);
+  assert.equal(R.reportedLineOf(stage(1), f.reported), "Smart Lamp was reported, so it doesn't count here.");
+  assert.equal(R.reportedLineOf(stage(2), f.reported), null, "Stage 2 counts no shares or listings");
+  assert.equal(R.reportedLineOf(stage(3), ["A", "B"]), "2 reported projects don't count here.");
+  const host = readFileSync("src/components/journey/use-journey.ts", "utf8");
+  assert.match(host, /key\?\.endsWith\(REPORTED_POSTS_KEY\)/, "every account's reports in this browser");
 });

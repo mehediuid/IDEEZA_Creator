@@ -56,12 +56,13 @@ import {
   unlistTrack,
   wholeNumberOf,
 } from "@/lib/market/editions";
-import { FEE_LABEL, payoutOf } from "@/lib/market/fee";
+import { copySaleLinesOf } from "@/lib/market/listing-form";
+import { useNextSaleFeeBps } from "@/components/journey/use-journey";
 import { PHONE_USES, plainUseWords, withUseWords } from "@/lib/market/phone-sell";
 import { copiesSoldLineOf, copyRowStateOf, KIND_LABEL, PRICE_LABEL, trackNameOf, USE_LABEL } from "@/lib/market/sell-flow";
 import { copyTileOf, SOLD_OUT_NOTE, type DeskTile } from "@/lib/market/sell-desk";
 import { PROJECT_SCOPE, type EditionKind, type EditionTrack, type EditionUse } from "@/lib/market/types";
-import { formatAmount, toMicros } from "@/lib/wallet/money";
+import { formatAmount } from "@/lib/wallet/money";
 import { ConfirmSheet } from "../../kit/confirm-sheet";
 import { ActionSheet, Sheet } from "../../kit/sheet";
 import { SheetSelect } from "../../kit/sheet-select";
@@ -397,6 +398,7 @@ function EditCopiesSheet({
   onDone: (message: string) => void;
 }) {
   const { project } = useEarn();
+  const feeBps = useNextSaleFeeBps(project.id);
   const { request } = useWalletRequest();
   const [input, setInput] = React.useState<TermsInput>(() => ({
     token: track.listing.token,
@@ -437,10 +439,7 @@ function EditCopiesSheet({
     if (failed) setError(failed);
   };
 
-  const each = [`${FEE_LABEL} · taken from the price of each sale`];
-  const ok = (s: string) => (toMicros(s.trim()) ?? BigInt(0)) > BigInt(0);
-  if (input.token && ok(input.regular)) each.push(`You receive ${formatAmount(payoutOf(input.regular.trim()), input.token)} per copy`);
-  if (input.token && ok(input.extended)) each.push(`You receive ${formatAmount(payoutOf(input.extended.trim()), input.token)} per copy with future updates`);
+  const each = copySaleLinesOf(input, feeBps);
 
   return (
     <Sheet

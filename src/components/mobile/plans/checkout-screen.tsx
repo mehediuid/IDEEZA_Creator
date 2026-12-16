@@ -291,7 +291,7 @@ function Checkout({ order }: { order: CheckoutOrder }) {
       return;
     }
     if (offer && offer.saving >= r.saving) {
-      setCouponMsg({ text: `Your welcome offer already saves more (${usd(offer.saving)}). One discount per order, so this coupon isn’t added.`, tone: "info" });
+      setCouponMsg({ text: `Your welcome offer already saves ${offer.saving > r.saving ? "more" : "as much"} (${usd(offer.saving)}). One discount per order, so this coupon isn’t added.`, tone: "info" });
       return;
     }
     setCoupon(r.coupon);

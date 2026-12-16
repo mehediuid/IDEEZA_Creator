@@ -322,8 +322,9 @@ function bidsWord(n: number): string {
 }
 
 /** The block's card for each listing view (P2-LISTING-2 C, -8, -10, -14, -15, -16). `bids`
- *  and `now` feed the auction's pill; it follows the page's minute clock. */
-export function marketplaceCardOf(view: ListingView, ctx: { bids: Bid[]; now: number }): MarketplaceCard {
+ *  and `now` feed the auction's pill; it follows the page's minute clock. `feeBps` 0: the
+ *  Creator journey's fee-free next sale, so "You receive" is the whole price. */
+export function marketplaceCardOf(view: ListingView, ctx: { bids: Bid[]; now: number; feeBps?: number }): MarketplaceCard {
   switch (view.kind) {
     case "none":
       return {
@@ -356,7 +357,7 @@ export function marketplaceCardOf(view: ListingView, ctx: { bids: Bid[]; now: nu
           state: "Listed · Buy now",
           facts: [
             fact("Price", text(formatAmount(price, l.token))),
-            fact("You receive", text(`${formatAmount(payoutOf(price), l.token)} per sale`)),
+            fact("You receive", text(ctx.feeBps === 0 ? `${formatAmount(price, l.token)} on your next sale, no IDEEZA fee` : `${formatAmount(payoutOf(price), l.token)} per sale`)),
             ...common,
             since,
           ],
@@ -369,7 +370,7 @@ export function marketplaceCardOf(view: ListingView, ctx: { bids: Bid[]; now: nu
       if (l.auctionBuyNow) facts.push(fact("Buy now price", text(formatAmount(l.auctionBuyNow, l.token))));
       facts.push(
         fact("Top bid", text(a.top ? `${formatAmount(a.top.amount, l.token)} · ${bidsWord(count)}` : "No bids yet")),
-        fact("You receive", text(`the winning bid minus ${feePercentText()}`)),
+        fact("You receive", text(ctx.feeBps === 0 ? "the whole winning bid, no IDEEZA fee" : `the winning bid minus ${feePercentText()}`)),
         ...common,
         fact("Ends", time(formatDateTime(endsAt), endsAt)),
       );

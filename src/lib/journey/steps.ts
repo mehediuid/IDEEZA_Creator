@@ -51,7 +51,7 @@ export type JourneyRef = { id: string; name: string };
 export type JourneyPick = JourneyRef & { built: number };
 
 /** The steps about one of the user's projects (their button goes to My projects). */
-export type JourneyPickTrack = "build" | "share" | "public" | "businessPlan" | "network" | "pictures";
+export type JourneyPickTrack = "build" | "share" | "public" | "businessPlan" | "network" | "quote" | "pictures";
 
 /** What the journey reads of the user's own work (never the demo projects, never one bought whole). */
 export type JourneyFacts = {
@@ -79,6 +79,9 @@ export type JourneyFacts = {
   /** For each step about a project, every project that could still move it (the lead first). Any
    *  of them counts; with none left, the step's button starts a new idea instead. */
   picks: Record<JourneyPickTrack, JourneyPick[]>;
+  /** The user's shared or public projects that were reported: they don't count for sharing or listing
+   *  (owner 2026-12-16), so a stage that needs them waits. */
+  reported?: readonly string[];
 };
 
 /** The lines a step counts along: the prize stages' three, and one for each small feature. */
@@ -137,6 +140,12 @@ export function haveOf(track: JourneyTrack, f: JourneyFacts): number {
 
 function step(id: JourneyStepId, track: JourneyTrack, goal: number, title: string, short: string): JourneyStep {
   return { id, track, goal, title, short, done: (f) => haveOf(track, f) >= goal };
+}
+
+/** A step's words where it is read: the phone app has no Innovations, its share goes to your Feed (the
+ *  same post; QA 2026-12-15: the phone sheet said "Share 3 projects on Innovations"). */
+export function stepTitle(s: JourneyStep, phone: boolean): string {
+  return phone ? s.title.replace(/ on Innovations$/, " to your Feed") : s.title;
 }
 
 export const JOURNEY_STAGES: readonly JourneyStage[] = [

@@ -33,6 +33,7 @@ import * as React from "react";
 import { Banner, Button, ConfirmDialog, ModalFrame, Spinner } from "@/components/ideeza";
 import { GenerateVideoDialog, videoTargetOf, type VideoTarget } from "@/components/video-jobs/generate-video-dialog";
 import { useVideoJobs } from "@/components/video-jobs/video-jobs-provider";
+import { useNextSaleFeeBps } from "@/components/journey/use-journey";
 import { useWalletRequest } from "@/components/wallet/wallet-provider";
 import { useProjectBrief } from "@/lib/brief/project-brief";
 import type { ProjectView } from "@/lib/manual/project-read";
@@ -130,6 +131,7 @@ export function SellFlowDialog({
   }, [jobs]);
   const { record: tracks } = useEditions(project.id);
   const terms = useSellTerms(project.id);
+  const feeBps = useNextSaleFeeBps(project.id);
 
   const main = view.listing.kind === "none" ? null : view.listing.listing;
   const chain = editionChainOf(view.mint.record, main, view.mint.status === "legacy" && brief ? brief.state : null);
@@ -375,6 +377,7 @@ export function SellFlowDialog({
           uses={uses}
           moreOpen={moreOpen}
           onMoreOpen={setMoreOpen}
+          feeBps={feeBps}
         />
       );
       break;

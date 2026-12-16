@@ -118,7 +118,7 @@ export function StepSuccess({
       ? "Minted · your post waits for videos"
       : sharedNow
         ? "Shared on Innovations"
-        : isLive
+        : isLive || intent === "give"
           ? HEADING_LIVE_BY_INTENT[intent]
           : "Mint complete";
   const subline = waitingSale
@@ -129,7 +129,7 @@ export function StepSuccess({
         ? "Anyone can see it on Innovations. It isn't for sale until you sell it."
         : isLive
       ? liveSubline(intent, ready.length > 0 || projectTake !== null)
-      : pendingSubline();
+      : pendingSubline(intent);
 
   // The listing as its record holds it now, so an edit from the rail shows here too.
   const listing =

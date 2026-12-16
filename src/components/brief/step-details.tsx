@@ -55,6 +55,9 @@ const SHARE_SUB =
 /** Under the story of a private mint posted to Innovations: the post needs its videos. */
 const SHOWCASE_NOTE =
   "It's shared once every product has a video — the mint doesn't wait for them, and you can make them after.";
+/** Opened to share: the signature waits until every video has started (the share dialog's rule), so
+ *  "you can make them after" would be wrong here (QA 2026-12-15). */
+const SHARE_VIDEOS_NOTE = "It goes on Innovations once every product has a video. Start them before you sign; the post waits until they're ready.";
 /** Amount fields show a wrong typed value at once; the rest after they're left (P2-LISTING-5). */
 const AT_ONCE: ReadonlySet<ListingField> = new Set<ListingField>(["price", "minBid", "auctionBuyNow"]);
 
@@ -251,7 +254,7 @@ export function StepDetails({
               <OwnerAndShare state={state} onChange={onChange} share={!sharing} />
             </div>
             {state.shareToNewsfeed && (
-              <StoryPanel state={state} onChange={onChange} note={videosReady ? undefined : SHOWCASE_NOTE} />
+              <StoryPanel state={state} onChange={onChange} note={videosReady ? undefined : sharing ? SHARE_VIDEOS_NOTE : SHOWCASE_NOTE} />
             )}
           </div>
         )}

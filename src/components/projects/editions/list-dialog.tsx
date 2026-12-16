@@ -22,6 +22,7 @@
 import * as React from "react";
 import { Banner, ModalFrame, SelectMenu, TestnetDemoBadge, TextInput, type SelectOption } from "@/components/ideeza";
 import { useWalletRequest } from "@/components/wallet/wallet-provider";
+import { useNextSaleFeeBps } from "@/components/journey/use-journey";
 import { ROYALTY_MAX, ROYALTY_MIN, TOKENS_BY_NETWORK, type Network, type Token } from "@/lib/brief/types";
 import { projectLockOf } from "@/lib/commerce/edit-gate";
 import { lockOf } from "@/lib/manual/guards";
@@ -36,7 +37,7 @@ import {
   wholeNumberOf,
   type TrackTerms,
 } from "@/lib/market/editions";
-import { FEE_LABEL, payoutOf } from "@/lib/market/fee";
+import { copySaleLinesOf } from "@/lib/market/listing-form";
 import { EXTENDED_BELOW, PRICE_LABEL } from "@/lib/market/sell-flow";
 import { readMarketNow } from "@/lib/market/market-store";
 import { hold, heldId } from "@/lib/market/held";
@@ -120,16 +121,10 @@ export function termsOf(input: TermsInput): TrackTerms {
   };
 }
 
-/** "Each sale": IDEEZA's fee, then what the maker receives per NFT (C10). */
-export function EachSale({ input }: { input: TermsInput }) {
-  const token = input.token;
-  const rows: string[] = [`${FEE_LABEL} · taken from the price of each sale`];
-  if (token && positive(input.regular) && places(input.regular) <= 6) {
-    rows.push(`You receive ${formatAmount(payoutOf(input.regular.trim()), token)} per copy`);
-  }
-  if (token && positive(input.extended) && places(input.extended) <= 6) {
-    rows.push(`You receive ${formatAmount(payoutOf(input.extended.trim()), token)} per copy with future updates`);
-  }
+/** "Each sale": IDEEZA's fee, then what the maker receives per NFT (C10). `projectId` reads the
+ *  Creator journey's fee-free next sale. */
+export function EachSale({ input, projectId }: { input: TermsInput; projectId: string }) {
+  const rows = copySaleLinesOf(input, useNextSaleFeeBps(projectId));
   return (
     <section aria-label="Each sale" className="flex flex-col gap-2 rounded-lg border border-solid border-border p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -453,7 +448,7 @@ export function ListDialog({
           <ReadOnlyField label="Number of NFTs" value={String(track.supply.total)} />
         </div>
         <EditionTermsFields network={chain.network} value={input} onChange={change} problem={problem} idPrefix={prefix} />
-        <EachSale input={input} />
+        <EachSale input={input} projectId={projectId} />
         {askOwner && (
           <CheckRow
             id={`${prefix}-owner`}
