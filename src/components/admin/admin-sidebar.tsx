@@ -1,0 +1,418 @@
+"use client";
+
+// The Super Admin's sidebar. What it holds is the Figma's (Super Admin V2 › Super Admin nav 59:11164 +
+// Side Menu 59:12460): Search, the menu's rows in its order and sections, the counts on Messages and
+// Email, Connect Wallet, help, the bell with its count, and the Super Admin account. How it looks and
+// works is the Creator panel's sidebar (components/dashboard/sidebar.tsx), owner 2026-12-13: "the
+// requirement from the Figma, the design in our style". So there is no top bar: the logo heads the
+// sidebar with the collapse button beside it, the 64 px rail shows the mark with the expand button
+// under it, rows are 32 px, groups open under a hairline, and the account, wallet, help and bell sit
+// in the footer. The collapsed choice is the Creator panel's own (sidebar-collapsed.ts), set on <html>
+// before the first paint, so a folded sidebar never draws at 280 first. Below 768 px: a 48 px bar with
+// the menu, the logo and the bell, and the sidebar as a drawer.
+//
+// Search narrows the rows as you type (the Figma's field); on the rail its icon opens the sidebar on it.
+// The Figma's "For you" rows (Tutorial, Tour Guide, Authority Content) are left out (owner 2026-12-13).
+
+import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  ArrowDown01Icon,
+  Cancel01Icon,
+  HelpCircleIcon,
+  Menu01Icon,
+  Notification03Icon,
+  Search01Icon,
+  SidebarLeft01Icon,
+  SidebarRight01Icon,
+  Wallet01Icon,
+} from "@hugeicons/core-free-icons";
+import { IdeezaLogo } from "@/components/brand/ideeza-logo";
+import { useDialogFocus } from "@/components/create/use-dialog-focus";
+import { Icon, type IconValue } from "@/components/dashboard/icon";
+import { useSidebarCollapsed } from "@/components/dashboard/sidebar-collapsed";
+import { Avatar, Divider, Menu, SearchInput } from "@/components/ideeza";
+import { BellCount } from "@/components/notifications/notice-bell";
+import { useWalletRequest } from "@/components/wallet/wallet-provider";
+import { demoAddress, makerId, shortAddress } from "@/lib/wallet/demo-wallet";
+import { useDemoWallet } from "@/lib/wallet/use-demo-wallet";
+import { cn } from "@/lib/utils";
+import { ADMIN_HELP, ADMIN_NAV, adminHref, filterAdminNav, type AdminNavItem } from "./nav";
+
+/** The bell's sample count, as the Figma draws it. */
+const NOTICES = 3;
+const SEARCH_ID = "admin-menu-search";
+
+const isOn = (pathname: string, slug: string) =>
+  slug ? pathname === adminHref(slug) || pathname.startsWith(`${adminHref(slug)}/`) : pathname === adminHref("");
+
+export function AdminSidebar() {
+  const [collapsed, toggleCollapsed] = useSidebarCollapsed();
+  // The page the drawer was opened on: a drawer is for getting somewhere, so arriving closes it.
+  const pathname = usePathname();
+  const [openOn, setOpenOn] = React.useState<string | null>(null);
+  const drawerOpen = openOn === pathname;
+
+  return (
+    <>
+      <MobileBar onOpenMenu={() => setOpenOn(pathname)} />
+      <aside
+        aria-label="Admin navigation"
+        data-collapsed={collapsed}
+        className={cn(
+          "hidden h-full shrink-0 flex-col border-r border-border bg-bg-page md:flex",
+          collapsed ? "w-[var(--layout-sidebar-collapsed)]" : "w-[var(--layout-sidebar)]",
+        )}
+      >
+        <SidebarBody collapsed={collapsed} onToggle={toggleCollapsed} />
+      </aside>
+      {drawerOpen && <SidebarDrawer onClose={() => setOpenOn(null)} />}
+    </>
+  );
+}
+
+function SidebarBody({ collapsed, onToggle, onClose }: { collapsed: boolean; onToggle: () => void; onClose?: () => void }) {
+  const [query, setQuery] = React.useState("");
+  const searching = !!query.trim();
+  const sections = ADMIN_NAV.map((s) => filterAdminNav(s, query)).filter((s) => s.length);
+
+  return (
+    <>
+      <Brand collapsed={collapsed} onToggle={onToggle} onClose={onClose} />
+
+      <div className={collapsed ? "flex flex-col gap-4 px-6 pt-6" : "px-8 pt-8"}>
+        {collapsed ? (
+          <>
+            <RailButton label="Expand sidebar" icon={SidebarRight01Icon} onClick={onToggle} expanded={false} />
+            <RailButton
+              label="Search the menu"
+              icon={Search01Icon}
+              onClick={() => {
+                onToggle();
+                window.setTimeout(() => document.getElementById(SEARCH_ID)?.focus());
+              }}
+            />
+          </>
+        ) : (
+          <SearchInput
+            id={SEARCH_ID}
+            aria-label="Search the menu"
+            placeholder="Search"
+            value={query}
+            onValueChange={setQuery}
+            onClear={() => setQuery("")}
+          />
+        )}
+      </div>
+
+      <nav aria-label="Sections" className="ds-scroll mt-8 min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-6 pb-6">
+        {sections.length === 0 ? (
+          <p role="status" className="m-0 px-5 py-2 text-md leading-md text-text-tertiary">
+            No page called “{query.trim()}”.
+          </p>
+        ) : (
+          sections.map((section, i) => (
+            <React.Fragment key={i}>
+              {i > 0 && <Divider className="my-4" />}
+              <ul role="list" className="m-0 flex list-none flex-col gap-1 p-0">
+                {section.map((item) =>
+                  item.children?.length ? (
+                    <NavGroup key={item.slug} item={item} collapsed={collapsed} searching={searching} />
+                  ) : (
+                    <NavRow key={item.slug} item={item} collapsed={collapsed} />
+                  ),
+                )}
+              </ul>
+            </React.Fragment>
+          ))
+        )}
+      </nav>
+
+      <Footer collapsed={collapsed} inDrawer={!!onClose} />
+    </>
+  );
+}
+
+/** The phone's own bar, as the Creator panel's: the menu, the logo, and the bell, 48 px tall. */
+function MobileBar({ onOpenMenu }: { onOpenMenu: () => void }) {
+  return (
+    <div className="flex h-[48px] shrink-0 items-center gap-4 border-b border-border bg-bg-page px-6 md:hidden">
+      <button type="button" onClick={onOpenMenu} aria-label="Open the menu" aria-haspopup="dialog" className={PHONE_BUTTON}>
+        <Icon icon={Menu01Icon} />
+      </button>
+      <Link
+        href={adminHref("")}
+        aria-label="IDEEZA Super Admin — Dashboard"
+        className="flex min-w-0 flex-1 items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+      >
+        <IdeezaLogo height={24} decorative className="shrink-0" />
+      </Link>
+      <Link href={adminHref("notification")} aria-label={`Notifications, ${NOTICES} new`} title="Notifications" className={PHONE_BUTTON}>
+        <Icon icon={Notification03Icon} />
+        <BellCount count={NOTICES} className="right-1 top-1" />
+      </Link>
+    </div>
+  );
+}
+
+/** The sidebar as a drawer over the page below 768 px: the same body, closed by its ✕, the scrim, or
+ *  Escape, with focus held inside and handed back to the menu button. */
+function SidebarDrawer({ onClose }: { onClose: () => void }) {
+  const panelRef = React.useRef<HTMLElement>(null);
+  useDialogFocus(true, panelRef);
+  React.useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-overlay md:hidden">
+      <div aria-hidden onClick={onClose} className="absolute inset-0 bg-[var(--color-modal-scrim)]" />
+      <aside
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Admin navigation"
+        className="relative flex h-full w-[var(--layout-sidebar)] max-w-[85vw] flex-col border-r border-border bg-bg-page shadow-3"
+      >
+        <SidebarBody collapsed={false} onToggle={onClose} onClose={onClose} />
+      </aside>
+    </div>
+  );
+}
+
+/** The logo and, beside it, the button that collapses the sidebar (✕ in the drawer). Collapsed, the
+ *  mark stands alone and the expand button sits under it, where it can be seen. */
+function Brand({ collapsed, onToggle, onClose }: { collapsed: boolean; onToggle: () => void; onClose?: () => void }) {
+  if (collapsed) {
+    return (
+      <div className="flex h-[64px] shrink-0 items-center justify-center border-b border-border px-6">
+        <Link
+          href={adminHref("")}
+          aria-label="IDEEZA Super Admin — Dashboard"
+          className="inline-flex size-[44px] items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+        >
+          <IdeezaLogo mark height={26} decorative />
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <div className="flex h-[64px] shrink-0 items-center gap-6 border-b border-border px-10">
+      <Link
+        href={adminHref("")}
+        aria-label="IDEEZA Super Admin — Dashboard"
+        className="flex min-w-0 flex-1 items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+      >
+        <IdeezaLogo height={28} decorative className="shrink-0" />
+      </Link>
+      <button
+        type="button"
+        onClick={onClose ?? onToggle}
+        aria-label={onClose ? "Close the menu" : "Collapse sidebar"}
+        aria-expanded={onClose ? undefined : true}
+        title={onClose ? "Close the menu" : "Collapse sidebar"}
+        className="inline-flex size-[40px] shrink-0 items-center justify-center rounded-lg text-text-tertiary outline-none transition-colors duration-fast hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+      >
+        <Icon icon={onClose ? Cancel01Icon : SidebarLeft01Icon} />
+      </button>
+    </div>
+  );
+}
+
+/** A control on the collapsed rail (expand, search): bordered and filled, so it reads as one. */
+function RailButton({ label, icon, onClick, expanded }: { label: string; icon: IconValue; onClick: () => void; expanded?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      aria-expanded={expanded}
+      title={label}
+      className="flex h-[40px] w-full items-center justify-center rounded-lg border border-border bg-bg-surface text-text-secondary outline-none transition-colors duration-fast hover:border-border-strong hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus"
+    >
+      <Icon icon={icon} />
+    </button>
+  );
+}
+
+const ROW =
+  "relative flex h-[32px] items-center rounded-md text-md text-text-primary outline-none transition-colors duration-fast focus-visible:ring-2 focus-visible:ring-border-focus";
+
+/** A group whose rows the Figma names (Users, NFT Marketplace, Blockchain Network): its header opens and closes
+ *  them, open while you are on one of them or a search keeps them. On the rail its rows show as icons
+ *  under a hairline. */
+function NavGroup({ item, collapsed, searching }: { item: AdminNavItem; collapsed: boolean; searching: boolean }) {
+  const pathname = usePathname();
+  const kids = item.children ?? [];
+  const inside = kids.some((c) => isOn(pathname, c.slug));
+  const [open, setOpen] = React.useState<boolean | null>(null);
+  const shown = searching || (open ?? inside);
+  const listId = React.useId();
+  if (collapsed) {
+    return (
+      <li className="mt-2 border-t border-border pt-2">
+        <ul role="list" aria-label={item.label} className="m-0 flex list-none flex-col gap-1 p-0">
+          {kids.map((c) => (
+            <NavRow key={c.slug} item={c} collapsed />
+          ))}
+        </ul>
+      </li>
+    );
+  }
+  return (
+    <li>
+      <button
+        type="button"
+        aria-expanded={shown}
+        aria-controls={listId}
+        onClick={() => setOpen(!shown)}
+        className={cn(ROW, "w-full gap-6 px-5 text-left font-regular hover:bg-bg-surface-raised")}
+      >
+        <span aria-hidden className="shrink-0">
+          <Icon icon={item.icon} />
+        </span>
+        <span className="flex-1 truncate">{item.label}</span>
+        <span aria-hidden className={cn("shrink-0 text-text-secondary transition-transform duration-fast", shown && "rotate-180")}>
+          <Icon icon={ArrowDown01Icon} />
+        </span>
+      </button>
+      {shown && (
+        <ul id={listId} role="list" className="m-0 ml-[var(--spacing-9)] mt-1 flex list-none flex-col gap-1 border-l border-border p-0 pl-4">
+          {kids.map((c) => (
+            <NavRow key={c.slug} item={c} collapsed={false} />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+/** A page's row. A row the Figma draws with a chevron but whose rows aren't drawn yet (Finance, Investor…)
+ *  opens its page and keeps the chevron. Messages and Email carry their count, a dot on the rail. */
+function NavRow({ item, collapsed }: { item: AdminNavItem; collapsed: boolean }) {
+  const pathname = usePathname();
+  const on = item.exact ? pathname === adminHref(item.slug) : isOn(pathname, item.slug);
+  const count = item.count ?? 0;
+  return (
+    <li>
+      <Link
+        href={adminHref(item.slug)}
+        aria-current={on ? "page" : undefined}
+        aria-label={collapsed || count ? `${item.label}${count ? `, ${count} new` : ""}` : undefined}
+        title={collapsed ? item.label : undefined}
+        className={cn(
+          ROW,
+          collapsed ? "justify-center px-0" : "gap-6 px-5",
+          on ? "bg-bg-surface-raised font-medium" : "font-regular hover:bg-bg-surface-raised",
+        )}
+      >
+        <span aria-hidden className="shrink-0">
+          <Icon icon={item.icon} />
+        </span>
+        {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+        {!collapsed && item.group && (
+          <span aria-hidden className="shrink-0 text-text-secondary">
+            <Icon icon={ArrowDown01Icon} />
+          </span>
+        )}
+        {count > 0 &&
+          (collapsed ? (
+            <span aria-hidden className="absolute right-7 top-2 inline-flex size-[8px] rounded-full bg-bg-brand" />
+          ) : (
+            <span
+              aria-hidden
+              className="inline-flex h-[20px] min-w-[20px] shrink-0 items-center justify-center rounded-full bg-bg-brand px-3 text-md font-semibold leading-md tabular-nums text-text-on-brand"
+            >
+              {count > 99 ? "99+" : count}
+            </span>
+          ))}
+      </Link>
+    </li>
+  );
+}
+
+// The Creator panel's footer buttons: Figma A01 Button, Secondary, icon-only SM (32 px, a 1.5 px edge).
+const FOOTER_BUTTON =
+  "relative inline-flex size-[32px] shrink-0 items-center justify-center rounded-lg border-[length:var(--border-width-1-5)] border-solid border-[var(--color-button-secondary-border)] bg-[var(--color-button-secondary-bg)] text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-subtle hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus max-md:size-[var(--touch-min)] [@media(pointer:coarse)]:size-[var(--touch-min)]";
+const PHONE_BUTTON =
+  "relative inline-flex size-[var(--touch-min)] shrink-0 items-center justify-center rounded-lg text-text-secondary outline-none transition-colors duration-fast hover:bg-bg-surface-raised hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus";
+
+/** The account, the wallet, help and the bell, as the Creator panel's footer row; on the rail they
+ *  stack, the account last. In the drawer the bell is left out: it is in the phone's bar. */
+function Footer({ collapsed, inDrawer }: { collapsed: boolean; inDrawer: boolean }) {
+  const wallet = <WalletButton />;
+  const help = (
+    <Link href={adminHref(ADMIN_HELP.slug)} aria-label="Help" title="Help" className={FOOTER_BUTTON}>
+      <Icon icon={HelpCircleIcon} />
+    </Link>
+  );
+  const bell = inDrawer ? null : (
+    <Link href={adminHref("notification")} aria-label={`Notifications, ${NOTICES} new`} title="Notifications" className={FOOTER_BUTTON}>
+      <Icon icon={Notification03Icon} />
+      <BellCount count={NOTICES} className="-right-3 -top-3" />
+    </Link>
+  );
+  return (
+    <div className="shrink-0 border-t border-border p-6">
+      {collapsed ? (
+        <div className="flex flex-col items-center gap-6">
+          {wallet}
+          {help}
+          {bell}
+          <AccountMenu collapsed />
+        </div>
+      ) : (
+        // 8 px apart, not the Creator panel's 10: with help beside the wallet and the bell, "Super Admin" fits whole.
+        <div className="flex items-center gap-4">
+          <AccountMenu collapsed={false} />
+          {wallet}
+          {help}
+          {bell}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The Figma's Connect Wallet: this browser's Demo wallet, the one the Creator panel connects. */
+function WalletButton() {
+  const wallet = useDemoWallet();
+  const { openManage } = useWalletRequest();
+  const id = wallet ? makerId(wallet.account) : null;
+  const connected = !!(wallet && id && wallet.identities[id]?.connected);
+  const label = connected && id ? `Wallet ${shortAddress(demoAddress(id))}` : "Connect Wallet";
+  return (
+    <button type="button" onClick={openManage} aria-label={label} title={label} className={FOOTER_BUTTON}>
+      <Icon icon={Wallet01Icon} />
+    </button>
+  );
+}
+
+/** Prototype only: there is no admin sign-in, so the panel opens as the "Super Admin". */
+function AccountMenu({ collapsed }: { collapsed: boolean }) {
+  return (
+    <Menu
+      label="Super Admin"
+      align="start"
+      items={[{ id: "creator", label: "Open the Creator panel", href: "/" }]}
+      trigger={(props, { open }) => (
+        <button
+          {...props}
+          type="button"
+          aria-label="Super Admin — account menu"
+          title={collapsed ? "Super Admin — account" : undefined}
+          className={cn(
+            "flex items-center rounded-lg outline-none transition-colors duration-fast hover:bg-bg-surface-raised focus-visible:ring-2 focus-visible:ring-border-focus",
+            collapsed ? "size-[40px] justify-center max-md:size-[var(--touch-min)]" : "min-w-0 flex-1 gap-4 p-2 max-md:min-h-[var(--touch-min)]",
+            open && "bg-bg-surface-raised",
+          )}
+        >
+          <Avatar initials="SA" size="sm" />
+          {!collapsed && <span className="min-w-0 flex-1 truncate text-left text-md font-medium leading-md text-text-primary">Super Admin</span>}
+        </button>
+      )}
+    />
+  );
+}

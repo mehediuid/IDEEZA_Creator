@@ -2,7 +2,7 @@
 
 // The freelance screens' shared parts, all from the design system, so Job Posts, a job, a
 // proposal, the payment page, Orders, an order and Payments read as one feature:
-// - StatCards: the counted boxes over a list (A23, C01, D02).
+// - StatCards: the counted boxes over a list (A23, C01, D02); the Super Admin's totals use them too.
 // - Chips: one tone table for every status (job, proposal, offer, order, step, payment).
 // - FreelancerAvatar / PersonCell / Rating / FreelancerCard (B13): one person, one set of facts.
 // - AttachmentGrid: files as thumbnails; a picture opens large, any file shows its name and size.
@@ -29,15 +29,22 @@ import { cn } from "@/lib/utils";
 
 // On a phone (under 560 px) the boxes fold into one card of rows — label left, figure right — so
 // three counts take one short block instead of three full-width cards; wider, they are the boxes.
+// A box may carry a quiet note under its label (the Super Admin's "Since launch").
 // (Class names are written out whole: Tailwind only builds what it finds in the source.)
 
-export function StatCards({ items }: { items: readonly { label: string; value: React.ReactNode }[] }) {
+export type StatCardItem = { label: string; value: React.ReactNode; note?: string };
+
+export function StatCards({ items }: { items: readonly StatCardItem[] }) {
   return (
     <dl
       className={cn(
         "m-0 grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl border border-solid border-border bg-bg-surface",
-        "[@container(min-width:560px)]:grid-cols-2 [@container(min-width:560px)]:divide-y-0 [@container(min-width:560px)]:gap-8 [@container(min-width:560px)]:overflow-visible [@container(min-width:560px)]:rounded-none [@container(min-width:560px)]:border-0 [@container(min-width:560px)]:bg-transparent",
-        items.length >= 4 ? "[@container(min-width:960px)]:grid-cols-4" : "[@container(min-width:560px)]:grid-cols-3",
+        "[@container(min-width:560px)]:divide-y-0 [@container(min-width:560px)]:gap-8 [@container(min-width:560px)]:overflow-visible [@container(min-width:560px)]:rounded-none [@container(min-width:560px)]:border-0 [@container(min-width:560px)]:bg-transparent",
+        items.length === 5
+          ? "[@container(min-width:560px)_and_(max-width:1079.98px)]:grid-cols-3 [@container(min-width:1080px)]:grid-cols-5"
+          : items.length >= 4
+            ? "[@container(min-width:560px)]:grid-cols-2 [@container(min-width:960px)]:grid-cols-4"
+            : "[@container(min-width:560px)]:grid-cols-3",
       )}
     >
       {items.map((it) => (
@@ -48,7 +55,10 @@ export function StatCards({ items }: { items: readonly { label: string; value: R
             "[@container(min-width:560px)]:flex-col-reverse [@container(min-width:560px)]:items-start [@container(min-width:560px)]:justify-start [@container(min-width:560px)]:gap-2 [@container(min-width:560px)]:rounded-xl [@container(min-width:560px)]:border [@container(min-width:560px)]:bg-bg-surface [@container(min-width:560px)]:py-8",
           )}
         >
-          <dt className="text-md leading-md text-text-secondary">{it.label}</dt>
+          <dt className="flex flex-col gap-1 text-md leading-md text-text-secondary">
+            {it.label}
+            {it.note && <span className="text-sm leading-sm text-text-tertiary">{it.note}</span>}
+          </dt>
           <dd className="m-0 text-lg font-semibold leading-lg tabular-nums text-text-primary [@container(min-width:560px)]:text-2xl [@container(min-width:560px)]:leading-2xl">{it.value}</dd>
         </div>
       ))}
@@ -142,7 +152,7 @@ export function PersonCell({ f }: { f: Freelancer }) {
 }
 
 /** "★ 4.9 (42 reviews)". */
-export function Rating({ f, compact = false }: { f: Freelancer; compact?: boolean }) {
+export function Rating({ f, compact = false }: { f: Pick<Freelancer, "rating" | "reviews">; compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2 text-sm leading-sm text-text-secondary">
       <span aria-hidden className="text-[color:var(--color-icon-warning)]">
@@ -406,7 +416,9 @@ export type Column<R> = {
 /**
  * A list table. From a 720 px container it is a table whose rows open `hrefOf(row)` (the first
  * cell holds the link, stretched over the row; a trailing › marks it); below, each row stacks as a
- * box with label / value lines. `rowLabel` names a row for the link's accessible name.
+ * box with label / value lines. `rowLabel` names a row for the link's accessible name. `menuOf` gives
+ * a row its ⋮ menu (the Contributors table's): the last cell in the table, the box's top right when
+ * stacked, above the row's link either way. Rows with a menu drop the trailing ›.
  */
 export function DataTable<R>({
   caption,
@@ -415,6 +427,8 @@ export function DataTable<R>({
   rowKey,
   hrefOf,
   rowLabel,
+  menuOf,
+  linkScroll = true,
 }: {
   caption: string;
   columns: readonly Column<R>[];
@@ -422,8 +436,13 @@ export function DataTable<R>({
   rowKey: (row: R) => string;
   hrefOf?: (row: R) => string;
   rowLabel?: (row: R) => string;
+  menuOf?: (row: R) => React.ReactNode;
+  /** false when a row's link only changes the address's query (it opens a dialog over this page), so
+   *  the page keeps its place instead of going back to the top. */
+  linkScroll?: boolean;
 }) {
   const [first, ...rest] = columns;
+  const chevron = hrefOf && !menuOf;
   return (
     <div className="[container-type:inline-size]">
       <div className="hidden overflow-x-auto rounded-xl border border-solid border-border [@container(min-width:720px)]:block">
@@ -436,7 +455,8 @@ export function DataTable<R>({
                   {c.label}
                 </th>
               ))}
-              {hrefOf && <th scope="col" className="w-[40px]"><span className="sr-only">Open</span></th>}
+              {chevron && <th scope="col" className="w-[40px]"><span className="sr-only">Open</span></th>}
+              {menuOf && <th scope="col" className="w-[48px] px-4"><span className="sr-only">Actions</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -446,6 +466,7 @@ export function DataTable<R>({
                   {hrefOf ? (
                     <Link
                       href={hrefOf(r)}
+                      scroll={linkScroll}
                       aria-label={rowLabel?.(r)}
                       className="rounded-sm text-text-primary outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-border-focus"
                     >
@@ -460,9 +481,14 @@ export function DataTable<R>({
                     {c.cell(r)}
                   </td>
                 ))}
-                {hrefOf && (
+                {chevron && (
                   <td className="px-4 py-6 text-text-tertiary" aria-hidden>
                     <Icon icon={ArrowRight01Icon} size={16} />
+                  </td>
+                )}
+                {menuOf && (
+                  <td className="px-4 py-6 text-right">
+                    <span className="relative inline-flex">{menuOf(r)}</span>
                   </td>
                 )}
               </tr>
@@ -473,14 +499,17 @@ export function DataTable<R>({
       <ul role="list" aria-label={caption} className="m-0 flex flex-col gap-6 p-0 [@container(min-width:720px)]:hidden">
         {rows.map((r) => (
           <li key={rowKey(r)} className="relative flex flex-col gap-4 rounded-xl border border-solid border-border bg-bg-surface px-8 py-6">
-            <div className="text-md font-medium leading-md text-text-primary">
-              {hrefOf ? (
-                <Link href={hrefOf(r)} aria-label={rowLabel?.(r)} className="rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-border-focus">
-                  {first.cell(r)}
-                </Link>
-              ) : (
-                first.cell(r)
-              )}
+            <div className="flex min-w-0 items-start justify-between gap-4">
+              <div className="min-w-0 flex-1 text-md font-medium leading-md text-text-primary">
+                {hrefOf ? (
+                  <Link href={hrefOf(r)} scroll={linkScroll} aria-label={rowLabel?.(r)} className="rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-border-focus">
+                    {first.cell(r)}
+                  </Link>
+                ) : (
+                  first.cell(r)
+                )}
+              </div>
+              {menuOf && <span className="relative inline-flex shrink-0">{menuOf(r)}</span>}
             </div>
             <dl className="m-0 flex flex-col gap-3">
               {rest

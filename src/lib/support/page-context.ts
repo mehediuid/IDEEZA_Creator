@@ -98,6 +98,64 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
       const name = MOBILE_PAGES[b ?? ""] ?? (b ? b.charAt(0).toUpperCase() + b.slice(1).replace(/-/g, " ") : "");
       return { page: name ? `Mobile › ${name}` : "Mobile", route: b ? `/m/${b}` : "/m" };
     }
+    case "admin": {
+      // The Super Admin panel (src/app/(admin)): the Dashboard, then a page per menu row ("purchase-history" →
+      // "Purchase history").
+      const rest = parts.slice(1);
+      // Users › User Analytics has its own page at /admin/users.
+      if (rest.length === 1 && rest[0] === "users") return { page: "Super Admin › Users › User Analytics", route: "/admin/users" };
+      if (rest.length === 2 && rest[0] === "users" && rest[1] === "management")
+        return { page: "Super Admin › Users › User Management", route: "/admin/users/management" };
+      // Users › Orders, and one order (/admin/users/orders/ORD-103140) named by its number.
+      if (rest.length === 2 && rest[0] === "users" && rest[1] === "orders") return { page: "Super Admin › Users › Orders", route: "/admin/users/orders" };
+      if (rest.length === 3 && rest[0] === "users" && rest[1] === "orders")
+        return { page: `Super Admin › Users › Orders › ${rest[2]}`, route: "/admin/users/orders/[orderId]" };
+      // Users › Projects & Products, a project and one of its products.
+      if (rest[0] === "users" && rest[1] === "projects") {
+        if (rest.length === 2) return { page: "Super Admin › Users › Projects & Products", route: "/admin/users/projects" };
+        if (rest.length === 3) return { page: "Super Admin › Users › Projects & Products › Project", route: "/admin/users/projects/[projectId]" };
+        if (rest.length === 5 && rest[3] === "products")
+          return { page: "Super Admin › Users › Projects & Products › Product", route: "/admin/users/projects/[projectId]/products/[productId]" };
+      }
+      // Users › Plan & Pricing (and its Feature management) and Users › AI Credits.
+      if (rest[0] === "users" && rest[1] === "plans") {
+        if (rest.length === 2) return { page: "Super Admin › Users › Plan & Pricing", route: "/admin/users/plans" };
+        if (rest.length === 3 && rest[2] === "features") return { page: "Super Admin › Users › Plan & Pricing › Feature management", route: "/admin/users/plans/features" };
+      }
+      if (rest.length === 2 && rest[0] === "users" && rest[1] === "credits") return { page: "Super Admin › Users › AI Credits", route: "/admin/users/credits" };
+      // Users › Reports (a report's details open over it).
+      if (rest.length === 2 && rest[0] === "users" && rest[1] === "reports") return { page: "Super Admin › Users › Reports", route: "/admin/users/reports" };
+      // Service Provider › Analytics has its own page at /admin/service-provider.
+      if (rest.length === 1 && rest[0] === "service-provider") return { page: "Super Admin › Service Provider › Analytics", route: "/admin/service-provider" };
+      // Service Provider › Documents (what was sent opens over it).
+      if (rest.length === 2 && rest[0] === "service-provider" && rest[1] === "documents") return { page: "Super Admin › Service Provider › Documents", route: "/admin/service-provider/documents" };
+      // Service Provider › Service Providers (a provider's details open over it).
+      if (rest.length === 2 && rest[0] === "service-provider" && rest[1] === "providers") return { page: "Super Admin › Service Provider › Service Providers", route: "/admin/service-provider/providers" };
+      // Service Provider › Dispute List, and one case on its own page.
+      if (rest.length === 2 && rest[0] === "service-provider" && rest[1] === "disputes") return { page: "Super Admin › Service Provider › Dispute List", route: "/admin/service-provider/disputes" };
+      if (rest.length === 3 && rest[0] === "service-provider" && rest[1] === "disputes") return { page: "Super Admin › Service Provider › Dispute details", route: "/admin/service-provider/disputes/[caseId]" };
+      // Investor › Analytics has its own page at /admin/investor.
+      if (rest.length === 1 && rest[0] === "investor") return { page: "Super Admin › Investor › Analytics", route: "/admin/investor" };
+      // Finance › Analytics has its own page at /admin/finance.
+      if (rest.length === 1 && rest[0] === "finance") return { page: "Super Admin › Finance › Analytics", route: "/admin/finance" };
+      // Finance › Journal (an entry's details and the entry forms open over it).
+      if (rest.length === 2 && rest[0] === "finance" && rest[1] === "journal") return { page: "Super Admin › Finance › Journal", route: "/admin/finance/journal" };
+      // Investor › Contact and Investor › Documents (details open over them).
+      if (rest.length === 2 && rest[0] === "investor" && rest[1] === "contact") return { page: "Super Admin › Investor › Contact", route: "/admin/investor/contact" };
+      if (rest.length === 2 && rest[0] === "investor" && rest[1] === "documents") return { page: "Super Admin › Investor › Documents", route: "/admin/investor/documents" };
+      // Investor › News & Update: the list, a new update, one update, and editing it.
+      if (rest[0] === "investor" && rest[1] === "news") {
+        if (rest.length === 2) return { page: "Super Admin › Investor › News & Update", route: "/admin/investor/news" };
+        if (rest.length === 3 && rest[2] === "new") return { page: "Super Admin › Investor › News & Update › New update", route: "/admin/investor/news/new" };
+        if (rest.length === 3) return { page: "Super Admin › Investor › News & Update › Update", route: "/admin/investor/news/[postId]" };
+        if (rest.length === 4 && rest[3] === "edit") return { page: "Super Admin › Investor › News & Update › Edit update", route: "/admin/investor/news/[postId]/edit" };
+      }
+      // Service Provider › Capabilities (a capability's details open over it).
+      if (rest.length === 2 && rest[0] === "service-provider" && rest[1] === "capabilities") return { page: "Super Admin › Service Provider › Capabilities", route: "/admin/service-provider/capabilities" };
+      const last = rest[rest.length - 1];
+      const name = last ? last.charAt(0).toUpperCase() + last.slice(1).replace(/-/g, " ") : "Dashboard";
+      return { page: `Super Admin › ${name}`, route: rest.length ? "/admin/[...section]" : "/admin" };
+    }
     case "history":
       return { page: q.get("tab") === "builds" ? "History · Builds" : "History", route: "/history" };
     case "chat":

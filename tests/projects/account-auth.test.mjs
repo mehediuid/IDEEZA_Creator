@@ -285,7 +285,7 @@ test("only the app's own pages ask a signed-out visitor in: a mistyped address i
   for (const p of ["/", "/projects", "/projects/abc", "/settings/plan", "/project/x/pcb", "/ai/chat_1", "/marketplace/p7", "/creators/me"]) {
     assert.equal(auth.needsSignIn(p), true, p);
   }
-  for (const p of ["/landing", "/pricing", "/hackathons/x", "/sign-up", "/m", "/m/profile", "/landing-%E0%A6%8F", "/landings", "/mobile", "/projectsx", "/nope"]) {
+  for (const p of ["/landing", "/pricing", "/hackathons/x", "/sign-up", "/m", "/m/profile", "/admin", "/admin/users", "/landing-%E0%A6%8F", "/landings", "/mobile", "/projectsx", "/nope"]) {
     assert.equal(auth.needsSignIn(p), false, p);
   }
   // APP_SECTIONS is the app's page folders (route groups opened up), less the open
@@ -303,7 +303,7 @@ test("only the app's own pages ask a signed-out visitor in: a mistyped address i
     }
   };
   take(app);
-  for (const skip of ["api", "m", "landing", "pricing", "events", "hackathons", "sign-in", "sign-up"]) sections.delete(skip);
+  for (const skip of ["api", "m", "landing", "pricing", "events", "hackathons", "sign-in", "sign-up", "admin"]) sections.delete(skip);
   assert.deepEqual([...sections].sort(), [...auth.APP_SECTIONS].sort());
   assert.ok(existsSync(join(app, "not-found.tsx")), "a mistyped address has a page of its own");
 });
