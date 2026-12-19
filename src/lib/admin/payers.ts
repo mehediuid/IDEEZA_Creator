@@ -6,7 +6,7 @@
 // A counterparty (the Figma's §12 model) is a payer, a payee or both; Active or Inactive. An inactive
 // one isn't offered to a new entry (an entry that already names it keeps it), and stays in the books.
 //
-// Prototype only. The names the books already use (Subscribers and credit buyers, Payout providers…),
+// Prototype only. The names the books already use (Subscribers and buyers, Payout providers…),
 // IDEEZA's suppliers by what they do (no real company is named), the creators on User Management (they
 // pay for plans; their email and place come from there) and the service providers (IDEEZA pays them
 // out; Service Providers' email and place). A creator User Management marks inactive and a provider it
@@ -62,7 +62,7 @@ const onlyRole = (k: PayerKind): PayerRoles => ({ payer: k === "payer", payee: k
 
 /** The books' own names (lib/admin/finance-data.ts bookedOn) and the suppliers a hand-made entry names. */
 const BOOKS: readonly [string, PayerKind, string][] = [
-  ["Subscribers and credit buyers", "payer", "Everyone who pays for a plan or AI credits, by card."],
+  ["Subscribers and buyers", "payer", "Everyone who pays for a plan, AI credits or premium parts."],
   ["Sellers and clients", "payer", "Marketplace sellers and freelance clients: IDEEZA keeps its fee from their escrow."],
   ["Payout providers", "payee", "The services that send creators' withdrawals."],
   ["AI model providers", "payee", "The AI models every build runs on, billed weekly."],
@@ -485,6 +485,7 @@ export type PartyTxn = {
 function bookedMethodOf(words: string): string {
   const w = words.toLowerCase();
   if (w.includes("card")) return "Card";
+  if (w.includes("checkout")) return "Checkout";
   if (w.includes("escrow")) return "Escrow";
   if (w.includes("bank transfer") || w.includes("payout providers")) return "Bank transfer";
   return "";

@@ -13,6 +13,7 @@
 //
 // Relative imports only (node:test loads this).
 
+import { sumsIn } from "./income";
 import { addDays, type DayKey } from "../blog/date-range";
 import { FEE_PCT } from "../freelance/money";
 import { FREELANCERS } from "../freelance/people";
@@ -45,7 +46,8 @@ export function providerCashflowOf(p: Period, today: DayKey): ProviderCashflow {
     freelance,
     manufacturing,
     earning: freelance.map((v, i) => v + manufacturing[i]),
-    fees: freelance.map(feeOnFreelance),
+    // Income Sources › Service Providers' fees: 10% of the work, less what was refunded.
+    fees: buckets.map((b) => sumsIn("providers", b.range, today).earning / 100),
   };
 }
 

@@ -17,6 +17,7 @@ import {
   Call02Icon,
   CheckmarkCircle02Icon,
   Coins01Icon,
+  CpuIcon,
   CreditCardIcon,
   DashboardSquare01Icon,
   DollarCircleIcon,
@@ -128,8 +129,9 @@ export const ADMIN_NAV: AdminNavItem[][] = [
       ],
     },
     {
-      // The Figma's Finance rows (its Side Menu, open on 16420:24636 Finance Analytics). Its Income Sources
-      // and Payroll carry a chevron of their own; their rows come with their pages.
+      // The Figma's Finance rows (its Side Menu, open on 16420:24636 Finance Analytics). Income Sources
+      // opens its own rows (7540:130579: Report, Subscriptions, Premium Parts, Service Providers, and the
+      // later AI Credits); Payroll's come with its page.
       label: "Finance",
       slug: "finance",
       icon: Invoice01Icon,
@@ -142,7 +144,19 @@ export const ADMIN_NAV: AdminNavItem[][] = [
         { label: "Trial Balance", slug: "finance/trial-balance", icon: BalanceScaleIcon, built: true },
         { label: "Chart of Accounts", slug: "finance/chart-of-accounts", icon: Folder01Icon, built: true },
         { label: "Payers & Payees", slug: "finance/payers-and-payees", icon: UserSwitchIcon, built: true },
-        { label: "Income Sources", slug: "finance/income-sources", icon: DollarCircleIcon },
+        {
+          label: "Income Sources",
+          slug: "finance/income-sources",
+          icon: DollarCircleIcon,
+          group: true,
+          children: [
+            { label: "Report", slug: "finance/income-sources", icon: Analytics01Icon, built: true, exact: true },
+            { label: "Subscriptions", slug: "finance/income-sources/subscriptions", icon: CreditCardIcon, built: true },
+            { label: "Premium Parts", slug: "finance/income-sources/premium-parts", icon: CpuIcon, built: true },
+            { label: "Service Providers", slug: "finance/income-sources/service-providers", icon: UserGroupIcon, built: true },
+            { label: "AI Credits", slug: "finance/income-sources/ai-credits", icon: Coins01Icon, built: true },
+          ],
+        },
         { label: "Payroll", slug: "finance/payroll", icon: Payment01Icon },
         { label: "Withdraw Request", slug: "finance/withdraw-requests", icon: MoneySend01Icon },
       ],
@@ -205,9 +219,11 @@ export function filterAdminNav(items: AdminNavItem[], query: string): AdminNavIt
   const q = query.trim().toLowerCase();
   if (!q) return items;
   const hit = (i: AdminNavItem) => i.label.toLowerCase().includes(q);
-  return items.flatMap((i) => {
+  // A row that matches keeps all of its rows; otherwise only its rows that match (at any depth) show.
+  const keep = (i: AdminNavItem): AdminNavItem[] => {
     if (hit(i)) return [i];
-    const kids = i.children?.filter(hit) ?? [];
+    const kids = i.children?.flatMap(keep) ?? [];
     return kids.length ? [{ ...i, children: kids }] : [];
-  });
+  };
+  return items.flatMap(keep);
 }

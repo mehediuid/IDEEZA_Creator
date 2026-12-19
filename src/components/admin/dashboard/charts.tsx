@@ -27,9 +27,11 @@ import { cn } from "@/lib/utils";
 
 /** The series colours, always in this order, never cycled: the brand, then the DS ramps' teal 600,
  *  blue 500 and orange 600. Checked with the dataviz palette check on both themes' surfaces (white and
- *  gray 900): every pair apart for colour-blind readers, each at least 3:1 against the card. No chart
- *  here has a fifth series. */
-export const SERIES = ["var(--color-bg-brand)", "var(--color-teal-600)", "var(--color-blue-500)", "var(--color-orange-600)"] as const;
+ *  gray 900): every pair apart for colour-blind readers, each at least 3:1 against the card. The fifth,
+ *  violet 300, is only Income Sources › Report's fifth line (Marketplace fees): the one DS step that keeps
+ *  apart from the four for colour-blind readers on both themes (on dark it sits a little above the
+ *  lightness band; under 3:1 on white, so that chart keeps a table of every value). */
+export const SERIES = ["var(--color-bg-brand)", "var(--color-teal-600)", "var(--color-blue-500)", "var(--color-orange-600)", "var(--color-violet-300)"] as const;
 
 export type ChartSeries = { label: string; values: number[]; color: string };
 

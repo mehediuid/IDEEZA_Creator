@@ -186,7 +186,7 @@ test("ADMIN-8 the Dashboard drawn in the panel's style (owner 2026-12-13: the Fi
   // Charts: no pale track behind every bar, no ring, no status colour as a series, one fixed series order.
   assert.ok(!/trackOf|Donut|ringColorOf/.test(charts + page), "no tracks, no rings");
   assert.ok(!/--color-bg-(?:success|warning|error)/.test(charts + page), "status colours are not series colours");
-  assert.match(charts, /export const SERIES = \["var\(--color-bg-brand\)", "var\(--color-teal-600\)", "var\(--color-blue-500\)", "var\(--color-orange-600\)"\]/);
+  assert.match(charts, /export const SERIES = \["var\(--color-bg-brand\)", "var\(--color-teal-600\)", "var\(--color-blue-500\)", "var\(--color-orange-600\)", "var\(--color-violet-300\)"\]/);
   assert.match(charts, /export function ShareBar\(/);
   assert.match(charts, /export function BarList\(/);
   assert.match(charts, /border-border-subtle/, "hairline gridlines");

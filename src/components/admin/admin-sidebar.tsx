@@ -280,11 +280,64 @@ function NavGroup({ item, collapsed, searching }: { item: AdminNavItem; collapse
       </button>
       {shown && (
         <ul id={listId} role="list" className="m-0 ml-[var(--spacing-9)] mt-1 flex list-none flex-col gap-1 border-l border-border p-0 pl-4">
+          {kids.map((c) => (c.children?.length ? <NavSubGroup key={`${c.slug}-group`} item={c} searching={searching} /> : <NavRow key={c.slug} item={c} collapsed={false} />))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+/** A row inside a group that opens rows of its own (Finance › Income Sources): its header opens and closes
+ *  them, open while you are on one of them or a search keeps them. Its rows have no icon, as the Figma
+ *  draws them. On the rail the group's row is one icon that opens its first page. */
+function NavSubGroup({ item, searching }: { item: AdminNavItem; searching: boolean }) {
+  const pathname = usePathname();
+  const kids = item.children ?? [];
+  const inside = kids.some((c) => (c.exact ? pathname === adminHref(c.slug) : isOn(pathname, c.slug)));
+  const [open, setOpen] = React.useState<boolean | null>(null);
+  const shown = searching || (open ?? inside);
+  const listId = React.useId();
+  return (
+    <li>
+      <button
+        type="button"
+        aria-expanded={shown}
+        aria-controls={listId}
+        onClick={() => setOpen(!shown)}
+        className={cn(ROW, "w-full gap-6 px-5 text-left font-regular hover:bg-bg-surface-raised")}
+      >
+        <span aria-hidden className="shrink-0">
+          <Icon icon={item.icon} />
+        </span>
+        <span className="flex-1 truncate">{item.label}</span>
+        <span aria-hidden className={cn("shrink-0 text-text-secondary transition-transform duration-fast", shown && "rotate-180")}>
+          <Icon icon={ArrowDown01Icon} />
+        </span>
+      </button>
+      {shown && (
+        <ul id={listId} role="list" aria-label={item.label} className="m-0 ml-[var(--spacing-9)] mt-1 flex list-none flex-col gap-1 border-l border-border p-0 pl-4">
           {kids.map((c) => (
-            <NavRow key={c.slug} item={c} collapsed={false} />
+            <NavSubRow key={c.slug + (c.exact ? "-exact" : "")} item={c} />
           ))}
         </ul>
       )}
+    </li>
+  );
+}
+
+/** A row of a row's own group: its name alone, lit on its page. */
+function NavSubRow({ item }: { item: AdminNavItem }) {
+  const pathname = usePathname();
+  const on = item.exact ? pathname === adminHref(item.slug) : isOn(pathname, item.slug);
+  return (
+    <li>
+      <Link
+        href={adminHref(item.slug)}
+        aria-current={on ? "page" : undefined}
+        className={cn(ROW, "px-5", on ? "bg-bg-surface-raised font-medium" : "font-regular hover:bg-bg-surface-raised")}
+      >
+        <span className="flex-1 truncate">{item.label}</span>
+      </Link>
     </li>
   );
 }

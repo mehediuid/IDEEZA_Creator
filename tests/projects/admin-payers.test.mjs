@@ -75,7 +75,7 @@ test("PAY-2 one counterparty can be a payer, a payee or both; the form's checks 
 test("PAY-3 Active · Inactive: kept for samples and added ones, and an inactive one isn't offered to a new entry", () => {
   const start = PY.payersOf(PY.EMPTY_PAYERS, TODAY);
   assert.ok(start.some((p) => p.source === "books") && start.some((p) => p.source === "creator") && start.some((p) => p.source === "provider"));
-  const subs = start.find((p) => p.name === "Subscribers and credit buyers");
+  const subs = start.find((p) => p.name === "Subscribers and buyers");
   assert.equal(subs.status, "active");
   assert.equal(subs.email, "", "the books' collective names have no contact");
   const creator = start.find((p) => p.source === "creator");
@@ -106,7 +106,7 @@ test("PAY-3 Active · Inactive: kept for samples and added ones, and an inactive
 test("PAY-4 the books' payers and payees: one row an entry, every row in the Total Amount, the Balance running", () => {
   const entries = J.journalOf(J.journalStoreOf(null, TODAY), TODAY);
   const postings = L.postingsOf(entries, chart);
-  const name = "Subscribers and credit buyers";
+  const name = "Subscribers and buyers";
   const rows = PY.partyTransactionsOf(postings, name, "payer", isMoney);
   const theirs = entries.filter((e) => e.name === name && (e.status === "posted" || e.status === "reversed"));
   assert.ok(rows.length > 300, "every day since launch");
@@ -114,7 +114,7 @@ test("PAY-4 the books' payers and payees: one row an entry, every row in the Tot
   const cash = theirs.reduce((a, e) => a + e.lines.filter((l) => l.account === J.CASH).reduce((b, l) => b + l.debit - l.credit, 0), 0);
   assert.equal(PY.txTotalOf(rows), cash, "what reached the bank");
   assert.equal(rows.at(-1).balance, PY.txTotalOf(rows), "the last Balance is the Total");
-  assert.ok(rows.every((r) => r.category === "Credit" && r.account === J.CASH && r.method === "Card"));
+  assert.ok(rows.every((r) => r.category === "Credit" && r.account === J.CASH && r.method === "Checkout"));
   for (let i = 1; i < rows.length; i++) {
     assert.ok(rows[i - 1].day <= rows[i].day, "oldest first");
     assert.equal(rows[i].balance, rows[i - 1].balance + rows[i].signed);

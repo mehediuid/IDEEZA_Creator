@@ -175,6 +175,7 @@ const OWN: readonly Own[] = [
   ["AI credit revenue", "4010", "income", "Sales revenue", "AI credit packs."],
   ["Marketplace fee revenue", "4020", "income", "Sales revenue", "The 2.5% fee on Marketplace sales."],
   ["Freelance fee revenue", "4030", "income", "Sales revenue", "The 10% fee on freelance work."],
+  ["Premium parts revenue", "4040", "income", "Sales revenue", "Premium parts and Agile Modules sold."],
   [CASHBACK_ACCOUNT, "4900", "income", "Sales revenue", "Money handed back to a payer."],
   ["Other income", "4910", "income", "Other income", "Interest and money in that isn't from IDEEZA's own sales."],
   ["AI services", "5000", "cost-of-revenue", "Cost of sales", "The AI models every build runs on."],
@@ -208,7 +209,7 @@ export const OWN_NAMES: ReadonlySet<string> = new Set(OWN.map(([name]) => name))
  *  Balance Equity for one the admin added. */
 export const openingAgainstOf = (a: Pick<Account, "name">) => (OWN_NAMES.has(a.name) ? OWNERS_EQUITY : OPENING_EQUITY);
 
-const BOOKED_DAILY = ["Subscription revenue", "AI credit revenue", "Marketplace fee revenue", "Freelance fee revenue", "Withdrawal fees"];
+const BOOKED_DAILY = ["Subscription revenue", "AI credit revenue", "Premium parts revenue", "Marketplace fee revenue", "Freelance fee revenue", "Withdrawal fees"];
 const BOOKED_MONTHLY = EXPENSES.map(([name]) => name);
 /** Accounts that can't be disabled, and why: the books record to them by themselves. */
 export const KEEP_ENABLED: Readonly<Record<string, string>> = {

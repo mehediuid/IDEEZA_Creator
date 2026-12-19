@@ -50,7 +50,7 @@ const ART = [
   { files: ["components/hackathons/hero.tsx"], hit: /^raw colour: #ffffff$/, why: "the stars canvas fill" },
   {
     files: ["components/admin/dashboard/charts.tsx"],
-    hit: /^DS palette shade instead of a meaning token: var\(--color-(?:teal-600|blue-500|orange-600)\)$/,
+    hit: /^DS palette shade instead of a meaning token: var\(--color-(?:teal-600|blue-500|orange-600|violet-300)\)$/,
     why: "the Super Admin charts' series after the brand, one colour each in a fixed order, checked for colour-blind readers on both themes; the DS has no chart palette (owner 2026-12-13: the DS stays as it is)",
   },
 ];

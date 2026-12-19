@@ -3,9 +3,10 @@
 //
 // Prototype only, worked out the Dashboard's way (lib/admin/dashboard-data.ts): from the calendar day,
 // never at random, so the page reads the same on every visit. What IDEEZA earns is what the creator side
-// charges for: plans (Subscription), AI credit packs, the 2.5% marketplace fee and the 10% freelance fee.
-// The Figma's third source, Part/Component, isn't sold on IDEEZA (a manufacturer buys the parts, and Send
-// to Manufacture takes no fee), so it isn't a source here.
+// charges for: plans (Subscription), AI credit packs, premium parts and Agile Modules, the 2.5% marketplace
+// fee and the 10% freelance fee. Each is the sum of Income Sources' rows (lib/admin/income.ts), one a
+// payment, so a day's revenue there and here is the same money. Send to Manufacture takes no fee, so
+// manufacturing earns IDEEZA nothing.
 //
 // The same figure reads the same on every page:
 //   • Total Revenue since launch is the Dashboard's Total Revenue.
@@ -16,7 +17,7 @@
 //   • Cashflow is the Dashboard's Money in and Money out, and the cash in the bank follows them.
 //   • Withdrawal Fees are what payout providers charge IDEEZA for the creators' withdrawals: Get paid
 //     tells a creator the fee is $0.00, so IDEEZA pays it.
-// Parts add up: Total Revenue is its four sources, Total Expense its nine costs, Net Income the one less
+// Parts add up: Total Revenue is its five sources, Total Expense its nine costs, Net Income the one less
 // the other, and the payouts asked for are the cancelled, the ones on their way and the sent.
 //
 // Relative imports only (node:test loads this).
@@ -42,7 +43,7 @@ import {
   type Slice,
   type Span,
 } from "./dashboard-data";
-import { feeOnFreelance } from "./providers-data";
+import { sumsIn, YEARLY_SHARE, type IncomeSource } from "./income";
 import { planCountsOn } from "./users-data";
 
 // ── Select Time ──────────────────────────────────────────────────────────────
@@ -79,8 +80,7 @@ function sumDays(r: DayRange, today: DayKey, f: (d: DayKey) => number): number {
 /** The paid plans, in User Analytics' order after Free. */
 const PAID: readonly PlanTier[] = ["tinkerer", "builder", "disruptor"];
 
-/** The share of subscribers who pay by the year (20% off, as Plan & pricing sells it). */
-export const YEARLY_SHARE = 0.35;
+export { YEARLY_SHARE };
 
 /** What a plan brings in a month, the yearly payers at their price a month. */
 const monthOf = (tier: PlanTier) => (1 - YEARLY_SHARE) * priceOf(tier, "monthly").perMonth + YEARLY_SHARE * priceOf(tier, "yearly").perMonth;
@@ -114,25 +114,30 @@ const FEE_SHARE = IDEEZA_FEE_BPS / 10000;
 
 // ── Revenue ──────────────────────────────────────────────────────────────────
 
-export const SOURCES = ["Subscription", "AI Credit", "Marketplace fee", "Freelance fee"] as const;
+export const SOURCES = ["Subscription", "AI Credit", "Premium parts", "Marketplace fee", "Freelance fee"] as const;
 export type Source = (typeof SOURCES)[number];
+/** Each source's rows on Income Sources. */
+export const INCOME_OF: Record<Source, IncomeSource> = {
+  Subscription: "subscription",
+  "AI Credit": "credits",
+  "Premium parts": "parts",
+  "Marketplace fee": "marketplace",
+  "Freelance fee": "providers",
+};
 
-/** What IDEEZA earned in a range, by source, each a whole dollar; the total is their sum. */
+/** What IDEEZA earned in a range, by source, in dollars to the cent (Income Sources' rows added up); the
+ *  total is their sum. */
 export function revenueOf(r: DayRange, today: DayKey): { total: number; parts: Record<Source, number> } {
-  const parts: Record<Source, number> = {
-    Subscription: Math.round(sumDays(r, today, (d) => subscriptionDay(d, today))),
-    "AI Credit": sumOf("creditSales", r, today),
-    "Marketplace fee": Math.round(sumOf("userSales", r, today) * FEE_SHARE),
-    "Freelance fee": feeOnFreelance(sumOf("freelanceEarning", r, today)),
-  };
-  return { total: SOURCES.reduce((a, s) => a + parts[s], 0), parts };
+  const cents = SOURCES.map((s) => sumsIn(INCOME_OF[s], r, today).earning);
+  const parts = Object.fromEntries(SOURCES.map((s, i) => [s, cents[i] / 100])) as Record<Source, number>;
+  return { total: cents.reduce((a, c) => a + c, 0) / 100, parts };
 }
 
-/** What users paid IDEEZA in a range (Users Cashflow's IDEEZA earning): plans, credits and the
- *  marketplace fee. */
+/** What users paid IDEEZA in a range (Users Cashflow's IDEEZA earning): plans, credits, premium parts
+ *  and the marketplace fee. */
 export function ideezaEarningOf(r: DayRange, today: DayKey): number {
   const { parts } = revenueOf(r, today);
-  return parts.Subscription + parts["AI Credit"] + parts["Marketplace fee"];
+  return Math.round((parts.Subscription + parts["AI Credit"] + parts["Premium parts"] + parts["Marketplace fee"]) * 100) / 100;
 }
 
 /** Everything IDEEZA has earned since launch (the Dashboard's Total Revenue). */
@@ -164,6 +169,7 @@ function revenueTrendDay(d: DayKey, today: DayKey): number {
   return (
     subscriptionDay(d, today) +
     trendValue("creditSales", d, today) +
+    trendValue("partSales", d, today) +
     trendValue("userSales", d, today) * FEE_SHARE +
     (trendValue("freelanceEarning", d, today) * 10) / 100
   );
@@ -261,10 +267,9 @@ export function churnRateOf(r: DayRange, today: DayKey): number {
   return days ? Math.round((total / days) * 10) / 10 : 0;
 }
 
-/** Plan renewals whose card was declined: a day's renewals are a thirtieth of the subscribers, and
- *  0.4% to 1% of them fail. */
+/** Plan payments that failed (Income Sources › Subscriptions' Failed Payments). */
 export function failedChargesOf(r: DayRange, today: DayKey): number {
-  return Math.round(sumDays(r, today, (d) => (subscribersOn(d, today) / 30) * (0.004 + 0.006 * unit(`failed:${d}`))));
+  return sumsIn("subscription", r, today).failed;
 }
 
 // ── The cards ────────────────────────────────────────────────────────────────
@@ -392,6 +397,8 @@ export type BookedEntry = { type: JournalType; name: string; lines: JournalLine[
 
 /** The bank account every payment goes through (the Figma's "Cash in Bank - IOTG"). */
 export const CASH = "Cash in Bank";
+/** Who pays for plans, AI credits and premium parts, as the books name them. */
+export const BUYERS = "Subscribers and buyers";
 const cents = (dollars: number) => Math.round(dollars * 100);
 
 const DAY_SHORT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
@@ -405,7 +412,7 @@ type Lines = [account: string, description: string, dollars: number][];
 
 /** Money in from someone: the lines credited, and the cash they bring debited on top. */
 function moneyIn(type: JournalType, name: string, lines: Lines, cashWords: string): BookedEntry {
-  const credited = lines.map(([account, description, dollars]) => ({ account, description, counterparty: name, debit: 0, credit: cents(dollars) }));
+  const credited = lines.filter(([, , dollars]) => dollars > 0).map(([account, description, dollars]) => ({ account, description, counterparty: name, debit: 0, credit: cents(dollars) }));
   return { type, name, lines: [{ account: CASH, description: cashWords, counterparty: "", debit: credited.reduce((a, l) => a + l.credit, 0), credit: 0 }, ...credited] };
 }
 
@@ -426,19 +433,20 @@ export function bookedOn(d: DayKey, today: DayKey): BookedEntry[] {
   const out: BookedEntry[] = [
     moneyIn(
       "Receive",
-      "Subscribers and credit buyers",
+      BUYERS,
       [
         ["Subscription revenue", `Plan payments, ${short(d)}`, rev.Subscription],
         ["AI credit revenue", `AI credit packs, ${short(d)}`, rev["AI Credit"]],
+        ["Premium parts revenue", `Premium parts and Agile Modules, ${short(d)}`, rev["Premium parts"]],
       ],
-      "Card payments settled",
+      "Paid at checkout",
     ),
     moneyIn(
       "Receive",
       "Sellers and clients",
       [
         ["Marketplace fee revenue", `2.5% of ${moneyWords(sumOf("userSales", day, today))} sold`, rev["Marketplace fee"]],
-        ["Freelance fee revenue", `10% on ${moneyWords(sumOf("freelanceEarning", day, today))} of freelance work`, rev["Freelance fee"]],
+        ["Freelance fee revenue", `10% on ${moneyWords(rev["Freelance fee"] * 10)} of freelance work`, rev["Freelance fee"]],
       ],
       "Fees kept from escrow",
     ),

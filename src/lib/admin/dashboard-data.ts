@@ -72,6 +72,8 @@ export const METRICS = {
   // Finance › Analytics (lib/admin/finance-data.ts): AI credit packs sold, and withdrawals asked for.
   creditSales: m(600, 1, 0.2, 38),
   payoutRequests: m(6, 0.7, 0.2, 39),
+  // Finance › Income Sources (lib/admin/income.ts): premium parts and Agile Modules sold.
+  partSales: m(420, 0.9, 0.22, 40),
 } satisfies Record<string, Metric>;
 
 export type MetricKey = keyof typeof METRICS;

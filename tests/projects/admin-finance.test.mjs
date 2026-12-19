@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
 const F = await import("../../.tmp-test/lib/admin/finance-data.js");
+const I = await import("../../.tmp-test/lib/admin/income.js");
 const D = await import("../../.tmp-test/lib/admin/dashboard-data.js");
 const { addDays } = await import("../../.tmp-test/lib/blog/date-range.js");
 const U = await import("../../.tmp-test/lib/admin/users-data.js");
@@ -44,18 +45,26 @@ test("FIN-1 Select Time: the Figma's list, each its days and what its change is 
   assert.ok(D.isPreset("last-quarter") && !D.isPreset("range"));
 });
 
-test("FIN-2 revenue is its four sources, and agrees with the Dashboard, Users and Service Provider pages", () => {
+test("FIN-2 revenue is its five sources, Income Sources' rows added up, and agrees with the Dashboard, Users and Service Provider pages", () => {
   const month = D.comparedOf({ span: "month" }, TODAY).now;
   const rev = F.revenueOf(month, TODAY);
-  assert.deepEqual(Object.keys(rev.parts), ["Subscription", "AI Credit", "Marketplace fee", "Freelance fee"], "Part/Component isn't sold on IDEEZA");
-  assert.equal(rev.total, Object.values(rev.parts).reduce((a, b) => a + b, 0));
-  assert.equal(rev.parts["Marketplace fee"], Math.round(D.sumOf("userSales", month, TODAY) * 0.025), "the 2.5% marketplace fee");
+  assert.deepEqual(Object.keys(rev.parts), ["Subscription", "AI Credit", "Premium parts", "Marketplace fee", "Freelance fee"]);
+  assert.ok(Math.abs(rev.total - Object.values(rev.parts).reduce((a, b) => a + b, 0)) < 0.005);
+  // Each source is its rows on Income Sources: what IDEEZA kept, to the cent.
+  for (const [source, income] of Object.entries(F.INCOME_OF)) {
+    const rows = I.rowsIn(income, month, TODAY);
+    assert.equal(Math.round(rev.parts[source] * 100), rows.reduce((a, x) => a + x.earning, 0), source);
+  }
+  // The marketplace fee is 2.5% of every sale, the sales Users' sales; the freelance fee 10% of the work kept.
+  const sales = I.rowsIn("marketplace", month, TODAY);
+  assert.equal(sales.reduce((a, x) => a + x.amount, 0) / 100, D.sumOf("userSales", month, TODAY), "the sales are Users' sales");
+  assert.ok(Math.abs(rev.parts["Marketplace fee"] - D.sumOf("userSales", month, TODAY) * 0.025) < sales.length * 0.01, "the 2.5% marketplace fee");
   // Service Provider Analytics' IDEEZA fees and Users Cashflow's IDEEZA earning, bucket by bucket.
   const flow = S.providerCashflowOf({ span: "year" }, TODAY);
   flow.buckets.forEach((b, i) => {
     const parts = F.revenueOf(b.range, TODAY).parts;
     assert.equal(parts["Freelance fee"], flow.fees[i], `${b.label}: the freelance fee`);
-    assert.equal(F.ideezaEarningOf(b.range, TODAY), parts.Subscription + parts["AI Credit"] + parts["Marketplace fee"]);
+    assert.equal(F.ideezaEarningOf(b.range, TODAY), Math.round((parts.Subscription + parts["AI Credit"] + parts["Premium parts"] + parts["Marketplace fee"]) * 100) / 100);
   });
   // Active Subscribers are User Analytics' paid plans today; MRR their prices.
   const plans = U.subscriptionOverview(TODAY).slices;
@@ -173,10 +182,10 @@ test("FIN-5 the page: every Figma part, the panel's own pieces, its route, name 
   const group = nav.slice(nav.indexOf('label: "Finance"'), nav.indexOf('label: "NFT Marketplace"'));
   assert.deepEqual(
     [...group.matchAll(/label: "([^"]+)"/g)].map((m) => m[1]),
-    ["Finance", "Analytics", "Journal", "Profit & Loss", "Balance Sheet", "Trial Balance", "Chart of Accounts", "Payers & Payees", "Income Sources", "Payroll", "Withdraw Request"],
+    ["Finance", "Analytics", "Journal", "Profit & Loss", "Balance Sheet", "Trial Balance", "Chart of Accounts", "Payers & Payees", "Income Sources", "Report", "Subscriptions", "Premium Parts", "Service Providers", "AI Credits", "Payroll", "Withdraw Request"],
   );
   assert.match(group, /slug: "finance", icon: Analytics01Icon, built: true, exact: true/);
-  assert.equal((group.match(/built: true/g) ?? []).length, 7, "Analytics, Journal, the three statements, Chart of Accounts and Payers & Payees are built; the rest come next");
+  assert.equal((group.match(/built: true/g) ?? []).length, 12, "Analytics, Journal, the three statements, Chart of Accounts, Payers & Payees and Income Sources' five pages are built; Payroll and Withdraw Request come next");
   for (const [slug, name] of [["profit-and-loss", "Profit & Loss"], ["balance-sheet", "Balance Sheet"], ["trial-balance", "Trial Balance"], ["chart-of-accounts", "Chart of Accounts"], ["payers-and-payees", "Payers & Payees"]])
     assert.equal(P.pageRefFor(`/admin/finance/${slug}`).page, `Super Admin › Finance › ${name}`);
 });

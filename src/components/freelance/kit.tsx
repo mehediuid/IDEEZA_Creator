@@ -445,7 +445,9 @@ export function DataTable<R>({
   const chevron = hrefOf && !menuOf;
   return (
     <div className="[container-type:inline-size]">
-      <div className="hidden overflow-x-auto rounded-xl border border-solid border-border [@container(min-width:720px)]:block">
+      {/* relative: the head's screen-reader words (sr-only, absolute) stay inside this scroll box when the
+          table is wider than it, so the page never scrolls sideways. */}
+      <div className="relative hidden overflow-x-auto rounded-xl border border-solid border-border [@container(min-width:720px)]:block">
         <table className="w-full border-collapse text-left text-md leading-md">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-bg-subtle">

@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 const D = await import("../../.tmp-test/lib/admin/dashboard-data.js");
 const S = await import("../../.tmp-test/lib/admin/providers-data.js");
+const I = await import("../../.tmp-test/lib/admin/income.js");
 const W = await import("../../.tmp-test/lib/admin/world-dots.js");
 const F = await import("../../.tmp-test/lib/freelance/people.js");
 const M = await import("../../.tmp-test/lib/manufacturing/manufacturers.js");
@@ -36,7 +37,10 @@ test("PROV-2 the cashflow: what providers were paid, and IDEEZA's 10% on freelan
     assert.deepEqual(c.buckets.map((b) => b.label), D.bucketsOf(p, TODAY).map((b) => b.label));
     c.buckets.forEach((_, i) => {
       assert.equal(c.earning[i], c.freelance[i] + c.manufacturing[i], "earning = freelancers + manufacturers");
-      assert.equal(c.fees[i], Math.round(c.freelance[i] / 10), "the fee is 10% of the freelance work, nothing on manufacturing");
+      // The fee is 10% of the freelance work (less what was refunded), nothing on manufacturing: Income
+      // Sources › Service Providers' fees.
+      assert.ok(c.fees[i] <= c.freelance[i] / 10 + 0.001 && c.fees[i] >= c.freelance[i] / 10 - c.freelance[i] * 0.03 - 1, "about 10% of the freelance work");
+      assert.equal(Math.round(c.fees[i] * 100), I.sumsIn("providers", c.buckets[i].range, TODAY).earning, "Income Sources' fees");
     });
     assert.ok(c.earning.some((v) => v > 0), JSON.stringify(p));
   }
