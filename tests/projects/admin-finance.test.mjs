@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 
 const F = await import("../../.tmp-test/lib/admin/finance-data.js");
 const D = await import("../../.tmp-test/lib/admin/dashboard-data.js");
+const { addDays } = await import("../../.tmp-test/lib/blog/date-range.js");
 const U = await import("../../.tmp-test/lib/admin/users-data.js");
 const S = await import("../../.tmp-test/lib/admin/providers-data.js");
 const PL = await import("../../.tmp-test/lib/create/plans.js");
@@ -101,8 +102,10 @@ test("FIN-3 costs, margins, payouts and cash add up, and every bucket makes a pr
   // Withdrawals take three days: only the last three days' are on their way.
   assert.equal(F.payoutsOf({ from: "2026-11-01", to: "2026-11-30" }, TODAY).inProgress, 0);
   assert.ok(F.payoutsOf({ from: "2026-12-16", to: TODAY }, TODAY).inProgress > 0);
-  // The cash in the bank: what it opened with, plus money in, less money out, since launch.
-  assert.equal(F.cashOn(TODAY, TODAY), F.OPENING_CASH + D.sumOf("cashIn", { from: D.LAUNCH, to: TODAY }, TODAY) - D.sumOf("cashOut", { from: D.LAUNCH, to: TODAY }, TODAY));
+  // The cash in the bank: what it opened with, plus what the books took in, less what they paid out.
+  let booked = 0;
+  for (let d = D.LAUNCH; d <= TODAY; d = addDays(d, 1)) for (const e of F.bookedOn(d, TODAY)) for (const l of e.lines) if (l.account === F.CASH) booked += l.debit - l.credit;
+  assert.equal(F.cashOn(TODAY, TODAY), F.OPENING_CASH + booked / 100);
   // Running totals agree with a walk from launch to the last digit.
   assert.equal(D.sinceLaunchOf("newUsers", "2026-06-30", TODAY), D.sumOf("newUsers", { from: D.LAUNCH, to: "2026-06-30" }, TODAY));
   assert.deepEqual(F.expenseSlicesOf({ span: "month" }, TODAY).map((s) => s.value), [...F.expenseSlicesOf({ span: "month" }, TODAY).map((s) => s.value)].sort((a, b) => b - a), "the largest cost first");
@@ -173,5 +176,7 @@ test("FIN-5 the page: every Figma part, the panel's own pieces, its route, name 
     ["Finance", "Analytics", "Journal", "Profit & Loss", "Balance Sheet", "Trial Balance", "Chart of Accounts", "Payers & Payees", "Income Sources", "Payroll", "Withdraw Request"],
   );
   assert.match(group, /slug: "finance", icon: Analytics01Icon, built: true, exact: true/);
-  assert.equal((group.match(/built: true/g) ?? []).length, 2, "Analytics and Journal are built; the other rows come next");
+  assert.equal((group.match(/built: true/g) ?? []).length, 7, "Analytics, Journal, the three statements, Chart of Accounts and Payers & Payees are built; the rest come next");
+  for (const [slug, name] of [["profit-and-loss", "Profit & Loss"], ["balance-sheet", "Balance Sheet"], ["trial-balance", "Trial Balance"], ["chart-of-accounts", "Chart of Accounts"], ["payers-and-payees", "Payers & Payees"]])
+    assert.equal(P.pageRefFor(`/admin/finance/${slug}`).page, `Super Admin › Finance › ${name}`);
 });

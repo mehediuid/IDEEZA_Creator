@@ -6,8 +6,12 @@
 //   Receive Entry · Expense Entry: the page's one brand fill).
 // - Toolbar as the Figma's: search; All Dates ▾ (Finance Analytics' Select Time list and calendar,
 //   kept in the address); Display ▾ ("Select how you want to display columns": Payer/Payee, Employee,
-//   Transaction date ▸ Days, Weeks, Months, Quarters, Year, with Clear); Transaction Type ▾; Status ▾;
+//   Transaction date ▸ Days, Weeks, Months, Quarters, Years, with Clear); Transaction Type ▾; Status ▾;
 //   the Download icon (PDF · CSV · XLSX of the entries shown).
+// - A Display choice turns the list into the books' summary (Figma › Display filter applied, 16007:257409;
+//   journal-summary.tsx): the line under the title says "Grouped by month · Type: Receive", the Display
+//   button names the choice with its count, Status steps aside (only what is in the books is summed) and
+//   Download gives the summary.
 // - The entries (journal-table.tsx): each entry's lines and Total, the status under its type, the
 //   number opens its details (?entry=<id>, Back closes it), the ⋮ menu by status; 10 entries a page.
 // - Details, reverse, delete, approve and reject (entry-details.tsx, entry-dialogs.tsx); the three
@@ -39,7 +43,7 @@ import {
   dayWords,
   duplicateFormOf,
   filterEntries,
-  groupsOf,
+  GROUPED_WORD,
   journalOf,
   menuOf,
   numbersInUseOf,
@@ -47,6 +51,7 @@ import {
   rejected,
   reversingEntry,
   savedEntry,
+  summaryOf,
   withdrawn,
   type DisplayBy,
   type Entry,
@@ -58,17 +63,21 @@ import {
   type JournalStore,
   type JournalType,
   type StoredEntry,
+  type Summary,
+  type SummaryBy,
 } from "@/lib/admin/journal";
-import { exportNameOf, journalCsv, journalPdf, journalXlsx } from "@/lib/admin/journal-export";
+import { exportNameOf, journalCsv, journalPdf, journalXlsx, summaryCsv, summaryNameOf, summaryPdf, summaryXlsx } from "@/lib/admin/journal-export";
+import { isBank } from "@/lib/admin/accounts";
 import type { DayKey } from "@/lib/blog/date-range";
 import { cn } from "@/lib/utils";
 import { PeriodPill, usePeriodInAddress, useToday } from "../../dashboard/period";
 import { adminHref } from "../../nav";
 import { JournalTable, type JournalRow } from "../journal-table";
+import { JournalSummary } from "./journal-summary";
 import { EntryDetails } from "./entry-details";
 import { DeleteDraftDialog, RejectDialog, ReverseDialog, entryWords } from "./entry-dialogs";
 import { EntryFormDialog } from "./entry-form";
-import { useJournal } from "./use-journal";
+import { useAccounts, useJournal } from "./use-journal";
 
 const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 /** The moment of a change (read when the admin acts, never while drawing). */
@@ -155,6 +164,7 @@ type FormOpen = { kind: FormKind; initial: EntryForm | null; editing: StoredEntr
 function Journal() {
   const today = useToday();
   const { store, entries, saveAll, remove, restore } = useJournal();
+  const { chart } = useAccounts();
   const toast = usePostToast();
   const entryParam = useParamInAddress("entry");
   const addParam = useParamInAddress("add");
@@ -169,15 +179,17 @@ function Journal() {
     () => (entries && range ? filterEntries(entries, { q: filters.q, type: filters.type, status: filters.status, range }) : []),
     [entries, range, filters.q, filters.type, filters.status],
   );
-  const resetKey = `${filters.q}|${filters.type}|${filters.status}|${filters.by}|${range?.from}|${range?.to}`;
+  const resetKey = `${filters.q}|${filters.type}|${filters.status}|${range?.from}|${range?.to}`;
   const { page, setPage, pageCount, pageRows } = usePaged(shown, resetKey);
-  const groups = React.useMemo(() => {
-    if (filters.by === "none") return null;
-    const sizes = new Map(groupsOf(shown, filters.by).map((g) => [g.key, g.entries.length] as const));
-    return groupsOf(pageRows, filters.by).map((g) => ({ ...g, count: sizes.get(g.key) }));
-  }, [shown, pageRows, filters.by]);
+  const summary = React.useMemo(() => {
+    if (filters.by === "none" || !entries || !range || !chart) return null;
+    const banks = new Set(chart.filter(isBank).map((a) => a.name));
+    // Every status is read here: summaryOf keeps what is in the books.
+    const all = filterEntries(entries, { q: filters.q, type: filters.type, status: "all", range });
+    return summaryOf(all, filters.by, range, (account) => banks.has(account));
+  }, [entries, range, chart, filters.by, filters.q, filters.type]);
 
-  if (!today || !store || !entries || !range) return <Loading />;
+  if (!today || !store || !entries || !range || (filters.by !== "none" && !summary)) return <Loading />;
 
   const byId = new Map(entries.map((e) => [e.id, e] as const));
   const storedOf = (id: string) => store.entries.find((s) => s.id === id) ?? null;
@@ -240,6 +252,14 @@ function Journal() {
   };
 
   const download = (ext: "pdf" | "csv" | "xlsx") => {
+    if (summary) {
+      const name = summaryNameOf(today, summary.by, ext);
+      const title = `IDEEZA Journal · ${summaryWordsOf(summary, period, range, filters.type)}`;
+      if (ext === "csv") downloadBlob(new Blob([summaryCsv(summary)], { type: "text/csv;charset=utf-8" }), name);
+      else if (ext === "xlsx") downloadBlob(new Blob([summaryXlsx(summary) as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name);
+      else downloadBlob(new Blob([summaryPdf(summary, title) as BlobPart], { type: "application/pdf" }), name);
+      return toast(`${name} is downloading: the summary of ${summary.counted.toLocaleString("en-US")} ${summary.counted === 1 ? "entry" : "entries"}.`);
+    }
     const name = exportNameOf(today, ext);
     if (ext === "csv") downloadBlob(new Blob([journalCsv(shown)], { type: "text/csv;charset=utf-8" }), name);
     else if (ext === "xlsx") downloadBlob(new Blob([journalXlsx(shown) as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), name);
@@ -250,13 +270,13 @@ function Journal() {
   const header = (
     <PageHeader
       title="Journal"
-      description={`${rangeWordsOf(period, range)} · ${entries.length.toLocaleString("en-US")} entries in the books`}
+      description={summary ? summaryWordsOf(summary, period, range, filters.type) : `${rangeWordsOf(period, range)} · ${entries.length.toLocaleString("en-US")} entries in the books`}
       meta={<Badge tone="neutral">Sample entries</Badge>}
       actions={<NewEntryMenu onPick={(k) => addParam.open(k)} />}
     />
   );
 
-  const filtered = filters.q.trim() !== "" || filters.type !== "all" || filters.status !== "all" || period.span !== "all";
+  const filtered = filters.q.trim() !== "" || filters.type !== "all" || (!summary && filters.status !== "all") || period.span !== "all";
 
   return (
     <>
@@ -269,18 +289,20 @@ function Journal() {
             period={period}
             onPeriod={setPeriod}
             today={today}
-            canDownload={shown.length > 0}
+            summary={!!summary}
+            canDownload={summary ? summary.groups.length > 0 : shown.length > 0}
             onDownload={download}
           />
         )}
         {entries.length === 0 ? (
           <Blank onPick={(k) => addParam.open(k)} />
-        ) : shown.length > 0 ? (
+        ) : summary && summary.groups.length > 0 ? (
+          <JournalSummary key={summary.by} summary={summary} />
+        ) : !summary && shown.length > 0 ? (
           <>
             <JournalTable
               caption="Journal"
-              entries={groups ? undefined : pageRows}
-              groups={groups ?? undefined}
+              entries={pageRows}
               status
               hrefOf={(r) => entryParam.hrefWith(r.id)}
               menuOf={(r) => <EntryMenu e={byId.get(r.id)!} onAction={(a) => act(byId.get(r.id)!, a)} />}
@@ -289,7 +311,7 @@ function Journal() {
           </>
         ) : (
           <div role="status" className="flex flex-col items-start gap-4 rounded-xl border border-solid border-border-subtle px-8 py-10">
-            <p className="m-0 text-md leading-md text-text-primary">{noMatchWords(filters, period, range)}</p>
+            <p className="m-0 text-md leading-md text-text-primary">{summary ? noSummaryWords(filters, period, range) : noMatchWords(filters, period, range)}</p>
             {filtered && (
               <Button
                 type="button"
@@ -301,7 +323,7 @@ function Journal() {
                   setPeriod({ span: "all" });
                 }}
               >
-                Show all entries
+                {summary ? "Show all dates and types" : "Show all entries"}
               </Button>
             )}
           </div>
@@ -386,6 +408,32 @@ function rangeWordsOf(period: Period, range: { from: DayKey; to: DayKey }) {
   if (period.span === "range") return days;
   const name = FINANCE_PERIODS.find((c) => c.span === period.span)?.label;
   return name ? `${name}: ${days}` : days;
+}
+
+const UNIT_WORDS: Record<Exclude<SummaryBy, "payee" | "employee">, [one: string, many: string]> = {
+  days: ["day", "days"],
+  weeks: ["week", "weeks"],
+  months: ["month", "months"],
+  quarters: ["quarter", "quarters"],
+  year: ["year", "years"],
+};
+
+/** The Figma's line under the title with a Display choice: "… · Grouped by month · Type: Receive". */
+function summaryWordsOf(s: Summary, period: Period, range: { from: DayKey; to: DayKey }, type: JournalType | "all"): string {
+  const parts = [rangeWordsOf(period, range), `Grouped by ${GROUPED_WORD[s.by]}`];
+  if (s.cut > 0 && s.by !== "payee" && s.by !== "employee") {
+    const [one, many] = UNIT_WORDS[s.by];
+    parts.push(`the last ${s.columns.length} ${s.columns.length === 1 ? one : many} shown`);
+  }
+  if (type !== "all") parts.push(`Type: ${TYPE_WORD[type]}`);
+  return parts.join(" · ");
+}
+
+function noSummaryWords(f: Filters, period: Period, range: { from: DayKey; to: DayKey }): string {
+  const q = f.q.trim();
+  const parts = [f.type !== "all" ? `of the type ${TYPE_WORD[f.type]}` : null, period.span !== "all" ? `in ${rangeWordsOf(period, range)}` : null].filter(Boolean);
+  const what = `No posted entries${parts.length ? ` ${parts.join(", ")}` : ""}`;
+  return q ? `${what} match “${q}”, so there is nothing to sum up.` : `${what}, so there is nothing to sum up.`;
 }
 
 function noMatchWords(f: Filters, period: Period, range: { from: DayKey; to: DayKey }): string {
@@ -484,6 +532,7 @@ function Toolbar({
   period,
   onPeriod,
   today,
+  summary,
   canDownload,
   onDownload,
 }: {
@@ -492,6 +541,8 @@ function Toolbar({
   period: Period;
   onPeriod: (p: Period) => void;
   today: DayKey;
+  /** A Display choice is on: Status steps aside and Download gives the summary. */
+  summary: boolean;
   canDownload: boolean;
   onDownload: (ext: "pdf" | "csv" | "xlsx") => void;
 }) {
@@ -517,17 +568,20 @@ function Toolbar({
           options={TYPES.map((t) => TYPE_WORD[t])}
           value={filters.type === "all" ? null : TYPE_WORD[filters.type]}
           onChange={(v) => set("type", (v ? TYPE_OF.get(v) : undefined) ?? "all")}
+          pickedLabel={(v) => `Type · ${v}`}
         />
-        <FilterMenu
-          name="Status"
-          mode="one"
-          anyLabel="All"
-          options={STATUSES.map((s) => STATUS_WORD[s])}
-          value={filters.status === "all" ? null : STATUS_WORD[filters.status]}
-          onChange={(v) => set("status", (v ? STATUS_OF.get(v) : undefined) ?? "all")}
-        />
+        {!summary && (
+          <FilterMenu
+            name="Status"
+            mode="one"
+            anyLabel="All"
+            options={STATUSES.map((s) => STATUS_WORD[s])}
+            value={filters.status === "all" ? null : STATUS_WORD[filters.status]}
+            onChange={(v) => set("status", (v ? STATUS_OF.get(v) : undefined) ?? "all")}
+          />
+        )}
         <Menu
-          label="Download the entries shown"
+          label={summary ? "Download the summary shown" : "Download the entries shown"}
           align="end"
           items={(["pdf", "csv", "xlsx"] as const).map((ext) => ({
             id: ext,
@@ -537,7 +591,7 @@ function Toolbar({
             onSelect: () => onDownload(ext),
           }))}
           trigger={(props) => (
-            <button {...props} type="button" aria-label="Download the entries shown" className={cn(TRIGGER, TRIGGER_IDLE, "px-5")}>
+            <button {...props} type="button" aria-label={summary ? "Download the summary shown" : "Download the entries shown"} className={cn(TRIGGER, TRIGGER_IDLE, "px-5")}>
               <Icon icon={Download04Icon} size={20} className="text-[color:var(--color-icon-default)]" />
             </button>
           )}
@@ -568,11 +622,16 @@ function DisplayMenu({ value, onChange }: { value: DisplayBy; onChange: (by: Dis
       align="end"
       items={items}
       trigger={(props, { open }) => (
-        <button {...props} type="button" className={cn(TRIGGER, on ? TRIGGER_ON : TRIGGER_IDLE)}>
-          <span className="truncate">{on ? `Display: ${DISPLAY_WORD[value as Exclude<DisplayBy, "none">]}` : "Display"}</span>
+        <button {...props} type="button" aria-label={on ? `Display: ${DISPLAY_WORD[value as SummaryBy]}` : "Display"} className={cn(TRIGGER, on ? TRIGGER_ON : TRIGGER_IDLE, "relative")}>
+          <span className="truncate">{on ? DISPLAY_WORD[value as SummaryBy] : "Display"}</span>
           <span className={cn("inline-flex transition-transform duration-fast", open && "rotate-180")}>
             <Icon icon={ArrowDown01Icon} size={18} />
           </span>
+          {on && (
+            <Badge tone="neutral" className="absolute -right-3 -top-3">
+              <span aria-hidden>1</span>
+            </Badge>
+          )}
         </button>
       )}
     />

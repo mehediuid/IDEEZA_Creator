@@ -6,14 +6,17 @@
 // reports/use-admin-reports.ts):
 // - ideeza:admin:journal — the hand-made entries (lib/admin/journal.ts), the samples until the admin
 //   changes something;
-// - ideeza:admin:accounts — accounts added from a form (Chart of Accounts will read them too);
-// - ideeza:admin:payers — payers and payees added from a form (Payers & Payees will read them too).
+// - ideeza:admin:accounts — the accounts and account types added, and changes to IDEEZA's own
+//   (Chart of Accounts, and Add new account in an entry form);
+// - ideeza:admin:payers — payers and payees added or edited (Payers & Payees, and Add new payer in an
+//   entry form), and the ones made active or inactive.
 // A write reports whether the browser took it (a full browser refuses).
 
 import * as React from "react";
-import { ACCOUNTS_KEY, addedAccountsOf, chartOf, type Account } from "@/lib/admin/accounts";
+import { ACCOUNTS_KEY, accountsStoreOf, chartOf, typesOf, withAccount, type Account, type AccountType, type AccountsStore } from "@/lib/admin/accounts";
 import { JOURNAL_KEY, journalOf, journalStoreOf, type Entry, type JournalStore, type StoredEntry } from "@/lib/admin/journal";
-import { PAYERS_KEY, addedPayersOf, payersOf, type AddedPayer, type Payer } from "@/lib/admin/payers";
+import { postingsOf, type Posting } from "@/lib/admin/ledger";
+import { PAYERS_KEY, activePayersOf, partyOpeningsOf, payersOf, payersStoreOf, withPayer, withStatus, type AddedPayer, type Payer, type PayerStatus, type PayersStore } from "@/lib/admin/payers";
 import { useToday } from "../../dashboard/period";
 
 type Slot<T> = { key: string; parse: (raw: unknown) => T; cache: { raw: string | null; value: T } | null; listeners: Set<() => void> };
@@ -77,8 +80,8 @@ const todayKey = () => {
 };
 
 const JOURNAL = slot<JournalStore>(JOURNAL_KEY, (raw) => journalStoreOf(raw, todayKey()));
-const ACCOUNTS = slot<Account[]>(ACCOUNTS_KEY, addedAccountsOf);
-const PAYERS = slot<AddedPayer[]>(PAYERS_KEY, addedPayersOf);
+const ACCOUNTS = slot<AccountsStore>(ACCOUNTS_KEY, accountsStoreOf);
+const PAYERS = slot<PayersStore>(PAYERS_KEY, payersStoreOf);
 
 export type JournalApi = {
   /** Null until the page has read this browser (the server and the first paint). */
@@ -114,19 +117,85 @@ export function useJournal(): JournalApi {
   return { store, entries, save, saveAll, remove, restore };
 }
 
-/** The chart of accounts (IDEEZA's and the added ones) and a way to add one. */
-export function useAccounts(): { chart: Account[] | null; add: (a: Account) => boolean } {
-  const added = useSlot(ACCOUNTS);
-  const chart = React.useMemo(() => (added ? chartOf(added) : null), [added]);
-  const add = React.useCallback((a: Account) => writeSlot(ACCOUNTS, [...readSlot(ACCOUNTS), { ...a, added: true }]), []);
-  return { chart, add };
+export type AccountsApi = {
+  /** Null until the page has read this browser. */
+  store: AccountsStore | null;
+  /** Every account by code (IDEEZA's with the admin's changes, and the added ones), or null. */
+  chart: Account[] | null;
+  /** Every Account Type (IDEEZA's, then the added ones), or null. */
+  types: AccountType[] | null;
+  /** Add an account, or change one (`previousName`: an added account renamed). */
+  save: (a: Account, previousName?: string) => boolean;
+  /** Add an Account Type, or change an added one (same id). */
+  saveType: (t: AccountType) => boolean;
+  /** Put the record back as it was (Undo). */
+  restore: (s: AccountsStore) => boolean;
+};
+
+/** The chart of accounts and its Account Types, and the ways to change them. */
+export function useAccounts(): AccountsApi {
+  const store = useSlot(ACCOUNTS);
+  const chart = React.useMemo(() => (store ? chartOf(store) : null), [store]);
+  const types = React.useMemo(() => (store ? typesOf(store) : null), [store]);
+  const save = React.useCallback((a: Account, previousName?: string) => writeSlot(ACCOUNTS, withAccount(readSlot(ACCOUNTS), a, previousName)), []);
+  const saveType = React.useCallback((t: AccountType) => {
+    const s = readSlot(ACCOUNTS);
+    const i = s.types.findIndex((x) => x.id === t.id);
+    const types = i < 0 ? [...s.types, { ...t, added: true as const }] : s.types.map((x, j) => (j === i ? { ...t, added: true as const } : x));
+    return writeSlot(ACCOUNTS, { ...s, types });
+  }, []);
+  const restore = React.useCallback((s: AccountsStore) => writeSlot(ACCOUNTS, s), []);
+  return { store, chart, types, save, saveType, restore };
 }
 
-/** Every payer and payee (the samples and the added ones) and a way to add one. */
-export function usePayers(): { payers: Payer[] | null; add: (p: AddedPayer) => boolean } {
-  const added = useSlot(PAYERS);
+export type PayersApi = {
+  /** What a new entry can pick: the active payers and payees (an inactive one an entry already names
+   *  still shows on that entry's field), or null while loading. */
+  payers: Payer[] | null;
+  /** Every one, inactive too (Payers & Payees; the repeated-name check), or null while loading. */
+  all: Payer[] | null;
+  store: PayersStore | null;
+  /** Add one. */
+  add: (p: AddedPayer) => boolean;
+  /** Add one, or change an added one (same id). */
+  save: (p: AddedPayer) => boolean;
+  /** Make one active or inactive (Make Active / Make Inactive). */
+  setStatus: (id: string, status: PayerStatus) => boolean;
+  /** Put the record back as it was (Undo). */
+  restore: (s: PayersStore) => boolean;
+};
+
+/** Every payer and payee (the samples and the added ones) and the ways to change them. */
+export function usePayers(): PayersApi {
+  const store = useSlot(PAYERS);
   const today = useToday();
-  const payers = React.useMemo(() => (added && today ? payersOf(added, today) : null), [added, today]);
-  const add = React.useCallback((p: AddedPayer) => writeSlot(PAYERS, [...readSlot(PAYERS), p]), []);
-  return { payers, add };
+  const all = React.useMemo(() => (store && today ? payersOf(store, today) : null), [store, today]);
+  const payers = React.useMemo(() => (all ? activePayersOf(all) : null), [all]);
+  const save = React.useCallback((p: AddedPayer) => writeSlot(PAYERS, withPayer(readSlot(PAYERS), p)), []);
+  const setStatus = React.useCallback((id: string, status: PayerStatus) => writeSlot(PAYERS, withStatus(readSlot(PAYERS), id, status, todayKey())), []);
+  const restore = React.useCallback((s: PayersStore) => writeSlot(PAYERS, s), []);
+  return { payers, all, store, add: save, save, setStatus, restore };
+}
+
+export type Books = {
+  entries: Entry[];
+  chart: Account[];
+  types: AccountType[];
+  /** Every posting in the books, oldest first (lib/admin/ledger.ts). */
+  postings: Posting[];
+  today: string;
+};
+
+/** The books as the statements and Chart of Accounts read them: the Journal's entries, the chart, and
+ *  every posting (openings of accounts, payers and payees included), or null while loading. */
+export function useBooks(): Books | null {
+  const { entries } = useJournal();
+  const { chart, types } = useAccounts();
+  const payerStore = useSlot(PAYERS);
+  const today = useToday();
+  const parties = React.useMemo(() => (payerStore && today ? partyOpeningsOf(payerStore, today) : null), [payerStore, today]);
+  return React.useMemo(
+    () => (entries && chart && types && parties && today ? { entries, chart, types, postings: postingsOf(entries, chart, parties), today } : null),
+    [entries, chart, types, parties, today],
+  );
 }

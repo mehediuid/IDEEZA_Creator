@@ -74,7 +74,7 @@ export function FinanceAnalyticsPage() {
  *  belongs to (those pages come next). */
 export const QUICK_START = [
   { id: "journal", label: "Add new journal", href: newEntryHref("journal"), built: true },
-  { id: "account", label: "Add new account", href: adminHref("finance/chart-of-accounts?add=1"), built: false },
+  { id: "account", label: "Add new account", href: adminHref("finance/chart-of-accounts?add=1"), built: true },
   { id: "payroll", label: "Generate payroll", href: adminHref("finance/payroll?generate=1"), built: false },
 ] as const;
 

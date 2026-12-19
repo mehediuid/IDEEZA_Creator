@@ -79,7 +79,11 @@ const CENTS = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximum
 /** "$1,234.50". */
 export const centsWords = (c: number) => `${c < 0 ? "\u2212" : ""}$${CENTS.format(Math.abs(c) / 100)}`;
 /** "18 Dec 2026". */
-export const dayWords = (k: DayKey) => dateOf(k).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+/** Short month names, the same in every browser (en-GB writes "Sept" in some). */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+const monthOf = (k: DayKey) => MONTHS[Number(k.slice(5, 7)) - 1];
+/** "19 Dec 2026". */
+export const dayWords = (k: DayKey) => `${k.slice(8, 10)} ${monthOf(k)} ${k.slice(0, 4)}`;
 /** "18 Dec 2026, 14:32". */
 export const momentWords = (ms: number) =>
   `${dayWords(dayKey(ms))}, ${new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
@@ -137,6 +141,16 @@ export type ExpenseForm = {
 export type EntryForm = JournalForm | ReceiveForm | ExpenseForm;
 export type FormKind = EntryForm["kind"];
 export const TYPE_OF_FORM: Record<FormKind, JournalType> = { journal: "Journal", receive: "Receive", expense: "Expense" };
+/** The accounts a form names (a disabled one stays on offer to the form that names it). */
+export function accountsNamedIn(f: EntryForm): Set<string> {
+  const names =
+    f.kind === "journal"
+      ? f.lines.map((l) => l.account)
+      : f.kind === "receive"
+        ? [f.deposit, f.cashbackAccount, ...f.lines.map((l) => l.account)]
+        : [f.paymentAccount, ...f.lines.map((l) => l.category)];
+  return new Set(names.filter((n): n is string => !!n));
+}
 
 export type StoredEntry = {
   id: string;
@@ -598,20 +612,7 @@ export const numbersInUseOf = (entries: readonly Entry[], except?: string | null
 /** The posted entries newest first (Finance Analytics' Recent Journal Entry). */
 export const recentPostedOf = (entries: readonly Entry[], count: number) => entries.filter((e) => e.status === "posted" || e.status === "reversed").slice(0, count);
 
-// ── Filters, Display By ──────────────────────────────────────────────────────
-
-export type DisplayBy = "none" | "payee" | "employee" | "days" | "weeks" | "months" | "quarters" | "year";
-/** The Figma's Display By list (Payer/Payee, Employee, Transaction date ▸ Days … Year). */
-export const DISPLAY_WORD: Record<Exclude<DisplayBy, "none">, string> = {
-  payee: "Payer/Payee",
-  employee: "Employee",
-  days: "Days",
-  weeks: "Weeks",
-  months: "Months",
-  quarters: "Quarters",
-  year: "Year",
-};
-export const DATE_DISPLAYS = ["days", "weeks", "months", "quarters", "year"] as const;
+// ── Filters ──────────────────────────────────────────────────────────────────
 
 export type JournalFilters = { q: string; type: JournalType | "all"; status: EntryStatus | "all"; range: DayRange };
 
@@ -626,41 +627,212 @@ export function filterEntries(entries: readonly Entry[], f: JournalFilters): Ent
   });
 }
 
-export type Group = { key: string; label: string; entries: Entry[] };
+// ── Display: the summary (Figma › Display filter applied, 16007:257409) ─────
+//
+// Display ▾ turns the list into a summary of the books: a block per transaction type (Journal, Receive,
+// Expense, then Bill), a row per account in it and its Total row; a column per day, week, month, quarter
+// or year of the period, or per payer or payee, or per person who made the entry, each with Debit and
+// Credit, and a Total column at the end.
+// - Only what is in the books counts: posted entries, and reversed ones with the entries that reverse
+//   them (drafts and entries waiting for approval aren't in the books yet).
+// - Money in and out goes through a bank account every time, so a Receive, Expense or Bill shows what the
+//   money was for (its income, expense or cost accounts), not the bank side; a Journal entry shows all
+//   its lines.
+// - Dates side by side are cut to the last ones of the period (COLUMNS_MAX), and the page says so.
+
+export type DisplayBy = "none" | "payee" | "employee" | "days" | "weeks" | "months" | "quarters" | "year";
+export type SummaryBy = Exclude<DisplayBy, "none">;
+/** The Figma's Display list (Payer/Payee, Employee, Transaction date ▸ Days … Years) and the button's word. */
+export const DISPLAY_WORD: Record<SummaryBy, string> = {
+  payee: "Payer/Payee",
+  employee: "Employee",
+  days: "Days",
+  weeks: "Weeks",
+  months: "Months",
+  quarters: "Quarters",
+  year: "Years",
+};
+export const DATE_DISPLAYS = ["days", "weeks", "months", "quarters", "year"] as const;
+export type DateDisplay = (typeof DATE_DISPLAYS)[number];
+/** "Grouped by month" in the line under the title. */
+export const GROUPED_WORD: Record<SummaryBy, string> = {
+  payee: "payer or payee",
+  employee: "who made the entry",
+  days: "day",
+  weeks: "week",
+  months: "month",
+  quarters: "quarter",
+  year: "year",
+};
+/** What one column is, as a download's head names it. */
+export const COLUMN_HEAD: Record<SummaryBy, string> = {
+  payee: "Payer/Payee",
+  employee: "Made by",
+  days: "Day",
+  weeks: "Week",
+  months: "Month",
+  quarters: "Quarter",
+  year: "Year",
+};
+/** The most dates a summary shows side by side: the last ones of the period. */
+export const COLUMNS_MAX: Record<DateDisplay, number> = { days: 31, weeks: 26, months: 24, quarters: 12, year: 10 };
+/** The Figma's order of the blocks, and their names ("Journal", not "Journal Entry"). */
+export const SUMMARY_TYPES: readonly JournalType[] = ["Journal", "Receive", "Expense", "Bill"];
+export const SUMMARY_TYPE_WORD: Record<JournalType, string> = { Journal: "Journal", Receive: "Receive", Expense: "Expense", Bill: "Bill" };
+export const NO_PAYER = "No payer or payee";
+export const NO_ACCOUNT = "No account";
+export const MAKER_ORDER: readonly Maker[] = ["super-admin", "admin", "books"];
+
+/** Who made an entry, as the Employee columns name them. */
+export const makerColumnWords = (m: Maker) => (m === "books" ? "Recorded automatically" : MAKER_WORD[m]);
+
+export type Sums = { debit: number; credit: number };
+export type SummaryColumn = { key: string; label: string };
+export type SummaryRow = { account: string; cells: Sums[]; total: Sums };
+export type SummaryGroup = { type: JournalType; rows: SummaryRow[]; cells: Sums[]; total: Sums };
+export type Summary = {
+  by: SummaryBy;
+  columns: SummaryColumn[];
+  groups: SummaryGroup[];
+  /** The days the columns cover (the period, or its last days once cut). */
+  from: DayKey;
+  to: DayKey;
+  /** Dates left out at the start of the period (0 when it all fits). */
+  cut: number;
+  /** Entries summed. */
+  counted: number;
+};
+
+/** In the books: posted, or reversed (the reversing entry is posted beside it). */
+export const inBooks = (e: Pick<Entry, "status">) => e.status === "posted" || e.status === "reversed";
+
+/** The lines a summary sums for an entry: all of a Journal entry's; money in or out less its bank side. */
+export function summaryLinesOf(e: Pick<Entry, "type" | "lines">, isBank: (account: string) => boolean): JournalLine[] {
+  return e.type === "Journal" ? [...e.lines] : e.lines.filter((l) => !isBank(l.account));
+}
 
 const QUARTER = (k: DayKey) => Math.floor((Number(k.slice(5, 7)) - 1) / 3) + 1;
-const MONTH_YEAR = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
-const DAY_LONG = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const DAY_MONTH = (k: DayKey) => `${k.slice(8, 10)} ${monthOf(k)}`;
+const DAY_ONLY = (k: DayKey) => k.slice(8, 10);
 /** Monday of a day's week. */
 const mondayOf = (k: DayKey) => addDays(k, -((dateOf(k).getDay() + 6) % 7));
+const nextMonth = (k: DayKey): DayKey => {
+  const y = Number(k.slice(0, 4));
+  const m = Number(k.slice(5, 7));
+  return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`;
+};
 
-/** Who made an entry, as the Employee grouping reads it. */
-export const makerGroupWords = (e: Entry) => (e.maker === "books" ? "Recorded automatically" : MAKER_WORD[e.maker]);
+/** A week's words, Monday to Sunday cut to the period: "06 – 12 Oct 2025", "29 Sep – 05 Oct 2025". */
+function weekWords(a: DayKey, b: DayKey): string {
+  if (a === b) return dayWords(a);
+  if (a.slice(0, 4) !== b.slice(0, 4)) return `${dayWords(a)} – ${dayWords(b)}`;
+  if (a.slice(0, 7) !== b.slice(0, 7)) return `${DAY_MONTH(a)} – ${dayWords(b)}`;
+  return `${DAY_ONLY(a)} – ${dayWords(b)}`;
+}
 
-/** The entries in the Figma's Display By groups, each group in the list's order. */
-export function groupsOf(entries: readonly Entry[], by: DisplayBy): Group[] {
-  if (by === "none") return [{ key: "all", label: "", entries: [...entries] }];
-  const groups = new Map<string, Group>();
-  for (const e of entries) {
-    let key: string;
-    let label: string;
-    if (by === "payee") [key, label] = [e.name || "~", e.name || "No payer or payee"];
-    else if (by === "employee") [key, label] = [e.maker, makerGroupWords(e)];
-    else if (by === "days") [key, label] = [e.day, DAY_LONG.format(dateOf(e.day))];
-    else if (by === "weeks") {
-      const m = mondayOf(e.day);
-      key = m;
-      label = `Week of ${dateOf(m).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`;
-    } else if (by === "months") [key, label] = [e.day.slice(0, 7), MONTH_YEAR.format(dateOf(e.day))];
-    else if (by === "quarters") [key, label] = [`${yearOf(e.day)}-Q${QUARTER(e.day)}`, `Q${QUARTER(e.day)} ${yearOf(e.day)}`];
-    else [key, label] = [yearOf(e.day), yearOf(e.day)];
-    const g = groups.get(key) ?? { key, label, entries: [] };
-    g.entries.push(e);
-    groups.set(key, g);
+/** The day's column key in a summary by dates. */
+export function dateKeyOf(by: DateDisplay, day: DayKey): string {
+  if (by === "days") return day;
+  if (by === "weeks") return mondayOf(day);
+  if (by === "months") return day.slice(0, 7);
+  if (by === "quarters") return `${day.slice(0, 4)}-Q${QUARTER(day)}`;
+  return day.slice(0, 4);
+}
+
+/** Every column of a period by dates, in order, with the days each covers (cut to the period). */
+export function dateColumnsOf(by: DateDisplay, range: DayRange): (SummaryColumn & { from: DayKey; to: DayKey })[] {
+  const out: (SummaryColumn & { from: DayKey; to: DayKey })[] = [];
+  const clip = (a: DayKey, b: DayKey) => ({ from: a < range.from ? range.from : a, to: b > range.to ? range.to : b });
+  if (by === "days") {
+    for (let d = range.from; d <= range.to; d = addDays(d, 1)) out.push({ key: d, label: dayWords(d), from: d, to: d });
+  } else if (by === "weeks") {
+    for (let m = mondayOf(range.from); m <= range.to; m = addDays(m, 7)) {
+      const c = clip(m, addDays(m, 6));
+      out.push({ key: m, label: weekWords(c.from, c.to), ...c });
+    }
+  } else if (by === "months") {
+    for (let m: DayKey = `${range.from.slice(0, 7)}-01`; m <= range.to; m = nextMonth(m)) {
+      out.push({ key: m.slice(0, 7), label: `${monthOf(m)} ${m.slice(0, 4)}`, ...clip(m, addDays(nextMonth(m), -1)) });
+    }
+  } else if (by === "quarters") {
+    let y = Number(range.from.slice(0, 4));
+    let q = QUARTER(range.from);
+    for (;;) {
+      const a: DayKey = `${y}-${String(q * 3 - 2).padStart(2, "0")}-01`;
+      if (a > range.to) break;
+      const b = addDays(q === 4 ? `${y + 1}-01-01` : `${y}-${String(q * 3 + 1).padStart(2, "0")}-01`, -1);
+      out.push({ key: `${y}-Q${q}`, label: `Q${q} ${y}`, ...clip(a, b) });
+      if (q === 4) {
+        q = 1;
+        y++;
+      } else q++;
+    }
+  } else {
+    for (let y = Number(range.from.slice(0, 4)); y <= Number(range.to.slice(0, 4)); y++) out.push({ key: String(y), label: String(y), ...clip(`${y}-01-01`, `${y}-12-31`) });
   }
-  const list = [...groups.values()];
-  if (by === "payee" || by === "employee") list.sort((a, b) => (a.key === "~" ? 1 : b.key === "~" ? -1 : a.label.localeCompare(b.label)));
-  return list;
+  return out;
+}
+
+const zero = (): Sums => ({ debit: 0, credit: 0 });
+const add = (into: Sums, l: Sums) => {
+  into.debit += l.debit;
+  into.credit += l.credit;
+};
+
+/** The summary of the entries (filtered as the list is, any status) the Display choice draws. */
+export function summaryOf(entries: readonly Entry[], by: SummaryBy, range: DayRange, isBank: (account: string) => boolean): Summary {
+  const booked = entries.filter((e) => inBooks(e) && e.day >= range.from && e.day <= range.to);
+  let columns: SummaryColumn[];
+  let keyOf: (e: Entry) => string;
+  let from = range.from;
+  let cut = 0;
+  if (by === "payee") {
+    keyOf = (e) => e.name || NO_PAYER;
+    const names = [...new Set(booked.map(keyOf))].sort((a, b) => (a === NO_PAYER ? 1 : b === NO_PAYER ? -1 : a.localeCompare(b)));
+    columns = names.map((n) => ({ key: n, label: n }));
+  } else if (by === "employee") {
+    keyOf = (e) => e.maker;
+    const makers = new Set(booked.map((e) => e.maker));
+    columns = MAKER_ORDER.filter((m) => makers.has(m)).map((m) => ({ key: m, label: makerColumnWords(m) }));
+  } else {
+    const all = dateColumnsOf(by, range);
+    cut = Math.max(0, all.length - COLUMNS_MAX[by]);
+    const kept = all.slice(cut);
+    from = kept[0]?.from ?? range.from;
+    columns = kept.map(({ key, label }) => ({ key, label }));
+    keyOf = (e) => dateKeyOf(by, e.day);
+  }
+  const index = new Map(columns.map((c, i) => [c.key, i] as const));
+  const blocks = new Map<JournalType, Map<string, SummaryRow>>();
+  let counted = 0;
+  for (const e of booked) {
+    if (e.day < from) continue;
+    const i = index.get(keyOf(e));
+    if (i === undefined) continue;
+    counted++;
+    const rows = blocks.get(e.type) ?? new Map<string, SummaryRow>();
+    blocks.set(e.type, rows);
+    for (const l of summaryLinesOf(e, isBank)) {
+      if (!l.debit && !l.credit) continue;
+      const account = l.account || NO_ACCOUNT;
+      const row = rows.get(account) ?? { account, cells: columns.map(zero), total: zero() };
+      rows.set(account, row);
+      add(row.cells[i], l);
+      add(row.total, l);
+    }
+  }
+  const groups: SummaryGroup[] = SUMMARY_TYPES.flatMap((type) => {
+    const rows = [...(blocks.get(type)?.values() ?? [])].sort((a, b) => (a.account === NO_ACCOUNT ? 1 : b.account === NO_ACCOUNT ? -1 : a.account.localeCompare(b.account)));
+    if (!rows.length) return [];
+    const cells = columns.map(zero);
+    const total = zero();
+    for (const r of rows) {
+      r.cells.forEach((c, i) => add(cells[i], c));
+      add(total, r.total);
+    }
+    return [{ type, rows, cells, total }];
+  });
+  return { by, columns, groups, from, to: range.to, cut, counted };
 }
 
 // ── What can be done to an entry ─────────────────────────────────────────────

@@ -30,10 +30,9 @@ import { Badge, Banner, Button, ConfirmDialog, IconButton, ModalFrame, SelectMen
 import { AttachmentField } from "@/components/manufacturing/orders/attachment-field";
 import { Field, LockedField } from "@/components/projects/details/contributors/parts";
 import { isBank, type Account } from "@/lib/admin/accounts";
-import { cashOn } from "@/lib/admin/finance-data";
+import { balancesOn } from "@/lib/admin/ledger";
 import {
   BLANK_LINE,
-  CASH,
   CURRENCY_WORDS,
   FILES_MAX,
   LINES_MAX,
@@ -49,6 +48,7 @@ import {
   journalSumsOf,
   linesOfForm,
   numbersInUseOf,
+  accountsNamedIn,
   postHeldOf,
   receiveFiguresOf,
   savedEntry,
@@ -71,7 +71,7 @@ import { AddAccountDialog } from "./account-dialog";
 import { AddPayerDialog, JOURNAL_FILE_TYPES, readJournalFile } from "./payer-dialog";
 import { PickField, type PickOption } from "./pick-field";
 import { printEntry } from "./print";
-import { useAccounts, useJournal, usePayers } from "./use-journal";
+import { useAccounts, useBooks, useJournal, usePayers } from "./use-journal";
 
 const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 const HELD = "aria-disabled:cursor-not-allowed aria-disabled:opacity-[var(--opacity-disabled)]";
@@ -148,16 +148,20 @@ export function EntryFormDialog({
   const maker = editingNow?.maker ?? "super-admin";
   const held = postHeldOf(form, maker);
   const dirty = JSON.stringify(form) !== baseline;
-  const cash = React.useMemo(() => (today ? Math.round(cashOn(today, today) * 100) : 0), [today]);
-  const balanceOf = (account: string | null) => `Balance: ${centsWords(account === CASH ? cash : 0)}`;
+  // Each account's balance today, from the books (the same as Chart of Accounts' Balance).
+  const books = useBooks();
+  const balances = React.useMemo(() => (books ? balancesOn(books.postings, books.chart, books.today) : null), [books]);
+  const balanceOf = (account: string | null) => `Balance: ${centsWords(account ? (balances?.get(account) ?? 0) : 0)}`;
 
+  // A disabled account isn't offered (Chart of Accounts); one the form already names stays.
+  const named = React.useMemo(() => accountsNamedIn(form), [form]);
   const accountOptions = React.useCallback(
     (keep: (a: Account) => boolean): PickOption[] =>
       (chart ?? [])
-        .filter(keep)
+        .filter((a) => (a.enabled || named.has(a.name)) && keep(a))
         .map((a) => ({ value: a.name, label: a.name, sub: a.kind }))
         .sort((a, b) => a.label.localeCompare(b.label)),
-    [chart],
+    [chart, named],
   );
   const allAccounts = React.useMemo(() => accountOptions(() => true), [accountOptions]);
   const bankAccounts = React.useMemo(() => accountOptions(isBank), [accountOptions]);

@@ -24,7 +24,16 @@ const ROW =
 
 type Props =
   | { name: string; mode: "many"; options: readonly string[]; value: readonly string[]; onChange: (v: string[]) => void }
-  | { name: string; mode: "one"; options: readonly string[]; anyLabel: string; value: string | null; onChange: (v: string | null) => void };
+  | {
+      name: string;
+      mode: "one";
+      options: readonly string[];
+      anyLabel: string;
+      value: string | null;
+      onChange: (v: string | null) => void;
+      /** The chip's words once one is picked (default: the pick itself), e.g. "Type · Receive". */
+      pickedLabel?: (v: string) => string;
+    };
 
 export function FilterMenu(props: Props) {
   const { name } = props;
@@ -36,7 +45,7 @@ export function FilterMenu(props: Props) {
   const focusFirst = React.useRef(false);
 
   const count = props.mode === "many" ? props.value.length : props.value ? 1 : 0;
-  const label = props.mode === "one" && props.value ? props.value : count ? `${name} · ${count}` : name;
+  const label = props.mode === "one" && props.value ? (props.pickedLabel?.(props.value) ?? props.value) : count ? `${name} · ${count}` : name;
 
   const close = React.useCallback((restoreFocus: boolean) => {
     setOpen(false);

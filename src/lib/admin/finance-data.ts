@@ -32,7 +32,6 @@ import {
   LAUNCH,
   moneyWords,
   pointsOf,
-  sinceLaunchOf,
   slicesOf,
   sumOf,
   trendValue,
@@ -227,10 +226,25 @@ export function expensesOf(r: DayRange, today: DayKey): { total: number; parts: 
 /** Cash in the bank when IDEEZA opened. */
 export const OPENING_CASH = 250_000;
 
-/** Cash in the bank at the end of a day: what it opened with, plus the Dashboard's money in, less its
- *  money out, since launch. */
-export const cashOn = (day: DayKey, today: DayKey) =>
-  OPENING_CASH + sinceLaunchOf("cashIn", day > today ? today : day, today) - sinceLaunchOf("cashOut", day > today ? today : day, today);
+let bookedCash: { today: DayKey; through: Map<DayKey, number> } | null = null;
+
+/** Cash in the bank at the end of a day: what it opened with, plus what the books took in, less what they
+ *  paid out, since launch (the books' own entries, so it matches the Balance Sheet's Cash in Bank before
+ *  any hand-made entry). The Dashboard's money in and out is all the money moving through IDEEZA, users'
+ *  payments included, not IDEEZA's own cash. */
+export function cashOn(day: DayKey, today: DayKey): number {
+  if (bookedCash?.today !== today) {
+    const through = new Map<DayKey, number>();
+    let cents = 0;
+    for (let d = LAUNCH; d <= today; d = addDays(d, 1)) {
+      for (const e of bookedOn(d, today)) for (const l of e.lines) if (l.account === CASH) cents += l.debit - l.credit;
+      through.set(d, cents);
+    }
+    bookedCash = { today, through };
+  }
+  const end = day > today ? today : day;
+  return OPENING_CASH + (end < LAUNCH ? 0 : (bookedCash.through.get(end) ?? 0)) / 100;
+}
 
 /** A month's churn, in percent: the paid subscribers who cancel in a month, out of all of them. */
 const churnOfMonth = (month: string) => 2.1 + 1.3 * unit(`churn:${month}`);

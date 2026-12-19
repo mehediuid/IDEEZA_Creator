@@ -4,7 +4,8 @@
 // opened from an entry form's account field ("Add new account" in its list): Account name (the Figma's
 // "Account Type Name *"), Detail Type (what kind of account it is) and an optional Description, in a DS
 // ModalFrame with Cancel · Add account. The errors show after the first try; the new account goes into
-// the chart (this browser, Prototype only) and the field that opened the dialog picks it.
+// the chart (this browser, Prototype only) with the next free code and its kind's first Detail Type and
+// Account Type (Chart of Accounts can change them), and the field that opened the dialog picks it.
 
 import * as React from "react";
 import { Banner, Button, ModalFrame, SelectMenu, TextInput, Textarea, type SelectOption } from "@/components/ideeza";
@@ -13,12 +14,14 @@ import {
   ACCOUNT_DESCRIPTION_MAX,
   ACCOUNT_KINDS,
   ACCOUNT_NAME_MAX,
-  EMPTY_ACCOUNT_FORM,
-  accountErrorsOf,
-  type AccountForm,
+  EMPTY_KIND_FORM,
+  accountOfKind,
+  kindFormErrorsOf,
   type AccountKind,
+  type KindForm,
 } from "@/lib/admin/accounts";
 import { cn } from "@/lib/utils";
+import { useToday } from "../../dashboard/period";
 import { useAccounts } from "./use-journal";
 
 const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
@@ -32,16 +35,17 @@ export function AddAccountDialog({ open, onClose, onAdded }: { open: boolean; on
 }
 
 function AccountDialogBody({ onClose, onAdded }: { onClose: () => void; onAdded: (name: string) => void }) {
-  const { chart, add } = useAccounts();
-  const [form, setForm] = React.useState<AccountForm>(EMPTY_ACCOUNT_FORM);
+  const { chart, types, save } = useAccounts();
+  const today = useToday();
+  const [form, setForm] = React.useState<KindForm>(EMPTY_KIND_FORM);
   const [tried, setTried] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
   const id = React.useId();
   const formRef = React.useRef<HTMLFormElement>(null);
-  const errors = accountErrorsOf(form, chart ?? []);
+  const errors = kindFormErrorsOf(form, chart ?? []);
   const ok = !Object.keys(errors).length;
-  const show = <K extends keyof AccountForm>(k: K) => (tried ? errors[k] : undefined);
-  const set = <K extends keyof AccountForm>(k: K, v: AccountForm[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const show = <K extends keyof KindForm>(k: K) => (tried ? errors[k] : undefined);
+  const set = <K extends keyof KindForm>(k: K, v: KindForm[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,7 +55,7 @@ function AccountDialogBody({ onClose, onAdded }: { onClose: () => void; onAdded:
       return;
     }
     const name = form.name.trim();
-    if (!add({ name, kind: form.kind, description: form.description.trim() })) {
+    if (!chart || !types || !today || !save(accountOfKind(name, form.kind, form.description, chart, types, today))) {
       setFailed(true);
       return;
     }

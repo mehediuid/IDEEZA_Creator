@@ -36,6 +36,15 @@ const EARN_SECTION: Record<string, string> = {
   money: "Money",
 };
 
+/** Finance's pages by their address. */
+const FINANCE_PAGES: Record<string, string> = {
+  "profit-and-loss": "Profit & Loss",
+  "balance-sheet": "Balance Sheet",
+  "trial-balance": "Trial Balance",
+  "chart-of-accounts": "Chart of Accounts",
+  "payers-and-payees": "Payers & Payees",
+};
+
 export type PageRef = {
   page: string;
   /** The pattern, ids replaced, e.g. "/projects/[id]/products/[productId]". */
@@ -140,6 +149,11 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
       if (rest.length === 1 && rest[0] === "finance") return { page: "Super Admin › Finance › Analytics", route: "/admin/finance" };
       // Finance › Journal (an entry's details and the entry forms open over it).
       if (rest.length === 2 && rest[0] === "finance" && rest[1] === "journal") return { page: "Super Admin › Finance › Journal", route: "/admin/finance/journal" };
+      // Finance's statements and lists (a ledger, a transaction list or a form opens over them).
+      if (rest.length === 2 && rest[0] === "finance") {
+        const name = FINANCE_PAGES[rest[1]];
+        if (name) return { page: `Super Admin › Finance › ${name}`, route: `/admin/finance/${rest[1]}` };
+      }
       // Investor › Contact and Investor › Documents (details open over them).
       if (rest.length === 2 && rest[0] === "investor" && rest[1] === "contact") return { page: "Super Admin › Investor › Contact", route: "/admin/investor/contact" };
       if (rest.length === 2 && rest[0] === "investor" && rest[1] === "documents") return { page: "Super Admin › Investor › Documents", route: "/admin/investor/documents" };
