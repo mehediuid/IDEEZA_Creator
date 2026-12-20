@@ -26,6 +26,7 @@ import {
   Database02Icon,
   Flag01Icon,
   Folder01Icon,
+  Folder02Icon,
   HelpCircleIcon,
   HourglassIcon,
   JusticeScale01Icon,
@@ -46,6 +47,7 @@ import {
   ShoppingBasket01Icon,
   SlidersVerticalIcon,
   SmileIcon,
+  TelegramIcon,
   StarIcon,
   Store01Icon,
   Sun03Icon,
@@ -56,6 +58,7 @@ import {
   UserSettings01Icon,
   UserSwitchIcon,
   Wrench01Icon,
+  ChartIncreaseIcon,
 } from "@hugeicons/core-free-icons";
 import type { IconValue } from "@/components/dashboard/icon";
 
@@ -131,7 +134,8 @@ export const ADMIN_NAV: AdminNavItem[][] = [
     {
       // The Figma's Finance rows (its Side Menu, open on 16420:24636 Finance Analytics). Income Sources
       // opens its own rows (7540:130579: Report, Subscriptions, Premium Parts, Service Providers, and the
-      // later AI Credits); Payroll's come with its page.
+      // later AI Credits); Payroll opens its three (6083:129740: Payroll, Incr & Promotion, Employee Salaries;
+      // Salary Groups Settings sits under Employee Salaries, which stays lit there).
       label: "Finance",
       slug: "finance",
       icon: Invoice01Icon,
@@ -157,8 +161,18 @@ export const ADMIN_NAV: AdminNavItem[][] = [
             { label: "AI Credits", slug: "finance/income-sources/ai-credits", icon: Coins01Icon, built: true },
           ],
         },
-        { label: "Payroll", slug: "finance/payroll", icon: Payment01Icon },
-        { label: "Withdraw Request", slug: "finance/withdraw-requests", icon: MoneySend01Icon },
+        {
+          label: "Payroll",
+          slug: "finance/payroll",
+          icon: Payment01Icon,
+          group: true,
+          children: [
+            { label: "Payroll", slug: "finance/payroll", icon: Payment01Icon, built: true, exact: true },
+            { label: "Incr & Promotion", slug: "finance/payroll/increments", icon: ChartIncreaseIcon, built: true },
+            { label: "Employee Salaries", slug: "finance/payroll/salaries", icon: UserListIcon, built: true },
+          ],
+        },
+        { label: "Withdraw Request", slug: "finance/withdraw-requests", icon: MoneySend01Icon, built: true },
       ],
     },
     {
@@ -167,8 +181,8 @@ export const ADMIN_NAV: AdminNavItem[][] = [
       icon: Sun03Icon,
       group: true,
       children: [
-        { label: "Marketplace", slug: "nft-marketplace/marketplace", icon: Store01Icon },
-        { label: "Purchase History", slug: "nft-marketplace/purchase-history", icon: ShoppingBasket01Icon },
+        { label: "Marketplace", slug: "nft-marketplace/marketplace", icon: Store01Icon, built: true },
+        { label: "Purchase History", slug: "nft-marketplace/purchase-history", icon: ShoppingBasket01Icon, built: true },
       ],
     },
     {
@@ -177,11 +191,21 @@ export const ADMIN_NAV: AdminNavItem[][] = [
       icon: Database01Icon,
       group: true,
       children: [
-        { label: "Blockchain Network", slug: "blockchain-network/network", icon: Database02Icon },
-        { label: "Collections", slug: "blockchain-network/collections", icon: Album02Icon },
+        { label: "Blockchain Network", slug: "blockchain-network/network", icon: Database02Icon, built: true },
+        { label: "Collections", slug: "blockchain-network/collections", icon: Album02Icon, built: true },
       ],
     },
-    { label: "Products", slug: "products", icon: SlidersVerticalIcon, group: true },
+    {
+      label: "Products",
+      slug: "products",
+      icon: SlidersVerticalIcon,
+      group: true,
+      children: [
+        { label: "Telegram Bot", slug: "products/telegram-bot", icon: TelegramIcon },
+        { label: "Campaign", slug: "products/campaign", icon: Folder02Icon, built: true },
+        { label: "Utility Project", slug: "products/utility-project", icon: SlidersVerticalIcon, built: true },
+      ],
+    },
     { label: "Tokens", slug: "tokens", icon: Coins01Icon, group: true },
   ],
   [{ label: "Members Manage", slug: "members", icon: UserGroupIcon, group: true }],

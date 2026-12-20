@@ -446,33 +446,22 @@ export function peopleCard(kind: People, p: Period, today: DayKey): PartsFigures
   };
 }
 
-/** IDEEZA's own people (the Figma's sample figures: 9 teams, 300 employees, 23 super technicians, 200
- *  technicians); the Figma's employee card read 100 beside a Total Employee tile of 300, so both read
- *  the one 300 here. */
-export const STAFF = { teams: 9, employees: 300, superTechnicians: 23, technicians: 200 } as const;
-
-/** Employees by level, against the head count a month ago. */
-export function employeesCard(): PartsFigures {
-  const was = STAFF.employees - 12;
-  return {
-    value: STAFF.employees,
-    change: changeOf(STAFF.employees, was),
-    slices: slicesOf([["Senior", 0.36 * STAFF.employees], ["Mid", 0.42 * STAFF.employees], ["Junior", 0.22 * STAFF.employees]]),
-  };
-}
+// IDEEZA's own people (the teams, Total Employees and the technicians) are Payroll's staff:
+// lib/admin/payroll.ts staffOf / employeesCard.
 
 /** Split a figure by sample weights that move a little from span to span. */
 function weighted(word: string, total: number, parts: [string, number][]): Slice[] {
   return slicesOf(parts.map(([label, w], i) => [label, total * w * (0.85 + 0.3 * unit(`${word}:${i}`))]));
 }
 
-/** Technician Activity · Employee Activity · Task Completion Rate · Report Activities, for the period. */
-export function teamCard(kind: "technician" | "employee" | "tasks" | "reports", p: Period, today: DayKey): PartsFigures {
+/** Technician Activity · Employee Activity · Task Completion Rate · Report Activities, for the period.
+ *  Employee Activity counts the `employees` working today (Payroll's staff). */
+export function teamCard(kind: "technician" | "employee" | "tasks" | "reports", p: Period, today: DayKey, employees = 0): PartsFigures {
   const { now, before } = comparedOf(p, today);
   const word = `${kind}:${now.from}:${now.to}`;
   if (kind === "employee") {
     // Everyone is counted once: present, on leave or away, on an average working day of the span.
-    return { value: STAFF.employees, change: 0, slices: weighted(word, STAFF.employees, [["Present", 0.82], ["On Leave", 0.11], ["Absent", 0.07]]) };
+    return { value: employees, change: 0, slices: weighted(word, employees, [["Present", 0.82], ["On Leave", 0.11], ["Absent", 0.07]]) };
   }
   const key: MetricKey = kind === "reports" ? "reports" : "techTasks";
   const value = sumOf(key, now, today) * (kind === "tasks" ? 1.3 : 1);

@@ -17,6 +17,8 @@
 //   • Cashflow is the Dashboard's Money in and Money out, and the cash in the bank follows them.
 //   • Withdrawal Fees are what payout providers charge IDEEZA for the creators' withdrawals: Get paid
 //     tells a creator the fee is $0.00, so IDEEZA pays it.
+//   • Payroll expenses are Payroll's payslips (lib/admin/payroll.ts): a month's salaries spread over its
+//     days here, and paid on its last day in the books.
 // Parts add up: Total Revenue is its five sources, Total Expense its nine costs, Net Income the one less
 // the other, and the payouts asked for are the cancelled, the ones on their way and the sent.
 //
@@ -25,6 +27,7 @@
 import { addDays, dateOf, type DayKey, type DayRange } from "../blog/date-range";
 import { priceOf, type PlanTier } from "../create/plans";
 import { IDEEZA_FEE_BPS } from "../market/fee";
+import { monthKeyOf, monthTotalsOf, payrollDayOf } from "./payroll";
 import {
   bucketsOf,
   comparableOf,
@@ -146,7 +149,8 @@ export const revenueSinceLaunchOf = (today: DayKey) => revenueOf({ from: LAUNCH,
 // ── Costs ────────────────────────────────────────────────────────────────────
 
 /** The Figma's seven costs in its order, then the AI services IDEEZA pays for every build (the cost of
- *  what it sells, with the withdrawal fees). Each is a share of what IDEEZA spends. */
+ *  what it sells, with the withdrawal fees). Each is a share of what IDEEZA spends, except Payroll
+ *  expenses: those are Payroll's payslips (its share here is only what the others are measured against). */
 export const EXPENSES = [
   ["Payroll expenses", 0.28],
   ["Advertising/Promotional", 0.09],
@@ -161,7 +165,7 @@ export type ExpenseName = (typeof EXPENSES)[number][0] | "Withdrawal fees";
 const AI_SERVICES = EXPENSES.length - 1;
 
 /** Of every dollar IDEEZA earns on an average day, what it spends on the costs above. */
-const SPEND = 0.64;
+const SPEND = 0.4;
 
 /** What a day is worth on average: the plans' day and the other sources without their day-to-day swing.
  *  Costs follow it, so a month's rent doesn't jump with one day's sales. */
@@ -179,13 +183,14 @@ function revenueTrendDay(d: DayKey, today: DayKey): number {
 function expenseDays(d: DayKey, today: DayKey): number[] {
   const spend = SPEND * revenueTrendDay(d, today);
   const month = d.slice(0, 7);
-  return EXPENSES.map(([, w], i) => spend * w * (0.92 + 0.16 * unit(`expense:${i}:${month}`)));
+  return EXPENSES.map(([, w], i) => (i === 0 ? (spend > 0 ? payrollDayOf(d) : 0) : spend * w * (0.92 + 0.16 * unit(`expense:${i}:${month}`))));
 }
 
 export type Payouts = { requested: number; cancelled: number; inProgress: number; complete: number; fees: number };
 
 /** Withdrawals take three days: the ones asked for three days before a day are sent on it. */
-const SENT_AFTER = 3;
+export const PAYOUT_SENT_AFTER = 3;
+const SENT_AFTER = PAYOUT_SENT_AFTER;
 
 /** A day's withdrawals: the ones asked for that day, a few cancelled, the last three days' still on their
  *  way, the rest sent; and what the payout providers charged for the sent ones ($6 to $12 each). */
@@ -197,6 +202,9 @@ function payoutDay(d: DayKey, today: DayKey): Payouts {
   const complete = requested - cancelled - inProgress;
   return { requested, cancelled, inProgress, complete, fees: complete * (6 + 6 * unit(`payout-fee:${d}`)) };
 }
+
+/** One day's withdrawals (Finance › Withdraw Request lists each of them: lib/admin/withdrawals.ts). */
+export const payoutsOn = payoutDay;
 
 /** Withdrawals asked for in a range, where each stands today, and the fees on the sent ones. */
 export function payoutsOf(r: DayRange, today: DayKey): Payouts {
@@ -328,6 +336,9 @@ export function financeCardsOf(p: Period, today: DayKey) {
   return {
     now: financeOf(now, today),
     before: comparable ? financeOf(before, today) : null,
+    /** The days `now` and `before` cover (Withdraw Request's moves are counted on them). */
+    range: now,
+    beforeRange: comparable ? before : null,
     against,
     at: now.to,
     beforeAt: before.to,
@@ -399,6 +410,8 @@ export type BookedEntry = { type: JournalType; name: string; lines: JournalLine[
 export const CASH = "Cash in Bank";
 /** Who pays for plans, AI credits and premium parts, as the books name them. */
 export const BUYERS = "Subscribers and buyers";
+/** Who the books pay salaries to. */
+export const PAYROLL_PAYEE = "IDEEZA staff";
 const cents = (dollars: number) => Math.round(dollars * 100);
 
 const DAY_SHORT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
@@ -466,9 +479,17 @@ export function bookedOn(d: DayKey, today: DayKey): BookedEntry[] {
     out.push(moneyOut("Bill", "Suppliers", running, "Paid by bank transfer"));
   }
   if (isMonthEnd(d)) {
-    const month: DayRange = { from: monthStartOf(d), to: d };
-    const payroll = expensesOf(month, today).parts[0][1];
-    out.push(moneyOut("Expense", "IDEEZA staff", [["Payroll expenses", `Salaries, ${MONTH_LONG.format(dateOf(d))}`, payroll]], "Paid by bank transfer"));
+    // Payroll's payslips for the month, paid gross: the net to the staff, the income tax and provident
+    // fund taken off it to the tax office and the PF trust.
+    const t = monthTotalsOf(monthKeyOf(d));
+    out.push(
+      moneyOut(
+        "Expense",
+        PAYROLL_PAYEE,
+        [["Payroll expenses", `Salaries, ${MONTH_LONG.format(dateOf(d))}: ${t.count} payslips, ${moneyWords(t.net / 100)} net`, t.gross / 100]],
+        "Paid by bank transfer",
+      ),
+    );
   }
   return out;
 }

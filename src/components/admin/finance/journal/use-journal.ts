@@ -10,12 +10,16 @@
 //   (Chart of Accounts, and Add new account in an entry form);
 // - ideeza:admin:payers — payers and payees added or edited (Payers & Payees, and Add new payer in an
 //   entry form), and the ones made active or inactive.
+// - ideeza:admin:payroll — Payroll's generated months, payslip edits and payments;
+// - ideeza:admin:withdrawals — Withdraw Request's status moves (Finance Analytics counts them too).
 // A write reports whether the browser took it (a full browser refuses).
 
 import * as React from "react";
 import { ACCOUNTS_KEY, accountsStoreOf, chartOf, typesOf, withAccount, type Account, type AccountType, type AccountsStore } from "@/lib/admin/accounts";
 import { JOURNAL_KEY, journalOf, journalStoreOf, type Entry, type JournalStore, type StoredEntry } from "@/lib/admin/journal";
 import { postingsOf, type Posting } from "@/lib/admin/ledger";
+import { PAYROLL_KEY, generatedMonthsOf, payrollStoreOf, type PayrollStore } from "@/lib/admin/payroll-actions";
+import { WITHDRAW_KEY, withdrawStoreOf, type WithdrawStore } from "@/lib/admin/withdrawals";
 import { PAYERS_KEY, activePayersOf, partyOpeningsOf, payersOf, payersStoreOf, withPayer, withStatus, type AddedPayer, type Payer, type PayerStatus, type PayersStore } from "@/lib/admin/payers";
 import { useToday } from "../../dashboard/period";
 
@@ -100,8 +104,11 @@ export type JournalApi = {
 
 export function useJournal(): JournalApi {
   const store = useSlot(JOURNAL);
+  const payroll = useSlot(PAYROLL);
   const today = useToday();
-  const entries = React.useMemo(() => (store && today ? journalOf(store, today) : null), [store, today]);
+  // A month the admin generated in Payroll is paid there, payslip by payslip: the books' own month-end
+  // salaries for it drop out.
+  const entries = React.useMemo(() => (store && payroll && today ? journalOf(store, today, generatedMonthsOf(payroll)) : null), [store, payroll, today]);
   const saveAll = React.useCallback((list: readonly StoredEntry[]) => {
     const current = readSlot(JOURNAL);
     const ids = new Set(list.map((e) => e.id));
@@ -115,6 +122,46 @@ export function useJournal(): JournalApi {
   }, []);
   const restore = React.useCallback((s: JournalStore) => writeSlot(JOURNAL, s), []);
   return { store, entries, save, saveAll, remove, restore };
+}
+
+// ── Payroll (Finance › Payroll; the Journal reads which months it generated) ──
+
+const PAYROLL = slot<PayrollStore>(PAYROLL_KEY, payrollStoreOf);
+
+export type PayrollApi = {
+  /** Null until the page has read this browser. */
+  store: PayrollStore | null;
+  /** Change the record from what this browser holds now; false when the browser's storage is full. */
+  update: (change: (s: PayrollStore) => PayrollStore) => boolean;
+  /** Put the record back as it was (Undo). */
+  restore: (s: PayrollStore) => boolean;
+};
+
+export function usePayroll(): PayrollApi {
+  const store = useSlot(PAYROLL);
+  const update = React.useCallback((change: (s: PayrollStore) => PayrollStore) => writeSlot(PAYROLL, change(readSlot(PAYROLL))), []);
+  const restore = React.useCallback((s: PayrollStore) => writeSlot(PAYROLL, s), []);
+  return { store, update, restore };
+}
+
+// ── Withdraw Request (Finance › Withdraw Request; Finance Analytics' payout counts follow its moves) ──
+
+const WITHDRAWALS = slot<WithdrawStore>(WITHDRAW_KEY, withdrawStoreOf);
+
+export type WithdrawalsApi = {
+  /** Null until the page has read this browser. */
+  store: WithdrawStore | null;
+  /** Change the record from what this browser holds now; false when the browser's storage is full. */
+  update: (change: (s: WithdrawStore) => WithdrawStore) => boolean;
+  /** Put the record back as it was (Undo). */
+  restore: (s: WithdrawStore) => boolean;
+};
+
+export function useWithdrawals(): WithdrawalsApi {
+  const store = useSlot(WITHDRAWALS);
+  const update = React.useCallback((change: (s: WithdrawStore) => WithdrawStore) => writeSlot(WITHDRAWALS, change(readSlot(WITHDRAWALS))), []);
+  const restore = React.useCallback((s: WithdrawStore) => writeSlot(WITHDRAWALS, s), []);
+  return { store, update, restore };
 }
 
 export type AccountsApi = {

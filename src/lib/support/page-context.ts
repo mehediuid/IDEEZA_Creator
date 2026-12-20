@@ -37,6 +37,14 @@ const EARN_SECTION: Record<string, string> = {
 };
 
 /** Finance's pages by their address. */
+/** Finance › Payroll's pages, by the address after /admin/finance/payroll/. */
+const PAYROLL_PAGES: Record<string, { name: string; route: string }> = {
+  "": { name: "", route: "/admin/finance/payroll" },
+  increments: { name: "Incr & Promotion", route: "/admin/finance/payroll/increments" },
+  salaries: { name: "Employee Salaries", route: "/admin/finance/payroll/salaries" },
+  "salaries/groups": { name: "Employee Salaries › Salary Groups Settings", route: "/admin/finance/payroll/salaries/groups" },
+};
+
 const INCOME_PAGES: Record<string, string> = {
   subscriptions: "Subscriptions",
   "premium-parts": "Premium Parts",
@@ -49,6 +57,7 @@ const FINANCE_PAGES: Record<string, string> = {
   "trial-balance": "Trial Balance",
   "chart-of-accounts": "Chart of Accounts",
   "payers-and-payees": "Payers & Payees",
+  "withdraw-requests": "Withdraw Request",
 };
 
 export type PageRef = {
@@ -160,6 +169,11 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
         const name = FINANCE_PAGES[rest[1]];
         if (name) return { page: `Super Admin › Finance › ${name}`, route: `/admin/finance/${rest[1]}` };
       }
+      // Finance › Payroll: the payslips, Incr & Promotion, Employee Salaries and its Salary Groups Settings.
+      if (rest[0] === "finance" && rest[1] === "payroll") {
+        const sub = PAYROLL_PAGES[rest.slice(2).join("/")];
+        if (sub) return { page: `Super Admin › Finance › Payroll${sub.name ? ` › ${sub.name}` : ""}`, route: sub.route };
+      }
       // Finance › Income Sources: the Report, its four pages, and a buyer's or a freelancer's history.
       if (rest[0] === "finance" && rest[1] === "income-sources") {
         if (rest.length === 2) return { page: "Super Admin › Finance › Income Sources › Report", route: "/admin/finance/income-sources" };
@@ -178,6 +192,22 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
         if (rest.length === 3) return { page: "Super Admin › Investor › News & Update › Update", route: "/admin/investor/news/[postId]" };
         if (rest.length === 4 && rest[3] === "edit") return { page: "Super Admin › Investor › News & Update › Edit update", route: "/admin/investor/news/[postId]/edit" };
       }
+      // NFT Marketplace › Marketplace and Purchase History (a listing's or a sale's details open over them).
+      if (rest.length === 2 && rest[0] === "nft-marketplace" && rest[1] === "marketplace") return { page: "Super Admin › NFT Marketplace › Marketplace", route: "/admin/nft-marketplace/marketplace" };
+      if (rest.length === 2 && rest[0] === "nft-marketplace" && rest[1] === "purchase-history")
+        return { page: "Super Admin › NFT Marketplace › Purchase History", route: "/admin/nft-marketplace/purchase-history" };
+      // Blockchain Network › Blockchain Network (and one network's details) and Collections.
+      if (rest[0] === "blockchain-network" && rest[1] === "network") {
+        if (rest.length === 2) return { page: "Super Admin › Blockchain Network › Blockchain Network", route: "/admin/blockchain-network/network" };
+        if (rest.length === 3) return { page: "Super Admin › Blockchain Network › Blockchain Network details", route: "/admin/blockchain-network/network/[networkId]" };
+      }
+      if (rest.length === 2 && rest[0] === "blockchain-network" && rest[1] === "collections") return { page: "Super Admin › Blockchain Network › Collections", route: "/admin/blockchain-network/collections" };
+      // Products › Campaign (and one campaign's details) and Utility Project.
+      if (rest[0] === "products" && rest[1] === "campaign") {
+        if (rest.length === 2) return { page: "Super Admin › Products › Campaign", route: "/admin/products/campaign" };
+        if (rest.length === 3) return { page: "Super Admin › Products › Presell campaign details", route: "/admin/products/campaign/[campaignId]" };
+      }
+      if (rest.length === 2 && rest[0] === "products" && rest[1] === "utility-project") return { page: "Super Admin › Products › Utility Project", route: "/admin/products/utility-project" };
       // Service Provider › Capabilities (a capability's details open over it).
       if (rest.length === 2 && rest[0] === "service-provider" && rest[1] === "capabilities") return { page: "Super Admin › Service Provider › Capabilities", route: "/admin/service-provider/capabilities" };
       const last = rest[rest.length - 1];

@@ -28,7 +28,7 @@
 
 import { addDays, dateOf, dayKey, isDayKey, type DayKey, type DayRange } from "../blog/date-range";
 import { LAUNCH } from "./dashboard-data";
-import { CASH, bookedOn, entryTotalOf, type JournalLine, type JournalType } from "./finance-data";
+import { CASH, PAYROLL_PAYEE, bookedOn, entryTotalOf, type JournalLine, type JournalType } from "./finance-data";
 import { ACCOUNTS_PAYABLE, ACCOUNTS_RECEIVABLE, CASHBACK_ACCOUNT, VAT_ACCOUNT } from "./accounts";
 import { dollarsOf } from "./payers";
 
@@ -504,8 +504,10 @@ const postedDayOf = (s: StoredEntry) => (s.postedAt ? dayKey(s.postedAt) : null)
 const typedNumberOf = (s: StoredEntry) => (s.form?.kind === "journal" && s.form.number.trim() ? s.form.number.trim().toUpperCase() : null);
 
 /** Every entry, newest first: the books' and the hand-made ones, numbered in one sequence per type and
- *  year (the books' in booking order, the hand-made ones in the order they were posted). */
-export function journalOf(store: JournalStore, today: DayKey): Entry[] {
+ *  year (the books' in booking order, the hand-made ones in the order they were posted). A month whose
+ *  payroll the admin generated in Payroll (`generated`) is paid payslip by payslip there, so the books'
+ *  own month-end salaries for it are left out. */
+export function journalOf(store: JournalStore, today: DayKey, generated?: ReadonlySet<string>): Entry[] {
   // The hand-made entries posted without a typed number, per type and year, in posting order.
   const queue = new Map<string, StoredEntry[]>();
   for (const s of store.entries) {
@@ -535,6 +537,7 @@ export function journalOf(store: JournalStore, today: DayKey): Entry[] {
 
   for (const { day, entries } of bookedSince(today)) {
     entries.forEach((b, i) => {
+      if (generated?.has(day.slice(0, 7)) && b.name === PAYROLL_PAYEE) return;
       const k = `${b.type}|${yearOf(day)}`;
       const g = (booksCount.get(k) ?? 0) + 1;
       booksCount.set(k, g);

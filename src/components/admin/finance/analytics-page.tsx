@@ -35,6 +35,7 @@ import {
 } from "@/lib/admin/finance-data";
 import { dayWords } from "@/lib/admin/user-management";
 import type { DayKey } from "@/lib/blog/date-range";
+import { payoutsWithMoves } from "@/lib/admin/withdrawals";
 import { cn } from "@/lib/utils";
 import { AreaChart, BarChart, BarList, Legend, SERIES, type ChartSeries } from "../dashboard/charts";
 import { CashflowCard } from "../dashboard/cashflow";
@@ -43,7 +44,7 @@ import { usePeriodInAddress, useToday, ViewMenu } from "../dashboard/period";
 import { adminHref } from "../nav";
 import { JournalTable } from "./journal-table";
 import { journalHref, newEntryHref } from "./journal/journal-page";
-import { useJournal } from "./journal/use-journal";
+import { useJournal, useWithdrawals } from "./journal/use-journal";
 import { recentPostedOf } from "@/lib/admin/journal";
 
 export const FINANCE_TITLE = "Finance Analytics";
@@ -191,7 +192,7 @@ function TotalsRows({ now, before, words }: { now: FinanceFigures; before: Finan
           total("Payouts Requested", countWords(p.requested), (f) => f.payouts.requested),
           total("Payouts Cancelled", countWords(p.cancelled), (f) => f.payouts.cancelled, { cost: true }),
           // The ones asked for in the period that are still on their way today: the days before have none.
-          { label: "Payouts In Progress", value: countWords(p.inProgress), note: "Asked for in the period, being sent now" },
+          { label: "Payouts In Progress", value: countWords(p.inProgress), note: "Asked for in the period, not sent yet" },
           total("Payouts Complete", countWords(p.complete), (f) => f.payouts.complete),
         ]}
       />
@@ -202,9 +203,14 @@ function TotalsRows({ now, before, words }: { now: FinanceFigures; before: Finan
 function Cards({ today, period }: { today: DayKey; period: Period }) {
   const cards = React.useMemo(() => financeCardsOf(period, today), [period, today]);
   const words = wordsOf(cards, today);
+  // The payouts with Withdraw Request's moves on them (a request the admin sent or cancelled there).
+  const { store: moves } = useWithdrawals();
+  const now = moves ? { ...cards.now, payouts: payoutsWithMoves(cards.now.payouts, moves, cards.range) } : cards.now;
+  const before =
+    moves && cards.before && cards.beforeRange ? { ...cards.before, payouts: payoutsWithMoves(cards.before.payouts, moves, cards.beforeRange) } : cards.before;
   return (
     <div className="flex flex-col gap-[var(--layout-gutter)]">
-      <TotalsRows now={cards.now} before={cards.before} words={words} />
+      <TotalsRows now={now} before={before} words={words} />
       <div className={PAIR}>
         <MrrCard today={today} period={period} />
         <SourcesCard today={today} period={period} />

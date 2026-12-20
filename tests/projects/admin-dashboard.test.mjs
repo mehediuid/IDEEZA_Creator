@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const D = await import("../../.tmp-test/lib/admin/dashboard-data.js");
+const PR = await import("../../.tmp-test/lib/admin/payroll.js");
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
 
 const TODAY = "2026-12-13";
@@ -91,10 +92,13 @@ test("ADMIN-5 the cards: the period's figures, shares that add up, one employee 
       assert.ok(c.value > 0 && c.slices.every((s) => s.value >= 0));
     }
   }
+  const staff = PR.staffOf(TODAY);
   for (const kind of ["technician", "employee", "tasks", "reports"]) {
-    assert.equal(D.teamCard(kind, { span: "month" }, TODAY).slices.reduce((a, s) => a + s.share, 0), 100, kind);
+    assert.equal(D.teamCard(kind, { span: "month" }, TODAY, staff.employees).slices.reduce((a, s) => a + s.share, 0), 100, kind);
   }
-  assert.equal(D.employeesCard().value, D.STAFF.employees, "Total Employees = Total Employee");
+  // IDEEZA's team is Payroll's staff: the tile, the Total Employees card and Employee Activity read one count.
+  assert.equal(PR.employeesCard(TODAY).value, staff.employees, "Total Employees = Total Employee");
+  assert.equal(D.teamCard("employee", { span: "month" }, TODAY, staff.employees).value, staff.employees);
   const p = D.projectsCard({ span: "month" }, TODAY);
   // A card's figure is the sum of the period's days so far.
   const days = D.comparedOf({ span: "month" }, TODAY).now;

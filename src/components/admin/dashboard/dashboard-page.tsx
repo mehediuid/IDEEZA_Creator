@@ -37,20 +37,19 @@ import {
   bucketsOf,
   comparedOf,
   countWords,
-  employeesCard,
   moneyWords,
   peopleCard,
   pointsOf,
   projectsCard,
   seriesOf,
   shortWords,
-  STAFF,
   teamCard,
   tilesOf,
   type MetricKey,
   type Period,
 } from "@/lib/admin/dashboard-data";
 import { revenueSinceLaunchOf } from "@/lib/admin/finance-data";
+import { employeesCard, staffOf } from "@/lib/admin/payroll";
 import type { DayKey } from "@/lib/blog/date-range";
 import { adminHref } from "../nav";
 import { CashflowCard } from "./cashflow";
@@ -98,6 +97,8 @@ function Loading() {
 }
 
 function Cards({ today, period }: { today: DayKey; period: Period }) {
+  // IDEEZA's team is Payroll's staff: everyone working today (Finance › Payroll › Employee Salaries).
+  const staff = React.useMemo(() => staffOf(today), [today]);
   const t = React.useMemo(() => tilesOf(today), [today]);
   // Everything IDEEZA has earned since launch: Finance Analytics' revenue, so the two pages agree.
   const revenue = React.useMemo(() => revenueSinceLaunchOf(today), [today]);
@@ -116,7 +117,7 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
         <PeopleCard title="User" kind="user" today={today} period={period} />
         <PeopleCard title="Freelancer" kind="freelancer" today={today} period={period} />
         <PeopleCard title="Manufacturer" kind="manufacturer" today={today} period={period} />
-        <EmployeesCard />
+        <EmployeesCard today={today} />
       </div>
       <div className={ONE_TWO}>
         <ProjectsCard today={today} period={period} />
@@ -181,15 +182,15 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
       <Totals
         label="IDEEZA's team"
         items={[
-          { label: "Total Team", value: countWords(STAFF.teams), note: "Today" },
-          { label: "Total Employee", value: countWords(STAFF.employees), note: "Today" },
-          { label: "Total Super Technician", value: countWords(STAFF.superTechnicians), note: "Today" },
-          { label: "Total Technician", value: countWords(STAFF.technicians), note: "Today" },
+          { label: "Total Team", value: countWords(staff.teams), note: "Today" },
+          { label: "Total Employee", value: countWords(staff.employees), note: "Today" },
+          { label: "Total Super Technician", value: countWords(staff.superTechnicians), note: "Today" },
+          { label: "Total Technician", value: countWords(staff.technicians), note: "Today" },
         ]}
       />
       <div className={QUAD}>
         <TeamCard title="Technician Activity" kind="technician" today={today} period={period} unit="tasks" />
-        <TeamCard title="Employee Activity" kind="employee" today={today} period={period} unit="employees" />
+        <TeamCard title="Employee Activity" kind="employee" today={today} period={period} unit="employees" employees={staff.employees} />
         <TeamCard title="Task Completion Rate" kind="tasks" today={today} period={period} unit="tasks" />
         <TeamCard title="Report Activities" kind="reports" today={today} period={period} unit="reports" />
       </div>
@@ -239,9 +240,9 @@ function PeopleCard({ title, kind, today, period }: { title: string; kind: "user
 }
 
 /** The head count today, against a month ago: the period doesn't change it. */
-function EmployeesCard() {
+function EmployeesCard({ today }: { today: DayKey }) {
   const id = React.useId();
-  const card = React.useMemo(() => employeesCard(), []);
+  const card = React.useMemo(() => employeesCard(today), [today]);
   return <PartsCard id={id} title="Total Employees" card={card} against="a month ago" note="Today, compared with a month ago" unit="employees" />;
 }
 
@@ -251,15 +252,17 @@ function TeamCard({
   today,
   period,
   unit,
+  employees = 0,
 }: {
   title: string;
   kind: "technician" | "employee" | "tasks" | "reports";
   today: DayKey;
   period: Period;
   unit: string;
+  employees?: number;
 }) {
   const id = React.useId();
-  const card = React.useMemo(() => teamCard(kind, period, today), [kind, period, today]);
+  const card = React.useMemo(() => teamCard(kind, period, today, employees), [kind, period, today, employees]);
   const { against } = React.useMemo(() => comparedOf(period, today), [period, today]);
   // Employee Activity is everyone on an average working day: there is no change to show.
   return kind === "employee" ? (
