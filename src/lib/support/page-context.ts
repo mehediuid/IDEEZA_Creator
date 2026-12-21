@@ -208,6 +208,29 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
         if (rest.length === 3) return { page: "Super Admin › Products › Presell campaign details", route: "/admin/products/campaign/[campaignId]" };
       }
       if (rest.length === 2 && rest[0] === "products" && rest[1] === "utility-project") return { page: "Super Admin › Products › Utility Project", route: "/admin/products/utility-project" };
+      // Tokens: Analytics ("$IDZ Token" in the Figma), $IDZ Token (and a coin's details), ICO (a campaign's
+      // details and its Withdraw Phase Payment Token page), Private Sale, Airdrop, ICO Refer, Stake (and a
+      // contract's details), Team & Advisors.
+      if (rest[0] === "tokens") {
+        if (rest.length === 1) return { page: "Super Admin › Tokens › Analytics", route: "/admin/tokens" };
+        if (rest[1] === "idz-token") {
+          if (rest.length === 2) return { page: "Super Admin › Tokens › $IDZ Token", route: "/admin/tokens/idz-token" };
+          if (rest.length === 3) return { page: "Super Admin › Tokens › $IDZ Token › Token Details", route: "/admin/tokens/idz-token/[coinId]" };
+        }
+        if (rest[1] === "ico") {
+          if (rest.length === 2) return { page: "Super Admin › Tokens › ICO", route: "/admin/tokens/ico" };
+          if (rest.length === 3) return { page: "Super Admin › Tokens › ICO › Campaign Details", route: "/admin/tokens/ico/[campaignId]" };
+          if (rest.length === 4 && rest[3] === "withdraw") return { page: "Super Admin › Tokens › ICO › Withdraw Phase Payment Token", route: "/admin/tokens/ico/[campaignId]/withdraw" };
+        }
+        if (rest.length === 2 && rest[1] === "private-sale") return { page: "Super Admin › Tokens › Private Sale", route: "/admin/tokens/private-sale" };
+        if (rest.length === 2 && rest[1] === "airdrop") return { page: "Super Admin › Tokens › Airdrop", route: "/admin/tokens/airdrop" };
+        if (rest.length === 2 && rest[1] === "ico-refer") return { page: "Super Admin › Tokens › ICO Refer", route: "/admin/tokens/ico-refer" };
+        if (rest[1] === "stake") {
+          if (rest.length === 2) return { page: "Super Admin › Tokens › Stake", route: "/admin/tokens/stake" };
+          if (rest.length === 3) return { page: "Super Admin › Tokens › Stake › Stake Details", route: "/admin/tokens/stake/[contractId]" };
+        }
+        if (rest.length === 2 && rest[1] === "team-advisors") return { page: "Super Admin › Tokens › Team & Advisors", route: "/admin/tokens/team-advisors" };
+      }
       // Service Provider › Capabilities (a capability's details open over it).
       if (rest.length === 2 && rest[0] === "service-provider" && rest[1] === "capabilities") return { page: "Super Admin › Service Provider › Capabilities", route: "/admin/service-provider/capabilities" };
       const last = rest[rest.length - 1];

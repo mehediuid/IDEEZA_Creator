@@ -141,7 +141,7 @@ export const SAMPLE_NETWORKS: readonly ChainNetwork[] = [
     tokens: STABLES,
     exclusiveGroup: false,
     status: "inactive",
-    createdAt: at("2025-01-06"),
+    createdAt: at("2024-12-16"),
     creatorNetwork: null,
   }),
   sampleNetwork({

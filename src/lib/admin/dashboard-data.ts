@@ -40,7 +40,7 @@ export const METRICS = {
   projSuccess: m(12, 0.8, 0.2, 7),
   projCancel: m(30, 0.6, 0.2, 8),
   nftSales: m(26, 0.9, 0.35, 9),
-  idzDeployed: m(2600, 0.5, 0.15, 10),
+  idzDeployed: m(4600, 0.7, 0.15, 10),
   idzPurchased: m(3600, 0.7, 0.2, 11),
   cashIn: m(16000, 0.7, 0.15, 12),
   cashOut: m(11800, 0.6, 0.12, 13),

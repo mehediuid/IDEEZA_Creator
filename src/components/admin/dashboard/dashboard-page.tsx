@@ -70,6 +70,8 @@ import {
   Totals,
 } from "./parts";
 import { periodSearch, usePeriodInAddress, useToday, ViewMenu } from "./period";
+import { useIco, useMinute } from "../tokens/use-token-stores";
+import { tokenDynamicsOf } from "@/lib/admin/token-dashboard";
 
 export function DashboardPage() {
   const today = useToday();
@@ -145,15 +147,7 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
             ["Complete Order", "ordersComplete"],
           ]}
         />
-        <BarsCard
-          title="$IDZ Token Dynamics"
-          today={today}
-          period={period}
-          series={[
-            ["Deployed", "idzDeployed"],
-            ["Purchased", "idzPurchased"],
-          ]}
-        />
+        <TokenDynamicsCard today={today} period={period} />
         <CashflowCard today={today} period={period} />
       </div>
 
@@ -300,6 +294,36 @@ function BarsCard({
       {total !== null && totalLabel && <Figure value={countWords(total)} note={totalLabel} />}
       {data.length > 1 && <Legend items={data.map((s) => ({ label: s.label, color: s.color, value: countWords(sum(s.values)) }))} />}
       <BarChart label={title} buckets={buckets} series={data} stacked={stacked} />
+    </section>
+  );
+}
+
+/** "$IDZ Token Dynamics": what IDEEZA put into the ICO contracts and what was bought there, from Tokens ›
+ *  ICO's own records (so Token Analytics and ICO show the same numbers). */
+function TokenDynamicsCard({ today, period }: { today: DayKey; period: Period }) {
+  const id = React.useId();
+  const { store } = useIco();
+  const now = useMinute();
+  const buckets = React.useMemo(() => bucketsOf(period, today), [period, today]);
+  const data: ChartSeries[] | null = React.useMemo(() => {
+    if (!store || now === null) return null;
+    const t = tokenDynamicsOf(buckets, { ico: store, now, today });
+    return [
+      { label: "Deployed", values: t.deployed, color: SERIES[0] },
+      { label: "Purchased", values: t.purchased, color: SERIES[1] },
+    ];
+  }, [store, now, buckets, today]);
+  return (
+    <section aria-labelledby={id} className={CARD}>
+      <Head id={id} title="$IDZ Token Dynamics" />
+      {data ? (
+        <>
+          <Legend items={data.map((s) => ({ label: s.label, color: s.color, value: countWords(sum(s.values)) }))} />
+          <BarChart label="$IDZ Token Dynamics" buckets={buckets} series={data} />
+        </>
+      ) : (
+        <Skeleton className="h-[240px] w-full" />
+      )}
     </section>
   );
 }

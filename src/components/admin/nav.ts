@@ -59,6 +59,12 @@ import {
   UserSwitchIcon,
   Wrench01Icon,
   ChartIncreaseIcon,
+  Agreement01Icon,
+  GiftIcon,
+  Layers01Icon,
+  Rocket01Icon,
+  Share08Icon,
+  UserStar01Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconValue } from "@/components/dashboard/icon";
 
@@ -206,7 +212,22 @@ export const ADMIN_NAV: AdminNavItem[][] = [
         { label: "Utility Project", slug: "products/utility-project", icon: SlidersVerticalIcon, built: true },
       ],
     },
-    { label: "Tokens", slug: "tokens", icon: Coins01Icon, group: true },
+    {
+      label: "Tokens",
+      slug: "tokens",
+      icon: Coins01Icon,
+      group: true,
+      children: [
+        { label: "Analytics", slug: "tokens", icon: Analytics01Icon, built: true, exact: true },
+        { label: "$IDZ Token", slug: "tokens/idz-token", icon: Coins01Icon, built: true },
+        { label: "ICO", slug: "tokens/ico", icon: Rocket01Icon, built: true },
+        { label: "Private Sale", slug: "tokens/private-sale", icon: Agreement01Icon, built: true },
+        { label: "Airdrop", slug: "tokens/airdrop", icon: GiftIcon, built: true },
+        { label: "ICO Refer", slug: "tokens/ico-refer", icon: Share08Icon, built: true },
+        { label: "Stake", slug: "tokens/stake", icon: Layers01Icon, built: true },
+        { label: "Team & Advisors", slug: "tokens/team-advisors", icon: UserStar01Icon, built: true },
+      ],
+    },
   ],
   [{ label: "Members Manage", slug: "members", icon: UserGroupIcon, group: true }],
   [
