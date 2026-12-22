@@ -26,7 +26,8 @@ import { Button } from "@/components/ideeza/button";
 import { ProgressBar } from "@/components/ideeza/progress-bar";
 import { SearchInput } from "@/components/ideeza/search-input";
 import { persistWallet } from "@/components/wallet/wallet-provider";
-import { TUTORIAL_CATEGORIES } from "@/lib/tutorials/content";
+import { useTutorialCategories } from "@/lib/tutorials/use-tutorials";
+import { useBlogFileUrl } from "@/lib/blog/files";
 import { anchorsOf, countLabel, findPage, formatIdz, headingsOf, isAvailable, isGroup, isZero, pagesOf, statsOf, type PageMatch } from "@/lib/tutorials/catalog";
 import { addSpan, earnedIn, isPageDone, pageKey, resumeSlugOf, rewardStateOf, tickSpan, watchedShare, type Span, type TutorialProgress } from "@/lib/tutorials/progress";
 import { claimReward, payeeOf } from "@/lib/tutorials/reward";
@@ -57,11 +58,12 @@ const ON_A_COMPUTER = new Set(["parts-vs-agile-modules", "code-tech"]);
 
 export function TutorialsScreen() {
   const progress = useTutorialProgress();
+  const { categories } = useTutorialCategories();
   const [query, setQuery] = React.useState("");
   const [about, setAbout] = React.useState(false);
   const q = query.trim().toLowerCase();
   const hits = q
-    ? TUTORIAL_CATEGORIES.flatMap((c) =>
+    ? categories.flatMap((c) =>
         pagesOf(c)
           .filter((e) => `${e.page.title} ${e.page.summary ?? ""} ${e.group?.title ?? ""}`.toLowerCase().includes(q))
           .map((e) => ({ category: c, entry: e })),
@@ -97,7 +99,7 @@ export function TutorialsScreen() {
           )
         ) : (
           <ul aria-label="Tutorial categories" className={cn(LIST_CARD, LIST_DIVIDERS)}>
-            {TUTORIAL_CATEGORIES.map((c) => (
+            {categories.map((c) => (
               <li key={c.slug}>
                 <CategoryRow category={c} progress={progress} />
               </li>
@@ -149,13 +151,14 @@ export function TutorialCategoryRedirect() {
   const { category } = useParams<{ category: string }>();
   const router = useRouter();
   const progress = useTutorialProgress();
-  const c = TUTORIAL_CATEGORIES.find((x) => x.slug === category);
+  const { categories, hydrated } = useTutorialCategories();
+  const c = categories.find((x) => x.slug === category);
   React.useEffect(() => {
     if (!c || !progress) return;
     const slug = resumeSlugOf(progress, c);
     router.replace(slug ? tutorialHref(c.slug, slug) : "/m/tutorials");
   }, [c, progress, router]);
-  if (!c) return <NotFound />;
+  if (!c && hydrated) return <NotFound />;
   return (
     <Screen top={<TopBar back="/m/tutorials" title="Tutorial details" />} className="px-8 pt-4">
       <ListBones rows={3} />
@@ -173,8 +176,10 @@ function NotFound() {
 
 export function TutorialPageScreen() {
   const { category, topic } = useParams<{ category: string; topic: string }>();
-  const match = findPage(TUTORIAL_CATEGORIES, category, topic);
-  if (!match) return <NotFound />;
+  const { categories, hydrated } = useTutorialCategories();
+  const match = findPage(categories, category, topic);
+  // A page Super Admin › Tutorial added lives in this browser: unknown until the browser was read.
+  if (!match) return hydrated ? <NotFound /> : null;
   return <TopicPage key={`${category}/${topic}`} match={match} />;
 }
 
@@ -215,7 +220,7 @@ function TopicPage({ match }: { match: PageMatch }) {
           {category.title}
           {match.group ? ` › ${match.group.title}` : ""}
         </p>
-        <h2 className={T.display}>{page.title}</h2>
+        <h2 className={T.display}>{page.heading ?? page.title}</h2>
         {page.summary && <p className={cn(T.bodyLg, "text-text-secondary")}>{page.summary}</p>}
         {ON_A_COMPUTER.has(category.slug) && (
           <InfoLine
@@ -289,11 +294,19 @@ function Block({ block: b, anchor, progress }: { block: TutorialBlock; anchor?: 
         </ul>
       );
     case "image":
-      // eslint-disable-next-line @next/next/no-img-element -- a static image from public/
-      return <img src={b.src} alt={b.alt} className="w-full rounded-xl bg-bg-subtle object-cover" />;
+      return <BlockImage src={b.src} alt={b.alt} fileKey={b.fileKey} />;
     case "video":
       return <VideoCard video={b} progress={progress} />;
   }
+}
+
+/** A picture from public/, or one Super Admin › Tutorial added (this browser's blog files). */
+function BlockImage({ src, alt, fileKey }: { src: string; alt: string; fileKey?: string }) {
+  const { url } = useBlogFileUrl(fileKey ?? null);
+  const shown = fileKey ? url : src;
+  if (!shown) return <div aria-hidden className="aspect-video w-full rounded-xl bg-bg-subtle" />;
+  // eslint-disable-next-line @next/next/no-img-element -- a static image from public/ or a stored file
+  return <img src={shown} alt={alt} className="w-full rounded-xl bg-bg-subtle object-cover" />;
 }
 
 /** How often what has played is saved while it plays (the web's). */
@@ -313,7 +326,10 @@ function save(videoId: string, live: readonly Span[], duration: number | null) {
   }));
 }
 
-function VideoCard({ video, progress }: { video: TutorialVideo; progress: TutorialProgress | undefined }) {
+function VideoCard({ video: given, progress }: { video: TutorialVideo; progress: TutorialProgress | undefined }) {
+  // A video Super Admin › Tutorial added plays from this browser's blog files.
+  const { url } = useBlogFileUrl(given.fileKey ?? null);
+  const video = React.useMemo<TutorialVideo>(() => (given.fileKey && url ? { ...given, src: url } : given), [given, url]);
   const toast = useToast();
   const [claiming, setClaiming] = React.useState(false);
   const [connect, setConnect] = React.useState(false);
@@ -453,6 +469,7 @@ function VideoCard({ video, progress }: { video: TutorialVideo; progress: Tutori
 /** The topics menu (Figma "Menu Dropdown"): every category opens and closes; a group opens its pages; the page on show is marked. */
 function TopicsSheet({ open, onClose, current, progress }: { open: boolean; onClose: () => void; current: PageMatch; progress: TutorialProgress | undefined }) {
   const router = useRouter();
+  const { categories } = useTutorialCategories();
   const [openCats, setOpenCats] = React.useState<Set<string>>(() => new Set([current.category.slug]));
   const toggle = (slug: string) =>
     setOpenCats((s) => {
@@ -469,7 +486,7 @@ function TopicsSheet({ open, onClose, current, progress }: { open: boolean; onCl
   return (
     <Sheet open={open} onClose={onClose} title="Tutorial topics" fill>
       <ul className="-mx-4 flex flex-col">
-        {TUTORIAL_CATEGORIES.map((c) => {
+        {categories.map((c) => {
           const on = openCats.has(c.slug);
           return (
             <li key={c.slug}>

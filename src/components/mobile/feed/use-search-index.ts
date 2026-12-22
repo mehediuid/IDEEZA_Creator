@@ -24,9 +24,10 @@ import { SAMPLE_PROFILES } from "@/lib/people/sample-profiles";
 import { MODULE_CATALOG, PART_CATALOG } from "@/lib/pcb/part-catalog";
 import { NAV_PAGES } from "@/lib/settings/registry";
 import { SETTINGS_ROWS } from "@/lib/settings/rows";
-import { FAQS } from "@/lib/support/faq";
+import { FAQ_ADMIN_KEY, faqRecordOf, faqsWith } from "@/lib/support/faq";
+import { parseStored, useStoredKey } from "@/lib/key-store";
 import { pagesOf } from "@/lib/tutorials/catalog";
-import { TUTORIAL_CATEGORIES } from "@/lib/tutorials/content";
+import { useTutorialCategories } from "@/lib/tutorials/use-tutorials";
 import { useMineClips } from "./use-clips";
 
 /** Settings rows the phone's Settings doesn't show, so its search doesn't find them either
@@ -101,20 +102,6 @@ function fixedEntries(): SearchEntry<SearchItem>[] {
       });
     }
   }
-  for (const c of TUTORIAL_CATEGORIES) {
-    for (const { page } of pagesOf(c)) {
-      out.push({
-        kind: "help",
-        id: `tutorial:${c.slug}:${page.slug}`,
-        title: page.title,
-        words: [c.title, page.summary ?? ""],
-        ref: { type: "help", title: page.title, where: `Tutorials › ${c.title}`, href: `/m/tutorials/${c.slug}/${page.slug}` },
-      });
-    }
-  }
-  for (const f of FAQS) {
-    out.push({ kind: "help", id: `faq:${f.id}`, title: f.q, words: [f.a], ref: { type: "help", title: f.q, where: "Help · FAQ", href: "/m/help" } });
-  }
   out.push({ kind: "help", id: "help:report", title: "Report a problem", words: ["bug", "issue", "broken"], ref: { type: "help", title: "Report a problem", where: "Help", href: "/m/help/report" } });
   out.push({ kind: "help", id: "help:contact", title: "Contact support", words: ["help", "support", "email"], ref: { type: "help", title: "Contact support", where: "Help", href: "/m/help/contact" } });
   FIXED = out;
@@ -126,6 +113,10 @@ export function useSearchIndex(): { hydrated: boolean; entries: SearchEntry<Sear
   const { hydrated: projectsRead, projects } = useManualProjects();
   const { hydrated: mineRead, clips: mine } = useMineClips();
   const blog = useBlog();
+  // Help's questions as the IDEEZA team left them (Super Admin › FAQ), the same list Help shows.
+  const { raw: faqRaw } = useStoredKey(FAQ_ADMIN_KEY);
+  // The tutorials as the IDEEZA team left them (Super Admin › Tutorial), the same pages Tutorials shows.
+  const { categories: tutorials } = useTutorialCategories();
 
   const entries = React.useMemo(() => {
     const out: SearchEntry<SearchItem>[] = [];
@@ -179,10 +170,24 @@ export function useSearchIndex(): { hydrated: boolean; entries: SearchEntry<Sear
         ref: { type: "blog", id: a.id, title, by: fields.name.trim() || "You", at: a.live.approvedAt, cover: a.live.cover, href: `/m/blog/${slugOf(a)}` },
       });
     }
+    for (const f of faqsWith(faqRecordOf(parseStored(faqRaw).value))) {
+      out.push({ kind: "help", id: `faq:${f.id}`, title: f.q, words: [f.a], ref: { type: "help", title: f.q, where: "Help · FAQ", href: "/m/help" } });
+    }
+    for (const c of tutorials) {
+      for (const { page } of pagesOf(c)) {
+        out.push({
+          kind: "help",
+          id: `tutorial:${c.slug}:${page.slug}`,
+          title: page.title,
+          words: [c.title, page.summary ?? ""],
+          ref: { type: "help", title: page.title, where: `Tutorials › ${c.title}`, href: `/m/tutorials/${c.slug}/${page.slug}` },
+        });
+      }
+    }
     // Parts come before Marketplace in the chips' order; groupResults sorts by kind, so order here is free.
     out.push(...fixedEntries());
     return out;
-  }, [fields.name, fields.latinName, fields.handle, projects, mine, blog.data.articles]);
+  }, [fields.name, fields.latinName, fields.handle, projects, mine, blog.data.articles, faqRaw, tutorials]);
 
   return { hydrated: profileRead && projectsRead && mineRead && blog.hydrated, entries };
 }

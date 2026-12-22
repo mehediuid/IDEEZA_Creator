@@ -32,6 +32,8 @@ import { TIMING } from "@/lib/wallet/request";
 import { readWallet } from "@/lib/wallet/demo-wallet";
 import { useDemoWallet } from "@/lib/wallet/use-demo-wallet";
 import { cn } from "@/lib/utils";
+import { useBlogFileUrl } from "@/lib/blog/files";
+import { useTutorialLinks } from "./links";
 
 const POSTER = "/tutorials/video-poster.jpg";
 /** How often played stretches are saved while the video plays. */
@@ -209,7 +211,13 @@ function Player({ video, onTick, onDuration, onStop }: { video: Video; onTick: (
   );
 }
 
-export function TutorialVideo({ video, progress }: { video: Video; progress: TutorialProgress | undefined }) {
+export function TutorialVideo({ video: given, progress }: { video: Video; progress: TutorialProgress | undefined }) {
+  // A video the IDEEZA team added plays from this browser's blog files; Super Admin's View and Preview
+  // play it without recording anything toward the reward.
+  const { preview } = useTutorialLinks();
+  const { url } = useBlogFileUrl(given.fileKey ?? null);
+  const video = React.useMemo<Video>(() => (given.fileKey && url ? { ...given, src: url } : given), [given, url]);
+  const loading = !!given.fileKey && !url;
   const [live, setLive] = React.useState<Span[]>([]);
   const liveRef = React.useRef<Span[]>([]);
   const durationRef = React.useRef<number | null>(null);
@@ -220,9 +228,9 @@ export function TutorialVideo({ video, progress }: { video: Video; progress: Tut
     const duration = durationRef.current;
     liveRef.current = [];
     durationRef.current = null;
-    save(video.id, spans, duration);
+    if (!preview) save(video.id, spans, duration);
     setLive([]);
-  }, [video.id]);
+  }, [video.id, preview]);
 
   React.useEffect(() => {
     const t = window.setInterval(() => {
@@ -252,13 +260,19 @@ export function TutorialVideo({ video, progress }: { video: Video; progress: Tut
     () => (progress && live.length ? { ...progress, watched: { ...progress.watched, [video.id]: merge(progress.watched[video.id], live) } } : progress),
     [progress, live, video.id],
   );
-  const state = view ? rewardStateOf(view, video) : video.src ? "earn" : "soon";
+  const state = view ? rewardStateOf(view, video) : video.src || video.fileKey ? "earn" : "soon";
   const share = view ? watchedShare(view, video.id) : 0;
   const amount = formatIdz(video.reward);
 
   return (
     <figure className="m-0 flex flex-col gap-8 rounded-xl border border-solid border-border-subtle bg-bg-surface p-8 shadow-1">
-      {video.src ? <Player video={video} onTick={onTick} onDuration={onDuration} onStop={flush} /> : <ComingSoon />}
+      {loading ? (
+        <div aria-hidden className="aspect-video w-full rounded-lg bg-bg-subtle" />
+      ) : video.src ? (
+        <Player key={video.src} video={video} onTick={onTick} onDuration={onDuration} onStop={flush} />
+      ) : (
+        <ComingSoon />
+      )}
       <figcaption className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <p className="m-0 min-w-0 flex-1 text-md font-semibold leading-md text-text-primary">

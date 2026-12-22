@@ -100,6 +100,7 @@ test("container-query steps on one property never resolve backwards", () => {
 });
 
 test("one <main> — the shell's", () => {
+  // The Creator panel's shell, and the Super Admin panel's own (src/app/(admin), never inside the other).
   const mains = SHELL_PAGES.filter((p) => /<main[\s>]/.test(code(p)));
-  assert.deepEqual(mains.sort(), ["components/dashboard/app-shell.tsx"]);
+  assert.deepEqual(mains.sort(), ["components/admin/admin-shell.tsx", "components/dashboard/app-shell.tsx"]);
 });

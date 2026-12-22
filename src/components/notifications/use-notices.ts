@@ -34,7 +34,10 @@ import { useMessagePeople } from "@/lib/messages/use-people";
 import { bellNotices, groupNotices, maskNotice, popupModeOf, toastAllowed, unreadCount, type NoticeGroup } from "@/lib/notifications/filter";
 import { isNoticeRead } from "@/lib/notifications/read";
 import { markNoticesRead, useNoticeReads } from "@/lib/notifications/read-store";
+import { useAuth } from "@/lib/account/auth";
+import { NOTIFICATION_KEY, creatorNoticesOf, notificationStoreOf } from "@/lib/admin/notification";
 import {
+  adminNotices,
   blogNotices,
   buildNotices,
   coinNotices,
@@ -45,6 +48,7 @@ import {
   payoutNotices,
   videoNotices,
   heldLiveNotices,
+  type AdminNoticeInput,
   type ManufacturingNoticeInput,
   type SharedPostInput,
 } from "@/lib/notifications/sources";
@@ -156,6 +160,25 @@ function useManufacturingNews(now: number): { hydrated: boolean; list: Manufactu
   }, [hydrated, raw, now]);
 }
 
+/** What the Super Admin sent to creators (Super Admin › Notification, User or All), read from the panel's
+ *  record in this browser (`ideeza:admin:notification`), with the samples IDEEZA sent by now. One sent
+ *  before this account was made lists as read (the account's createdAt). */
+function useIdeezaNews(now: number): { hydrated: boolean; list: AdminNoticeInput[]; since: number } {
+  const { hydrated, raw } = useStoredKey(NOTIFICATION_KEY);
+  const auth = useAuth();
+  const since = auth.account?.createdAt ?? 0;
+  return React.useMemo(() => {
+    if (!hydrated || !now) return { hydrated, list: [], since };
+    let parsed: unknown = null;
+    try {
+      parsed = raw ? JSON.parse(raw) : null;
+    } catch {
+      parsed = null;
+    }
+    return { hydrated, list: creatorNoticesOf(notificationStoreOf(parsed), now), since };
+  }, [hydrated, raw, now, since]);
+}
+
 /** Marks notices read: in the bell's own keys, and a Blog result also where the Blog keeps it,
  *  so its article page and the bell agree. */
 export function markRead(list: readonly Notice[]): boolean {
@@ -221,6 +244,7 @@ export function useNotices(): NoticeFeed {
   const offer = useWelcomeOffer();
   const manufacturing = useManufacturingNews(now);
   const runs = useRunNotices(now);
+  const ideeza = useIdeezaNews(now);
 
   const { hydrated: historyReady, getChat } = history;
   const all = React.useMemo<Notice[]>(() => {
@@ -265,6 +289,7 @@ export function useNotices(): NoticeFeed {
       ...commentNotices(shared, POST_ME.id, (id) => personOf(id).name),
       ...(payout ? payoutNotices(payout.methodLog) : []),
       ...manufacturingNotices(manufacturing.list, manufacturing.plantedAt),
+      ...adminNotices(ideeza.list, ideeza.since),
       ...runs.elsewhere,
     ];
   }, [
@@ -301,6 +326,7 @@ export function useNotices(): NoticeFeed {
     shared,
     payout,
     manufacturing,
+    ideeza,
     runs.elsewhere,
   ]);
 
@@ -323,6 +349,7 @@ export function useNotices(): NoticeFeed {
         plan.hydrated &&
         video.hydrated &&
         manufacturing.hydrated &&
+        ideeza.hydrated &&
         reads.hydrated,
       settings,
       all,
@@ -351,6 +378,7 @@ export function useNotices(): NoticeFeed {
     plan.hydrated,
     video.hydrated,
     manufacturing.hydrated,
+    ideeza.hydrated,
     names,
     runs,
   ]);

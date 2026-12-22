@@ -48,6 +48,11 @@ const ART = [
   { files: ["components/landing/backed-by.tsx", "components/landing/manufacturing.tsx"], hit: /^box size/, why: "exported art pieces (chip, pins, chart marks, hatch and ring art) placed as one picture" },
   { files: ["components/landing/final-cta.tsx"], hit: /^DS palette shade/, why: "four cursor tags, each its own colour to match its cursor drawing" },
   { files: ["components/hackathons/hero.tsx"], hit: /^raw colour: #ffffff$/, why: "the stars canvas fill" },
+  {
+    files: ["components/admin/dashboard/charts.tsx"],
+    hit: /^DS palette shade instead of a meaning token: var\(--color-(?:teal-600|blue-500|orange-600|violet-300)\)$/,
+    why: "the Super Admin charts' series after the brand, one colour each in a fixed order, checked for colour-blind readers on both themes; the DS has no chart palette (owner 2026-12-13: the DS stays as it is)",
+  },
 ];
 const isArt = (path, v) => ART.some((a) => a.files.includes(path) && a.hit.test(v));
 
