@@ -13,8 +13,9 @@
 import * as React from "react";
 import NextLink from "next/link";
 import { AvatarLabelGroup, Badge, Page, Skeleton, linkVariants } from "@/components/ideeza";
-import { bucketsOf, comparedOf, countWords, moneyWords, valuesOf, type Period } from "@/lib/admin/dashboard-data";
+import { bucketsOf, comparedOf, countWords, moneyWords, rangeOf, valuesOf, type Period } from "@/lib/admin/dashboard-data";
 import { ideezaEarningOf } from "@/lib/admin/finance-data";
+import { storiesPublishedIn } from "@/lib/admin/success-stories";
 import {
   demographyOf,
   orderOverview,
@@ -31,6 +32,7 @@ import { DemographyCard } from "../dashboard/demography";
 import { CARD, comparedWords, DashboardHeader, Head, PAIR, PartsCard, SINCE_LAUNCH, SINCE_LAUNCH_MONTH, sum, Totals, TRIO } from "../dashboard/parts";
 import { periodSearch, usePeriodInAddress, useToday } from "../dashboard/period";
 import { adminHref } from "../nav";
+import { useStories } from "../stories/use-stories";
 
 export function UsersPage() {
   const today = useToday();
@@ -62,6 +64,10 @@ const usersHref = (page: string, period: Period) => `${adminHref(page ? `users/$
 
 function Cards({ today, period }: { today: DayKey; period: Period }) {
   const t = React.useMemo(() => userTotalsOf(today), [today]);
+  // Success stories: the stories on Success Story › Manage Stories published in the period.
+  const { store: stories } = useStories();
+  const range = React.useMemo(() => rangeOf(period, today), [period, today]);
+  const published = React.useMemo(() => (stories ? storiesPublishedIn(range.from, range.to, stories) : null), [stories, range]);
   return (
     <div className="flex flex-col gap-[var(--layout-gutter)]">
       <Totals
@@ -69,7 +75,7 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
         items={[
           { label: "Total users", value: countWords(t.users.value), change: t.users.change, note: SINCE_LAUNCH_MONTH },
           { label: "On the waitlist", value: countWords(t.waitlist), note: "Now" },
-          { label: "Success stories", value: countWords(t.successStories), note: SINCE_LAUNCH },
+          { label: "Success stories", value: published === null ? "–" : countWords(published), note: "Published in the period" },
           { label: "Reports", value: countWords(t.reports), note: SINCE_LAUNCH },
           { label: "Blog posts", value: countWords(t.blogPosts), note: SINCE_LAUNCH },
         ]}

@@ -10,10 +10,12 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
-import { anchorsOf, pageHref, type PageEntry } from "@/lib/tutorials/catalog";
+import { anchorsOf, type PageEntry } from "@/lib/tutorials/catalog";
+import { useBlogFileUrl } from "@/lib/blog/files";
 import type { TutorialProgress } from "@/lib/tutorials/progress";
 import type { TutorialBlock } from "@/lib/tutorials/types";
 import { cn } from "@/lib/utils";
+import { useTutorialLinks } from "./links";
 import { TutorialVideo } from "./tutorial-video";
 
 const MEASURE = "max-w-prose";
@@ -44,17 +46,26 @@ function Block({ block, anchor, progress }: { block: TutorialBlock; anchor?: str
         </ul>
       );
     case "image":
-      return <img src={block.src} alt={block.alt} loading="lazy" decoding="async" className="h-auto w-full rounded-lg bg-bg-subtle object-cover" />;
+      return <TutorialImage src={block.src} alt={block.alt} fileKey={block.fileKey} />;
     case "video":
       return <TutorialVideo video={block} progress={progress} />;
   }
 }
 
+/** A picture: from the site, or one the IDEEZA team added (kept in this browser's blog files). */
+function TutorialImage({ src, alt, fileKey }: { src: string; alt: string; fileKey?: string }) {
+  const { url } = useBlogFileUrl(fileKey ?? null);
+  const shown = fileKey ? url : src;
+  if (!shown) return <div aria-hidden className="aspect-video w-full rounded-lg bg-bg-subtle" />;
+  return <img src={shown} alt={alt} loading="lazy" decoding="async" className="h-auto w-full rounded-lg bg-bg-subtle object-cover" />;
+}
+
 function Neighbour({ categorySlug, entry, dir }: { categorySlug: string; entry: PageEntry; dir: "prev" | "next" }) {
   const next = dir === "next";
+  const { hrefOf } = useTutorialLinks();
   return (
     <Link
-      href={pageHref(categorySlug, entry.page.slug)}
+      href={hrefOf(categorySlug, entry.page.slug)}
       rel={dir}
       className={cn(
         "flex min-w-0 flex-1 basis-[14rem] flex-col gap-1 rounded-xl border border-solid border-border-subtle px-8 py-6 no-underline outline-none transition-colors duration-fast hover:border-border-strong focus-visible:ring-2 focus-visible:ring-border-focus motion-reduce:transition-none",

@@ -211,7 +211,8 @@ export function sampleCandidatesOf(today: DayKey, todayStart: number): Candidate
       email: `${firstName}.${lastName}@ideeza.com`.toLowerCase(),
       roleType,
       departments,
-      employeeType: "Full Time",
+      // Two on a trial come in on Contract (Agreement Management's one-week trial rule is theirs).
+      employeeType: trial && (i === 1 || i === 3) ? "Contract" : "Full Time",
       paidType: "Monthly",
       hourlyRate: null,
       schedule: null,

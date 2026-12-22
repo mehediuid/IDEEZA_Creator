@@ -36,8 +36,8 @@ import { LEAVE_KEY, leaveStoreOf, type LeaveStore } from "@/lib/admin/staff-leav
 import { TRACKING_KEY, trackingStoreOf, type TrackingStore } from "@/lib/admin/staff-tracking";
 import { usePayroll } from "@/components/admin/finance/journal/use-journal";
 
-type Slot<T> = { key: string; parse: (raw: unknown) => T; cache: { raw: string | null; value: T } | null; listeners: Set<() => void> };
-const slot = <T,>(key: string, parse: (raw: unknown) => T): Slot<T> => ({ key, parse, cache: null, listeners: new Set() });
+export type Slot<T> = { key: string; parse: (raw: unknown) => T; cache: { raw: string | null; value: T } | null; listeners: Set<() => void> };
+export const slot = <T,>(key: string, parse: (raw: unknown) => T): Slot<T> => ({ key, parse, cache: null, listeners: new Set() });
 
 function readSlot<T>(s: Slot<T>): T {
   let raw: string | null = null;
@@ -88,7 +88,7 @@ export type RecordApi<S> = {
   restore: (s: S) => boolean;
 };
 
-function useRecord<S>(s: Slot<S>): RecordApi<S> {
+export function useRecord<S>(s: Slot<S>): RecordApi<S> {
   const store = React.useSyncExternalStore(
     React.useCallback((cb) => subscribeSlot(s, cb), [s]),
     () => readSlot(s),

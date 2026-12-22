@@ -9,7 +9,8 @@
 //   ≥ 900 px   menu · article, Page Content folded under the title
 //   below      one column: a "Topics" button opens the menu in the DS Drawer
 // Opening a page remembers it as the category's last (A1); reaching its end
-// marks it read.
+// marks it read. The pages are the ones creators read in this browser (lib/tutorials/use-tutorials.ts:
+// the content with Super Admin › Tutorial's changes).
 
 import * as React from "react";
 import Link from "next/link";
@@ -19,11 +20,13 @@ import { Button, Drawer, StateCard, buttonVariants } from "@/components/ideeza";
 import { PAGE_CONTAINER, PAGE_FRAME } from "@/components/ideeza/page";
 import { ContentsDisclosure, ContentsList, useScrollSpy } from "@/components/blog/article/on-this-page";
 import { useStickyTop } from "@/components/innovations/post-bits";
-import { findPage, headingsOf } from "@/lib/tutorials/catalog";
-import { TUTORIAL_CATEGORIES } from "@/lib/tutorials/content";
-import { pageKey } from "@/lib/tutorials/progress";
+import { findPage, headingsOf, type PageMatch } from "@/lib/tutorials/catalog";
+import { pageKey, type TutorialProgress } from "@/lib/tutorials/progress";
+import type { TutorialCategory } from "@/lib/tutorials/types";
+import { useTutorialCategories } from "@/lib/tutorials/use-tutorials";
 import { updateProgress, useTutorialProgress } from "@/lib/tutorials/use-progress";
 import { cn } from "@/lib/utils";
+import { useTutorialLinks } from "./links";
 import { TopicsNav } from "./topics-nav";
 import { TutorialArticle } from "./tutorial-article";
 
@@ -42,7 +45,7 @@ const RAIL_NARROW = "[@container(min-width:1120px)]:hidden";
 const CRUMB_LINK =
   "inline-flex min-h-[24px] items-center rounded-sm font-medium text-text-secondary no-underline outline-none transition-colors duration-fast hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 
-function Breadcrumb({ trail }: { trail: readonly { label: string; href?: string }[] }) {
+export function Breadcrumb({ trail }: { trail: readonly { label: string; href?: string }[] }) {
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
       <ol className="m-0 flex min-w-0 list-none flex-wrap items-center gap-x-3 gap-y-1 p-0 text-lg leading-lg">
@@ -94,9 +97,10 @@ function NotFound() {
 }
 
 /** Marks the page read once its end comes into view in <main>. */
-function useReadToEnd(key: string, endRef: React.RefObject<HTMLDivElement | null>) {
+function useReadToEnd(key: string | null, endRef: React.RefObject<HTMLDivElement | null>) {
   React.useEffect(() => {
     const end = endRef.current;
+    if (!key) return;
     const root = document.getElementById("main-content");
     if (!end || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
@@ -113,26 +117,18 @@ function useReadToEnd(key: string, endRef: React.RefObject<HTMLDivElement | null
 }
 
 export function TopicPage({ categorySlug, pageSlug }: { categorySlug: string; pageSlug: string }) {
-  const match = findPage(TUTORIAL_CATEGORIES, categorySlug, pageSlug);
+  const { categories, hydrated } = useTutorialCategories();
+  const match = findPage(categories, categorySlug, pageSlug);
   const progress = useTutorialProgress();
-  const [menuOpen, setMenuOpen] = React.useState(false);
-  const endRef = React.useRef<HTMLDivElement>(null);
-  const titleId = React.useId();
-  const blocks = React.useMemo(() => match?.page.blocks ?? [], [match]);
-  const headings = React.useMemo(() => headingsOf(blocks), [blocks]);
-  const anchors = React.useMemo(() => headings.map((h) => h.anchor), [headings]);
-  const [current, setCurrent] = useScrollSpy(anchors, endRef);
-  const { ref: menuRef, top: menuTop } = useStickyTop(24);
-  const { ref: railRef, top: railTop } = useStickyTop(24);
 
   React.useEffect(() => {
     if (!match) return;
     updateProgress((p) => (p.last[categorySlug] === pageSlug ? p : { ...p, last: { ...p.last, [categorySlug]: pageSlug } }));
   }, [match, categorySlug, pageSlug]);
-  useReadToEnd(pageKey(categorySlug, pageSlug), endRef);
 
-  if (!match) return <NotFound />;
-  const { category, page, group, prev, next } = match;
+  // A page the IDEEZA team added lives in this browser: it isn't known until the browser was read.
+  if (!match) return hydrated ? <NotFound /> : null;
+  const { category, page, group } = match;
 
   const trail = [
     { label: "Tutorial", href: "/tutorials" },
@@ -140,60 +136,93 @@ export function TopicPage({ categorySlug, pageSlug }: { categorySlug: string; pa
     ...(group ? [{ label: group.title }] : []),
     { label: page.title },
   ];
+  return (
+    <div className={cn(PAGE_CONTAINER, "relative")}>
+      <div className={PAGE_FRAME}>
+        <TopicView categories={categories} match={match} progress={progress} lead={<Breadcrumb trail={trail} />} />
+      </div>
+    </div>
+  );
+}
+
+/** The page itself, in the Figma's white card: its top row (`lead` on the left, `end` and the narrow
+ *  screens' Topics button on the right) over the menu, the article and Page Content. Super Admin ›
+ *  Tutorial draws the same card for its View and Preview (inside TutorialLinksContext's `preview`). */
+export function TopicView({
+  categories,
+  match,
+  progress,
+  lead,
+  end,
+}: {
+  categories: readonly TutorialCategory[];
+  match: PageMatch;
+  progress: TutorialProgress | undefined;
+  lead: React.ReactNode;
+  end?: React.ReactNode;
+}) {
+  const { preview } = useTutorialLinks();
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const endRef = React.useRef<HTMLDivElement>(null);
+  const titleId = React.useId();
+  const { category, page, prev, next } = match;
+  const blocks = React.useMemo(() => page.blocks ?? [], [page]);
+  const headings = React.useMemo(() => headingsOf(blocks), [blocks]);
+  const anchors = React.useMemo(() => headings.map((h) => h.anchor), [headings]);
+  const [current, setCurrent] = useScrollSpy(anchors, endRef);
+  const { ref: menuRef, top: menuTop } = useStickyTop(24);
+  const { ref: railRef, top: railTop } = useStickyTop(24);
+  useReadToEnd(preview ? null : pageKey(category.slug, page.slug), endRef);
+
   const nav = (onNavigate?: () => void) => (
-    <TopicsNav categories={TUTORIAL_CATEGORIES} categorySlug={category.slug} pageSlug={page.slug} progress={progress} onNavigate={onNavigate} />
+    <TopicsNav categories={categories} categorySlug={category.slug} pageSlug={page.slug} progress={progress} onNavigate={onNavigate} />
   );
   const contentsIcon = <Icon icon={LeftToRightListBulletIcon} size={20} />;
 
   return (
-    <div className={cn(PAGE_CONTAINER, "relative")}>
-      <div className={PAGE_FRAME}>
-        <div className={CARD}>
-          <div className="flex flex-wrap items-center justify-between gap-6">
-            <Breadcrumb trail={trail} />
-            <Button
-              hierarchy="secondary"
-              size="md"
-              iconLeading={<Icon icon={Menu01Icon} size={16} />}
-              aria-haspopup="dialog"
-              onClick={() => setMenuOpen(true)}
-              className={cn(MENU_NARROW, "[@media(pointer:coarse)]:min-h-[var(--touch-min)]")}
-            >
-              Topics
-            </Button>
-          </div>
-          <div className={COLUMNS}>
-            <div
-              ref={menuRef}
-              style={{ top: menuTop }}
-              className={cn(MENU_WIDE, "sticky self-start border-0 border-r border-solid border-border-subtle pr-8")}
-            >
-              {nav()}
-            </div>
-            <TutorialArticle
-              title={page.title}
-              titleId={titleId}
-              blocks={blocks}
-              categorySlug={category.slug}
-              prev={prev}
-              next={next}
-              progress={progress}
-              endRef={endRef}
-              lead={
-                headings.length > 0 ? (
-                  <div className={RAIL_NARROW}>
-                    <ContentsDisclosure headings={headings} current={current} onGo={setCurrent} label="Page Content" />
-                  </div>
-                ) : null
-              }
-            />
-            {headings.length > 0 && (
-              <div ref={railRef} style={{ top: railTop }} className={cn(RAIL_WIDE, "sticky self-start")}>
-                <ContentsList headings={headings} current={current} onGo={setCurrent} label="Page Content" icon={contentsIcon} />
-              </div>
-            )}
-          </div>
+    <div className={CARD}>
+      <div className="flex flex-wrap items-center justify-between gap-6">
+        {lead}
+        <div className="flex flex-wrap items-center gap-4">
+          {end}
+          <Button
+            hierarchy="secondary"
+            size="md"
+            iconLeading={<Icon icon={Menu01Icon} size={16} />}
+            aria-haspopup="dialog"
+            onClick={() => setMenuOpen(true)}
+            className={cn(MENU_NARROW, "[@media(pointer:coarse)]:min-h-[var(--touch-min)]")}
+          >
+            Topics
+          </Button>
         </div>
+      </div>
+      <div className={COLUMNS}>
+        <div ref={menuRef} style={{ top: menuTop }} className={cn(MENU_WIDE, "sticky self-start border-0 border-r border-solid border-border-subtle pr-8")}>
+          {nav()}
+        </div>
+        <TutorialArticle
+          title={page.heading ?? page.title}
+          titleId={titleId}
+          blocks={blocks}
+          categorySlug={category.slug}
+          prev={prev}
+          next={next}
+          progress={progress}
+          endRef={endRef}
+          lead={
+            headings.length > 0 ? (
+              <div className={RAIL_NARROW}>
+                <ContentsDisclosure headings={headings} current={current} onGo={setCurrent} label="Page Content" />
+              </div>
+            ) : null
+          }
+        />
+        {headings.length > 0 && (
+          <div ref={railRef} style={{ top: railTop }} className={cn(RAIL_WIDE, "sticky self-start")}>
+            <ContentsList headings={headings} current={current} onGo={setCurrent} label="Page Content" icon={contentsIcon} />
+          </div>
+        )}
       </div>
       <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title="Topics">
         {nav(() => setMenuOpen(false))}

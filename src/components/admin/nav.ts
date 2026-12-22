@@ -7,11 +7,13 @@
 // the Side Menu, Users in its Analythics section (1156:8017: Dashboard, User Management, Orders,
 // Projects & Products, Plan & Pricing, AI Credits, Waitlist, Reports) and Service Provider in its own
 // (396:69746: Analytics, Service Providers, Documents, Capabilities, Dispute List), so those four list theirs; the other chevrons
-// open their page for now. The Figma's "For you" rows (Tutorial, Tour Guide, Authority Content) are left
-// out (owner 2026-12-13).
+// open their page for now. The Figma's "For you" rows were left out (owner 2026-12-13); Tutorial came back
+// under its "For you" label once its page was built, then Authority Content (owner 2026-12-22); Tour Guide
+// stays out.
 
 import {
   Album02Icon,
+  BookOpen01Icon,
   Analytics01Icon,
   BalanceScaleIcon,
   Call02Icon,
@@ -59,6 +61,7 @@ import {
   Clock01Icon,
   AppStoreIcon,
   Calendar03Icon,
+  Agreement02Icon,
   Settings02Icon,
   UserListIcon,
   UserMultiple02Icon,
@@ -72,6 +75,7 @@ import {
   Rocket01Icon,
   Share08Icon,
   UserStar01Icon,
+  Video01Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconValue } from "@/components/dashboard/icon";
 
@@ -254,30 +258,43 @@ export const ADMIN_NAV: AdminNavItem[][] = [
         { label: "Time & Activity", slug: "members/time", icon: Clock01Icon, built: true },
         { label: "Apps & URL", slug: "members/apps", icon: AppStoreIcon, built: true },
         { label: "Leave Request", slug: "members/leave", icon: Calendar03Icon, built: true },
+        { label: "Agreement Management", slug: "members/agreements", icon: Agreement02Icon, built: true },
         { label: "Settings", slug: "members/settings", icon: Settings02Icon, built: true },
       ],
     },
   ],
   [
     { label: "Messages", slug: "messages", icon: Message01Icon, count: 15 },
-    { label: "Notification", slug: "notification", icon: Notification01Icon },
-    { label: "Email", slug: "email", icon: Mail01Icon, count: 15 },
-    { label: "Career", slug: "career", icon: ShoppingBag02Icon },
-    { label: "Avatars", slug: "avatars", icon: SmileIcon },
-    { label: "Success Story", slug: "success-story", icon: CheckmarkCircle02Icon },
-    { label: "FAQ", slug: "faq", icon: HelpCircleIcon },
-    { label: "Legal", slug: "legal", icon: LegalDocument01Icon },
-    { label: "Blog", slug: "blog", icon: News01Icon },
-    { label: "Feedback", slug: "feedback", icon: StarIcon },
+    { label: "Notification", slug: "notification", icon: Notification01Icon, built: true },
+    { label: "Email", slug: "email", icon: Mail01Icon, built: true },
+    { label: "Career", slug: "career", icon: ShoppingBag02Icon, built: true },
+    { label: "Avatars", slug: "avatars", icon: SmileIcon, built: true },
+    { label: "Success Story", slug: "success-story", icon: CheckmarkCircle02Icon, built: true },
+    { label: "FAQ", slug: "faq", icon: HelpCircleIcon, built: true },
+    { label: "Legal", slug: "legal", icon: LegalDocument01Icon, built: true },
+    { label: "Blog", slug: "blog", icon: News01Icon, built: true },
+    { label: "Feedback", slug: "feedback", icon: StarIcon, built: true },
+  ],
+  [
+    { label: "Tutorial", slug: "tutorial", icon: Video01Icon, built: true },
+    { label: "Authority Content", slug: "authority-content", icon: BookOpen01Icon, built: true },
   ],
 ];
+
+/** A section's caps label, as the Figma draws "For you" over Tutorial (index = ADMIN_NAV's). */
+export const ADMIN_NAV_LABELS: readonly (string | null)[] = ADMIN_NAV.map((_, i) => (i === ADMIN_NAV.length - 1 ? "For you" : null));
 
 /** The Figma's help icon (the top bar's ?, in the sidebar's footer here): a page of its own, not a menu row. */
 export const ADMIN_HELP: AdminNavItem = { label: "Help", slug: "help", icon: HelpCircleIcon };
 
+/** The Super Admin's own pages, in the account menu at the sidebar's foot (the Figma's View Profile and
+ *  Settings), not menu rows. */
+export const ADMIN_PROFILE: AdminNavItem = { label: "Profile", slug: "profile", icon: UserIcon, built: true };
+export const ADMIN_SETTINGS: AdminNavItem = { label: "Settings", slug: "settings", icon: Settings02Icon, built: true };
+
 /** The row a page's address names, with the group it sits in. */
 export function adminItemOf(slug: string): { item: AdminNavItem; parent?: AdminNavItem } | null {
-  for (const i of [...ADMIN_NAV.flat(), ADMIN_HELP]) {
+  for (const i of [...ADMIN_NAV.flat(), ADMIN_HELP, ADMIN_PROFILE, ADMIN_SETTINGS]) {
     // A group's first page can share its address (Users › User Analytics is /admin/users): the page wins.
     const child = i.children?.find((c) => c.slug === slug);
     if (child) return { item: child, parent: i };

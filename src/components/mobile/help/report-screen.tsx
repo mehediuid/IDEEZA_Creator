@@ -51,7 +51,8 @@ import {
   type ReportPayload,
 } from "@/lib/support/problem-report";
 import { recentErrors } from "@/lib/support/recent-errors";
-import { imageFilesOf, shrinkFile, type ReportImage } from "@/lib/support/report-images";
+import { imageFilesOf, shrinkFile, smallCopiesOf, type ReportImage } from "@/lib/support/report-images";
+import { useAuth } from "@/lib/account/auth";
 import { cn } from "@/lib/utils";
 import { BottomBar } from "../kit/bottom-bar";
 import { Sheet } from "../kit/sheet";
@@ -143,6 +144,7 @@ export function ReportScreen() {
   const [taken] = React.useState(() => phoneContext(from));
   // The project and product it is about, by name, as the web's report says them (once this browser's projects are read).
   const { projects } = useManualProjects();
+  const { account } = useAuth();
   const context = React.useMemo(() => {
     const [path, query = ""] = from.split("?");
     return { ...taken, ...namesFor(pageRefFor(path, query), projects, null) };
@@ -242,7 +244,18 @@ export function ReportScreen() {
         r = await postReport({ ...payload, id: fresh }, shots);
       }
       if (!r.ref) throw new Error(`status ${r.status}`);
-      rememberSentReport({ ref: r.ref, kind: k, title: payload.title, at: Date.now() });
+      // A copy of what was sent stays in this browser (Settings › Report, Super Admin › Feedback).
+      rememberSentReport({
+        ref: r.ref,
+        kind: k,
+        title: payload.title,
+        at: Date.now(),
+        impact: payload.impact,
+        details: payload.details,
+        page: payload.context ? placeLine(payload.context) : null,
+        by: account ? { name: `${account.firstName} ${account.lastName}`.trim(), email: account.email } : null,
+        images: await smallCopiesOf(shots),
+      });
       dropDraft();
       setSent(r.ref);
     } catch {

@@ -142,3 +142,34 @@ export async function captureTab(hide: () => void): Promise<{ blob: Blob; width:
     stream.getTracks().forEach((t) => t.stop());
   }
 }
+
+/** A small copy of a kept image, as a JPEG data URL with its long edge at most `edge` px: what this
+ *  browser keeps of a sent report's images (lib/data/reports.ts), so Super Admin › Feedback can show
+ *  them. Null when the browser can't read it. */
+export async function smallCopyOf(blob: Blob, edge = 480): Promise<string | null> {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await loadImage(url);
+    const size = fitWithin(img.naturalWidth, img.naturalHeight, edge);
+    const canvas = document.createElement("canvas");
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    // Image data, not UI colour: JPEG has no transparency.
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, size.width, size.height);
+    ctx.drawImage(img, 0, 0, size.width, size.height);
+    return canvas.toDataURL("image/jpeg", 0.7);
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** The small copies of a report's images, in order (any the browser can't read are left out). */
+export async function smallCopiesOf(images: readonly { blob: Blob }[]): Promise<string[]> {
+  const out = await Promise.all(images.map((i) => smallCopyOf(i.blob)));
+  return out.filter((u): u is string => !!u);
+}

@@ -12,20 +12,25 @@
 // the menu, the logo and the bell, and the sidebar as a drawer.
 //
 // Search narrows the rows as you type (the Figma's field); on the rail its icon opens the sidebar on it.
-// The Figma's "For you" rows (Tutorial, Tour Guide, Authority Content) are left out (owner 2026-12-13).
+// Under "For you": Tutorial and Authority Content (owner 2026-12-22); the Figma's Tour Guide is still out.
+// The account menu opens the Super Admin's Profile and Settings and switches Dark Mode.
 
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowDown01Icon,
+  ArrowUpRight01Icon,
   Cancel01Icon,
   HelpCircleIcon,
   Menu01Icon,
+  Moon02Icon,
   Notification03Icon,
   Search01Icon,
+  Settings02Icon,
   SidebarLeft01Icon,
   SidebarRight01Icon,
+  UserIcon,
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 import { IdeezaLogo } from "@/components/brand/ideeza-logo";
@@ -34,11 +39,14 @@ import { Icon, type IconValue } from "@/components/dashboard/icon";
 import { useSidebarCollapsed } from "@/components/dashboard/sidebar-collapsed";
 import { Avatar, Divider, Menu, SearchInput } from "@/components/ideeza";
 import { BellCount } from "@/components/notifications/notice-bell";
+import { useTheme } from "@/components/theme-provider";
 import { useWalletRequest } from "@/components/wallet/wallet-provider";
 import { demoAddress, makerId, shortAddress } from "@/lib/wallet/demo-wallet";
 import { useDemoWallet } from "@/lib/wallet/use-demo-wallet";
 import { cn } from "@/lib/utils";
-import { ADMIN_HELP, ADMIN_NAV, adminHref, filterAdminNav, type AdminNavItem } from "./nav";
+import { useAdminAccount } from "./account/use-admin-account";
+import { ADMIN_HELP, ADMIN_NAV, ADMIN_PROFILE, ADMIN_SETTINGS, ADMIN_NAV_LABELS, adminHref, filterAdminNav, type AdminNavItem } from "./nav";
+import { useInboxUnread } from "./email/use-unread";
 
 /** The bell's sample count, as the Figma draws it. */
 const NOTICES = 3;
@@ -75,7 +83,7 @@ export function AdminSidebar() {
 function SidebarBody({ collapsed, onToggle, onClose }: { collapsed: boolean; onToggle: () => void; onClose?: () => void }) {
   const [query, setQuery] = React.useState("");
   const searching = !!query.trim();
-  const sections = ADMIN_NAV.map((s) => filterAdminNav(s, query)).filter((s) => s.length);
+  const sections = ADMIN_NAV.map((s, i) => ({ items: filterAdminNav(s, query), label: ADMIN_NAV_LABELS[i] })).filter((s) => s.items.length);
 
   return (
     <>
@@ -114,9 +122,14 @@ function SidebarBody({ collapsed, onToggle, onClose }: { collapsed: boolean; onT
         ) : (
           sections.map((section, i) => (
             <React.Fragment key={i}>
-              {i > 0 && <Divider className="my-4" />}
-              <ul role="list" className="m-0 flex list-none flex-col gap-1 p-0">
-                {section.map((item) =>
+              {/* A labelled section (the Figma's "For you") opens with its caps label, not a line; on the rail a line. */}
+              {section.label && !collapsed ? (
+                <p className="m-0 px-5 pb-2 pt-8 text-xs font-medium uppercase leading-xs tracking-wide text-text-tertiary">{section.label}</p>
+              ) : (
+                i > 0 && <Divider className="my-4" />
+              )}
+              <ul role="list" aria-label={section.label ?? undefined} className="m-0 flex list-none flex-col gap-1 p-0">
+                {section.items.map((item) =>
                   item.children?.length ? (
                     <NavGroup key={item.slug} item={item} collapsed={collapsed} searching={searching} />
                   ) : (
@@ -345,9 +358,18 @@ function NavSubRow({ item }: { item: AdminNavItem }) {
 /** A page's row. A row the Figma draws with a chevron but whose rows aren't drawn yet (Finance, Investor…)
  *  opens its page and keeps the chevron. Messages and Email carry their count, a dot on the rail. */
 function NavRow({ item, collapsed }: { item: AdminNavItem; collapsed: boolean }) {
+  return item.slug === "email" ? <EmailNavRow item={item} collapsed={collapsed} /> : <PageRow item={item} collapsed={collapsed} count={item.count ?? 0} />;
+}
+
+/** Email's row counts the Inbox's unread mail (Email's own record), not a sample number. */
+function EmailNavRow({ item, collapsed }: { item: AdminNavItem; collapsed: boolean }) {
+  const unread = useInboxUnread();
+  return <PageRow item={item} collapsed={collapsed} count={unread ?? 0} />;
+}
+
+function PageRow({ item, collapsed, count }: { item: AdminNavItem; collapsed: boolean; count: number }) {
   const pathname = usePathname();
   const on = item.exact ? pathname === adminHref(item.slug) : isOn(pathname, item.slug);
-  const count = item.count ?? 0;
   return (
     <li>
       <Link
@@ -448,13 +470,21 @@ function WalletButton() {
   );
 }
 
-/** Prototype only: there is no admin sign-in, so the panel opens as the "Super Admin". */
+/** The Figma's account menu: View Profile, Settings, Dark Mode. Its Logout is left out: there is no admin
+ *  sign-in in the prototype, so nothing would be signed out. */
 function AccountMenu({ collapsed }: { collapsed: boolean }) {
+  const { store } = useAdminAccount();
+  const { resolvedTheme, setTheme } = useTheme();
   return (
     <Menu
       label="Super Admin"
       align="start"
-      items={[{ id: "creator", label: "Open the Creator panel", href: "/" }]}
+      items={[
+        { id: "profile", label: "View Profile", icon: <Icon icon={UserIcon} size={16} />, href: adminHref(ADMIN_PROFILE.slug) },
+        { id: "settings", label: "Settings", icon: <Icon icon={Settings02Icon} size={16} />, href: adminHref(ADMIN_SETTINGS.slug) },
+        { id: "dark", label: "Dark Mode", icon: <Icon icon={Moon02Icon} size={16} />, checked: resolvedTheme === "dark", onSelect: () => setTheme(resolvedTheme === "dark" ? "light" : "dark") },
+        { id: "creator", label: "Open the Creator panel", icon: <Icon icon={ArrowUpRight01Icon} size={16} />, href: "/", divider: true },
+      ]}
       trigger={(props, { open }) => (
         <button
           {...props}
@@ -467,7 +497,7 @@ function AccountMenu({ collapsed }: { collapsed: boolean }) {
             open && "bg-bg-surface-raised",
           )}
         >
-          <Avatar initials="SA" size="sm" />
+          <Avatar initials="SA" src={store?.profile.photo ?? undefined} size="sm" />
           {!collapsed && <span className="min-w-0 flex-1 truncate text-left text-md font-medium leading-md text-text-primary">Super Admin</span>}
         </button>
       )}

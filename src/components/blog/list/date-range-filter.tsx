@@ -53,10 +53,13 @@ export function DateRangeFilter({
   value,
   onChange,
   className,
+  label = "Date range",
 }: {
   value: DayRange | null;
   onChange: (r: DayRange | null) => void;
   className?: string;
+  /** The chip's words while no range is set, and the picker's name (Career calls it "Deadline"). */
+  label?: string;
 }) {
   const dialogId = React.useId();
   const monthId = React.useId();
@@ -176,11 +179,11 @@ export function DateRangeFilter({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? dialogId : undefined}
-        aria-label={value ? `Date range: ${rangeLabel(value)}` : undefined}
+        aria-label={value ? `${label}: ${rangeLabel(value)}` : undefined}
         onClick={() => (open ? close(true) : openCalendar())}
         className={cn(TRIGGER, value ? TRIGGER_ON : TRIGGER_IDLE, className)}
       >
-        <span className="truncate">{value ? rangeLabel(value) : "Date range"}</span>
+        <span className="truncate">{value ? rangeLabel(value) : label}</span>
         <Icon icon={Calendar03Icon} size={16} className="shrink-0" />
       </button>
       {open
@@ -190,7 +193,7 @@ export function DateRangeFilter({
               id={dialogId}
               role="dialog"
               aria-modal="true"
-              aria-label="Date range"
+              aria-label={label}
               onKeyDown={onPanelKey}
               className={cn(PANEL, "flex w-[320px] max-w-[calc(100vw-16px)] flex-col gap-4 p-6 [@media(pointer:coarse)]:min-w-[min(calc(7*var(--touch-min)+2*var(--spacing-6)),calc(100vw-16px))]")}
             >

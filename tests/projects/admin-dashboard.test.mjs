@@ -153,9 +153,11 @@ test("ADMIN-6 the page: every Figma card, on the DS, behind its own route group,
   for (const row of ["Dashboard", "Users", "Service Provider", "Investor", "Finance", "NFT Marketplace", "Purchase History", "Blockchain Network", "Collections", "Products", "Tokens", "Members Manage", "Messages", "Notification", "Email", "Career", "Avatars", "Success Story", "FAQ", "Legal", "Blog", "Feedback"]) {
     assert.ok(nav.includes(`"${row}"`), row);
   }
-  // The Figma's "For you" rows are left out (owner 2026-12-13).
-  for (const row of ["Tutorial", "Tour Guide", "Authority Content"]) assert.ok(!nav.includes(`label: "${row}"`), row);
-  assert.ok(!src("components/admin/admin-sidebar.tsx").includes(">For you<"), "no For you heading");
+  // The Figma's "For you" rows were left out (owner 2026-12-13); Tutorial came back under its label once
+  // its page was built (2026-12-22), then Authority Content the same day; Tour Guide stays out.
+  assert.ok(!nav.includes('label: "Tour Guide"'), "Tour Guide");
+  assert.ok(nav.includes('label: "Tutorial", slug: "tutorial"') && nav.includes('"For you"'), "Tutorial under For you");
+  assert.ok(nav.includes('label: "Authority Content", slug: "authority-content"'), "Authority Content under For you");
   const shell = src("components/dashboard/app-shell.tsx");
   assert.ok(!shell.includes('"(admin)"'), "the Creator panel's sidebar never wraps the admin panel");
 });
@@ -252,7 +254,7 @@ test("ADMIN-10 Users › User Analytics's figures add up and agree with the Dash
   const t = U.userTotalsOf(TODAY);
   assert.equal(t.users.value, D.tilesOf(TODAY).users.value);
   assert.equal(t.reports, D.sumOf("reports", { from: D.LAUNCH, to: TODAY }, TODAY), "the reports Report Activities counts");
-  assert.ok(t.waitlist > 0 && t.successStories > 0 && t.blogPosts > 0);
+  assert.ok(t.waitlist > 0 && t.blogPosts > 0);
   // User Demography (D7): every user in one country; the Figma's five first, in its order.
   const g = U.demographyOf(TODAY);
   assert.equal(sumOf(g.countries), g.total);

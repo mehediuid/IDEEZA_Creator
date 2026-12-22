@@ -505,3 +505,25 @@ export function manufacturingNotices(list: readonly ManufacturingNoticeInput[], 
     ...(plantedAt > 0 && n.at <= plantedAt ? { read: true } : null),
   }));
 }
+
+// ─────────────────────────── from IDEEZA ───────────────────────────
+
+/** A notification the Super Admin sent to creators (User or All) from Super Admin › Notification, as
+ *  lib/admin/notification.ts (creatorNoticesOf) reads it from the panel's record in this browser. */
+export type AdminNoticeInput = { id: string; subject: string; description: string; typeName: string; at: number; href: string };
+
+/** IDEEZA's own notices: "From IDEEZA · System", the subject as the title, the description under it,
+ *  opening the page it is about. One sent before the account existed (`since`, its createdAt) is
+ *  history the account arrived with, not news: it lists as read, as the planted manufacturing work does. */
+export function adminNotices(records: readonly AdminNoticeInput[], since = 0): Notice[] {
+  return records.map((r) => ({
+    id: `admin:${r.id}`,
+    kind: "other",
+    tag: `From IDEEZA · ${r.typeName}`,
+    title: r.subject,
+    ...(r.description ? { body: previewOf(r.description) } : null),
+    href: r.href,
+    at: r.at,
+    ...(since > 0 && r.at <= since ? { read: true } : null),
+  }));
+}

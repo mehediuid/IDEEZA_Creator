@@ -45,7 +45,6 @@ export function userTotalsOf(today: DayKey) {
   return {
     users: { value: users, change: changeOf(users, monthAgo) },
     waitlist: recent + Math.round(older * 0.06),
-    successStories: sumOf("successStories", ALL(today), today),
     reports: sumOf("reports", ALL(today), today),
     blogPosts: sumOf("blogPosts", ALL(today), today),
   };

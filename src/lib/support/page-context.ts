@@ -233,7 +233,7 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
       }
       // Members Manage: Analytics, Members (a member's profile, activity, calendar, verification), Teams (a
       // team's details), Tasks (a task's details open over it), Projects (a project's details), Live Activity
-      // (a member's details), Time & Activity, Apps & URL (a member's apps), Leave Request, Settings.
+      // (a member's details), Time & Activity, Apps & URL (a member's apps), Leave Request, Agreement Management, Settings.
       if (rest[0] === "members") {
         const M = "Super Admin › Members Manage";
         if (rest.length === 1) return { page: `${M} › Analytics`, route: "/admin/members" };
@@ -263,6 +263,10 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
           if (rest.length === 3) return { page: `${M} › Apps & URL`, route: "/admin/members/apps/[memberId]" };
         }
         if (rest.length === 2 && rest[1] === "leave") return { page: `${M} › Leave Request`, route: "/admin/members/leave" };
+        if (rest[1] === "agreements") {
+          if (rest.length === 2) return { page: `${M} › Agreement Management`, route: "/admin/members/agreements" };
+          if (rest.length === 3) return { page: `${M} › Agreement Management › Requirement details`, route: "/admin/members/agreements/[requirementId]" };
+        }
         if (rest[1] === "settings") {
           if (rest.length === 2) return { page: `${M} › Setting`, route: "/admin/members/settings" };
           if (rest.length === 3 && rest[2] === "activity") return { page: `${M} › Setting › Activity Setting`, route: "/admin/members/settings/activity" };
@@ -273,6 +277,38 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
       // Service Provider › Capabilities (a capability's details open over it).
       if (rest.length === 2 && rest[0] === "service-provider" && rest[1] === "capabilities") return { page: "Super Admin › Service Provider › Capabilities", route: "/admin/service-provider/capabilities" };
       const last = rest[rest.length - 1];
+      // The last group: Notification, Email, Career, Avatars, Success Story, FAQ, Legal, Blog, Feedback.
+      {
+        const A = "Super Admin";
+        const one: Record<string, string> = { notification: "Notification", email: "Email", career: "Career", avatars: "Avatars", faq: "FAQ", feedback: "Feedback", profile: "Profile", settings: "Settings" };
+        if (rest.length === 1 && one[rest[0]]) return { page: `${A} › ${one[rest[0]]}`, route: `/admin/${rest[0]}` };
+        if (rest[0] === "success-story") {
+          if (rest.length === 1) return { page: `${A} › Success Story`, route: "/admin/success-story" };
+          if (rest[1] === "new") return { page: `${A} › Success Story › New Story`, route: "/admin/success-story/new" };
+          if (rest.length === 2) return { page: `${A} › Success Story › Story details`, route: "/admin/success-story/[storyId]" };
+          if (rest[2] === "edit") return { page: `${A} › Success Story › Edit story`, route: "/admin/success-story/[storyId]/edit" };
+        }
+        if (rest[0] === "tutorial") {
+          if (rest.length === 1) return { page: `${A} › Tutorial`, route: "/admin/tutorial" };
+          if (rest[1] === "new") return { page: `${A} › Tutorial › Add New Tutorial`, route: "/admin/tutorial/new" };
+          if (rest.length === 2) return { page: `${A} › Tutorial › View`, route: "/admin/tutorial/[tutorialId]" };
+          if (rest[2] === "edit") return { page: `${A} › Tutorial › Edit Tutorial`, route: "/admin/tutorial/[tutorialId]/edit" };
+        }
+        if (rest[0] === "authority-content") {
+          if (rest.length === 1) return { page: `${A} › Authority Content`, route: "/admin/authority-content" };
+          if (rest.length === 2) return { page: `${A} › Authority Content › View`, route: "/admin/authority-content/[contentId]" };
+        }
+        if (rest[0] === "legal") {
+          if (rest.length === 1) return { page: `${A} › Legal`, route: "/admin/legal" };
+          if (rest.length === 2) return { page: `${A} › Legal › Agreement`, route: "/admin/legal/[agreementId]" };
+        }
+        if (rest[0] === "blog") {
+          if (rest.length === 1) return { page: `${A} › Blog`, route: "/admin/blog" };
+          if (rest[1] === "new") return { page: `${A} › Blog › Create New Blog`, route: "/admin/blog/new" };
+          if (rest.length === 2) return { page: `${A} › Blog › Blog preview`, route: "/admin/blog/[blogId]" };
+          if (rest[2] === "edit") return { page: `${A} › Blog › Edit blog`, route: "/admin/blog/[blogId]/edit" };
+        }
+      }
       const name = last ? last.charAt(0).toUpperCase() + last.slice(1).replace(/-/g, " ") : "Dashboard";
       return { page: `Super Admin › ${name}`, route: rest.length ? "/admin/[...section]" : "/admin" };
     }

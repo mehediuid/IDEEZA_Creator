@@ -20,13 +20,16 @@ export type TutorialVideo = {
    *  "Video coming soon" and pays nothing. */
   src?: string;
   poster?: string;
+  /** A video the IDEEZA team added in Super Admin › Tutorial: kept in this browser's blog files. */
+  fileKey?: string;
 };
 
 export type TutorialBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "heading"; level: 2 | 3; text: string }
   | { kind: "list"; items: string[] }
-  | { kind: "image"; src: string; alt: string }
+  /** `fileKey`: a picture the IDEEZA team added in Super Admin › Tutorial (this browser's blog files). */
+  | { kind: "image"; src: string; alt: string; fileKey?: string }
   | TutorialVideo;
 
 export type TutorialTopic = {
@@ -35,6 +38,8 @@ export type TutorialTopic = {
   title: string;
   /** One line on what the page teaches (the tab's description). */
   summary?: string;
+  /** The article's own heading when it differs from the menu's name (Super Admin › Tutorial's writing box). */
+  heading?: string;
   /** A page's body. */
   blocks?: TutorialBlock[];
   /** A group's pages. A topic has blocks or children, never both. */

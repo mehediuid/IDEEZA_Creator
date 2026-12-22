@@ -17,10 +17,11 @@ import Link from "next/link";
 import { ArrowDown01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { useHoverTip } from "@/components/blog/list/hover-tip";
-import { isGroup, pageHref } from "@/lib/tutorials/catalog";
+import { isGroup } from "@/lib/tutorials/catalog";
 import { isPageDone, type TutorialProgress } from "@/lib/tutorials/progress";
 import type { TutorialCategory, TutorialTopic } from "@/lib/tutorials/types";
 import { cn } from "@/lib/utils";
+import { useTutorialLinks } from "./links";
 
 /** A row of the menu: 16/24 text, 4 px above and below, 16 px in from its line (Figma). On
  *  touch it is a 44 px target. */
@@ -86,10 +87,11 @@ function PageLink({
   onNavigate?: () => void;
 }) {
   const ref = React.useRef<HTMLAnchorElement>(null);
+  const { hrefOf } = useTutorialLinks();
   return (
     <Link
       ref={ref}
-      href={pageHref(category.slug, page.slug)}
+      href={hrefOf(category.slug, page.slug)}
       aria-current={current ? "page" : undefined}
       onClick={onNavigate}
       className={cn(
