@@ -36,7 +36,6 @@ import { centsWords } from "@/lib/admin/journal";
 import {
   CHANGE_TYPES,
   CHANGE_WORD,
-  EMPLOYEES,
   MOVES_CTC,
   MOVES_DESIGNATION,
   groupIn,
@@ -137,8 +136,8 @@ export function ChangeFormDialog({
   const [failed, setFailed] = React.useState(false);
 
   const set = (patch: Partial<ChangeForm>) => setForm((f) => ({ ...f, ...patch }));
-  const world = worldOf(store);
-  const person = form.employee ? (EMPLOYEES.find((e) => e.id === form.employee) ?? null) : null;
+  const world = React.useMemo(() => worldOf(store), [store]);
+  const person = form.employee ? (world.employees.find((e) => e.id === form.employee) ?? null) : null;
   const open = person ? firstOpenMonthOf(store, person.id, today) : monthKeyOf(today);
   const minDay = monthStartOf(open);
   const maxDay = addDays(today, 366);
@@ -158,10 +157,11 @@ export function ChangeFormDialog({
   // The people working here today (and, editing, the person the change is for).
   const people = React.useMemo<PickOption[]>(
     () =>
-      EMPLOYEES.filter((e) => worksOn(e, today) || e.id === editing?.employee)
+      world.employees
+        .filter((e) => worksOn(e, today) || e.id === editing?.employee)
         .map((e) => ({ value: e.id, label: e.name, sub: designationOf.get(e.id) ?? "" }))
         .sort((a, b) => a.label.localeCompare(b.label)),
-    [today, editing, designationOf],
+    [today, editing, designationOf, world],
   );
   const currentRole = before?.role ?? null;
   const roles: PickOption[] = world.roles.filter((r) => r.name !== currentRole).map((r) => ({ value: r.name, label: r.name, sub: r.department }));

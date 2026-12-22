@@ -53,6 +53,13 @@ import {
   Sun03Icon,
   UserGroupIcon,
   UserIcon,
+  UserMultipleIcon,
+  Task01Icon,
+  LiveStreaming02Icon,
+  Clock01Icon,
+  AppStoreIcon,
+  Calendar03Icon,
+  Settings02Icon,
   UserListIcon,
   UserMultiple02Icon,
   UserSettings01Icon,
@@ -80,6 +87,8 @@ export type AdminNavItem = {
   children?: AdminNavItem[];
   /** Built: the Dashboard and Users › User Analytics, for now. */
   built?: boolean;
+  /** The Figma's red dot after the label (Members Manage › Live Activity: people are working now). */
+  live?: boolean;
   /** Lit only on its own address, not on the pages under it: Users › User Analytics is /admin/users, the
    *  group's other pages sit under it. */
   exact?: boolean;
@@ -229,7 +238,26 @@ export const ADMIN_NAV: AdminNavItem[][] = [
       ],
     },
   ],
-  [{ label: "Members Manage", slug: "members", icon: UserGroupIcon, group: true }],
+  [
+    {
+      label: "Members Manage",
+      slug: "members",
+      icon: UserGroupIcon,
+      group: true,
+      children: [
+        { label: "Analytics", slug: "members", icon: Analytics01Icon, built: true, exact: true },
+        { label: "Members", slug: "members/members", icon: UserMultipleIcon, built: true },
+        { label: "Teams", slug: "members/teams", icon: UserGroupIcon, built: true },
+        { label: "Tasks", slug: "members/tasks", icon: Task01Icon, built: true },
+        { label: "Projects", slug: "members/projects", icon: Folder01Icon, built: true },
+        { label: "Live Activity", slug: "members/live", icon: LiveStreaming02Icon, built: true, live: true },
+        { label: "Time & Activity", slug: "members/time", icon: Clock01Icon, built: true },
+        { label: "Apps & URL", slug: "members/apps", icon: AppStoreIcon, built: true },
+        { label: "Leave Request", slug: "members/leave", icon: Calendar03Icon, built: true },
+        { label: "Settings", slug: "members/settings", icon: Settings02Icon, built: true },
+      ],
+    },
+  ],
   [
     { label: "Messages", slug: "messages", icon: Message01Icon, count: 15 },
     { label: "Notification", slug: "notification", icon: Notification01Icon },

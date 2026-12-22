@@ -364,7 +364,12 @@ function NavRow({ item, collapsed }: { item: AdminNavItem; collapsed: boolean })
         <span aria-hidden className="shrink-0">
           <Icon icon={item.icon} />
         </span>
-        {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+        {!collapsed && (
+          <span className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="truncate">{item.label}</span>
+            {item.live && <span aria-hidden className="inline-flex size-[8px] shrink-0 rounded-full bg-[var(--color-icon-error)]" />}
+          </span>
+        )}
         {!collapsed && item.group && (
           <span aria-hidden className="shrink-0 text-text-secondary">
             <Icon icon={ArrowDown01Icon} />

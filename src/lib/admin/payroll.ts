@@ -105,6 +105,8 @@ const isWeekday = (d: DayKey) => {
   const w = dateOf(d).getDay();
   return w !== 5 && w !== 6;
 };
+/** A day IDEEZA works: Sunday to Thursday and not a public holiday. */
+export const isWorkday = (d: DayKey) => isWeekday(d) && !HOLIDAYS[d];
 export const HOURS_A_DAY = 8;
 
 function workdaysIn(from: DayKey, to: DayKey): { working: number; holidays: number } {
@@ -691,13 +693,17 @@ export const employeeOf = (id: string): Employee | null => EMPLOYEE_BY_ID.get(id
 export type SalaryEdit = { employee: string; from: MonthKey; group: string; ctc: number; bonus: number; at: number };
 
 export type World = {
+  /** Everyone on the payroll: the samples, and anyone Members Manage hired in this browser (with the day
+   *  someone left where Members Manage removed them). */
+  employees: readonly Employee[];
   changes: readonly Change[];
   salaries: readonly SalaryEdit[];
   groups: readonly SalaryGroup[];
   roles: readonly Role[];
 };
 
-export const BASE_WORLD: World = { changes: SAMPLE_CHANGES, salaries: [], groups: GROUPS, roles: ROLES };
+export const BASE_WORLD: World = { employees: EMPLOYEES, changes: SAMPLE_CHANGES, salaries: [], groups: GROUPS, roles: ROLES };
+export const employeeIn = (w: World, id: string): Employee | null => (w === BASE_WORLD ? employeeOf(id) : (w.employees.find((e) => e.id === id) ?? null));
 
 export const roleIn = (w: World, name: string): Role | null => w.roles.find((r) => r.name === name) ?? null;
 export const groupIn = (w: World, id: string): SalaryGroup | null => w.groups.find((g) => g.id === id) ?? null;
@@ -842,6 +848,26 @@ export const slipIdOf = (employee: string, m: MonthKey) => `PS-${m.slice(2, 4)}$
 /** Someone works in a month when they had started by its last day and hadn't left before its first. */
 export const worksIn = (e: Employee, m: MonthKey) => e.joined <= monthEndOf(m) && (!e.left || e.left >= monthStartOf(m));
 
+/** A person's month as drawn: the working days they were here for (from their first to their last day in
+ *  the month), and how many of those were paid leave, unpaid leave, half days and late days. Members Manage
+ *  places these on days of the month, so its time sheets and leave requests agree with the payslip. */
+export type MonthDraw = { from: DayKey; to: DayKey; working: number; paidLeave: number; unpaidLeave: number; half: number; late: number };
+
+export function monthDrawOf(e: Employee, m: MonthKey): MonthDraw | null {
+  if (!worksIn(e, m)) return null;
+  const from = e.joined > monthStartOf(m) ? e.joined : monthStartOf(m);
+  const to = e.left && e.left < monthEndOf(m) ? e.left : monthEndOf(m);
+  const span = workdaysIn(from, to);
+  const word = `${e.id}:${m}`;
+  const pick = (u: number, steps: number[]) => steps.findIndex((s) => u < s);
+  const paidLeave = Math.min(span.working, pick(unit(`paid-leave:${word}`), [0.55, 0.85, 0.95, 1.01]));
+  const unpaidLeave = Math.min(span.working - paidLeave, pick(unit(`unpaid-leave:${word}`), [0.94, 0.985, 1.01]));
+  const present = span.working - paidLeave - unpaidLeave;
+  const half = Math.min(pick(unit(`half:${word}`), [0.8, 0.95, 1.01]), present);
+  const late = Math.min(pick(unit(`late:${word}`), [0.6, 0.85, 0.95, 1.01]), present);
+  return { from, to, working: span.working, paidLeave, unpaidLeave, half, late };
+}
+
 export function slipOf(e: Employee, m: MonthKey, w: World, edit?: SlipEdit): Slip | null {
   if (!worksIn(e, m)) return null;
   const pay = payOf(e, m, w);
@@ -868,12 +894,7 @@ export function slipOf(e: Employee, m: MonthKey, w: World, edit?: SlipEdit): Sli
   const additional: PayLine[] = (edit?.additional ?? []).map((x) => ({ ...x, kind: "additional" }));
 
   // The month's days: leave, half days and late days drawn for the person and month.
-  const word = `${e.id}:${m}`;
-  const pick = (u: number, steps: number[]) => steps.findIndex((s) => u < s);
-  const paidLeave = Math.min(span.working, pick(unit(`paid-leave:${word}`), [0.55, 0.85, 0.95, 1.01]));
-  const unpaidLeave = Math.min(span.working - paidLeave, pick(unit(`unpaid-leave:${word}`), [0.94, 0.985, 1.01]));
-  const half = pick(unit(`half:${word}`), [0.8, 0.95, 1.01]);
-  const late = pick(unit(`late:${word}`), [0.6, 0.85, 0.95, 1.01]);
+  const { paidLeave, unpaidLeave, half, late } = monthDrawOf(e, m) as MonthDraw;
   const present = span.working - paidLeave - unpaidLeave;
   const days: Days = {
     total: daysInMonth(m),
@@ -882,10 +903,10 @@ export function slipOf(e: Employee, m: MonthKey, w: World, edit?: SlipEdit): Sli
     holidays: span.holidays,
     paidLeave,
     unpaidLeave,
-    half: Math.min(half, present),
-    late: Math.min(late, present),
+    half,
+    late,
     officeHours: span.working * HOURS_A_DAY,
-    workedHours: Math.max(0, present * HOURS_A_DAY - Math.min(half, present) * (HOURS_A_DAY / 2) - Math.min(late, present)),
+    workedHours: Math.max(0, present * HOURS_A_DAY - half * (HOURS_A_DAY / 2) - late),
   };
 
   // A day's pay off for each unpaid leave: the month's basic and group earnings over its working days.
@@ -920,7 +941,7 @@ export function slipOf(e: Employee, m: MonthKey, w: World, edit?: SlipEdit): Sli
 
 /** Everyone's payslip for a month, in the order they joined. */
 export function slipsOf(m: MonthKey, w: World): Slip[] {
-  return EMPLOYEES.map((e) => slipOf(e, m, w)).filter((s): s is Slip => !!s);
+  return w.employees.map((e) => slipOf(e, m, w)).filter((s): s is Slip => !!s);
 }
 
 const totalsCache = new Map<MonthKey, { count: number; gross: number; deducted: number; net: number }>();
@@ -952,7 +973,7 @@ export type Staff = { teams: number; employees: number; superTechnicians: number
 /** The Dashboard's tiles: the teams, everyone working today, and the technicians among them. */
 export function staffOf(today: DayKey, w: World = BASE_WORLD): Staff {
   const m = monthKeyOf(today);
-  const working = EMPLOYEES.filter((e) => worksOn(e, today)).map((e) => payOf(e, m, w).role);
+  const working = w.employees.filter((e) => worksOn(e, today)).map((e) => payOf(e, m, w).role);
   return {
     teams: DEPARTMENTS.length,
     employees: working.length,
@@ -965,12 +986,12 @@ export function staffOf(today: DayKey, w: World = BASE_WORLD): Staff {
 export function employeesCard(today: DayKey, w: World = BASE_WORLD): PartsFigures {
   const m = monthKeyOf(today);
   const levels = { Senior: 0, Mid: 0, Junior: 0 };
-  for (const e of EMPLOYEES) {
+  for (const e of w.employees) {
     if (!worksOn(e, today)) continue;
     const level = roleIn(w, payOf(e, m, w).role)?.level ?? "mid";
     levels[LEVEL_WORD[level] as keyof typeof levels] += 1;
   }
   const now = levels.Senior + levels.Mid + levels.Junior;
-  const was = EMPLOYEES.filter((e) => worksOn(e, addDays(today, -30))).length;
+  const was = w.employees.filter((e) => worksOn(e, addDays(today, -30))).length;
   return { value: now, change: changeOf(now, was), slices: slicesOf(Object.entries(levels)) };
 }

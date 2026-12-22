@@ -44,12 +44,15 @@ function Plot({
   ticks,
   top,
   money,
+  tick,
   height,
   children,
 }: {
   ticks: number[];
   top: number;
   money?: boolean;
+  /** The axis words when they aren't counts or dollars ("50%", "8 Hours"). */
+  tick?: (n: number) => string;
   height: number;
   children: React.ReactNode;
 }) {
@@ -65,7 +68,7 @@ function Plot({
             className="absolute right-0 -translate-y-1/2 whitespace-nowrap text-sm leading-sm tabular-nums text-text-tertiary"
             style={{ top: at(t) }}
           >
-            {tickWords(t, money)}
+            {tick ? tick(t) : tickWords(t, money)}
           </span>
         ))}
       </div>
@@ -148,7 +151,19 @@ function useWidth<T extends HTMLElement>(): [React.RefObject<T | null>, number] 
 
 /** The values for screen readers: one row per day, week or month, one column per series. In a hidden
  *  box of its own: a table keeps its whole height through sr-only and stretched the page's scroll. */
-function DataTable({ caption, buckets, series, money }: { caption: string; buckets: Bucket[]; series: { label: string; values: number[] }[]; money?: boolean }) {
+function DataTable<S extends { label: string; values: number[] }>({
+  caption,
+  buckets,
+  series,
+  money,
+  words,
+}: {
+  caption: string;
+  buckets: Bucket[];
+  series: S[];
+  money?: boolean;
+  words?: (s: S, i: number) => string;
+}) {
   return (
     <div className="sr-only">
       <table>
@@ -168,7 +183,7 @@ function DataTable({ caption, buckets, series, money }: { caption: string; bucke
             <tr key={b.long}>
               <th scope="row">{b.long}</th>
               {series.map((s) => (
-                <td key={s.label}>{valueWords(s.values[i], money)}</td>
+                <td key={s.label}>{words ? words(s, i) : valueWords(s.values[i], money)}</td>
               ))}
             </tr>
           ))}
@@ -245,6 +260,8 @@ export function BarChart({
   money,
   stacked,
   height = 200,
+  tick,
+  tip,
 }: {
   label: string;
   buckets: Bucket[];
@@ -252,6 +269,11 @@ export function BarChart({
   money?: boolean;
   stacked?: boolean;
   height?: number;
+  /** The axis words when they aren't counts or dollars (Members Manage: "50%", "8 Hours"). */
+  tick?: (n: number) => string;
+  /** A value's words in the bubble and the screen readers' table when they aren't counts or dollars
+   *  ("61% · 812h 20m"). */
+  tip?: (s: ChartSeries, i: number) => string;
 }) {
   const highest = (i: number) => (stacked ? series.reduce((a, s) => a + s.values[i], 0) : Math.max(...series.map((s) => s.values[i])));
   const { top, ticks } = axisOf(Math.max(0, ...buckets.map((_, i) => highest(i))));
@@ -261,7 +283,7 @@ export function BarChart({
 
   return (
     <figure className="m-0 flex min-w-0 flex-1 flex-col gap-3">
-      <Plot ticks={ticks} top={top} money={money} height={height}>
+      <Plot ticks={ticks} top={top} money={money} tick={tick} height={height}>
         <div
           role="group"
           tabIndex={0}
@@ -307,7 +329,7 @@ export function BarChart({
                 {on && (
                   <ChartTip
                     title={b.long}
-                    rows={[...series].reverse().map((s) => ({ label: s.label, value: valueWords(s.values[i], money), color: s.color }))}
+                    rows={[...series].reverse().map((s) => ({ label: s.label, value: tip ? tip(s, i) : valueWords(s.values[i], money), color: s.color }))}
                     className={cn(tipSide(i, buckets.length), "mb-2")}
                     style={{ bottom: `${Math.min(100, (highest(i) / top) * 100)}%` }}
                   />
@@ -318,7 +340,7 @@ export function BarChart({
         </div>
       </Plot>
       <XAxis labels={buckets.map((b) => b.label)} />
-      <DataTable caption={label} buckets={buckets} series={series} money={money} />
+      <DataTable caption={label} buckets={buckets} series={series} money={money} words={tip} />
     </figure>
   );
 }
@@ -470,7 +492,20 @@ export function AreaChart({
 
 /** One bar split into its parts (2 px apart, the ends round), and a row per part: its swatch, name,
  *  share and count. Pointing at a part or its row lights the pair. */
-export function ShareBar({ label, slices, unit, money }: { label: string; slices: Slice[]; unit: string; money?: boolean }) {
+export function ShareBar({
+  label,
+  slices,
+  unit,
+  money,
+  format,
+}: {
+  label: string;
+  slices: Slice[];
+  unit: string;
+  money?: boolean;
+  /** A part's words when they aren't counts or dollars (Members Manage: "101h 20m"). */
+  format?: (n: number) => string;
+}) {
   const [hover, setHover] = React.useState<number | null>(null);
   const colors = SERIES;
   const shown = slices.map((s, i) => ({ ...s, i })).filter((s) => s.value > 0);
@@ -499,7 +534,7 @@ export function ShareBar({ label, slices, unit, money }: { label: string; slices
             <span className={cn("min-w-0 flex-1 truncate", hover === i ? "text-text-primary" : "text-text-secondary")}>{s.label}</span>
             <span className="shrink-0 tabular-nums text-text-tertiary">{s.share}%</span>
             <span className="min-w-[48px] shrink-0 text-right font-medium tabular-nums text-text-primary">
-              {valueWords(s.value, money)}
+              {format ? format(s.value) : valueWords(s.value, money)}
               <span className="sr-only"> {unit}</span>
             </span>
           </li>

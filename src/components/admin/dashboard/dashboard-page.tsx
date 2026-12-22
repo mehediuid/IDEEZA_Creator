@@ -35,6 +35,7 @@ import { Page, Skeleton, linkVariants } from "@/components/ideeza";
 import {
   averagesOf,
   bucketsOf,
+  changeOf,
   comparedOf,
   countWords,
   moneyWords,
@@ -43,13 +44,20 @@ import {
   projectsCard,
   seriesOf,
   shortWords,
+  slicesOf,
   teamCard,
   tilesOf,
   type MetricKey,
+  type PartsFigures,
   type Period,
 } from "@/lib/admin/dashboard-data";
 import { revenueSinceLaunchOf } from "@/lib/admin/finance-data";
-import { employeesCard, staffOf } from "@/lib/admin/payroll";
+import { BASE_WORLD, employeesCard, staffOf } from "@/lib/admin/payroll";
+import { worldOf } from "@/lib/admin/payroll-actions";
+import { staffOn } from "@/lib/admin/staff";
+import { taskStatesOf, workBookOf } from "@/lib/admin/staff-work";
+import { presenceOf } from "@/lib/admin/work-day";
+import { usePayroll, useWorkStore } from "@/components/admin/members/use-members";
 import type { DayKey } from "@/lib/blog/date-range";
 import { adminHref } from "../nav";
 import { CashflowCard } from "./cashflow";
@@ -99,8 +107,17 @@ function Loading() {
 }
 
 function Cards({ today, period }: { today: DayKey; period: Period }) {
-  // IDEEZA's team is Payroll's staff: everyone working today (Finance › Payroll › Employee Salaries).
-  const staff = React.useMemo(() => staffOf(today), [today]);
+  // IDEEZA's team is Payroll's staff: everyone working today (Finance › Payroll › Employee Salaries), with
+  // anyone Members Manage hired or removed; the teams are Members Manage › Teams'.
+  const payroll = usePayroll();
+  const work = useWorkStore();
+  const world = React.useMemo(() => (payroll.store ? worldOf(payroll.store) : BASE_WORLD), [payroll.store]);
+  const staff = React.useMemo(() => staffOf(today, world), [today, world]);
+  const teams = React.useMemo(() => {
+    const gone = new Set(work.store?.teams.deleted ?? []);
+    const sample = staffOn(today, world).teams.filter((x) => !gone.has(x.id)).length;
+    return sample + (work.store?.teams.added ?? []).filter((x) => !gone.has(x.id)).length;
+  }, [today, world, work.store]);
   const t = React.useMemo(() => tilesOf(today), [today]);
   // Everything IDEEZA has earned since launch: Finance Analytics' revenue, so the two pages agree.
   const revenue = React.useMemo(() => revenueSinceLaunchOf(today), [today]);
@@ -176,7 +193,7 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
       <Totals
         label="IDEEZA's team"
         items={[
-          { label: "Total Team", value: countWords(staff.teams), note: "Today" },
+          { label: "Total Team", value: countWords(teams), note: "Today" },
           { label: "Total Employee", value: countWords(staff.employees), note: "Today" },
           { label: "Total Super Technician", value: countWords(staff.superTechnicians), note: "Today" },
           { label: "Total Technician", value: countWords(staff.technicians), note: "Today" },
@@ -240,6 +257,30 @@ function EmployeesCard({ today }: { today: DayKey }) {
   return <PartsCard id={id} title="Total Employees" card={card} against="a month ago" note="Today, compared with a month ago" unit="employees" />;
 }
 
+/** IDEEZA's team cards from Members Manage's own records, so the Dashboard and Members Manage agree:
+ *  Technician Activity and Task Completion Rate count the tasks (Members Manage › Tasks) by where they stood
+ *  at the end of the period; Employee Activity splits everyone's working days in it into Present, On Leave
+ *  (paid leave) and Absent (unpaid leave), as Finance › Payroll's payslips have them. Report Activities
+ *  stays the Dashboard's own. */
+function teamFiguresOf(kind: "technician" | "employee" | "tasks" | "reports", period: Period, today: DayKey, employees: number): PartsFigures {
+  if (kind === "reports") return teamCard(kind, period, today, employees);
+  const { now, before } = comparedOf(period, today);
+  if (kind === "employee") {
+    const p = presenceOf(now.from, now.to > today ? today : now.to);
+    return { value: employees, change: 0, slices: slicesOf([["Present", p.present], ["On Leave", p.leave], ["Absent", p.absent]]) };
+  }
+  const book = workBookOf(today);
+  const states = (r: { from: DayKey; to: DayKey }) => taskStatesOf(book, r.from, r.to, kind === "technician");
+  const n = states(now);
+  const b = states(before);
+  const total = (x: typeof n) => x.done + x.progress + x.overdue + x.waiting;
+  const parts: [string, number][] =
+    kind === "technician"
+      ? [["Assigned", n.waiting], ["In Progress", n.progress], ["Completed", n.done], ["Overdue", n.overdue]]
+      : [["Completed", n.done], ["In Progress", n.progress], ["Pending", n.waiting], ["Overdue", n.overdue]];
+  return { value: total(n), change: changeOf(total(n), total(b)), slices: slicesOf(parts) };
+}
+
 function TeamCard({
   title,
   kind,
@@ -256,7 +297,7 @@ function TeamCard({
   employees?: number;
 }) {
   const id = React.useId();
-  const card = React.useMemo(() => teamCard(kind, period, today, employees), [kind, period, today, employees]);
+  const card = React.useMemo(() => teamFiguresOf(kind, period, today, employees), [kind, period, today, employees]);
   const { against } = React.useMemo(() => comparedOf(period, today), [period, today]);
   // Employee Activity is everyone on an average working day: there is no change to show.
   return kind === "employee" ? (

@@ -231,6 +231,45 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
         }
         if (rest.length === 2 && rest[1] === "team-advisors") return { page: "Super Admin › Tokens › Team & Advisors", route: "/admin/tokens/team-advisors" };
       }
+      // Members Manage: Analytics, Members (a member's profile, activity, calendar, verification), Teams (a
+      // team's details), Tasks (a task's details open over it), Projects (a project's details), Live Activity
+      // (a member's details), Time & Activity, Apps & URL (a member's apps), Leave Request, Settings.
+      if (rest[0] === "members") {
+        const M = "Super Admin › Members Manage";
+        if (rest.length === 1) return { page: `${M} › Analytics`, route: "/admin/members" };
+        if (rest[1] === "members") {
+          if (rest.length === 2) return { page: `${M} › Members`, route: "/admin/members/members" };
+          if (rest.length === 3) return { page: `${M} › Members › Profile Details`, route: "/admin/members/members/[memberId]" };
+          if (rest.length === 4 && rest[3] === "activity") return { page: `${M} › Members › Activity Details`, route: "/admin/members/members/[memberId]/activity" };
+          if (rest.length === 4 && rest[3] === "calendar") return { page: `${M} › Members › Activity Calendar View`, route: "/admin/members/members/[memberId]/calendar" };
+          if (rest.length === 4 && rest[3] === "verification") return { page: `${M} › Members › Review Verification`, route: "/admin/members/members/[memberId]/verification" };
+        }
+        if (rest[1] === "teams") {
+          if (rest.length === 2) return { page: `${M} › Teams`, route: "/admin/members/teams" };
+          if (rest.length === 3) return { page: `${M} › Teams › Team Details`, route: "/admin/members/teams/[teamId]" };
+        }
+        if (rest.length === 2 && rest[1] === "tasks") return { page: `${M} › Tasks`, route: "/admin/members/tasks" };
+        if (rest[1] === "projects") {
+          if (rest.length === 2) return { page: `${M} › Projects`, route: "/admin/members/projects" };
+          if (rest.length === 3) return { page: `${M} › Projects › Project Details`, route: "/admin/members/projects/[projectId]" };
+        }
+        if (rest[1] === "live") {
+          if (rest.length === 2) return { page: `${M} › Live Activity`, route: "/admin/members/live" };
+          if (rest.length === 3) return { page: `${M} › Live Activity › Details`, route: "/admin/members/live/[memberId]" };
+        }
+        if (rest.length === 2 && rest[1] === "time") return { page: `${M} › Time & Activity`, route: "/admin/members/time" };
+        if (rest[1] === "apps") {
+          if (rest.length === 2) return { page: `${M} › Apps & URL › Members List`, route: "/admin/members/apps" };
+          if (rest.length === 3) return { page: `${M} › Apps & URL`, route: "/admin/members/apps/[memberId]" };
+        }
+        if (rest.length === 2 && rest[1] === "leave") return { page: `${M} › Leave Request`, route: "/admin/members/leave" };
+        if (rest[1] === "settings") {
+          if (rest.length === 2) return { page: `${M} › Setting`, route: "/admin/members/settings" };
+          if (rest.length === 3 && rest[2] === "activity") return { page: `${M} › Setting › Activity Setting`, route: "/admin/members/settings/activity" };
+          if (rest.length === 3 && rest[2] === "tracking") return { page: `${M} › Setting › Tracking Individual Member`, route: "/admin/members/settings/tracking" };
+          if (rest.length === 4 && rest[2] === "tracking") return { page: `${M} › Setting › Tracking Individual Member › Settings`, route: "/admin/members/settings/tracking/[memberId]" };
+        }
+      }
       // Service Provider › Capabilities (a capability's details open over it).
       if (rest.length === 2 && rest[0] === "service-provider" && rest[1] === "capabilities") return { page: "Super Admin › Service Provider › Capabilities", route: "/admin/service-provider/capabilities" };
       const last = rest[rest.length - 1];

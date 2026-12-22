@@ -31,7 +31,7 @@ import {
   MOVES_DESIGNATION,
   ROLES,
   SAMPLE_CHANGES,
-  employeeOf,
+  employeeIn,
   isMonthKey,
   isPaidMonth,
   monthEndOf,
@@ -76,6 +76,10 @@ export type PayrollStore = {
   components: Component[];
   roles: Role[];
   seq: number;
+  /** People Members Manage hired (on the payroll from their joining day), and the day people Members Manage
+   *  removed left IDEEZA. */
+  staff: Employee[];
+  left: Record<string, DayKey>;
 };
 
 export const EMPTY_PAYROLL: PayrollStore = {
@@ -87,6 +91,8 @@ export const EMPTY_PAYROLL: PayrollStore = {
   components: [],
   roles: [],
   seq: 0,
+  staff: [],
+  left: {},
 };
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
@@ -97,6 +103,8 @@ const list = <T>(v: unknown, ok: (x: unknown) => x is T): T[] => (Array.isArray(
 const isLine = (v: unknown): v is { name: string; cents: number } => isObj(v) && isStr(v.name) && isNum(v.cents);
 const isComponent = (v: unknown): v is Component =>
   isObj(v) && isStr(v.name) && (v.type === "earning" || v.type === "deduction") && (v.value === "fixed" || v.value === "percent") && isNum(v.amount);
+const isEmployee = (v: unknown): v is Employee =>
+  isObj(v) && isStr(v.id) && isStr(v.name) && isDayKey(v.joined) && (v.left === null || isDayKey(v.left)) && isStr(v.startRole) && isNum(v.startMonthly) && isNum(v.bonus);
 const isGroup = (v: unknown): v is SalaryGroup => isObj(v) && isStr(v.id) && isStr(v.name) && Array.isArray(v.components) && v.components.every(isComponent);
 const isChange = (v: unknown): v is Change =>
   isObj(v) &&
@@ -147,6 +155,8 @@ export function payrollStoreOf(raw: unknown): PayrollStore {
     components: list(raw.components, isComponent),
     roles: list(raw.roles, isRole),
     seq: isNum(raw.seq) ? raw.seq : 0,
+    staff: list(raw.staff, isEmployee),
+    left: recordOf(raw.left, isDayKey),
   };
 }
 
@@ -159,7 +169,8 @@ export function worldOf(s: PayrollStore): World {
   const changes = [...SAMPLE_CHANGES, ...s.changes.added].filter((c) => !deleted.has(c.id)).map((c) => s.changes.edits[c.id] ?? c);
   const goneGroups = new Set(s.groups.deleted);
   const groups = [...GROUPS, ...s.groups.added].filter((g) => !goneGroups.has(g.id)).map((g) => s.groups.edits[g.id] ?? g);
-  const w: World = { changes, salaries: s.salaries, groups, roles: [...ROLES, ...s.roles] };
+  const employees = [...EMPLOYEES, ...s.staff].map((e) => (s.left[e.id] && (!e.left || s.left[e.id] < e.left) ? { ...e, left: s.left[e.id] } : e));
+  const w: World = { employees, changes, salaries: s.salaries, groups, roles: [...ROLES, ...s.roles] };
   worlds.set(s, w);
   return w;
 }
@@ -194,7 +205,7 @@ export function monthSlipsOf(s: PayrollStore, m: MonthKey, today: DayKey): Shown
   const w = worldOf(s);
   const gone = new Set(r.deleted);
   const out: ShownSlip[] = [];
-  for (const e of EMPLOYEES) {
+  for (const e of w.employees) {
     if (gone.has(e.id)) continue;
     const paid = r.paid[e.id];
     if (paid) {
@@ -358,7 +369,7 @@ export const changeFormOf = (c: Change): ChangeForm => ({
 
 /** Someone's pay on a day (before a change dated then): their designation and Annual CTC. */
 export function payBeforeOf(s: PayrollStore, employee: string, day: DayKey, skip?: string): { role: string; ctc: number } {
-  const e = employeeOf(employee);
+  const e = employeeIn(worldOf(s), employee);
   if (!e) return { role: "", ctc: 0 };
   const w = worldOf(s);
   const without: World = skip ? { ...w, changes: w.changes.filter((c) => c.id !== skip) } : w;
@@ -371,7 +382,7 @@ export type ChangeProblems = Partial<Record<"employee" | "to" | "ctc" | "date" |
 /** What's missing or wrong in an Incr & Promotion form, field by field. */
 export function changeProblemsOf(s: PayrollStore, f: ChangeForm, today: DayKey, editing?: Change): ChangeProblems {
   const p: ChangeProblems = {};
-  const e = f.employee ? employeeOf(f.employee) : null;
+  const e = f.employee ? employeeIn(worldOf(s), f.employee) : null;
   if (!e) p.employee = "Pick the person.";
   else if (e.left && e.left < today) p.employee = `${e.name} left IDEEZA on ${dayWords(e.left)}.`;
   if (!f.date) p.date = "Pick the day it takes effect.";
@@ -469,7 +480,7 @@ export type EmployeeRow = {
 export function employeeRowsOf(s: PayrollStore, today: DayKey): EmployeeRow[] {
   const w = worldOf(s);
   const now = monthKeyOf(today);
-  return EMPLOYEES.map((e) => {
+  return w.employees.map((e) => {
     const m = e.left && e.left < today ? monthKeyOf(e.left) : now;
     const pay = payOf(e, m, w);
     const g = w.groups.find((x) => x.id === pay.group) ?? null;
@@ -500,7 +511,7 @@ export function withSalary(s: PayrollStore, edit: SalaryEdit): PayrollStore {
 export function membersOf(s: PayrollStore, group: string, today: DayKey): Employee[] {
   const w = worldOf(s);
   const m = monthKeyOf(today);
-  return EMPLOYEES.filter((e) => (!e.left || e.left >= today) && e.joined <= today && payOf(e, m, w).group === group);
+  return w.employees.filter((e) => (!e.left || e.left >= today) && e.joined <= today && payOf(e, m, w).group === group);
 }
 
 export const GROUP_NAME_MAX = 40;
