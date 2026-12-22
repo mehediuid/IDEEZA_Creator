@@ -599,7 +599,10 @@ function creditTx(d: DayKey, i: number, today: DayKey): CreditTx {
   const discount = discountFor(tier, cycle);
   const u = mix(t, i, 32);
   const pack = u < 0.35 ? CREDIT_PACKS[0] : u < 0.7 ? CREDIT_PACKS[1] : u < 0.88 ? CREDIT_PACKS[2] : null;
-  const credits = pack ? pack.base + pack.bonus : 50 + 10 * Math.floor(mix(t, i, 33) ** 3 * 120);
+  // A custom amount is $5–$124 worth, in tens of credits at the rate credits sell for (so a new rate changes how
+  // many credits people get, not what IDEEZA earns).
+  const custom = 10 * Math.round((5 + Math.floor(mix(t, i, 33) ** 3 * 120)) / CUSTOM_RATE / 10);
+  const credits = pack ? pack.base + pack.bonus : custom;
   const listDollars = pack ? pack.price : credits * CUSTOM_RATE;
   const list = Math.round(listDollars * 100);
   const amount = Math.round(list * (1 - discount));
