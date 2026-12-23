@@ -197,7 +197,8 @@ export function isMobilePath(pathname: string): boolean {
 
 /** The app's pages that need you signed in, by the first part of their address: the page
  *  folders of src/app with the route groups opened up ("" is Home), less the open ones, the
- *  mobile prototype and the API. A guard test keeps it equal to the folders. */
+ *  mobile prototype, the Super Admin panel (/admin: a creator's sign-in is not an admin's, and the
+ *  prototype opens it as the Super Admin) and the API. A guard test keeps it equal to the folders. */
 export const APP_SECTIONS = [
   "",
   "3d",

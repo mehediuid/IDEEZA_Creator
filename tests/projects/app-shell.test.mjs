@@ -33,8 +33,13 @@ test("the collapsed sidebar is read before the first paint, not in an effect", (
   const layout = read("app/layout.tsx");
   assert.match(layout, /<script dangerouslySetInnerHTML=\{\{ __html: SIDEBAR_PREPAINT \}\} \/>/);
   assert.ok(layout.indexOf("SIDEBAR_PREPAINT }}") < layout.indexOf("<body>"), "in <head>, ahead of the body");
-  const sidebar = read("components/dashboard/sidebar.tsx");
+  // The choice lives in its own file, shared by the Creator panel's sidebar and the Super Admin panel's.
+  const sidebar = read("components/dashboard/sidebar-collapsed.ts");
   assert.match(sidebar, /useSyncExternalStore\(subscribeCollapsed, readCollapsed, serverCollapsed\)/);
+  for (const user of ["components/dashboard/sidebar.tsx", "components/admin/admin-sidebar.tsx"]) {
+    assert.match(read(user), /useSidebarCollapsed\(\)/, user);
+    assert.match(read(user), /data-collapsed=\{collapsed\}/, `${user}: held at the rail's width until it draws`);
+  }
   assert.doesNotMatch(sidebar, /getItem\(SIDEBAR_COLLAPSED_KEY\)|getItem\(COLLAPSED_KEY\)/, "the attribute is the client's one reading");
   assert.match(
     read("app/globals.css"),

@@ -16,6 +16,8 @@
 
 import { WHOLE_PRODUCT_COSTS } from "../create/pieces";
 import { PLANS, type PlanTier } from "../create/plans";
+import { blockTexts, normalizeDoc } from "../blog/doc";
+import type { BlogDoc } from "../blog/types";
 
 /** A plan's AI credits as the plan card says them ("1,500"). */
 const credits = (tier: PlanTier) => (PLANS.find((p) => p.tier === tier)?.credits ?? 0).toLocaleString("en-US");
@@ -23,7 +25,17 @@ const credits = (tier: PlanTier) => (PLANS.find((p) => p.tier === tier)?.credits
 /** "Schematic, PCB, 3D Module, BOM, Firmware and Assembly": the pieces a build makes for each product. */
 export const BUILD_PIECES = "Schematic, PCB, 3D Module, BOM, Firmware and Assembly";
 
-export type FaqItem = { id: string; q: string; a: string; link?: { label: string; href: string } };
+export type FaqItem = {
+  id: string;
+  q: string;
+  /** The answer as plain words (what search reads). */
+  a: string;
+  link?: { label: string; href: string };
+  /** An answer the IDEEZA team wrote in Super Admin › FAQ: its optional title over it … */
+  title?: string;
+  /** … and its body as the blog editor keeps it (Help draws it with the blog's article renderer). */
+  doc?: BlogDoc;
+};
 
 export const FAQS: readonly FaqItem[] = [
   {
@@ -137,4 +149,103 @@ export function searchFaqs(items: readonly FaqItem[], query: string): FaqItem[] 
     scored.push({ item, score: words.filter((w) => q.includes(w)).length, at });
   });
   return scored.sort((a, b) => b.score - a.score || a.at - b.at).map((s) => s.item);
+}
+
+// ── Super Admin › FAQ: the IDEEZA team's changes over these questions ─────────
+//
+// The admin sorts the questions into categories, writes, edits and deletes them; Help shows what the
+// admin left, in the admin's order (categories first to last, each category's questions in order). The
+// record keeps only the admin's changes — the layout once anything moved, and the questions written or
+// changed there — so with no record Help reads the questions above, sorted into the sample categories.
+
+export const FAQ_ADMIN_KEY = "ideeza:admin:faq";
+
+/** A category of questions on Super Admin › FAQ: its name and its questions' ids, in order. */
+export type FaqCategory = { id: string; name: string; questions: readonly string[] };
+
+/** The questions above sorted by what they are about (the admin's starting point). */
+export const FAQ_CATEGORIES: readonly FaqCategory[] = [
+  { id: "getting-started", name: "Getting started", questions: ["no-knowledge", "electronics", "where-kept"] },
+  { id: "ai-credits", name: "AI and credits", questions: ["credits"] },
+  { id: "plans", name: "Plans and pricing", questions: ["pricing", "projects-count", "change-plan", "pay"] },
+  { id: "selling", name: "Selling and NFTs", questions: ["real-money", "shipping"] },
+  { id: "payouts", name: "Payouts and identity", questions: ["get-paid", "payout-status", "identity", "earn-idz"] },
+  { id: "help", name: "Help and reports", questions: ["report"] },
+];
+
+/** A question written or changed on Super Admin › FAQ. */
+export type FaqWritten = { q: string; title: string; doc: BlogDoc };
+
+export type FaqRecord = {
+  v: 1;
+  /** The admin's categories in order; null while the sample layout stands. */
+  layout: FaqCategory[] | null;
+  /** Questions written or changed by the admin, by id. */
+  written: Record<string, FaqWritten>;
+};
+
+export const NO_FAQ_RECORD: FaqRecord = { v: 1, layout: null, written: {} };
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : null);
+
+/** Any stored value → a record (anything it can't read is left out, never guessed). */
+export function faqRecordOf(raw: unknown): FaqRecord {
+  if (!isObj(raw)) return NO_FAQ_RECORD;
+  let layout: FaqCategory[] | null = null;
+  if (Array.isArray(raw.layout)) {
+    layout = [];
+    const seenCats = new Set<string>();
+    const seenQs = new Set<string>();
+    for (const c of raw.layout) {
+      if (!isObj(c)) continue;
+      const id = str(c.id, 60);
+      const name = str(c.name, 120);
+      if (!id || name === null || seenCats.has(id)) continue;
+      seenCats.add(id);
+      const questions = (Array.isArray(c.questions) ? c.questions : []).filter((q): q is string => typeof q === "string" && !seenQs.has(q) && (seenQs.add(q), true));
+      layout.push({ id, name, questions });
+    }
+  }
+  const written: Record<string, FaqWritten> = {};
+  if (isObj(raw.written)) {
+    for (const [id, w] of Object.entries(raw.written)) {
+      if (!isObj(w)) continue;
+      const q = str(w.q, 300);
+      if (!q) continue;
+      written[id] = { q, title: str(w.title, 120) ?? "", doc: normalizeDoc(w.doc) };
+    }
+  }
+  return { v: 1, layout, written };
+}
+
+/** The plain words of an answer the admin wrote. */
+export const docWords = (doc: BlogDoc) => blockTexts(doc).join(" ").replace(/\s+/g, " ").trim();
+
+/** One question as Help shows it: the sample's, or the admin's words over it (its link stays). */
+export function faqItemOf(id: string, record: FaqRecord): FaqItem | null {
+  const base = FAQS.find((f) => f.id === id) ?? null;
+  const w = record.written[id];
+  if (!w) return base;
+  return {
+    id,
+    q: w.q,
+    a: [w.title.trim(), docWords(w.doc)].filter(Boolean).join(" "),
+    ...(base?.link ? { link: base.link } : null),
+    ...(w.title.trim() ? { title: w.title.trim() } : null),
+    doc: w.doc,
+  };
+}
+
+/** What Help shows: the admin's changes over FAQS, in the admin's order. */
+export function faqsWith(record: FaqRecord | null | undefined): FaqItem[] {
+  const r = record ?? NO_FAQ_RECORD;
+  const out: FaqItem[] = [];
+  for (const c of r.layout ?? FAQ_CATEGORIES) {
+    for (const id of c.questions) {
+      const item = faqItemOf(id, r);
+      if (item) out.push(item);
+    }
+  }
+  return out;
 }

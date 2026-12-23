@@ -8,6 +8,7 @@
 
 import { demoHex, makerId, pushActivity } from "../wallet/demo-wallet";
 import type { DemoWallet, MakerId, WalletActivity } from "../wallet/types";
+import { isAvailable } from "./catalog";
 import { isWatched, type TutorialProgress } from "./progress";
 import type { TutorialVideo } from "./types";
 
@@ -50,7 +51,7 @@ export type ClaimOutcome =
 export function claimReward(w: DemoWallet, p: TutorialProgress, video: TutorialVideo, at: number): ClaimOutcome {
   const paid = creditedEntry(w, video.id);
   if (paid) return { ok: false, reason: "already", entry: paid };
-  if (!video.src || !isWatched(p, video.id)) return { ok: false, reason: "notWatched" };
+  if (!isAvailable(video) || !isWatched(p, video.id)) return { ok: false, reason: "notWatched" };
   const payee = payeeOf(w);
   if (!payee) return { ok: false, reason: "noWallet" };
   const entry = rewardEntryOf(video, payee, w, at);

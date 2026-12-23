@@ -5,7 +5,8 @@
 // question in Body/SM Medium (T.rowTitle), the answer in Body/SM (T.body),
 // the same arrow. Pricing's Figma numbers its questions (`numbered`), and
 // either may add something under an answer (`extra`: the screen that does it,
-// or "Was this helpful?").
+// or "Was this helpful?"). An answer the IDEEZA team wrote in Super Admin › FAQ is drawn by the
+// screen (`answer`: the blog's article renderer), never as its stored words.
 
 import * as React from "react";
 import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
@@ -22,6 +23,7 @@ export function FaqList<F extends FaqEntry>({
   onToggle,
   numbered,
   extra,
+  answer,
   label,
 }: {
   items: readonly F[];
@@ -30,6 +32,8 @@ export function FaqList<F extends FaqEntry>({
   onToggle: (id: string) => void;
   numbered?: boolean;
   extra?: (item: F) => React.ReactNode;
+  /** The answer drawn by the screen; null keeps the plain words. */
+  answer?: (item: F) => React.ReactNode;
   label?: string;
 }) {
   const base = React.useId();
@@ -61,7 +65,7 @@ export function FaqList<F extends FaqEntry>({
             </h3>
             {on && (
               <div id={panel} className="flex flex-col items-start gap-4 px-8 pb-6">
-                <p className={T.body}>{f.a}</p>
+                {answer?.(f) ?? <p className={T.body}>{f.a}</p>}
                 {extra?.(f)}
               </div>
             )}

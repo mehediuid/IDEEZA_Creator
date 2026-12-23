@@ -15,7 +15,10 @@
 //
 // Sending posts to /api/reports, which keeps the report in the project's
 // private store. Success says so, with a reference to quote, and promises no
-// reply: nothing in the app can answer one yet.
+// reply: nothing in the app can answer one yet. This browser also keeps a copy
+// of what was sent (lib/data/reports.ts: the words, the page when its details
+// were sent, who sent it, small copies of the images) for Settings › Report
+// and Super Admin › Feedback.
 
 import * as React from "react";
 import Link from "next/link";
@@ -54,8 +57,10 @@ import {
   imageFilesOf,
   pastedImages,
   shrinkFile,
+  smallCopiesOf,
   type ReportImage,
 } from "@/lib/support/report-images";
+import { useAuth } from "@/lib/account/auth";
 import { cn } from "@/lib/utils";
 
 const DRAFT_KEY = "ideeza:report-draft";
@@ -252,6 +257,7 @@ function ReportDialog({
   const removeRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
   const [focusAfterShot, setFocusAfterShot] = React.useState(false);
   const sendingRef = React.useRef(false);
+  const { account } = useAuth();
   /** Where focus goes once the next render lands: after a remove or a Clear
    *  the focused control is gone. An effect, not requestAnimationFrame, which
    *  a background tab never runs. */
@@ -420,7 +426,18 @@ function ReportDialog({
       if (!r.ref) throw new Error(`status ${r.status}`);
       setTried(false);
       slots.current = 0;
-      rememberSentReport({ ref: r.ref, kind, title: payload.title, at: Date.now() });
+      const images = await smallCopiesOf(draft.images);
+      rememberSentReport({
+        ref: r.ref,
+        kind,
+        title: payload.title,
+        at: Date.now(),
+        impact: payload.impact,
+        details: payload.details,
+        page: payload.context ? placeLine(payload.context) : null,
+        by: account ? { name: `${account.firstName} ${account.lastName}`.trim(), email: account.email } : null,
+        images,
+      });
       onSent(r.ref);
     } catch {
       setSendError("Couldn't send your report. Nothing was lost, so try again.");

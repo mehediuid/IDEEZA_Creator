@@ -72,9 +72,9 @@ export function videosOf(category: TutorialCategory): TutorialVideo[] {
   return pagesOf(category).flatMap((p) => videosOfPage(p.page));
 }
 
-/** A video that can be watched: its file has arrived (D1). */
+/** A video that can be watched: its file has arrived (D1), or the IDEEZA team added one. */
 export function isAvailable(video: TutorialVideo): boolean {
-  return !!video.src;
+  return !!video.src || !!video.fileKey;
 }
 
 export type CategoryStats = {

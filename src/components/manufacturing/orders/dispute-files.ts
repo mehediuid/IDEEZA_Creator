@@ -9,7 +9,7 @@ export const DISPUTE_ACCEPT = ".jpg,.jpeg,.png,.csv,.docx,image/jpeg,image/png,t
 /** A csv or docx kept whole up to this size (localStorage holds the record). */
 export const KEEP_BYTES_MAX = 1024 * 1024;
 
-function asDataUrl(file: Blob): Promise<string | undefined> {
+export function asDataUrl(file: Blob): Promise<string | undefined> {
   return new Promise((resolve) => {
     const r = new FileReader();
     r.onload = () => resolve(typeof r.result === "string" ? r.result : undefined);
@@ -18,7 +18,7 @@ function asDataUrl(file: Blob): Promise<string | undefined> {
   });
 }
 
-function shrink(file: File, max = 1280): Promise<string | undefined> {
+export function shrink(file: File, max = 1280): Promise<string | undefined> {
   return new Promise((resolve) => {
     const url = URL.createObjectURL(file);
     const img = new Image();

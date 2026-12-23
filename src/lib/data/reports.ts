@@ -11,7 +11,7 @@
 
 import { conversationHref } from "../messages/links";
 import { REPORT_REASONS as PROFILE_REASONS } from "../people/reports";
-import { KINDS as PROBLEM_KINDS, type ReportKind as ProblemKind } from "../support/problem-report";
+import { IMAGES_MAX, KINDS as PROBLEM_KINDS, isImpact, type ReportImpact as ProblemImpact, type ReportKind as ProblemKind } from "../support/problem-report";
 import { parseStored, readStoredKey, writeStoredKey } from "../key-store";
 
 export const SENT_REPORTS_KEY = "ideeza:support:sent";
@@ -32,10 +32,35 @@ export function reportedIdParts(id: string): { postId: string; productId: string
 }
 export const STATUS_SENT = "Sent to the IDEEZA team";
 
-export type SentReport = { ref: string; kind: ProblemKind; title: string; at: number };
+/** A sent problem report as this browser keeps it. Reference, kind, title and time always; from
+ *  2026-12-22 also a copy of what was sent (Super Admin › Feedback reads it): how much it was in the
+ *  way, the words, the page (only when "Send page and device details" was ticked), who sent it and
+ *  small copies of its images. Older entries have only the first four. */
+export type SentReport = {
+  ref: string;
+  kind: ProblemKind;
+  title: string;
+  at: number;
+  impact?: ProblemImpact | null;
+  details?: string;
+  page?: string | null;
+  by?: { name: string; email: string } | null;
+  /** Small JPEG data URLs (≤ 3). */
+  images?: string[];
+};
+
+/** How many of the newest reports keep their image copies (the rest keep their words only). */
+export const SENT_IMAGES_KEPT = 12;
+const IMAGE_URL_MAX = 200_000;
 
 const PROBLEM_KIND_IDS = new Set<string>(PROBLEM_KINDS.map((k) => k.value));
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+
+function withoutImages(r: SentReport): SentReport {
+  const copy = { ...r };
+  delete copy.images;
+  return copy;
+}
 
 export function normalizeSentReports(raw: unknown): SentReport[] {
   if (!Array.isArray(raw)) return [];
@@ -44,9 +69,23 @@ export function normalizeSentReports(raw: unknown): SentReport[] {
     if (!isObj(r) || typeof r.ref !== "string" || !r.ref.trim() || typeof r.at !== "number") continue;
     if (out.some((x) => x.ref === r.ref)) continue;
     const kind = typeof r.kind === "string" && PROBLEM_KIND_IDS.has(r.kind) ? (r.kind as ProblemKind) : "other";
-    out.push({ ref: r.ref.trim().slice(0, 40), kind, title: typeof r.title === "string" ? r.title.slice(0, 120) : "", at: r.at });
+    const row: SentReport = { ref: r.ref.trim().slice(0, 40), kind, title: typeof r.title === "string" ? r.title.slice(0, 120) : "", at: r.at };
+    if (r.impact === null || isImpact(r.impact)) row.impact = r.impact;
+    if (typeof r.details === "string") row.details = r.details.slice(0, 2000);
+    if (r.page === null || typeof r.page === "string") row.page = r.page === null ? null : r.page.slice(0, 200);
+    if (r.by === null) row.by = null;
+    else if (isObj(r.by) && typeof r.by.name === "string" && typeof r.by.email === "string") row.by = { name: r.by.name.slice(0, 120), email: r.by.email.slice(0, 254) };
+    if (Array.isArray(r.images)) {
+      const images = r.images.filter((u): u is string => typeof u === "string" && u.startsWith("data:image/") && u.length <= IMAGE_URL_MAX).slice(0, IMAGES_MAX);
+      if (images.length) row.images = images;
+    }
+    out.push(row);
   }
-  return out.sort((a, b) => b.at - a.at).slice(0, SENT_MAX);
+  // The image copies stay on the newest reports only, so this browser's storage never fills with them.
+  return out
+    .sort((a, b) => b.at - a.at)
+    .slice(0, SENT_MAX)
+    .map((r, i) => (i < SENT_IMAGES_KEPT || !r.images ? r : withoutImages(r)));
 }
 
 /** One more sent report, newest first; the same reference again isn't a second line. */

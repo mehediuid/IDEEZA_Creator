@@ -36,6 +36,30 @@ const EARN_SECTION: Record<string, string> = {
   money: "Money",
 };
 
+/** Finance's pages by their address. */
+/** Finance › Payroll's pages, by the address after /admin/finance/payroll/. */
+const PAYROLL_PAGES: Record<string, { name: string; route: string }> = {
+  "": { name: "", route: "/admin/finance/payroll" },
+  increments: { name: "Incr & Promotion", route: "/admin/finance/payroll/increments" },
+  salaries: { name: "Employee Salaries", route: "/admin/finance/payroll/salaries" },
+  "salaries/groups": { name: "Employee Salaries › Salary Groups Settings", route: "/admin/finance/payroll/salaries/groups" },
+};
+
+const INCOME_PAGES: Record<string, string> = {
+  subscriptions: "Subscriptions",
+  "premium-parts": "Premium Parts",
+  "service-providers": "Service Providers",
+  "ai-credits": "AI Credits",
+};
+const FINANCE_PAGES: Record<string, string> = {
+  "profit-and-loss": "Profit & Loss",
+  "balance-sheet": "Balance Sheet",
+  "trial-balance": "Trial Balance",
+  "chart-of-accounts": "Chart of Accounts",
+  "payers-and-payees": "Payers & Payees",
+  "withdraw-requests": "Withdraw Request",
+};
+
 export type PageRef = {
   page: string;
   /** The pattern, ids replaced, e.g. "/projects/[id]/products/[productId]". */
@@ -97,6 +121,196 @@ export function pageRefFor(pathname: string, search = ""): PageRef {
       // A screen this table doesn't name yet still reads as itself ("earn-history" → "Earn history").
       const name = MOBILE_PAGES[b ?? ""] ?? (b ? b.charAt(0).toUpperCase() + b.slice(1).replace(/-/g, " ") : "");
       return { page: name ? `Mobile › ${name}` : "Mobile", route: b ? `/m/${b}` : "/m" };
+    }
+    case "admin": {
+      // The Super Admin panel (src/app/(admin)): the Dashboard, then a page per menu row ("purchase-history" →
+      // "Purchase history").
+      const rest = parts.slice(1);
+      // Users › User Analytics has its own page at /admin/users.
+      if (rest.length === 1 && rest[0] === "users") return { page: "Super Admin › Users › User Analytics", route: "/admin/users" };
+      if (rest.length === 2 && rest[0] === "users" && rest[1] === "management")
+        return { page: "Super Admin › Users › User Management", route: "/admin/users/management" };
+      // Users › Orders, and one order (/admin/users/orders/ORD-103140) named by its number.
+      if (rest.length === 2 && rest[0] === "users" && rest[1] === "orders") return { page: "Super Admin › Users › Orders", route: "/admin/users/orders" };
+      if (rest.length === 3 && rest[0] === "users" && rest[1] === "orders")
+        return { page: `Super Admin › Users › Orders › ${rest[2]}`, route: "/admin/users/orders/[orderId]" };
+      // Users › Projects & Products, a project and one of its products.
+      if (rest[0] === "users" && rest[1] === "projects") {
+        if (rest.length === 2) return { page: "Super Admin › Users › Projects & Products", route: "/admin/users/projects" };
+        if (rest.length === 3) return { page: "Super Admin › Users › Projects & Products › Project", route: "/admin/users/projects/[projectId]" };
+        if (rest.length === 5 && rest[3] === "products")
+          return { page: "Super Admin › Users › Projects & Products › Product", route: "/admin/users/projects/[projectId]/products/[productId]" };
+      }
+      // Users › Plan & Pricing (and its Feature management) and Users › AI Credits.
+      if (rest[0] === "users" && rest[1] === "plans") {
+        if (rest.length === 2) return { page: "Super Admin › Users › Plan & Pricing", route: "/admin/users/plans" };
+        if (rest.length === 3 && rest[2] === "features") return { page: "Super Admin › Users › Plan & Pricing › Feature management", route: "/admin/users/plans/features" };
+      }
+      if (rest.length === 2 && rest[0] === "users" && rest[1] === "credits") return { page: "Super Admin › Users › AI Credits", route: "/admin/users/credits" };
+      // Users › Reports (a report's details open over it).
+      if (rest.length === 2 && rest[0] === "users" && rest[1] === "reports") return { page: "Super Admin › Users › Reports", route: "/admin/users/reports" };
+      // Service Provider › Analytics has its own page at /admin/service-provider.
+      if (rest.length === 1 && rest[0] === "service-provider") return { page: "Super Admin › Service Provider › Analytics", route: "/admin/service-provider" };
+      // Service Provider › Documents (what was sent opens over it).
+      if (rest.length === 2 && rest[0] === "service-provider" && rest[1] === "documents") return { page: "Super Admin › Service Provider › Documents", route: "/admin/service-provider/documents" };
+      // Service Provider › Service Providers (a provider's details open over it).
+      if (rest.length === 2 && rest[0] === "service-provider" && rest[1] === "providers") return { page: "Super Admin › Service Provider › Service Providers", route: "/admin/service-provider/providers" };
+      // Service Provider › Dispute List, and one case on its own page.
+      if (rest.length === 2 && rest[0] === "service-provider" && rest[1] === "disputes") return { page: "Super Admin › Service Provider › Dispute List", route: "/admin/service-provider/disputes" };
+      if (rest.length === 3 && rest[0] === "service-provider" && rest[1] === "disputes") return { page: "Super Admin › Service Provider › Dispute details", route: "/admin/service-provider/disputes/[caseId]" };
+      // Investor › Analytics has its own page at /admin/investor.
+      if (rest.length === 1 && rest[0] === "investor") return { page: "Super Admin › Investor › Analytics", route: "/admin/investor" };
+      // Finance › Analytics has its own page at /admin/finance.
+      if (rest.length === 1 && rest[0] === "finance") return { page: "Super Admin › Finance › Analytics", route: "/admin/finance" };
+      // Finance › Journal (an entry's details and the entry forms open over it).
+      if (rest.length === 2 && rest[0] === "finance" && rest[1] === "journal") return { page: "Super Admin › Finance › Journal", route: "/admin/finance/journal" };
+      // Finance's statements and lists (a ledger, a transaction list or a form opens over them).
+      if (rest.length === 2 && rest[0] === "finance") {
+        const name = FINANCE_PAGES[rest[1]];
+        if (name) return { page: `Super Admin › Finance › ${name}`, route: `/admin/finance/${rest[1]}` };
+      }
+      // Finance › Payroll: the payslips, Incr & Promotion, Employee Salaries and its Salary Groups Settings.
+      if (rest[0] === "finance" && rest[1] === "payroll") {
+        const sub = PAYROLL_PAGES[rest.slice(2).join("/")];
+        if (sub) return { page: `Super Admin › Finance › Payroll${sub.name ? ` › ${sub.name}` : ""}`, route: sub.route };
+      }
+      // Finance › Income Sources: the Report, its four pages, and a buyer's or a freelancer's history.
+      if (rest[0] === "finance" && rest[1] === "income-sources") {
+        if (rest.length === 2) return { page: "Super Admin › Finance › Income Sources › Report", route: "/admin/finance/income-sources" };
+        const name = INCOME_PAGES[rest[2]];
+        if (name && rest.length === 3) return { page: `Super Admin › Finance › Income Sources › ${name}`, route: `/admin/finance/income-sources/${rest[2]}` };
+        if (name && rest.length === 5 && rest[3] === "history")
+          return { page: `Super Admin › Finance › Income Sources › ${name} › History`, route: `/admin/finance/income-sources/${rest[2]}/history/[id]` };
+      }
+      // Investor › Contact and Investor › Documents (details open over them).
+      if (rest.length === 2 && rest[0] === "investor" && rest[1] === "contact") return { page: "Super Admin › Investor › Contact", route: "/admin/investor/contact" };
+      if (rest.length === 2 && rest[0] === "investor" && rest[1] === "documents") return { page: "Super Admin › Investor › Documents", route: "/admin/investor/documents" };
+      // Investor › News & Update: the list, a new update, one update, and editing it.
+      if (rest[0] === "investor" && rest[1] === "news") {
+        if (rest.length === 2) return { page: "Super Admin › Investor › News & Update", route: "/admin/investor/news" };
+        if (rest.length === 3 && rest[2] === "new") return { page: "Super Admin › Investor › News & Update › New update", route: "/admin/investor/news/new" };
+        if (rest.length === 3) return { page: "Super Admin › Investor › News & Update › Update", route: "/admin/investor/news/[postId]" };
+        if (rest.length === 4 && rest[3] === "edit") return { page: "Super Admin › Investor › News & Update › Edit update", route: "/admin/investor/news/[postId]/edit" };
+      }
+      // NFT Marketplace › Marketplace and Purchase History (a listing's or a sale's details open over them).
+      if (rest.length === 2 && rest[0] === "nft-marketplace" && rest[1] === "marketplace") return { page: "Super Admin › NFT Marketplace › Marketplace", route: "/admin/nft-marketplace/marketplace" };
+      if (rest.length === 2 && rest[0] === "nft-marketplace" && rest[1] === "purchase-history")
+        return { page: "Super Admin › NFT Marketplace › Purchase History", route: "/admin/nft-marketplace/purchase-history" };
+      // Blockchain Network › Blockchain Network (and one network's details) and Collections.
+      if (rest[0] === "blockchain-network" && rest[1] === "network") {
+        if (rest.length === 2) return { page: "Super Admin › Blockchain Network › Blockchain Network", route: "/admin/blockchain-network/network" };
+        if (rest.length === 3) return { page: "Super Admin › Blockchain Network › Blockchain Network details", route: "/admin/blockchain-network/network/[networkId]" };
+      }
+      if (rest.length === 2 && rest[0] === "blockchain-network" && rest[1] === "collections") return { page: "Super Admin › Blockchain Network › Collections", route: "/admin/blockchain-network/collections" };
+      // Products › Campaign (and one campaign's details) and Utility Project.
+      if (rest[0] === "products" && rest[1] === "campaign") {
+        if (rest.length === 2) return { page: "Super Admin › Products › Campaign", route: "/admin/products/campaign" };
+        if (rest.length === 3) return { page: "Super Admin › Products › Presell campaign details", route: "/admin/products/campaign/[campaignId]" };
+      }
+      if (rest.length === 2 && rest[0] === "products" && rest[1] === "utility-project") return { page: "Super Admin › Products › Utility Project", route: "/admin/products/utility-project" };
+      // Tokens: Analytics ("$IDZ Token" in the Figma), $IDZ Token (and a coin's details), ICO (a campaign's
+      // details and its Withdraw Phase Payment Token page), Private Sale, Airdrop, ICO Refer, Stake (and a
+      // contract's details), Team & Advisors.
+      if (rest[0] === "tokens") {
+        if (rest.length === 1) return { page: "Super Admin › Tokens › Analytics", route: "/admin/tokens" };
+        if (rest[1] === "idz-token") {
+          if (rest.length === 2) return { page: "Super Admin › Tokens › $IDZ Token", route: "/admin/tokens/idz-token" };
+          if (rest.length === 3) return { page: "Super Admin › Tokens › $IDZ Token › Token Details", route: "/admin/tokens/idz-token/[coinId]" };
+        }
+        if (rest[1] === "ico") {
+          if (rest.length === 2) return { page: "Super Admin › Tokens › ICO", route: "/admin/tokens/ico" };
+          if (rest.length === 3) return { page: "Super Admin › Tokens › ICO › Campaign Details", route: "/admin/tokens/ico/[campaignId]" };
+          if (rest.length === 4 && rest[3] === "withdraw") return { page: "Super Admin › Tokens › ICO › Withdraw Phase Payment Token", route: "/admin/tokens/ico/[campaignId]/withdraw" };
+        }
+        if (rest.length === 2 && rest[1] === "private-sale") return { page: "Super Admin › Tokens › Private Sale", route: "/admin/tokens/private-sale" };
+        if (rest.length === 2 && rest[1] === "airdrop") return { page: "Super Admin › Tokens › Airdrop", route: "/admin/tokens/airdrop" };
+        if (rest.length === 2 && rest[1] === "ico-refer") return { page: "Super Admin › Tokens › ICO Refer", route: "/admin/tokens/ico-refer" };
+        if (rest[1] === "stake") {
+          if (rest.length === 2) return { page: "Super Admin › Tokens › Stake", route: "/admin/tokens/stake" };
+          if (rest.length === 3) return { page: "Super Admin › Tokens › Stake › Stake Details", route: "/admin/tokens/stake/[contractId]" };
+        }
+        if (rest.length === 2 && rest[1] === "team-advisors") return { page: "Super Admin › Tokens › Team & Advisors", route: "/admin/tokens/team-advisors" };
+      }
+      // Members Manage: Analytics, Members (a member's profile, activity, calendar, verification), Teams (a
+      // team's details), Tasks (a task's details open over it), Projects (a project's details), Live Activity
+      // (a member's details), Time & Activity, Apps & URL (a member's apps), Leave Request, Agreement Management, Settings.
+      if (rest[0] === "members") {
+        const M = "Super Admin › Members Manage";
+        if (rest.length === 1) return { page: `${M} › Analytics`, route: "/admin/members" };
+        if (rest[1] === "members") {
+          if (rest.length === 2) return { page: `${M} › Members`, route: "/admin/members/members" };
+          if (rest.length === 3) return { page: `${M} › Members › Profile Details`, route: "/admin/members/members/[memberId]" };
+          if (rest.length === 4 && rest[3] === "activity") return { page: `${M} › Members › Activity Details`, route: "/admin/members/members/[memberId]/activity" };
+          if (rest.length === 4 && rest[3] === "calendar") return { page: `${M} › Members › Activity Calendar View`, route: "/admin/members/members/[memberId]/calendar" };
+          if (rest.length === 4 && rest[3] === "verification") return { page: `${M} › Members › Review Verification`, route: "/admin/members/members/[memberId]/verification" };
+        }
+        if (rest[1] === "teams") {
+          if (rest.length === 2) return { page: `${M} › Teams`, route: "/admin/members/teams" };
+          if (rest.length === 3) return { page: `${M} › Teams › Team Details`, route: "/admin/members/teams/[teamId]" };
+        }
+        if (rest.length === 2 && rest[1] === "tasks") return { page: `${M} › Tasks`, route: "/admin/members/tasks" };
+        if (rest[1] === "projects") {
+          if (rest.length === 2) return { page: `${M} › Projects`, route: "/admin/members/projects" };
+          if (rest.length === 3) return { page: `${M} › Projects › Project Details`, route: "/admin/members/projects/[projectId]" };
+        }
+        if (rest[1] === "live") {
+          if (rest.length === 2) return { page: `${M} › Live Activity`, route: "/admin/members/live" };
+          if (rest.length === 3) return { page: `${M} › Live Activity › Details`, route: "/admin/members/live/[memberId]" };
+        }
+        if (rest.length === 2 && rest[1] === "time") return { page: `${M} › Time & Activity`, route: "/admin/members/time" };
+        if (rest[1] === "apps") {
+          if (rest.length === 2) return { page: `${M} › Apps & URL › Members List`, route: "/admin/members/apps" };
+          if (rest.length === 3) return { page: `${M} › Apps & URL`, route: "/admin/members/apps/[memberId]" };
+        }
+        if (rest.length === 2 && rest[1] === "leave") return { page: `${M} › Leave Request`, route: "/admin/members/leave" };
+        if (rest[1] === "agreements") {
+          if (rest.length === 2) return { page: `${M} › Agreement Management`, route: "/admin/members/agreements" };
+          if (rest.length === 3) return { page: `${M} › Agreement Management › Requirement details`, route: "/admin/members/agreements/[requirementId]" };
+        }
+        if (rest[1] === "settings") {
+          if (rest.length === 2) return { page: `${M} › Setting`, route: "/admin/members/settings" };
+          if (rest.length === 3 && rest[2] === "activity") return { page: `${M} › Setting › Activity Setting`, route: "/admin/members/settings/activity" };
+          if (rest.length === 3 && rest[2] === "tracking") return { page: `${M} › Setting › Tracking Individual Member`, route: "/admin/members/settings/tracking" };
+          if (rest.length === 4 && rest[2] === "tracking") return { page: `${M} › Setting › Tracking Individual Member › Settings`, route: "/admin/members/settings/tracking/[memberId]" };
+        }
+      }
+      // Service Provider › Capabilities (a capability's details open over it).
+      if (rest.length === 2 && rest[0] === "service-provider" && rest[1] === "capabilities") return { page: "Super Admin › Service Provider › Capabilities", route: "/admin/service-provider/capabilities" };
+      const last = rest[rest.length - 1];
+      // The last group: Notification, Email, Career, Avatars, Success Story, FAQ, Legal, Blog, Feedback.
+      {
+        const A = "Super Admin";
+        const one: Record<string, string> = { notification: "Notification", email: "Email", career: "Career", avatars: "Avatars", faq: "FAQ", feedback: "Feedback", profile: "Profile", settings: "Settings" };
+        if (rest.length === 1 && one[rest[0]]) return { page: `${A} › ${one[rest[0]]}`, route: `/admin/${rest[0]}` };
+        if (rest[0] === "success-story") {
+          if (rest.length === 1) return { page: `${A} › Success Story`, route: "/admin/success-story" };
+          if (rest[1] === "new") return { page: `${A} › Success Story › New Story`, route: "/admin/success-story/new" };
+          if (rest.length === 2) return { page: `${A} › Success Story › Story details`, route: "/admin/success-story/[storyId]" };
+          if (rest[2] === "edit") return { page: `${A} › Success Story › Edit story`, route: "/admin/success-story/[storyId]/edit" };
+        }
+        if (rest[0] === "tutorial") {
+          if (rest.length === 1) return { page: `${A} › Tutorial`, route: "/admin/tutorial" };
+          if (rest[1] === "new") return { page: `${A} › Tutorial › Add New Tutorial`, route: "/admin/tutorial/new" };
+          if (rest.length === 2) return { page: `${A} › Tutorial › View`, route: "/admin/tutorial/[tutorialId]" };
+          if (rest[2] === "edit") return { page: `${A} › Tutorial › Edit Tutorial`, route: "/admin/tutorial/[tutorialId]/edit" };
+        }
+        if (rest[0] === "authority-content") {
+          if (rest.length === 1) return { page: `${A} › Authority Content`, route: "/admin/authority-content" };
+          if (rest.length === 2) return { page: `${A} › Authority Content › View`, route: "/admin/authority-content/[contentId]" };
+        }
+        if (rest[0] === "legal") {
+          if (rest.length === 1) return { page: `${A} › Legal`, route: "/admin/legal" };
+          if (rest.length === 2) return { page: `${A} › Legal › Agreement`, route: "/admin/legal/[agreementId]" };
+        }
+        if (rest[0] === "blog") {
+          if (rest.length === 1) return { page: `${A} › Blog`, route: "/admin/blog" };
+          if (rest[1] === "new") return { page: `${A} › Blog › Create New Blog`, route: "/admin/blog/new" };
+          if (rest.length === 2) return { page: `${A} › Blog › Blog preview`, route: "/admin/blog/[blogId]" };
+          if (rest[2] === "edit") return { page: `${A} › Blog › Edit blog`, route: "/admin/blog/[blogId]/edit" };
+        }
+      }
+      const name = last ? last.charAt(0).toUpperCase() + last.slice(1).replace(/-/g, " ") : "Dashboard";
+      return { page: `Super Admin › ${name}`, route: rest.length ? "/admin/[...section]" : "/admin" };
     }
     case "history":
       return { page: q.get("tab") === "builds" ? "History · Builds" : "History", route: "/history" };

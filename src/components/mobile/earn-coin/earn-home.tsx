@@ -21,7 +21,7 @@ import { Button } from "@/components/ideeza/button";
 import { Skeleton } from "@/components/ideeza/skeleton";
 import { cn } from "@/lib/utils";
 import { isAvailable, videosOf } from "@/lib/tutorials/catalog";
-import { TUTORIAL_CATEGORIES } from "@/lib/tutorials/content";
+import { useTutorialCategories } from "@/lib/tutorials/use-tutorials";
 import { rewardStateOf } from "@/lib/tutorials/progress";
 import { useTutorialProgress } from "@/lib/tutorials/use-progress";
 import { addAmounts, compareAmounts, formatAmount } from "@/lib/wallet/money";
@@ -86,6 +86,7 @@ export function EarnHome() {
   const admin = useStakeAdmin();
   const referrals = useReferralData();
   const progress = useTutorialProgress();
+  const { categories: tutorials } = useTutorialCategories();
   const menu = useEarnMenu({ wallet: false });
   const [connecting, setConnecting] = React.useState(false);
   const live = connected && id && wallet ? id : null;
@@ -116,7 +117,7 @@ export function EarnHome() {
     : "Share your link, earn points you claim as IDZ";
 
   // Watch and earn IDZ: what was earned, what can be claimed, what is left to watch.
-  const videos = TUTORIAL_CATEGORIES.flatMap(videosOf);
+  const videos = tutorials.flatMap(videosOf);
   const open = videos.filter(isAvailable);
   const earned = progress ? Object.values(progress.claimed).map((c) => c.amount) : [];
   const earnedTotal = earned.length ? addAmounts(...earned) : "0";
