@@ -14,6 +14,7 @@
 //
 // The lead's decisions here (1, 8, 9, 10): one money form, "$1,234.50", and one day form, "9-Apr-2026";
 // Status is Active / Inactive, someone inactive has left IDEEZA ("Left 9-Apr-2026" under the badge);
+// someone hired who hasn't started yet reads Joining ("Joins 4-Jan-2027") and isn't counted as working;
 // a salary edit counts from the first payslip not yet paid; each change is said in a toast with Undo.
 // Departures, as decisions: the Figma drew "Admin Manager" under every name and the same four components
 // on every row; here each person's own designation and their group's components. The Figma's Status
@@ -66,12 +67,13 @@ export function SalariesPage() {
 // ── Rows ─────────────────────────────────────────────────────────────────────
 
 export type SalaryStatus = "all" | "active" | "inactive";
-const STATUS_WORD = { active: "Active", inactive: "Inactive" } as const;
+const STATUS_WORD = { active: "Active", inactive: "Inactive", joining: "Joining" } as const;
 
-/** The people working here first (A–Z), then the ones who left, the latest first. */
+const STATUS_RANK = { active: 0, joining: 1, inactive: 2 } as const;
+/** The people working here first (A–Z), then the ones still to join, then the ones who left, the latest first. */
 export function orderedRows(rows: readonly EmployeeRow[]): EmployeeRow[] {
   return [...rows].sort((a, b) => {
-    if (a.status !== b.status) return a.status === "active" ? -1 : 1;
+    if (a.status !== b.status) return STATUS_RANK[a.status] - STATUS_RANK[b.status];
     if (a.status === "inactive") return (b.employee.left ?? "").localeCompare(a.employee.left ?? "");
     return a.employee.name.localeCompare(b.employee.name);
   });
@@ -93,7 +95,7 @@ export const editHeldOf = (r: EmployeeRow): string | null =>
 
 function StatusCell({ r, today }: { r: EmployeeRow; today: DayKey }) {
   const left = r.employee.left;
-  const note = left ? (r.status === "inactive" ? `Left ${dayWords(left)}` : left >= today ? `Leaves ${dayWords(left)}` : null) : null;
+  const note = r.status === "joining" ? `Joins ${dayWords(r.employee.joined)}` : left ? (r.status === "inactive" ? `Left ${dayWords(left)}` : left >= today ? `Leaves ${dayWords(left)}` : null) : null;
   return (
     <span className="inline-flex flex-col items-end gap-2 [@container(min-width:720px)]:items-start">
       <Badge tone={r.status === "active" ? "success" : "neutral"}>{STATUS_WORD[r.status]}</Badge>
@@ -117,7 +119,7 @@ function Salaries() {
   if (!store || !today || !all) return <Loading />;
 
   const working = all.filter((r) => r.status === "active").length;
-  const left = all.length - working;
+  const left = all.filter((r) => r.status === "inactive").length;
   const filtered = q.trim() !== "" || status !== "all";
 
   const columns: Column<EmployeeRow>[] = [

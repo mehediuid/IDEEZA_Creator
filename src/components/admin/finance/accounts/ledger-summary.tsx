@@ -17,7 +17,7 @@ import Link from "next/link";
 import { Download04Icon, Note01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Menu, ModalFrame, StateCard } from "@/components/ideeza";
-import { Pager } from "@/components/freelance/kit";
+import { Facts, Pager } from "@/components/freelance/kit";
 import { DateRangeFilter } from "@/components/blog/list/date-range-filter";
 import { TRIGGER, TRIGGER_IDLE } from "@/components/blog/list/popover";
 import { usePostToast } from "@/components/innovations/toast";
@@ -118,7 +118,15 @@ export function LedgerSummary({ account, books, onClose }: { account: Account; b
             <p className="m-0 text-sm leading-sm text-text-secondary">
               {`${rangeWords} · ${view.lines.toLocaleString("en-US")} ${view.lines === 1 ? "line" : "lines"}, oldest first`}
             </p>
-            <div className="relative overflow-x-auto rounded-xl border border-solid border-border">
+            <ul role="list" aria-label={`Ledger Summary of ${account.code} ${account.name}, ${rangeWords}`} className="m-0 flex list-none flex-col gap-6 p-0 md:hidden">
+              {rows.map((r) => (
+                <LedgerCard key={r.key} r={r} />
+              ))}
+              <li>
+                <Facts rows={[["Total Amount", centsWords(view.total)], ["Balance", centsWords(view.closing)]]} />
+              </li>
+            </ul>
+            <div className="relative hidden overflow-x-auto rounded-xl border border-solid border-border md:block">
               <table className="w-full border-collapse text-left">
                 <caption className="sr-only">{`Ledger Summary of ${account.code} ${account.name}, ${rangeWords}`}</caption>
                 <thead>
@@ -173,6 +181,43 @@ export function LedgerSummary({ account, books, onClose }: { account: Account; b
   );
 }
 
+function TxnId({ r }: { r: LedgerViewRow }) {
+  return r.kind === "line" && r.entryId && r.number ? (
+    <Link
+      href={journalHref(r.entryId)}
+      aria-label={`${r.number}: open it in the Journal`}
+      className="whitespace-nowrap rounded-sm tabular-nums text-text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
+    >
+      {r.number}
+    </Link>
+  ) : (
+    <span className="text-text-secondary">{txnIdWords(r)}</span>
+  );
+}
+
+/** A line on a phone: the panel's stacked row, its id and day on top, then what the table's cells say. */
+function LedgerCard({ r }: { r: LedgerViewRow }) {
+  const facts: [string, React.ReactNode][] = [["Transaction Type", r.side ?? <Dash />], ["Payer Name", r.party || <Dash />]];
+  if (r.kind !== "brought") facts.push(["Account Type", r.accountType || <Dash />], ["Detail Type", r.detailType || <Dash />]);
+  facts.push(["Amount", r.amount === null ? <Dash /> : centsWords(r.amount)], ["Balance", centsWords(r.balance)]);
+  return (
+    <li className="flex flex-col gap-4 rounded-xl border border-solid border-border bg-bg-surface px-8 py-6">
+      <div className="flex items-baseline justify-between gap-4 text-md leading-md">
+        <TxnId r={r} />
+        <span className="shrink-0 text-sm leading-sm text-text-secondary">{dayWords(r.day)}</span>
+      </div>
+      <dl className="m-0 flex flex-col gap-3">
+        {facts.map(([k, v]) => (
+          <div key={k} className="flex items-center justify-between gap-6">
+            <dt className="shrink-0 text-sm leading-sm text-text-secondary">{k}</dt>
+            <dd className="m-0 min-w-0 text-right text-md leading-md tabular-nums text-text-primary [overflow-wrap:anywhere]">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </li>
+  );
+}
+
 function LedgerRow({ r }: { r: LedgerViewRow }) {
   const brought = r.kind === "brought";
   return (
@@ -181,17 +226,7 @@ function LedgerRow({ r }: { r: LedgerViewRow }) {
         {dayWords(r.day)}
       </th>
       <td className={cn(CELL, ONE_LINE)}>
-        {r.kind === "line" && r.entryId && r.number ? (
-          <Link
-            href={journalHref(r.entryId)}
-            aria-label={`${r.number}: open it in the Journal`}
-            className="whitespace-nowrap rounded-sm tabular-nums text-text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
-          >
-            {r.number}
-          </Link>
-        ) : (
-          <span className="text-text-secondary">{txnIdWords(r)}</span>
-        )}
+        <TxnId r={r} />
       </td>
       <td className={cn(CELL, ONE_LINE)}>{r.side ?? <Dash />}</td>
       <td className={cn(CELL, WORDS)}>{r.party || <Dash />}</td>

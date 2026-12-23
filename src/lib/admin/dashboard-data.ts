@@ -39,7 +39,6 @@ export const METRICS = {
   projPending: m(36, 0.8, 0.2, 6),
   projSuccess: m(12, 0.8, 0.2, 7),
   projCancel: m(30, 0.6, 0.2, 8),
-  nftSales: m(26, 0.9, 0.35, 9),
   idzDeployed: m(4600, 0.7, 0.15, 10),
   idzPurchased: m(3600, 0.7, 0.2, 11),
   cashIn: m(16000, 0.7, 0.15, 12),
@@ -57,15 +56,15 @@ export const METRICS = {
   reelsViews: m(52000, 1.2, 0.3, 24),
   newInvestors: m(5, 0.4, 0.3, 25),
   fundsReceived: m(5200, 0.5, 0.3, 26),
-  nftAssets: m(30, 0.8, 0.2, 27),
   techTasks: m(16, 0.3, 0.15, 28),
   reports: m(15, 0.3, 0.2, 29),
   // Users › User Analytics (lib/admin/users-data.ts).
   ordersRejected: m(9, 0.5, 0.15, 30),
-  userSales: m(5200, 0.9, 0.25, 31),
+  // What the marketplace sells in a day, about: the ledger (market-ledger.ts) makes its sales from it. A page
+  // that shows sales reads the ledger, never this.
+  marketTarget: m(5200, 0.9, 0.25, 31),
   waitlistJoins: m(14, 0.9, 0.3, 33),
   successStories: m(0.35, 0.6, 0.3, 34),
-  blogPosts: m(2.2, 0.7, 0.25, 35),
   // Service Provider › Analytics (lib/admin/providers-data.ts): what freelancers and manufacturers were paid.
   freelanceEarning: m(6000, 0.8, 0.2, 36),
   mfgEarning: m(9000, 0.7, 0.18, 37),
@@ -392,6 +391,22 @@ export function sharesOf(values: number[]): number[] {
   return out;
 }
 
+/** Split a whole number by weights into whole numbers that add up to it (largest remainder). */
+export function apportion(total: number, weights: number[]): number[] {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  if (sum <= 0 || total <= 0) return weights.map(() => 0);
+  const exact = weights.map((w) => (w / sum) * total);
+  const out = exact.map(Math.floor);
+  let left = total - out.reduce((a, b) => a + b, 0);
+  const order = exact.map((v, i) => [v - Math.floor(v), i] as const).sort((a, b) => b[0] - a[0]);
+  for (const [, i] of order) {
+    if (left <= 0) break;
+    out[i] += 1;
+    left -= 1;
+  }
+  return out;
+}
+
 /** The change from one figure to the next, in whole percent (0 when there was nothing before). */
 export const changeOf = (now: number, before: number) => (before > 0 ? Math.round(((now - before) / before) * 100) : 0);
 
@@ -449,9 +464,10 @@ export function peopleCard(kind: People, p: Period, today: DayKey): PartsFigures
 // IDEEZA's own people (the teams, Total Employees and the technicians) are Payroll's staff:
 // lib/admin/payroll.ts staffOf / employeesCard.
 
-/** Split a figure by sample weights that move a little from span to span. */
+/** Split a figure by sample weights that move a little from span to span: whole parts that add up to it. */
 function weighted(word: string, total: number, parts: [string, number][]): Slice[] {
-  return slicesOf(parts.map(([label, w], i) => [label, total * w * (0.85 + 0.3 * unit(`${word}:${i}`))]));
+  const split = apportion(Math.round(total), parts.map(([, w], i) => w * (0.85 + 0.3 * unit(`${word}:${i}`))));
+  return slicesOf(parts.map(([label], i) => [label, split[i]]));
 }
 
 /** Technician Activity · Employee Activity · Task Completion Rate · Report Activities, for the period.
@@ -475,36 +491,46 @@ export function teamCard(kind: "technician" | "employee" | "tasks" | "reports", 
   return { value: Math.round(value), change: changeOf(value, was), slices: weighted(word, value, parts) };
 }
 
+const PROJECT_STATES: [string, MetricKey][] = [
+  ["On Going", "projOngoing"],
+  ["Pending", "projPending"],
+  ["Success", "projSuccess"],
+  ["Cancel", "projCancel"],
+];
+
+/** Every project created since launch (Users › Projects & Products lists samples of them). */
+export const projectsCreatedOf = (today: DayKey) => PROJECT_STATES.reduce((a, [, k]) => a + sumOf(k, { from: LAUNCH, to: today }, today), 0);
+
 export type BarCard = { value: number; change: number; bars: Slice[] };
 
 /** Total Projects Created: the period's projects by where they stand. */
 export function projectsCard(p: Period, today: DayKey): BarCard {
   const { now: last, before } = comparedOf(p, today);
-  const keys: [string, MetricKey][] = [
-    ["On Going", "projOngoing"],
-    ["Pending", "projPending"],
-    ["Success", "projSuccess"],
-    ["Cancel", "projCancel"],
-  ];
-  const now = keys.map(([label, k]) => [label, sumOf(k, last, today)] as [string, number]);
+  const now = PROJECT_STATES.map(([label, k]) => [label, sumOf(k, last, today)] as [string, number]);
   const total = now.reduce((a, [, v]) => a + v, 0);
-  const was = keys.reduce((a, [, k]) => a + sumOf(k, before, today), 0);
+  const was = PROJECT_STATES.reduce((a, [, k]) => a + sumOf(k, before, today), 0);
   return { value: total, change: changeOf(total, was), bars: slicesOf(now) };
 }
 
-/** Every order freelancers and manufacturers got since launch, each where it stands today: the last two
+/** How many days an order placed that long ago can still be waiting or being made; older ones are done. */
+const ORDER_OPEN_DAYS = 14;
+
+/** The orders freelancers and manufacturers got in a range, each where it stands today: the last two
  *  weeks' orders still pending or in progress, every order before them complete, and the rejected ones.
- *  The four add up to the total. The Dashboard's tiles and Service Provider Analytics both read this, so
- *  the same figure never reads two ways. */
-export function orderStatesOf(today: DayKey) {
-  const all = { from: LAUNCH, to: today };
-  const recent = { from: addDays(today, -13), to: today };
+ *  The four add up to the total. The Dashboard's tiles and Service Provider Dynamics, User Analytics'
+ *  Order Overview and Service Provider Analytics all read this, so an order never reads two ways. */
+export function orderStatesIn(r: DayRange, today: DayKey) {
+  const open = addDays(today, 1 - ORDER_OPEN_DAYS);
+  const recent = { from: r.from > open ? r.from : open, to: r.to };
   const pending = sumOf("ordersPending", recent, today);
   const inProgress = sumOf("ordersActive", recent, today);
-  const went = sumOf("ordersActive", all, today) + sumOf("ordersPending", all, today) + sumOf("ordersComplete", all, today);
-  const rejected = sumOf("ordersRejected", all, today);
+  const went = sumOf("ordersActive", r, today) + sumOf("ordersPending", r, today) + sumOf("ordersComplete", r, today);
+  const rejected = sumOf("ordersRejected", r, today);
   return { total: went + rejected, pending, inProgress, complete: went - pending - inProgress, rejected };
 }
+
+/** Every order since launch, where it stands today. */
+export const orderStatesOf = (today: DayKey) => orderStatesIn({ from: LAUNCH, to: today }, today);
 
 /** The tiles: totals since launch, and the change of each footer total over the last month. */
 export function tilesOf(today: DayKey) {
@@ -522,7 +548,6 @@ export function tilesOf(today: DayKey) {
     reelsViews: sumOf("reelsViews", all, today),
     investors: { value: 40 + sumOf("newInvestors", all, today), change: grown("newInvestors", 40) },
     funds: { value: sumOf("fundsReceived", all, today), change: grown("fundsReceived") },
-    nftAssets: { value: sumOf("nftAssets", all, today), change: grown("nftAssets") },
     users: { value: USERS_AT_LAUNCH + sumOf("newUsers", all, today), change: grown("newUsers", USERS_AT_LAUNCH) },
   };
 }

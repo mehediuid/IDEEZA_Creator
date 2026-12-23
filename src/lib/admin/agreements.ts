@@ -21,13 +21,13 @@
 //  - A requirement's version history is its own: the Figma's V1–V8 table beside "v3 published" can't both be.
 //  - Restore copies an older version into a new draft (history is never rewritten).
 //  - Delete is allowed when nobody holds the requirement (signed or mid-onboarding); otherwise Archive.
-//  - Staff never had a trial, so a trial-only rule reaches new members on a trial only.
+//  - The sample staff never had a trial, so a trial-only rule reaches new members on a trial only.
 //
 // Pure: relative imports only (node:test compiles it).
 
 import { addDays, type DayKey } from "../blog/date-range";
 import { unit } from "./dashboard-data";
-import type { EmployeeType, PaperState, Step } from "./staff-members";
+import type { EmployeeType, HiredPapers, PaperState, Step } from "./staff-members";
 
 // ── Words ────────────────────────────────────────────────────────────────────
 
@@ -229,13 +229,13 @@ export type Person = {
   kind: "staff" | "candidate";
   country: string;
   employeeType: EmployeeType;
-  /** The day they joined (staff) or were invited (new members). */
+  /** The day they joined (staff) or were invited (new members, and staff hired from them). */
   since: DayKey;
   /** Staff who left (their signed copies stay on record). */
   left?: DayKey | null;
   trial: boolean;
   ticks: { ip: boolean; dpa: boolean; sla: boolean };
-  /** A new member's papers by Review Verification step; the day they sent them. */
+  /** A new member's papers by Review Verification step; the day they sent them (kept once they're hired). */
   steps?: Partial<Record<Step, PaperState>>;
   sentOn?: DayKey | null;
 };
@@ -298,8 +298,9 @@ export function holdingsOf(r: Requirement, people: readonly Person[], reqs: read
       signedOn = state === "signed" ? (p.sentOn ?? p.since) : null;
     } else {
       // Staff signed while onboarding: a few days before their first day, never before the version was live.
-      const d = addDays(p.since, -1 - Math.floor(unit(`signed:${r.id}:${p.id}`) * 6));
-      signedOn = d < at.effective! ? at.effective! : d;
+      const d = p.sentOn ?? addDays(p.since, -1 - Math.floor(unit(`signed:${r.id}:${p.id}`) * 6));
+      const from = d < at.effective! ? at.effective! : d;
+      signedOn = from > today ? today : from;
     }
     // A later version published "For everyone" moves those who signed an older one onto it.
     let version = at.n;
@@ -791,7 +792,7 @@ export const SAMPLE_REQUIREMENTS: readonly Requirement[] = [
     [2, G, IP, "2025-09-01", LEGAL, "3D models named"],
   ]),
   req("REQ-013", "IP Assignment Addendum", "ip", "agreement", [[1, G, IP_ADDENDUM, null, LEGAL, "AI-made work"]]),
-  req("REQ-014", "Data Processing Agreement", "dpa", "agreement", [[1, G, DPA, "2024-12-02", LEGAL, "Initial DPA"]]),
+  req("REQ-014", "Data Processing Agreement", "dpa", "agreement", [[1, G, DPA, "2024-12-02", SA, "Initial DPA"]]),
   req("REQ-015", "Service Level Agreement", "sla", "agreement", [[1, G, SLA_TEXT, "2025-02-03", SA, "Initial support times"]]),
   req("REQ-016", "NDA — Germany (GDPR)", "nda", "agreement", [[1, { countries: ["Germany"], employeeType: "All" }, NDA_DE, "2025-10-06", LEGAL, "GDPR wording"]]),
   req("REQ-017", "NDA — Legacy 2023", "nda", "agreement", [[1, G, NDA_V1, "2023-11-01", SA, "First NDA"]], { archivedOn: "2024-12-02" }),
@@ -813,18 +814,21 @@ export const SAMPLE_REQUIREMENTS: readonly Requirement[] = [
 const SAMPLE_COUNT = SAMPLE_REQUIREMENTS.length;
 
 /** Staff as people a requirement reaches: Bangladesh, Full Time (unless edited on Members), no trial; IP
- *  Assignment ticked for all, the optional agreements for some (by role in the hash, as Add New Member's ticks). */
-export function staffPersonOf(m: { id: string; name: string; joined: DayKey; left: DayKey | null }, edit?: { country?: string; employeeType?: EmployeeType }): Person {
+ *  Assignment ticked for all, the optional agreements for some (by role in the hash, as Add New Member's ticks). Someone hired on Members keeps
+ *  their own trial, ticks and signing day. */
+export function staffPersonOf(m: { id: string; name: string; joined: DayKey; left: DayKey | null }, edit?: { country?: string; employeeType?: EmployeeType; papers?: HiredPapers }): Person {
+  const own = edit?.papers;
   return {
     id: m.id,
     name: m.name,
     kind: "staff",
     country: edit?.country ?? "Bangladesh",
     employeeType: edit?.employeeType ?? "Full Time",
-    since: m.joined,
+    since: own?.invitedOn ?? m.joined,
     left: m.left,
-    trial: false,
-    ticks: { ip: true, dpa: unit(`dpa:${m.id}`) < 0.4, sla: unit(`sla:${m.id}`) < 0.15 },
+    ...(own ? { sentOn: own.sentOn } : {}),
+    trial: own?.trial ?? false,
+    ticks: own ? { ip: own.ip, dpa: own.dpa, sla: own.sla } : { ip: true, dpa: unit(`dpa:${m.id}`) < 0.4, sla: unit(`sla:${m.id}`) < 0.15 },
   };
 }
 

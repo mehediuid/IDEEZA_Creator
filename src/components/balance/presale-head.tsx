@@ -13,7 +13,8 @@ import { Download04Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { TestnetDemoBadge } from "@/components/ideeza";
 import { formatWhen } from "@/lib/wallet/idz";
-import { PRESALE, coinRateOf, countdownOf, formatPrice, formatUsd, presaleOpenAt, type Countdown, type PayCoin } from "@/lib/wallet/presale";
+import { PRESALE, coinRateOf, countdownOf, formatPrice, formatUsd, presaleEndOf, presaleStopLine, presaleStopOf, presaleStopWords, type Countdown, type PayCoin } from "@/lib/wallet/presale";
+import { usePresaleAdmin } from "@/lib/wallet/use-earn-stores";
 import type { Amount } from "@/lib/wallet/types";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +54,9 @@ const ROUND_UNITS: { key: keyof Countdown; name: string }[] = [
 ];
 
 export function PresaleHead({ headingId, now, raised }: { headingId: string; now: number; raised: Amount }) {
-  const open = presaleOpenAt(now);
+  const admin = usePresaleAdmin();
+  const stop = presaleStopOf(now, admin);
+  const endsAt = presaleEndOf(admin);
   return (
     <div className="flex flex-col gap-6 text-center">
       <div className="flex flex-col gap-1">
@@ -61,18 +64,20 @@ export function PresaleHead({ headingId, now, raised }: { headingId: string; now
           Buy $IDZ Token
         </h2>
         <p className="text-lg font-semibold leading-lg text-text-primary">
-          {open ? `In Presale Now! · ${PRESALE.round}` : `${PRESALE.round} has ended`}
+          {stop ? presaleStopWords(stop) : `In Presale Now! · ${PRESALE.round}`}
         </p>
       </div>
-      <CountdownBoxes ms={PRESALE.endsAt - now} label="until the price increase" units={ROUND_UNITS} />
+      <CountdownBoxes ms={endsAt - now} label="until the price increase" units={ROUND_UNITS} />
       <div className="flex flex-col gap-1">
         <p className="rounded-full bg-bg-subtle px-6 py-1 text-md font-medium uppercase leading-md text-text-primary">
           Until price increase
         </p>
         <p className="text-sm leading-sm text-text-secondary">
-          {open
-            ? `Then 1 $IDZ = ${formatPrice(PRESALE.nextPrice)}. ${PRESALE.round} ends ${whenWithZone(PRESALE.endsAt)}.`
-            : `It ended ${whenWithZone(PRESALE.endsAt)}. The next round opens at 1 $IDZ = ${formatPrice(PRESALE.nextPrice)}.`}
+          {stop === "paused"
+            ? `${presaleStopLine(stop)} It ends ${whenWithZone(endsAt)}.`
+            : !stop
+            ? `Then 1 $IDZ = ${formatPrice(PRESALE.nextPrice)}. ${PRESALE.round} ends ${whenWithZone(endsAt)}.`
+            : `It ended ${whenWithZone(endsAt)}. The next round opens at 1 $IDZ = ${formatPrice(PRESALE.nextPrice)}.`}
         </p>
       </div>
       <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-md font-medium uppercase leading-md text-text-brand">

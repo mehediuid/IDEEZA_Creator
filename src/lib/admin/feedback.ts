@@ -33,11 +33,12 @@ import { normalizeSentReports, type SentReport } from "../data/reports";
 import { KINDS, PRIORITY_OF, titleOf, type ReportImpact, type ReportKind } from "../support/problem-report";
 import { pageRefFor, placeLine } from "../support/page-context";
 import { unit } from "./dashboard-data";
-import { dayWords } from "./payroll-actions";
-import { ANCHOR, EMPTY_PROJECTS, projectsOf, type AdminProject } from "./projects";
+import { panelDayWords as dayWords } from "./words";
+import { EMPTY_PROJECTS, projectsOf, type AdminProject } from "./projects";
+import { SAMPLE_ANCHOR } from "./sample-day";
 import { EMPTY_PROVIDERS, providersOf, type ServiceProvider } from "./service-providers";
 import { EMPTY_STORE, usersOf, type AdminUser } from "./user-management";
-import { dayKey, type DayKey } from "../blog/date-range";
+import { addDays, dateOf, dayKey, type DayKey } from "../blog/date-range";
 
 export { dayWords };
 
@@ -118,15 +119,15 @@ export const withStatus = (s: FeedbackStore, id: string, status: FeedbackStatus)
 
 // ── The samples ──────────────────────────────────────────────────────────────
 
-const ANCHOR_MS = Date.UTC(2026, 11, 13, 9);
-const DAY_MS = 86_400_000;
+/** The newest report came in the day before the panel's sample day. */
+const NEWEST: DayKey = addDays(SAMPLE_ANCHOR, -1);
 
 let PROJECTS: AdminProject[] | null = null;
-const sampleProjects = () => (PROJECTS ??= projectsOf(EMPTY_PROJECTS, ANCHOR));
+const sampleProjects = () => (PROJECTS ??= projectsOf(EMPTY_PROJECTS, SAMPLE_ANCHOR));
 let USERS: AdminUser[] | null = null;
-const sampleUsers = () => (USERS ??= usersOf(EMPTY_STORE, ANCHOR).filter((u) => u.status === "active" || u.status === "inactive"));
+const sampleUsers = () => (USERS ??= usersOf(EMPTY_STORE, SAMPLE_ANCHOR).filter((u) => u.status === "active" || u.status === "inactive"));
 let PROVIDERS: ServiceProvider[] | null = null;
-const sampleProviders = () => (PROVIDERS ??= providersOf(EMPTY_PROVIDERS, ANCHOR).filter((p) => p.listed));
+const sampleProviders = () => (PROVIDERS ??= providersOf(EMPTY_PROVIDERS, SAMPLE_ANCHOR).filter((p) => p.listed));
 
 function userSender(id: string): Sender {
   const u = sampleUsers().find((x) => x.id === id);
@@ -162,9 +163,9 @@ const SEEDS: readonly Seed[] = [
     who: { user: "c8" },
     kind: "bug",
     impact: "blocked",
-    details: "Publishing the MIDI Glove fails at Sign and list. The wallet opens, I sign, and then it says the listing wasn't saved. I tried three times.",
-    where: { route: "/projects/p8", project: "p8" },
-    pics: ["p8"],
+    details: "Publishing the Climate Node fails at Sign and list. The wallet opens, I sign, and then it says the listing wasn't saved. I tried three times.",
+    where: { route: "/projects/p32", project: "p32" },
+    pics: ["p32"],
     daysBack: 0,
     status: "pending",
   },
@@ -315,7 +316,7 @@ const SEEDS: readonly Seed[] = [
     impact: "fyi",
     details: "The concept picture of my plant pot came out with the cable on the wrong side. The 3D Module has it right.",
     where: { route: "/ai/run" },
-    pics: ["p12:hub", "p32", "p2"],
+    pics: ["p12:hub", "p32", "p4:charger"],
     daysBack: 18,
     status: "complete",
   },
@@ -449,7 +450,7 @@ export function sampleFeedback(): Feedback[] {
   SAMPLES = SEEDS.map((s, i) => {
     const sender = "user" in s.who ? userSender(s.who.user) : providerSender(s.who.provider);
     // A working hour that day, 9:00–18:00, from the sample's place.
-    const at = ANCHOR_MS - s.daysBack * DAY_MS + Math.floor(unit(`feedback-hour-${i}`) * 9 * 60) * 60_000;
+    const at = dateOf(addDays(NEWEST, -s.daysBack)).getTime() + 9 * 3_600_000 + Math.floor(unit(`feedback-hour-${i}`) * 9 * 60) * 60_000;
     return {
       id: `sample-${i + 1}`,
       ref: refFor(i),

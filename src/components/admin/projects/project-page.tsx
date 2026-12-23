@@ -25,6 +25,7 @@ import { PartThumb } from "@/components/manufacturing/kit";
 import { PostToastProvider } from "@/components/innovations/toast";
 import { Breadcrumb } from "@/components/projects/details/breadcrumb";
 import { dayKey } from "@/lib/blog/date-range";
+import { reasonsGiven, reportsOf, takenDownBy, type AdminReport } from "@/lib/admin/reports";
 import {
   KIND_WORD,
   TYPE_LINE,
@@ -46,11 +47,14 @@ import {
   type ProjectStatus,
   type Restriction,
 } from "@/lib/admin/projects";
+import { chainNamesOf } from "@/lib/admin/chains";
 import { cn } from "@/lib/utils";
+import { useCollections, useNetworks } from "../chain/use-chain-stores";
 import { useToday } from "../dashboard/period";
 import { adminHref } from "../nav";
 import { MintWords, StatusBadge, useRestrictActions, type RestrictTarget } from "./project-parts";
 import { PROJECTS_HREF, PROJECTS_TITLE, productHref, projectHref, projectTarget } from "./projects-page";
+import { useAdminReports } from "../reports/use-admin-reports";
 import { useAdminProjects } from "./use-admin-projects";
 
 const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
@@ -86,13 +90,24 @@ export function AdminProductPage({ projectId, productId }: { projectId: string; 
 function useProjects() {
   const today = useToday();
   const api = useAdminProjects();
-  const rows = React.useMemo(() => (today && api.store ? projectsOf(api.store, today) : []), [today, api.store]);
+  const collections = useCollections().rows;
+  const networks = useNetworks().rows;
+  // The collection and the network read as they are called now on Blockchain Network's pages.
+  const rows = React.useMemo(
+    () =>
+      today && api.store
+        ? projectsOf(api.store, today).map((p) => (p.chain ? { ...p, chain: { ...p.chain, ...chainNamesOf(p.chain, collections, networks) } } : p))
+        : [],
+    [today, api.store, collections, networks],
+  );
   const { act, dialogs } = useRestrictActions({ today, setRestriction: api.setRestriction, restore: api.restore, keep: api.keep });
-  return { today, ready: !!today && !!api.store, rows, act, dialogs };
+  const reports = useAdminReports().store;
+  const cases = React.useMemo(() => (today && reports ? reportsOf(reports, today) : []), [today, reports]);
+  return { today, ready: !!today && !!api.store && !!reports, rows, cases, act, dialogs };
 }
 
 function ProjectView({ projectId }: { projectId: string }) {
-  const { ready, rows, act, dialogs } = useProjects();
+  const { ready, rows, cases, act, dialogs } = useProjects();
   const trail = (last: string) => <Breadcrumb trail={[{ label: PROJECTS_TITLE, href: PROJECTS_HREF }, { label: last }]} />;
   if (!ready) return <Loading trail={trail("Project details")} />;
   const p = projectOf(rows, projectId);
@@ -109,6 +124,7 @@ function ProjectView({ projectId }: { projectId: string }) {
       />
       <div className="flex flex-col gap-10">
         <RestrictNote status={p.status} r={p.restriction} what="project" onLift={() => act(target, "lift")} />
+        {p.status !== "removed" && <TakenDownNote by={takenDownBy(cases, p.id, null)} what="project" />}
         <Columns
           main={
             <>
@@ -133,7 +149,7 @@ function ProjectView({ projectId }: { projectId: string }) {
 }
 
 function ProductView({ projectId, productId }: { projectId: string; productId: string }) {
-  const { ready, rows, act, dialogs } = useProjects();
+  const { ready, rows, cases, act, dialogs } = useProjects();
   const p = ready ? projectOf(rows, projectId) : null;
   const trail = (last: string) => (
     <Breadcrumb
@@ -170,6 +186,7 @@ function ProductView({ projectId, productId }: { projectId: string; productId: s
         ) : (
           <RestrictNote status={status} r={own} what="product" onLift={() => act(target, "lift")} />
         )}
+        {p.status !== "removed" && status !== "removed" && <TakenDownNote by={takenDownBy(cases, p.id, x.id)} what="product" />}
         <Columns
           main={
             <>
@@ -249,6 +266,16 @@ function RestrictNote({
       }
     >
       {`Restricted on ${dayWords(r.on)}, locked with its progress, contributors and settings. It is removed from IDEEZA for good on ${dayWords(r.until)} unless you lift the restriction.`}
+    </Banner>
+  );
+}
+
+/** Off the Newsfeed by a report (Users › Reports), until its maker's appeal is approved. */
+function TakenDownNote({ by, what }: { by: AdminReport | null; what: "project" | "product" }) {
+  if (!by?.state.removed) return null;
+  return (
+    <Banner tone="info" title={`Removed from the Newsfeed on ${dayWords(dayKey(by.state.removed.at))}`}>
+      {`The ${by.source === "project" && what === "product" ? "project it is part of" : what} was reported for: ${reasonsGiven(by).join(", ")} (${by.id} on Users › Reports).`}
     </Banner>
   );
 }

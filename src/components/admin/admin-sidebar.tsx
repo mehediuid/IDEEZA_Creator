@@ -1,8 +1,8 @@
 "use client";
 
 // The Super Admin's sidebar. What it holds is the Figma's (Super Admin V2 › Super Admin nav 59:11164 +
-// Side Menu 59:12460): Search, the menu's rows in its order and sections, the counts on Messages and
-// Email, Connect Wallet, help, the bell with its count, and the Super Admin account. How it looks and
+// Side Menu 59:12460): Search, the menu's rows in its order and sections, the unread count on
+// Email, Connect Wallet, help, the bell, and the Super Admin account. How it looks and
 // works is the Creator panel's sidebar (components/dashboard/sidebar.tsx), owner 2026-12-13: "the
 // requirement from the Figma, the design in our style". So there is no top bar: the logo heads the
 // sidebar with the collapse button beside it, the 64 px rail shows the mark with the expand button
@@ -36,9 +36,8 @@ import {
 import { IdeezaLogo } from "@/components/brand/ideeza-logo";
 import { useDialogFocus } from "@/components/create/use-dialog-focus";
 import { Icon, type IconValue } from "@/components/dashboard/icon";
-import { useSidebarCollapsed } from "@/components/dashboard/sidebar-collapsed";
+import { useAdaptiveSidebar } from "@/components/dashboard/sidebar-collapsed";
 import { Avatar, Divider, Menu, SearchInput } from "@/components/ideeza";
-import { BellCount } from "@/components/notifications/notice-bell";
 import { useTheme } from "@/components/theme-provider";
 import { useWalletRequest } from "@/components/wallet/wallet-provider";
 import { demoAddress, makerId, shortAddress } from "@/lib/wallet/demo-wallet";
@@ -48,15 +47,13 @@ import { useAdminAccount } from "./account/use-admin-account";
 import { ADMIN_HELP, ADMIN_NAV, ADMIN_PROFILE, ADMIN_SETTINGS, ADMIN_NAV_LABELS, adminHref, filterAdminNav, type AdminNavItem } from "./nav";
 import { useInboxUnread } from "./email/use-unread";
 
-/** The bell's sample count, as the Figma draws it. */
-const NOTICES = 3;
 const SEARCH_ID = "admin-menu-search";
 
 const isOn = (pathname: string, slug: string) =>
   slug ? pathname === adminHref(slug) || pathname.startsWith(`${adminHref(slug)}/`) : pathname === adminHref("");
 
 export function AdminSidebar() {
-  const [collapsed, toggleCollapsed] = useSidebarCollapsed();
+  const { collapsed, toggle: toggleCollapsed, narrow } = useAdaptiveSidebar();
   // The page the drawer was opened on: a drawer is for getting somewhere, so arriving closes it.
   const pathname = usePathname();
   const [openOn, setOpenOn] = React.useState<string | null>(null);
@@ -67,7 +64,9 @@ export function AdminSidebar() {
       <MobileBar onOpenMenu={() => setOpenOn(pathname)} />
       <aside
         aria-label="Admin navigation"
+        data-admin-sidebar=""
         data-collapsed={collapsed}
+        data-narrow-open={narrow && !collapsed ? "" : undefined}
         className={cn(
           "hidden h-full shrink-0 flex-col border-r border-border bg-bg-page md:flex",
           collapsed ? "w-[var(--layout-sidebar-collapsed)]" : "w-[var(--layout-sidebar)]",
@@ -161,9 +160,8 @@ function MobileBar({ onOpenMenu }: { onOpenMenu: () => void }) {
       >
         <IdeezaLogo height={24} decorative className="shrink-0" />
       </Link>
-      <Link href={adminHref("notification")} aria-label={`Notifications, ${NOTICES} new`} title="Notifications" className={PHONE_BUTTON}>
+      <Link href={adminHref("notification")} aria-label="Notifications" title="Notifications" className={PHONE_BUTTON}>
         <Icon icon={Notification03Icon} />
-        <BellCount count={NOTICES} className="right-1 top-1" />
       </Link>
     </div>
   );
@@ -356,9 +354,9 @@ function NavSubRow({ item }: { item: AdminNavItem }) {
 }
 
 /** A page's row. A row the Figma draws with a chevron but whose rows aren't drawn yet (Finance, Investor…)
- *  opens its page and keeps the chevron. Messages and Email carry their count, a dot on the rail. */
+ *  opens its page and keeps the chevron. Email carries its unread count, a dot on the rail; Messages gets one when its page is built. */
 function NavRow({ item, collapsed }: { item: AdminNavItem; collapsed: boolean }) {
-  return item.slug === "email" ? <EmailNavRow item={item} collapsed={collapsed} /> : <PageRow item={item} collapsed={collapsed} count={item.count ?? 0} />;
+  return item.slug === "email" ? <EmailNavRow item={item} collapsed={collapsed} /> : <PageRow item={item} collapsed={collapsed} count={0} />;
 }
 
 /** Email's row counts the Inbox's unread mail (Email's own record), not a sample number. */
@@ -429,9 +427,8 @@ function Footer({ collapsed, inDrawer }: { collapsed: boolean; inDrawer: boolean
     </Link>
   );
   const bell = inDrawer ? null : (
-    <Link href={adminHref("notification")} aria-label={`Notifications, ${NOTICES} new`} title="Notifications" className={FOOTER_BUTTON}>
+    <Link href={adminHref("notification")} aria-label="Notifications" title="Notifications" className={FOOTER_BUTTON}>
       <Icon icon={Notification03Icon} />
-      <BellCount count={NOTICES} className="-right-3 -top-3" />
     </Link>
   );
   return (

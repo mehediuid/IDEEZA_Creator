@@ -17,6 +17,7 @@
 //   Case manager and Status. Under 1024 px it goes above the conversation.
 
 import * as React from "react";
+import type { DayKey } from "@/lib/blog/date-range";
 import Link from "next/link";
 import { JusticeScale01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
@@ -112,7 +113,7 @@ function CaseView({ caseId }: { caseId: string }) {
             <DetailsPanel c={c} onSend={(text) => send(c, text)} />
           </div>
           <div className="order-1 min-w-0 [@container(min-width:1024px)]:order-2">
-            <InfoPanel c={c} />
+            <InfoPanel c={c} today={today} />
           </div>
         </div>
       </div>
@@ -220,9 +221,9 @@ function Composer({ c, onSend }: { c: AdminDispute; onSend: (text: string) => bo
 
 // ── Dispute information (the Figma's right card) ─────────────────────────────
 
-function InfoPanel({ c }: { c: AdminDispute }) {
+function InfoPanel({ c, today }: { c: AdminDispute; today: DayKey }) {
   const opener = personOf(c, c.openedBy);
-  const note = statusNoteOf(c);
+  const note = statusNoteOf(c, today);
   const amount = c.minutes ? `${usd(c.amountCents)} · ${hoursWords(c.minutes)}` : usd(c.amountCents);
   const opened = new Date(c.openedAt);
   const rows: [React.ReactNode, React.ReactNode][] = [

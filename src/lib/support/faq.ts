@@ -101,7 +101,7 @@ export const FAQS: readonly FaqItem[] = [
   {
     id: "shipping",
     q: "How does shipping work?",
-    a: "Nothing ships yet. Physical copies can be listed and sold on the marketplace in the testnet demo, but no checkout sends a physical item to anyone.",
+    a: "Buying a Physical NFT doesn't ship anything by itself: it gives you the files and the units to have the product made. To have it made, use Send to manufacturing on the website: the manufacturer ships the order to your address, and IDEEZA holds your payment until you confirm the delivery. In this testnet demo no factory makes or sends anything.",
   },
   {
     id: "where-kept",

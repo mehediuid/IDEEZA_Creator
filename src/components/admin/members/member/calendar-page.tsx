@@ -20,7 +20,7 @@ import { Icon } from "@/components/dashboard/icon";
 import { Badge, IconButton, Page, PageHeader, Skeleton, StateCard, buttonVariants } from "@/components/ideeza";
 import { Breadcrumb } from "@/components/projects/details/breadcrumb";
 import { dayLabel, monthGrid, monthLabel, monthOf, shiftMonth, type DayKey, type Month } from "@/lib/blog/date-range";
-import { holidayOf } from "@/lib/admin/payroll";
+import { holidayOf, type World } from "@/lib/admin/payroll";
 import { memberSettingsOn } from "@/lib/admin/staff-tracking";
 import { CALENDAR_WORD, calendarDayOf, type CalendarKind } from "@/lib/admin/member-activity";
 import { cn } from "@/lib/utils";
@@ -104,7 +104,7 @@ function CalendarView({ memberId }: { memberId: string }) {
   return (
     <>
       <PageHeader breadcrumb={trailOf(m.id)} title={TITLE} description={`${m.name} · ${m.id}`} meta={<Badge tone="neutral">Sample activity</Badge>} />
-      <MonthCard m={m} month={month} onMonth={setMonth} first={first} last={last} today={data.today} nowMin={data.nowMin} tracking={data.tracking} />
+      <MonthCard m={m} month={month} onMonth={setMonth} first={first} last={last} today={data.today} nowMin={data.nowMin} tracking={data.tracking} world={data.staff!.world} />
     </>
   );
 }
@@ -118,6 +118,7 @@ function MonthCard({
   today,
   nowMin,
   tracking,
+  world,
 }: {
   m: MemberView;
   month: Month;
@@ -127,6 +128,7 @@ function MonthCard({
   today: DayKey;
   nowMin: number;
   tracking: ReturnType<typeof useMemberData>["tracking"];
+  world: World;
 }) {
   const weeks = React.useMemo(() => monthGrid(month), [month]);
   const canPrev = beforeMonth(first, month);
@@ -189,7 +191,7 @@ function MonthCard({
             {weeks.map((week) => (
               <tr key={week[0].key}>
                 {week.map((g) => (
-                  <DayCell key={g.key} m={m} day={g.key} n={g.day} inMonth={g.inMonth} today={today} nowMin={nowMin} tracking={tracking} />
+                  <DayCell key={g.key} m={m} day={g.key} n={g.day} inMonth={g.inMonth} today={today} nowMin={nowMin} tracking={tracking} world={world} />
                 ))}
               </tr>
             ))}
@@ -208,6 +210,7 @@ function DayCell({
   today,
   nowMin,
   tracking,
+  world,
 }: {
   m: MemberView;
   day: DayKey;
@@ -216,8 +219,9 @@ function DayCell({
   today: DayKey;
   nowMin: number;
   tracking: ReturnType<typeof useMemberData>["tracking"];
+  world: World;
 }) {
-  const c = calendarDayOf(tracking, m, day, today, nowMin);
+  const c = calendarDayOf(tracking, m, day, today, nowMin, world);
   // Today is still going: it isn't judged against the minimum until it's over (unless it's already met).
   const going = day === today && c.kind === "under";
   const tracked = c.kind === "met" || c.kind === "under" || c.kind === "half";

@@ -40,31 +40,40 @@ import {
   countWords,
   moneyWords,
   peopleCard,
+  orderStatesIn,
   pointsOf,
   projectsCard,
-  seriesOf,
   shortWords,
   slicesOf,
+  sumOf,
   teamCard,
   tilesOf,
+  valuesOf,
+  LAUNCH,
   type MetricKey,
   type PartsFigures,
   type Period,
 } from "@/lib/admin/dashboard-data";
-import { revenueSinceLaunchOf } from "@/lib/admin/finance-data";
-import { BASE_WORLD, employeesCard, staffOf } from "@/lib/admin/payroll";
+import { revenueSinceLaunchIn } from "@/lib/admin/books";
+import { investorBookOf } from "@/lib/admin/investor-contacts";
+import { investorTotalsOf } from "@/lib/admin/investors-data";
+import { nftsListedIn, nftsSoldIn } from "@/lib/admin/market-ledger";
+import { BASE_WORLD, employeesCard, staffOf, type World } from "@/lib/admin/payroll";
 import { worldOf } from "@/lib/admin/payroll-actions";
 import { staffOn } from "@/lib/admin/staff";
+import type { WorkStore } from "@/lib/admin/staff-edits";
 import { taskStatesOf, workBookOf } from "@/lib/admin/staff-work";
 import { presenceOf } from "@/lib/admin/work-day";
 import { usePayroll, useWorkStore } from "@/components/admin/members/use-members";
-import type { DayKey } from "@/lib/blog/date-range";
+import { addDays, type DayKey, type DayRange } from "@/lib/blog/date-range";
+import { useBooks, type Books } from "../finance/journal/use-journal";
+import { useInvestorContacts } from "../investors/use-investor-contacts";
 import { adminHref } from "../nav";
 import { CashflowCard } from "./cashflow";
 import { AreaChart, BarChart, BarList, Legend, SERIES, type ChartSeries } from "./charts";
 import {
   CARD,
-  comparedWords,
+  comparisonOf,
   DashboardHeader,
   Figure,
   Head,
@@ -84,10 +93,11 @@ import { tokenDynamicsOf } from "@/lib/admin/token-dashboard";
 export function DashboardPage() {
   const today = useToday();
   const [period, setPeriod] = usePeriodInAddress();
+  const books = useBooks();
   return (
     <Page>
       <DashboardHeader title="Dashboard" period={period} onPeriod={setPeriod} today={today} />
-      {today ? <Cards today={today} period={period} /> : <Loading />}
+      {today && books ? <Cards today={today} period={period} books={books} /> : <Loading />}
     </Page>
   );
 }
@@ -106,7 +116,7 @@ function Loading() {
   );
 }
 
-function Cards({ today, period }: { today: DayKey; period: Period }) {
+function Cards({ today, period, books }: { today: DayKey; period: Period; books: Books }) {
   // IDEEZA's team is Payroll's staff: everyone working today (Finance › Payroll › Employee Salaries), with
   // anyone Members Manage hired or removed; the teams are Members Manage › Teams'.
   const payroll = usePayroll();
@@ -120,7 +130,15 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
   }, [today, world, work.store]);
   const t = React.useMemo(() => tilesOf(today), [today]);
   // Everything IDEEZA has earned since launch: Finance Analytics' revenue, so the two pages agree.
-  const revenue = React.useMemo(() => revenueSinceLaunchOf(today), [today]);
+  const revenue = React.useMemo(() => revenueSinceLaunchIn(books), [books]);
+  // Investor › Analytics' totals, with the investors added or changed on Investor › Contact.
+  const contacts = useInvestorContacts().store;
+  const investors = React.useMemo(() => investorTotalsOf(today, contacts ? investorBookOf(contacts, today) : undefined), [today, contacts]);
+  // Every NFT put on the Marketplace: NFT Marketplace's Total Listings.
+  const nfts = React.useMemo(() => {
+    const value = nftsListedIn({ from: LAUNCH, to: today }, today);
+    return { value, change: changeOf(value, nftsListedIn({ from: LAUNCH, to: addDays(today, -30) }, today)) };
+  }, [today]);
   return (
     <div className="flex flex-col gap-[var(--layout-gutter)]">
       <Totals
@@ -136,7 +154,7 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
         <PeopleCard title="User" kind="user" today={today} period={period} />
         <PeopleCard title="Freelancer" kind="freelancer" today={today} period={period} />
         <PeopleCard title="Manufacturer" kind="manufacturer" today={today} period={period} />
-        <EmployeesCard today={today} />
+        <EmployeesCard today={today} world={world} />
       </div>
       <div className={ONE_TWO}>
         <ProjectsCard today={today} period={period} />
@@ -151,21 +169,17 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
         />
       </div>
       <div className={PAIR}>
-        <BarsCard title="NFT Product Sales" today={today} period={period} series={[["NFTs sold", "nftSales"]]} />
+        <BarsCard title="NFT Product Sales" today={today} period={period} series={NFT_SERIES} />
         <BarsCard
           title="Service Provider Dynamics"
           today={today}
           period={period}
           totalLabel="Total Orders"
           stacked
-          series={[
-            ["Active Order", "ordersActive"],
-            ["Pending Order", "ordersPending"],
-            ["Complete Order", "ordersComplete"],
-          ]}
+          series={ORDER_SERIES}
         />
         <TokenDynamicsCard today={today} period={period} />
-        <CashflowCard today={today} period={period} />
+        <CashflowCard books={books} period={period} />
       </div>
 
       <Totals
@@ -200,18 +214,18 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
         ]}
       />
       <div className={QUAD}>
-        <TeamCard title="Technician Activity" kind="technician" today={today} period={period} unit="tasks" />
-        <TeamCard title="Employee Activity" kind="employee" today={today} period={period} unit="employees" employees={staff.employees} />
-        <TeamCard title="Task Completion Rate" kind="tasks" today={today} period={period} unit="tasks" />
-        <TeamCard title="Report Activities" kind="reports" today={today} period={period} unit="reports" />
+        <TeamCard world={world} work={work.store} title="Technician Activity" kind="technician" today={today} period={period} unit="tasks" />
+        <TeamCard world={world} work={work.store} title="Employee Activity" kind="employee" today={today} period={period} unit="employees" employees={staff.employees} />
+        <TeamCard world={world} work={work.store} title="Task Completion Rate" kind="tasks" today={today} period={period} unit="tasks" />
+        <TeamCard world={world} work={work.store} title="Report Activities" kind="reports" today={today} period={period} unit="reports" />
       </div>
 
       <Totals
         label="Investors and users"
         items={[
-          { label: "Total Investor", value: countWords(t.investors.value), change: t.investors.change, note: SINCE_LAUNCH_MONTH },
-          { label: "Fund Receive", value: moneyWords(t.funds.value), change: t.funds.change, note: SINCE_LAUNCH_MONTH },
-          { label: "Total NFT asset", value: countWords(t.nftAssets.value), change: t.nftAssets.change, note: SINCE_LAUNCH_MONTH },
+          { label: "Total Investor", value: countWords(investors.total), change: investors.totalChange, note: SINCE_LAUNCH_MONTH },
+          { label: "Fund Receive", value: moneyWords(investors.raised.value), change: investors.raised.change, note: SINCE_LAUNCH_MONTH },
+          { label: "Total NFT asset", value: countWords(nfts.value), change: nfts.change, note: SINCE_LAUNCH_MONTH },
           { label: "Total user", value: countWords(t.users.value), change: t.users.change, note: SINCE_LAUNCH_MONTH },
         ]}
       />
@@ -224,11 +238,11 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
 function ProjectsCard({ today, period }: { today: DayKey; period: Period }) {
   const id = React.useId();
   const card = React.useMemo(() => projectsCard(period, today), [period, today]);
-  const { against } = React.useMemo(() => comparedOf(period, today), [period, today]);
+  const c = React.useMemo(() => comparisonOf(period, today), [period, today]);
   return (
     <section aria-labelledby={id} className={CARD}>
       <Head id={id} title="Total Projects Created" />
-      <Figure value={countWords(card.value)} change={card.change} against={against} note={comparedWords(against)} />
+      <Figure value={countWords(card.value)} change={c.hideChange ? undefined : card.change} against={c.against} note={c.words} />
       <BarList label="Projects created in the period, by status" rows={card.bars} unit="projects" />
     </section>
   );
@@ -237,7 +251,7 @@ function ProjectsCard({ today, period }: { today: DayKey; period: Period }) {
 function PeopleCard({ title, kind, today, period }: { title: string; kind: "user" | "freelancer" | "manufacturer"; today: DayKey; period: Period }) {
   const id = React.useId();
   const card = React.useMemo(() => peopleCard(kind, period, today), [kind, period, today]);
-  const { against } = React.useMemo(() => comparedOf(period, today), [period, today]);
+  const c = React.useMemo(() => comparisonOf(period, today), [period, today]);
   // The User card opens Users › User Analytics, which reads the same people deeper (D10), in the same period.
   const head =
     kind === "user" ? (
@@ -246,14 +260,14 @@ function PeopleCard({ title, kind, today, period }: { title: string; kind: "user
       </NextLink>
     ) : undefined;
   return (
-    <PartsCard id={id} title={title} card={card} against={against} note={comparedWords(against)} unit={kind === "user" ? "users" : `${kind}s`} head={head} />
+    <PartsCard id={id} title={title} card={card} against={c.against} hideChange={c.hideChange} note={c.words} unit={kind === "user" ? "users" : `${kind}s`} head={head} />
   );
 }
 
 /** The head count today, against a month ago: the period doesn't change it. */
-function EmployeesCard({ today }: { today: DayKey }) {
+function EmployeesCard({ today, world }: { today: DayKey; world: World }) {
   const id = React.useId();
-  const card = React.useMemo(() => employeesCard(today), [today]);
+  const card = React.useMemo(() => employeesCard(today, world), [today, world]);
   return <PartsCard id={id} title="Total Employees" card={card} against="a month ago" note="Today, compared with a month ago" unit="employees" />;
 }
 
@@ -262,15 +276,15 @@ function EmployeesCard({ today }: { today: DayKey }) {
  *  at the end of the period; Employee Activity splits everyone's working days in it into Present, On Leave
  *  (paid leave) and Absent (unpaid leave), as Finance › Payroll's payslips have them. Report Activities
  *  stays the Dashboard's own. */
-function teamFiguresOf(kind: "technician" | "employee" | "tasks" | "reports", period: Period, today: DayKey, employees: number): PartsFigures {
+function teamFiguresOf(kind: "technician" | "employee" | "tasks" | "reports", period: Period, today: DayKey, employees: number, world: World, work: WorkStore | null): PartsFigures {
   if (kind === "reports") return teamCard(kind, period, today, employees);
   const { now, before } = comparedOf(period, today);
   if (kind === "employee") {
-    const p = presenceOf(now.from, now.to > today ? today : now.to);
+    const p = presenceOf(now.from, now.to > today ? today : now.to, world);
     return { value: employees, change: 0, slices: slicesOf([["Present", p.present], ["On Leave", p.leave], ["Absent", p.absent]]) };
   }
-  const book = workBookOf(today);
-  const states = (r: { from: DayKey; to: DayKey }) => taskStatesOf(book, r.from, r.to, kind === "technician");
+  const book = workBookOf(today, world);
+  const states = (r: { from: DayKey; to: DayKey }) => taskStatesOf(book, r.from, r.to, kind === "technician", work);
   const n = states(now);
   const b = states(before);
   const total = (x: typeof n) => x.done + x.progress + x.overdue + x.waiting;
@@ -282,6 +296,8 @@ function teamFiguresOf(kind: "technician" | "employee" | "tasks" | "reports", pe
 }
 
 function TeamCard({
+  world,
+  work,
   title,
   kind,
   today,
@@ -289,6 +305,8 @@ function TeamCard({
   unit,
   employees = 0,
 }: {
+  world: World;
+  work: WorkStore | null;
   title: string;
   kind: "technician" | "employee" | "tasks" | "reports";
   today: DayKey;
@@ -297,15 +315,28 @@ function TeamCard({
   employees?: number;
 }) {
   const id = React.useId();
-  const card = React.useMemo(() => teamFiguresOf(kind, period, today, employees), [kind, period, today, employees]);
-  const { against } = React.useMemo(() => comparedOf(period, today), [period, today]);
+  const card = React.useMemo(() => teamFiguresOf(kind, period, today, employees, world, work), [kind, period, today, employees, world, work]);
+  const c = React.useMemo(() => comparisonOf(period, today), [period, today]);
   // Employee Activity is everyone on an average working day: there is no change to show.
   return kind === "employee" ? (
     <PartsCard id={id} title={title} card={card} hideChange note="On an average working day" unit={unit} />
   ) : (
-    <PartsCard id={id} title={title} card={card} against={against} note={comparedWords(against)} unit={unit} />
+    <PartsCard id={id} title={title} card={card} against={c.against} hideChange={c.hideChange} note={c.words} unit={unit} />
   );
 }
+
+/** A bar's figure: a sample metric, or a count from another page's records. */
+type BarSource = MetricKey | ((r: DayRange, today: DayKey) => number);
+/** NFTs sold: Purchase History's own sales. */
+const NFT_SERIES: [string, BarSource][] = [["NFTs sold", nftsSoldIn]];
+/** Service providers' orders by the day they came, each where it stands today: the tiles' own states. */
+const ORDER_SERIES: [string, BarSource][] = [
+  ["Active Order", (r, today) => orderStatesIn(r, today).inProgress],
+  ["Pending Order", (r, today) => orderStatesIn(r, today).pending],
+  ["Complete Order", (r, today) => orderStatesIn(r, today).complete],
+  ["Rejected Order", (r, today) => orderStatesIn(r, today).rejected],
+];
+const barIn = (source: BarSource, r: DayRange, today: DayKey) => (typeof source === "function" ? source(r, today) : sumOf(source, r, today));
 
 function BarsCard({
   title,
@@ -318,22 +349,29 @@ function BarsCard({
   title: string;
   today: DayKey;
   period: Period;
-  series: [string, MetricKey][];
+  series: [string, BarSource][];
   stacked?: boolean;
   totalLabel?: string;
 }) {
   const id = React.useId();
   const buckets = React.useMemo(() => bucketsOf(period, today), [period, today]);
   const data: ChartSeries[] = React.useMemo(
-    () => seriesOf(series, buckets, today).map((s, i) => ({ ...s, color: SERIES[i] })),
+    () =>
+      series.map(([label, source], i) => ({
+        label,
+        values: typeof source === "function" ? buckets.map((b) => source(b.range, today)) : valuesOf(source, buckets, today),
+        color: SERIES[i],
+      })),
     [series, buckets, today],
   );
-  const total = totalLabel ? sum(data.map((s) => sum(s.values))) : null;
+  // The whole period's own figures, not its rounded bars added up.
+  const totals = React.useMemo(() => series.map(([, source]) => barIn(source, comparedOf(period, today).now, today)), [series, period, today]);
+  const total = totalLabel ? sum(totals) : null;
   return (
     <section aria-labelledby={id} className={CARD}>
       <Head id={id} title={title} />
       {total !== null && totalLabel && <Figure value={countWords(total)} note={totalLabel} />}
-      {data.length > 1 && <Legend items={data.map((s) => ({ label: s.label, color: s.color, value: countWords(sum(s.values)) }))} />}
+      {data.length > 1 && <Legend items={data.map((s, i) => ({ label: s.label, color: s.color, value: countWords(totals[i]) }))} />}
       <BarChart label={title} buckets={buckets} series={data} stacked={stacked} />
     </section>
   );

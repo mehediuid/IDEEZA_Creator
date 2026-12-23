@@ -16,6 +16,8 @@
 // frames). Prototype only: lib/admin/reports.ts.
 
 import * as React from "react";
+import { userTotalsOf } from "@/lib/admin/users-data";
+import { sampleWords } from "@/lib/admin/words";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Flag01Icon } from "@hugeicons/core-free-icons";
@@ -181,7 +183,8 @@ function useReportInAddress() {
 
 // ── The page ─────────────────────────────────────────────────────────────────
 
-const HEADER = <PageHeader title="Reports" meta={<Badge tone="neutral">Sample reports</Badge>} />;
+/** The badge says how many of the platform's reports the samples are. */
+const headerOf = (words = "Sample reports") => <PageHeader title="Reports" meta={<Badge tone="neutral">{words}</Badge>} />;
 
 function Reports() {
   const today = useToday();
@@ -201,13 +204,14 @@ function Reports() {
   const columns = React.useMemo(() => columnsOf((c) => address.open(c.id)), [address]);
 
   if (!today || !store) return <Loading />;
+  const sample = sampleWords(rows.reduce((n, c) => n + c.reports.length, 0), "reports", userTotalsOf(today).reports);
 
   const details = address.id ? reportOf(rows, address.id) : null;
 
   if (rows.length === 0) {
     return (
       <>
-        {HEADER}
+        {headerOf(sample)}
         <div className="flex justify-center py-32">
           <StateCard tone="empty" icon={<Icon icon={Flag01Icon} size={32} />} title="No reports yet" body="Reports show here once someone reports a project, product, blog, comment, message or profile." />
         </div>
@@ -217,7 +221,7 @@ function Reports() {
 
   return (
     <>
-      {HEADER}
+      {headerOf(sample)}
       <div className="flex flex-col gap-8">
         <Toolbar filters={filters} onFilters={setFilters} />
         {shown.length > 0 ? (
@@ -307,7 +311,7 @@ function Toolbar({ filters, onFilters }: { filters: ReportFilters; onFilters: (f
 function Loading() {
   return (
     <>
-      {HEADER}
+      {headerOf()}
       <div aria-busy="true" aria-label="Loading reports" className="flex flex-col gap-8">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <Skeleton className="h-[40px] w-full max-w-[320px] rounded-lg" />

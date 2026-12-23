@@ -13,6 +13,9 @@
 // do is kept in this browser (lib/admin/user-management.ts).
 
 import * as React from "react";
+import { tilesOf } from "@/lib/admin/dashboard-data";
+import { sampleWords } from "@/lib/admin/words";
+import { useBlogCountSources } from "../blog/use-blog-count";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CheckmarkBadge01Icon, MoreVerticalIcon, PlusSignIcon, UserMultipleIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
@@ -177,14 +180,18 @@ function Management() {
   const [filters, setFilters] = React.useState<Filters>(NO_FILTERS);
   const [dialog, setDialog] = React.useState<Dialog | null>(null);
 
-  const rows = React.useMemo(() => (today && store ? usersOf(store, today) : []), [today, store]);
+  const blogs = useBlogCountSources();
+  const rows = React.useMemo(() => (today && store && blogs ? usersOf(store, today, blogs) : []), [today, store, blogs]);
   const shown = React.useMemo(() => filterUsers(rows, filters), [rows, filters]);
   const { page, setPage, pageCount, pageRows } = usePaged(shown, `${filters.q}|${filters.plan}|${filters.status}|${filters.type}`);
 
   const openInvite = () => setDialog({ kind: "invite" });
-  const header = <PageHeader title="User Management" meta={<Badge tone="neutral">Sample users</Badge>} actions={<InviteButton onClick={openInvite} />} />;
 
-  if (!today || !store) return <Loading />;
+  if (!today || !store || !blogs) return <Loading />;
+
+  // The accounts, not the invitations, of everyone with one.
+  const sample = sampleWords(rows.filter((u) => u.status !== "invited").length, "users", tilesOf(today).users.value);
+  const header = <PageHeader title="User Management" meta={<Badge tone="neutral">{sample}</Badge>} actions={<InviteButton onClick={openInvite} />} />;
 
   const byId = (id: string) => rows.find((u) => u.id === id) ?? null;
   const target = dialog && dialog.kind !== "invite" ? byId(dialog.id) : null;
@@ -379,7 +386,7 @@ function Toolbar({ filters, onFilters }: { filters: Filters; onFilters: (f: Filt
         aria-label="Search by name or email"
         containerClassName="min-w-0 w-full [@container(min-width:560px)]:w-[320px]"
       />
-      <div className="grid w-full grid-cols-1 gap-4 [@container(min-width:560px)]:grid-cols-3 [@container(min-width:1080px)]:flex [@container(min-width:1080px)]:w-auto">
+      <div className="grid w-full grid-cols-2 gap-4 [&>*:nth-child(3)]:col-span-2 [@container(min-width:560px)]:grid-cols-3 [@container(min-width:560px)]:[&>*:nth-child(3)]:col-span-1 [@container(min-width:1080px)]:flex [@container(min-width:1080px)]:w-auto">
         <SelectMenu<PlanName | "all"> value={filters.plan} onChange={(v) => set("plan", v)} options={PLAN_FILTER} placeholder="Plan" ariaLabel="Plan" className="[@container(min-width:1080px)]:w-[168px]" />
         <SelectMenu<UserStatus | "all"> value={filters.status} onChange={(v) => set("status", v)} options={STATUS_FILTER} placeholder="Status" ariaLabel="Status" className="[@container(min-width:1080px)]:w-[184px]" />
         <SelectMenu<UserType | "all"> value={filters.type} onChange={(v) => set("type", v)} options={TYPE_FILTER} placeholder="User type" ariaLabel="User type" className="[@container(min-width:1080px)]:w-[184px]" />

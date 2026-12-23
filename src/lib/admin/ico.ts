@@ -6,9 +6,13 @@
 //  - IDZ Seed Sale on Mumbai (Jan to Jun 2025), IDZ Community Sale on Base Sepolia (Jun 2025 to May 2026),
 //    both over; Sale For Promotion on Base Sepolia, the creator side's presale (Round 1 at the one IDZ
 //    price, ending when it ends); Amoy Pilot Sale, paused since 5 Dec 2026.
-//  - What was bought each day is the Dashboard's "$IDZ Token Dynamics" Purchased (`idzPurchased`), shared
-//    out among the campaigns selling that day; what IDEEZA put into the contracts is its Deployed
-//    (`idzDeployed`). So both pages show one set of numbers.
+//  - What the samples sold each day, and what IDEEZA put into their contracts, follow `idzPurchased` and
+//    `idzDeployed` (dashboard-data.ts), shared out among the campaigns. The Dashboard's "$IDZ Token
+//    Dynamics" adds up these records, so both pages show one set of numbers. A contract is never filled
+//    past what its campaign may sell.
+//  - A campaign sells only while it is open: from its start to its end (or its close), not while it is
+//    paused, its purchases are switched off, no phase is Active or its network is Inactive. What the admin
+//    changes counts from that moment: what was bought before stays as it was, at the price it was bought at.
 //  - Buyers are sample people (`personOf`), some invited by another buyer's referral link (5 % of what the
 //    friend buys, in points, 1 point = 1 IDZ, approved by IDEEZA once the lock-up ends).
 // The admin's own changes (a campaign made or edited, paused, closed, deleted; phases; whitelist wallets;
@@ -17,11 +21,12 @@
 // Relative imports only (node:test loads this).
 
 import { addDays, type DayKey } from "../blog/date-range";
-import { PRESALE } from "../wallet/presale";
+import { PRESALE, type PresaleAdmin } from "../wallet/presale";
 import { demoAddress, makerId } from "../wallet/demo-wallet";
-import { dayValue, LAUNCH } from "./dashboard-data";
+import { dayValue } from "./dashboard-data";
 import { mix, personOf } from "./income";
-import { addressOf, allocationOf, coinIdOfNetwork, DAY_MS, IDEEZA_TREASURY, IDZ_PRICE, momentOn, fieldsOf, txOf } from "./tokens";
+import { inOffTime, type OffTime } from "./chains";
+import { addressOf, allocationOf, coinIdOfNetwork, DAY_MS, IDEEZA_TREASURY, IDZ_PRICE, momentOn, fieldsOf, txOf, USD_RATES } from "./tokens";
 
 // ── Campaigns and phases ──────────────────────────────────────────────────────
 
@@ -53,6 +58,9 @@ export type IcoCampaign = {
   endAt: number;
   /** Lockup Ended: buyers claim their IDZ from here. */
   lockupAt: number;
+  /** The creator side's presale unlocks each purchase this long after it, not all on one day; `lockupAt` is
+   *  then when the last one can unlock. */
+  lockMs?: number | null;
   purchaseEnabled: boolean;
   pausedAt: number | null;
   /** Close Contract: the sale stopped for good before its end. */
@@ -62,7 +70,17 @@ export type IcoCampaign = {
   referPct: number;
   createdAt: number;
   sample: boolean;
+  /** Pauses that are over: [from, resumed]. (`pausedAt` is the one that isn't.) */
+  pauses?: OffTime[];
+  /** Times Purchase Enabled was off; the last one open (null) while it is. */
+  purchaseOffs?: OffTime[];
+  /** What was on sale from when, once the admin changed the phases: the Active phase (null = none) and its
+   *  prices. Before the first line the sample's own phases sold. */
+  phaseLog?: PhaseMark[];
+  /** When its network was Inactive on Blockchain Network (read from there, never kept here). */
+  networkOffs?: OffTime[];
 };
+export type PhaseMark = { at: number; phaseId: string | null; general: number; whitelist: number };
 
 const phase = (id: string, name: string, currency: string, general: number, whitelist: number, from: DayKey, active = false): IcoPhase => ({
   id,
@@ -130,7 +148,9 @@ export const SAMPLE_ICO: readonly IcoCampaign[] = [
     maxSale: 0,
     startAt: momentOn("2026-06-01", 10),
     endAt: PRESALE.endsAt,
-    lockupAt: momentOn("2027-01-31", 23, 59),
+    // The creator side's own terms: each purchase unlocks PRESALE.lockMs after it.
+    lockupAt: PRESALE.endsAt + PRESALE.lockMs,
+    lockMs: PRESALE.lockMs,
     purchaseEnabled: true,
     pausedAt: null,
     closedAt: null,
@@ -188,6 +208,8 @@ export type IcoStore = {
   refer: Record<string, { decision: ReferDecision; at: number }>;
   /** ICO Refer rows taken off the list. */
   referDeleted: number[];
+  /** When networks were Inactive, by network id: read from Blockchain Network (withNetworkOffs), never kept. */
+  networkOffs?: Record<string, OffTime[]>;
 };
 export const ICO_KEY = "ideeza:admin:tokens:ico";
 export const EMPTY_ICO: IcoStore = { v: 1, saved: {}, deleted: [], whitelistAdded: {}, whitelistRemoved: {}, deposits: [], tokenWithdrawals: [], paymentWithdrawals: [], refer: {}, referDeleted: [] };
@@ -210,7 +232,20 @@ function campaignIn(x: unknown): IcoCampaign | null {
     isNum(x.lockupAt) && typeof x.purchaseEnabled === "boolean" && (x.pausedAt === null || isNum(x.pausedAt)) && (x.closedAt === null || isNum(x.closedAt)) &&
     Array.isArray(x.phases) && isNum(x.referPct) && isNum(x.createdAt);
   if (!ok) return null;
-  return { ...(x as IcoCampaign), phases: (x.phases as unknown[]).map(phaseIn).filter((p): p is IcoPhase => !!p), sample: x.sample === true };
+  const offs = (v: unknown): OffTime[] => (Array.isArray(v) ? v.filter((o): o is OffTime => Array.isArray(o) && isNum(o[0]) && (o[1] === null || isNum(o[1]))) : []);
+  const marks = (Array.isArray(x.phaseLog) ? x.phaseLog : []).filter(
+    (m): m is PhaseMark => isDict(m) && isNum(m.at) && (m.phaseId === null || isStr(m.phaseId)) && isNum(m.general) && isNum(m.whitelist),
+  );
+  return {
+    ...(x as IcoCampaign),
+    phases: (x.phases as unknown[]).map(phaseIn).filter((p): p is IcoPhase => !!p),
+    sample: x.sample === true,
+    lockMs: isNum(x.lockMs) ? x.lockMs : null,
+    pauses: offs(x.pauses),
+    purchaseOffs: offs(x.purchaseOffs),
+    phaseLog: marks,
+    networkOffs: undefined,
+  };
 }
 function moveIn(x: unknown): TokenMove | null {
   return isDict(x) && isStr(x.id) && isStr(x.campaignId) && isNum(x.amount) && x.amount > 0 && isStr(x.wallet) && isStr(x.tx) && isNum(x.at) ? (x as TokenMove) : null;
@@ -251,8 +286,11 @@ export function icoCampaignsOf(s: IcoStore): IcoCampaign[] {
   const gone = new Set(s.deleted);
   const samples = SAMPLE_ICO.filter((c) => !gone.has(c.id)).map((c) => s.saved[c.id] ?? sampleWithMax(c));
   const added = Object.values(s.saved).filter((c) => !SAMPLE_ICO.some((x) => x.id === c.id) && !gone.has(c.id));
-  return [...samples, ...added].sort((a, b) => b.createdAt - a.createdAt);
+  const rows = [...samples, ...added].sort((a, b) => b.createdAt - a.createdAt);
+  return s.networkOffs ? rows.map((c) => (s.networkOffs![c.networkId] ? { ...c, networkOffs: s.networkOffs![c.networkId] } : c)) : rows;
 }
+/** The record with Blockchain Network's Inactive times laid over it (chains.ts offTimesOf). */
+export const withNetworkOffs = (s: IcoStore, networkOffs: Record<string, OffTime[]>): IcoStore => (Object.keys(networkOffs).length ? { ...s, networkOffs } : s);
 export const icoById = (s: IcoStore, id: string) => icoCampaignsOf(s).find((c) => c.id === id) ?? null;
 
 export type IcoStatus = "ongoing" | "expired";
@@ -262,9 +300,21 @@ export function icoStatusOf(c: IcoCampaign, now: number): IcoStatus {
   return now < c.endAt ? "ongoing" : "expired";
 }
 export const ICO_STATUS_WORD: Record<IcoStatus, string> = { ongoing: "Ongoing", expired: "Expired" };
-export const isPaused = (c: IcoCampaign, now: number) => c.pausedAt !== null && c.pausedAt <= now && icoStatusOf(c, now) === "ongoing";
+/** Since when a running campaign is paused, or null: the admin paused it, or its network is Inactive. */
+export function pausedSinceOf(c: IcoCampaign, now: number): number | null {
+  if (icoStatusOf(c, now) !== "ongoing") return null;
+  const off = c.networkOffs?.find(([from, to]) => from <= now && (to === null || now < to))?.[0] ?? null;
+  const own = c.pausedAt !== null && c.pausedAt <= now ? c.pausedAt : null;
+  return own !== null && off !== null ? Math.min(own, off) : own ?? off;
+}
+export const isPaused = (c: IcoCampaign, now: number) => pausedSinceOf(c, now) !== null;
 /** When the sale stops: its end, or the day it was closed. */
 export const saleEndOf = (c: IcoCampaign) => (c.closedAt !== null ? Math.min(c.closedAt, c.endAt) : c.endAt);
+/** Whether its contract took purchases at a moment. */
+export function sellsAt(c: IcoCampaign, at: number): boolean {
+  if (at < c.startAt || at >= saleEndOf(c) || (c.pausedAt !== null && at >= c.pausedAt)) return false;
+  return !inOffTime(c.pauses, at) && !inOffTime(c.purchaseOffs, at) && !inOffTime(c.networkOffs, at);
+}
 
 // ── Who bought what (the samples) ──────────────────────────────────────────────
 
@@ -280,8 +330,9 @@ export type IcoBuy = {
   /** Dollars per IDZ they paid (the phase's general or whitelist price). */
   price: number;
   whitelisted: boolean;
-  /** What they paid, in the phase's coin (1 coin = 1 dollar for USDT and USDC). */
+  /** What they paid, in the phase's coin, and what that was in dollars (the demo rates). */
   paid: number;
+  usd: number;
   tx: string;
   at: number;
 };
@@ -296,75 +347,134 @@ export const walletOfPerson = (id: number) => addressOf(`person:${id}`);
 /** Whitelisted sample buyers in a campaign (about 1 in 8). */
 const sampleWhitelisted = (campaignId: string, buyer: number) => mix(buyer, campaignId.length, 91) < 0.125;
 
-/** The day's split: which sample campaigns sold that day, and their share of it. */
-function sellersOn(day: DayKey): [IcoCampaign, number][] {
-  const at = momentOn(day, 12);
-  const open = SAMPLE_ICO.filter((c) => at >= c.startAt && at < c.endAt && (c.pausedAt === null || at < c.pausedAt));
-  if (open.length === 2) return [[open[0], open[0].id === "ico-promotion" ? 0.8 : 0.2], [open[1], open[1].id === "ico-promotion" ? 0.8 : 0.2]];
-  return open.map((c) => [c, 1 / open.length]);
-}
-/** A day a sample campaign sold on (every day from launch to the promotion's end). */
-export const isSaleDay = (day: DayKey) => sellersOn(day).length > 0;
-const phaseOn = (c: IcoCampaign, day: DayKey): IcoPhase => {
-  let p = c.phases[0];
-  for (const x of c.phases) if (x.from && x.from <= day) p = x;
-  return p;
-};
+/** A sample campaign's part of a day's figures: Sale For Promotion and Amoy Pilot Sale ran side by side
+ *  (8 to 2) until Amoy was paused; every other day has one campaign. */
+const BESIDE: [DayKey, DayKey] = ["2026-10-01", "2026-12-05"];
+const shareOf = (id: string, day: DayKey) => (id === "ico-amoy" ? 0.2 : id === "ico-promotion" && day >= BESIDE[0] && day <= BESIDE[1] ? 0.8 : 1);
 
-let buysCache: { today: DayKey; buys: IcoBuy[] } | null = null;
-/** Every sample purchase up to `today`, oldest first (made from the Dashboard's Purchased, day by day). */
-export function sampleBuysOf(today: DayKey): IcoBuy[] {
-  if (buysCache && buysCache.today === today) return buysCache.buys;
-  const buys: IcoBuy[] = [];
-  for (let d = LAUNCH; d <= today; d = addDays(d, 1)) {
-    const total = dayValue("idzPurchased", d, today);
-    const sellers = sellersOn(d);
-    if (!sellers.length || total <= 0) continue;
-    const seed = Number(d.replace(/-/g, ""));
-    for (const [c, share] of sellers) {
-      const n = 2 + Math.floor(mix(seed, c.id.length, 1) * 4);
-      const p = phaseOn(c, d);
-      let weights = Array.from({ length: n }, (_, i) => 0.3 + mix(seed, i, c.id.length, 2));
+/** The phase on sale at a moment and its prices, or null when none was Active. */
+function phaseAt(c: IcoCampaign, at: number, day: DayKey): PhaseMark | null {
+  let mark: PhaseMark | null = null;
+  for (const m of c.phaseLog ?? []) if (m.at <= at) mark = m;
+  if (mark) return mark.phaseId === null ? null : mark;
+  const phases = SAMPLE_ICO.find((x) => x.id === c.id)?.phases ?? c.phases;
+  let p = phases[0];
+  for (const x of phases) if (x.from && x.from <= day) p = x;
+  return p ? { at: 0, phaseId: p.id, general: p.generalPrice, whitelist: p.whitelistPrice } : null;
+}
+
+/** Dollars for one of a phase's payment coins. */
+const coinUsd = (symbol: string) => USD_RATES[symbol] ?? (symbol === "WETH" ? USD_RATES.ETH : undefined) ?? 1;
+
+type Want = { id: string; day: DayKey; buyer: number; referrer: number | null; idz: number; whitelisted: boolean; tx: string; at: number };
+let wantCache: { today: DayKey; by: Map<string, Want[]> } | null = null;
+/** Who would buy in a sample campaign each day up to `today`, were it open: the same people and amounts
+ *  whatever the admin does to it. */
+function wantsOf(id: string, today: DayKey): Want[] {
+  if (!wantCache || wantCache.today !== today) wantCache = { today, by: new Map() };
+  const hit = wantCache.by.get(id);
+  if (hit) return hit;
+  const c = SAMPLE_ICO.find((x) => x.id === id);
+  const out: Want[] = [];
+  if (c) {
+    for (let d = fieldsOf(c.startAt).day; d <= today; d = addDays(d, 1)) {
+      const total = dayValue("idzPurchased", d, today);
+      if (total <= 0) continue;
+      const seed = Number(d.replace(/-/g, ""));
+      const n = 2 + Math.floor(mix(seed, id.length, 1) * 4);
+      const weights = Array.from({ length: n }, (_, i) => 0.3 + mix(seed, i, id.length, 2));
       const sum = weights.reduce((a, b) => a + b, 0);
-      weights = weights.map((w) => w / sum);
       for (let i = 0; i < n; i++) {
-        const buyer = BUYER_FROM + Math.floor(mix(seed, i, c.id.length, 3) * BUYERS);
-        const idz = Math.max(10, Math.round(total * share * weights[i]));
-        const whitelisted = sampleWhitelisted(c.id, buyer);
-        const price = whitelisted ? p.whitelistPrice : p.generalPrice;
-        const referred = buyer >= BUYER_FROM + REFERRERS && mix(buyer, 7, c.id.length) < 0.35;
-        const referrer = referred ? BUYER_FROM + Math.floor(mix(buyer, 8, c.id.length) * REFERRERS) : null;
+        const buyer = BUYER_FROM + Math.floor(mix(seed, i, id.length, 3) * BUYERS);
+        const referred = buyer >= BUYER_FROM + REFERRERS && mix(buyer, 7, id.length) < 0.35;
         const at = momentOn(d, 8 + Math.floor(mix(seed, i, 4) * 14), Math.floor(mix(seed, i, 5) * 60));
-        buys.push({ id: `buy-${c.id}-${d}-${i}`, campaignId: c.id, phaseId: p.id, buyer, referrer, idz, price, whitelisted, paid: Math.round(idz * price * 100) / 100, tx: txOf(`buy:${c.id}:${d}:${i}`), at });
+        out.push({
+          id: `buy-${id}-${d}-${i}`,
+          day: d,
+          buyer,
+          referrer: referred ? BUYER_FROM + Math.floor(mix(buyer, 8, id.length) * REFERRERS) : null,
+          idz: Math.max(10, Math.round(total * shareOf(id, d) * (weights[i] / sum))),
+          whitelisted: sampleWhitelisted(id, buyer),
+          tx: txOf(`buy:${id}:${d}:${i}`),
+          // The first day's buyers wait for the sale to open.
+          at: at < c.startAt ? c.startAt + (i + 1) * 17 * 60_000 : at,
+        });
       }
     }
   }
-  buysCache = { today, buys };
-  return buys;
+  wantCache.by.set(id, out);
+  return out;
 }
 
-/** A campaign's purchases up to `now`. */
+/** A campaign's purchases up to `now`, oldest first by day: only while it sold, never past its Max token sale. */
 export function buysOf(c: IcoCampaign, now: number): IcoBuy[] {
-  return sampleBuysOf(fieldsOf(now).day).filter((b) => b.campaignId === c.id && b.at <= now);
+  if (!c.sample) return [];
+  const out: IcoBuy[] = [];
+  const coins = new Map(c.phases.map((p) => [p.id, p.currency]));
+  let left = c.maxSale > 0 ? c.maxSale : Infinity;
+  for (const w of wantsOf(c.id, fieldsOf(now).day)) {
+    if (w.at > now || w.idz > left || !sellsAt(c, w.at)) continue;
+    const p = phaseAt(c, w.at, w.day);
+    if (!p || p.phaseId === null) continue;
+    const price = w.whitelisted ? p.whitelist : p.general;
+    const paid = Math.round(w.idz * price * 100) / 100;
+    left -= w.idz;
+    out.push({
+      id: w.id,
+      campaignId: c.id,
+      phaseId: p.phaseId,
+      buyer: w.buyer,
+      referrer: w.referrer,
+      idz: w.idz,
+      price,
+      whitelisted: w.whitelisted,
+      paid,
+      usd: Math.round(paid * coinUsd(coins.get(p.phaseId) ?? "USDT") * 100) / 100,
+      tx: w.tx,
+      at: w.at,
+    });
+  }
+  return out;
 }
 
-/** What IDEEZA put into a sample campaign each day it sold (the Dashboard's Deployed). */
-export function sampleDepositedOf(c: IcoCampaign, now: number): number {
-  if (!c.sample) return 0;
-  const today = fieldsOf(now).day;
-  let total = 0;
-  for (let d = LAUNCH; d <= today; d = addDays(d, 1)) {
-    const share = sellersOn(d).find(([x]) => x.id === c.id)?.[1] ?? 0;
-    if (share && momentOn(d, 9) <= now) total += dayValue("idzDeployed", d, today) * share;
+/** IDEEZA fills each sample contract with this much when it opens, then every day with this part of the day's
+ *  `idzDeployed`: a little more than it sells, so little comes back at the end. */
+const OPENING_DEPOSIT = 60_000;
+const DEPOSIT_PART: Record<string, number> = { "ico-seed": 0.84, "ico-community": 0.8, "ico-promotion": 0.8, "ico-amoy": 1 };
+
+/** IDZ into (+) and out of (−) a campaign's contract up to `now`: IDEEZA's daily deposits while a sample
+ *  sells, the admin's own deposits and withdrawals, and what a finished sample didn't sell, taken back the
+ *  day after it ended. */
+export function tokenMovesOf(c: IcoCampaign, s: IcoStore, now: number): { at: number; amount: number }[] {
+  const out: { at: number; amount: number }[] = [];
+  const own = [
+    ...s.deposits.filter((d) => d.campaignId === c.id).map((d) => ({ at: d.at, amount: d.amount })),
+    ...s.tokenWithdrawals.filter((d) => d.campaignId === c.id).map((d) => ({ at: d.at, amount: -d.amount })),
+  ];
+  if (c.sample) {
+    const end = saleEndOf(c);
+    const today = fieldsOf(now).day;
+    let put = 0;
+    // With what the admin puts in, the contract holds the Max token sale at most.
+    const most = Math.max(c.maxSale, SAMPLE_MAX[c.id] ?? 0);
+    for (let d = fieldsOf(c.startAt).day; d <= today; d = addDays(d, 1)) {
+      const at = Math.max(momentOn(d, 9), c.startAt);
+      if (at >= end) break;
+      if (at > now || !sellsAt(c, at)) continue;
+      const has = put + own.filter((m) => m.at <= at).reduce((n, m) => n + m.amount, 0);
+      const amount = Math.max(0, Math.min(most - has, (out.length ? 0 : OPENING_DEPOSIT) + Math.round(dayValue("idzDeployed", d, today) * shareOf(c.id, d) * (DEPOSIT_PART[c.id] ?? 1))));
+      put += amount;
+      if (amount > 0) out.push({ at, amount });
+    }
+    const backAt = end + DAY_MS;
+    if (now >= backAt) {
+      const sold = buysOf(c, end).reduce((n, b) => n + b.idz, 0);
+      const held = put + own.filter((m) => m.at <= backAt).reduce((n, m) => n + m.amount, 0);
+      const back = Math.min(put, held) - sold;
+      if (back > 0) out.push({ at: backAt, amount: -back });
+    }
   }
-  return Math.round(total);
-}
-/** The unsold tokens of a finished sample campaign, taken back the day after it ended. */
-function sampleTakenBackOf(c: IcoCampaign, now: number): { amount: number; at: number } | null {
-  if (!c.sample || now < c.endAt + DAY_MS) return null;
-  const sold = buysOf(c, c.endAt).reduce((n, b) => n + b.idz, 0);
-  const left = sampleDepositedOf(c, c.endAt) - sold;
-  return left > 0 ? { amount: left, at: c.endAt + DAY_MS } : null;
+  return [...out, ...own.filter((m) => m.at <= now)];
 }
 
 // ── A campaign's figures ───────────────────────────────────────────────────────
@@ -388,19 +498,16 @@ export type IcoFigures = {
 export function figuresOf(c: IcoCampaign, s: IcoStore, now: number): IcoFigures {
   const buys = buysOf(c, now);
   const sold = buys.reduce((n, b) => n + b.idz, 0);
-  const back = sampleTakenBackOf(c, now);
-  const deposited =
-    sampleDepositedOf(c, now) +
-    s.deposits.filter((d) => d.campaignId === c.id && d.at <= now).reduce((n, d) => n + d.amount, 0) -
-    s.tokenWithdrawals.filter((d) => d.campaignId === c.id && d.at <= now).reduce((n, d) => n + d.amount, 0) -
-    (back?.amount ?? 0);
-  const raised = Math.round(buys.reduce((n, b) => n + b.paid, 0) * 100) / 100;
-  // After the lock-up most buyers claim within a few weeks; a few never do.
-  const claimed = now >= c.lockupAt ? Math.round(buys.filter((b) => mix(b.buyer, 13, c.id.length) < 0.96).reduce((n, b) => n + b.idz, 0)) : 0;
+  const deposited = tokenMovesOf(c, s, now).reduce((n, m) => n + m.amount, 0);
+  const raised = Math.round(buys.reduce((n, b) => n + b.usd, 0) * 100) / 100;
+  // Once their IDZ unlocks most buyers claim it; a few never do.
+  const claimed = Math.round(
+    buys.filter((b) => now >= (c.lockMs ? b.at + c.lockMs : c.lockupAt) && mix(b.buyer, 13, c.id.length) < 0.96).reduce((n, b) => n + b.idz, 0),
+  );
   const referred = new Set(buys.filter((b) => b.referrer !== null).map((b) => b.buyer));
   return {
     sold,
-    deposited: Math.max(0, deposited),
+    deposited,
     raised,
     claimed,
     toClaim: sold - claimed,
@@ -692,7 +799,16 @@ export function icoProblemsOf(
 
 export function icoOfDraft(d: IcoDraft, prev: IcoCampaign | null, now: number, momentOf: (day: string, time: string) => number | null): IcoCampaign {
   const id = prev?.id ?? `ico-${Math.floor(now / 1000).toString(36)}`;
+  // A moment the form left as it was keeps its seconds.
+  const kept = (was: number | undefined, day: string, time: string) => {
+    const f = was === undefined ? null : fieldsOf(was);
+    return f && f.day === day && f.time === time ? was! : (momentOf(day, time) ?? now);
+  };
+  const lockupAt = kept(prev?.lockupAt, d.lockDay, d.lockTime);
+  const offs = (prev?.purchaseOffs ?? []).map(([from, to]): OffTime => [from, to ?? (d.purchaseEnabled ? now : null)]);
+  if (!d.purchaseEnabled && !offs.some(([, to]) => to === null)) offs.push([now, null]);
   return {
+    ...(prev ?? {}),
     id,
     name: d.name.trim(),
     networkId: prev?.networkId ?? d.networkId,
@@ -700,9 +816,12 @@ export function icoOfDraft(d: IcoDraft, prev: IcoCampaign | null, now: number, m
     contract: prev?.contract ?? addressOf(`ico:${id}`),
     maxSale: Number(d.maxSale.replace(/,/g, "").trim()),
     startAt: prev?.startAt ?? now,
-    endAt: momentOf(d.endDay, d.endTime) ?? now,
-    lockupAt: momentOf(d.lockDay, d.lockTime) ?? now,
+    endAt: kept(prev?.endAt, d.endDay, d.endTime),
+    lockupAt,
+    // Another lock-up day is one day for every buyer.
+    lockMs: lockupAt === prev?.lockupAt ? (prev.lockMs ?? null) : null,
     purchaseEnabled: d.purchaseEnabled,
+    purchaseOffs: offs,
     pausedAt: prev?.pausedAt ?? null,
     closedAt: prev?.closedAt ?? null,
     phases: prev?.phases ?? [],
@@ -715,8 +834,20 @@ export function icoOfDraft(d: IcoDraft, prev: IcoCampaign | null, now: number, m
 export const withIco = (s: IcoStore, c: IcoCampaign): IcoStore => ({ ...s, saved: { ...s.saved, [c.id]: c } });
 export const withoutIco = (s: IcoStore, id: string): IcoStore => ({ ...s, deleted: [...new Set([...s.deleted, id])] });
 export const pausedIco = (c: IcoCampaign, now: number): IcoCampaign => ({ ...c, pausedAt: now });
-export const resumedIco = (c: IcoCampaign): IcoCampaign => ({ ...c, pausedAt: null });
-export const closedIco = (c: IcoCampaign, now: number): IcoCampaign => ({ ...c, closedAt: now, pausedAt: null });
+const pausesTo = (c: IcoCampaign, now: number): OffTime[] => [...(c.pauses ?? []), ...(c.pausedAt !== null ? [[c.pausedAt, now] as OffTime] : [])];
+/** Selling again from `now`: nothing was sold while it was paused. */
+export const resumedIco = (c: IcoCampaign, now: number): IcoCampaign => ({ ...c, pausedAt: null, pauses: pausesTo(c, now) });
+export const closedIco = (c: IcoCampaign, now: number): IcoCampaign => ({ ...c, closedAt: now, pausedAt: null, pauses: pausesTo(c, now) });
+
+/** What the creator side's presale is told of Sale For Promotion: selling, paused (by the admin, with no Active
+ *  phase, with purchases off or on an Inactive network) or closed, and when it ends. */
+export function presaleAdminOf(s: IcoStore, now: number): PresaleAdmin {
+  const c = icoById(s, "ico-promotion");
+  if (!c) return { v: 1, status: "closed", endsAt: null };
+  if (c.closedAt !== null && c.closedAt <= now) return { v: 1, status: "closed", endsAt: saleEndOf(c) };
+  const held = isPaused(c, now) || !c.purchaseEnabled || !c.phases.some((p) => p.active);
+  return { v: 1, status: held ? "paused" : "open", endsAt: c.endAt === PRESALE.endsAt ? null : c.endAt };
+}
 
 /** Why a campaign can't be deleted, or null: tokens were sold or are deposited in its contract. */
 export function icoDeleteHoldOf(f: IcoFigures): string | null {
@@ -725,9 +856,12 @@ export function icoDeleteHoldOf(f: IcoFigures): string | null {
   return null;
 }
 
-/** Phases: one sells at a time. Making one Active makes the one that was Inactive. */
-export function withPhaseActive(c: IcoCampaign, phaseId: string, active: boolean, today: DayKey): IcoCampaign {
-  return { ...c, phases: c.phases.map((p) => (p.id === phaseId ? { ...p, active, from: active ? p.from ?? today : p.from } : active ? { ...p, active: false } : p)) };
+/** Phases: one sells at a time. Making one Active makes the one that was Inactive; buyers pay its price from
+ *  `now` on. */
+export function withPhaseActive(c: IcoCampaign, phaseId: string, active: boolean, today: DayKey, now: number = momentOn(today, 0)): IcoCampaign {
+  const p = c.phases.find((x) => x.id === phaseId);
+  const mark: PhaseMark = { at: now, phaseId: active && p ? p.id : null, general: p?.generalPrice ?? 0, whitelist: p?.whitelistPrice ?? 0 };
+  return { ...c, phaseLog: [...(c.phaseLog ?? []), mark], phases: c.phases.map((p) => (p.id === phaseId ? { ...p, active, from: active ? p.from ?? today : p.from } : active ? { ...p, active: false } : p)) };
 }
 
 export type PhaseDraft = { name: string; currency: string; general: string; whitelist: string };
@@ -763,6 +897,14 @@ export function phaseOfDraft(d: PhaseDraft, prev: IcoPhase | null, now: number):
     from: prev?.from ?? null,
     createdAt: prev?.createdAt ?? now,
   };
+}
+
+/** A phase added or changed. A new price on the Active phase is what buyers pay from `now` on. */
+export function withPhase(c: IcoCampaign, p: IcoPhase, now: number): IcoCampaign {
+  const old = c.phases.find((x) => x.id === p.id);
+  const phases = old ? c.phases.map((x) => (x.id === p.id ? p : x)) : [...c.phases, p];
+  if (!old?.active || (old.generalPrice === p.generalPrice && old.whitelistPrice === p.whitelistPrice)) return { ...c, phases };
+  return { ...c, phases, phaseLog: [...(c.phaseLog ?? []), { at: now, phaseId: p.id, general: p.generalPrice, whitelist: p.whitelistPrice }] };
 }
 
 /** Why an amount of tokens won't go (a deposit up to the wallet's balance, a withdrawal up to the unsold). */

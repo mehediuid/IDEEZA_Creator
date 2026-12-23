@@ -12,8 +12,9 @@
 //     USDT or IDZ to a crypto wallet on one of the test networks, its reference "WD…" the Transaction ID.
 //     Get paid has no bank account, so the Figma's bank fields are the wallet's and the creator's own.
 //   • The person is a creator who sold on the marketplace in the days before (Income Sources' marketplace
-//     rows, income.ts): the sale's seller (personOf), the amount what they earned from it, once to three
-//     times over (a few sales' earnings at once).
+//     rows, income.ts): the sale's seller (personOf). The amount comes out of what they hold: their sales
+//     after the fee up to the day before, less what they withdrew already, all of it or a part. A cancelled
+//     request leaves their balance as it was.
 // The admin's moves (In Progress, Complete, Cancelled with a reason) are kept in this browser
 // (ideeza:admin:withdrawals); Finance Analytics' payout counts follow them. Nothing reaches the creator side.
 //
@@ -101,6 +102,52 @@ function momentOn(d: DayKey, u: number, fromHour = 0, toHour = 24, now = Number.
   return lo + Math.floor(u * (hi - lo));
 }
 
+type Ask = { person: number; cents: number };
+/** Every request's creator and amount, day by day from launch, and what each creator still holds after the
+ *  last day worked out. A day never depends on a later one, so it stays put as today moves. */
+const LEDGER: { days: Map<DayKey, Ask[]>; next: DayKey; held: Map<number, number> } = { days: new Map(), next: LAUNCH, held: new Map() };
+/** The least a creator withdraws. */
+const LEAST = 1000;
+
+const cancelledOf = (t: number, n: number, cancelled: number) =>
+  // Which of the day's requests were cancelled: the same ones on every visit.
+  new Set(Array.from({ length: n }, (_, j) => j).sort((a, b) => mix(t, a, 210) - mix(t, b, 210)).slice(0, cancelled));
+
+function asksOn(d: DayKey, today: DayKey): Ask[] {
+  const { days, held } = LEDGER;
+  for (; LEDGER.next <= d; LEDGER.next = addDays(LEDGER.next, 1)) {
+    const day = LEDGER.next;
+    const t = dayNoOf(day);
+    // What yesterday's sales left their sellers with.
+    for (const s of rowsOn("marketplace", addDays(day, -1), today)) if (s.earning > 0) held.set(s.seller, (held.get(s.seller) ?? 0) + s.amount - s.fee);
+    const { requested, cancelled } = payoutsOn(day, today);
+    const off = cancelledOf(t, requested, cancelled);
+    const out: Ask[] = [];
+    const asked = new Set<number>();
+    const can = (person: number) => !asked.has(person) && (held.get(person) ?? 0) >= LEAST;
+    for (let j = 0; j < requested; j++) {
+      // The seller of a sale one to twenty days before who still has money to take out.
+      let person: number | null = null;
+      for (let k = 0; k < 12 && person === null; k++) {
+        const sales = rowsOn("marketplace", addDays(day, -1 - Math.floor(mix(t, j, 202 + k * 100) * 20)), today);
+        const sale = sales.length ? sales[Math.floor(mix(t, j, 203 + k * 100) * sales.length)] : null;
+        if (sale && can(sale.seller)) person = sale.seller;
+      }
+      // Else whoever holds the most.
+      if (person === null) for (const [p, cents] of held) if (can(p) && (person === null || cents > (held.get(person) ?? 0))) person = p;
+      if (person === null) break;
+      const balance = held.get(person) ?? 0;
+      const part = mix(t, j, 206) < 0.6 ? 1 : 0.4 + 0.5 * mix(t, j, 205);
+      const cents = Math.max(LEAST, Math.floor((balance * part) / 100) * 100);
+      asked.add(person);
+      if (!off.has(j)) held.set(person, balance - cents);
+      out.push({ person, cents });
+    }
+    days.set(day, out);
+  }
+  return days.get(d) ?? [];
+}
+
 const DAY_CACHE = new Map<string, Withdraw[]>();
 
 /** The withdrawals asked for on a day, newest first. */
@@ -110,24 +157,16 @@ export function withdrawalsOn(d: DayKey, today: DayKey): Withdraw[] {
   const hit = DAY_CACHE.get(key);
   if (hit) return hit;
   const counts = payoutsOn(d, today);
+  const asks = asksOn(d, today);
   const n = counts.requested;
   const t = dayNoOf(d);
   const now = Date.now();
-  // Which of the day's requests were cancelled: the same ones on every visit.
-  const order = Array.from({ length: n }, (_, j) => j).sort((a, b) => mix(t, a, 210) - mix(t, b, 210));
-  const cancelled = new Set(order.slice(0, counts.cancelled));
+  const cancelled = cancelledOf(t, n, counts.cancelled);
   const waiting = d === today;
   const onTheWay = d > addDays(today, -PAYOUT_SENT_AFTER);
   const out: Withdraw[] = [];
   for (let j = 0; j < n; j++) {
-    // The creator: the seller of a sale one to twenty days before, and what they earned from it.
-    const back = 1 + Math.floor(mix(t, j, 202) * 20);
-    const sales = rowsOn("marketplace", addDays(d, -back), today);
-    const sale = sales.length ? sales[Math.floor(mix(t, j, 203) * sales.length)] : null;
-    const person = sale ? sale.seller : Math.floor(mix(t, j, 204) * 5000);
-    const earned = sale ? sale.amount - sale.fee : (20 + Math.floor(mix(t, j, 205) * 480)) * 100;
-    const times = 1 + Math.floor(mix(t, j, 206) * 3);
-    const cents = Math.max(1000, Math.round((earned * times) / 100) * 100);
+    const { person, cents } = asks[j] ?? { person: 0, cents: LEAST };
     const w = walletOf(person);
     const at = momentOn(d, mix(t, j, 207), 0, 24, waiting ? now : Number.POSITIVE_INFINITY);
     const bytes = Uint8Array.from({ length: 10 }, (_, i) => Math.floor(mix(t, j, 220 + i) * 256));

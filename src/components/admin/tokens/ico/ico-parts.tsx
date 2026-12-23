@@ -18,14 +18,11 @@ import { Icon } from "@/components/dashboard/icon";
 import { Badge, Button, type BadgeTone, type ButtonProps } from "@/components/ideeza";
 import { useHoverTip } from "@/components/blog/list/hover-tip";
 import { usePostToast } from "@/components/innovations/toast";
-import { ICO_STATUS_WORD, icoStatusOf, isPaused, type IcoCampaign, type IcoStatus, type IcoStore } from "@/lib/admin/ico";
-import { salesOf } from "@/lib/admin/private-sale";
-import { vestingsOf } from "@/lib/admin/team-vesting";
-import { treasuryOf } from "@/lib/admin/token-dashboard";
-import { countdownOf, dateTimeWords, fieldsOf } from "@/lib/admin/tokens";
+import { ICO_STATUS_WORD, icoStatusOf, pausedSinceOf, type IcoCampaign, type IcoStatus, type IcoStore } from "@/lib/admin/ico";
+import { countdownOf, dateTimeWords } from "@/lib/admin/tokens";
 import { cn } from "@/lib/utils";
 import { adminHref } from "../../nav";
-import { useAirdrop, useCoins, useIco, useSales, useSecond, useStake, useVesting } from "../use-token-stores";
+import { useIco, useSecond, useTreasury as useTreasuries } from "../use-token-stores";
 
 export const TAP = "max-md:min-h-[var(--touch-min)] [@media(pointer:coarse)]:min-h-[var(--touch-min)]";
 /** A held button looks held but stays focusable, so its reason is read. */
@@ -115,10 +112,11 @@ export function PausedMark({ since }: { since: number }) {
 /** The status cell: the badge, and the pause mark while a running campaign is paused. */
 export function IcoStatusCell({ c, now }: { c: IcoCampaign; now: number }) {
   const status = icoStatusOf(c, now);
+  const since = pausedSinceOf(c, now);
   return (
     <span className="inline-flex items-center gap-4">
       <IcoStatusBadge status={status} />
-      {isPaused(c, now) && c.pausedAt !== null && <PausedMark since={c.pausedAt} />}
+      {since !== null && <PausedMark since={since} />}
     </span>
   );
 }
@@ -156,17 +154,8 @@ export function Countdown({ to, label }: { to: number; label: string }) {
 /** What IDEEZA's wallet holds of a network's IDZ now: minted, less what is in the ICO contracts, staking
  *  rewards, airdrops, private sale releases and team releases. Null until every record is read. */
 export function useTreasury(networkId: string | null, now: number | null): number | null {
-  const coins = useCoins().store;
-  const ico = useIco().store;
-  const stake = useStake().store;
-  const airdrop = useAirdrop().store;
-  const sales = useSales().store;
-  const vesting = useVesting().store;
-  return React.useMemo(() => {
-    if (!networkId || now === null || !coins || !ico || !stake || !airdrop || !sales || !vesting) return null;
-    const today = fieldsOf(now).day;
-    return treasuryOf(networkId, { coins, ico, stake, airdrop, sales: salesOf(sales, today), vestings: vestingsOf(vesting, today), now });
-  }, [networkId, now, coins, ico, stake, airdrop, sales, vesting]);
+  const treasury = useTreasuries(now);
+  return networkId && treasury ? treasury(networkId) : null;
 }
 
 // ── A button held with its reason ────────────────────────────────────────────

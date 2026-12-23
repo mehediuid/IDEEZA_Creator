@@ -115,13 +115,13 @@ test("STORY-5 Publish needs a title and a story; an edit keeps its day; new ids 
 });
 
 test("STORY-6 User Analytics' Success stories = the stories published in the period", () => {
-  const rows = S.storiesOf(S.EMPTY_STORIES);
+  const rows = S.storiesOf(S.EMPTY_STORIES).filter((s) => s.status !== "paused");
   const in2026 = rows.filter((s) => s.day.startsWith("2026")).length;
   assert.equal(S.storiesPublishedIn("2026-01-01", "2026-12-31"), in2026);
   assert.equal(S.storiesPublishedIn("2025-01-01", TODAY), rows.length);
   assert.equal(S.storiesPublishedIn("2026-01-01", "2026-12-31", S.withoutStory(S.EMPTY_STORIES, "story-1013")), in2026 - 1, "a deleted story leaves the count");
   const page = src("components/admin/users/users-page.tsx");
-  assert.ok(page.includes("storiesPublishedIn(range.from, range.to, stories)"));
+  assert.ok(page.includes("storiesPublishedIn(range.from, range.to, stories, projects)"));
   assert.ok(!src("lib/admin/users-data.ts").includes("successStories"), "the old sample metric is gone from the totals");
 });
 

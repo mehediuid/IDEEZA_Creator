@@ -1,6 +1,7 @@
 // Super Admin › NFT Marketplace › Marketplace and Purchase History (Figma Super Admin V2 › "NFT Marketplace
-// List" 12511:1821 and "NFT Purchase History" 12511:29520). The listings are Users › Projects & Products'
-// Marketplace rows (lib/admin/nft-market.ts): as many, sold as many, at their price and token; IDEEZA takes
+// List" 12511:1821 and "NFT Purchase History" 12511:29520). The listings are the marketplace ledger's
+// (lib/admin/market-ledger.ts): Users › Projects & Products' Marketplace rows, as many, sold as many, at
+// their price and token, and the other creators' listings, which have no page there; IDEEZA takes
 // 2.5% of every sale; the cards add up; the filters keep what they say; the details hold the Figma's rows;
 // the files carry the rows shown. Then the pages' source: the Figma's words, the panel's parts, no hand-made
 // colours.
@@ -14,14 +15,15 @@ const W = await import("../../.tmp-test/lib/wallet/money.js");
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
 
 const TODAY = "2026-12-20";
-const NOW = new Date(`${TODAY}T10:00:00`).getTime();
+const NOW = new Date(`${TODAY}T18:00:00`).getTime();
 const { listings, sales } = M.marketOf(TODAY, NOW);
 const micros = (s) => W.toMicros(s);
 
-test("NFT-1 every listing is one of Users › Projects' Marketplace rows, sold as many as it says", () => {
+test("NFT-1 every Marketplace row of Users › Projects is a listing, sold as many as it says", () => {
+  const linked = listings.filter((l) => l.linked);
   const projects = R.projectsOf(R.EMPTY_PROJECTS, TODAY).filter((p) => p.status !== "removed" && p.offers.length > 0);
   const offers = projects.flatMap((p) => p.offers.map((o) => ({ p, o })));
-  assert.equal(listings.length, offers.length);
+  assert.equal(linked.length, offers.length);
   assert.ok(listings.length > 12, "more than one page");
   for (const { p, o } of offers) {
     const l = listings.find(
@@ -55,7 +57,7 @@ test("NFT-2 status and mint follow the selling rules", () => {
     assert.equal(l.closedAt === null, l.status === "active", l.id);
     assert.ok(l.listedAt <= NOW, "listed before now");
   }
-  assert.deepEqual(Object.values(M.LISTING_STATUS_WORD), ["Active", "Transferred", "Sold Out"]);
+  assert.deepEqual(Object.values(M.LISTING_STATUS_WORD), ["Active", "Transferred", "Sold Out", "Restricted", "Removed"]);
   assert.deepEqual(Object.values(M.MINT_MARK_WORD), ["Minted", "Lazy Minted", "Not Minted"]);
 });
 
@@ -172,8 +174,9 @@ test("NFT-6 the details hold the Figma's rows: 12 (10 for a Main NFT), and 13 (1
   const sm = sales.find((x) => x.listing.kind === "main");
   if (sm) assert.equal(M.saleFactsOf(sm).length, 11);
   assert.match(M.saleFactsOf(s).find((f) => f.label === "IDEEZA Fee").value, /\(2\.5%\)$/);
-  assert.equal(M.listingHrefOf({ projectId: "p7", productId: null }), "/admin/users/projects/p7");
-  assert.equal(M.listingHrefOf({ projectId: "p7", productId: "hub" }), "/admin/users/projects/p7/products/hub");
+  assert.equal(M.listingHrefOf({ projectId: "p7", productId: null, linked: true }), "/admin/users/projects/p7");
+  assert.equal(M.listingHrefOf({ projectId: "p7", productId: "hub", linked: true }), "/admin/users/projects/p7/products/hub");
+  assert.equal(M.listingHrefOf(listings.find((l) => !l.linked)), null, "another creator's listing has no page to open");
 });
 
 test("NFT-7 the files carry the rows shown", () => {

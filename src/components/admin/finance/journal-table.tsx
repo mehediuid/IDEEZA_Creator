@@ -57,7 +57,7 @@ function NumberCell({ e, hrefOf }: { e: JournalRow; hrefOf?: (e: JournalRow) => 
   );
 }
 
-const CELL = "px-8 py-4 align-top";
+const CELL = "px-5 [@container(min-width:1120px)]:px-8 py-4 align-top";
 
 export function JournalTable({
   caption,
@@ -77,7 +77,7 @@ export function JournalTable({
 }) {
   return (
     <div className="[container-type:inline-size]">
-      <div className="relative hidden overflow-x-auto rounded-xl border border-solid border-border [@container(min-width:720px)]:block">
+      <div className="relative hidden overflow-x-auto rounded-xl border border-solid border-border [@container(min-width:960px)]:block">
         <table className="w-full border-collapse text-left text-md leading-md">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-bg-subtle">
@@ -87,7 +87,7 @@ export function JournalTable({
                   key={h}
                   scope="col"
                   className={cn(
-                    "whitespace-nowrap px-8 py-6 text-sm font-semibold leading-sm text-text-secondary",
+                    "whitespace-nowrap px-5 [@container(min-width:1120px)]:px-8 py-6 text-sm font-semibold leading-sm text-text-secondary",
                     (h === "Debit" || h === "Credit") && "text-right",
                   )}
                 >
@@ -142,13 +142,13 @@ export function JournalTable({
                   </tr>
                 ))}
                 <tr className="border-0 border-t border-solid border-border-subtle bg-bg-subtle">
-                  <th scope="row" colSpan={6} className="px-8 py-4 font-semibold text-text-primary">
+                  <th scope="row" colSpan={6} className="px-5 [@container(min-width:1120px)]:px-8 py-4 font-semibold text-text-primary">
                     Total<span className="sr-only">{` for ${e.number ?? TYPE_WORD[e.type]}`}</span>
                   </th>
-                  <td className="whitespace-nowrap px-8 py-4 text-right">
+                  <td className="whitespace-nowrap px-5 [@container(min-width:1120px)]:px-8 py-4 text-right">
                     <Amount cents={total.debit} total wrong={wrong} />
                   </td>
-                  <td className="whitespace-nowrap px-8 py-4 text-right">
+                  <td className="whitespace-nowrap px-5 [@container(min-width:1120px)]:px-8 py-4 text-right">
                     <Amount cents={total.credit} total wrong={wrong} />
                   </td>
                   {menuOf && <td />}
@@ -158,7 +158,7 @@ export function JournalTable({
           })}
         </table>
       </div>
-      <div className="flex flex-col gap-8 [@container(min-width:720px)]:hidden">
+      <div className="flex flex-col gap-8 [@container(min-width:960px)]:hidden">
         <ul role="list" aria-label={caption} className="m-0 flex flex-col gap-6 p-0">
           {entries.map((e) => {
             const total = entryTotalOf(e);

@@ -6,6 +6,7 @@
 // - Employee Salaries: what each person is paid now. Salary Groups Settings: what a group's pay is made of.
 // - The books' month-end salaries, Finance Analytics' payroll cost and the Dashboard's head counts are
 //   worked out from the same payslips.
+// - Members Manage's tracked hours, calendar and leave are the payslips' own days (monthDaysOf).
 //
 // The staff (Prototype only, sample people): the Dashboard's 9 teams, one department each, and 300 people
 // working today. That is 9 department heads, 200 technicians, 23 super technicians and 68 people in the
@@ -199,7 +200,15 @@ export const VALUE_TYPE_WORD: Record<ValueType, string> = { fixed: "Fixed", perc
  *  basic (5000 = 50%). */
 export type Component = { name: string; type: ComponentType; value: ValueType; amount: number };
 
-export type SalaryGroup = { id: string; name: string; components: Component[]; added?: true };
+export type SalaryGroup = {
+  id: string;
+  name: string;
+  components: Component[];
+  added?: true;
+  /** Changed by the admin: the first month it pays this way, and how it paid before that. */
+  from?: MonthKey;
+  before?: SalaryGroup;
+};
 
 const fixed = (name: string, type: ComponentType, dollars: number): Component => ({ name, type, value: "fixed", amount: dollars * 100 });
 const percent = (name: string, type: ComponentType, pct: number): Component => ({ name, type, value: "percent", amount: pct * 100 });
@@ -700,13 +709,38 @@ export type World = {
   salaries: readonly SalaryEdit[];
   groups: readonly SalaryGroup[];
   roles: readonly Role[];
+  /** Deleted groups: the months already paid on one keep its components. */
+  goneGroups?: readonly SalaryGroup[];
+  /** What Members Manage changed about someone (their name is on the employee too), by payroll id. */
+  people?: ReadonlyMap<string, PersonFacts>;
+  /** Leave Request's decisions: the days that changed, by payroll id. */
+  leave?: ReadonlyMap<string, ReadonlyMap<DayKey, DayMove>>;
 };
 
+/** Members Manage's facts about a person: what the admin edited, or typed when they were added. */
+export type PersonFacts = { name?: string; email?: string; crafts?: readonly string[]; /** Their name on Payroll before an edit (their e-mail comes from it). */ was: string };
+
+/** What a working day was, in a word, and a day a leave decision changed. */
+export type DayWord = "full" | "late" | "half" | "sick" | "casual" | "unpaid";
+export type DayMove = { was: DayWord; now: DayWord };
+
 export const BASE_WORLD: World = { employees: EMPLOYEES, changes: SAMPLE_CHANGES, salaries: [], groups: GROUPS, roles: ROLES };
-export const employeeIn = (w: World, id: string): Employee | null => (w === BASE_WORLD ? employeeOf(id) : (w.employees.find((e) => e.id === id) ?? null));
+const byIdCache = new WeakMap<World, Map<string, Employee>>();
+export function employeeIn(w: World, id: string): Employee | null {
+  if (w === BASE_WORLD) return employeeOf(id);
+  let m = byIdCache.get(w);
+  if (!m) byIdCache.set(w, (m = new Map(w.employees.map((e) => [e.id, e]))));
+  return m.get(id) ?? null;
+}
 
 export const roleIn = (w: World, name: string): Role | null => w.roles.find((r) => r.name === name) ?? null;
 export const groupIn = (w: World, id: string): SalaryGroup | null => w.groups.find((g) => g.id === id) ?? null;
+/** A group as it paid in a month: an edit counts from the first month not yet paid when it was made. */
+export function groupAt(w: World, id: string, m: MonthKey): SalaryGroup | null {
+  let g = groupIn(w, id) ?? w.goneGroups?.find((x) => x.id === id) ?? null;
+  while (g?.from && g.before && m < g.from) g = g.before;
+  return g;
+}
 
 const changesCache = new WeakMap<World, Map<string, Change[]>>();
 /** A person's changes, oldest first. */
@@ -848,30 +882,125 @@ export const slipIdOf = (employee: string, m: MonthKey) => `PS-${m.slice(2, 4)}$
 /** Someone works in a month when they had started by its last day and hadn't left before its first. */
 export const worksIn = (e: Employee, m: MonthKey) => e.joined <= monthEndOf(m) && (!e.left || e.left >= monthStartOf(m));
 
-/** A person's month as drawn: the working days they were here for (from their first to their last day in
- *  the month), and how many of those were paid leave, unpaid leave, half days and late days. Members Manage
- *  places these on days of the month, so its time sheets and leave requests agree with the payslip. */
+// A person's month is drawn once and placed on its days, and everything counts those days: the payslip,
+// Members Manage's calendar and time sheets, and the leave requests. Leaving mid-month cuts the days after
+// the last one; a decision on a leave request changes the days it covers. Nothing else moves.
+
+const pickStep = (u: number, steps: number[]) => steps.findIndex((s) => u < s);
+/** The month's paid leave as drawn (0 to 3 days). */
+const paidLeaveOf = (id: string, m: MonthKey, working: number) => Math.min(working, pickStep(unit(`paid-leave:${id}:${m}`), [0.55, 0.85, 0.95, 1.01]));
+
+/** Days of sick and casual leave a year (Leave Request's allowance). */
+export const PAID_LEAVE_A_YEAR = { sick: 14, casual: 10 } as const;
+/** The days a person is on the payroll in a month (their own first and last day in it). */
+const spanOf = (e: Employee, m: MonthKey): { from: DayKey; to: DayKey } => ({
+  from: e.joined > monthStartOf(m) ? e.joined : monthStartOf(m),
+  to: e.left && e.left < monthEndOf(m) ? e.left : monthEndOf(m),
+});
+
+const leaveKinds = new Map<string, "sick" | "casual">();
+/** Whether a month's run of paid leave is sick or casual: drawn, unless that kind's year has run out. */
+function leaveKindOf(e: Employee, m: MonthKey): "sick" | "casual" {
+  const key = `${e.id}:${e.joined}:${m}`;
+  const hit = leaveKinds.get(key);
+  if (hit) return hit;
+  const used = { sick: 0, casual: 0 };
+  const daysOf = (x: MonthKey) => {
+    const s = spanOf(e, x);
+    return paidLeaveOf(e.id, x, workdaysIn(s.from, s.to).working);
+  };
+  let k: MonthKey = `${m.slice(0, 4)}-01`;
+  if (k < monthKeyOf(e.joined)) k = monthKeyOf(e.joined);
+  for (; k < m; k = shiftMonthKey(k, 1)) {
+    const n = daysOf(k);
+    if (n > 0) used[leaveKindOf(e, k)] += n;
+  }
+  const drawn = unit(`leave-kind:${e.id}:${m}`) < 0.5 ? "sick" : "casual";
+  const other = drawn === "sick" ? "casual" : "sick";
+  const n = daysOf(m);
+  const out = used[drawn] + n > PAID_LEAVE_A_YEAR[drawn] && used[other] + n <= PAID_LEAVE_A_YEAR[other] ? other : drawn;
+  leaveKinds.set(key, out);
+  return out;
+}
+
+const drawnDays = new Map<string, ReadonlyMap<DayKey, DayWord>>();
+/** The month as drawn, before any decision here: each of a person's working days with what it was. */
+function drawnDaysOf(e: Employee, m: MonthKey): ReadonlyMap<DayKey, DayWord> {
+  // Someone the admin removed keeps the month they had: it is drawn on their sample days, then cut.
+  const own = employeeOf(e.id) ?? { ...e, left: null };
+  const key = `${e.id}:${m}`;
+  const cacheKey = `${key}:${own.joined}`;
+  const hit = drawnDays.get(cacheKey);
+  if (hit) return hit;
+  const out = new Map<DayKey, DayWord>();
+  if (worksIn(own, m)) {
+    const { from, to } = spanOf(own, m);
+    const days: DayKey[] = [];
+    for (let d = from; d <= to; d = addDays(d, 1)) if (isWorkday(d)) days.push(d);
+    const paidLeave = paidLeaveOf(e.id, m, days.length);
+    const unpaidLeave = Math.min(days.length - paidLeave, pickStep(unit(`unpaid-leave:${key}`), [0.94, 0.985, 1.01]));
+    const present = days.length - paidLeave - unpaidLeave;
+    const half = Math.min(pickStep(unit(`half:${key}`), [0.8, 0.95, 1.01]), present);
+    const late = Math.min(pickStep(unit(`late:${key}`), [0.6, 0.85, 0.95, 1.01]), present - half);
+    const free = new Set(days);
+    // Paid leave: one run of days, all sick or all casual.
+    if (paidLeave > 0) {
+      const start = Math.floor(unit(`leave-start:${key}`) * (days.length - paidLeave + 1));
+      const leave = leaveKindOf(own, m);
+      for (const d of days.slice(start, start + paidLeave)) {
+        out.set(d, leave);
+        free.delete(d);
+      }
+    }
+    // The rest, each on its own day: unpaid leave, half days, late days.
+    const rest = [...free].sort((x, y) => unit(`day-pick:${key}:${x}`) - unit(`day-pick:${key}:${y}`));
+    let at = 0;
+    for (let i = 0; i < unpaidLeave; i += 1) out.set(rest[at++], "unpaid");
+    for (let i = 0; i < half; i += 1) out.set(rest[at++], "half");
+    for (let i = 0; i < late; i += 1) out.set(rest[at++], "late");
+    for (const d of days) if (!out.has(d)) out.set(d, "full");
+  }
+  drawnDays.set(cacheKey, out);
+  return out;
+}
+
+const worldDays = new WeakMap<World, Map<string, ReadonlyMap<DayKey, DayWord>>>();
+/** What each of a person's working days in a month was, with the day they left and the leave decisions. */
+export function monthDaysOf(e: Employee, m: MonthKey, w: World = BASE_WORLD): ReadonlyMap<DayKey, DayWord> {
+  const drawn = drawnDaysOf(e, m);
+  const moves = w.leave?.get(e.id);
+  if (!moves && (!e.left || e.left >= monthEndOf(m))) return drawn;
+  let mine = worldDays.get(w);
+  if (!mine) worldDays.set(w, (mine = new Map()));
+  const key = `${e.id}:${m}`;
+  const hit = mine.get(key);
+  if (hit) return hit;
+  const out = new Map<DayKey, DayWord>();
+  for (const [d, word] of drawn) {
+    if (e.left && d > e.left) continue;
+    const move = moves?.get(d);
+    out.set(d, move && move.was === word ? move.now : word);
+  }
+  mine.set(key, out);
+  return out;
+}
+
+/** A person's month in counts: the working days they were here for (from their first to their last day in
+ *  the month), and how many of those were paid leave, unpaid leave, half days and late days. */
 export type MonthDraw = { from: DayKey; to: DayKey; working: number; paidLeave: number; unpaidLeave: number; half: number; late: number };
 
-export function monthDrawOf(e: Employee, m: MonthKey): MonthDraw | null {
+export function monthDrawOf(e: Employee, m: MonthKey, w: World = BASE_WORLD): MonthDraw | null {
   if (!worksIn(e, m)) return null;
-  const from = e.joined > monthStartOf(m) ? e.joined : monthStartOf(m);
-  const to = e.left && e.left < monthEndOf(m) ? e.left : monthEndOf(m);
-  const span = workdaysIn(from, to);
-  const word = `${e.id}:${m}`;
-  const pick = (u: number, steps: number[]) => steps.findIndex((s) => u < s);
-  const paidLeave = Math.min(span.working, pick(unit(`paid-leave:${word}`), [0.55, 0.85, 0.95, 1.01]));
-  const unpaidLeave = Math.min(span.working - paidLeave, pick(unit(`unpaid-leave:${word}`), [0.94, 0.985, 1.01]));
-  const present = span.working - paidLeave - unpaidLeave;
-  const half = Math.min(pick(unit(`half:${word}`), [0.8, 0.95, 1.01]), present);
-  const late = Math.min(pick(unit(`late:${word}`), [0.6, 0.85, 0.95, 1.01]), present);
-  return { from, to, working: span.working, paidLeave, unpaidLeave, half, late };
+  const n = { full: 0, late: 0, half: 0, sick: 0, casual: 0, unpaid: 0 };
+  const days = monthDaysOf(e, m, w);
+  for (const word of days.values()) n[word] += 1;
+  return { ...spanOf(e, m), working: days.size, paidLeave: n.sick + n.casual, unpaidLeave: n.unpaid, half: n.half, late: n.late };
 }
 
 export function slipOf(e: Employee, m: MonthKey, w: World, edit?: SlipEdit): Slip | null {
   if (!worksIn(e, m)) return null;
   const pay = payOf(e, m, w);
-  const group = groupIn(w, pay.group);
+  const group = groupAt(w, pay.group, m);
   const role = roleIn(w, pay.role);
   const full = workdaysIn(monthStartOf(m), monthEndOf(m));
   const from = e.joined > monthStartOf(m) ? e.joined : monthStartOf(m);
@@ -894,7 +1023,7 @@ export function slipOf(e: Employee, m: MonthKey, w: World, edit?: SlipEdit): Sli
   const additional: PayLine[] = (edit?.additional ?? []).map((x) => ({ ...x, kind: "additional" }));
 
   // The month's days: leave, half days and late days drawn for the person and month.
-  const { paidLeave, unpaidLeave, half, late } = monthDrawOf(e, m) as MonthDraw;
+  const { paidLeave, unpaidLeave, half, late } = monthDrawOf(e, m, w) as MonthDraw;
   const present = span.working - paidLeave - unpaidLeave;
   const days: Days = {
     total: daysInMonth(m),
@@ -944,24 +1073,28 @@ export function slipsOf(m: MonthKey, w: World): Slip[] {
   return w.employees.map((e) => slipOf(e, m, w)).filter((s): s is Slip => !!s);
 }
 
-const totalsCache = new Map<MonthKey, { count: number; gross: number; deducted: number; net: number }>();
-/** The sample month's payslips added up (cents): what the books pay on the month's last day. */
-export function monthTotalsOf(m: MonthKey): { count: number; gross: number; deducted: number; net: number } {
-  const hit = totalsCache.get(m);
+type MonthTotals = { count: number; gross: number; deducted: number; net: number };
+const totalsCache = new WeakMap<World, Map<MonthKey, MonthTotals>>();
+/** A month's payslips added up (cents): what the books pay on the month's last day, with the admin's hires,
+ *  removals, changes and leave decisions when their world is given. */
+export function monthTotalsOf(m: MonthKey, w: World = BASE_WORLD): MonthTotals {
+  let mine = totalsCache.get(w);
+  if (!mine) totalsCache.set(w, (mine = new Map()));
+  const hit = mine.get(m);
   if (hit) return hit;
-  const slips = slipsOf(m, BASE_WORLD);
+  const slips = slipsOf(m, w);
   const t = {
     count: slips.length,
     gross: slips.reduce((a, s) => a + s.gross, 0),
     deducted: slips.reduce((a, s) => a + s.deducted, 0),
     net: slips.reduce((a, s) => a + s.net, 0),
   };
-  totalsCache.set(m, t);
+  mine.set(m, t);
   return t;
 }
 
 /** A day's share of its month's payroll (dollars): Finance Analytics spreads a month's salaries over its days. */
-export const payrollDayOf = (d: DayKey) => monthTotalsOf(monthKeyOf(d)).gross / 100 / daysInMonth(monthKeyOf(d));
+export const payrollDayOf = (d: DayKey, w: World = BASE_WORLD) => monthTotalsOf(monthKeyOf(d), w).gross / 100 / daysInMonth(monthKeyOf(d));
 
 // ── Who works here ───────────────────────────────────────────────────────────
 

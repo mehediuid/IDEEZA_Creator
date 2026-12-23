@@ -12,7 +12,7 @@ const S = await import("../../.tmp-test/lib/innovations/sample-posts.js");
 const U = await import("../../.tmp-test/lib/admin/user-management.js");
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
 
-const TODAY = "2026-12-17";
+const TODAY = "2026-12-23";
 const rowsOf = (store = P.EMPTY_PROJECTS, today = TODAY) => P.projectsOf(store, today);
 const byId = (rows, id) => rows.find((p) => p.id === id);
 
@@ -80,13 +80,13 @@ test("APR-3 restrict: locked a week, then removed for good unless lifted", () =>
   const store = { v: 1, restrictions: { [target.id]: r } };
   const held = byId(rowsOf(store), target.id);
   assert.equal(held.status, "restricted");
-  assert.equal(held.restriction.until, "2026-12-24");
+  assert.equal(held.restriction.until, "2026-12-30");
   assert.deepEqual(P.actionsOf("restricted"), ["details", "lift"]);
-  assert.equal(P.statusNoteOf("restricted", held.restriction.until), "Removal on 24 Dec 2026");
-  assert.equal(P.statusNoteOf("removed", held.restriction.until), "On 24 Dec 2026");
+  assert.equal(P.statusNoteOf("restricted", held.restriction.until), "Removal on 30 Dec 2026");
+  assert.equal(P.statusNoteOf("removed", held.restriction.until), "On 30 Dec 2026");
   assert.deepEqual(P.reasonsWords(r.reasons, r.other), ["Reported by other users", "Copies another maker's board"]);
   // A week later it is removed, and there is nothing left to do.
-  assert.equal(byId(rowsOf(store, "2026-12-24"), target.id).status, "removed");
+  assert.equal(byId(rowsOf(store, "2026-12-30"), target.id).status, "removed");
   assert.deepEqual(P.actionsOf("removed"), ["details"]);
   // Lifted (null) — also a sample's — it is active again and stays so.
   const sample = rows.find((p) => p.status === "restricted");

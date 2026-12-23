@@ -3,9 +3,9 @@
 // apps and sites used. Figma Super Admin V2 › Members Manage (Live Activity, Time & Activity, Apps & URL,
 // a member's Activity Details).
 //
-// Prototype only, and in step with Finance › Payroll: a month's paid leave, unpaid leave, half days and late
-// days are Payroll's own counts (monthDrawOf), placed on days of the month here, so the days someone
-// tracked add up to the hours on their payslip:
+// Prototype only, and in step with Finance › Payroll: what each working day was (worked, late, half, leave) is
+// the payslip's own day (payroll.ts monthDaysOf), with the admin's hires, removals and leave decisions when
+// their world is given, so the days someone tracked add up to the hours on their payslip:
 //  - a full day is 8 hours tracked, a late day 7 (clocked in an hour later), a half day 4;
 //  - paid leave is one run of days, sick or casual; unpaid leave and half days are single days.
 // Times are minutes after midnight, office time. Screenshots are IDEEZA's own screens (the app the person
@@ -13,8 +13,8 @@
 
 import { addDays, type DayKey } from "../blog/date-range";
 import { unit } from "./dashboard-data";
-import { employeeOf, isWorkday, monthDrawOf, monthEndOf, monthKeyOf, monthStartOf, type MonthKey } from "./payroll";
-import { staffOn, type Craft, type StaffMember } from "./staff";
+import { BASE_WORLD, employeeIn, isWorkday, monthDaysOf, monthEndOf, monthKeyOf, monthStartOf, worksOn, type DayWord, type MonthKey, type World } from "./payroll";
+import { type Craft, type StaffMember } from "./staff";
 
 // ── The month placed on days ─────────────────────────────────────────────────
 
@@ -25,44 +25,29 @@ export const LEAVE_KINDS: readonly LeaveKind[] = ["sick", "casual", "half", "unp
 /** What a working day was for one person. */
 export type DayPlan = { kind: "full" | "late" } | { kind: "half" } | { kind: "leave"; leave: "sick" | "casual" | "unpaid" };
 
-const plans = new Map<string, Map<DayKey, DayPlan>>();
+const PLAN: Record<DayWord, DayPlan> = {
+  full: { kind: "full" },
+  late: { kind: "late" },
+  half: { kind: "half" },
+  sick: { kind: "leave", leave: "sick" },
+  casual: { kind: "leave", leave: "casual" },
+  unpaid: { kind: "leave", leave: "unpaid" },
+};
+const NO_DAYS: ReadonlyMap<DayKey, DayWord> = new Map();
+const daysOf = (id: string, m: MonthKey, w: World): ReadonlyMap<DayKey, DayWord> => {
+  const e = employeeIn(w, id);
+  return e ? monthDaysOf(e, m, w) : NO_DAYS;
+};
 
-/** A person's working days in a month with what each one was, from Payroll's counts. */
-export function monthPlanOf(id: string, m: MonthKey): Map<DayKey, DayPlan> {
-  const key = `${id}:${m}`;
-  const hit = plans.get(key);
-  if (hit) return hit;
-  const out = new Map<DayKey, DayPlan>();
-  const e = employeeOf(id);
-  const draw = e ? monthDrawOf(e, m) : null;
-  if (draw) {
-    const days: DayKey[] = [];
-    for (let d = draw.from; d <= draw.to; d = addDays(d, 1)) if (isWorkday(d)) days.push(d);
-    const free = new Set(days);
-    // Paid leave: one run of days, all sick or all casual.
-    if (draw.paidLeave > 0) {
-      const start = Math.floor(unit(`leave-start:${key}`) * (days.length - draw.paidLeave + 1));
-      const leave = unit(`leave-kind:${key}`) < 0.5 ? "sick" : "casual";
-      for (const d of days.slice(start, start + draw.paidLeave)) {
-        out.set(d, { kind: "leave", leave });
-        free.delete(d);
-      }
-    }
-    // The rest, each on its own day: unpaid leave, half days, late days.
-    const rest = [...free].sort((a, b) => unit(`day-pick:${key}:${a}`) - unit(`day-pick:${key}:${b}`));
-    let at = 0;
-    for (let i = 0; i < draw.unpaidLeave && at < rest.length; i += 1) out.set(rest[at++], { kind: "leave", leave: "unpaid" });
-    for (let i = 0; i < draw.half && at < rest.length; i += 1) out.set(rest[at++], { kind: "half" });
-    for (let i = 0; i < draw.late && at < rest.length; i += 1) out.set(rest[at++], { kind: "late" });
-    for (const d of days) if (!out.has(d)) out.set(d, { kind: "full" });
-  }
-  plans.set(key, out);
-  return out;
-}
+/** A person's working days in a month with what each one was, from Payroll's days. */
+export const monthPlanOf = (id: string, m: MonthKey, w: World = BASE_WORLD): Map<DayKey, DayPlan> => new Map([...daysOf(id, m, w)].map(([d, word]) => [d, PLAN[word]]));
 
 /** A day's plan for a person, or null when it isn't one of their working days (weekend, holiday, before
  *  they joined, after they left). */
-export const dayPlanOf = (id: string, day: DayKey): DayPlan | null => monthPlanOf(id, monthKeyOf(day)).get(day) ?? null;
+export function dayPlanOf(id: string, day: DayKey, w: World = BASE_WORLD): DayPlan | null {
+  const word = daysOf(id, monthKeyOf(day), w).get(day);
+  return word ? PLAN[word] : null;
+}
 
 // ── A worked day ─────────────────────────────────────────────────────────────
 
@@ -93,9 +78,9 @@ export const focusOf = (id: string) => 0.38 + 0.52 * unit(`focus:${id}`);
 
 /** A person's tracked day, or null when they didn't work it (worked out each time: cheap, and too many to
  *  keep). */
-export function workDayOf(id: string, day: DayKey): WorkDay | null {
+export function workDayOf(id: string, day: DayKey, w: World = BASE_WORLD): WorkDay | null {
   const key = `${id}:${day}`;
-  const plan = dayPlanOf(id, day);
+  const plan = dayPlanOf(id, day, w);
   let out: WorkDay | null = null;
   if (plan && plan.kind !== "leave") {
     const kind = plan.kind;
@@ -283,43 +268,53 @@ export const addTotals = (a: Totals, d: Pick<WorkDay, "worked" | "active" | "neu
 });
 
 /** One person's tracked time between two days (inclusive). */
-export function totalsOf(id: string, from: DayKey, to: DayKey): Totals {
+export function totalsOf(id: string, from: DayKey, to: DayKey, world: World = BASE_WORLD): Totals {
   let t = ZERO;
   for (let d = from; d <= to; d = addDays(d, 1)) {
-    const w = workDayOf(id, d);
+    const w = workDayOf(id, d, world);
     if (w) t = addTotals(t, w);
   }
   return t;
 }
 
+/** Kept per world: the samples', and the last few with the admin's changes. */
+function perWorld<T>(): (w: World) => Map<string, T> {
+  const all = new WeakMap<World, Map<string, T>>();
+  return (w) => {
+    let m = all.get(w);
+    if (!m) all.set(w, (m = new Map()));
+    return m;
+  };
+}
+
 /** A month's tracked time for one person (cached): sums the payslip's hours. */
-const monthTotals = new Map<string, Totals>();
-export function monthTotalsOf(id: string, m: MonthKey): Totals {
+const monthTotals = perWorld<Totals>();
+export function monthTotalsOf(id: string, m: MonthKey, world: World = BASE_WORLD): Totals {
+  const mine = monthTotals(world);
   const key = `${id}:${m}`;
-  const hit = monthTotals.get(key);
+  const hit = mine.get(key);
   if (hit) return hit;
-  const t = totalsOf(id, monthStartOf(m), monthEndOf(m));
-  monthTotals.set(key, t);
+  const t = totalsOf(id, monthStartOf(m), monthEndOf(m), world);
+  mine.set(key, t);
   return t;
 }
 
 /** Everyone's tracked time on a day (cached), with how many worked and how many office hours were due. */
 export type DayTotals = Totals & { people: number; office: number };
-const dayTotals = new Map<DayKey, DayTotals>();
-export function dayTotalsOf(day: DayKey): DayTotals {
-  const hit = dayTotals.get(day);
+const dayTotals = perWorld<DayTotals>();
+export function dayTotalsOf(day: DayKey, world: World = BASE_WORLD): DayTotals {
+  const mine = dayTotals(world);
+  const hit = mine.get(day);
   if (hit) return hit;
   let t: DayTotals = { ...ZERO, people: 0, office: 0 };
   if (isWorkday(day))
-    for (const m of staffOn(day).members) {
-      if (m.joined > day || (m.left && m.left < day)) continue;
-      const plan = dayPlanOf(m.id, day);
-      if (!plan) continue;
+    for (const e of world.employees) {
+      if (!worksOn(e, day) || !dayPlanOf(e.id, day, world)) continue;
       t = { ...t, office: t.office + WORKED_MINUTES.full };
-      const w = workDayOf(m.id, day);
+      const w = workDayOf(e.id, day, world);
       if (w) t = { ...addTotals(t, w), people: t.people + 1, office: t.office };
     }
-  dayTotals.set(day, t);
+  mine.set(day, t);
   return t;
 }
 
@@ -356,14 +351,14 @@ export type { Craft };
 
 /** Everyone's working days between two days by what they were: worked (full, late or half), paid leave,
  *  unpaid leave — the Dashboard's Employee Activity (Present, On Leave, Absent). */
-export function presenceOf(from: DayKey, to: DayKey): { present: number; leave: number; absent: number } {
+export function presenceOf(from: DayKey, to: DayKey, w: World = BASE_WORLD): { present: number; leave: number; absent: number } {
   let present = 0;
   let leave = 0;
   let absent = 0;
   for (let d = from; d <= to; d = addDays(d, 1)) {
     if (!isWorkday(d)) continue;
-    for (const m of staffOn(d).members) {
-      const plan = dayPlanOf(m.id, d);
+    for (const e of w.employees) {
+      const plan = dayPlanOf(e.id, d, w);
       if (!plan) continue;
       if (plan.kind !== "leave") present += 1;
       else if (plan.leave === "unpaid") absent += 1;

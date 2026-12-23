@@ -168,7 +168,7 @@ export function ModalFrame({
           {(icon || labelledBy) && <div className="flex h-[var(--touch-min)] items-start">{icon}</div>}
           {/* Named from the body (labelledBy): the heading there is the only one, read once. */}
           {!labelledBy && (
-            <div className={cn("flex min-w-0 flex-col gap-2", icon ? "pr-4" : "min-h-[var(--touch-min)] justify-center pr-10")}>
+            <div className={cn("flex min-w-0 flex-col gap-2", icon ? "pr-4" : "min-h-[var(--touch-min)] justify-center pr-[var(--touch-min)]")}>
               <h2 id={titleId} className="text-2xl font-semibold leading-2xl text-text-primary">
                 {title}
               </h2>

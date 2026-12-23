@@ -129,7 +129,8 @@ export function searchContracts(query: string): StakeContract[] {
 
 export const STAKE_ADMIN_KEY = "ideeza:wallet:stake-admin";
 
-export type StakeAdmin = { v: 1; status: Record<string, "paused" | "blocked"> };
+/** `offs`: when each contract was paused or blocked, [from, until], the last one open (null) while it is. */
+export type StakeAdmin = { v: 1; status: Record<string, "paused" | "blocked">; offs?: Record<string, [number, number | null][]> };
 
 export function normalizeStakeAdmin(raw: unknown): StakeAdmin {
   const out: StakeAdmin = { v: 1, status: {} };
@@ -139,6 +140,14 @@ export function normalizeStakeAdmin(raw: unknown): StakeAdmin {
   for (const [id, s] of Object.entries(status as Record<string, unknown>)) {
     if (contractOf(id) && (s === "paused" || s === "blocked")) out.status[id] = s;
   }
+  const offs = (raw as { offs?: unknown }).offs;
+  if (offs && typeof offs === "object" && !Array.isArray(offs)) {
+    for (const [id, list] of Object.entries(offs as Record<string, unknown>)) {
+      if (!contractOf(id) || !Array.isArray(list)) continue;
+      const ok = list.filter((o): o is [number, number | null] => Array.isArray(o) && Number.isFinite(o[0]) && (o[1] === null || Number.isFinite(o[1])));
+      if (ok.length) out.offs = { ...out.offs, [id]: ok };
+    }
+  }
   return out;
 }
 
@@ -146,11 +155,18 @@ export function contractStatusOf(admin: StakeAdmin | undefined, id: string): Con
   return admin?.status[id] ?? "active";
 }
 
-export function withContractStatus(admin: StakeAdmin, id: string, status: ContractStatus): StakeAdmin {
+/** A contract's status from `now` on. With `now`, when it was held is kept too. */
+export function withContractStatus(admin: StakeAdmin, id: string, status: ContractStatus, now?: number): StakeAdmin {
   const next = { ...admin.status };
   if (status === "active") delete next[id];
   else next[id] = status;
-  return { v: 1, status: next };
+  const was = admin.offs?.[id] ?? [];
+  const running = was.some(([, to]) => to === null);
+  let mine = was;
+  if (status === "active") mine = was.map(([from, to]): [number, number | null] => [from, to ?? now ?? from]);
+  else if (!running && now !== undefined) mine = [...was, [now, null]];
+  const offs = mine.length ? { ...admin.offs, [id]: mine } : admin.offs;
+  return offs ? { v: 1, status: next, offs } : { v: 1, status: next };
 }
 
 export const STATUS_WORDS: Record<Exclude<ContractStatus, "active">, string> = {

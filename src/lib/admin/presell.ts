@@ -19,7 +19,7 @@
 
 import { addDays, dayKey, type DayKey } from "../blog/date-range";
 import { demoHex } from "../wallet/demo-wallet";
-import { collectionById, type AdminCollection, type ChainNetwork } from "./chains";
+import { collectionById, inOffTime, type AdminCollection, type ChainNetwork, type OffTime } from "./chains";
 import { mix, personOf, type Person } from "./income";
 
 export const UTILITY_KEY = "ideeza:admin:utility-projects";
@@ -239,6 +239,9 @@ export type Campaign = {
   /** Every NFT claimed, by token id (a sample's are worked out from its dates, an added one has none). */
   purchases: Purchase[];
   sample: boolean;
+  /** When its network was Inactive on Blockchain Network, when nothing is claimed (read from there, never
+   *  kept here). */
+  networkOffs?: OffTime[];
 };
 
 export const startAtOf = (c: Pick<Campaign, "startDay">) => startOf(c.startDay);
@@ -254,7 +257,7 @@ export function campaignStatusOf(c: Campaign, now: number): CampaignStatus {
 }
 
 /** The claims a campaign has at `now` (a sample's later claims haven't happened yet). */
-export const claimsAt = (c: Campaign, now: number) => c.purchases.filter((p) => p.at <= now && (c.canceledAt === null || p.at <= c.canceledAt));
+export const claimsAt = (c: Campaign, now: number) => c.purchases.filter((p) => p.at <= now && !inOffTime(c.networkOffs, p.at) && (c.canceledAt === null || p.at <= c.canceledAt));
 
 const txOf = (seed: string) => `0x${demoHex(`ideeza:admin-demo:tx:${seed}`, 64)}`;
 
@@ -439,7 +442,7 @@ export function campaignsStoreOf(raw: unknown): CampaignsStore {
   if (!raw || typeof raw !== "object") return EMPTY_CAMPAIGNS;
   const r = raw as Partial<CampaignsStore>;
   const saved: Record<string, Campaign> = {};
-  if (r.saved && typeof r.saved === "object") for (const [k, v] of Object.entries(r.saved)) if (campaignOk(v)) saved[k] = v;
+  if (r.saved && typeof r.saved === "object") for (const [k, v] of Object.entries(r.saved)) if (campaignOk(v)) saved[k] = { ...v, networkOffs: undefined };
   return { v: 1, saved, deleted: Array.isArray(r.deleted) ? r.deleted.filter(isStr) : [] };
 }
 /** Every campaign, the latest start first. */

@@ -37,7 +37,8 @@ import { MANUFACTURERS, type Manufacturer } from "../manufacturing/manufacturers
 import { usd } from "../manufacturing/money";
 import type { DisputeMessage, Order } from "../manufacturing/types";
 import { EMPTY_ORDERS, ordersOf, type AdminOrder } from "./orders";
-import { dayWords, emailOf } from "./user-management";
+import { SAMPLE_ANCHOR } from "./sample-day";
+import { dayWords, emailOf } from "./words";
 
 export { DISPUTE_ROUNDS, dayWords };
 
@@ -209,7 +210,7 @@ function manufacturerAsProvider(m: Manufacturer): Provider {
 // ── Sample times and files ───────────────────────────────────────────────────
 
 /** The day the sample cases count back from (the panel's sample day). */
-const ANCHOR: DayKey = "2026-12-13";
+const ANCHOR = SAMPLE_ANCHOR;
 const HOUR = 3600_000;
 const DAY = 24 * HOUR;
 /** A local time `back` days before the sample day. */
@@ -309,7 +310,7 @@ const MFG_SEEDS: MfgSeed[] = [
     share: 30 / 250,
     back: 53,
     at: "16:20",
-    claim: (o) => `30 of the ${o.quantity} gloves read every flex sensor as fully bent. The same firmware works on the boards from our prototype run.`,
+    claim: (o) => `30 of the ${o.quantity} boards never find their motion sensor, so they don't start. The same firmware works on the boards from our prototype run.`,
     turns: [
       { who: "them", after: 24 },
       { who: "you", after: 40, decision: "disagree", text: YOU_SAID[0]! },
@@ -497,7 +498,7 @@ const FL_SEEDS: FlSeed[] = [
     back: 2,
     at: "16:05",
     claim:
-      "I delivered the layout and fabrication files for milestone 1 on 26 Nov. Since then Liam hasn't answered in Messages, approved the milestone or asked for changes, and the $900 is still in escrow.",
+      "I delivered the layout and fabrication files for milestone 1 on 6 Dec. Since then Liam hasn't answered in Messages, approved the milestone or asked for changes, and the $900 is still in escrow.",
     files: (img) => [zip("fabrication-files-m1.zip"), pic("layout-top.png", img)],
     steps: [],
   },
@@ -510,7 +511,7 @@ const FL_SEEDS: FlSeed[] = [
     cents: 65_000,
     back: 3,
     at: "11:20",
-    claim: "The layout was due on 2 Dec. Nothing came, and David's last message on 4 Dec said “next week”. I need the files for my fab order this month.",
+    claim: "The layout was due on 12 Dec. Nothing came, and David's last message on 14 Dec said “next week”. I need the files for my fab order this month.",
     steps: [],
   },
   {
@@ -565,8 +566,8 @@ const FL_SEEDS: FlSeed[] = [
     back: 5,
     at: "09:05",
     claim:
-      "Six sessions in the week of 30 Nov add up to 6 h 30 m with almost no keyboard or mouse activity in the work diary, and the screenshots show the same window for an hour at a time.",
-    files: () => [pic("work-diary-week-49.png")],
+      "Six sessions in the week of 7 Dec add up to 6 h 30 m with almost no keyboard or mouse activity in the work diary, and the screenshots show the same window for an hour at a time.",
+    files: () => [pic("work-diary-week-50.png")],
     steps: [{ kind: "note", after: 6 }],
   },
   // Got reply: a side answered IDEEZA.
@@ -623,15 +624,15 @@ const FL_SEEDS: FlSeed[] = [
     minutes: 240,
     back: 9,
     at: "08:30",
-    claim: "4 hours were added as manual time on 1 Dec without asking me. The contract says manual time needs my OK first.",
+    claim: "4 hours were added as manual time on 11 Dec without asking me. The contract says manual time needs my OK first.",
     steps: [
       { kind: "note", after: 5 },
       {
         kind: "say",
         from: "provider",
         after: 20,
-        text: "I added it after a 2-hour call with Diego and the parts research he asked for on that call. The call is in Messages on 1 Dec.",
-        files: [pic("messages-1-dec.png")],
+        text: "I added it after a 2-hour call with Diego and the parts research he asked for on that call. The call is in Messages on 11 Dec.",
+        files: [pic("messages-11-dec.png")],
       },
     ],
   },
@@ -698,7 +699,7 @@ const FL_SEEDS: FlSeed[] = [
     cents: 95_000,
     back: 40,
     at: "09:30",
-    claim: "The firmware was due on 20 Oct. On 1 Nov Samir told me he couldn't finish it.",
+    claim: "The firmware was due on 30 Oct. On 11 Nov Samir told me he couldn't finish it.",
     steps: [
       { kind: "note", after: 4 },
       { kind: "say", from: "provider", after: 20, text: "That's right, I can't finish it in time. I agree to the refund." },
@@ -714,8 +715,8 @@ const FL_SEEDS: FlSeed[] = [
     minutes: 300,
     back: 33,
     at: "14:00",
-    claim: "Two sessions on 3 Nov show another client's board in the screenshots.",
-    files: () => [pic("diary-3-nov.png")],
+    claim: "Two sessions on 13 Nov show another client's board in the screenshots.",
+    files: () => [pic("diary-13-nov.png")],
     steps: [
       { kind: "note", after: 4 },
       { kind: "say", from: "provider", after: 22, text: "One of the two sessions was logged on this contract by mistake, I'm sorry. The other is this board: the part numbers in the screenshots are Naim's." },
@@ -731,7 +732,7 @@ const FL_SEEDS: FlSeed[] = [
     cents: 70_000,
     back: 52,
     at: "11:00",
-    claim: "The pedal's power stage was delivered on 1 Oct, with the test report. There's been no answer from Sora since.",
+    claim: "The pedal's power stage was delivered on 11 Oct, with the test report. There's been no answer from Sora since.",
     files: () => [zip("power-stage-delivery.zip", 1_800_000), pdf("test-report.pdf", 300_000)],
     steps: [
       { kind: "note", after: 3 },
@@ -939,11 +940,12 @@ export function closingText(c: Pick<Base, "user" | "provider" | "amountCents">, 
   return `Hello ${c.user.first} and ${c.provider.first},\n\nIDEEZA has looked at both sides, the order record and your messages, and decided: ${outcomeWords(c, o)}. The case is closed.`;
 }
 
-/** The short line under a case's status (the list and the case's facts). */
-export function statusNoteOf(c: AdminDispute): string | null {
+/** The short line under a case's status (the list and the case's facts). A new case past its answer day
+ *  says the answer was due. */
+export function statusNoteOf(c: AdminDispute, today: DayKey): string | null {
   switch (c.status) {
     case "new":
-      return `Answer by ${dayWords(answerByOf(c.openedAt))}`;
+      return answerByOf(c.openedAt) < today ? `Answer was due ${dayWords(answerByOf(c.openedAt))}` : `Answer by ${dayWords(answerByOf(c.openedAt))}`;
     case "got_reply": {
       const last = c.messages[c.messages.length - 1]!;
       return `From ${last.from === "user" ? c.user.name : c.provider.name}`;

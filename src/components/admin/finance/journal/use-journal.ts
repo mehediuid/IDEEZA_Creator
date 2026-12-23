@@ -10,7 +10,8 @@
 //   (Chart of Accounts, and Add new account in an entry form);
 // - ideeza:admin:payers — payers and payees added or edited (Payers & Payees, and Add new payer in an
 //   entry form), and the ones made active or inactive.
-// - ideeza:admin:payroll — Payroll's generated months, payslip edits and payments;
+// - ideeza:admin:payroll — Payroll's generated months, payslip edits and payments, read with Members'
+//   edits and Leave Request's decisions on it (members/records.ts);
 // - ideeza:admin:withdrawals — Withdraw Request's status moves (Finance Analytics counts them too).
 // A write reports whether the browser took it (a full browser refuses).
 
@@ -18,10 +19,19 @@ import * as React from "react";
 import { ACCOUNTS_KEY, accountsStoreOf, chartOf, typesOf, withAccount, type Account, type AccountType, type AccountsStore } from "@/lib/admin/accounts";
 import { JOURNAL_KEY, journalOf, journalStoreOf, type Entry, type JournalStore, type StoredEntry } from "@/lib/admin/journal";
 import { postingsOf, type Posting } from "@/lib/admin/ledger";
-import { PAYROLL_KEY, generatedMonthsOf, payrollStoreOf, type PayrollStore } from "@/lib/admin/payroll-actions";
+import { PAYROLL_KEY, generatedMonthsOf, keptOf, payrollStoreOf, worldOf, type PayrollStore } from "@/lib/admin/payroll-actions";
 import { WITHDRAW_KEY, withdrawStoreOf, type WithdrawStore } from "@/lib/admin/withdrawals";
 import { PAYERS_KEY, activePayersOf, partyOpeningsOf, payersOf, payersStoreOf, withPayer, withStatus, type AddedPayer, type Payer, type PayerStatus, type PayersStore } from "@/lib/admin/payers";
+import { fundingOf, type Funding } from "@/lib/admin/funding";
+import { investorBookOf } from "@/lib/admin/investor-contacts";
+import type { DayKey } from "@/lib/blog/date-range";
 import { useToday } from "../../dashboard/period";
+import { useCampaigns } from "../../chain/use-chain-stores";
+import { useInvestorContacts } from "../../investors/use-investor-contacts";
+import { useIco, useMinute, useSaleRows } from "../../tokens/use-token-stores";
+import { useAdminProviders } from "../../providers/use-admin-providers";
+import { useAdminUsers } from "../../users/use-admin-users";
+import { LEAVE, MEMBERS, payrollWithPeople, readSlot as readRecord, useRecord } from "../../members/records";
 
 type Slot<T> = { key: string; parse: (raw: unknown) => T; cache: { raw: string | null; value: T } | null; listeners: Set<() => void> };
 
@@ -92,6 +102,8 @@ export type JournalApi = {
   store: JournalStore | null;
   /** Every entry, newest first (journalOf), or null while loading. */
   entries: Entry[] | null;
+  /** The entries with another record in its place (the number an entry gets once it is saved). */
+  entriesIn: (store: JournalStore) => Entry[];
   /** Add an entry or change the one with its id. */
   save: (entry: StoredEntry) => boolean;
   /** Save several at once (a reversal: nothing else changes, but one write). */
@@ -102,13 +114,35 @@ export type JournalApi = {
   restore: (store: JournalStore) => boolean;
 };
 
+/** What investors and token buyers paid, from Investor › Contact's and the Tokens pages' records, or null
+ *  while loading. */
+function useFunding(today: DayKey | null): Funding | null {
+  const contacts = useInvestorContacts().store;
+  const ico = useIco().store;
+  const sales = useSaleRows(today);
+  const campaigns = useCampaigns().rows;
+  const now = useMinute();
+  return React.useMemo(
+    () =>
+      today && contacts && ico && sales && campaigns && now !== null
+        ? fundingOf(today, { investors: investorBookOf(contacts, today), ico, sales, campaigns, now })
+        : null,
+    [today, contacts, ico, sales, campaigns, now],
+  );
+}
+
 export function useJournal(): JournalApi {
   const store = useSlot(JOURNAL);
-  const payroll = useSlot(PAYROLL);
+  const payroll = usePayroll().store;
   const today = useToday();
-  // A month the admin generated in Payroll is paid there, payslip by payslip: the books' own month-end
-  // salaries for it drop out.
-  const entries = React.useMemo(() => (store && payroll && today ? journalOf(store, today, generatedMonthsOf(payroll)) : null), [store, payroll, today]);
+  const funding = useFunding(today);
+  // A month the admin generated in Payroll is booked on that day and paid there, payslip by payslip: the
+  // books' own month-end salaries for it drop out.
+  const entriesIn = React.useCallback(
+    (s: JournalStore) => (payroll && today && funding ? journalOf(s, today, generatedMonthsOf(payroll), worldOf(payroll), funding) : []),
+    [payroll, today, funding],
+  );
+  const entries = React.useMemo(() => (store && payroll && today && funding ? entriesIn(store) : null), [store, payroll, today, funding, entriesIn]);
   const saveAll = React.useCallback((list: readonly StoredEntry[]) => {
     const current = readSlot(JOURNAL);
     const ids = new Set(list.map((e) => e.id));
@@ -121,7 +155,7 @@ export function useJournal(): JournalApi {
     return writeSlot(JOURNAL, { v: 1, entries: current.entries.filter((e) => e.id !== id) } satisfies JournalStore);
   }, []);
   const restore = React.useCallback((s: JournalStore) => writeSlot(JOURNAL, s), []);
-  return { store, entries, save, saveAll, remove, restore };
+  return { store, entries, entriesIn, save, saveAll, remove, restore };
 }
 
 // ── Payroll (Finance › Payroll; the Journal reads which months it generated) ──
@@ -138,9 +172,17 @@ export type PayrollApi = {
 };
 
 export function usePayroll(): PayrollApi {
-  const store = useSlot(PAYROLL);
-  const update = React.useCallback((change: (s: PayrollStore) => PayrollStore) => writeSlot(PAYROLL, change(readSlot(PAYROLL))), []);
-  const restore = React.useCallback((s: PayrollStore) => writeSlot(PAYROLL, s), []);
+  const kept = useSlot(PAYROLL);
+  const members = useRecord(MEMBERS).store;
+  const leave = useRecord(LEAVE).store;
+  const today = useToday();
+  const store = React.useMemo(() => (kept && members && leave && today ? payrollWithPeople(kept, members, leave, today) : null), [kept, members, leave, today]);
+  const update = React.useCallback(
+    (change: (s: PayrollStore) => PayrollStore) =>
+      writeSlot(PAYROLL, keptOf(change(payrollWithPeople(readSlot(PAYROLL), readRecord(MEMBERS), readRecord(LEAVE), todayKey())))),
+    [],
+  );
+  const restore = React.useCallback((s: PayrollStore) => writeSlot(PAYROLL, keptOf(s)), []);
   return { store, update, restore };
 }
 
@@ -216,10 +258,14 @@ export type PayersApi = {
 export function usePayers(): PayersApi {
   const store = useSlot(PAYERS);
   const today = useToday();
-  const all = React.useMemo(() => (store && today ? payersOf(store, today) : null), [store, today]);
+  // The creators and service providers as User Management and Service Providers have them now.
+  const users = useAdminUsers().store;
+  const providers = useAdminProviders().store;
+  const people = React.useMemo(() => (users && providers ? { users, providers } : null), [users, providers]);
+  const all = React.useMemo(() => (store && today && people ? payersOf(store, today, people) : null), [store, today, people]);
   const payers = React.useMemo(() => (all ? activePayersOf(all) : null), [all]);
   const save = React.useCallback((p: AddedPayer) => writeSlot(PAYERS, withPayer(readSlot(PAYERS), p)), []);
-  const setStatus = React.useCallback((id: string, status: PayerStatus) => writeSlot(PAYERS, withStatus(readSlot(PAYERS), id, status, todayKey())), []);
+  const setStatus = React.useCallback((id: string, status: PayerStatus) => writeSlot(PAYERS, withStatus(readSlot(PAYERS), id, status, todayKey(), people ?? {})), [people]);
   const restore = React.useCallback((s: PayersStore) => writeSlot(PAYERS, s), []);
   return { payers, all, store, add: save, save, setStatus, restore };
 }

@@ -16,7 +16,7 @@ const DETAILS = src("components/admin/finance/income/subscription-details.tsx");
 const ROUTE = src("app/(admin)/admin/finance/income-sources/subscriptions/page.tsx");
 
 test("SUB-1 Failed Payments is the period's failed plan payments counted, as Finance Analytics says", () => {
-  const cards = F.financeCardsOf({ span: "month" }, TODAY);
+  const cards = F.platformCardsOf({ span: "month" }, TODAY);
   const range = D.comparedOf({ span: "month" }, TODAY).now;
   const rows = I.rowsIn("subscription", range, TODAY);
   assert.ok(rows.length > 0, "the month has plan payments");
@@ -58,7 +58,7 @@ test("SUB-3 the page: the Figma's words, Finance Analytics' totals, the panel's 
     assert.ok(PAGE.includes(w), `the page says ${w}`);
   for (const head of ["User Name", "Txn ID", "Plan", "Duration", "Amount", "Payment Method", "Coupon", "Purchase Date", "Status"])
     assert.ok(PAGE.includes(`label: "${head}"`), `column ${head}`);
-  assert.match(PAGE, /financeCardsOf/);
+  assert.match(PAGE, /platformCardsOf/);
   assert.match(PAGE, /usePeriodInAddress\("month"\)/);
   assert.match(PAGE, /<DataTable/);
   assert.match(PAGE, /useTxActions/);

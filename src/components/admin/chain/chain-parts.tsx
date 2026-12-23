@@ -166,11 +166,11 @@ export function usePagedBy<R>(rows: readonly R[], size: number, resetKey: string
 
 // ── What holds a network or a collection ─────────────────────────────────────
 
-/** What a collection holds: the creators' minted projects in it (by its name), its Utility Projects and
+/** What a collection holds: the creators' minted projects in it, its Utility Projects and
  *  the campaigns that sell it. */
 export function collectionHoldingsOf(c: AdminCollection, ctx: { today: DayKey; utility: readonly UtilityProject[]; campaigns: readonly Campaign[] }): Holdings {
   return {
-    projects: projectCountsOf(ctx.today).get(c.name) ?? 0,
+    projects: projectCountsOf(ctx.today).get(c.id) ?? 0,
     utility: ctx.utility.filter((u) => u.collectionId === c.id).length,
     campaigns: ctx.campaigns.filter((x) => x.collectionId === c.id).length,
   };
@@ -179,17 +179,31 @@ export function collectionHoldingsOf(c: AdminCollection, ctx: { today: DayKey; u
 /** "It holds 12 minted projects, so " + what can't be done. */
 export const collectionHeldWords = (h: Holdings, so: string) => `It holds ${holdingsWords(h)}, so ${so}.`;
 
-/** What mints on a network: its collections and the campaigns that sell on it. */
-export function networkUsersOf(n: ChainNetwork, ctx: { collections: readonly AdminCollection[]; campaigns: readonly Campaign[] }) {
-  return { collections: ctx.collections.filter((c) => c.networkId === n.id).length, campaigns: ctx.campaigns.filter((c) => c.networkId === n.id).length };
+export type NetworkUsers = { collections: number; campaigns: number; coins?: number; sales?: number; stakes?: number };
+/** What is on a network: its collections and the campaigns that sell on it, and Tokens' IDZ coins, ICO
+ *  campaigns and stake contracts (counted by the network they name). */
+export function networkUsersOf(
+  n: ChainNetwork,
+  ctx: { collections: readonly AdminCollection[]; campaigns: readonly Campaign[] } & Partial<Record<"coins" | "sales" | "stakes", readonly { networkId: string }[]>>,
+): NetworkUsers {
+  const on = (rows: readonly { networkId: string }[] | undefined) => rows?.filter((x) => x.networkId === n.id).length ?? 0;
+  return { collections: on(ctx.collections), campaigns: on(ctx.campaigns), coins: on(ctx.coins), sales: on(ctx.sales), stakes: on(ctx.stakes) };
 }
 
-/** Why a network can't be deleted ("6 collections and 4 campaigns mint on it, so it can't be deleted."),
- *  or null when nothing mints on it. */
-export function networkHeldWords(u: { collections: number; campaigns: number }): string | null {
+/** Why a network can't be deleted ("6 collections and 4 campaigns are on it, so it can't be deleted."), or
+ *  null when nothing is on it. */
+export function networkHeldWords(u: NetworkUsers): string | null {
   const parts: string[] = [];
-  if (u.collections) parts.push(`${u.collections} ${u.collections === 1 ? "collection" : "collections"}`);
-  if (u.campaigns) parts.push(`${u.campaigns} ${u.campaigns === 1 ? "campaign" : "campaigns"}`);
+  const add = (n: number | undefined, one: string, many: string) => {
+    if (n) parts.push(`${n} ${n === 1 ? one : many}`);
+  };
+  add(u.collections, "collection", "collections");
+  add(u.campaigns, "campaign", "campaigns");
+  add(u.coins, "$IDZ coin", "$IDZ coins");
+  add(u.sales, "ICO campaign", "ICO campaigns");
+  add(u.stakes, "stake contract", "stake contracts");
   if (!parts.length) return null;
-  return `${parts.join(" and ")} ${u.collections + u.campaigns === 1 ? "mints" : "mint"} on it, so it can't be deleted.`;
+  const total = u.collections + u.campaigns + (u.coins ?? 0) + (u.sales ?? 0) + (u.stakes ?? 0);
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
+  return `${list} ${total === 1 ? "is" : "are"} on it, so it can't be deleted.`;
 }

@@ -28,7 +28,8 @@ import { PROJECTS } from "../feed";
 import { SAMPLE_POSTS } from "../innovations/sample-posts";
 import { MANUFACTURERS, placeOf, type Manufacturer } from "../manufacturing/manufacturers";
 import { unit } from "./dashboard-data";
-import { dayWords, emailOf } from "./user-management";
+import { SAMPLE_ANCHOR, SAMPLE_RESTRICTED } from "./sample-day";
+import { dayWords, emailOf } from "./words";
 
 export { dayWords };
 
@@ -129,7 +130,7 @@ export type AdminOrder = {
 };
 
 /** The day the sample orders count back from (the panel's sample day), so they read the same on every visit. */
-const ANCHOR: DayKey = "2026-12-13";
+const ANCHOR = SAMPLE_ANCHOR;
 const COUNT = 40;
 /** Shipping after the manufacturer's lead time (manufacturing's sample shipping). */
 const SHIP_DAYS = 7;
@@ -166,8 +167,16 @@ function partsOfProduct(c: Candidate): { board: OrderPart[]; printed: OrderPart[
 
 type Base = Omit<AdminOrder, "status" | "hold" | "dueOn" | "pausedDays"> & { baseDue: DayKey; seedHold?: (typeof HOLD_SEEDS)[number] };
 
+// The product each order is for: one of its own while there are enough, never one of a restricted project.
+const RESTRICTED: readonly string[] = Object.values(SAMPLE_RESTRICTED);
+const PICKS: Candidate[] = (() => {
+  const first = Array.from({ length: COUNT }, (_, i) => CANDIDATES[(i * 11 + 3) % CANDIDATES.length]!);
+  const spare = CANDIDATES.filter((c) => !RESTRICTED.includes(c.project.id) && !first.includes(c));
+  return first.map((c) => (RESTRICTED.includes(c.project.id) ? (spare.shift() ?? CANDIDATES[0]!) : c));
+})();
+
 function baseOf(i: number): Base {
-  const c = CANDIDATES[(i * 11 + 3) % CANDIDATES.length]!;
+  const c = PICKS[i]!;
   const id = `ORD-${103100 + (COUNT - i)}`;
   const { board, printed } = partsOfProduct(c);
   const u = unit(`${id}:types`);

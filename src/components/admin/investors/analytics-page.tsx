@@ -15,7 +15,7 @@ import * as React from "react";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { AvatarLabelGroup, Badge, Button, Menu, Page, Skeleton } from "@/components/ideeza";
-import { comparedOf, countWords, moneyWords, type Period } from "@/lib/admin/dashboard-data";
+import { comparableOf, comparedOf, countWords, moneyWords, type Period } from "@/lib/admin/dashboard-data";
 import {
   investmentBreakdownOf,
   investorDemographyOf,
@@ -26,10 +26,12 @@ import {
   referralCardOf,
   roundsCardOf,
   valuationLineOf,
+  type InvestorBook,
   type RecentInvestor,
   type RecentSort,
   type RoundsCard as Rounds,
 } from "@/lib/admin/investors-data";
+import { investorBookOf } from "@/lib/admin/investor-contacts";
 import { dayWords } from "@/lib/admin/user-management";
 import type { DayKey } from "@/lib/blog/date-range";
 import { cn } from "@/lib/utils";
@@ -38,16 +40,20 @@ import { DemographyCard } from "../dashboard/demography";
 import { CARD, comparedWords, DashboardHeader, Figure, Head, PAIR, PartsCard, SINCE_LAUNCH, SINCE_LAUNCH_MONTH, Totals, TRIO } from "../dashboard/parts";
 import { usePeriodInAddress, useToday, ViewMenu } from "../dashboard/period";
 import { adminHref } from "../nav";
+import { useInvestorContacts } from "./use-investor-contacts";
 
 export const INVESTORS_TITLE = "Investor Analytics";
 
 export function InvestorAnalyticsPage() {
   const today = useToday();
   const [period, setPeriod] = usePeriodInAddress();
+  const contacts = useInvestorContacts().store;
+  // The samples with what the admin added, changed or deleted on Investor › Contact.
+  const book = React.useMemo(() => (contacts && today ? investorBookOf(contacts, today) : null), [contacts, today]);
   return (
     <Page>
       <DashboardHeader title={INVESTORS_TITLE} period={period} onPeriod={setPeriod} today={today} actions={<QuickStart />} />
-      {today ? <Cards today={today} period={period} /> : <Loading />}
+      {today && book ? <Cards today={today} period={period} book={book} /> : <Loading />}
     </Page>
   );
 }
@@ -98,9 +104,18 @@ function Loading() {
   );
 }
 
-function Cards({ today, period }: { today: DayKey; period: Period }) {
-  const t = React.useMemo(() => investorTotalsOf(today), [today]);
-  const places = React.useMemo(() => investorDemographyOf(today), [today]);
+type CardProps = { today: DayKey; period: Period; book: InvestorBook };
+
+/** What a card's change is against, or nothing before launch to compare the period with. */
+function againstOf(period: Period, today: DayKey): { against: string | undefined; words: string } {
+  if (!comparableOf(period, today)) return { against: undefined, words: period.span === "all" ? SINCE_LAUNCH : "Nothing earlier to compare with" };
+  const { against } = comparedOf(period, today);
+  return { against, words: comparedWords(against) };
+}
+
+function Cards({ today, period, book }: CardProps) {
+  const t = React.useMemo(() => investorTotalsOf(today, book), [today, book]);
+  const places = React.useMemo(() => investorDemographyOf(today, book), [today, book]);
   return (
     <div className="flex flex-col gap-[var(--layout-gutter)]">
       {/* Raised is the Dashboard's Fund Receive and Total Investor its Total Investor; active and inactive add up to it. */}
@@ -116,10 +131,10 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
       />
       <div className={TRIO}>
         <ReferralCard today={today} period={period} />
-        <BreakdownCard today={today} period={period} />
-        <RoundsCard today={today} period={period} />
+        <BreakdownCard today={today} period={period} book={book} />
+        <RoundsCard today={today} period={period} book={book} />
       </div>
-      <ValuationCard today={today} period={period} />
+      <ValuationCard today={today} period={period} book={book} />
       <div className={PAIR}>
         <DemographyCard
           title="Investor Demography"
@@ -127,7 +142,7 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
           data={places}
           unit="investors"
         />
-        <RecentCard today={today} period={period} />
+        <RecentCard today={today} period={period} book={book} />
       </div>
     </div>
   );
@@ -139,11 +154,11 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
 function ReferralCard({ today, period }: { today: DayKey; period: Period }) {
   const id = React.useId();
   const card = React.useMemo(() => referralCardOf(period, today), [period, today]);
-  const { against } = React.useMemo(() => comparedOf(period, today), [period, today]);
+  const { against, words } = againstOf(period, today);
   return (
     <section aria-labelledby={id} className={CARD}>
       <Head id={id} title="Referral Stats" />
-      <Figure value={moneyWords(card.money)} change={card.change} against={against} note={`Invested through referrals. ${comparedWords(against)}`} />
+      <Figure value={moneyWords(card.money)} change={card.change ?? undefined} against={against} note={`Invested through referrals. ${words}`} />
       <div className="flex flex-col gap-6">
         <p className="m-0 text-md leading-md text-text-secondary">
           <span className="font-medium tabular-nums text-text-primary">{countWords(card.referred)}</span> direct referrals ·{" "}
@@ -163,17 +178,17 @@ function ReferralCard({ today, period }: { today: DayKey; period: Period }) {
 }
 
 /** The period's money by who invested it. */
-function BreakdownCard({ today, period }: { today: DayKey; period: Period }) {
+function BreakdownCard({ today, period, book }: CardProps) {
   const id = React.useId();
-  const card = React.useMemo(() => investmentBreakdownOf(period, today), [period, today]);
-  const { against } = React.useMemo(() => comparedOf(period, today), [period, today]);
-  return <PartsCard id={id} title="Investment Breakdown" card={card} against={against} note={`Invested in the period. ${comparedWords(against)}`} unit="invested" money />;
+  const card = React.useMemo(() => investmentBreakdownOf(period, today, book), [period, today, book]);
+  const { against, words } = againstOf(period, today);
+  return <PartsCard id={id} title="Investment Breakdown" card={{ ...card, change: card.change ?? 0 }} hideChange={card.change === null} against={against} note={`Invested in the period. ${words}`} unit="invested" money />;
 }
 
 /** The period's money by the round it went to; the rounds it didn't touch in one line of words. */
-function RoundsCard({ today, period }: { today: DayKey; period: Period }) {
+function RoundsCard({ today, period, book }: CardProps) {
   const id = React.useId();
-  const card = React.useMemo(() => roundsCardOf(period, today), [period, today]);
+  const card = React.useMemo(() => roundsCardOf(period, today, book), [period, today, book]);
   return (
     <section aria-labelledby={id} className={CARD}>
       <Head id={id} title="Top Investment Round" />
@@ -198,9 +213,9 @@ export function othersWords(others: Rounds["others"]): string {
 
 // ── Shares valuation ─────────────────────────────────────────────────────────
 
-function ValuationCard({ today, period }: { today: DayKey; period: Period }) {
+function ValuationCard({ today, period, book }: CardProps) {
   const id = React.useId();
-  const line = React.useMemo(() => valuationLineOf(period, today), [period, today]);
+  const line = React.useMemo(() => valuationLineOf(period, today, book), [period, today, book]);
   return (
     <section aria-labelledby={id} className={CARD}>
       <div className="flex flex-col gap-1">
@@ -216,10 +231,10 @@ function ValuationCard({ today, period }: { today: DayKey; period: Period }) {
 
 /** Who invested in the period, newest first or the largest part first. A table from a 480 px card;
  *  under it each one is two lines. */
-function RecentCard({ today, period }: { today: DayKey; period: Period }) {
+function RecentCard({ today, period, book }: CardProps) {
   const id = React.useId();
   const [sort, setSort] = React.useState<RecentSort>("newest");
-  const rows = React.useMemo(() => recentInvestorsOf(period, today, sort), [period, today, sort]);
+  const rows = React.useMemo(() => recentInvestorsOf(period, today, sort, 6, book), [period, today, sort, book]);
   const title = "Recent Join Investor";
   return (
     // The card is its own size container: the table shows from a 480 px card.

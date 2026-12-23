@@ -3,7 +3,7 @@
 // The records the Members Manage pages keep in this browser (Prototype only), each read through
 // useSyncExternalStore so every page, dialog and open tab sees the same thing:
 // - ideeza:admin:members — new members, their papers' decisions, staff deactivated / removed / edited,
-//   permissions (lib/admin/staff-members.ts);
+//   permissions (lib/admin/staff-members.ts), read through records.ts;
 // - ideeza:admin:members:work — teams, projects, tasks and comments made or changed here
 //   (lib/admin/staff-edits.ts);
 // - ideeza:admin:members:leave — decisions on leave requests (lib/admin/staff-leave.ts);
@@ -18,11 +18,10 @@ import { BASE_WORLD } from "@/lib/admin/payroll";
 import { staffOn, type StaffWorld } from "@/lib/admin/staff";
 import {
   EMPTY_MEMBERS,
-  MEMBERS_KEY,
   candidateViewOf,
   candidatesIn,
   decisionsIn,
-  membersStoreOf,
+  pausesOf,
   sampleCandidatesOf,
   sampleDecisionsOf,
   type Candidate,
@@ -32,82 +31,26 @@ import {
   type MembersStore,
 } from "@/lib/admin/staff-members";
 import { WORK_KEY, workStoreOf, type WorkStore } from "@/lib/admin/staff-edits";
-import { LEAVE_KEY, leaveStoreOf, type LeaveStore } from "@/lib/admin/staff-leave";
-import { TRACKING_KEY, trackingStoreOf, type TrackingStore } from "@/lib/admin/staff-tracking";
+import { TRACKING_KEY, keptTrackingOf, trackingStoreOf, withPauses, type TrackingStore } from "@/lib/admin/staff-tracking";
 import { usePayroll } from "@/components/admin/finance/journal/use-journal";
+import { LEAVE, MEMBERS, slot, useRecord, type RecordApi } from "./records";
 
-export type Slot<T> = { key: string; parse: (raw: unknown) => T; cache: { raw: string | null; value: T } | null; listeners: Set<() => void> };
-export const slot = <T,>(key: string, parse: (raw: unknown) => T): Slot<T> => ({ key, parse, cache: null, listeners: new Set() });
+export { slot, useRecord, type RecordApi, type Slot } from "./records";
 
-function readSlot<T>(s: Slot<T>): T {
-  let raw: string | null = null;
-  try {
-    raw = window.localStorage.getItem(s.key);
-  } catch {
-    raw = null;
-  }
-  if (s.cache && s.cache.raw === raw) return s.cache.value;
-  let parsed: unknown = null;
-  try {
-    parsed = raw ? JSON.parse(raw) : null;
-  } catch {
-    parsed = null;
-  }
-  s.cache = { raw, value: s.parse(parsed) };
-  return s.cache.value;
-}
-
-function subscribeSlot<T>(s: Slot<T>, onChange: () => void) {
-  s.listeners.add(onChange);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === s.key) onChange();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => {
-    s.listeners.delete(onChange);
-    window.removeEventListener("storage", onStorage);
-  };
-}
-
-function writeSlot<T>(s: Slot<T>, value: T): boolean {
-  try {
-    window.localStorage.setItem(s.key, JSON.stringify(value));
-  } catch {
-    return false;
-  }
-  s.listeners.forEach((l) => l());
-  return true;
-}
-
-export type RecordApi<S> = {
-  /** Null until the page has read this browser. */
-  store: S | null;
-  /** Change the record from what this browser holds now; false when the browser's storage is full. */
-  update: (change: (s: S) => S) => boolean;
-  /** Put the record back as it was (Undo). */
-  restore: (s: S) => boolean;
-};
-
-export function useRecord<S>(s: Slot<S>): RecordApi<S> {
-  const store = React.useSyncExternalStore(
-    React.useCallback((cb) => subscribeSlot(s, cb), [s]),
-    () => readSlot(s),
-    () => null,
-  );
-  const update = React.useCallback((change: (x: S) => S) => writeSlot(s, change(readSlot(s))), [s]);
-  const restore = React.useCallback((x: S) => writeSlot(s, x), [s]);
-  return { store, update, restore };
-}
-
-const MEMBERS = slot<MembersStore>(MEMBERS_KEY, membersStoreOf);
 const WORK = slot<WorkStore>(WORK_KEY, workStoreOf);
-const LEAVE = slot<LeaveStore>(LEAVE_KEY, leaveStoreOf);
 const TRACKING = slot<TrackingStore>(TRACKING_KEY, trackingStoreOf);
 
 export const useMembersStore = () => useRecord(MEMBERS);
 export const useWorkStore = () => useRecord(WORK);
 export const useLeaveStore = () => useRecord(LEAVE);
-export const useTrackingStore = () => useRecord(TRACKING);
+/** The tracking settings, with the days someone was deactivated on Members (their time isn't tracked then). */
+export function useTrackingStore(): RecordApi<TrackingStore> {
+  const { store, update, restore } = useRecord(TRACKING);
+  const members = useRecord(MEMBERS).store;
+  const shown = React.useMemo(() => (store && members ? withPauses(store, pausesOf(members)) : null), [store, members]);
+  const back = React.useCallback((s: TrackingStore) => restore(keptTrackingOf(s)), [restore]);
+  return { store: shown, update, restore: back };
+}
 export { usePayroll };
 
 // ── The clock ────────────────────────────────────────────────────────────────
@@ -125,16 +68,11 @@ export function useNow(): number | null {
 export function useToday(): DayKey | null {
   return React.useSyncExternalStore(noSubscribe, () => dayKey(Date.now()), () => null);
 }
-/** Midnight today in this browser's clock. */
-export const startOfToday = (now: number) => {
-  const d = new Date(now);
-  d.setHours(0, 0, 0, 0);
-  return d.getTime();
-};
 
 // ── Everyone as the pages show them ──────────────────────────────────────────
 
-/** The staff today with Payroll's hires and leavers. */
+/** The staff today with Payroll's hires, leavers and changes, and the names, e-mails and crafts edited on
+ *  Members (they come with usePayroll's record). */
 export function useStaff(today: DayKey | null): StaffWorld | null {
   const payroll = usePayroll();
   return React.useMemo(() => (today && payroll.store ? staffOn(today, worldOf(payroll.store)) : today ? staffOn(today, BASE_WORLD) : null), [today, payroll.store]);
@@ -146,7 +84,7 @@ export function useCandidates(today: DayKey | null, now: number | null): { list:
   return React.useMemo(() => {
     if (!today || now === null) return null;
     const s = members.store ?? EMPTY_MEMBERS;
-    const samples = sampleCandidatesOf(today, startOfToday(now));
+    const samples = sampleCandidatesOf(today);
     const list = candidatesIn(s, samples).filter((c) => !s.hired[c.id]);
     const decisions = decisionsIn(s, sampleDecisionsOf(samples));
     return { list, decisions, viewOf: (c: Candidate) => candidateViewOf(c, decisions, now, today) };

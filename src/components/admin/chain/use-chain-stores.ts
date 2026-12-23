@@ -10,8 +10,10 @@
 // A write reports whether the browser took it (a full browser refuses).
 
 import * as React from "react";
-import { COLLECTIONS_KEY, NETWORKS_KEY, collectionsOf, collectionsStoreOf, networksOf, networksStoreOf, type AdminCollection, type ChainNetwork, type CollectionsStore, type NetworksStore } from "@/lib/admin/chains";
+import { COLLECTIONS_KEY, NETWORKS_KEY, collectionsOf, collectionsStoreOf, networksOf, networksStoreOf, offTimesOf, type AdminCollection, type ChainNetwork, type CollectionsStore, type NetworksStore } from "@/lib/admin/chains";
 import { CAMPAIGNS_KEY, UTILITY_KEY, campaignsOf, campaignsStoreOf, utilityOf, utilityStoreOf, type Campaign, type CampaignsStore, type UtilityProject, type UtilityStore } from "@/lib/admin/presell";
+
+import { tellPresale } from "../tokens/tell-presale";
 
 type Slot<T> = { key: string; parse: (raw: unknown) => T; cache: { raw: string | null; value: T } | null; listeners: Set<() => void> };
 
@@ -54,6 +56,7 @@ function writeSlot<T>(s: Slot<T>, value: T): boolean {
     return false;
   }
   s.listeners.forEach((l) => l());
+  if (s.key === NETWORKS_KEY) tellPresale();
   return true;
 }
 
@@ -92,7 +95,16 @@ const CAMPAIGNS = slot<CampaignsStore>(CAMPAIGNS_KEY, campaignsStoreOf);
 export const useNetworks = (): StoreApi<NetworksStore, ChainNetwork> => useStore(NETWORKS, networksOf);
 export const useCollections = (): StoreApi<CollectionsStore, AdminCollection> => useStore(COLLECTIONS, collectionsOf);
 export const useUtility = (): StoreApi<UtilityStore, UtilityProject> => useStore(UTILITY, utilityOf);
-export const useCampaigns = (): StoreApi<CampaignsStore, Campaign> => useStore(CAMPAIGNS, campaignsOf);
+/** The campaigns as the networks have them: nothing is claimed in one while its network is Inactive. */
+export function useCampaigns(): StoreApi<CampaignsStore, Campaign> {
+  const api = useStore(CAMPAIGNS, campaignsOf);
+  const networks = useNetworks().rows;
+  const rows = React.useMemo(() => {
+    const offs = networks ? offTimesOf(networks) : {};
+    return api.rows?.map((c) => (offs[c.networkId] ? { ...c, networkOffs: offs[c.networkId] } : c)) ?? null;
+  }, [api.rows, networks]);
+  return { ...api, rows };
+}
 
 const subscribeMinute = (cb: () => void) => {
   const t = window.setInterval(cb, 60000);

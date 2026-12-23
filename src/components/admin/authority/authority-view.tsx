@@ -27,7 +27,7 @@ import { useLegal } from "../legal/use-legal";
 import { HeldButton, TAP } from "../stories/story-parts";
 import { STORY_CARD } from "../stories/story-reader";
 import { AUTHORITY_HREF, AUTHORITY_TITLE, StatusBadge } from "./authority-parts";
-import { useAuthority } from "./use-authority";
+import { useAuthority, useLiveTexts } from "./use-authority";
 
 export function AuthorityViewPage({ contentId }: { contentId: string }) {
   return (
@@ -46,11 +46,12 @@ const NARROW_ONLY = "[@container(min-width:640px)]:hidden";
 function View({ contentId }: { contentId: string }) {
   const { store } = useAuthority();
   const { store: legal } = useLegal();
+  const live = useLiveTexts();
   const today = useToday();
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
-  const rows = React.useMemo(() => (store ? contentsOf(store) : null), [store]);
+  const rows = React.useMemo(() => (store && live ? contentsOf(store, live) : null), [store, live]);
 
   if (!rows || !legal || !today) return <Loading />;
   const viewed = contentOf(rows, contentId);

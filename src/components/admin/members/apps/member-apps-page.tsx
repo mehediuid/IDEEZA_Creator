@@ -51,7 +51,7 @@ function MemberApps({ memberId }: { memberId: string }) {
   const data = useMemberData();
   const [day, setDay] = useDayInAddress(data.today);
   const [q, setQ] = React.useState("");
-  const book = React.useMemo(() => (data.today ? workBookOf(data.today) : null), [data.today]);
+  const book = React.useMemo(() => (data.today && data.staff ? workBookOf(data.today, data.staff.world) : null), [data.today, data.staff]);
   if (!data.ready || !data.today || !day || !book) return <Loading />;
   const m = data.memberOf(memberId);
   if (!m || m.kind === "new")
@@ -73,7 +73,7 @@ function MemberApps({ memberId }: { memberId: string }) {
         </div>
       </>
     );
-  const d = trackedDayOf(data.tracking, m.id, day, data.today, data.nowMin);
+  const d = trackedDayOf(data.tracking, m.id, day, data.today, data.nowMin, data.staff?.world);
   const working = day === data.today && data.isWorkingNow(m.id);
   const projects = d
     ? [
@@ -124,7 +124,7 @@ function MemberApps({ memberId }: { memberId: string }) {
               tone="empty"
               icon={<Icon icon={Calendar03Icon} size={32} />}
               title="Nothing tracked on this day"
-              body={`${noWorkWordsOf(data.tracking, m, day, data.today, dayWords)} Pick another day with the date button.`}
+              body={`${noWorkWordsOf(data.tracking, m, day, data.today, dayWords, data.staff?.world)} Pick another day with the date button.`}
             />
           </div>
         )}
@@ -157,7 +157,7 @@ function AssigneeSearch({
       if (s.id === current) continue;
       const m = data.memberOf(s.id);
       if (!m || !(m.name.toLowerCase().includes(words) || m.id.toLowerCase().includes(words))) continue;
-      if (!trackedDayOf(data.tracking, s.id, day, data.today, isToday ? data.nowMin : 0)) continue;
+      if (!trackedDayOf(data.tracking, s.id, day, data.today, isToday ? data.nowMin : 0, data.staff?.world)) continue;
       out.push({ id: m.id, name: m.name, role: roleWordOf(m) });
       if (out.length >= 6) break;
     }

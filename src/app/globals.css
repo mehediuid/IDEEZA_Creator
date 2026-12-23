@@ -37,6 +37,18 @@ html[data-sidebar="collapsed"] aside[data-collapsed="false"] {
   visibility: hidden;
 }
 
+/* The Super Admin's sidebar starts folded from 768 to 1280 px (useAdaptiveSidebar): the same first draw. */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  aside[data-admin-sidebar][data-collapsed="false"]:not([data-narrow-open]) {
+    width: var(--layout-sidebar-collapsed);
+    visibility: hidden;
+  }
+  html[data-sidebar="collapsed"] aside[data-narrow-open] {
+    width: var(--layout-sidebar);
+    visibility: visible;
+  }
+}
+
 /* After a navigation the shell moves focus to the page's h1
    (components/dashboard/main-scroll.tsx) so the keyboard scrolls the page and
    a screen reader starts at its name. It is not a control: no ring. */

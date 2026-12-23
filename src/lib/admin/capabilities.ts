@@ -29,12 +29,16 @@
 
 import { addDays, dateOf, type DayKey, type DayRange } from "../blog/date-range";
 import { materialsOf } from "../manufacturing/catalog";
-import { MANUFACTURERS, placeOf, type Manufacturer } from "../manufacturing/manufacturers";
+import { MANUFACTURERS, type Manufacturer } from "../manufacturing/manufacturers";
 import { unit } from "./dashboard-data";
-import { joinedOnOf } from "./documents";
+import { FORMER_WORKERS, recordStartOf } from "./provider-work";
+import { SAMPLE_ANCHOR } from "./sample-day";
+import { EMPTY_PROVIDERS, providersOf, type AdminProvidersStore } from "./service-providers";
 
 export { momentWords } from "./reports";
-export { dayWords } from "./user-management";
+import { initialsOf } from "./words";
+
+export { dayWords } from "./words";
 
 // ── Words ────────────────────────────────────────────────────────────────────
 
@@ -94,17 +98,17 @@ export type Capability = {
 // ── The samples ──────────────────────────────────────────────────────────────
 
 /** The day the samples count back from (the panel's other samples use it too). */
-const ANCHOR: DayKey = "2026-12-13";
+const ANCHOR = SAMPLE_ANCHOR;
 
 const short = (tech: string) => tech.split(" ")[0];
-const hasEnig = (m: Manufacturer) => m.finishes.includes("ENIG");
+const hasEnig = (m: Maker) => m.finishes.includes("ENIG");
 /** The finishes in the words a fab uses. */
-const finishWords = (m: Manufacturer) => m.finishes.map((f) => (f === "HASL(with lead)" ? "HASL" : f === "LeadFree HASL" ? "Lead-free HASL" : f));
+const finishWords = (m: Maker) => m.finishes.map((f) => (f === "HASL(with lead)" ? "HASL" : f === "LeadFree HASL" ? "Lead-free HASL" : f));
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 /** Smallest drilled hole a fab with this trace makes. */
 const holeOf = (mil: number) => (mil <= 3 ? "0.15 mm" : mil <= 4 ? "0.2 mm" : "0.3 mm");
 
-function fabrication(m: Manufacturer): { keySpecs: string; parameters: Parameter[] } {
+function fabrication(m: Maker): { keySpecs: string; parameters: Parameter[] } {
   return {
     keySpecs: `Up to ${m.maxLayers} layers, ${m.minTraceMil} mil, ${hasEnig(m) ? "ENIG" : "HASL"}`,
     parameters: [
@@ -121,7 +125,7 @@ function fabrication(m: Manufacturer): { keySpecs: string; parameters: Parameter
   };
 }
 
-function assembly(m: Manufacturer): { keySpecs: string; parameters: Parameter[] } {
+function assembly(m: Maker): { keySpecs: string; parameters: Parameter[] } {
   const has = (s: string) => m.services.includes(s as never);
   const extras = [has("sourcing") ? "parts sourcing" : null, has("testing") ? "testing" : null].filter(Boolean);
   return {
@@ -139,7 +143,7 @@ function assembly(m: Manufacturer): { keySpecs: string; parameters: Parameter[] 
   };
 }
 
-function printing(m: Manufacturer, techs: readonly string[]): { keySpecs: string; parameters: Parameter[] } {
+function printing(m: Maker, techs: readonly string[]): { keySpecs: string; parameters: Parameter[] } {
   const materials = techs.flatMap((t) => materialsOf(t).slice(0, 1));
   return {
     keySpecs: techs.map(short).join(", "),
@@ -152,7 +156,7 @@ function printing(m: Manufacturer, techs: readonly string[]): { keySpecs: string
 }
 
 type Cnc = { axes: number; tolerance: string; size: string; materials: readonly string[] };
-function cnc(m: Manufacturer, c: Cnc): { keySpecs: string; parameters: Parameter[] } {
+function cnc(m: Maker, c: Cnc): { keySpecs: string; parameters: Parameter[] } {
   return {
     keySpecs: `${c.axes}-axis, ${c.tolerance}`,
     parameters: [
@@ -164,6 +168,42 @@ function cnc(m: Manufacturer, c: Cnc): { keySpecs: string; parameters: Parameter
     ],
   };
 }
+
+/** The two manufacturers creators can't find any more (Service Providers has them suspended and closed),
+ *  as they were checked when they joined. */
+type FormerSpec = Pick<Manufacturer, "maxLayers" | "minTraceMil" | "impedance" | "ipcClass" | "finishes" | "services" | "techs" | "certifications" | "leadDays" | "moq" | "city" | "country">;
+const FORMER_SPECS: Readonly<Record<string, FormerSpec>> = {
+  "sp-nordic-proto": {
+    maxLayers: 6,
+    minTraceMil: 5,
+    impedance: false,
+    ipcClass: 2,
+    finishes: ["LeadFree HASL", "ENIG"],
+    services: ["fabrication", "printing"],
+    techs: ["SLA (Resin)", "FDM (Plastic)"],
+    certifications: ["ISO 9001", "RoHS"],
+    leadDays: 8,
+    moq: 5,
+    city: "Oslo",
+    country: "NO",
+  },
+  "sp-gulf-circuits": {
+    maxLayers: 8,
+    minTraceMil: 5,
+    impedance: true,
+    ipcClass: 2,
+    finishes: ["HASL(with lead)", "LeadFree HASL"],
+    services: ["fabrication", "assembly"],
+    techs: [],
+    certifications: ["ISO 9001"],
+    leadDays: 9,
+    moq: 20,
+    city: "Dubai",
+    country: "AE",
+  },
+};
+type Maker = Omit<Manufacturer, "region" | "tagline" | "contact" | "rating" | "reviews" | "ordersDone" | "onTimePct" | "costFactor" | "compare">;
+const FORMER_MAKERS: readonly Maker[] = FORMER_WORKERS.flatMap((x) => (FORMER_SPECS[x.id] ? [{ id: x.id, name: x.name, initials: initialsOf(x.name), tone: x.tone, ...FORMER_SPECS[x.id] }] : []));
 
 /** What each asked to add that creators don't see yet, and what was turned down. */
 type Request =
@@ -189,7 +229,7 @@ const CERTS_FOR: Record<CapabilityKind, readonly string[]> = {
   cnc: ["ISO 9001"],
 };
 
-function filesOf(m: Manufacturer, kind: CapabilityKind, on: DayKey, certified: boolean): CapabilityFile[] {
+function filesOf(m: Maker, kind: CapabilityKind, on: DayKey, certified: boolean): CapabilityFile[] {
   const sheet = { name: `${KIND_WORD[kind]} capability sheet.pdf`, size: Math.round(300_000 + unit(`${m.id}:${kind}:sheet`) * 1_500_000), on };
   const certs = certified ? m.certifications.filter((c) => CERTS_FOR[kind].includes(c)) : [];
   return [sheet, ...certs.map((c) => ({ name: `${c} certificate.pdf`, size: Math.round(600_000 + unit(`${m.id}:${c}`) * 1_800_000), on }))];
@@ -200,7 +240,7 @@ const atOn = (day: DayKey, seed: string) => dateOf(day).getTime() + (9 * 60 + Ma
 
 function sampleCapabilities(): Capability[] {
   const out: Omit<Capability, "id">[] = [];
-  const add = (m: Manufacturer, kind: CapabilityKind, spec: { keySpecs: string; parameters: Parameter[] }, status: CapabilityStatus, on: DayKey, certified = true) => {
+  const add = (m: Maker, kind: CapabilityKind, spec: { keySpecs: string; parameters: Parameter[] }, status: CapabilityStatus, on: DayKey, certified = true) => {
     const decidedOn = status === "pending" ? null : addDays(on, 2 + Math.floor(unit(`${m.id}:${kind}:decided`) * 5));
     out.push({
       kind,
@@ -208,7 +248,7 @@ function sampleCapabilities(): Capability[] {
       name: m.name,
       initials: m.initials,
       color: m.tone,
-      place: placeOf(m),
+      place: `${m.city}, ${m.country}`,
       ...spec,
       files: filesOf(m, kind, on, certified),
       submittedAt: atOn(on, `${m.id}:${kind}`),
@@ -218,9 +258,9 @@ function sampleCapabilities(): Capability[] {
       sampleStatus: status,
     });
   };
-  for (const m of MANUFACTURERS) {
+  for (const m of [...MANUFACTURERS, ...FORMER_MAKERS]) {
     // What it offers on Send to Manufacture: verified when it joined (Documents' agreement pack day).
-    const joined = joinedOnOf(m.id);
+    const joined = recordStartOf(m.id);
     if (m.services.includes("fabrication")) add(m, "fabrication", fabrication(m), "verified", joined);
     if (m.services.includes("assembly")) add(m, "assembly", assembly(m), "verified", addDays(joined, 1));
     if (m.services.includes("printing") && m.techs.length) add(m, "printing", printing(m, m.techs), "verified", addDays(joined, 2));
@@ -260,9 +300,12 @@ export function storeOf(raw: unknown): AdminCapabilitiesStore {
   return { v: 1, changes };
 }
 
-/** Every capability, newest sent first, as the admin left it. */
-export function capabilitiesOf(store: AdminCapabilitiesStore): Capability[] {
+/** Every capability, newest sent first, as the admin left it. A manufacturer whose account is closed on
+ *  Service Providers has none here until it is reopened; a suspended one keeps its own. */
+export function capabilitiesOf(store: AdminCapabilitiesStore, providers: AdminProvidersStore = EMPTY_PROVIDERS, today: DayKey = SAMPLE_ANCHOR): Capability[] {
+  const here = new Set(providersOf(providers, today).filter((p) => p.status !== "closed").map((p) => p.id));
   return SAMPLES()
+    .filter((c) => here.has(c.manufacturerId))
     .map((c) => {
       const ch = store.changes[c.id];
       if (!ch) return c;

@@ -201,9 +201,9 @@ function StakingCard({ f, span, period }: { f: TokenFigures; span: Span; period:
   const id = React.useId();
   const [view, setView] = React.useState<StakeView>("people");
   const buckets = React.useMemo(() => bucketsOf(period, f.today), [period, f.today]);
-  const by = React.useMemo(() => stakingByBucketOf(buckets, f.now, f.today), [buckets, f.now, f.today]);
+  const by = React.useMemo(() => stakingByBucketOf(buckets, f.now, f.stake), [buckets, f.now, f.stake]);
   // The whole period as one stretch: someone who staked twice counts once.
-  const whole = (r: DayRange) => stakingByBucketOf([{ label: "", long: "", range: r }], f.now, f.today);
+  const whole = (r: DayRange) => stakingByBucketOf([{ label: "", long: "", range: r }], f.now, f.stake);
   const now = whole(span.now);
   const before = whole(span.before);
   const people = view === "people";
@@ -309,8 +309,8 @@ function EventsCard({ f }: { f: TokenFigures }) {
   const panelId = React.useId();
   const [tab, setTab] = React.useState<EventTab>("today");
   const all = React.useMemo(
-    () => tokenEventsOf({ ico: f.ico, vestings: f.vestings, campaigns: f.campaigns, networkName: f.networkName, now: f.now }),
-    [f.ico, f.vestings, f.campaigns, f.networkName, f.now],
+    () => tokenEventsOf({ ico: f.ico, stake: f.stake, vestings: f.vestings, campaigns: f.campaigns, networkName: f.networkName, now: f.now }),
+    [f.ico, f.stake, f.vestings, f.campaigns, f.networkName, f.now],
   );
   const shown = eventsInOf(all, tab, f.today);
   const rest = shown.length - EVENTS_SHOWN;

@@ -26,8 +26,9 @@ import { useMarket } from "@/lib/market/market-store";
 import { openReportProblem } from "@/lib/support/open-report";
 import { makerId, readWallet, shortAddress, walletConnect } from "@/lib/wallet/demo-wallet";
 import { formatAmount } from "@/lib/wallet/money";
-import { PRESALE, RELEASE_LINE, buyRequestOf, presaleOpenAt } from "@/lib/wallet/presale";
+import { PRESALE, RELEASE_LINE, buyRequestOf, presaleOpenAt, presaleRecheckOf } from "@/lib/wallet/presale";
 import { purchasesOf, totalRaisedOf, type Purchase } from "@/lib/wallet/presale-records";
+import { readPresaleAdmin, usePresaleAdmin } from "@/lib/wallet/use-earn-stores";
 import { TIMING } from "@/lib/wallet/request";
 import { estimateGas } from "@/lib/commerce/gas";
 import { useDemoWallet } from "@/lib/wallet/use-demo-wallet";
@@ -85,7 +86,7 @@ function PresaleSteps({ onClose, onViewLog }: { onClose: () => void; onViewLog: 
   const connected = !!(wallet && id && wallet.identities[id]?.connected);
   // A wallet that disconnects (another tab) while the form is open goes back to connecting.
   const shown: Step = step === "form" && wallet && !connected ? "connect" : step;
-  const open = presaleOpenAt(now);
+  const open = presaleOpenAt(now, usePresaleAdmin());
 
   // Each step's heading takes the focus, so a screen reader hears where it now is — once the
   // wallet's own dialog on top (its Done after a purchase) has closed.
@@ -122,7 +123,7 @@ function PresaleSteps({ onClose, onViewLog }: { onClose: () => void; onViewLog: 
     setNote(null);
     try {
       const result = await request(buyRequestOf(a), {
-        recheck: () => (presaleOpenAt(Date.now()) ? null : `${PRESALE.round} ended before the purchase confirmed. Nothing was charged.`),
+        recheck: () => presaleRecheckOf(Date.now(), readPresaleAdmin()),
       });
       if (result.ok) {
         setBought(result.proof.txHash ?? null);

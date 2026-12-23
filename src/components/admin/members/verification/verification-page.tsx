@@ -44,7 +44,7 @@ import {
   stepsOf,
   withCandidateEdit,
   withDecision,
-  withHired,
+  withHiredFacts,
   type Decision,
   type PaperState,
   type Payout,
@@ -52,7 +52,7 @@ import {
 } from "@/lib/admin/staff-members";
 import { isLastApproval, payrollBonusOf, salaryCardOf } from "@/lib/admin/members-list";
 import { cn } from "@/lib/utils";
-import { startOfToday, useMembersStore, useNow, usePayroll, useToday } from "../use-members";
+import { useMembersStore, useNow, usePayroll, useToday } from "../use-members";
 import { HELD, MEMBERS_HREF, MemberAvatar, TAP, profileHref } from "../list/list-parts";
 import { MemberDialog } from "../list/member-dialog";
 import { useMemberRows } from "../list/members-page";
@@ -101,7 +101,7 @@ function Verification({ memberId }: { memberId: string }) {
   const data = React.useMemo(() => {
     if (!today || now === null) return null;
     const s = members.store ?? EMPTY_MEMBERS;
-    const samples = sampleCandidatesOf(today, startOfToday(now));
+    const samples = sampleCandidatesOf(today);
     const c = candidatesIn(s, samples).find((x) => x.id === memberId) ?? null;
     if (!c) return { c: null } as const;
     const decisions = decisionsIn(s, sampleDecisionsOf(samples));
@@ -169,7 +169,7 @@ function Verification({ memberId }: { memberId: string }) {
       salaries: [...p.salaries, hire.salary],
     }));
     if (!ok) return toast("This browser's storage is full, so the decision wasn't saved.");
-    if (!members.update((s) => withHired(withDecision(s, `${c.id}:${st}`, d), c.id, hire.employee.id))) {
+    if (!members.update((s) => withHiredFacts(withDecision(s, `${c.id}:${st}`, d), c, hire.employee.id))) {
       payroll.restore(payBefore);
       return toast("This browser's storage is full, so the decision wasn't saved.");
     }
@@ -364,7 +364,7 @@ function Verification({ memberId }: { memberId: string }) {
         <MemberDialog
           target={{ kind: "edit-new", candidate: c }}
           today={today}
-          now={now}
+         
           rows={rows.rows}
           onClose={() => setEditing(false)}
           onDone={() => {}}

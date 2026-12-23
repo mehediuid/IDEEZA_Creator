@@ -77,7 +77,7 @@ export function MemberView({
         <span className="text-md leading-md text-text-secondary tabular-nums">{range.from === range.to ? dayWords(range.from) : `${dayWords(range.from)} – ${dayWords(range.to)}`}</span>
       </div>
       <div className="grid grid-cols-1 gap-[var(--layout-gutter)] xl:grid-cols-[296px_minmax(0,1fr)]">
-        <PeopleList people={people} selected={id} today={today} now={now} hrefWith={hrefWith} />
+        <PeopleList staff={staff} tracking={tracking} people={people} selected={id} today={today} now={now} hrefWith={hrefWith} />
         <div className="flex min-w-0 flex-col gap-[var(--layout-gutter)]">
           <section aria-label={m.name} className={cn(CARD, "flex-row flex-wrap items-center justify-between gap-6")}>
             <span className="flex min-w-0 items-center gap-6">
@@ -85,7 +85,7 @@ export function MemberView({
               <span className="flex min-w-0 flex-col gap-1">
                 <span className="truncate text-lg font-semibold leading-lg text-text-primary">
                   {m.name}
-                  {workingNow(m.id, today, now) && <span className="sr-only">, working now</span>}
+                  {workingNow(m.id, today, now, staff, tracking) && <span className="sr-only">, working now</span>}
                 </span>
                 <span className="truncate text-sm leading-sm text-text-secondary">
                   {ROLE_TYPE_WORD[m.roleType]} · {workAreaOf(m)} · {m.id}
@@ -97,9 +97,9 @@ export function MemberView({
               View Profile
             </NextLink>
           </section>
-          <ActivityCard id={m.id} name={m.name} joined={m.joined} range={range} today={today} now={now} tracking={tracking} />
-          <AppsCard m={m} range={range} today={today} now={now} tracking={tracking} />
-          <SummaryCard id={m.id} left={m.left} range={range} today={today} now={now} tracking={tracking} />
+          <ActivityCard staff={staff} id={m.id} name={m.name} joined={m.joined} range={range} today={today} now={now} tracking={tracking} />
+          <AppsCard staff={staff} m={m} range={range} today={today} now={now} tracking={tracking} />
+          <SummaryCard staff={staff} id={m.id} left={m.left} range={range} today={today} now={now} tracking={tracking} />
         </div>
       </div>
     </div>
@@ -109,12 +109,16 @@ export function MemberView({
 // ── Members Name ─────────────────────────────────────────────────────────────
 
 function PeopleList({
+  staff,
+  tracking,
   people,
   selected,
   today,
   now,
   hrefWith,
 }: {
+  staff: StaffWorld;
+  tracking: TrackingStore | null;
   people: ReturnType<typeof peopleIn>;
   selected: string;
   today: DayKey;
@@ -137,7 +141,7 @@ function PeopleList({
           <ul className="ds-scroll relative m-0 flex max-h-[320px] list-none flex-col overflow-y-auto p-2 xl:max-h-none xl:overflow-visible">
             {shown.map((x) => {
               const on = x.id === selected;
-              const working = workingNow(x.id, today, now);
+              const working = workingNow(x.id, today, now, staff, tracking);
               return (
                 <li key={x.id} className="group relative">
                   <NextLink
@@ -202,6 +206,7 @@ function bucketsFor(view: View, end: DayKey, joined: DayKey): Bucket[] {
 const ACTIVITY_PARTS = ["Active Time", "Neutral Time", "Idle Time"] as const;
 
 function ActivityCard({
+  staff,
   id,
   name,
   joined,
@@ -210,6 +215,7 @@ function ActivityCard({
   now,
   tracking,
 }: {
+  staff: StaffWorld;
   id: string;
   name: string;
   joined: DayKey;
@@ -222,7 +228,7 @@ function ActivityCard({
   const [view, setView] = React.useState<View>("daily");
   const end = range.to < today ? range.to : today;
   const buckets = React.useMemo(() => bucketsFor(view, end, joined), [view, end, joined]);
-  const totals = React.useMemo(() => buckets.map((b) => personTotalsOf(id, b.range, today, now, tracking)), [buckets, id, today, now, tracking]);
+  const totals = React.useMemo(() => buckets.map((b) => personTotalsOf(id, b.range, today, now, tracking, staff.world)), [buckets, id, today, now, tracking, staff]);
   const minutes = (k: number, i: number) => (k === 0 ? totals[i].active : k === 1 ? totals[i].neutral : totals[i].idle);
   const series: ChartSeries[] = ACTIVITY_PARTS.map((label, k) => ({ label, color: SERIES[k], values: totals.map((_, i) => Math.round((minutes(k, i) / 60) * 100) / 100) }));
   const sum = (k: number) => totals.reduce((a, _, i) => a + minutes(k, i), 0);
@@ -247,9 +253,9 @@ function ActivityCard({
 
 // ── Used Apps & Website ──────────────────────────────────────────────────────
 
-function AppsCard({ m, range, today, now, tracking }: { m: StaffWorld["members"][number]; range: DayRange; today: DayKey; now: number; tracking: TrackingStore | null }) {
+function AppsCard({ staff, m, range, today, now, tracking }: { staff: StaffWorld; m: StaffWorld["members"][number]; range: DayRange; today: DayKey; now: number; tracking: TrackingStore | null }) {
   const headId = React.useId();
-  const used = React.useMemo(() => appsAndSitesOf(m, range, today, now, tracking), [m, range, today, now, tracking]);
+  const used = React.useMemo(() => appsAndSitesOf(m, range, today, now, tracking, staff.world), [m, range, today, now, tracking, staff]);
   const top = used.slice(0, 4);
   const rest = used.slice(4).reduce((a, x) => a + x.minutes, 0);
   const parts = rest > 0 ? [...top, { name: "Other apps and websites", minutes: rest }] : top;
@@ -273,7 +279,7 @@ function AppsCard({ m, range, today, now, tracking }: { m: StaffWorld["members"]
 // ── Clock In & Summary ───────────────────────────────────────────────────────
 
 /** Clock In & Summary's columns; today's Check Out says "Working now" or "On a break" until they clock out. */
-const summaryOf = (today: DayKey, now: number): readonly Column<WorkDay>[] => [
+const summaryOf = (today: DayKey, now: number, staff: StaffWorld): readonly Column<WorkDay>[] => [
   { key: "date", label: "Date", cell: (d) => <span className="whitespace-nowrap tabular-nums">{dayWords(d.day)}</span> },
   { key: "worked", label: "Time Worked", cell: (d) => <span className="whitespace-nowrap tabular-nums">{hoursOf(d.worked)}</span> },
   { key: "in", label: "Check In", cell: (d) => <span className="whitespace-nowrap tabular-nums">{clockOf(d.clockIn)}</span> },
@@ -281,7 +287,7 @@ const summaryOf = (today: DayKey, now: number): readonly Column<WorkDay>[] => [
     key: "out",
     label: "Check Out",
     cell: (d) => {
-      const full = d.day === today ? workDayOf(d.id, d.day) : null;
+      const full = d.day === today ? workDayOf(d.id, d.day, staff.world) : null;
       if (full && now < full.clockOut)
         return <span className="whitespace-nowrap text-text-secondary">{isWorkingAt(full, now) ? "Working now" : "On a break"}</span>;
       return <span className="whitespace-nowrap tabular-nums">{clockOf(d.clockOut)}</span>;
@@ -291,12 +297,12 @@ const summaryOf = (today: DayKey, now: number): readonly Column<WorkDay>[] => [
   { key: "active", label: "Active Time", cell: (d) => <span className="whitespace-nowrap tabular-nums">{hoursOf(d.active)}</span> },
 ];
 
-function SummaryCard({ id, left, range, today, now, tracking }: { id: string; left: DayKey | null; range: DayRange; today: DayKey; now: number; tracking: TrackingStore | null }) {
+function SummaryCard({ staff, id, left, range, today, now, tracking }: { staff: StaffWorld; id: string; left: DayKey | null; range: DayRange; today: DayKey; now: number; tracking: TrackingStore | null }) {
   const headId = React.useId();
   // Someone who left: their last days at IDEEZA.
   const shown = range.to < today ? range.to : today;
   const end = left && left < shown ? left : shown;
-  const days = React.useMemo(() => lastWorkedDaysOf(id, end, today, now, tracking, 7), [id, end, today, now, tracking]);
+  const days = React.useMemo(() => lastWorkedDaysOf(id, end, today, now, tracking, staff.world, 7), [id, end, today, now, tracking, staff]);
   return (
     <section aria-labelledby={headId} className={CARD}>
       <div className="flex flex-col gap-1">
@@ -304,7 +310,7 @@ function SummaryCard({ id, left, range, today, now, tracking }: { id: string; le
         <span className="text-sm leading-sm text-text-tertiary">Their last 7 worked days up to {dayWords(end)}{end === today ? ", today so far" : ""}.</span>
       </div>
       {days.length ? (
-        <DataTable<WorkDay> caption="Clock In & Summary" columns={summaryOf(today, now)} rows={days} rowKey={(d) => d.day} />
+        <DataTable<WorkDay> caption="Clock In & Summary" columns={summaryOf(today, now, staff)} rows={days} rowKey={(d) => d.day} />
       ) : (
         <p className="m-0 text-md leading-md text-text-secondary">No worked days in the year before.</p>
       )}

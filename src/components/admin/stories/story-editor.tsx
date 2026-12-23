@@ -146,7 +146,7 @@ function Editor({ storyId }: { storyId: string | null }) {
   const { store } = useStories();
   const projects = useProjectRows();
   if (!store || !projects) return <EditorSkeleton />;
-  const story = storyId ? storyOf(storiesOf(store), storyId) : null;
+  const story = storyId ? storyOf(storiesOf(store, projects), storyId) : null;
   if (storyId && !story) return <NotFound />;
   return <Workspace key={storyId ?? "new"} story={story} newId={nextStoryIdOf(store)} projects={projects} />;
 }

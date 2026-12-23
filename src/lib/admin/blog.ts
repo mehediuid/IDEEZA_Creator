@@ -19,6 +19,10 @@
 // - The blogs reported on Users › Reports ("Build notes: …") are blogs here with the same titles; one the
 //   Reports page took off the Newsfeed reads Removed here, with its reasons (an approved appeal brings it
 //   back).
+// - A live blog about a project Users › Projects & Products restricted or removed reads Removed too, with
+//   that restriction's reasons, until the restriction is lifted (`removedByProjects`).
+// - "Blog posts" on User Analytics, in User details and for a Top Active User is `blogPostsOf`: the blogs
+//   of this list that are live (Approved or Featured), by the day they went live.
 //
 // Samples (Prototype only): blogs by the eight creators on User Management about their own Innovations
 // projects (lib/admin/projects.ts: titles, pictures, products, parts), and the team's own blogs, written by
@@ -57,9 +61,10 @@ import { displayStatusOf, lastReview } from "../blog/status";
 import { ideezaHref } from "../blog/tag-link";
 import { TITLE_MAX, TOPICS_MAX, type BlogArticle, type BlogCover, type BlogData, type BlogDoc, type BlogNode, type ReviewReason } from "../blog/types";
 import { unit } from "./dashboard-data";
-import { dayWords } from "./payroll-actions";
-import { EMPTY_PROJECTS, projectsOf, type AdminProject } from "./projects";
+import { panelDayWords as dayWords } from "./words";
+import { EMPTY_PROJECTS, projectsOf, reasonsWords, type AdminProject, type AdminProjectsStore } from "./projects";
 import { EMPTY_REPORTS, reportsOf, type AdminReportsStore } from "./reports";
+import { SAMPLE_ANCHOR } from "./sample-day";
 import { staffOn, type StaffMember } from "./staff";
 
 export { dayWords, TITLE_MAX, TOPICS_MAX };
@@ -251,8 +256,8 @@ export function blogAdminStoreOf(raw: unknown): AdminBlogStore {
 
 // ── The people ───────────────────────────────────────────────────────────────
 
-/** The day the samples count back from (Users › Projects & Products' and Reports' sample day). */
-export const SAMPLE_DAY: DayKey = "2026-12-20";
+/** The panel's sample day: the newest sample blog is not after it. */
+export const SAMPLE_DAY: DayKey = SAMPLE_ANCHOR;
 const TONES = ["var(--color-violet-600)", "var(--color-blue-600)", "var(--color-green-600)", "var(--color-orange-600)", "var(--color-violet-700)", "var(--color-blue-700)"];
 const initialsOf = (name: string) =>
   name
@@ -283,7 +288,7 @@ function staffPick(word: string, day: DayKey, test: (m: StaffMember) => boolean)
 const approverOf = (id: string, at: number) => staffPick(`blog:approver:${id}`, dayKey(at), (m) => m.roleType === "admin").name;
 
 let PROJECT_CACHE: AdminProject[] | null = null;
-const sampleProjects = () => (PROJECT_CACHE ??= projectsOf(EMPTY_PROJECTS, "2026-12-13"));
+const sampleProjects = () => (PROJECT_CACHE ??= projectsOf(EMPTY_PROJECTS, SAMPLE_DAY));
 function projectById(id: string): AdminProject {
   const p = sampleProjects().find((x) => x.id === id);
   if (!p) throw new Error(`No sample project ${id}`);
@@ -348,7 +353,7 @@ const CREATOR_SEEDS: readonly CreatorSeed[] = [
   { n: 1001, project: "p1", title: "Teaching an 18-servo hexapod to walk on grass", lead: "A walking robot that only works on a desk isn't much fun. This is how mine learned to cross the lawn.", category: "robotics", topics: ["Robotics", "ESP32"], written: "2025-07-28", state: { kind: "approved", on: "2025-08-04", hour: 11 }, reuse: true },
   { n: 1002, project: "p4", title: "What I learned laying out a 65 W GaN charger", lead: "Fast switching makes a small charger possible, and every millimetre of the layout matters.", category: "pcb", topics: ["PCB layout", "Power", "USB-C"], written: "2025-09-30", state: { kind: "approved", on: "2025-10-06", hour: 15 }, reuse: true, medium: "2025-10-14" },
   { n: 1003, project: "p9", title: "Why my MPPT controller beats a PWM one on cloudy days", lead: "I measured both controllers on the same panel for a month.", category: "pcb", topics: ["Power", "Batteries"], written: "2025-11-02", state: { kind: "approved", on: "2025-11-10", hour: 10 }, reuse: false },
-  { n: 1004, project: "p3", title: "Making an e-ink watch last 30 days on one charge", lead: "Most of a watch's battery goes to the screen and the radio. Here is how I kept both asleep.", category: "firmware", topics: ["Firmware updates", "Power", "Wireless"], written: "2026-11-09", state: { kind: "approved", on: "2026-11-16", hour: 14 }, reuse: true },
+  { n: 1004, project: "p3", title: "Making an e-ink watch last three weeks on one charge", lead: "Most of a watch's battery goes to the screen and the radio. Here is how I kept both asleep.", category: "firmware", topics: ["Firmware updates", "Power", "Wireless"], written: "2026-11-09", state: { kind: "approved", on: "2026-11-16", hour: 14 }, reuse: true },
   { n: 1005, project: "p6", title: "", lead: "Notes from building a palm-sized line follower, kept as I went.", category: "story", topics: ["Robotics", "Motors"], written: "2025-09-01", state: { kind: "approved", on: "2025-09-08", hour: 9 }, reuse: true },
   { n: 1006, project: "p20", title: "", lead: "Notes from building a four-channel mixer for contact microphones.", category: "story", topics: ["Sensors", "Prototyping"], written: "2026-06-02", state: { kind: "approved", on: "2026-06-09", hour: 16 }, reuse: false },
   { n: 1007, project: "p33", title: "", lead: "Notes from building a cuff that points the way by touch.", category: "story", topics: ["Motors", "Wireless"], written: "2026-11-24", state: { kind: "approved", on: "2026-11-28", hour: 12 }, reuse: false },
@@ -358,7 +363,7 @@ const CREATOR_SEEDS: readonly CreatorSeed[] = [
     n: 1010,
     project: "p18",
     title: "Fitting live captions into a glasses clip",
-    lead: "Two microphones, a tiny display and a battery, all in a clip that weighs less than a coin.",
+    lead: "Two microphones, a tiny display and a battery, all in a clip you forget you are wearing.",
     category: "firmware",
     topics: ["Firmware updates", "Wireless"],
     written: "2026-12-04",
@@ -399,7 +404,7 @@ const CREATOR_SEEDS: readonly CreatorSeed[] = [
   { n: 1024, project: "p24", title: "Active balancing for 18650 packs", lead: "A pack is only as good as its weakest cell.", category: "pcb", topics: ["Batteries", "Power"], written: "2026-12-15", state: { kind: "pending", on: "2026-12-16", hour: 14 }, reuse: false },
   { n: 1025, project: "p31", title: "Adding a pick-and-place head to a 3D printer gantry", lead: "Placing parts by hand was the slowest step of every small batch.", category: "mfg", topics: ["Small batch", "Prototyping"], written: "2026-09-14", state: { kind: "approved", on: "2026-09-21", hour: 10 }, reuse: false },
   { n: 1026, project: "p36", title: "A cable-driven gripper that picks up eggs", lead: "One motor, three fingers, and a grip soft enough for an egg.", category: "mech", topics: ["3D printing", "Motors"], written: "2026-10-12", state: { kind: "approved", on: "2026-10-19", hour: 16 }, reuse: true },
-  { n: 1027, project: "p2", title: "Soil sensors that report for a year on two AA cells", lead: "A sensor in a field has to look after itself for a long time.", category: "howto", topics: ["Sensors", "Batteries", "Wireless"], written: "2025-08-18", state: { kind: "approved", on: "2025-08-25", hour: 9 }, reuse: true },
+  { n: 1027, project: "p2", title: "Soil sensors that report for six months on two AA cells", lead: "A sensor in a field has to look after itself for a long time.", category: "howto", topics: ["Sensors", "Batteries", "Wireless"], written: "2025-08-18", state: { kind: "approved", on: "2025-08-25", hour: 9 }, reuse: true },
 ];
 
 /** The sample blog that is Featured, and since when. */
@@ -435,7 +440,7 @@ const TEAM_SEEDS: readonly TeamSeed[] = [
       head("What to write about"),
       bullets(["How you made a project: the steps, the photos, what went wrong.", "How you shipped or sold it.", "What you learned that would save someone else a week."]),
       head("How a blog goes live"),
-      para("When you publish, the IDEEZA team reads it first. Most blogs go live within a day. If something needs changing, you get the reasons and can send it again."),
+      para("When you publish, the IDEEZA team reads it first. Most blogs go live within a week. If something needs changing, you get the reasons and can send it again."),
     ),
   },
   {
@@ -725,11 +730,22 @@ export function removedByReports(reports: AdminReportsStore, today: DayKey): Map
   return out;
 }
 
+/** Projects that aren't open now (restricted, or removed after its week), with when and why. */
+export function removedByProjects(projects: AdminProjectsStore, today: DayKey): Map<string, { at: number; reasons: string[] }> {
+  const out = new Map<string, { at: number; reasons: string[] }>();
+  for (const p of projectsOf(projects, today)) {
+    if (p.status === "active" || !p.restriction) continue;
+    out.set(p.id, { at: atOf(p.restriction.on, 12), reasons: reasonsWords(p.restriction.reasons, p.restriction.other) });
+  }
+  return out;
+}
+
 export type BlogSources = {
   store: AdminBlogStore;
   /** This browser's creator account's blogs (ideeza:blog) and its name. */
   creator: { data: BlogData; name: string; slugOf: (a: BlogArticle) => string } | null;
   reports?: AdminReportsStore;
+  projects?: AdminProjectsStore;
   today: DayKey;
 };
 
@@ -740,6 +756,7 @@ export function blogsOf(src: BlogSources): AdminBlog[] {
   const teamIds = new Set(TEAM_SAMPLES.map((t) => t.id));
   const team = [...TEAM_SAMPLES.map((t) => savedById.get(t.id) ?? t), ...store.saved.filter((x) => !teamIds.has(x.id))];
   const removals = removedByReports(src.reports ?? EMPTY_REPORTS, src.today);
+  const closed = removedByProjects(src.projects ?? EMPTY_PROJECTS, src.today);
   const featured = featuredOf(store);
   const gone = new Set(store.deleted);
   const rows: AdminBlog[] = [
@@ -750,12 +767,39 @@ export function blogsOf(src: BlogSources): AdminBlog[] {
   return rows
     .filter((b) => !gone.has(b.id))
     .map((b) => {
-      const removal = b.origin === "sample" ? removals.get(b.title) : undefined;
+      const removal = b.origin === "sample" ? (removals.get(b.title) ?? (b.projectId ? closed.get(b.projectId) : undefined)) : undefined;
       if (removal && b.status === "approved") return { ...b, status: "removed" as const, at: removal.at, removed: removal };
       if (b.id === featured.id && b.status === "approved") return { ...b, status: "featured" as const, featuredAt: featured.at };
       return b;
     })
     .sort((x, y) => y.at - x.at);
+}
+
+// ── Counting them (User Analytics, User details, Top Active User) ────────────
+
+/** What a count of blogs reads: the same records as the Blog page. */
+export type BlogCountSources = Omit<BlogSources, "store" | "today"> & { store?: AdminBlogStore };
+const NO_SOURCES: BlogCountSources = { creator: null };
+type Live = { writerId: string; day: DayKey };
+const LIVE_CACHE = new WeakMap<BlogCountSources, { today: DayKey; rows: Live[] }>();
+
+function liveBlogs(src: BlogCountSources, today: DayKey): Live[] {
+  const hit = LIVE_CACHE.get(src);
+  if (hit && hit.today === today) return hit.rows;
+  const rows = blogsOf({ ...src, store: src.store ?? EMPTY_BLOG_ADMIN, today })
+    .filter((b) => (b.status === "approved" || b.status === "featured") && b.approvedAt !== null)
+    .map((b) => ({ writerId: b.writer.userId ?? b.writer.id, day: dayKey(b.approvedAt!) }))
+    .filter((b) => b.day <= today);
+  LIVE_CACHE.set(src, { today, rows });
+  return rows;
+}
+
+/** How many of the Blog page's blogs are live (Approved or Featured) on `today`: all of them, those that
+ *  went live in `range`, and / or one writer's (their User Management id). Keep `src` the same object
+ *  between calls (a memo), so the list is read once. */
+export function blogPostsOf(today: DayKey, opts: { range?: DayRange | null; userId?: string } = {}, src: BlogCountSources = NO_SOURCES): number {
+  const { range, userId } = opts;
+  return liveBlogs(src, today).filter((b) => (!userId || b.writerId === userId) && (!range || (b.day >= range.from && b.day <= range.to))).length;
 }
 
 export const blogById = (rows: readonly AdminBlog[], id: string) => rows.find((b) => b.id === id) ?? null;

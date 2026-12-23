@@ -3,7 +3,8 @@
 // round at the one IDZ price, a real end that never resets, the next price,
 // the release time, the whitelist — and the
 // rules the buy form and the claim keep: the two-way quote, Max, the gas
-// reserve, the field errors, and the wallet requests that pay and claim.
+// reserve, the field errors, and the wallet requests that pay and claim. The
+// admin's pause, close or new end (`PresaleAdmin`) is read here too.
 //
 // A coin's dollars come from the app's one demo rate table (`DEMO_USD_RATES`,
 // `account/payout.ts`), the same one Get paid uses. Every sum runs in bigint
@@ -116,8 +117,46 @@ export function formatPrice(a: Amount): string {
 
 // ── the round ───────────────────────────────────────────────────────────
 
-export function presaleOpenAt(now: number): boolean {
-  return now < PRESALE.endsAt;
+/** What IDEEZA's admin did to the round (Super Admin › Tokens › ICO, Sale For Promotion): paused or closed,
+ *  and when it ends now (a close = when it was closed; null = the config's end). */
+export const PRESALE_ADMIN_KEY = "ideeza:wallet:presale-admin";
+export type PresaleAdmin = { v: 1; status: "open" | "paused" | "closed"; endsAt: number | null };
+export const PRESALE_ADMIN_OPEN: PresaleAdmin = { v: 1, status: "open", endsAt: null };
+
+export function normalizePresaleAdmin(raw: unknown): PresaleAdmin {
+  if (!raw || typeof raw !== "object") return PRESALE_ADMIN_OPEN;
+  const { status, endsAt } = raw as { status?: unknown; endsAt?: unknown };
+  return {
+    v: 1,
+    status: status === "paused" || status === "closed" ? status : "open",
+    endsAt: typeof endsAt === "number" && Number.isFinite(endsAt) ? endsAt : null,
+  };
+}
+
+/** When the round ends. */
+export const presaleEndOf = (admin?: PresaleAdmin): number => admin?.endsAt ?? PRESALE.endsAt;
+
+export type PresaleStop = "paused" | "closed" | "ended";
+/** Why nothing can be bought at `now`, or null while the round sells. */
+export function presaleStopOf(now: number, admin?: PresaleAdmin): PresaleStop | null {
+  if (admin?.status === "closed") return "closed";
+  if (now >= presaleEndOf(admin)) return "ended";
+  return admin?.status === "paused" ? "paused" : null;
+}
+
+export function presaleOpenAt(now: number, admin?: PresaleAdmin): boolean {
+  return presaleStopOf(now, admin) === null;
+}
+
+/** "Round 1 is paused", "Round 1 has closed", "Round 1 has ended". */
+export const presaleStopWords = (stop: PresaleStop): string => `${PRESALE.round} ${stop === "paused" ? "is paused" : stop === "closed" ? "has closed" : "has ended"}`;
+/** The same with what it means for a buyer. */
+export const presaleStopLine = (stop: PresaleStop): string =>
+  `${presaleStopWords(stop)}. Nothing can be bought until ${stop === "paused" ? "it opens again" : "the next round opens"}.`;
+/** Said when the round stopped while a purchase waited in the wallet; null while it sells. */
+export function presaleRecheckOf(now: number, admin?: PresaleAdmin): string | null {
+  const stop = presaleStopOf(now, admin);
+  return stop && `${PRESALE.round} ${stop === "paused" ? "was paused" : stop} before the purchase confirmed. Nothing was charged.`;
 }
 
 export type Countdown = { days: number; hours: number; minutes: number; seconds: number };
@@ -174,14 +213,15 @@ export type BuyCheck = {
  * stops the purchase, under the field it belongs to. `have.coin` is the
  * chosen coin's balance on the presale network; `have.gas` the gas coin's.
  */
-export function buyCheckOf(d: BuyDraft, c: { price: Amount; have: { coin: Amount; gas: Amount }; now: number }): BuyCheck {
+export function buyCheckOf(d: BuyDraft, c: { price: Amount; have: { coin: Amount; gas: Amount }; now: number; admin?: PresaleAdmin }): BuyCheck {
   const text = d.text.trim();
   const typed = text === "" ? null : toMicros(text);
   const idz = d.driver === "get" ? (typed === null ? null : fromMicros(typed)) : typed === null ? null : quoteIdzOf(text, d.coin, c.price);
   const pay = d.driver === "pay" ? (typed === null ? null : fromMicros(typed)) : typed === null ? null : quotePayOf(text, d.coin, c.price);
   const fail = (field: "get" | "pay" | "form", t: string): BuyCheck => ({ idz, pay, error: { field, text: t } });
 
-  if (!presaleOpenAt(c.now)) return fail("form", `${PRESALE.round} has ended. Nothing can be bought until the next round opens.`);
+  const stop = presaleStopOf(c.now, c.admin);
+  if (stop) return fail("form", presaleStopLine(stop));
   if (text === "") return fail(d.driver, d.driver === "get" ? "Enter how many IDZ you want." : `Enter how much ${d.coin} you want to pay.`);
   if (typed === null) return fail(d.driver, "Use digits only, with up to 6 decimals.");
   if (typed === ZERO) return fail(d.driver, "Enter more than 0.");

@@ -56,13 +56,17 @@ import {
   formatUsd,
   gasReserveOf,
   maxPayOf,
+  presaleEndOf,
   presaleOpenAt,
   presalePriceOf,
+  presaleRecheckOf,
+  presaleStopOf,
+  presaleStopWords,
   type PayCoin,
 } from "@/lib/wallet/presale";
 import { totalRaisedOf } from "@/lib/wallet/presale-records";
 import { campaignOf, linkByCodeOf, referralFromLink } from "@/lib/wallet/referral";
-import { readReferralData, useReferralData, writeReferralData } from "@/lib/wallet/use-earn-stores";
+import { readPresaleAdmin, readReferralData, usePresaleAdmin, useReferralData, writeReferralData } from "@/lib/wallet/use-earn-stores";
 import { TIMING } from "@/lib/wallet/request";
 import { networkLabelOf } from "@/lib/wallet/request-view";
 import type { Amount, DemoWallet, IdentityId } from "@/lib/wallet/types";
@@ -223,9 +227,12 @@ const ROUND_UNITS = [
  *  stands, the countdown until the price increase, then three facts — the next price, the total USD
  *  raised (the demo purchases) and when the round ends. */
 function PresaleHead({ now, raised }: { now: number; raised: Amount }) {
-  const open = presaleOpenAt(now);
-  const c = countdownOf(PRESALE.endsAt - now);
-  const ends = whenWithZone(PRESALE.endsAt);
+  const admin = usePresaleAdmin();
+  const stop = presaleStopOf(now, admin);
+  // A paused round still has its end to come.
+  const open = !stop || stop === "paused";
+  const c = countdownOf(presaleEndOf(admin) - now);
+  const ends = whenWithZone(presaleEndOf(admin));
   const [day, ...time] = ends.split(", ");
   return (
     <section aria-labelledby="presale-title" className={cn(CARD, "flex flex-col gap-6 p-8")}>
@@ -233,7 +240,7 @@ function PresaleHead({ now, raised }: { now: number; raised: Amount }) {
         <h2 id="presale-title">
           <Eyebrow as="span">Buy $IDZ Token</Eyebrow>
         </h2>
-        <Badge tone={open ? "brand" : "neutral"}>{open ? `In Presale Now! · ${PRESALE.round}` : `${PRESALE.round} has ended`}</Badge>
+        <Badge tone={stop ? "neutral" : "brand"}>{stop ? presaleStopWords(stop) : `In Presale Now! · ${PRESALE.round}`}</Badge>
       </div>
       <div className="flex flex-col gap-3">
         <p className={T.meta}>Until price increase</p>
@@ -423,12 +430,13 @@ function useBuyForm({
   const payRef = React.useRef<HTMLInputElement>(null);
   const ids = { get: React.useId(), pay: React.useId(), getErr: React.useId(), payErr: React.useId(), gas: React.useId() };
   const { driver, text, coin, payFirst, touched } = draft;
+  const admin = usePresaleAdmin();
 
   const { price, whitelisted } = id ? presalePriceOf(demoAddress(id)) : { price: PRESALE.price, whitelisted: false };
   const ctx = { wallet, market, now };
   const reserve = gasReserveOf(PRESALE.network);
   const have = id ? { coin: availableOf(id, coin, PRESALE.network, ctx), gas: availableOf(id, reserve.coin, PRESALE.network, ctx) } : NO_LIMIT;
-  const check = buyCheckOf({ driver, text, coin }, { price, have, now });
+  const check = buyCheckOf({ driver, text, coin }, { price, have, now, admin });
   const getValue = driver === "get" ? text : (check.idz ?? "");
   const payValue = driver === "pay" ? text : (check.pay ?? "");
   const shown = touched || check.error?.field === "form" ? check.error : null;
@@ -468,7 +476,7 @@ function useBuyForm({
     setNote(null);
     const idz = check.idz;
     const result = await sheet.request(buyRequestOf({ idz, pay: check.pay, coin, price, whitelisted }), {
-      recheck: () => (presaleOpenAt(Date.now()) ? null : `${PRESALE.round} ended before the purchase confirmed. Nothing was charged.`),
+      recheck: () => presaleRecheckOf(Date.now(), readPresaleAdmin()),
     });
     if (result.ok) onBought(result.proof.identity, idz, result.proof.txHash ?? "");
     else setNote(result.reason === "rejected" ? "Purchase cancelled in the wallet. Nothing was charged." : (result.message ?? "The purchase didn’t go through. Nothing was charged."));
@@ -629,7 +637,7 @@ function useBuyForm({
     </BottomBar>
   ) : (
     <BottomBar>
-      <Button size="xl" className="w-full" disabled={!presaleOpenAt(now)} onClick={onConnect}>
+      <Button size="xl" className="w-full" disabled={!presaleOpenAt(now, admin)} onClick={onConnect}>
         Buy With Crypto
       </Button>
       <button type="button" onClick={onNoWallet} className={cn(TEXT_LINK, "my-0 self-center")}>

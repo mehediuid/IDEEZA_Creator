@@ -59,23 +59,26 @@ const ANNUAL: Pack = { files: ["IDEEZA annual report 2025.pdf", "Financial state
 const QUARTER: Pack = { files: ["Investor update, Q3 2026.pdf"], owner: "super" };
 const TRANSFER: Pack = { files: ["Share transfer confirmation.pdf"], owner: "admin", own: true };
 
-/** Every sample send against today, oldest first. */
-export function investorSampleSends(today: DayKey): InvestorSend[] {
+/** Every sample send against today, oldest first. An investor renamed on Investor › Contact reads as they are
+ *  there now; one deleted there keeps what was sent to them. */
+export function investorSampleSends(today: DayKey, people: readonly Pick<ContactRecord, "id" | "name" | "email" | "type">[] = []): InvestorSend[] {
+  const now = new Map(people.map((p) => [p.id, p] as const));
   const out: Omit<InvestorSend, "id">[] = [];
   for (const r of sampleRecordsOf(today)) {
     const color = seedColorOf(r.id);
+    const who = now.get(r.id) ?? r;
     const joined = r.holders.reduce<DayKey>((a, h) => (h.on < a ? h.on : a), r.holders[0].on);
     const send = (pack: Pack, day: DayKey, seed: string, bulk = false) => {
       if (day > today) return;
       out.push({
-        name: r.name,
-        email: r.email,
-        kind: r.type,
+        name: who.name,
+        email: who.email,
+        kind: who.type,
         owner: pack.owner,
         files: pack.files.map((f) => sampleFileOf(f, pack.own ? `${r.id}:${seed}` : "investors")),
         at: atOn(day, bulk ? seed : `${r.id}:${seed}`),
         day,
-        initials: initialsOf(r.name),
+        initials: initialsOf(who.name),
         color,
         sample: true,
       });
@@ -96,12 +99,12 @@ export function investorSampleSends(today: DayKey): InvestorSend[] {
 
 /** Every send, newest first: the samples and what the admin sent in this browser. `people`: the contact
  *  list, so a send to someone on it wears their colour. */
-export function investorSendsOf(store: InvestorDocsStore, today: DayKey, people: readonly Pick<InvestorContact, "email" | "initials" | "color">[] = []): InvestorSend[] {
+export function investorSendsOf(store: InvestorDocsStore, today: DayKey, people: readonly Pick<InvestorContact, "id" | "name" | "type" | "email" | "initials" | "color">[] = []): InvestorSend[] {
   const mine = store.sent.map((s): InvestorSend => {
     const p = people.find((c) => c.email === s.email);
     return { ...s, day: dayKey(s.at), initials: p?.initials ?? initialsOf(s.name), color: p?.color ?? ADMIN_COLOR, sample: false };
   });
-  return [...investorSampleSends(today), ...mine].sort((a, b) => b.at - a.at);
+  return [...investorSampleSends(today, people), ...mine].sort((a, b) => b.at - a.at);
 }
 
 /** The investor on the contact list with this email, if one has it: the send dialog fills their name and type. */

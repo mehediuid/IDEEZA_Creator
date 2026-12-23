@@ -15,13 +15,14 @@ import * as React from "react";
 import NextLink from "next/link";
 import { AvatarLabelGroup, Page, Skeleton, linkVariants } from "@/components/ideeza";
 import { Rating } from "@/components/freelance/kit";
-import { comparedOf, countWords, moneyWords, peopleCard, type Period } from "@/lib/admin/dashboard-data";
+import { countWords, moneyWords, peopleCard, type Period } from "@/lib/admin/dashboard-data";
 import { providerCashflowOf, providerDemographyOf, providerTotalsOf, topProvidersOf, type ProviderKind, type TopProvider } from "@/lib/admin/providers-data";
 import type { DayKey } from "@/lib/blog/date-range";
 import { cn } from "@/lib/utils";
 import { BarChart, Legend, SERIES, type ChartSeries } from "../dashboard/charts";
 import { DemographyCard } from "../dashboard/demography";
-import { CARD, comparedWords, DashboardHeader, Head, PAIR, PartsCard, QUAD, SINCE_LAUNCH, sum, Totals } from "../dashboard/parts";
+import { CARD, comparisonOf, DashboardHeader, Head, PAIR, PartsCard, QUAD, SINCE_LAUNCH, Totals } from "../dashboard/parts";
+import { useAdminProviders } from "./use-admin-providers";
 import { usePeriodInAddress, useToday } from "../dashboard/period";
 import { adminHref } from "../nav";
 
@@ -105,7 +106,7 @@ function CashflowCard({ today, period }: { today: DayKey; period: Period }) {
     <section aria-labelledby={id} className={cn(CARD, "[@container(min-width:560px)]:col-span-2")}>
       <Head id={id} title="Service Provider Cashflow" />
       <div className="flex flex-col gap-3">
-        <Legend items={series.map((s) => ({ label: s.label, color: s.color, value: moneyWords(sum(s.values)) }))} />
+        <Legend items={series.map((s, i) => ({ label: s.label, color: s.color, value: moneyWords(i === 0 ? flow.totals.freelance + flow.totals.manufacturing : flow.totals.fees) }))} />
         <p className="m-0 text-sm leading-sm text-text-tertiary">
           Service provider earning: what freelancers and manufacturers were paid. IDEEZA fees: the 10% fee on freelance work; manufacturing has no fee.
         </p>
@@ -122,8 +123,8 @@ function CashflowCard({ today, period }: { today: DayKey; period: Period }) {
 function ProviderCard({ kind, today, period }: { kind: ProviderKind; today: DayKey; period: Period }) {
   const id = React.useId();
   const card = React.useMemo(() => peopleCard(kind, period, today), [kind, period, today]);
-  const { against } = React.useMemo(() => comparedOf(period, today), [period, today]);
-  return <PartsCard id={id} title={TITLE[kind]} card={card} against={against} note={comparedWords(against)} unit={PEOPLE[kind]} />;
+  const c = React.useMemo(() => comparisonOf(period, today), [period, today]);
+  return <PartsCard id={id} title={TITLE[kind]} card={card} against={c.against} hideChange={c.hideChange} note={c.words} unit={PEOPLE[kind]} />;
 }
 
 /** Where every manufacturer or freelancer on IDEEZA is: the map and the first five countries. */
@@ -146,7 +147,8 @@ function ProviderDemography({ kind, today }: { kind: ProviderKind; today: DayKey
  *  under it each one is two lines. */
 function TopCard({ kind, today, period }: { kind: ProviderKind; today: DayKey; period: Period }) {
   const id = React.useId();
-  const rows = React.useMemo(() => topProvidersOf(kind, period, today), [kind, period, today]);
+  const { store } = useAdminProviders();
+  const rows = React.useMemo(() => (store ? topProvidersOf(kind, period, today, store) : []), [kind, period, today, store]);
   const title = `Top ${TITLE[kind]}`;
   return (
     // The card is its own size container: the table shows from a 480 px card.
@@ -166,8 +168,8 @@ function TopCard({ kind, today, period }: { kind: ProviderKind; today: DayKey; p
   );
 }
 
-const TH = "whitespace-nowrap px-6 pb-4 text-left text-sm font-medium leading-sm text-text-tertiary";
-const TD = "border-0 border-t border-solid border-border-subtle px-6 py-5 text-md leading-md text-text-primary";
+const TH = "whitespace-nowrap px-4 pb-4 text-left text-sm font-medium leading-sm text-text-tertiary";
+const TD = "border-0 border-t border-solid border-border-subtle px-4 py-5 text-md leading-md text-text-primary";
 
 function TopTable({ title, rows }: { title: string; rows: TopProvider[] }) {
   return (

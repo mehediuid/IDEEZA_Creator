@@ -39,7 +39,7 @@ function View({ storyId }: { storyId: string }) {
   const router = useRouter();
   useArrivalToast(ARRIVAL);
   if (!store || !projects) return <Loading />;
-  const story = storyOf(storiesOf(store), storyId);
+  const story = storyOf(storiesOf(store, projects), storyId);
   if (!story) return <NotFound crumb="Story Details" />;
   const about = subjectOf(projects, story.subject);
   return (

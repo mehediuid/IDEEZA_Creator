@@ -241,7 +241,7 @@ const SAMPLE_LIST: readonly Sample[] = [
       h("Drafts first, projects later"),
       p("Every idea starts as a draft. It becomes a project only when it is published, so creators can try many ideas before choosing the ones they want to share or sell."),
       h("What comes next"),
-      p("The same workspace comes to the phone app in the new year, and the design check that already runs on every board will cover the enclosure too."),
+      p("The phone app gets the same workspace next, and the design check that already runs on every board will cover the enclosure too."),
     ),
   },
   {
@@ -261,7 +261,7 @@ const SAMPLE_LIST: readonly Sample[] = [
       h("How it works"),
       list([
         "Join with a university email and get AI credits to build with.",
-        "Build alone or in a team of up to four.",
+        "Everyone builds alone, for their university.",
         "The public votes from 16 November, and the winners are named on 24 November.",
       ]),
       h("Why Ethiopia"),
@@ -294,11 +294,11 @@ const SAMPLE_LIST: readonly Sample[] = [
     tagLink: null,
     topics: ["Quarterly report"],
     doc: docOf(
-      h("What shipped"),
+      h("What got better"),
       list([
-        "Send to Manufacture: creators ask several factories for a quote and pay through IDEEZA, which holds the money until the order arrives.",
-        "Freelance hiring: creators hire engineers for a fixed price or by the hour.",
-        "A Dispute Center that takes a case in turns until both sides agree.",
+        "Send to Manufacture: creators see several factories' quotes side by side. IDEEZA still holds the money until the order arrives.",
+        "Freelance hiring: work by the hour has a work diary, beside jobs at a fixed price.",
+        "The Dispute Center takes a case in turns until both sides agree.",
       ]),
       h("What we are working on"),
       p("The AI workspace, which puts the whole build in one place, and a hackathon programme with universities in East Africa."),
@@ -312,17 +312,17 @@ const SAMPLE_LIST: readonly Sample[] = [
     hour: 12,
     writer: "super",
     category: "manufacturing",
-    title: "Three new manufacturing partners",
+    title: "Meet three of our manufacturing partners",
     tagLink: null,
     topics: ["Manufacturing", "Partners"],
     doc: docOf(
-      h("Who joined"),
+      h("Who they are"),
       p(
-        "Three factories joined the IDEEZA manufacturing network this month: a board assembly house in Shenzhen, a 3D printing and CNC shop in Taiwan, and an assembly line in Penang that takes small batches.",
+        "Three of the factories in the IDEEZA manufacturing network: a board assembly house in Shenzhen, a 3D printing and CNC shop in Taiwan, and an assembly line in Penang that takes small batches.",
       ),
       h("What it means for creators"),
       p(
-        "Creators can now ask for printed enclosures and machined parts beside their boards, and small batches of 50 to 500 units are easier to place. Every partner passed our capability check before its first quote.",
+        "Creators can ask for printed enclosures and machined parts beside their boards, and small batches of 50 to 500 units are easy to place. Every partner passed our capability check before its first quote.",
       ),
     ),
   },
@@ -338,12 +338,12 @@ const SAMPLE_LIST: readonly Sample[] = [
     doc: docOf(
       h("What shipped"),
       list([
-        "The marketplace: Main, Physical and Virtual NFTs of a project, with resale and royalties.",
+        "The marketplace: a bought Physical or Virtual NFT can be sold on, and its creator earns a royalty.",
         "Earn: one page where creators see what they sell and what they earned.",
         "Credit packs and plans with a fair price for every AI step.",
       ]),
       h("What comes next"),
-      p("Manufacturing through IDEEZA, so a creator can go from a design to a delivered batch without leaving the platform."),
+      p("More factories and quicker quotes, so a creator can go from a design to a delivered batch without leaving the platform."),
     ),
   },
   {
@@ -352,14 +352,14 @@ const SAMPLE_LIST: readonly Sample[] = [
     hour: 9,
     writer: "super",
     category: "team",
-    title: "A head of manufacturing joins IDEEZA",
+    title: "Our operations team takes charge of manufacturing",
     tagLink: null,
     topics: ["Team", "Manufacturing"],
     doc: docOf(
-      h("Why this role"),
-      p("Manufacturing is the step where most hardware ideas stop. We now have someone whose whole job is to make it easy: choosing factories, checking what they can make, and settling problems with orders."),
-      h("Experience"),
-      p("Our new head of manufacturing ran supplier quality for a consumer electronics brand for twelve years and has worked with factories across China, Taiwan and Malaysia."),
+      h("Why now"),
+      p("Manufacturing is the step where most hardware ideas stop. Our operations team now looks after it from end to end: choosing factories, checking what they can make, and settling problems with orders."),
+      h("Who it works with"),
+      p("The team works with factories across China, Taiwan and Malaysia."),
     ),
   },
   {
@@ -373,9 +373,9 @@ const SAMPLE_LIST: readonly Sample[] = [
     topics: ["Quarterly report"],
     doc: docOf(
       h("What shipped"),
-      list(["Innovations: creators share their projects and products for others to follow.", "The PCB editor now checks every board against the factory's rules before an order."]),
+      list(["Innovations: creators follow each other and comment on shared projects.", "The PCB editor now checks every board against the factory's rules before an order."]),
       h("What comes next"),
-      p("The marketplace opens next quarter, with the NFTs a creator sells for a project and its products."),
+      p("Next quarter the marketplace lets people sell on a copy they bought, with a royalty to its creator."),
     ),
   },
   {

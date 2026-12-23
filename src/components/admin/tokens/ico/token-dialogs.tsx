@@ -127,11 +127,14 @@ function Balance({ amount, unit }: { amount: number; unit: string }) {
 export function DepositDialog({
   wallet,
   available,
+  room,
   onSubmit,
   onClose,
 }: {
   wallet: string;
   available: number;
+  /** What the contract still takes before it holds the campaign's Max token sale. */
+  room: number;
   onSubmit: (amount: number) => boolean;
   onClose: () => void;
 }) {
@@ -146,7 +149,7 @@ export function DepositDialog({
       }
       label="Deposit Amount"
       unit="IDZ"
-      max={available}
+      max={Math.min(available, room)}
       action="Deposit"
       foot={<span className="text-xs font-medium uppercase leading-xs tracking-wide text-text-secondary">Available balance = {countWords(available)} IDZ</span>}
       onSubmit={onSubmit}

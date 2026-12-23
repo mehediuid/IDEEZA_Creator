@@ -68,7 +68,7 @@ function Members() {
       .filter((m) => worksOnDay(m, today) && !isDeleted(m.id))
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((m) => {
-        const day = workDayOf(m.id, today);
+        const day = workDayOf(m.id, today, staff.world);
         const tracked = isTrackedOn(s, m.id, today);
         const inactive = statusOf(m) === "inactive";
         // Working now, as the tracker sees it: nothing is known of someone it doesn't track or who is In Active.

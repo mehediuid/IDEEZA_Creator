@@ -3,7 +3,7 @@
 // Finance › Income Sources › Subscriptions (Figma Super Admin V2 › "Subscription earning", 7540:133427):
 // every plan payment, in the panel's own parts.
 // - Header: "Subscriptions", the line under it saying what it lists and the days shown, "Sample payments".
-// - Four totals, Finance Analytics' own for the same period (lib/admin/finance-data.ts financeCardsOf):
+// - Four totals, Finance Analytics' own for the same period (lib/admin/finance-data.ts platformCardsOf):
 //   MRR and Total Active Subscribers on the period's last day so far, Churn Rate and Failed Payments over
 //   its days, each with its change against the span before, said as Finance Analytics says it. Failed
 //   Payments is the period's Failed rows counted (failedChargesOf = sumsIn), so the table agrees.
@@ -25,7 +25,7 @@ import { DataTable, Pager, usePaged, type Column } from "@/components/freelance/
 import { FilterMenu } from "@/components/manufacturing/choose/filters";
 import { PostToastProvider, usePostToast } from "@/components/innovations/toast";
 import { countWords as wholeWords, moneyWords, rangeOf, type Period } from "@/lib/admin/dashboard-data";
-import { changePct, changePoints, financeCardsOf, FINANCE_PERIODS, FINANCE_RANGE_LABEL } from "@/lib/admin/finance-data";
+import { changePct, changePoints, platformCardsOf, FINANCE_PERIODS, FINANCE_RANGE_LABEL } from "@/lib/admin/finance-data";
 import { dayWords } from "@/lib/admin/user-management";
 import { CYCLE_WORD, PAID_TIERS, TIER_WORD, TX_STATUS_WORD, personOf, type TxStatus } from "@/lib/admin/income";
 import {
@@ -70,7 +70,7 @@ export function SubscriptionsPage() {
 type Sub = Extract<ShownTx, { source: "subscription" }>;
 
 const COLUMNS: readonly Column<Sub>[] = [
-  { key: "user", label: "User Name", cell: (x) => <PersonCell person={personOf(x.person)} />, className: "min-w-[200px] max-w-[240px]" },
+  { key: "user", label: "User Name", cell: (x) => <PersonCell person={personOf(x.person)} />, className: "min-w-[200px] max-w-[240px] [@container(min-width:720px)_and_(max-width:1119.98px)]:min-w-[160px] [@container(min-width:720px)_and_(max-width:1119.98px)]:max-w-[160px]" },
   { key: "id", label: "Txn ID", cell: (x) => <span className="whitespace-nowrap tabular-nums">{x.id}</span> },
   { key: "plan", label: "Plan", cell: (x) => TIER_WORD[x.tier] },
   { key: "cycle", label: "Duration", cell: (x) => CYCLE_WORD[x.cycle] },
@@ -217,7 +217,7 @@ function noMatchWords(f: TxFilters): string {
 // ── The totals (Finance Analytics' own) ──────────────────────────────────────
 
 function Cards({ period, today }: { period: Period; today: DayKey }) {
-  const c = React.useMemo(() => financeCardsOf(period, today), [period, today]);
+  const c = React.useMemo(() => platformCardsOf(period, today), [period, today]);
   const on = c.at >= today ? "Today" : `On ${dayWords(c.at)}`;
   const flow = c.before ? comparedWords(c.against) : SINCE_LAUNCH;
   const at = c.before ? `${on}, compared with ${dayWords(c.beforeAt)}` : on;

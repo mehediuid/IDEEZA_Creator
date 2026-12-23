@@ -69,16 +69,18 @@ test("MEM-3 a day adds up: active + neutral + idle = worked, slots hold the acti
 test("MEM-4 teams: each Super Technician leads a team of their craft; everyone working is in one", () => {
   const s = S.staffOn(TODAY);
   const supers = s.members.filter((m) => m.roleType === "super-technician" && !m.left);
-  assert.equal(s.teams.filter((t) => t.kind === "craft").length, supers.length);
+  for (const m of supers) assert.equal(s.teams.filter((t) => t.kind === "craft" && t.manager === m.id).length, 1, m.id);
   for (const t of s.teams) {
     const lead = s.byId.get(t.manager);
     assert.ok(lead);
-    if (t.kind === "craft") assert.equal(lead.crafts[0], t.craft);
+    // A team whose lead left stays, run by the department's head until a new Super Technician takes it.
+    if (t.kind === "craft" && lead.roleType === "super-technician") assert.equal(lead.crafts[0], t.craft);
     else assert.equal(lead.roleType, "admin");
   }
   for (const m of s.members.filter((x) => !x.left)) if (m.department !== "Technical Support" || m.roleType !== "admin") assert.ok(m.team, m.id);
   const sizes = s.teams.filter((t) => t.kind === "craft").map((t) => s.members.filter((m) => m.team === t.id && !m.left).length);
-  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 6, "craft teams are about the same size");
+  // Nobody moves when a new team starts, so the older ones are bigger.
+  assert.ok(Math.max(...sizes) <= 16 && Math.min(...sizes) >= 4, "no craft team is empty or huge");
 });
 
 test("MEM-5 tasks: a day's time sheet is the tracked time, and a finished task's time is its effort", () => {

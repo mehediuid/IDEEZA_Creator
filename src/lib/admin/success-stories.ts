@@ -7,8 +7,9 @@
 // Decisions (each departs from the Figma on purpose; owner rule "build what is in Figma"):
 // 1. Samples (Prototype only) are stories about the Innovations samples of Users › Projects & Products
 //    (projects.ts): their names, creators, pictures and products, written from what each really is. One
-//    is Featured, most Published, four Paused. Removed projects get no story, and the picker lists only
-//    projects that stand Active on Projects & Products.
+//    is Featured, most Published, four Paused. A story whose project (or product) is restricted or removed
+//    on Projects & Products reads Paused until that is lifted, and Approve is held with why; the picker
+//    lists only projects that stand Active there.
 // 2. The list's Title is the story's own title (the Figma showed the project's name there and a different
 //    title on the story: one title per story). Date = the day it was published, "24-Apr-2024" form.
 //    Featured sits first, then newest first, 14 rows a page (the Figma's).
@@ -26,8 +27,8 @@
 // 6. The reader puts the category and what the story is about at the top (the Figma repeated the topics
 //    there and in the side rail: topics stay in the rail); the person shown is the creator the story is
 //    about (the Figma's "Nick Rough"), IDEEZA when it is about no project.
-// 7. Users › User Analytics' "Success stories" = storiesPublishedIn(from, to): every story still in this
-//    list published in the period (a paused one was published too).
+// 7. Users › User Analytics' "Success stories" = storiesPublishedIn(from, to): the stories of this
+//    list that are Published or Featured now, by the day they were published.
 // 8. What the admin does is kept in this browser (ideeza:admin:stories): stories written or edited here,
 //    status changes, the featured story and deletions. Pictures go to the blog's file store under the
 //    story's id.
@@ -38,7 +39,7 @@ import { addDays, dayKey, type DayKey } from "../blog/date-range";
 import { isEmptyDoc, normalizeDoc, docKey } from "../blog/doc";
 import { TITLE_MAX, TOPICS_MAX, type BlogCover, type BlogDoc, type BlogNode } from "../blog/types";
 import { unit } from "./dashboard-data";
-import { dayWords } from "./payroll-actions";
+import { panelDayWords as dayWords } from "./words";
 import type { AdminProject } from "./projects";
 
 export { dayWords, TITLE_MAX, TOPICS_MAX };
@@ -81,7 +82,13 @@ export type StoryRecord = {
   updatedAt: number | null;
 };
 
-export type Story = StoryRecord & { status: StoryStatus; day: DayKey; sample: boolean };
+export type Story = StoryRecord & {
+  status: StoryStatus;
+  day: DayKey;
+  sample: boolean;
+  /** Why it is paused though nobody paused it: its project isn't open on Projects & Products. */
+  closed: string | null;
+};
 
 /** The admin's changes over the samples. `featured`: undefined = the sample's, null = none. */
 export type StoriesStore = {
@@ -530,9 +537,18 @@ export function featuredIdOf(store: StoriesStore): string | null {
 const isPaused = (store: StoriesStore, id: string) =>
   Object.prototype.hasOwnProperty.call(store.paused, id) ? store.paused[id] : (SAMPLE_PAUSED[id] ?? false);
 
+/** Why a story's project or product can't be shown now, or null (it is open, or the story names none). */
+function closedOf(s: StorySubject | null, projects: readonly AdminProject[] | null): string | null {
+  const p = s && projects ? projects.find((x) => x.id === s.projectId) : undefined;
+  if (!s || !p) return null;
+  if (p.status !== "active") return `Its project is ${p.status} on Projects & Products.`;
+  const r = s.productId ? p.productRestrictions[s.productId] : undefined;
+  return r ? `Its product is ${r.status} on Projects & Products.` : null;
+}
+
 /** Every story: the samples (as edited here) and those written here, less the deleted; the featured one
  *  first, then newest first. */
-export function storiesOf(store: StoriesStore): Story[] {
+export function storiesOf(store: StoriesStore, projects: readonly AdminProject[] | null = null): Story[] {
   const saved = new Map(store.saved.map((r) => [r.id, r] as const));
   const sampleIds = new Set(SAMPLE_STORIES.map((s) => s.id));
   const records = [...SAMPLE_STORIES.map((s) => saved.get(s.id) ?? s), ...store.saved.filter((r) => !sampleIds.has(r.id))];
@@ -541,19 +557,20 @@ export function storiesOf(store: StoriesStore): Story[] {
   return records
     .filter((r) => !gone.has(r.id))
     .map((r): Story => {
-      const paused = isPaused(store, r.id);
+      const closed = closedOf(r.subject, projects);
+      const paused = !!closed || isPaused(store, r.id);
       const status: StoryStatus = paused ? "paused" : r.id === featured ? "featured" : "published";
-      return { ...r, status, day: dayKey(r.publishedAt), sample: sampleIds.has(r.id) && !saved.has(r.id) };
+      return { ...r, status, day: dayKey(r.publishedAt), sample: sampleIds.has(r.id) && !saved.has(r.id), closed };
     })
     .sort((a, b) => Number(b.status === "featured") - Number(a.status === "featured") || b.publishedAt - a.publishedAt);
 }
 
 export const storyOf = (rows: readonly Story[], id: string) => rows.find((s) => s.id === id) ?? null;
 
-/** Users › User Analytics' "Success stories": the stories in the list published between two days (both
- *  included), whatever they stand at now. */
-export function storiesPublishedIn(from: DayKey, to: DayKey, store: StoriesStore = EMPTY_STORIES): number {
-  return storiesOf(store).filter((s) => s.day >= from && s.day <= to).length;
+/** Users › User Analytics' "Success stories": the stories Published or Featured now that were published
+ *  between two days (both included). */
+export function storiesPublishedIn(from: DayKey, to: DayKey, store: StoriesStore = EMPTY_STORIES, projects: readonly AdminProject[] | null = null): number {
+  return storiesOf(store, projects).filter((s) => s.status !== "paused" && s.day >= from && s.day <= to).length;
 }
 
 /** The next story's id, after every one ever made here (deleted ones too, so pictures never mix). */
@@ -582,14 +599,14 @@ export function searchStories(rows: readonly Story[], q: string): Story[] {
 export type StoryAction = "view" | "pause" | "approve" | "edit" | "feature" | "delete";
 
 /** The menu's rows by status, in the Figma's order, each with why it can't act now (null = it can). */
-export function storyActionsOf(status: StoryStatus): { action: StoryAction; held: string | null }[] {
+export function storyActionsOf(status: StoryStatus, closed: string | null = null): { action: StoryAction; held: string | null }[] {
   return [
     { action: "view", held: null },
-    { action: status === "paused" ? "approve" : "pause", held: null },
+    { action: status === "paused" ? "approve" : "pause", held: closed },
     { action: "edit", held: null },
     {
       action: "feature",
-      held: status === "featured" ? "This is the featured story." : status === "paused" ? "Approve it first: a paused story can't be featured." : null,
+      held: status === "featured" ? "This is the featured story." : closed ?? (status === "paused" ? "Approve it first: a paused story can't be featured." : null),
     },
     { action: "delete", held: null },
   ];

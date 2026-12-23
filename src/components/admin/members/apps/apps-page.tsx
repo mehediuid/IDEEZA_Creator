@@ -59,7 +59,7 @@ function rowsOn(day: DayKey, data: ReturnType<typeof useMemberData>, tracking: T
   const out: Row[] = [];
   for (const s of data.staff.members) {
     if (s.joined > day || (s.left && s.left < day)) continue;
-    const d = trackedDayOf(tracking, s.id, day, data.today, data.nowMin);
+    const d = trackedDayOf(tracking, s.id, day, data.today, data.nowMin, data.staff?.world);
     if (!d) continue;
     const m = data.memberOf(s.id);
     if (m) out.push({ m, d, working: day === data.today && data.isWorkingNow(s.id) });

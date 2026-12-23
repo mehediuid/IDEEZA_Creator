@@ -16,15 +16,23 @@
 
 import * as React from "react";
 import { COINS_KEY, coinsStoreOf, type CoinsStore } from "@/lib/admin/tokens";
-import { ICO_KEY, icoStoreOf, type IcoStore } from "@/lib/admin/ico";
-import { SALE_KEY, saleStoreOf, salesOf, type SaleStore } from "@/lib/admin/private-sale";
+import { offTimesOf } from "@/lib/admin/chains";
+import { worldOf } from "@/lib/admin/payroll-actions";
+import type { DayKey } from "@/lib/blog/date-range";
+import { ICO_KEY, icoStoreOf, withNetworkOffs, type IcoStore } from "@/lib/admin/ico";
+import { SALE_KEY, saleStoreOf, salesOf, type PrivateSale, type SaleStore } from "@/lib/admin/private-sale";
 import { AIRDROP_KEY, airdropStoreOf, type AirdropStore } from "@/lib/admin/airdrop";
-import { STAKE_STORE_KEY, stakeStoreOf, type StakeStore } from "@/lib/admin/stake-admin";
-import { VESTING_KEY, vestingStoreOf, vestingsOf, type VestingStore } from "@/lib/admin/team-vesting";
+import { STAKE_STORE_KEY, stakeStoreOf, withSharedStatus, type StakeStore } from "@/lib/admin/stake-admin";
+import { VESTING_KEY, vestingStoreOf, vestingsOf, type Vesting, type VestingStore } from "@/lib/admin/team-vesting";
 import { treasuryOf } from "@/lib/admin/token-dashboard";
 import { fieldsOf } from "@/lib/admin/tokens";
 import { demoAddress, makerId, walletConnect, walletDisconnect } from "@/lib/wallet/demo-wallet";
 import { useDemoWallet, writeDemoWallet } from "@/lib/wallet/use-demo-wallet";
+import { useStakeAdmin } from "@/lib/wallet/use-earn-stores";
+import { useNetworks } from "../chain/use-chain-stores";
+import { usePayroll } from "../finance/journal/use-journal";
+import { useInvestorContacts } from "../investors/use-investor-contacts";
+import { tellPresale } from "./tell-presale";
 
 type Slot<T> = { key: string; parse: (raw: unknown) => T; cache: { raw: string | null; value: T } | null; listeners: Set<() => void> };
 const slot = <T,>(key: string, parse: (raw: unknown) => T): Slot<T> => ({ key, parse, cache: null, listeners: new Set() });
@@ -66,6 +74,7 @@ function writeSlot<T>(s: Slot<T>, value: T): boolean {
     return false;
   }
   s.listeners.forEach((l) => l());
+  if (s.key === ICO_KEY) tellPresale();
   return true;
 }
 
@@ -97,10 +106,34 @@ const STAKE = slot<StakeStore>(STAKE_STORE_KEY, stakeStoreOf);
 const VESTING = slot<VestingStore>(VESTING_KEY, vestingStoreOf);
 
 export const useCoins = () => useRecord(COINS);
-export const useIco = () => useRecord(ICO);
+/** The ICO record as the networks have it: a campaign on an Inactive network is paused from that moment. */
+export function useIco(): RecordApi<IcoStore> {
+  const api = useRecord(ICO);
+  const networks = useNetworks().rows;
+  const store = React.useMemo(() => (api.store && networks ? withNetworkOffs(api.store, offTimesOf(networks)) : null), [api.store, networks]);
+  return { ...api, store };
+}
 export const useSales = () => useRecord(SALES);
 export const useAirdrop = () => useRecord(AIRDROP);
-export const useStake = () => useRecord(STAKE);
+/** The Stake record with the creator side's pauses and blocks of its own contracts laid over it. */
+export function useStake(): RecordApi<StakeStore> {
+  const api = useRecord(STAKE);
+  const shared = useStakeAdmin();
+  const store = React.useMemo(() => (api.store && shared ? withSharedStatus(api.store, shared) : null), [api.store, shared]);
+  return { ...api, store };
+}
+/** Every private sale, with the investors as Investor › Contact has them now; null until read. */
+export function useSaleRows(today: DayKey | null): PrivateSale[] | null {
+  const { store } = useRecord(SALES);
+  const contacts = useInvestorContacts().store;
+  return React.useMemo(() => (store && contacts && today ? salesOf(store, today, contacts) : null), [store, contacts, today]);
+}
+/** Every vesting, with the people as the payroll has them now; null until read. */
+export function useVestingRows(today: DayKey | null): Vesting[] | null {
+  const { store } = useRecord(VESTING);
+  const payroll = usePayroll().store;
+  return React.useMemo(() => (store && payroll && today ? vestingsOf(store, today, worldOf(payroll)) : null), [store, payroll, today]);
+}
 export const useVesting = () => useRecord(VESTING);
 
 // ── The admin's wallet on these pages ─────────────────────────────────────────
@@ -126,14 +159,21 @@ export function useTreasury(now: number | null): ((networkId: string) => number)
   const ico = useIco().store;
   const stake = useStake().store;
   const airdrop = useAirdrop().store;
-  const sales = useSales().store;
-  const vesting = useVesting().store;
+  const today = now === null ? null : fieldsOf(now).day;
+  const sales = useSaleRows(today);
+  const vestings = useVestingRows(today);
   return React.useMemo(() => {
-    if (now === null || !coins || !ico || !stake || !airdrop || !sales || !vesting) return null;
-    const today = fieldsOf(now).day;
-    const ctx = { coins, ico, stake, airdrop, sales: salesOf(sales, today), vestings: vestingsOf(vesting, today), now };
-    return (networkId: string) => treasuryOf(networkId, ctx);
-  }, [now, coins, ico, stake, airdrop, sales, vesting]);
+    if (now === null || !coins || !ico || !stake || !airdrop || !sales || !vestings) return null;
+    const ctx = { coins, ico, stake, airdrop, sales, vestings, now };
+    const known = new Map<string, number>();
+    return (networkId: string) => {
+      const had = known.get(networkId);
+      if (had !== undefined) return had;
+      const n = treasuryOf(networkId, ctx);
+      known.set(networkId, n);
+      return n;
+    };
+  }, [now, coins, ico, stake, airdrop, sales, vestings]);
 }
 
 // ── The clock ──────────────────────────────────────────────────────────────────

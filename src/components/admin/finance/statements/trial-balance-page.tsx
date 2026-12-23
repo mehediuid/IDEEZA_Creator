@@ -176,8 +176,8 @@ function TrialBalance() {
               <tbody>
                 {tb.rows.map((r) => (
                   <tr key={r.account.name} className="border-0 border-t border-solid border-border-subtle">
-                    <th scope="row" className={cn(STICKY, "bg-bg-page px-6 py-4 font-regular text-text-primary")}>
-                      <span className="mr-3 tabular-nums text-text-tertiary">{r.account.code}</span>
+                    <th scope="row" className={cn(STICKY, "bg-bg-page px-3 py-4 md:px-6 font-regular text-text-primary")}>
+                      <span className="mr-1 tabular-nums text-text-tertiary">{r.account.code}</span>{" "}
                       {r.account.name}
                     </th>
                     {r.cells.map((c, i) => (
@@ -193,7 +193,7 @@ function TrialBalance() {
                   </tr>
                 ))}
                 <tr className="border-0 border-t border-solid border-border-strong bg-bg-subtle">
-                  <th scope="row" className={cn(STICKY, "bg-bg-subtle px-6 py-4 font-semibold text-text-primary")}>
+                  <th scope="row" className={cn(STICKY, "bg-bg-subtle px-3 py-4 md:px-6 font-semibold text-text-primary")}>
                     Total
                   </th>
                   {tb.totals.map((t, i) => (

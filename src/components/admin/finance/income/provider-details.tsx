@@ -24,8 +24,8 @@ import { Icon } from "@/components/dashboard/icon";
 import { AvatarLabelGroup, ModalFrame, buttonVariants, linkVariants, type AvatarLabelGroupSize } from "@/components/ideeza";
 import { useHoverTip } from "@/components/blog/list/hover-tip";
 import { usePostToast } from "@/components/innovations/toast";
-import { FREELANCERS } from "@/lib/freelance/people";
 import { FREELANCE_FEE_PCT, personOf, providerHistoryOf, providerOf, type Provider } from "@/lib/admin/income";
+import { SAMPLE_FREELANCERS } from "@/lib/admin/provider-work";
 import {
   centsWords,
   countWords,
@@ -69,16 +69,16 @@ export const providerProfileHref = (p: Provider) => (p.sample ? `${adminHref("se
 
 /** The freelancer number behind an id in the address ("kael" → 0, "fl25" → 25), or null. */
 export function providerNumberOf(id: string): number | null {
-  const sample = FREELANCERS.findIndex((f) => f.id === id);
+  const sample = SAMPLE_FREELANCERS.findIndex((f) => f.id === id);
   if (sample >= 0) return sample;
   const m = /^fl(\d+)$/.exec(id);
   if (!m) return null;
   const n = Number(m[1]);
-  return n >= FREELANCERS.length && providerOf(n).id === id ? n : null;
+  return n >= SAMPLE_FREELANCERS.length && providerOf(n).id === id ? n : null;
 }
 
 /** A sample freelancer's own avatar colour (the Creator panel's); the avatar's own for the rest. */
-const toneOf = (n: number) => FREELANCERS[n]?.tone;
+const toneOf = (n: number) => SAMPLE_FREELANCERS[n]?.tone;
 
 /** The Service Providers list's mark: identity verified (the sample freelancers are). */
 function VerifiedMark() {

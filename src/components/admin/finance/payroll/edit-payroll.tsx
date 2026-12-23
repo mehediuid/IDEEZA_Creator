@@ -38,7 +38,7 @@ import { Banner, Button, IconButton, ModalFrame, SelectMenu, TextInput, type Sel
 import { Field } from "@/components/projects/details/contributors/parts";
 import { ACCOUNT_NAME_MAX, accountOfForm, defaultTypeOf, isBank, type AccountForm } from "@/lib/admin/accounts";
 import { centsWords } from "@/lib/admin/journal";
-import { employeeOf, groupIn, monthStartOf, monthWords, slipOf, type PayLine, type SlipEdit } from "@/lib/admin/payroll";
+import { employeeIn, groupAt, monthStartOf, monthWords, slipOf, type PayLine, type SlipEdit } from "@/lib/admin/payroll";
 import {
   COMPONENT_NAME_MAX,
   SLIP_STATUS_WORD,
@@ -237,8 +237,8 @@ export function EditPayrollDialog({ x, onClose }: { x: ShownSlip; onClose: () =>
   const id = React.useId();
   const formRef = React.useRef<HTMLFormElement>(null);
 
-  const person = employeeOf(x.employee);
   const world = React.useMemo(() => (store ? worldOf(store) : null), [store]);
+  const person = world ? employeeIn(world, x.employee) : null;
   const base = React.useMemo(() => {
     const b = person && world ? slipOf(person, x.month, world) : null;
     return { basic: b?.earnings.find((l) => l.kind === "basic")?.cents ?? 0, bonus: b?.earnings.find((l) => l.kind === "bonus")?.cents ?? 0 };
@@ -252,7 +252,7 @@ export function EditPayrollDialog({ x, onClose }: { x: ShownSlip; onClose: () =>
   );
   const net = preview?.net ?? x.net;
   const shown = preview ?? x;
-  const group = world ? groupIn(world, x.group) : null;
+  const group = world ? groupAt(world, x.group, x.month) : null;
 
   const changed = sameOf(form) !== initial;
   const problems = today ? problemsOf(form, net, x.month, today) : {};

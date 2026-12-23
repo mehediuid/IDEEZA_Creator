@@ -30,10 +30,11 @@ import { Badge, Page, PageHeader, PillTabs, Skeleton, StateCard, buttonVariants 
 import { Panel } from "@/components/freelance/kit";
 import { PostToastProvider } from "@/components/innovations/toast";
 import { Breadcrumb } from "@/components/projects/details/breadcrumb";
-import { figuresOf, icoById, icoStatusOf, isPaused, saleEndOf, type IcoCampaign, type IcoStore } from "@/lib/admin/ico";
+import { figuresOf, icoById, icoStatusOf, pausedSinceOf, saleEndOf, type IcoCampaign, type IcoStore } from "@/lib/admin/ico";
 import { countWords, dateTimeWords, idzWords, txOf, usdWords } from "@/lib/admin/tokens";
 import { FactColumns } from "../../finance/income/income-parts";
 import { CopyAddress } from "../../chain/chain-parts";
+import { networkHoldOf } from "@/lib/admin/chains";
 import { useNetworks } from "../../chain/use-chain-stores";
 import { ConnectWalletDialog } from "../connect-wallet";
 import { useMinute, useTokenWallet } from "../use-token-stores";
@@ -99,13 +100,20 @@ function CampaignView({ campaignId }: { campaignId: string }) {
     if (wallet.connected) setPopup(p);
     else setConnecting(p);
   };
+  const off = networkHoldOf(networks, c.networkId);
+  // The contract never holds more than the campaign may sell.
+  const room = Math.max(0, c.maxSale - f.deposited);
   const depositHeld =
     status === "expired"
       ? "The sale is over, so no more tokens go into its contract."
-      : treasury === 0
-        ? `IDEEZA's wallet holds no $IDZ on ${networkName}. Mint some on $IDZ Token first.`
-        : null;
-  const withdrawHeld = f.unsold <= 0 ? "Every deposited token is sold, so none can come back." : null;
+      : off
+        ? off
+        : room === 0
+          ? "The contract has its Max token sale already."
+          : treasury !== null && treasury <= 0
+            ? `IDEEZA's wallet holds no $IDZ on ${networkName}. Mint some on $IDZ Token first.`
+            : null;
+  const withdrawHeld = off ?? (f.unsold <= 0 ? "Every deposited token is sold, so none can come back." : null);
 
   const actions = (
     <>
@@ -141,7 +149,7 @@ function CampaignView({ campaignId }: { campaignId: string }) {
           balance={wallet.connected ? (treasury === null ? "…" : `${countWords(treasury)} IDZ`) : null}
           onConnect={() => setConnecting("balance")}
         />
-        <PillTabs<Tab> label="Campaign" items={TABS} value={tab} onChange={go} panelId="ico-panel" idOf={(t) => `ico-tab-${t}`} className="[&>*]:flex-1" />
+        <PillTabs<Tab> label="Campaign" items={TABS} value={tab} onChange={go} panelId="ico-panel" idOf={(t) => `ico-tab-${t}`} className="[&>*]:flex-auto [&>*]:whitespace-nowrap" />
         <div id="ico-panel" role="tabpanel" aria-labelledby={`ico-tab-${tab}`} className="flex flex-col gap-8">
           <TabBody tab={tab} c={c} store={store} now={now} change={change} />
         </div>
@@ -160,6 +168,7 @@ function CampaignView({ campaignId }: { campaignId: string }) {
         <DepositDialog
           wallet={wallet.address}
           available={treasury}
+          room={room}
           onClose={() => setPopup(null)}
           onSubmit={(amount) => {
             const at = stampNow();
@@ -230,6 +239,7 @@ function Details({
 }) {
   const status = icoStatusOf(c, now);
   const end = saleEndOf(c);
+  const since = pausedSinceOf(c, now);
   const closedEarly = c.closedAt !== null && c.closedAt < c.endAt;
   return (
     <Panel>
@@ -240,7 +250,7 @@ function Details({
             ["Campaign Name", c.name],
             ["Total Referrals", countWords(f.referrals)],
             ["Status", <IcoStatusBadge key="s" status={status} />],
-            ["Paused", isPaused(c, now) && c.pausedAt !== null ? `Paused since ${dateTimeWords(c.pausedAt)}` : "Not Paused"],
+            ["Paused", since !== null ? `Paused since ${dateTimeWords(since)}` : "Not Paused"],
             ["Contract Address", <CopyAddress key="a" address={c.contract} what="contract address" />],
             ["Total Whitelist", countWords(f.whitelist)],
           ],
