@@ -6,6 +6,8 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-140](#cl-140-super-admin-one-fact-has-one-number-on-every-page) | Super Admin: one fact has one number on every page | 23 Dec 2026 | Not created yet | Not started |
+| [CL-139](#cl-139-super-admin-every-page-at-every-width-phone-to-desktop) | Super Admin: every page at every width, phone to desktop | 23 Dec 2026 | Not created yet | Not started |
 | [CL-138](#cl-138-super-admin-your-own-profile-and-settings) | Super Admin: your own profile and settings | 23 Dec 2026 | Not created yet | Not started |
 | [CL-137](#cl-137-super-admin--notification-email-career-avatars-success-story-faq-legal-blog-feedback-tutorial-and-authority-content) | Super Admin › Notification, Email, Career, Avatars, Success Story, FAQ, Legal, Blog, Feedback, Tutorial and Authority Content | 23 Dec 2026 | Not created yet | Not started |
 | [CL-136](#cl-136-super-admin--members-manage-the-ideeza-team-their-work-time-and-leave) | Super Admin › Members Manage: the IDEEZA team, their work, time and leave | 23 Dec 2026 | Not created yet | Not started |
@@ -152,7 +154,7 @@ Up and Sign In** (everything before the Creator Panel) and
 (everything after signing in). The mobile app has its own epic,
 [PR-9785](https://ideeza.atlassian.net/browse/PR-9785) **Mobile App**: its
 stories cover the mobile app only, never the website. The Super Admin
-panel (CL-128 to CL-138) has no epic yet. A new entry gets its Story once its release is
+panel (CL-128 to CL-140) has no epic yet. A new entry gets its Story once its release is
 approved.
 
 Some changes exist only because the prototype keeps everything in the browser
@@ -169,6 +171,98 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-140 Super Admin: one fact has one number on every page
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the whole Super Admin panel (`/admin`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard). Where an earlier entry reads differently, this one is right.
+
+### What to build
+
+**One source for each fact**
+
+- [ ] **Money**: Finance Analytics, the Dashboard, User Analytics, Profit & Loss, Balance Sheet and Trial Balance all add up the entries posted in the Journal. A manual entry, a refund or a payslip moves every one of them.
+- [ ] **Net Income** on Finance Analytics equals Net Income on Profit & Loss for the same period, to the cent.
+- [ ] **Cashflow** (Dashboard and Finance Analytics) is what came into and went out of Cash in Bank, so its net is the change in Cash Balance.
+- [ ] **Money raised** is in the books: investors' money as Share capital, token sales as Token sale proceeds. Neither is income.
+- [ ] **Payroll**: a generated month is booked once. Payslips not paid yet stand as Salaries payable, and paying one clears its part.
+- [ ] **NFT sales**: Marketplace, Purchase History, Income Sources, the Dashboard and each project's Customers count the same sales. Nothing sells more copies than it has.
+- [ ] **Service providers**: orders and earnings are the same in their details, their history and the top lists.
+- [ ] **Orders**: Active and Pending mean the same on the Dashboard, User Analytics and Service Provider Analytics. Service Provider Dynamics also shows Rejected.
+- [ ] A period that starts at launch says "Since launch" and compares with nothing.
+
+**An action shows on every page**
+
+- [ ] Deactivating a user, or suspending or closing a service provider, reaches Payers & Payees, the top lists and Email's groups.
+- [ ] Restricting or removing a project takes its NFTs off sale. Past sales stay. Its blog reads Removed and its success story Paused.
+- [ ] Adding, editing or deleting an investor reaches Investor Analytics, Documents, Private Sale, the Dashboard and the books.
+- [ ] A hire, promotion, leave decision, deactivation or removal reaches payslips, teams, Live Activity, Time & Activity and Analytics. Nobody else changes team.
+- [ ] A deactivated member is not tracked from that day.
+- [ ] An inactive network holds minting, deposits, approvals and releases on it, with the reason "<network> is inactive on Blockchain Network." Its ICO campaigns read Paused.
+- [ ] Renaming a collection keeps its NFTs, and its new name shows on project pages.
+- [ ] Pausing or closing the ICO "Sale For Promotion" stops the Creator panel's IDZ presale, web and phone, and says why.
+- [ ] The phone's Terms show the version published on Legal. Authority Content follows Legal and FAQ.
+
+**Limits**
+
+- [ ] A creator can't withdraw more than they earned.
+- [ ] A payslip can't be paid into a closed month.
+- [ ] An ICO contract's deposits stop at its Max token sale.
+- [ ] A network can't be deleted while a coin, ICO campaign, stake contract or collection is on it.
+- [ ] A leave request whose days have passed can't be approved.
+- [ ] The bell and Messages show no number until there is something real to count.
+
+**Prototype only (nothing to build):** Users, Orders, Projects, Reports, Service Providers and Investors list a sample of the platform, and the badge gives both counts ("40 sample orders of 119,219").
+
+### Design
+
+- Nothing new is drawn: the pages use the parts they had.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| Finance Analytics, this month | Profit & Loss, the same month |
+|---|---|
+| ![Finance Analytics for December: revenue $199,757, expense $59,661, net income $140,097, cash balance $7,345,027](docs/changelog/2026-12-23-admin-data-finance-after.png) | ![Profit & Loss for December: total income $199,757.13 with each source and cost under it](docs/changelog/2026-12-23-admin-data-profit-after.png) |
+
+![Purchase History: every NFT sale since launch, with the buyer, seller, price and IDEEZA's 2.5% fee](docs/changelog/2026-12-23-admin-data-purchases-after.png)
+
+---
+
+## CL-139 Super Admin: every page at every width, phone to desktop
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the whole Super Admin panel (`/admin`), from a 320 px phone to a 1920 px desktop. Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+- [ ] No page scrolls sideways at any width. A table with too many columns scrolls inside its own card, and its ⋮ menu stays in view at the right.
+- [ ] **Tables**: cells sit closer on a laptop. On a phone each row is a card, two across where there is room.
+- [ ] **Side menu**: starts folded from 768 to 1279 px. Opening it lasts for that visit and doesn't change the choice kept for a desktop.
+- [ ] **Page header and filters**: buttons wrap under the title instead of running off. Filter menus sit two in a row on a phone.
+- [ ] **Totals**: on a phone, one card of rows with the figure at the right.
+- [ ] **Dialogs**: a long title never runs under ✕. The Journal entry form's buttons sit two in a row on a phone, with Post across the last row.
+- [ ] **Journal and Ledger Summary**: entries are cards on a phone. Statements keep the account's name in view while the amounts scroll.
+- [ ] **Email**: on a phone Compose is full width with all six folders in view. The folders sit beside the list from 1280 px.
+
+### Design
+
+- Page Header (its actions wrap), Dialog (its title keeps clear of ✕) and the totals cards are shared with the Creator panel, so these three fixes show there too.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| Finance Analytics, phone | Journal, phone |
+|---|---|
+| ![Finance Analytics on a phone: totals as rows with the figure at the right](docs/changelog/2026-12-23-admin-phone-finance-after.png) | ![The Journal on a phone: each entry is a card with its lines and total](docs/changelog/2026-12-23-admin-phone-journal-after.png) |
+
+![User Management on a tablet: the folded side menu and the whole table in view](docs/changelog/2026-12-23-admin-tablet-users-after.png)
 
 ---
 
@@ -594,6 +688,8 @@ A new feature, so there is no before.
 ## CL-128 Super Admin panel: the side menu and the Dashboard
 
 **In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by:** [CL-139](#cl-139-super-admin-every-page-at-every-width-phone-to-desktop) (every width) and [CL-140](#cl-140-super-admin-one-fact-has-one-number-on-every-page) (one number per fact, on all pages from CL-128 to CL-138)
 
 **Screen:** `/admin`. The Super Admin panel is a new area for the IDEEZA team, beside the Creator panel. This entry holds what every page shares; [CL-129](#cl-129-super-admin--users-analytics-people-orders-projects-plans-ai-credits-and-reports) to [CL-138](#cl-138-super-admin-your-own-profile-and-settings) are its pages.
 

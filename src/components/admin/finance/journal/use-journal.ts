@@ -131,6 +131,9 @@ function useFunding(today: DayKey | null): Funding | null {
   );
 }
 
+/** The admin's own entries alone, without the books (the bell: entries waiting for approval). */
+export const useJournalStore = (): JournalStore | null => useSlot(JOURNAL);
+
 export function useJournal(): JournalApi {
   const store = useSlot(JOURNAL);
   const payroll = usePayroll().store;

@@ -45,8 +45,10 @@ test("DATA-E4 Authority Content shows the points of Legal's newest version, and 
   assert.ok(A.contentsOf(A.EMPTY_AUTHORITY, { legal: off, faq: FAQ.NO_FAQ_RECORD }).filter((c) => c.category === "terms").every((c) => c.status === "draft"));
 });
 
-test("DATA-E5 the bell invents no count", () => {
-  assert.doesNotMatch(src("components/admin/admin-sidebar.tsx"), /BellCount|NOTICES/);
+test("DATA-E5 the bell's count is what is really unread", () => {
+  const bar = src("components/admin/admin-sidebar.tsx");
+  assert.ok(!/NOTICES = \d/.test(bar));
+  assert.ok(bar.includes("count={feed.unread}"), "worked out in use-bell.ts from the pages' records");
 });
 
 test("DATA-E6 Authority Content's FAQ is Super Admin › FAQ's, edits included", () => {

@@ -27,6 +27,19 @@ import { markRead, muteProject, unmuteProject, type NoticeFeed } from "./use-not
 
 export const NOTIFICATION_SETTINGS_HREF = "/settings/notifications";
 
+/** What the panel reads of a feed: the Creator panel's (use-notices.ts) or the Super Admin's (admin/use-bell.ts). */
+export type PanelFeed = Pick<NoticeFeed, "list" | "groups" | "unreadList" | "isRead" | "projectName">;
+
+/** Where a panel's own links go and how it marks a notice read; the Creator panel's unless given. */
+export type PanelPlace = { settingsHref: string; allHref: string | null; empty: string; markRead: (list: readonly Notice[]) => boolean };
+
+const CREATOR: PanelPlace = {
+  settingsHref: NOTIFICATION_SETTINGS_HREF,
+  allHref: NOTIFICATIONS_HREF,
+  empty: "No notifications yet. Builds that need you, sales, messages and your Blog's review results show up here.",
+  markRead,
+};
+
 export type PanelVariant = "rail" | "bar";
 
 // A focused row shows a ring inside its own edge (the DS Menu row's), not just a fill that
@@ -79,10 +92,12 @@ export function onPanelKeyDown(
 export function NoticePanelBody({
   feed,
   variant,
+  place = CREATOR,
   onPick,
 }: {
-  feed: NoticeFeed;
+  feed: PanelFeed;
   variant: PanelVariant;
+  place?: PanelPlace;
   /** A notice or Notification settings was followed: close the panel (and the drawer). */
   onPick: () => void;
 }) {
@@ -112,14 +127,14 @@ export function NoticePanelBody({
           label: "Mark all as read",
           disabled: feed.unreadList.length === 0,
           hint: feed.unreadList.length === 0 ? "Nothing unread" : undefined,
-          onSelect: () => setFailed(!markRead(feed.unreadList)),
+          onSelect: () => setFailed(!place.markRead(feed.unreadList)),
         },
         {
           id: "settings",
           label: "Notification settings",
           onSelect: () => {
             onPick();
-            router.push(NOTIFICATION_SETTINGS_HREF);
+            router.push(place.settingsHref);
           },
         },
       ]}
@@ -164,7 +179,7 @@ export function NoticePanelBody({
       )}
       {feed.list.length === 0 ? (
         <p className={cn("m-0 px-8 py-8 text-sm font-regular", variant === "rail" ? "text-text-tertiary" : "text-text-secondary")}>
-          No notifications yet. Builds that need you, sales, messages and your Blog&apos;s review results show up here.
+          {place.empty}
         </p>
       ) : (
         <div className="max-h-[min(420px,60vh)] overflow-y-auto py-2">
@@ -179,7 +194,7 @@ export function NoticePanelBody({
                     read={feed.isRead(n)}
                     variant={variant}
                     onOpen={() => {
-                      markRead([n]);
+                      place.markRead([n]);
                       onPick();
                     }}
                     onMute={() => mute(n)}
@@ -190,16 +205,18 @@ export function NoticePanelBody({
           ))}
         </div>
       )}
-      <div className="border-t border-solid border-border px-4 py-2">
-        <Link
-          href={NOTIFICATIONS_HREF}
-          data-nav-item
-          onClick={onPick}
-          className="flex items-center justify-center rounded-md px-4 py-3 text-sm font-semibold text-text-brand outline-none transition-colors duration-fast hover:bg-bg-brand-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
-        >
-          See all
-        </Link>
-      </div>
+      {place.allHref && (
+        <div className="border-t border-solid border-border px-4 py-2">
+          <Link
+            href={place.allHref}
+            data-nav-item
+            onClick={onPick}
+            className="flex items-center justify-center rounded-md px-4 py-3 text-sm font-semibold text-text-brand outline-none transition-colors duration-fast hover:bg-bg-brand-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus [@media(pointer:coarse)]:min-h-[var(--touch-min)]"
+          >
+            See all
+          </Link>
+        </div>
+      )}
     </>
   );
 }

@@ -11,11 +11,11 @@ import { Notification03Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { navItems } from "@/components/dashboard/sidebar-account";
 import { cn } from "@/lib/utils";
-import { NoticePanelBody, onPanelKeyDown } from "./notice-panel";
+import { NoticePanelBody, onPanelKeyDown, type PanelFeed, type PanelPlace } from "./notice-panel";
 import { useNotices, type NoticeFeed } from "./use-notices";
 
 /** The bell's name: its count, which leaves out messages and what the settings quiet. */
-export function bellLabelOf(feed: NoticeFeed): string {
+export function bellLabelOf(feed: Pick<NoticeFeed, "unread" | "list">): string {
   if (feed.unread > 0) return `Notifications, ${feed.unread} new`;
   return feed.list.length ? "Notifications" : "No notifications yet";
 }
@@ -56,7 +56,11 @@ const LOOK = {
 const MARGIN = 8;
 
 export function NoticeBell({ look }: { look: keyof typeof LOOK }) {
-  const feed = useNotices();
+  return <BellButton look={look} feed={useNotices()} />;
+}
+
+/** The bell over any feed: the Super Admin's phone bar gives its own, and where its links go. */
+export function BellButton({ look, feed, place: links }: { look: keyof typeof LOOK; feed: PanelFeed & Pick<NoticeFeed, "unread" | "hydrated">; place?: PanelPlace }) {
   const [open, setOpen] = React.useState(false);
   const buttonRef = React.useRef<HTMLButtonElement>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
@@ -147,7 +151,7 @@ export function NoticeBell({ look }: { look: keyof typeof LOOK }) {
               s.panel,
             )}
           >
-            <NoticePanelBody feed={feed} variant="bar" onPick={() => close(false)} />
+            <NoticePanelBody feed={feed} variant="bar" place={links} onPick={() => close(false)} />
           </div>,
           document.body,
         )}
