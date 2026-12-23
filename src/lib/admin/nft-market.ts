@@ -1,28 +1,31 @@
 // Super Admin › NFT Marketplace › Marketplace and Purchase History (Figma Super Admin V2 › "NFT
 // Marketplace List" 12511:1821 and "NFT Purchase History" 12511:29520).
 //
-// Prototype only. The rows are the Marketplace Users › Projects & Products already shows (projects.ts),
-// so the two pages agree with it:
-//   • A listing is one of a project's Marketplace rows (AdminOffer): its Main NFT, or a Physical NFT or
-//     Virtual NFT of the whole project or of one product, for Personal or Business use. The Figma has no
-//     use column; a row names its use under the title (the Figma's hidden caption line).
+// Prototype only. The rows are the marketplace's one ledger (market-ledger.ts), which Income Sources, Users
+// Cashflow and the Dashboard count too: the Marketplace rows of Users › Projects & Products (projects.ts) as
+// that page shows them, and the platform's other creators' listings (no page of their own, so no link).
+//   • A listing is a Main NFT, or a Physical NFT or Virtual NFT of the whole project or of one product, for
+//     Personal or Business use. The Figma has no use column; a row names its use under the title (the
+//     Figma's hidden caption line).
 //   • Its price is the creator's own, in the listing's token (every sample lists in ETH): the Figma's
 //     $IDZ appears nowhere on the creator side, and the Purchase History frame itself prices in ETH.
-//   • A sale is a copy sold (or the Main NFT): the buyers Users › Projects names first (Mira, Leo, Sam,
-//     at their own times), then sample people for the rest of the row's "6 of 50 sold". IDEEZA's fee is
-//     the creator side's 2.5% on every sale (lib/market/fee.ts), in the sale's token.
-//   • Status in the Figma's words: Active, Transferred (the Main NFT sold), Sold Out (every copy sold).
+//   • A sale is a copy sold (or the Main NFT). IDEEZA's fee is the creator side's 2.5% on every sale
+//     (lib/market/fee.ts), in the sale's token.
+//   • Status in the Figma's words: Active, Transferred (the Main NFT sold), Sold Out (every copy sold). What
+//     the admin restricted on Users › Projects & Products (the project, or the product) is off sale and
+//     says so in that page's words, Restricted, then Removed; its past sales stay.
 //     The mark by the title: Minted, Lazy Minted, Not Minted — the Main NFT's own mint; for copies,
 //     each minted when it sells: none sold yet = Not Minted, some = Lazy Minted, all = Minted.
 // Nothing here is kept in the browser: the admin only reads these pages.
 //
 // Relative imports only (node:test loads this).
 
-import { dayKey, type DayKey, type DayRange } from "../blog/date-range";
+import type { DayKey, DayRange } from "../blog/date-range";
 import type { Coin } from "../wallet/types";
 import { formatAmount, fromMicros, toMicros } from "../wallet/money";
-import { mix, personOf } from "./income";
-import { EMPTY_PROJECTS, KIND_WORD, projectsOf, type AdminPerson, type NftKind } from "./projects";
+import { personOf } from "./income";
+import { ledgerOf, namedPersonOf, type LedgerListing } from "./market-ledger";
+import { EMPTY_PROJECTS, KIND_WORD, STATUS_WORD, projectsOf, type AdminProjectsStore, type NftKind } from "./projects";
 import { csvOf, pdfOf, xlsxOf, type Cell, type PdfColumn, type PdfRow } from "./table-export";
 
 export type ListingCategory = "project" | "product";
@@ -35,9 +38,9 @@ export const NFT_KINDS: readonly NftKind[] = ["main", "physical", "virtual"];
 export type ListingType = "public" | "private";
 export const LISTING_TYPE_WORD: Record<ListingType, string> = { public: "Public", private: "Private" };
 
-export type ListingStatus = "active" | "transferred" | "sold-out";
-export const LISTING_STATUSES: readonly ListingStatus[] = ["active", "transferred", "sold-out"];
-export const LISTING_STATUS_WORD: Record<ListingStatus, string> = { active: "Active", transferred: "Transferred", "sold-out": "Sold Out" };
+export type ListingStatus = "active" | "transferred" | "sold-out" | "restricted" | "removed";
+export const LISTING_STATUSES: readonly ListingStatus[] = ["active", "transferred", "sold-out", "restricted", "removed"];
+export const LISTING_STATUS_WORD: Record<ListingStatus, string> = { active: "Active", transferred: "Transferred", "sold-out": "Sold Out", restricted: STATUS_WORD.restricted, removed: STATUS_WORD.removed };
 
 export type MintMark = "minted" | "lazy" | "none";
 /** The Figma's tooltips over the mark. */
@@ -49,6 +52,8 @@ export type NftPerson = { key: string; name: string; initials: string; email: st
 export type NftListing = {
   /** "p7:physical:commercial:project". */
   id: string;
+  /** It has a page in Users › Projects & Products (the other creators' listings have none). */
+  linked: boolean;
   /** The Figma's NFT ID (#1004): the Main NFT's token when it has one, else the listing's number. */
   nftId: number;
   projectId: string;
@@ -71,6 +76,7 @@ export type NftListing = {
   price: string;
   token: Coin;
   listedAt: number;
+  day: DayKey;
   sold: number;
   /** When the Main NFT was bought or the last copy sold; null while some are left. */
   closedAt: number | null;
@@ -89,6 +95,7 @@ export type NftSale = {
   /** IDEEZA's 2.5%, in the sale's token. */
   fee: string;
   at: number;
+  day: DayKey;
 };
 
 export const MARKET_FEE_BPS = 250;
@@ -96,22 +103,28 @@ export const FEE_WORDS = "2.5%";
 
 // ── People ───────────────────────────────────────────────────────────────────
 
-const creatorOf = (p: AdminPerson): NftPerson => ({ key: `c:${p.id}`, name: p.name, initials: p.initials, email: p.email, color: p.color, userId: p.userId });
-function buyerOf(n: number): NftPerson {
-  const p = personOf(n);
-  return { key: `b:${n}`, name: p.name, initials: p.initials, email: p.email, color: null, userId: null };
+/** The person behind a ledger number: a creator or demo buyer by name (User Management's when they are
+ *  there), else a sample person. */
+const PERSONS = new Map<number, NftPerson>();
+function nftPersonOf(n: number): NftPerson {
+  const hit = PERSONS.get(n);
+  if (hit) return hit;
+  const k = namedPersonOf(n);
+  const p = k ?? personOf(n);
+  const out: NftPerson = { key: k ? `c:${k.id}` : `b:${n}`, name: p.name, initials: p.initials, email: p.email, color: k?.color ?? null, userId: k?.userId ?? null };
+  if (PERSONS.size > 40000) PERSONS.clear();
+  PERSONS.set(n, out);
+  return out;
 }
 
 // ── The listings and their sales ─────────────────────────────────────────────
 
-const HOUR = 3600000;
-const DAY = 24 * HOUR;
-const FEE = (price: string) => fromMicros(((toMicros(price) ?? BigInt(0)) * BigInt(MARKET_FEE_BPS)) / BigInt(10000));
-
-/** "0.03 ETH" → ["0.03", "ETH"]. */
-function priceParts(s: string): [string, Coin] {
-  const [amount, token] = s.trim().split(/\s+/);
-  return [amount ?? "0", (token ?? "ETH") as Coin];
+const FEES = new Map<string, string>();
+/** IDEEZA's 2.5% of a price. */
+function feeOf(price: string): string {
+  let fee = FEES.get(price);
+  if (fee === undefined) FEES.set(price, (fee = fromMicros(((toMicros(price) ?? BigInt(0)) * BigInt(MARKET_FEE_BPS)) / BigInt(10000))));
+  return fee;
 }
 
 /** "6 of 50 sold" → [6, 50]; "1 sold" → [1, null]; "Sold" → [1, 1]; null → [0, null]. */
@@ -124,82 +137,84 @@ export function soldOf(s: string | null, kind: NftKind): [number, number | null]
   return n ? [Number(n[1]), null] : [0, null];
 }
 
-const USE_OF = (name: string) => (name.includes("·") ? name.split("·")[1]!.trim() : null);
+function listingOf(l: LedgerListing, closedAt: number | null, page: { image: string | null; type: ListingType } | null): NftListing {
+  const closed = l.kind === "main" ? l.sold > 0 : l.quantity !== null && l.sold >= l.quantity;
+  return {
+    id: l.id,
+    linked: l.real,
+    nftId: l.nftId,
+    projectId: l.projectId,
+    projectTitle: l.projectTitle,
+    productId: l.productId,
+    title: l.title,
+    use: l.use,
+    image: page?.image ?? null,
+    creator: nftPersonOf(l.creator),
+    category: l.productId ? "product" : "project",
+    kind: l.kind,
+    type: page?.type ?? "public",
+    products: l.products,
+    quantity: l.quantity,
+    price: l.price,
+    token: l.token,
+    listedAt: l.listedAt,
+    day: l.day,
+    sold: l.sold,
+    closedAt: closed ? closedAt : null,
+    status: !closed ? "active" : l.kind === "main" ? "transferred" : "sold-out",
+    mint: l.kind === "main" ? (l.minted || l.sold > 0 ? "minted" : "lazy") : l.sold === 0 ? "none" : closed ? "minted" : "lazy",
+  };
+}
 
 type Built = { listings: NftListing[]; sales: NftSale[] };
-const BUILT = new Map<string, Built>();
+const BUILT = new Map<DayKey, Built>();
 
-/** Every listing and sale as of `now` (Users › Projects' Marketplace rows, newest first). */
-export function marketOf(today: DayKey, now: number): Built {
-  const key = `${today}|${Math.floor(now / HOUR)}`;
-  const hit = BUILT.get(key);
+/** The ledger as the two pages draw it, before anything the admin restricted. */
+function builtOf(today: DayKey, now: number): Built {
+  const hit = BUILT.get(today);
   if (hit) return hit;
-  const listings: NftListing[] = [];
-  const sales: NftSale[] = [];
-  const projects = projectsOf(EMPTY_PROJECTS, today).filter((p) => p.status !== "removed" && p.offers.length > 0);
-  let number = 1001;
-  projects.forEach((p, pi) => {
-    p.offers.forEach((o, oi) => {
-      const [sold, quantity] = soldOf(o.sold, o.kind);
-      const [price, token] = priceParts(o.price);
-      const product = o.productId ? p.products.find((x) => x.id === o.productId) ?? null : null;
-      const category: ListingCategory = o.productId ? "product" : "project";
-      const use = o.kind === "main" ? null : USE_OF(o.name);
-      const known = p.sales.filter((s) => s.kind === o.kind && s.name === o.name && (s.productId ?? null) === (o.productId ?? null)).sort((a, b) => a.at - b.at);
-      // Listed a few days after the project was made, and before its first known sale.
-      const gap = (o.kind === "main" ? 2 : 4) + Math.floor(mix(pi, oi, 301) * 20);
-      let listedAt = p.createdAt + gap * DAY + Math.floor(mix(pi, oi, 302) * 10) * HOUR;
-      if (known.length) listedAt = Math.min(listedAt, known[0]!.at - (1 + Math.floor(mix(pi, oi, 303) * 3)) * DAY);
-      listedAt = Math.min(listedAt, now - 2 * DAY);
-      const nftId = o.kind === "main" && p.chain?.tokenId ? p.chain.tokenId : number;
-      number += 1;
-      const listing: NftListing = {
-        id: `${p.id}:${o.kind}:${use ?? "main"}:${o.productId ?? "project"}`,
-        nftId,
-        projectId: p.id,
-        projectTitle: p.title,
-        productId: o.productId,
-        title: product?.name ?? p.title,
-        use,
-        image: product?.image ?? p.image,
-        creator: creatorOf(p.creator),
-        category,
-        kind: o.kind,
-        type: p.type === "public" ? "public" : "private",
-        products: category === "product" ? 1 : p.products.length,
-        quantity,
-        price,
-        token,
-        listedAt,
-        sold,
-        closedAt: null,
-        status: "active",
-        mint: "none",
-      };
-      listings.push(listing);
-      // Its sales: the named buyers first, then sample people spread from the listing to now.
-      const times: number[] = [];
-      for (let i = 0; i < sold - known.length; i++) times.push(listedAt + HOUR + Math.floor(mix(pi, oi, 310 + i) * Math.max(1, now - listedAt - 2 * HOUR)));
-      const rows: { at: number; buyer: NftPerson }[] = [
-        ...known.map((s) => ({ at: s.at, buyer: creatorOf(s.buyer) })),
-        ...times.map((at, i) => ({ at, buyer: buyerOf(6000 + Math.floor(mix(pi, oi, 330 + i) * 40000)) })),
-      ].sort((a, b) => a.at - b.at);
-      rows.forEach((r, i) => {
-        sales.push({ id: `TX-${nftId}-${i + 1}`, listing, buyer: r.buyer, seller: listing.creator, price, token, fee: FEE(price), at: r.at });
-      });
-      const last = rows.length ? rows[rows.length - 1]!.at : null;
-      const closed = o.kind === "main" ? sold > 0 : quantity !== null && sold >= quantity;
-      listing.closedAt = closed ? last : null;
-      listing.status = !closed ? "active" : o.kind === "main" ? "transferred" : "sold-out";
-      listing.mint =
-        o.kind === "main" ? (p.mint === "minted" || sold > 0 ? "minted" : "lazy") : sold === 0 ? "none" : closed ? "minted" : "lazy";
-    });
+  const ledger = ledgerOf(today, now);
+  const projects = new Map(projectsOf(EMPTY_PROJECTS, today).map((p) => [p.id, p]));
+  const last = new Map<LedgerListing, number>();
+  for (const s of ledger.sales) last.set(s.listing, s.at);
+  const of = new Map<LedgerListing, NftListing>();
+  for (const l of ledger.listings) {
+    const p = l.real ? projects.get(l.projectId) : undefined;
+    const image = p ? (p.products.find((x) => x.id === l.productId)?.image ?? p.image) : null;
+    of.set(l, listingOf(l, last.get(l) ?? null, p ? { image, type: p.type === "public" ? "public" : "private" } : null));
+  }
+  const sales = ledger.sales.map((s): NftSale => {
+    const listing = of.get(s.listing)!;
+    return { id: s.id, listing, buyer: nftPersonOf(s.buyer), seller: listing.creator, price: listing.price, token: listing.token, fee: feeOf(listing.price), at: s.at, day: s.day };
   });
-  listings.sort((a, b) => b.listedAt - a.listedAt);
-  sales.sort((a, b) => b.at - a.at);
-  const built = { listings, sales };
-  if (BUILT.size > 20) BUILT.clear();
-  BUILT.set(key, built);
+  const built = { listings: [...of.values()].sort((a, b) => b.listedAt - a.listedAt), sales: sales.sort((a, b) => b.at - a.at) };
+  if (BUILT.size > 6) BUILT.clear();
+  BUILT.set(today, built);
+  return built;
+}
+
+const SEEN = new WeakMap<AdminProjectsStore, { today: DayKey; built: Built }>();
+
+/** Every listing and sale up to `today`, newest first, with what the admin restricted off sale. */
+export function marketOf(today: DayKey, now: number, store: AdminProjectsStore = EMPTY_PROJECTS): Built {
+  const base = builtOf(today, now);
+  const hit = SEEN.get(store);
+  if (hit && hit.today === today) return hit.built;
+  const off = new Map<string, "restricted" | "removed">();
+  for (const p of projectsOf(store, today)) {
+    if (p.status !== "active") off.set(p.id, p.status);
+    for (const [id, r] of Object.entries(p.productRestrictions)) if (r.status !== "active") off.set(`${p.id}/${id}`, r.status);
+  }
+  const changed = new Map<NftListing, NftListing>();
+  for (const l of base.listings) {
+    if (!l.linked || l.status !== "active") continue;
+    const status = off.get(l.projectId) ?? (l.productId ? off.get(`${l.projectId}/${l.productId}`) : undefined);
+    if (status) changed.set(l, { ...l, status });
+  }
+  const built = changed.size
+    ? { listings: base.listings.map((l) => changed.get(l) ?? l), sales: base.sales.map((s) => (changed.has(s.listing) ? { ...s, listing: changed.get(s.listing)! } : s)) }
+    : base;
+  SEEN.set(store, { today, built });
   return built;
 }
 
@@ -213,9 +228,10 @@ export function totalPriceOf(l: NftListing): string | null {
   if (l.quantity === null) return null;
   return fromMicros((toMicros(l.price) ?? BigInt(0)) * BigInt(l.quantity));
 }
-/** Where the title goes: the project's or the product's page in Users › Projects & Products. */
-export const listingHrefOf = (l: Pick<NftListing, "projectId" | "productId">) =>
-  `/admin/users/projects/${l.projectId}${l.productId ? `/products/${l.productId}` : ""}`;
+/** Where the title goes: the project's or the product's page in Users › Projects & Products; null for the
+ *  other creators' listings, which have none. */
+export const listingHrefOf = (l: Pick<NftListing, "projectId" | "productId" | "linked">) =>
+  l.linked ? `/admin/users/projects/${l.projectId}${l.productId ? `/products/${l.productId}` : ""}` : null;
 /** Where a person goes: their row in User Management, when they are there. */
 export const personHrefOf = (p: NftPerson) => (p.userId ? `/admin/users/management?user=${encodeURIComponent(p.userId)}` : null);
 
@@ -255,11 +271,7 @@ export type MarketFilters = {
 };
 export const NO_MARKET_FILTERS: MarketFilters = { q: "", category: "all", kind: "all", type: "all", status: "all", range: null };
 
-const inRange = (at: number, r: DayRange | null) => {
-  if (!r) return true;
-  const d = dayKey(at);
-  return d >= r.from && d <= r.to;
-};
+const inRange = (d: DayKey, r: DayRange | null) => !r || (d >= r.from && d <= r.to);
 const wordsOf = (q: string) => q.trim().toLowerCase().replace(/#/g, "").split(/\s+/).filter(Boolean);
 
 /** The rows a search and the filters keep: a project or product name (or the creator, or the NFT ID). */
@@ -270,7 +282,7 @@ export function filterListings(rows: readonly NftListing[], f: MarketFilters): N
     if (f.kind !== "all" && l.kind !== f.kind) return false;
     if (f.type !== "all" && l.type !== f.type) return false;
     if (f.status !== "all" && l.status !== f.status) return false;
-    if (!inRange(l.listedAt, f.range)) return false;
+    if (!inRange(l.day, f.range)) return false;
     if (!words.length) return true;
     const hay = `${l.title} ${l.projectTitle} ${l.creator.name} ${l.nftId}`.toLowerCase();
     return words.every((w) => hay.includes(w));
@@ -283,12 +295,12 @@ export type MarketCards = { total: number; active: number; closed: number; value
 /** The Figma's four cards over the listings made in the Date Range: how many, how many still on sale,
  *  how many sold out or transferred, and what they sold for so far ("Total Value"). */
 export function marketCardsOf(listings: readonly NftListing[], sales: readonly NftSale[], range: DayRange | null): MarketCards {
-  const rows = listings.filter((l) => inRange(l.listedAt, range));
+  const rows = listings.filter((l) => inRange(l.day, range));
   const ids = new Set(rows.map((l) => l.id));
   return {
     total: rows.length,
     active: rows.filter((l) => l.status === "active").length,
-    closed: rows.filter((l) => l.status !== "active").length,
+    closed: rows.filter((l) => l.status === "transferred" || l.status === "sold-out").length,
     value: sumWords(sales.filter((s) => ids.has(s.listing.id)).map((s) => ({ amount: s.price, token: s.token }))),
   };
 }
@@ -304,7 +316,7 @@ export function filterSales(rows: readonly NftSale[], f: SaleFilters): NftSale[]
   return rows.filter((s) => {
     if (f.kind !== "all" && s.listing.kind !== f.kind) return false;
     if (f.type !== "all" && s.listing.type !== f.type) return false;
-    if (!inRange(s.at, f.range)) return false;
+    if (!inRange(s.day, f.range)) return false;
     if (!words.length) return true;
     const hay = `${s.listing.nftId} ${s.listing.title} ${s.buyer.name} ${s.seller.name}`.toLowerCase();
     return words.every((w) => hay.includes(w));
@@ -316,7 +328,7 @@ export type SaleCards = { revenue: string; sales: number; activeProjects: number
 /** The Figma's four cards: IDEEZA's fees and the NFTs sold in the Date Range, and today's active
  *  listings of a project and of a product. */
 export function saleCardsOf(sales: readonly NftSale[], listings: readonly NftListing[], range: DayRange | null): SaleCards {
-  const rows = sales.filter((s) => inRange(s.at, range));
+  const rows = sales.filter((s) => inRange(s.day, range));
   return {
     revenue: sumWords(rows.map((s) => ({ amount: s.fee, token: s.token }))),
     sales: rows.length,

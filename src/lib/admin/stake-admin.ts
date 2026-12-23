@@ -6,14 +6,16 @@
 // pool on Mumbai that ran in 2025. Pausing or blocking one of the creator side's contracts writes the same
 // record the creator side reads (`STAKE_ADMIN_KEY`), so creators see it at once; everything else the admin
 // changes stays in this browser. The stakes listed are sample people's (the creator side's demo wallet
-// keeps its own).
+// keeps its own): each keeps to the option's window and wallet limit, as the creator side does. While a
+// contract is paused or blocked nobody stakes, claims or withdraws, and a config made Inactive takes no new
+// stake, each from the moment the admin did it.
 //
 // Relative imports only (node:test loads this).
 
 import { addDays, type DayKey } from "../blog/date-range";
 import { contractStatusOf, STAKE_CONTRACTS, type ContractStatus, type StakeAdmin, type StakeOption } from "../wallet/staking";
 import { mix, personOf } from "./income";
-import { SAMPLE_NETWORKS } from "./chains";
+import { inOffTime, SAMPLE_NETWORKS, type OffTime } from "./chains";
 import { addressOf, allocationOf, DAY_MS, fieldsOf, IDZ_PRICE, momentOn, txOf } from "./tokens";
 
 export const STAKING_ALLOCATION = allocationOf("staking");
@@ -46,7 +48,18 @@ export type StakeConfig = {
   createdAt: number;
   /** One of the creator side's options. */
   creator: boolean;
+  /** The most IDZ one wallet holds in it (the creator side's own limit; else the contract's). */
+  walletLimit?: number;
+  /** When the admin had it Inactive (or deleted it): [from, until], the last one open while it is. */
+  offs?: OffTime[];
 };
+/** Whether a config takes new stakes: switched on, and inside its window. */
+export const configOpenAt = (x: StakeConfig, now: number) => x.active && now >= x.startsAt && (x.endsAt === null || now < x.endsAt);
+/** Switch a config on or off from `now` on. */
+export function withConfigActive(x: StakeConfig, active: boolean, now: number): StakeConfig {
+  const past = (x.offs ?? []).map(([from, to]): OffTime => [from, to ?? now]);
+  return { ...x, active, offs: active ? past : [...past, [now, null]] };
+}
 
 export type AdminStakeContract = {
   id: string;
@@ -90,9 +103,11 @@ const configOfOption = (contractId: string, o: StakeOption): StakeConfig => ({
   endsAt: o.endsAt,
   createdAt: o.startsAt - DAY_MS,
   creator: true,
+  walletLimit: Number(o.walletLimit),
 });
 
-const GENESIS_FROM = momentOn("2025-02-03", 10);
+/** After IDZ Seed Sale's lockup (31 Jul 2025): until then nobody held IDZ on Mumbai to stake. */
+const GENESIS_FROM = momentOn("2025-08-04", 10);
 const GENESIS_TO = momentOn("2025-12-31", 23, 59);
 export const SAMPLE_STAKE_CONTRACTS: readonly AdminStakeContract[] = [
   ...STAKE_CONTRACTS.map((c) => {
@@ -120,7 +135,7 @@ export const SAMPLE_STAKE_CONTRACTS: readonly AdminStakeContract[] = [
     chainId: SAMPLE_NETWORKS.find((n) => n.id === "mumbai")?.chainId ?? 80001,
     stakeToken: "IDZ",
     address: addressOf("stake:genesis"),
-    maxPerWallet: 5_000,
+    maxPerWallet: 2_000,
     maxAmount: MAX_AMOUNT.genesis,
     createdAt: GENESIS_FROM - 2 * DAY_MS,
     creator: false,
@@ -140,7 +155,7 @@ export const SAMPLE_CONFIGS: readonly StakeConfig[] = [
     lockup: { n: 30, unit: "day" },
     autoRenewal: false,
     grace: null,
-    active: false,
+    active: true,
     startsAt: GENESIS_FROM,
     endsAt: GENESIS_TO,
     createdAt: GENESIS_FROM - DAY_MS,
@@ -157,7 +172,7 @@ export const SAMPLE_CONFIGS: readonly StakeConfig[] = [
     lockup: { n: 90, unit: "day" },
     autoRenewal: true,
     grace: { n: 3, unit: "day" },
-    active: false,
+    active: true,
     startsAt: GENESIS_FROM,
     endsAt: GENESIS_TO,
     createdAt: GENESIS_FROM - DAY_MS,
@@ -174,8 +189,13 @@ export type StakeStore = {
   deletedContracts: string[];
   configs: Record<string, StakeConfig>;
   deletedConfigs: string[];
-  /** The status of a contract that isn't the creator side's (theirs is in STAKE_ADMIN_KEY). */
+  /** The status of a contract that isn't the creator side's (theirs is in STAKE_ADMIN_KEY), and when each
+   *  was paused or blocked. */
   status: Record<string, "paused" | "blocked">;
+  offs?: Record<string, OffTime[]>;
+  /** The creator side's record of the same for its own contracts, laid over this one (withSharedStatus),
+   *  never kept here. */
+  sharedOffs?: Record<string, OffTime[]>;
   deposits: RewardDeposit[];
 };
 export const STAKE_STORE_KEY = "ideeza:admin:tokens:stake";
@@ -187,6 +207,8 @@ const isDict = (x: unknown): x is Record<string, unknown> => !!x && typeof x ===
 const isUnit = (x: unknown): x is TimeUnit => typeof x === "string" && (TIME_UNITS as readonly string[]).includes(x);
 const spanIn = (x: unknown): Span | null => (isDict(x) && isNum(x.n) && isUnit(x.unit) ? { n: x.n, unit: x.unit } : null);
 
+const offsIn = (x: unknown): OffTime[] => (Array.isArray(x) ? x.filter((o): o is OffTime => Array.isArray(o) && isNum(o[0]) && (o[1] === null || isNum(o[1]))) : []);
+
 function contractIn(x: unknown): AdminStakeContract | null {
   if (!isDict(x)) return null;
   const ok = isStr(x.id) && isStr(x.name) && isStr(x.description) && isStr(x.networkId) && isNum(x.chainId) && isStr(x.stakeToken) && isStr(x.address) && isNum(x.maxPerWallet) && isNum(x.maxAmount) && isNum(x.createdAt);
@@ -197,7 +219,7 @@ function configIn(x: unknown): StakeConfig | null {
   const interval = spanIn(x.interval);
   const lockup = spanIn(x.lockup);
   const ok = isStr(x.id) && isStr(x.contractId) && isStr(x.name) && isStr(x.description) && isStr(x.rewardToken) && isNum(x.aprBps) && interval && lockup && typeof x.autoRenewal === "boolean" && typeof x.active === "boolean" && isNum(x.startsAt) && (x.endsAt === null || isNum(x.endsAt)) && isNum(x.createdAt);
-  return ok ? { ...(x as StakeConfig), interval: interval!, lockup: lockup!, grace: spanIn(x.grace), creator: x.creator === true } : null;
+  return ok ? { ...(x as StakeConfig), interval: interval!, lockup: lockup!, grace: spanIn(x.grace), creator: x.creator === true, offs: offsIn(x.offs) } : null;
 }
 
 export function stakeStoreOf(raw: unknown): StakeStore {
@@ -221,6 +243,7 @@ export function stakeStoreOf(raw: unknown): StakeStore {
     configs,
     deletedConfigs: Array.isArray(raw.deletedConfigs) ? raw.deletedConfigs.filter(isStr) : [],
     status,
+    offs: isDict(raw.offs) ? Object.fromEntries(Object.entries(raw.offs).map(([k, v]) => [k, offsIn(v)])) : {},
     deposits: Array.isArray(raw.deposits)
       ? raw.deposits.filter((d): d is RewardDeposit => isDict(d) && isStr(d.id) && isStr(d.contractId) && isStr(d.token) && isNum(d.amount) && isNum(d.at) && isStr(d.tx))
       : [],
@@ -247,6 +270,18 @@ export function statusOfContract(c: AdminStakeContract, s: StakeStore, shared: S
   if (c.creator) return contractStatusOf(shared, c.id);
   return s.status[c.id] ?? "active";
 }
+/** The record with the creator side's pauses and blocks laid over it. */
+export const withSharedStatus = (s: StakeStore, shared: StakeAdmin): StakeStore => (shared.offs ? { ...s, sharedOffs: shared.offs } : s);
+/** The status of a contract that isn't the creator side's, from `now` on. */
+export function withOwnStatus(s: StakeStore, id: string, to: ContractStatus, now: number): StakeStore {
+  const status = { ...s.status };
+  if (to === "active") delete status[id];
+  else status[id] = to;
+  const was = s.offs?.[id] ?? [];
+  const mine: OffTime[] = to === "active" ? was.map(([from, until]) => [from, until ?? now]) : was.some(([, until]) => until === null) ? was : [...was, [now, null]];
+  return { ...s, status, offs: { ...s.offs, [id]: mine } };
+}
+const offsOf = (s: StakeStore, contractId: string): OffTime[] => [...(s.offs?.[contractId] ?? []), ...(s.sharedOffs?.[contractId] ?? [])];
 export const CONTRACT_STATUS_WORD: Record<ContractStatus, string> = { active: "Active", paused: "Pause", blocked: "Blocked" };
 
 // ── The stakes (samples) ───────────────────────────────────────────────────────
@@ -263,6 +298,8 @@ export type AdminStake = {
   /** The whole reward for the lock-up, and what was claimed. */
   reward: number;
   claimed: number;
+  /** The part of what is paid out by now that this person has claimed. */
+  claims: number;
   tx: string;
 };
 
@@ -279,54 +316,108 @@ const STAKERS = 420;
 const STAKER_FROM = 95_000;
 const rewardOf = (amount: number, aprBps: number, lockMs: number) => Math.round(((amount * aprBps) / 10_000) * (lockMs / (365 * DAY_MS)) * 100) / 100;
 
-let cache: { today: DayKey; rows: AdminStake[] } | null = null;
-/** Every sample stake up to `today`, oldest first: a few a day into each config while it takes stakes. */
-export function sampleStakesOf(today: DayKey): AdminStake[] {
-  if (cache && cache.today === today) return cache.rows;
+/** What was claimed by a moment: whole reward intervals gone by, the part of them this person claims (all of
+ *  it once withdrawn). */
+function claimedBy(x: AdminStake, at: number): number {
+  if (x.withdrawnAt !== null && x.withdrawnAt <= at) return x.reward;
+  const cfg = SAMPLE_CONFIGS.find((c) => c.id === x.configId);
+  if (!cfg) return 0;
+  const every = spanMs(cfg.interval);
+  const lock = x.lockEndsAt - x.at;
+  const gone = Math.floor(Math.max(0, Math.min(at, x.lockEndsAt) - x.at) / every) * every;
+  return Math.round(x.reward * Math.min(1, gone / lock) * x.claims * 100) / 100;
+}
+
+let plan: { today: DayKey; rows: AdminStake[] } | null = null;
+/** Every sample stake up to `today` as it would run were nothing paused, oldest first: a few a day into each
+ *  config while it takes stakes. A person puts in no more than the config's wallet limit and the contract's
+ *  allow, counting what they still have there. */
+function plannedStakes(today: DayKey): AdminStake[] {
+  if (plan && plan.today === today) return plan.rows;
   const rows: AdminStake[] = [];
   const end = momentOn(today, 23, 59);
-  for (const cfg of SAMPLE_CONFIGS) {
-    const contract = SAMPLE_STAKE_CONTRACTS.find((c) => c.id === cfg.contractId)!;
-    const first = fieldsOf(cfg.startsAt).day;
-    const last = fieldsOf(Math.min(cfg.endsAt ?? end, end)).day;
-    const limit = SAMPLE_STAKE_CONTRACTS.find((c) => c.id === cfg.contractId)?.maxPerWallet ?? 1000;
-    for (let d = first; d <= last; d = addDays(d, 1)) {
-      const seed = Number(d.replace(/-/g, "")) + cfg.id.length * 7;
-      const n = Math.floor(mix(seed, 1, cfg.aprBps) * 4);
-      for (let i = 0; i < n; i++) {
-        const at = momentOn(d, 9 + Math.floor(mix(seed, i, 2) * 12), Math.floor(mix(seed, i, 3) * 60));
-        if (at < cfg.startsAt || at > end) continue;
-        const person = STAKER_FROM + Math.floor(mix(seed, i, 4) * STAKERS);
-        const amount = Math.max(100, Math.round((0.1 + mix(seed, i, 5) * 0.9) * Math.min(limit, contract.maxPerWallet) / 50) * 50);
-        const lockEndsAt = at + spanMs(cfg.lockup);
-        const reward = rewardOf(amount, cfg.aprBps, spanMs(cfg.lockup));
-        // Most withdraw within a few days of the lock-up ending; some leave it a few weeks longer.
-        const late = mix(seed, i, 6) < 0.85 ? mix(seed, i, 7) * 5 : 20 + mix(seed, i, 7) * 40;
-        const withdrawnAt = lockEndsAt + Math.floor((cfg.grace ? spanMs(cfg.grace) : 0) + late * DAY_MS);
-        const elapsed = Math.max(0, Math.min(end, lockEndsAt) - at) / spanMs(cfg.lockup);
-        const claimed = Math.round(reward * Math.min(1, elapsed) * (0.6 + mix(seed, i, 8) * 0.4) * 100) / 100;
-        rows.push({
-          id: `stk-${cfg.id}-${d}-${i}`,
-          contractId: cfg.contractId,
-          configId: cfg.id,
-          person,
-          amount,
-          at,
-          lockEndsAt,
-          withdrawnAt: withdrawnAt <= end ? withdrawnAt : null,
-          reward,
-          claimed: withdrawnAt <= end ? reward : claimed,
-          tx: txOf(`stake:${cfg.id}:${d}:${i}`),
-        });
+  for (const contract of SAMPLE_STAKE_CONTRACTS) {
+    const wants: { cfg: StakeConfig; seed: number; d: DayKey; i: number; at: number }[] = [];
+    for (const cfg of SAMPLE_CONFIGS) {
+      if (cfg.contractId !== contract.id) continue;
+      const first = fieldsOf(cfg.startsAt).day;
+      const last = fieldsOf(Math.min(cfg.endsAt ?? end, end)).day;
+      for (let d = first; d <= last; d = addDays(d, 1)) {
+        const seed = Number(d.replace(/-/g, "")) + cfg.id.length * 7;
+        const n = Math.floor(mix(seed, 1, cfg.aprBps) * 4);
+        for (let i = 0; i < n; i++) {
+          const at = momentOn(d, 9 + Math.floor(mix(seed, i, 2) * 12), Math.floor(mix(seed, i, 3) * 60));
+          if (at < cfg.startsAt || (cfg.endsAt !== null && at >= cfg.endsAt) || at > end) continue;
+          wants.push({ cfg, seed, d, i, at });
+        }
       }
+    }
+    wants.sort((a, b) => a.at - b.at || (a.cfg.id < b.cfg.id ? -1 : 1));
+    const held = new Map<number, AdminStake[]>();
+    for (const { cfg, seed, d, i, at } of wants) {
+      const limit = Math.min(cfg.walletLimit ?? contract.maxPerWallet, contract.maxPerWallet);
+      const first = Math.floor(mix(seed, i, 4) * STAKERS);
+      // Someone already at the limit stakes nothing more: the next person does.
+      let person = 0;
+      let room = 0;
+      for (let k = 0; k < 8 && room < 100; k++) {
+        person = STAKER_FROM + ((first + k * 37) % STAKERS);
+        const mine = (held.get(person) ?? []).filter((x) => x.withdrawnAt === null || x.withdrawnAt > at);
+        const inConfig = mine.filter((x) => x.configId === cfg.id).reduce((n, x) => n + x.amount, 0);
+        room = Math.min(limit - inConfig, contract.maxPerWallet - mine.reduce((n, x) => n + x.amount, 0));
+      }
+      if (room < 100) continue;
+      const amount = Math.min(room, Math.max(100, Math.round(((0.1 + mix(seed, i, 5) * 0.9) * limit) / 50) * 50));
+      const lockEndsAt = at + spanMs(cfg.lockup);
+      // Most withdraw within a few days of the lock-up ending; some leave it a few weeks longer.
+      const late = mix(seed, i, 6) < 0.85 ? mix(seed, i, 7) * 5 : 20 + mix(seed, i, 7) * 40;
+      const row: AdminStake = {
+        id: `stk-${cfg.id}-${d}-${i}`,
+        contractId: cfg.contractId,
+        configId: cfg.id,
+        person,
+        amount,
+        at,
+        lockEndsAt,
+        withdrawnAt: lockEndsAt + Math.floor((cfg.grace ? spanMs(cfg.grace) : 0) + late * DAY_MS),
+        reward: rewardOf(amount, cfg.aprBps, spanMs(cfg.lockup)),
+        claimed: 0,
+        claims: 0.6 + mix(seed, i, 8) * 0.4,
+        tx: txOf(`stake:${cfg.id}:${d}:${i}`),
+      };
+      rows.push(row);
+      held.set(person, [...(held.get(person) ?? []), row]);
     }
   }
   rows.sort((a, b) => a.at - b.at);
-  cache = { today, rows };
+  plan = { today, rows };
   return rows;
 }
 
-export const stakesOfContract = (contractId: string, now: number) => sampleStakesOf(fieldsOf(now).day).filter((x) => x.contractId === contractId && x.at <= now);
+let cache: { s: StakeStore; now: number; rows: AdminStake[] } | null = null;
+/** Every sample stake up to `now` as it stands, oldest first: nothing staked, claimed or withdrawn while its
+ *  contract was paused or blocked (a withdrawal due then waits until it is Active again), and nothing new
+ *  staked in a config while it was Inactive. */
+export function sampleStakesAt(now: number, s: StakeStore = EMPTY_STAKE): AdminStake[] {
+  if (cache && cache.s === s && cache.now === now) return cache.rows;
+  const rows: AdminStake[] = [];
+  for (const x of plannedStakes(fieldsOf(now).day)) {
+    if (x.at > now) break;
+    const offs = offsOf(s, x.contractId);
+    if (inOffTime(offs, x.at) || inOffTime(s.configs[x.configId]?.offs, x.at)) continue;
+    let out = x.withdrawnAt;
+    for (const [from, to] of offs) if (out !== null && out >= from && (to === null || out < to)) out = to === null ? null : to + 3_600_000;
+    const row = { ...x, withdrawnAt: out !== null && out <= now ? out : null };
+    const held = offs.find(([from, to]) => from <= now && (to === null || now < to));
+    rows.push({ ...row, claimed: claimedBy(row, held ? held[0] : now) });
+  }
+  cache = { s, now, rows };
+  return rows;
+}
+/** The same at the end of a day. */
+export const sampleStakesOf = (today: DayKey, s: StakeStore = EMPTY_STAKE) => sampleStakesAt(momentOn(today, 23, 59), s);
+
+export const stakesOfContract = (contractId: string, now: number, s: StakeStore = EMPTY_STAKE) => sampleStakesAt(now, s).filter((x) => x.contractId === contractId);
 export const stakerOf = (x: AdminStake) => personOf(x.person);
 
 /** Reward IDZ IDEEZA put into a contract: a sample's at its start (a tenth of its cap), and the admin's. */
@@ -337,7 +428,7 @@ export function rewardDepositsOf(c: AdminStakeContract, s: StakeStore, now: numb
 
 export type ContractFigures = { configs: number; totalStaked: number; currentStaked: number; deposited: number; claimed: number; stakers: number };
 export function contractFiguresOf(c: AdminStakeContract, s: StakeStore, now: number): ContractFigures {
-  const stakes = stakesOfContract(c.id, now);
+  const stakes = stakesOfContract(c.id, now, s);
   return {
     configs: configsOf(s, c.id).length,
     totalStaked: stakes.reduce((n, x) => n + x.amount, 0),
@@ -347,8 +438,8 @@ export function contractFiguresOf(c: AdminStakeContract, s: StakeStore, now: num
     stakers: new Set(stakes.map((x) => x.person)).size,
   };
 }
-export const configStakedOf = (configId: string, contractId: string, now: number) =>
-  stakesOfContract(contractId, now).filter((x) => x.configId === configId && x.withdrawnAt === null).reduce((n, x) => n + x.amount, 0);
+export const configStakedOf = (configId: string, contractId: string, now: number, s: StakeStore = EMPTY_STAKE) =>
+  stakesOfContract(contractId, now, s).filter((x) => x.configId === configId && x.withdrawnAt === null).reduce((n, x) => n + x.amount, 0);
 
 /** Display currencies on Stake Details: IDZ, or its worth in dollars and three others (sample rates). */
 export const FIAT_PER_USD: Record<string, number> = { USD: 1, AUD: 1.53, GBP: 0.79, CAD: 1.38 };

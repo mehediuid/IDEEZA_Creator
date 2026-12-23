@@ -51,8 +51,8 @@ export function GenerateDialog({ store, month, onGenerate, onClose }: { store: P
           ]}
         />
         <p className="m-0 text-md leading-md text-text-secondary">
-          Each payslip starts as Generated, on the person&rsquo;s salary as it stands. Edit one to change it or mark it Paid: paying posts the expense in the
-          Journal.
+          Each payslip starts as Generated, on the person&rsquo;s salary as it stands. Generating books what they cost in the Journal as
+          owed; edit one to change it or mark it Paid, which books the payment.
         </p>
       </div>
     </ModalFrame>

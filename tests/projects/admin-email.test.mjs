@@ -17,8 +17,9 @@ const I = await import("../../.tmp-test/lib/admin/income.js");
 const { addDays } = await import("../../.tmp-test/lib/blog/date-range.js");
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
 
-const TODAY = "2026-12-22";
-const NOW = Date.parse(`${TODAY}T15:00:00`);
+// The samples' own day, after its working hours: every one of them has come.
+const TODAY = "2026-12-23";
+const NOW = Date.parse(`${TODAY}T18:00:00`);
 const SRC = { documents: D.storeOf(null), investorDocuments: ID.investorDocsStoreOf(null), users: U.EMPTY_STORE };
 const all = (store = E.EMPTY_EMAIL) => E.mailsOf(store, SRC, TODAY, NOW);
 
@@ -35,14 +36,17 @@ test("MAIL-1 every folder holds mail, newest first, and nothing lands after now"
 });
 
 test("MAIL-2 inbox mail comes from the panel's people", () => {
-  const known = new Map(E.directoryOf(TODAY, U.EMPTY_STORE, CON.EMPTY_CONTACTS));
+  const known = new Map(E.directoryOf(TODAY, U.EMPTY_STORE, { investors: CON.EMPTY_CONTACTS }));
   for (const m of E.inPlace(all(), "inbox")) {
     const staff = m.from.email.endsWith("@ideeza.com");
     const outsider = m.subject.startsWith("Application:");
     // The creator asking after a withdrawal is that withdrawal's person on Finance › Withdraw Request.
     const payout = /^Where is my withdrawal (WD\w+)\?$/.exec(m.subject);
-    const payoutPerson = payout && W.withdrawalsOn(addDays(TODAY, -1), TODAY).some((w) => w.id === payout[1] && I.personOf(w.person).email === m.from.email);
-    assert.ok(staff || outsider || payoutPerson || known.has(m.from.email), `${m.from.email} is on the panel (${m.subject})`);
+    const payoutPerson = payout && [1, 2].flatMap((n) => W.withdrawalsOn(addDays(TODAY, -n), TODAY)).some((w) => w.id === payout[1] && I.personOf(w.person).email === m.from.email);
+    // … and the one asking for a refund is that payment's person on Income Sources › AI Credits.
+    const paid = /\((TXN-[\w-]+)\)/.exec(E.textOf(m.body));
+    const buyer = paid && I.personOf(I.rowById(paid[1], TODAY).person).email === m.from.email;
+    assert.ok(staff || outsider || payoutPerson || buyer || known.has(m.from.email), `${m.from.email} is on the panel (${m.subject})`);
   }
 });
 
@@ -52,8 +56,9 @@ test("MAIL-3 Sent lists what the other pages sent, read from their records", () 
   assert.equal(sent.filter((m) => m.via === "Service Provider › Documents").length, providerSends);
   assert.ok(sent.some((m) => m.via === "Investor › Documents"));
   const invited = U.usersOf(U.EMPTY_STORE, TODAY).filter((u) => u.status === "invited");
+  const providersInvited = SP.providersOf(SP.EMPTY_PROVIDERS, TODAY).filter((p) => p.invite);
   const invites = sent.filter((m) => m.subject === "You're invited to IDEEZA");
-  assert.equal(invites.length, invited.length);
+  assert.equal(invites.length, invited.length + providersInvited.length, "creators' and service providers'");
   // A new send on Service Provider › Documents is in Sent at once.
   const before = sent.length;
   const docs = D.storeOf({
@@ -126,7 +131,7 @@ test("MAIL-7 sending: held with why, lands in Sent, a draft leaves Draft", () =>
   assert.match(E.sendHeldOf(f), /\{Name\}/);
   const ok = { ...f, body: "<p>Hi Wei</p>" };
   assert.equal(E.sendHeldOf(ok), null);
-  const dir = E.directoryOf(TODAY, U.EMPTY_STORE, CON.EMPTY_CONTACTS);
+  const dir = E.directoryOf(TODAY, U.EMPTY_STORE, { investors: CON.EMPTY_CONTACTS });
   const draft = E.inPlace(all(), "draft")[0];
   const m = E.mailOfForm(ok, "out-test", "sent", NOW, [], dir);
   const s = E.withDeletedForever(E.withMail(E.EMPTY_EMAIL, m), [draft.id]);
@@ -140,7 +145,7 @@ test("MAIL-8 a template fills {Name} for one known person; forward carries the f
   const groups = E.groupsOf(E.EMPTY_EMAIL, TODAY);
   const tpls = E.templatesOf(E.EMPTY_EMAIL, TODAY);
   const kyc = tpls.find((t) => t.id === "tpl-kyc");
-  const dir = E.directoryOf(TODAY, U.EMPTY_STORE, CON.EMPTY_CONTACTS);
+  const dir = E.directoryOf(TODAY, U.EMPTY_STORE, { investors: CON.EMPTY_CONTACTS });
   const [email, name] = [...dir.entries()][0];
   const f = E.withTemplateApplied({ ...E.EMPTY_COMPOSE, to: [email] }, kyc, dir);
   assert.ok(!f.body.includes("{Name}"));

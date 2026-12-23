@@ -1,10 +1,11 @@
-// Earn Coin's two small stores, live: the demo admin's paused / blocked staking
-// contracts (`staking.ts`) and the referral links and referrals
-// (`referral.ts`). The same `useSyncExternalStore` pattern as the demo wallet
+// Earn Coin's small stores, live: the demo admin's paused / blocked staking
+// contracts (`staking.ts`), what the admin did to the presale (`presale.ts`)
+// and the referral links and referrals (`referral.ts`). The same `useSyncExternalStore` pattern as the demo wallet
 // (`use-demo-wallet.ts`): a write in this tab or another shows without polling.
 // Everything that moves IDZ is in the demo wallet, not here.
 
 import * as React from "react";
+import { PRESALE_ADMIN_KEY, PRESALE_ADMIN_OPEN, normalizePresaleAdmin, type PresaleAdmin } from "./presale";
 import { REFERRAL_KEY, emptyReferralData, normalizeReferralData, type ReferralData } from "./referral";
 import { STAKE_ADMIN_KEY, normalizeStakeAdmin, type StakeAdmin } from "./staking";
 
@@ -77,6 +78,21 @@ export function readStakeAdmin(): StakeAdmin {
 
 export function writeStakeAdmin(next: StakeAdmin): boolean {
   return write(STAKE_ADMIN_KEY, next);
+}
+
+const openPresale = () => PRESALE_ADMIN_OPEN;
+
+/** What the admin did to the presale; `undefined` before hydration. */
+export function usePresaleAdmin(): PresaleAdmin | undefined {
+  return useStored(PRESALE_ADMIN_KEY, normalizePresaleAdmin, openPresale);
+}
+
+export function readPresaleAdmin(): PresaleAdmin {
+  return read(PRESALE_ADMIN_KEY, normalizePresaleAdmin);
+}
+
+export function writePresaleAdmin(next: PresaleAdmin): boolean {
+  return write(PRESALE_ADMIN_KEY, next);
 }
 
 /** The referral links and referrals; `undefined` before hydration. */

@@ -4,7 +4,8 @@
 // never at random, so the page reads the same on every visit and agrees with the Dashboard. Total Raised
 // is the Dashboard's Fund Receive and Total Investor its Total Investor; every card splits those same days
 // (money by investor type, by round, through referrals), so a card's parts add up to its whole and a
-// period's figures agree with its days.
+// period's figures agree with its days. Investors the admin adds, changes or deletes on Investor › Contact
+// count too: their difference from the samples (an InvestorBook) goes on top of the sample days.
 //
 // The rounds are sample ones: each day's money goes to the round open that day, at that round's price a
 // share. A share's worth is the newest round's price, so Shares valuation (what every investor's shares
@@ -20,7 +21,7 @@
 // Relative imports only (node:test loads this).
 
 import { addDays, type DayKey, type DayRange } from "../blog/date-range";
-import { comparedOf, dayValue, joinedBy, LAUNCH, pointsOf, bucketsOf, slicesOf, sumOf, unit, changeOf, type Bucket, type Period, type Slice } from "./dashboard-data";
+import { comparableOf, comparedOf, dayValue, joinedBy, LAUNCH, pointsOf, bucketsOf, slicesOf, unit, changeOf, type Bucket, type Period, type Slice } from "./dashboard-data";
 import { apportion, byCountryOf, type Demography } from "./users-data";
 
 // ── The rounds ───────────────────────────────────────────────────────────────
@@ -69,6 +70,37 @@ const overlap = (a: DayRange, from: DayKey, to: DayKey): DayRange | null => {
   return f <= t ? { from: f, to: t } : null;
 };
 
+// ── What the admin changed ───────────────────────────────────────────────────
+
+/** Money the admin's changes on Investor › Contact put on a day (below zero: a sample's taken off), with the
+ *  shares it bought. */
+export type InvestorMove = { day: DayKey; amount: number; shares: number; type: InvestorType };
+/** What Investor › Contact says beyond the samples (investor-contacts.ts investorBookOf): the money, the
+ *  people (one more or one fewer, from the day they joined), and its list for Recent Join Investor. */
+export type InvestorBook = {
+  moves: readonly InvestorMove[];
+  people: readonly { joinedOn: DayKey; closed: boolean; count: 1 | -1 }[];
+  rows: readonly RecentInvestor[] | null;
+};
+/** The samples as they are. */
+export const SAMPLE_BOOK: InvestorBook = { moves: [], people: [], rows: null };
+
+const inRange = (d: DayKey, r: DayRange) => d >= r.from && d <= r.to;
+
+/** What investors put in on a day, in dollars to the cent. */
+export function raisedOn(day: DayKey, today: DayKey, book: InvestorBook = SAMPLE_BOOK): number {
+  const sample = Math.round(dayValue("fundsReceived", day, today) * 100) / 100;
+  if (!book.moves.length || day > today) return sample;
+  return Math.max(0, book.moves.reduce((a, m) => (m.day === day ? a + m.amount : a), sample));
+}
+
+/** What investors put in over a range, in whole dollars. */
+export function raisedIn(r: DayRange, today: DayKey, book: InvestorBook = SAMPLE_BOOK): number {
+  let cents = 0;
+  for (let d = r.from < LAUNCH ? LAUNCH : r.from; d <= r.to && d <= today; d = addDays(d, 1)) cents += Math.round(raisedOn(d, today, book) * 100);
+  return Math.round(cents / 100);
+}
+
 // ── The totals ───────────────────────────────────────────────────────────────
 
 /** The founding investors who were in before launch (the Dashboard's Total Investor starts at 40). */
@@ -78,27 +110,29 @@ export const INVESTORS_AT_LAUNCH = 40;
 const SOLD_OUT = 0.04;
 
 /** Everyone who has invested by a day: the Dashboard's Total Investor. */
-export const investorsBy = (day: DayKey, today: DayKey) => joinedBy("newInvestors", day, today, INVESTORS_AT_LAUNCH);
+export const investorsBy = (day: DayKey, today: DayKey, book: InvestorBook = SAMPLE_BOOK) =>
+  joinedBy("newInvestors", day, today, INVESTORS_AT_LAUNCH) + book.people.reduce((a, p) => (p.joinedOn <= day ? a + p.count : a), 0);
 
 /** The five totals. Total Raised is the Dashboard's Fund Receive (every investment since launch); the
  *  average is it over the investors who joined since launch (the founding ones were in before it); an
  *  investor is active while they hold a share, inactive once they have sold every one. The two add up
  *  to Total Investor. Raised and the average are compared with a month ago, as the Dashboard's tiles. */
-export function investorTotalsOf(today: DayKey) {
-  const all = { from: LAUNCH, to: today };
+export function investorTotalsOf(today: DayKey, book: InvestorBook = SAMPLE_BOOK) {
   const monthAgo = addDays(today, -30);
-  const raised = sumOf("fundsReceived", all, today);
-  const raisedBefore = sumOf("fundsReceived", { from: LAUNCH, to: monthAgo }, today);
-  const joined = sumOf("newInvestors", all, today);
-  const joinedBefore = sumOf("newInvestors", { from: LAUNCH, to: monthAgo }, today);
+  const raised = raisedIn({ from: LAUNCH, to: today }, today, book);
+  const raisedBefore = raisedIn({ from: LAUNCH, to: monthAgo }, today, book);
+  const total = investorsBy(today, today, book);
+  const totalBefore = investorsBy(monthAgo, today, book);
+  const joined = total - INVESTORS_AT_LAUNCH;
+  const joinedBefore = totalBefore - INVESTORS_AT_LAUNCH;
   const average = joined > 0 ? Math.round(raised / joined) : 0;
   const averageBefore = joinedBefore > 0 ? Math.round(raisedBefore / joinedBefore) : 0;
-  const total = investorsBy(today, today);
-  const inactive = Math.round(SOLD_OUT * investorsBy(addDays(today, -180), today));
+  const inactive = Math.max(0, Math.round(SOLD_OUT * investorsBy(addDays(today, -180), today)) + book.people.reduce((a, p) => (p.closed ? a + p.count : a), 0));
   return {
     raised: { value: raised, change: changeOf(raised, raisedBefore) },
     average: { value: average, change: changeOf(average, averageBefore) },
     total,
+    totalChange: changeOf(total, totalBefore),
     active: total - inactive,
     inactive,
   };
@@ -116,7 +150,7 @@ const TYPE_WEIGHT: Record<InvestorType, number> = { Private: 0.4, "Venture capit
 const sway = (what: string, day: DayKey) => 0.8 + 0.4 * unit(`investors:${what}:${day}`);
 
 /** Each type's money over a range, whole dollars that add up to the money raised in it. */
-function moneyByType(r: DayRange, today: DayKey): number[] {
+function moneyByType(r: DayRange, today: DayKey, book: InvestorBook): number[] {
   const exact = INVESTOR_TYPES.map(() => 0);
   for (let d = r.from; d <= r.to; d = addDays(d, 1)) {
     const money = dayValue("fundsReceived", d, today);
@@ -125,19 +159,21 @@ function moneyByType(r: DayRange, today: DayKey): number[] {
     const sum = w.reduce((a, b) => a + b, 0);
     w.forEach((x, i) => (exact[i] += (money * x) / sum));
   }
-  return apportion(sumOf("fundsReceived", r, today), exact);
+  for (const m of book.moves) if (inRange(m.day, r) && m.day <= today) exact[INVESTOR_TYPES.indexOf(m.type)] += m.amount;
+  return apportion(raisedIn(r, today, book), exact.map((x) => Math.max(0, x)));
 }
 
-export type MoneyParts = { value: number; change: number; slices: Slice[] };
+/** `change` is null when nothing came before the period to compare it with. */
+export type MoneyParts = { value: number; change: number | null; slices: Slice[] };
 
 /** Investment Breakdown: the money invested in the period's days so far, by who invested it. */
-export function investmentBreakdownOf(p: Period, today: DayKey): MoneyParts {
+export function investmentBreakdownOf(p: Period, today: DayKey, book: InvestorBook = SAMPLE_BOOK): MoneyParts {
   const { now, before } = comparedOf(p, today);
-  const parts = moneyByType(now, today);
+  const parts = moneyByType(now, today, book);
   const value = parts.reduce((a, b) => a + b, 0);
   return {
     value,
-    change: changeOf(value, sumOf("fundsReceived", before, today)),
+    change: comparableOf(p, today) ? changeOf(value, raisedIn(before, today, book)) : null,
     slices: slicesOf(INVESTOR_TYPES.map((t, i) => [t, parts[i]] as [string, number])),
   };
 }
@@ -152,14 +188,14 @@ export type RoundsCard = {
 };
 
 /** Top Investment Round: the money of the period's days so far by the round it went to. */
-export function roundsCardOf(p: Period, today: DayKey): RoundsCard {
+export function roundsCardOf(p: Period, today: DayKey, book: InvestorBook = SAMPLE_BOOK): RoundsCard {
   const { now } = comparedOf(p, today);
   const raw = ROUNDS.map((r) => {
     if (!r.from) return 0;
     const days = overlap(now, r.from, r.to ?? today);
-    return days ? sumOf("fundsReceived", days, today) : 0;
+    return days ? raisedIn(days, today, book) : 0;
   });
-  const parts = apportion(sumOf("fundsReceived", now, today), raw);
+  const parts = apportion(raisedIn(now, today, book), raw);
   const raised = ROUNDS.map((r, i) => ({ r, value: parts[i] })).filter((x) => x.value > 0);
   const top = raised.reduce<{ name: string; value: number } | null>((a, x) => (!a || x.value > a.value ? { name: x.r.name, value: x.value } : a), null);
   return {
@@ -172,7 +208,8 @@ export function roundsCardOf(p: Period, today: DayKey): RoundsCard {
 export type ReferralCard = {
   /** Invested in the period's days so far by people who came through an invitation. */
   money: number;
-  change: number;
+  /** Null when nothing came before the period to compare it with. */
+  change: number | null;
   /** Everyone who signed up through an invitation in those days. */
   referred: number;
   /** Of them, who invested. */
@@ -200,7 +237,7 @@ export function referralCardOf(p: Period, today: DayKey): ReferralCard {
   };
   const a = of(now);
   const b = of(before);
-  return { ...a, change: changeOf(a.money, b.money), conversion: a.referred ? Math.round((a.invested / a.referred) * 100) : 0 };
+  return { ...a, change: comparableOf(p, today) ? changeOf(a.money, b.money) : null, conversion: a.referred ? Math.round((a.invested / a.referred) * 100) : 0 };
 }
 
 // ── Shares and what they are worth ───────────────────────────────────────────
@@ -227,34 +264,34 @@ function ledgerOf(today: DayKey): Ledger {
 }
 
 /** Every share investors held at the end of a day. */
-export function investorSharesOn(day: DayKey, today: DayKey): number {
+export function investorSharesOn(day: DayKey, today: DayKey, book: InvestorBook = SAMPLE_BOOK): number {
   if (day < LAUNCH) return 0;
   const { days, shares } = ledgerOf(today);
   const end = day > today ? today : day;
-  return shares[days.indexOf(end)] ?? 0;
+  return (shares[days.indexOf(end)] ?? 0) + book.moves.reduce((a, m) => (m.day <= end ? a + m.shares : a), 0);
 }
 
 /** What every investor's shares were worth at the end of a day: their shares at the open round's price. */
-export function valuationOn(day: DayKey, today: DayKey): number {
+export function valuationOn(day: DayKey, today: DayKey, book: InvestorBook = SAMPLE_BOOK): number {
   const end = day > today ? today : day;
   const r = roundOn(end);
-  return r ? Math.round(investorSharesOn(end, today) * r.price) : 0;
+  return r ? Math.round(investorSharesOn(end, today, book) * r.price) : 0;
 }
 
 export type ValuationLine = { points: Bucket[]; axis: Bucket[]; values: (number | null)[] };
 
 /** Shares valuation over the period: the worth at the end of each day or week, ending at today. */
-export function valuationLineOf(p: Period, today: DayKey): ValuationLine {
+export function valuationLineOf(p: Period, today: DayKey, book: InvestorBook = SAMPLE_BOOK): ValuationLine {
   const points = pointsOf(p, today);
   return {
     points,
     axis: bucketsOf(p, today),
-    values: points.map((b) => (b.range.from > today ? null : valuationOn(b.range.to, today))),
+    values: points.map((b) => (b.range.from > today ? null : valuationOn(b.range.to, today, book))),
   };
 }
 
 /** A part of the company, in percent: shares out of the founders' and every investor's by a day. */
-export const ownershipOf = (shares: number, today: DayKey) => (shares / (FOUNDER_SHARES + investorSharesOn(today, today))) * 100;
+export const ownershipOf = (shares: number, today: DayKey, book: InvestorBook = SAMPLE_BOOK) => (shares / (FOUNDER_SHARES + investorSharesOn(today, today, book))) * 100;
 
 /** "0.012%": three places, enough to tell two small stakes apart; "Under 0.001%" below them. */
 export function ownershipWords(pct: number): string {
@@ -297,7 +334,7 @@ export const INVESTOR_COUNTRIES: readonly (readonly [code: string, name: string,
 ];
 
 /** Every investor today by country: the same people Total Investor counts. */
-export const investorDemographyOf = (today: DayKey): Demography => byCountryOf(investorsBy(today, today), INVESTOR_COUNTRIES);
+export const investorDemographyOf = (today: DayKey, book: InvestorBook = SAMPLE_BOOK): Demography => byCountryOf(investorsBy(today, today, book), INVESTOR_COUNTRIES);
 
 // ── Recent Join Investor ─────────────────────────────────────────────────────
 
@@ -415,11 +452,11 @@ export const RECENT_SORTS: { id: RecentSort; label: string }[] = [
   { id: "ownership", label: "Largest ownership" },
 ];
 
-/** Recent Join Investor: the sample investors who joined in the period's days so far, newest first or the
+/** Recent Join Investor: the investors on Investor › Contact who joined in the period's days so far, newest first or the
  *  largest part first, up to six (the Figma's rows). */
-export function recentInvestorsOf(p: Period, today: DayKey, sort: RecentSort = "newest", count = 6): RecentInvestor[] {
+export function recentInvestorsOf(p: Period, today: DayKey, sort: RecentSort = "newest", count = 6, book: InvestorBook = SAMPLE_BOOK): RecentInvestor[] {
   const { now } = comparedOf(p, today);
-  const rows = sampleInvestorsOf(today).filter((r) => r.joinedOn >= now.from && r.joinedOn <= now.to);
+  const rows = (book.rows ?? sampleInvestorsOf(today)).filter((r) => r.joinedOn >= now.from && r.joinedOn <= now.to);
   if (sort === "ownership") rows.sort((a, b) => b.ownership - a.ownership || a.name.localeCompare(b.name));
   return rows.slice(0, count);
 }

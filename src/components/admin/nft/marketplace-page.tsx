@@ -14,7 +14,8 @@
 // - The table (freelance DataTable): Title (picture, the name in brand ink with the use under it — the
 //   Figma's hidden caption line —, the mint mark with its tooltip) · Created by (their User Management row)
 //   · Category · NFT Type · Type · No. of Products · Price · Date · Status · ⋮ View Details; 12 a page.
-//   A row opens the project or product in Users › Projects & Products (the title's link); View Details
+//   A row opens the project or product in Users › Projects & Products (the title's link), or NFT Details
+//   when it is another creator's listing, which has no page there; View Details
 //   opens NFT Details (?nft=<listing>, Back closes it): 12 rows, 10 for a Main NFT.
 // - Loading = DS Skeleton rows; nothing listed at all = the Figma's blank state (a DS StateCard, its words
 //   made English); nothing matching = the no-match line with Clear filters.
@@ -62,6 +63,7 @@ import type { NftKind } from "@/lib/admin/projects";
 import { useNow } from "../chain/use-chain-stores";
 import { Totals, type Total } from "../dashboard/parts";
 import { useToday } from "../dashboard/period";
+import { useAdminProjects } from "../projects/use-admin-projects";
 import { LINK_INK, ListingStatusBadge, NftFacts, NftMintMark, NoMatch, PersonLink, RowMenu, Rows, STATUS_INK, useParamInAddress, usePagedBy } from "./nft-parts";
 
 const TITLE = "Marketplace";
@@ -82,11 +84,11 @@ export function MarketplacePage() {
 // ── The table ────────────────────────────────────────────────────────────────
 
 /** Nine columns, as the Figma: a little less room either side of each, so they fit beside the sidebar. */
-const CELL = "px-6";
+const CELL = "px-4 [@container(min-width:1120px)]:px-6";
 
 function TitleCell({ l }: { l: NftListing }) {
   return (
-    <span className="flex w-[208px] items-center gap-4">
+    <span className="flex w-[208px] items-center gap-4 [@container(min-width:720px)_and_(max-width:1119.98px)]:w-[160px]">
       <PartThumb src={l.image} size={32} />
       <span className="flex min-w-0 flex-col gap-1">
         <span className="flex min-w-0 items-center gap-2">
@@ -121,7 +123,7 @@ const COLUMNS: readonly Column<NftListing>[] = [
 ];
 
 const rowLabelOf = (l: NftListing) =>
-  `${l.title}${l.use ? `, ${l.use}` : ""}, ${KIND_WORD[l.kind]}, ${MINT_MARK_WORD[l.mint]}, ${LISTING_STATUS_WORD[l.status]}, open in Projects & Products`;
+  `${l.title}${l.use ? `, ${l.use}` : ""}, ${KIND_WORD[l.kind]}, ${MINT_MARK_WORD[l.mint]}, ${LISTING_STATUS_WORD[l.status]}, ${l.linked ? "open in Projects & Products" : "NFT details"}`;
 
 // ── The page ─────────────────────────────────────────────────────────────────
 
@@ -136,7 +138,8 @@ function Marketplace() {
   const details = useParamInAddress("nft");
   const [filters, setFilters] = React.useState<MarketFilters>(NO_MARKET_FILTERS);
 
-  const market = React.useMemo(() => (today && now ? marketOf(today, now) : null), [today, now]);
+  const { store } = useAdminProjects();
+  const market = React.useMemo(() => (today && now && store ? marketOf(today, now, store) : null), [today, now, store]);
   const listed = React.useMemo(() => (market ? filterListings(market.listings, filters) : []), [market, filters]);
   const cards = React.useMemo(() => (market ? marketCardsOf(market.listings, market.sales, filters.range) : null), [market, filters.range]);
   const resetKey = `${filters.q}|${filters.category}|${filters.kind}|${filters.type}|${filters.status}|${filters.range?.from ?? ""}|${filters.range?.to ?? ""}`;
@@ -176,7 +179,7 @@ function Marketplace() {
                 columns={COLUMNS}
                 rows={pageRows}
                 rowKey={(l) => l.id}
-                hrefOf={(l) => listingHrefOf(l)}
+                hrefOf={(l) => listingHrefOf(l) ?? details.hrefWith(l.id)}
                 rowLabel={rowLabelOf}
                 menuOf={(l) => (
                   <RowMenu label={`Actions for ${l.title}${l.use ? `, ${l.use}` : ""}, ${KIND_WORD[l.kind]}`} items={[{ id: "details", label: "View Details", onSelect: () => details.open(l.id) }]} />
@@ -284,11 +287,12 @@ function Toolbar({ filters, onFilters }: { filters: MarketFilters; onFilters: (f
 /** The Figma's popup: its 12 rows (10 for a Main NFT) from the module; Title and Created by are links, the
  *  Status its tone's words. */
 function ListingDetails({ l, onClose }: { l: NftListing; onClose: () => void }) {
+  const href = listingHrefOf(l);
   const rows: [React.ReactNode, React.ReactNode][] = listingFactsOf(l).map((f) => {
-    if (f.label === "Title")
+    if (f.label === "Title" && href)
       return [
         f.label,
-        <Link key="t" href={listingHrefOf(l)} className={LINK_INK}>
+        <Link key="t" href={href} className={LINK_INK}>
           {f.value}
         </Link>,
       ];

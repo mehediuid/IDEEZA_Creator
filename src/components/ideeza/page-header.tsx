@@ -57,7 +57,7 @@ export function PageHeader({
             <p className={cn("m-0", descriptionClassName ?? "max-w-[62ch] text-lg leading-lg text-text-secondary")}>{description}</p>
           )}
         </div>
-        {actions != null && <div className="flex shrink-0 flex-wrap items-center gap-4">{actions}</div>}
+        {actions != null && <div className="flex max-w-full shrink-0 flex-wrap items-center gap-4">{actions}</div>}
       </div>
     </header>
   );

@@ -76,7 +76,7 @@ export function useStakeDialogs(now: number | null, onAdded?: (c: AdminStakeCont
       />
     );
   } else if (store && c && open?.kind === "edit" && now !== null) {
-    const staked = configsOf(store, c.id).reduce((n, cfg) => n + configStakedOf(cfg.id, c.id, now), 0);
+    const staked = configsOf(store, c.id).reduce((n, cfg) => n + configStakedOf(cfg.id, c.id, now, store), 0);
     dialog = (
       <ContractDialog
         editing={c}

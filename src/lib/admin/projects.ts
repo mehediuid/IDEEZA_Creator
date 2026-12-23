@@ -11,7 +11,9 @@
 // IDEEZA shows —
 // - the 36 sample projects shared on Innovations (Public), with their products, specs, parts, videos,
 //   comments, views and appreciations, and the Marketplace rows and sales of those on sale (the demo
-//   buyers Mira, Leo and Sam bought some, demo-purchases.ts);
+//   buyers Mira, Leo and Sam bought some, demo-purchases.ts; the rest of a row's "38 of 100 sold" were
+//   bought by sample people, at times fixed between the listing and ANCHOR). These sales are part of the
+//   marketplace's one ledger (market-ledger.ts), so Purchase History and Income Sources show the same;
 // - the four projects every account starts with, made by the demo account (demo-projects.ts): Smart
 //   Plant Pot and Gesture LED Lamp (Public: shared and on the Marketplace), Heart Rate Band (Contributed:
 //   private, with the sample contributors of its Contributors tab) and BLE Data Logger (Private: a
@@ -51,7 +53,9 @@ import { PROJECT_SCOPE, type Sale } from "../market/types";
 import { BUYER_NAME } from "../wallet/demo-wallet";
 import { formatAmount } from "../wallet/money";
 import type { DemoBuyerId } from "../wallet/types";
-import { dayWords, emailOf } from "./user-management";
+import { mix, personOf as samplePersonOf } from "./income";
+import { SAMPLE_ANCHOR, SAMPLE_RESTRICTED } from "./sample-day";
+import { dayWords, emailOf } from "./words";
 
 export { dayWords };
 
@@ -60,8 +64,8 @@ export { dayWords };
 export const RESTRICT_DAYS = 7;
 
 /** The day the samples are timed against (the demo account's projects, the demo buyers' purchases). */
-export const ANCHOR: DayKey = "2026-12-13";
-const ANCHOR_MS = Date.UTC(2026, 11, 13, 9);
+export const ANCHOR: DayKey = SAMPLE_ANCHOR;
+const ANCHOR_MS = Date.parse(`${ANCHOR}T09:00:00Z`);
 const DAY_MS = 86_400_000;
 
 export const NETWORK_WORD = "Base Sepolia (Testnet)";
@@ -173,10 +177,31 @@ export const KIND_WORD: Record<NftKind, string> = { main: "Main NFT", physical: 
 
 /** A row on the Marketplace: what it sells, its price and how many are sold. `productId` null = the
  *  whole project. */
-export type AdminOffer = { kind: NftKind; name: string; price: string; sold: string | null; productId: string | null };
+export type AdminOffer = {
+  kind: NftKind;
+  name: string;
+  price: string;
+  sold: string | null;
+  productId: string | null;
+  /** How many are sold, of how many (null: the creator set no total), and when it went on sale. */
+  count: number;
+  of: number | null;
+  listedAt: number;
+};
 
 /** One purchase: who bought what, when and for how much. */
-export type AdminSale = { id: string; buyer: AdminPerson; kind: NftKind; name: string; copy: string | null; price: string; at: number; productId: string | null };
+export type AdminSale = {
+  id: string;
+  buyer: AdminPerson;
+  /** The buyer's number among the platform's sample people (income.ts personOf); null for a named demo buyer. */
+  buyerNo: number | null;
+  kind: NftKind;
+  name: string;
+  copy: string | null;
+  price: string;
+  at: number;
+  productId: string | null;
+};
 
 export type AdminContributor = { id: string; person: AdminPerson; role: string; share: number | null; status: string; addedAt: number };
 
@@ -242,6 +267,9 @@ function buyerPerson(id: DemoBuyerId): AdminPerson {
   return { id, name, initials: name.slice(0, 1).toUpperCase(), color: BUYER_COLOR[id], email: null, userId: null, note: "Demo buyer" };
 }
 
+/** "38 of 100 sold", "3 sold" with no total, null when none is sold and there is no total. */
+const soldWords = (count: number, of: number | null) => (of === null ? (count ? `${count} sold` : null) : `${count} of ${of} sold`);
+
 // ── The sample projects (Innovations) ────────────────────────────────────────
 
 const SAMPLE_SALES: readonly SampleSale[] = withDemoSampleSales([], ANCHOR_MS);
@@ -252,6 +280,7 @@ function sampleOf(post: InnovationPost, feedId: string): AdminProject {
     .map((s) => ({
       id: s.id,
       buyer: buyerPerson(s.buyerId),
+      buyerNo: null,
       kind: s.kind,
       name: s.name,
       copy: s.serial === null ? null : `#${s.serial}`,
@@ -269,20 +298,17 @@ function sampleOf(post: InnovationPost, feedId: string): AdminProject {
     ? [
         ...market.offers
           .filter((o) => o.kind === "main")
-          .map((o) => ({ kind: o.kind, name: o.name, price: formatAmount(o.price, o.token), sold: mainSale ? "Sold" : null, productId: null })),
+          .map((o) => ({ kind: o.kind, name: o.name, price: formatAmount(o.price, o.token), sold: mainSale ? "Sold" : null, productId: null, count: mainSale ? 1 : 0, of: 1, listedAt: post.sharedAt })),
         ...(["physical", "virtual"] as const).flatMap((k) =>
           copyUsesOf(market, k).map((o) => {
             const st = copyUseStateOf(o, feedId, SAMPLE_SALES);
-            return { kind: o.kind, name: o.name, price: formatAmount(o.price, o.token), sold: st.of === null ? (st.count ? `${st.count} sold` : null) : `${st.count} of ${st.of} sold`, productId: null };
+            return { kind: o.kind, name: o.name, price: formatAmount(o.price, o.token), sold: soldWords(st.count, st.of), productId: null, count: st.count, of: st.of, listedAt: post.sharedAt };
           }),
         ),
       ]
     : [];
   const creator = creatorPerson(post.creator.id);
-  const events: NftEvent[] = [
-    ...(market ? [{ key: `listed:${post.sharedAt}`, title: "Listed on the Marketplace", at: post.sharedAt }] : []),
-    ...sales.map((s) => ({ key: `sold:${s.id}`, title: `${s.buyer.name} bought ${s.kind === "main" ? "the Main NFT" : `a ${s.name}${s.copy ? `, copy ${s.copy}` : ""}`}`, at: s.at })),
-  ].sort((a, b) => b.at - a.at);
+  const events: NftEvent[] = market ? [{ key: `listed:${post.sharedAt}`, title: "Listed on the Marketplace", at: post.sharedAt }] : [];
   return {
     id: feedId,
     title: post.title,
@@ -343,6 +369,7 @@ function demoProjects(): AdminProject[] {
         return {
           id: s.id,
           buyer: buyerPerson(s.buyerId),
+          buyerNo: null,
           kind,
           name,
           copy: it.nft === "main" ? null : `#${it.serial}`,
@@ -366,7 +393,7 @@ function demoProjects(): AdminProject[] {
           }))
         : [];
     const offers: AdminOffer[] = [
-      ...listings.map((l) => ({ kind: "main" as const, name: "Main NFT", price: formatAmount(l.price ?? "0", l.token), sold: mainSale ? "Sold" : null, productId: null })),
+      ...listings.map((l) => ({ kind: "main" as const, name: "Main NFT", price: formatAmount(l.price ?? "0", l.token), sold: mainSale ? "Sold" : null, productId: null, count: mainSale ? 1 : 0, of: 1, listedAt: l.listedAt })),
       ...tracks
         .filter((t) => t.listing)
         .map((t) => {
@@ -376,8 +403,11 @@ function demoProjects(): AdminProject[] {
             kind,
             name: `${KIND_WORD[kind]} · ${USE_WORD[t.use]}`,
             price: formatAmount(t.listing!.regular, t.listing!.token),
-            sold: `${sold} of ${t.supply.total} sold`,
+            sold: soldWords(sold, t.supply.total),
             productId: t.productId === PROJECT_SCOPE ? null : t.productId,
+            count: sold,
+            of: t.supply.total,
+            listedAt: t.listing!.listedAt,
           };
         }),
     ];
@@ -385,8 +415,7 @@ function demoProjects(): AdminProject[] {
     const events: NftEvent[] = [
       ...(p.mint ? [{ key: `mint:${p.mint.at}`, title: p.mint.type === "lazy" ? "Minted (lazy mint)" : "Minted", at: p.mint.at }] : []),
       ...listings.map((l) => ({ key: `listed:${l.id}`, title: "Listed on the Marketplace", at: l.listedAt })),
-      ...sales.map((s) => ({ key: `sold:${s.id}`, title: `${s.buyer.name} bought ${s.kind === "main" ? "the Main NFT" : `a ${s.name}, copy ${s.copy}`}`, at: s.at })),
-    ].sort((a, b) => b.at - a.at);
+    ];
     return {
       id: p.id,
       title: p.name,
@@ -436,14 +465,76 @@ const BASES: readonly AdminProject[] = [
 ];
 
 /** Two sample restrictions, so the list shows every state the Figma draws: one in its week, one left
- *  for the week and removed. On projects that aren't minted or on sale (nothing a buyer holds). */
-export const SAMPLE_RESTRICTIONS: Readonly<Record<string, Restriction>> = (() => {
-  const quiet = BASES.filter((p) => p.mint === "none" && !p.marketplace);
-  const out: Record<string, Restriction> = {};
-  if (quiet[1]) out[quiet[1].id] = { on: addDays(ANCHOR, 2), reasons: ["reported", "fake"], other: "" };
-  if (quiet[4]) out[quiet[4].id] = { on: addDays(ANCHOR, -20), reasons: ["scam", "other"], other: "The same project was posted from three accounts." };
-  return out;
-})();
+ *  for the week and removed. On projects that aren't minted, on sale or ordered (nothing anyone holds or
+ *  waits for); the first was reported by other users too (Users › Reports). */
+export const SAMPLE_RESTRICTIONS: Readonly<Record<string, Restriction>> = {
+  [SAMPLE_RESTRICTED.inItsWeek]: { on: addDays(ANCHOR, -2), reasons: ["reported", "fake"], other: "" },
+  [SAMPLE_RESTRICTED.removed]: { on: addDays(ANCHOR, -20), reasons: ["scam", "other"], other: "The same project was posted from three accounts." },
+};
+
+// ── Every sale of a project ──────────────────────────────────────────────────
+
+const HOUR_MS = 3_600_000;
+const boughtWords = (s: AdminSale) => `${s.buyer.name} bought ${s.kind === "main" ? "the Main NFT" : `a ${s.name}${s.copy ? `, copy ${s.copy}` : ""}`}`;
+
+/** The sales a row counts and no demo buyer made: sample people, at times fixed between the listing and
+ *  ANCHOR (so a sale never changes its day), each the lowest copy number still free. */
+function restOfSales(p: AdminProject, pi: number): AdminSale[] {
+  return p.offers.flatMap((o, oi) => {
+    const known = p.sales.filter((s) => s.kind === o.kind && s.name === o.name && s.productId === o.productId);
+    const missing = Math.max(0, o.count - known.length);
+    const taken = new Set(known.map((s) => s.copy));
+    const times = Array.from({ length: missing }, (_, i) => o.listedAt + HOUR_MS + Math.floor(mix(pi, oi, 310 + i) * (ANCHOR_MS - o.listedAt - 2 * HOUR_MS))).sort((a, b) => a - b);
+    let serial = 0;
+    return times.map((at, i) => {
+      do serial += 1;
+      while (taken.has(`#${serial}`));
+      const no = Math.floor(mix(pi, oi, 330 + i) * 1200);
+      const who = samplePersonOf(no);
+      return {
+        id: `${p.id}:${oi}:${i + 1}`,
+        buyer: { id: `person-${no}`, name: who.name, initials: who.initials, color: "var(--color-teal-600)", email: who.email, userId: null, note: null },
+        buyerNo: no,
+        kind: o.kind,
+        name: o.name,
+        copy: o.kind === "main" ? null : `#${serial}`,
+        price: o.price,
+        at,
+        productId: o.productId,
+      };
+    });
+  });
+}
+
+let FULL: readonly AdminProject[] | null = null;
+/** The projects with every sale their Marketplace rows count, and those sales in their NFT activity. */
+function fullProjects(): readonly AdminProject[] {
+  return (FULL ??= BASES.map((p, pi) => {
+    const sales = [...p.sales, ...restOfSales(p, pi)].sort((a, b) => b.at - a.at);
+    return { ...p, sales, events: [...p.events, ...sales.map((s) => ({ key: `sold:${s.id}`, title: boughtWords(s), at: s.at }))].sort((a, b) => b.at - a.at) };
+  }));
+}
+
+/** A project as it stood at the end of `today`: only what had been sold by then. */
+function asOf(p: AdminProject, today: DayKey): AdminProject {
+  if (today >= ANCHOR) return p;
+  const sales = p.sales.filter((s) => dayKey(s.at) <= today);
+  const offers = p.offers
+    .filter((o) => dayKey(o.listedAt) <= today)
+    .map((o) => {
+      const count = sales.filter((s) => s.kind === o.kind && s.name === o.name && s.productId === o.productId).length;
+      return { ...o, count, sold: o.kind === "main" ? (count ? "Sold" : null) : soldWords(count, o.of) };
+    });
+  const mainGone = p.sales.some((s) => s.kind === "main") && !sales.some((s) => s.kind === "main");
+  return {
+    ...p,
+    sales,
+    offers,
+    events: p.events.filter((e) => dayKey(e.at) <= today),
+    mint: mainGone && offers.some((o) => o.kind === "main") ? "lazy" : p.mint,
+    holder: mainGone && p.holder ? { person: p.creator, pct: 100 } : p.holder,
+  };
+}
 
 function standing(r: Restriction | null | undefined, today: DayKey): { status: ProjectStatus; until: DayKey } | null {
   if (!r || r.on > today) return null;
@@ -465,8 +556,9 @@ function finish(p: AdminProject, store: AdminProjectsStore, today: DayKey): Admi
 
 /** Every project made by `today`, newest first, with what the admin did applied. */
 export function projectsOf(store: AdminProjectsStore, today: DayKey): AdminProject[] {
-  return BASES.filter((p) => p.createdOn <= today)
-    .map((p) => finish(p, store, today))
+  return fullProjects()
+    .filter((p) => p.createdOn <= today)
+    .map((p) => finish(asOf(p, today), store, today))
     .sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id));
 }
 

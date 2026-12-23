@@ -12,6 +12,7 @@ const L = await import("../../.tmp-test/lib/admin/ledger.js");
 const F = await import("../../.tmp-test/lib/admin/finance-data.js");
 
 const TODAY = "2026-12-18";
+const B = await import("../../.tmp-test/lib/admin/books.js");
 const entries = J.journalOf(J.journalStoreOf(null, TODAY), TODAY);
 const store = A.accountsStoreOf(null);
 const chart = A.chartOf(store);
@@ -91,8 +92,7 @@ test("LED-4 the Balance Sheet balances, its cash is Finance Analytics' Cash Bala
   }
   const bs = L.balanceSheetOf(postings, chart, types, "none", ALL);
   const cash = bs.sections[0].groups.flatMap((g) => g.rows).find((r) => r.label === F.CASH);
-  const handMade = postings.filter((p) => p.account === F.CASH && p.entry && p.entry.source === "manual").reduce((x, p) => x + p.debit - p.credit, 0);
-  assert.equal(cash.cells[0] - handMade, Math.round(F.cashOn(TODAY, TODAY) * 100), "the books' cash, before hand-made entries");
+  assert.equal(cash.cells[0], Math.round(B.cashOn({ postings, chart, today: TODAY }, TODAY) * 100), "hand-made entries included");
   const ledger = L.ledgerOf(postings, chart.find((a) => a.name === F.CASH), { from: "2026-12-01", to: TODAY });
   assert.equal(ledger.closing, L.balancesOn(postings, chart, TODAY).get(F.CASH));
   assert.equal(ledger.closing - ledger.opening, ledger.debit - ledger.credit);

@@ -29,7 +29,7 @@ test("DOC-1 the samples went to the creator side's own freelancers and manufactu
   for (const s of rows) {
     assert.ok(s.sample);
     assert.ok(s.files.length >= 1, "a send carries at least one file");
-    assert.ok(s.day >= "2025-01-01" && s.day <= "2026-12-13", s.day);
+    assert.ok(s.day >= "2025-01-01" && s.day <= "2026-12-23", s.day);
     assert.ok(D.KINDS.includes(s.kind) && D.OWNERS.includes(s.owner));
     for (const f of s.files) assert.equal(f.url, undefined, "a sample file has nothing in it");
   }
@@ -70,7 +70,7 @@ test("DOC-2 search by name or email, then type, owner and days", () => {
   assert.ok(by({ kind: "manufacturer" }).every((s) => s.kind === "manufacturer"));
   assert.ok(by({ owner: "admin" }).every((s) => s.owner === "admin"));
   const range = { from: "2026-11-20", to: "2026-11-20" };
-  assert.equal(by({ range }).length, F.FREELANCERS.length + M.MANUFACTURERS.length, "the terms update went to everyone that day");
+  assert.equal(by({ range }).length, F.FREELANCERS.length + M.MANUFACTURERS.length + 4, "the terms update went to everyone that day");
   assert.ok(D.isFiltered({ ...D.NO_DOC_FILTERS, range }));
   assert.equal(by({ q: "nobody here" }).length, 0);
 });
@@ -92,7 +92,7 @@ test("DOC-3 sending: every field, the files' rules, and the record kept", () => 
   assert.deepEqual(D.sendFormFor(row), { ...D.EMPTY_SEND, name: row.name, email: row.email, kind: row.kind });
   // The record: trimmed, lower-case email, files as picked; none while a field is missing.
   assert.equal(D.sentOf({ ...FORM, owner: null }, "doc-9", 1), null);
-  const at = Date.UTC(2026, 11, 17, 10);
+  const at = Date.UTC(2026, 11, 24, 10);
   const rec = D.sentOf(FORM, D.nextIdOf(rowsOf()), at);
   assert.equal(rec.email, "nick.rough@example.com");
   assert.equal(rec.id, `doc-${1001 + rowsOf().length}`, "after every send on the page");

@@ -143,7 +143,7 @@ function ProfitAndLoss() {
                 const strong = r.kind === "subtotal" || r.kind === "net";
                 return (
                   <tr key={r.id} className={cn("border-0 border-t border-solid", look.row)}>
-                    <th scope={r.kind === "section" ? "rowgroup" : "row"} className={cn(STICKY, "whitespace-normal px-6 py-4", look.head)}>
+                    <th scope={r.kind === "section" ? "rowgroup" : "row"} className={cn(STICKY, "whitespace-normal px-3 py-4 md:px-6", look.head)}>
                       {r.label}
                     </th>
                     {r.kind === "section" ? (

@@ -4,8 +4,9 @@
 // never at random, so the page reads the same on every visit and agrees with the Dashboard. The order
 // totals are the Dashboard's (orderStatesOf); the Manufacturer and Freelancer cards are its cards; the
 // maps split the same people by country; the top tables are the creator side's own sample people (the
-// Freelance and Send to Manufacture samples) with their own ratings, earning and finishing orders at
-// their own pace (a freelancer's profile, a manufacturer's orders and its budgets on Users › Orders).
+// Freelance and Send to Manufacture samples) with their own ratings and the work Service Providers and
+// Income Sources count for them: the orders each finished in the period and what they were paid
+// (provider-work.ts).
 //
 // Fixed from the Figma: the order totals add up (its 46,352 against parts of 13,140); IDEEZA's fee is
 // its real rule, 10% on top of freelance work and nothing on manufacturing (its tooltip took 10% of
@@ -14,13 +15,11 @@
 // Relative imports only (node:test loads this).
 
 import { sumsIn } from "./income";
-import { addDays, type DayKey } from "../blog/date-range";
+import type { DayKey } from "../blog/date-range";
 import { FEE_PCT } from "../freelance/money";
-import { FREELANCERS } from "../freelance/people";
-import { PROFILES } from "../freelance/profile-data";
-import { MANUFACTURERS, placeOf } from "../manufacturing/manufacturers";
-import { bucketsOf, comparedOf, LAUNCH, orderStatesOf, peopleBy, sumOf, unit, valuesOf, type Bucket, type Period } from "./dashboard-data";
-import { EMPTY_ORDERS, ordersOf } from "./orders";
+import { bucketsOf, comparedOf, orderStatesOf, peopleBy, sumOf, valuesOf, type Bucket, type Period } from "./dashboard-data";
+import { SAMPLE_FREELANCERS, workIn } from "./provider-work";
+import { EMPTY_PROVIDERS, providersOf, type AdminProvidersStore } from "./service-providers";
 import { byCountryOf, type Demography } from "./users-data";
 
 // ── The totals ───────────────────────────────────────────────────────────────
@@ -33,12 +32,13 @@ export const providerTotalsOf = (today: DayKey) => orderStatesOf(today);
 /** IDEEZA's fee on what a freelancer is paid (the Freelance rule: 10% on top, the freelancer gets it all). */
 export const feeOnFreelance = (dollars: number) => Math.round((dollars * FEE_PCT) / 100);
 
-export type ProviderCashflow = { buckets: Bucket[]; earning: number[]; freelance: number[]; manufacturing: number[]; fees: number[] };
+export type ProviderCashflow = { buckets: Bucket[]; earning: number[]; freelance: number[]; manufacturing: number[]; fees: number[]; totals: { freelance: number; manufacturing: number; fees: number } };
 
 /** What freelancers and manufacturers were paid in each bucket, and IDEEZA's fee on it: 10% of the
  *  freelance work, none on manufacturing (Send to Manufacture takes no fee). */
 export function providerCashflowOf(p: Period, today: DayKey): ProviderCashflow {
   const buckets = bucketsOf(p, today);
+  const { now } = comparedOf(p, today);
   const freelance = valuesOf("freelanceEarning", buckets, today);
   const manufacturing = valuesOf("mfgEarning", buckets, today);
   return {
@@ -48,6 +48,8 @@ export function providerCashflowOf(p: Period, today: DayKey): ProviderCashflow {
     earning: freelance.map((v, i) => v + manufacturing[i]),
     // Income Sources › Service Providers' fees: 10% of the work, less what was refunded.
     fees: buckets.map((b) => sumsIn("providers", b.range, today).earning / 100),
+    // The whole period, not its rounded buckets added up.
+    totals: { freelance: sumOf("freelanceEarning", now, today), manufacturing: sumOf("mfgEarning", now, today), fees: sumsIn("providers", now, today).earning / 100 },
   };
 }
 
@@ -138,100 +140,29 @@ export type TopProvider = {
   completed: number;
 };
 
-/** Of the finished orders, how many were freelance work (the rest were made by manufacturers). */
-export const FREELANCE_ORDER_SHARE = 0.6;
-const orderShare = (kind: ProviderKind) => (kind === "freelancer" ? FREELANCE_ORDER_SHARE : 1 - FREELANCE_ORDER_SHARE);
-
-/** The panel's sample day (the Orders and Projects samples count back from it): the year up to it is
- *  the one the sample people's own pace is measured against. */
-const REF_DAY: DayKey = "2026-12-13";
-const YEAR_MS = 365.25 * 86400000;
-const yearsTo = (from: number) => Math.max(0.5, (Date.parse(REF_DAY) - from) / YEAR_MS);
-
-/** A person's own pace a year: what they earn and the orders they finish. */
-type Base = Omit<TopProvider, "earning" | "completed"> & { earnPerYear: number; ordersPerYear: number };
-
-// Freelancers: their profile's earnings and finished jobs over the years since they joined.
-const FREELANCER_BASE: Base[] = FREELANCERS.map((f) => {
-  const years = yearsTo(f.memberSince);
-  return {
-    id: f.id,
-    name: f.name,
-    initials: f.initials,
-    color: f.tone,
-    caption: f.role,
-    rating: f.rating,
-    reviews: f.reviews,
-    earnPerYear: f.earned / 100 / years,
-    ordersPerYear: (PROFILES[f.id]?.jobsCompleted ?? f.reviews) / years,
-  };
-});
-
-// Manufacturers: the orders their card says they have made on IDEEZA since launch, at the average budget
-// of their orders on Users › Orders.
-let manufacturerBase: Base[] | null = null;
-function manufacturersBase(): Base[] {
-  if (manufacturerBase) return manufacturerBase;
-  const orders = ordersOf(EMPTY_ORDERS, REF_DAY);
-  const meanOf = (rows: typeof orders) => rows.reduce((a, o) => a + o.budgetCents, 0) / Math.max(1, rows.length) / 100;
-  const overall = meanOf(orders);
-  const years = yearsTo(Date.parse(LAUNCH));
-  manufacturerBase = MANUFACTURERS.map((m) => {
-    const theirs = orders.filter((o) => o.provider.id === m.id);
-    const perYear = m.ordersDone / years;
-    return {
-      id: m.id,
-      name: m.name,
-      initials: m.initials,
-      color: m.tone,
-      caption: placeOf(m),
-      rating: m.rating,
-      reviews: m.reviews,
-      earnPerYear: perYear * (theirs.length ? meanOf(theirs) : overall),
-      ordersPerYear: perYear,
-    };
-  });
-  return manufacturerBase;
-}
-
-/** What a sample provider has earned on IDEEZA so far, in dollars: a freelancer's profile figure, a
- *  manufacturer's finished orders at its average budget (the pace the Top tables measure). */
-export function lifetimeEarnedOf(kind: ProviderKind, id: string): number {
-  if (kind === "freelancer") {
-    const f = FREELANCERS.find((x) => x.id === id);
-    return f ? Math.round(f.earned / 100) : 0;
-  }
-  const b = manufacturersBase().find((x) => x.id === id);
-  return b ? Math.round(b.earnPerYear * yearsTo(Date.parse(LAUNCH))) : 0;
-}
-
-/** All of a kind in the year up to the sample day: what was earned, and the orders finished. */
-function referenceYear(kind: ProviderKind) {
-  const year = { from: addDays(REF_DAY, -364), to: REF_DAY };
-  return {
-    earned: sumOf(kind === "freelancer" ? "freelanceEarning" : "mfgEarning", year, REF_DAY),
-    finished: sumOf("ordersComplete", year, REF_DAY) * orderShare(kind),
-  };
-}
-
-/** The five who earned the most in the period's days so far, then who finished the most orders. Each
- *  keeps their own pace as a share of all the work of their kind, so a period follows the platform's
- *  seasons and growth, the year to the sample day reads their own pace, and the five never come to more
- *  than everyone of their kind. */
-export function topProvidersOf(kind: ProviderKind, p: Period, today: DayKey, count = 5): TopProvider[] {
+/** The five who earned the most in the period's days so far, then who finished the most orders, of every
+ *  provider with an account (a suspended one too; an application, an invitation or a closed account isn't).
+ *  Each figure is their own work on those days, so a longer period never shows less. Someone who finished
+ *  nothing in it isn't listed, unless nobody did. */
+export function topProvidersOf(kind: ProviderKind, p: Period, today: DayKey, store: AdminProvidersStore = EMPTY_PROVIDERS, count = 5): TopProvider[] {
   const { now } = comparedOf(p, today);
-  const base = kind === "freelancer" ? FREELANCER_BASE : manufacturersBase();
-  const ref = referenceYear(kind);
-  const earned = sumOf(kind === "freelancer" ? "freelanceEarning" : "mfgEarning", now, today);
-  const finished = sumOf("ordersComplete", now, today) * orderShare(kind);
-  // Moved a little from period to period (at most a quarter either way).
-  const sway = (id: string, what: string) => 0.75 + 0.5 * unit(`${kind}:${id}:${what}:${now.from}:${now.to}`);
-  return base
-    .map(({ earnPerYear, ordersPerYear, ...person }) => ({
-      ...person,
-      earning: Math.round(earned * (earnPerYear / ref.earned) * sway(person.id, "earn")),
-      completed: Math.round(finished * (ordersPerYear / ref.finished) * sway(person.id, "orders")),
-    }))
-    .sort((a, b) => b.earning - a.earning || b.completed - a.completed || a.name.localeCompare(b.name))
-    .slice(0, count);
+  const rows = providersOf(store, today)
+    .filter((x) => x.kind === kind && x.status !== "pending" && x.status !== "closed" && x.rating !== null)
+    .map((x) => {
+      const { completed, earned } = workIn(x.id, now);
+      return {
+        id: x.id,
+        name: x.name,
+        initials: x.initials,
+        color: x.color,
+        caption: kind === "freelancer" ? (SAMPLE_FREELANCERS.find((f) => f.id === x.id)?.role ?? x.location) : x.location,
+        rating: x.rating ?? 0,
+        reviews: x.reviews,
+        earning: earned,
+        completed,
+      };
+    })
+    .sort((a, b) => b.earning - a.earning || b.completed - a.completed || a.name.localeCompare(b.name));
+  const worked = rows.filter((x) => x.completed > 0);
+  return (worked.length ? worked : rows).slice(0, count);
 }

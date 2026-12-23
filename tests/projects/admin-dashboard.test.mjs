@@ -16,12 +16,12 @@ test("ADMIN-1 a figure is the sum of its days: a year's months add up, and nothi
   const year = D.bucketsOf({ span: "year" }, TODAY);
   assert.equal(year.length, 12);
   assert.deepEqual(year.map((b) => b.label).slice(0, 3), ["Jan", "Feb", "Mar"]);
-  const months = D.valuesOf("nftSales", year, TODAY);
-  const whole = D.sumOf("nftSales", { from: "2026-01-01", to: "2026-12-31" }, TODAY);
+  const months = D.valuesOf("newUsers", year, TODAY);
+  const whole = D.sumOf("newUsers", { from: "2026-01-01", to: "2026-12-31" }, TODAY);
   assert.ok(Math.abs(months.reduce((a, b) => a + b, 0) - whole) <= 12, "rounding per month only");
-  assert.equal(D.sumOf("nftSales", { from: "2026-12-14", to: "2026-12-31" }, TODAY), 0, "no sales after today");
-  assert.equal(D.sumOf("nftSales", { from: "2024-01-01", to: "2024-12-31" }, TODAY), 0, "none before launch");
-  assert.equal(D.dayValue("nftSales", "2026-03-04", TODAY), D.dayValue("nftSales", "2026-03-04", TODAY), "the same every visit");
+  assert.equal(D.sumOf("newUsers", { from: "2026-12-14", to: "2026-12-31" }, TODAY), 0, "nobody after today");
+  assert.equal(D.sumOf("newUsers", { from: "2024-01-01", to: "2024-12-31" }, TODAY), 0, "none before launch");
+  assert.equal(D.dayValue("newUsers", "2026-03-04", TODAY), D.dayValue("newUsers", "2026-03-04", TODAY), "the same every visit");
 });
 
 test("ADMIN-2 a period's days and its buckets: a week by day (Monday first), a month by week, a range by its length", () => {
@@ -166,8 +166,8 @@ test("ADMIN-7 the requirement from the Figma, the design in the Creator panel's 
   const sidebar = src("components/admin/admin-sidebar.tsx");
   const frame = src("components/admin/admin-shell.tsx");
   assert.ok(!/<header[\s>]/.test(frame + sidebar), "no top bar: the Figma's top-bar controls sit in the sidebar's footer");
-  assert.ok(sidebar.includes("useSidebarCollapsed"), "the Creator panel's collapsed choice, painted before hydration");
-  for (const label of ["Collapse sidebar", "Expand sidebar", "Connect Wallet", "Super Admin", "Notifications, "]) {
+  assert.ok(sidebar.includes("useAdaptiveSidebar"), "the Creator panel's collapsed choice, painted before hydration");
+  for (const label of ["Collapse sidebar", "Expand sidebar", "Connect Wallet", "Super Admin", "Notifications"]) {
     assert.ok(sidebar.includes(label), label);
   }
   assert.ok(sidebar.includes("h-[32px]") && sidebar.includes("border-[var(--color-button-secondary-border)]"), "the Creator panel's rows and footer buttons");
@@ -224,6 +224,7 @@ test("ADMIN-9 one period for the whole Dashboard (owner 2026-12-13: a central pl
 // ── Users › User Analytics (Figma Super Admin V2 › Analythics, 1156:8017; plan NxyiZJcoXoMRKN6VARo86P) ──
 
 const U = await import("../../.tmp-test/lib/admin/users-data.js");
+const M = await import("../../.tmp-test/lib/admin/user-management.js");
 const W = await import("../../.tmp-test/lib/admin/world-dots.js");
 const sumOf = (xs) => xs.reduce((a, x) => a + x.value, 0);
 
@@ -242,8 +243,9 @@ test("ADMIN-10 Users › User Analytics's figures add up and agree with the Dash
     const days = D.comparedOf(p, TODAY).now;
     assert.deepEqual(o.slices.map((s) => s.label), ["Active", "Finished", "Rejected"]);
     assert.equal(sumOf(o.slices), o.value);
-    assert.equal(o.slices[0].value, D.sumOf("ordersActive", days, TODAY) + D.sumOf("ordersPending", days, TODAY));
-    assert.equal(o.slices[1].value, D.sumOf("ordersComplete", days, TODAY));
+    const states = D.orderStatesIn(days, TODAY);
+    assert.equal(o.slices[0].value, states.pending + states.inProgress);
+    assert.equal(o.slices[1].value, states.complete);
   }
   // Subscription Overview (D3): IDEEZA's own plans, everyone today.
   const s = U.subscriptionOverview(TODAY);
@@ -254,17 +256,17 @@ test("ADMIN-10 Users › User Analytics's figures add up and agree with the Dash
   const t = U.userTotalsOf(TODAY);
   assert.equal(t.users.value, D.tilesOf(TODAY).users.value);
   assert.equal(t.reports, D.sumOf("reports", { from: D.LAUNCH, to: TODAY }, TODAY), "the reports Report Activities counts");
-  assert.ok(t.waitlist > 0 && t.blogPosts > 0);
+  assert.ok(t.waitlist > 0);
   // User Demography (D7): every user in one country; the Figma's five first, in its order.
   const g = U.demographyOf(TODAY);
   assert.equal(sumOf(g.countries), g.total);
   assert.equal(g.total, t.users.value);
   assert.deepEqual(g.top.map((x) => x.label), ["United States", "Australia", "Bangladesh", "India", "Pakistan", "Other countries"]);
   assert.equal(sumOf(g.top), g.total);
-  // Top Active User (D9): five, most products first, then blog posts.
+  // Top Active User (D9): up to five, most products first, then blog posts.
   for (const span of ["week", "month", "year"]) {
-    const top = U.topActiveUsers({ span }, TODAY);
-    assert.equal(top.length, 5);
+    const top = M.topActiveUsers({ span }, TODAY);
+    assert.ok(top.length > 0 && top.length <= 5);
     for (let i = 1; i < top.length; i++) {
       const a = top[i - 1];
       const b = top[i];

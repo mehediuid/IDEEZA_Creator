@@ -101,7 +101,8 @@ export function sampleAirdropsOf(today: DayKey): Airdrop[] {
         person,
         outside: null,
         wallet: walletOfAirdropPerson(person),
-        networkId: mix(person, 11) < 0.82 ? "base-sepolia" : "amoy",
+        // Before 2 Jun 2025 IDEEZA's only network was Mumbai.
+        networkId: d < "2025-06-02" ? "mumbai" : mix(person, 11) < 0.82 ? "base-sepolia" : "amoy",
         title,
         kind,
         givenBy: request ? "user-active" : "manual",

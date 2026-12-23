@@ -20,11 +20,14 @@ const STATES: { value: ContractStatus; label: string }[] = [
   { value: "blocked", label: "Blocked" },
 ];
 
+/** Now, read when a state is picked (never while drawing). */
+const stampNow = () => Date.now();
+
 export function StakeAdminSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const admin = useStakeAdmin();
   const toast = useToast();
   const set = (id: string, name: string, s: ContractStatus) => {
-    if (writeStakeAdmin(withContractStatus(readStakeAdmin(), id, s))) toast({ title: `${name}: ${s}` });
+    if (writeStakeAdmin(withContractStatus(readStakeAdmin(), id, s, stampNow()))) toast({ title: `${name}: ${s}` });
     else toast({ title: "This browser couldn’t save it — storage is full or blocked.", lead: "error" });
   };
   return (

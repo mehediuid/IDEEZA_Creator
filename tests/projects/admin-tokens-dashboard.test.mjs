@@ -48,7 +48,7 @@ test("TDASH-2 one period for the page, kept in the address, with the Figma's Yea
 test("TDASH-3 figures come from the Tokens records, never typed in", () => {
   for (const f of ["tokenCardsOf", "allocationSlicesOf", "fundRaisingOf", "campaignFundsOf", "stakingByBucketOf", "tokenEventsOf", "eventsInOf", "airdropTotalsOf"])
     assert.match(page, new RegExp(`\\b${f}\\(`), f);
-  assert.match(figures, /vestingsOf\(/);
+  assert.match(figures, /useVestingRows\(/);
   assert.match(team, /vestingFiguresOf\(/);
   // A change is shown only when there is something before to compare with.
   assert.match(page, /comparableOf/);

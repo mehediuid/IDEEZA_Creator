@@ -37,19 +37,23 @@ import {
   INVESTOR_TONES,
   INVESTOR_TYPES,
   ROUNDS,
+  SAMPLE_BOOK,
   investorInitialsOf,
   ownershipOf,
   roundStateOf,
   seedColorOf,
   seedInvestmentOf,
+  type InvestorBook,
+  type InvestorMove,
   type InvestorType,
+  type RecentInvestor,
   type Round,
   type RoundId,
 } from "./investors-data";
 import { emailOf } from "./user-management";
 
 export { FILE_TYPES, FILES_MAX, plural, sizeWords, extOf, type DocFile } from "./documents";
-export { ownershipWords, INVESTOR_TYPES, type InvestorType, type RoundId } from "./investors-data";
+export { ownershipWords, INVESTOR_TYPES, type InvestorBook, type InvestorType, type RoundId } from "./investors-data";
 
 // ── Words ────────────────────────────────────────────────────────────────────
 
@@ -153,11 +157,11 @@ export type InvestorContact = ContactRecord & {
 export const sharesOf = (amount: number, round: RoundId) => Math.floor(amount / roundOf(round).price);
 
 /** A record with its figures worked out against today. */
-export function contactOf(r: ContactRecord, today: DayKey, flags: { sample: boolean; edited: boolean; color?: string }): InvestorContact {
+export function contactOf(r: ContactRecord, today: DayKey, flags: { sample: boolean; edited: boolean; color?: string }, book: InvestorBook = SAMPLE_BOOK): InvestorContact {
   const closed = !!r.closedOn && r.closedOn <= today;
   const holdings: Holding[] = r.holders.map((h) => {
     const shares = sharesOf(h.amount, h.round);
-    return { ...h, shares, price: roundOf(h.round).price, ownership: closed ? 0 : ownershipOf(shares, today) };
+    return { ...h, shares, price: roundOf(h.round).price, ownership: closed ? 0 : ownershipOf(shares, today, book) };
   });
   const shares = holdings.reduce((a, h) => a + h.shares, 0);
   return {
@@ -169,7 +173,7 @@ export function contactOf(r: ContactRecord, today: DayKey, flags: { sample: bool
     holdings,
     shares,
     amount: holdings.reduce((a, h) => a + h.amount, 0),
-    ownership: closed ? 0 : ownershipOf(shares, today),
+    ownership: closed ? 0 : ownershipOf(shares, today, book),
     rounds: ROUNDS.map((x) => x.id).filter((id) => r.holders.some((h) => h.round === id)),
     shareTypes: SHARE_TYPES.filter((t) => r.holders.some((h) => h.shareType === t)),
     status: closed ? "Closed" : "Active",
@@ -360,14 +364,65 @@ export function contactsStoreOf(raw: unknown): InvestorContactsStore {
   };
 }
 
+const joinedOf = (r: ContactRecord, today: DayKey) => r.holders.reduce<DayKey>((a, h) => (h.on < a ? h.on : a), r.holders[0]?.on ?? today);
+
+/** What the list says beyond the samples: each added investor's money, shares and place among the
+ *  investors, a deleted sample's taken off, a changed one's both. */
+function changesOf(store: InvestorContactsStore, today: DayKey): Omit<InvestorBook, "rows"> {
+  const gone = new Set(store.deleted);
+  const moves: InvestorMove[] = [];
+  const people: InvestorBook["people"][number][] = [];
+  const count = (r: ContactRecord, sign: 1 | -1) => {
+    people.push({ joinedOn: joinedOf(r, today), closed: !!r.closedOn && r.closedOn <= today, count: sign });
+    for (const h of r.holders) moves.push({ day: h.on, amount: sign * h.amount, shares: sign * sharesOf(h.amount, h.round), type: r.type });
+  };
+  for (const r of sampleRecordsOf(today)) {
+    if (gone.has(r.id)) count(r, -1);
+    else if (store.edited[r.id]) {
+      count(r, -1);
+      count(store.edited[r.id], 1);
+    }
+  }
+  for (const r of store.added) if (!gone.has(r.id)) count(r, 1);
+  return { moves, people };
+}
+
+const books = new WeakMap<InvestorContactsStore, { today: DayKey; book: InvestorBook }>();
+/** The list as Investor › Analytics, the Dashboard and the books count it. */
+export function investorBookOf(store: InvestorContactsStore, today: DayKey): InvestorBook {
+  const hit = books.get(store);
+  if (hit?.today === today) return hit.book;
+  const rows = contactsOf(store, today).map(
+    (c): RecentInvestor => ({
+      id: c.id,
+      name: c.name,
+      initials: c.initials,
+      color: c.color,
+      type: c.type,
+      country: c.country,
+      round: c.rounds.map(roundName).join(", "),
+      joinedOn: c.joinedOn,
+      invested: c.amount,
+      shares: c.shares,
+      ownership: c.ownership,
+      status: c.status,
+      closedOn: c.closedOn,
+    }),
+  );
+  const book = { ...changesOf(store, today), rows };
+  books.set(store, { today, book });
+  return book;
+}
+
 /** Every contact on the list, newest investment first: the samples with the admin's changes, then what
  *  the admin added; deleted ones left out. */
 export function contactsOf(store: InvestorContactsStore, today: DayKey): InvestorContact[] {
   const gone = new Set(store.deleted);
+  const book: InvestorBook = { ...changesOf(store, today), rows: null };
   const samples = sampleRecordsOf(today)
     .filter((r) => !gone.has(r.id))
-    .map((r) => contactOf(store.edited[r.id] ?? r, today, { sample: true, edited: !!store.edited[r.id], color: seedColorOf(r.id) }));
-  const added = store.added.filter((r) => !gone.has(r.id)).map((r) => contactOf(r, today, { sample: false, edited: false }));
+    .map((r) => contactOf(store.edited[r.id] ?? r, today, { sample: true, edited: !!store.edited[r.id], color: seedColorOf(r.id) }, book));
+  const added = store.added.filter((r) => !gone.has(r.id)).map((r) => contactOf(r, today, { sample: false, edited: false }, book));
   return [...samples, ...added].sort((a, b) => (a.joinedOn < b.joinedOn ? 1 : a.joinedOn > b.joinedOn ? -1 : a.name.localeCompare(b.name)));
 }
 
@@ -489,12 +544,22 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export type HolderErrors = Partial<Record<keyof HolderForm, string>>;
 export type ContactErrors = Partial<Record<Exclude<keyof ContactForm, "holders">, string>> & { holders?: HolderErrors[] };
 
-/** What a holder's investment buys, while its round and amount make sense. */
-export function holderFigures(h: HolderForm, today: DayKey): { shares: number; ownership: number; price: number } | null {
+/** Every share issued once the form is saved: the list's, with this investor's holders as typed. */
+export function draftBookOf(store: InvestorContactsStore, id: string | null, f: ContactForm, today: DayKey): InvestorBook {
+  const { moves, people } = changesOf(id ? withDeleted(store, id) : store, today);
+  const typed = f.holders.flatMap((h): InvestorMove[] => {
+    const amount = numberOf(h.amount);
+    return h.round && amount !== null && amount >= AMOUNT_MIN && f.type ? [{ day: today, amount, shares: sharesOf(amount, h.round), type: f.type }] : [];
+  });
+  return { moves: [...moves, ...typed], people, rows: null };
+}
+
+/** What a holder's investment buys, while its round and amount make sense (`book`: draftBookOf). */
+export function holderFigures(h: HolderForm, today: DayKey, book: InvestorBook = SAMPLE_BOOK): { shares: number; ownership: number; price: number } | null {
   const amount = numberOf(h.amount);
   if (!h.round || amount === null || amount < AMOUNT_MIN) return null;
   const shares = sharesOf(amount, h.round);
-  return { shares, ownership: ownershipOf(shares, today), price: roundOf(h.round).price };
+  return { shares, ownership: ownershipOf(shares, today, book), price: roundOf(h.round).price };
 }
 
 /** Why a holder's day doesn't fit its round, or null. */

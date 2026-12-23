@@ -16,7 +16,7 @@ const MD = await import("../../.tmp-test/lib/manufacturing/dispute.js");
 const P = await import("../../.tmp-test/lib/support/page-context.js");
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
 
-const TODAY = "2026-12-17";
+const TODAY = "2026-12-23";
 const rowsOf = (store = D.EMPTY_DISPUTES, today = TODAY) => D.disputesOf(store, today);
 const byId = (rows, id) => rows.find((c) => c.id === id);
 const storeWith = (id, events) => D.disputesStoreOf({ v: 1, events: { [id]: events } });
@@ -71,7 +71,7 @@ test("DSP-2 where each case stands follows its conversation", () => {
     if (c.status === "got_reply") assert.notEqual(last.from, "ideeza");
     if (c.status === "pending") assert.equal(last.from, "ideeza");
     if (c.status === "resolved") assert.ok(c.resolution && /The case is closed|is refunded to|agreed/.test(last.text));
-    assert.ok(D.statusNoteOf(c));
+    assert.ok(D.statusNoteOf(c, TODAY));
   }
   // The admin's move first, the newest within each.
   const order = rows.map((c) => D.STATUSES.indexOf(c.status));
@@ -80,7 +80,7 @@ test("DSP-2 where each case stands follows its conversation", () => {
   const mfg = rows.filter((c) => c.kind === "manufacturing");
   const court = mfg.find((c) => c.court);
   assert.equal(court.status, "in_progress");
-  assert.equal(D.statusNoteOf(court), "In an international court");
+  assert.equal(D.statusNoteOf(court, TODAY), "In an international court");
   assert.ok(mfg.some((c) => c.status === "pending" && c.waitingFor === "both" && c.round === D.DISPUTE_ROUNDS), "the lawyer's fee waits on both");
   assert.ok(mfg.some((c) => c.resolution?.outcome.kind === "refund") && mfg.some((c) => c.resolution?.outcome.kind === "release"));
   // A new freelance case says when IDEEZA must answer (7 business days, weekends skipped).
@@ -108,7 +108,7 @@ test("DSP-3 what the admin does: a message, In progress, Resolved, Open again â€
   assert.equal(c.status, "resolved");
   assert.deepEqual(D.movesOf(c), ["open"]);
   assert.match(c.messages.at(-1).text, /\$150 is refunded to Naim and \$450 is paid to Kael\. The case is closed\./);
-  assert.equal(D.statusNoteOf(c), "$150 refunded");
+  assert.equal(D.statusNoteOf(c, TODAY), "$150 refunded");
   // Open again: IDEEZA tells both, and the case waits on both.
   c = byId(rowsOf(storeWith(id, [...ev, { kind: "open", at: at + 1000 }])), id);
   assert.equal(c.status, "pending");

@@ -28,7 +28,9 @@ import { TRIGGER, TRIGGER_IDLE } from "@/components/blog/list/popover";
 import { icoById, phaseMoneyOf, type IcoCampaign, type IcoPhase, type PaymentWithdrawal } from "@/lib/admin/ico";
 import { countWords, dayWords, txOf, usdWords } from "@/lib/admin/tokens";
 import { cn } from "@/lib/utils";
+import { networkHoldOf } from "@/lib/admin/chains";
 import { CopyAddress, usePagedBy } from "../../chain/chain-parts";
+import { useNetworks } from "../../chain/use-chain-stores";
 import { ConnectWalletDialog } from "../connect-wallet";
 import { useMinute, useTokenWallet } from "../use-token-stores";
 import { HeldButton, ICO_HREF, TAP, WITHDRAWALS_PER_PAGE, campaignHref, stampNow, useIcoChange } from "./ico-parts";
@@ -66,6 +68,7 @@ function WithdrawView({ campaignId }: { campaignId: string }) {
   const pathname = usePathname();
   const now = useMinute();
   const { store, change } = useIcoChange();
+  const networks = useNetworks().rows;
   const wallet = useTokenWallet();
   const [open, setOpen] = React.useState(false);
   const [connecting, setConnecting] = React.useState(false);
@@ -134,7 +137,7 @@ function WithdrawView({ campaignId }: { campaignId: string }) {
     );
   }
 
-  const held = money.balance <= 0 ? `Nothing of ${phase.name}'s ${phase.currency} is left in the contract.` : null;
+  const held = (networks && networkHoldOf(networks, c.networkId)) ?? (money.balance <= 0 ? `Nothing of ${phase.name}'s ${phase.currency} is left in the contract.` : null);
   const ask = () => (wallet.connected ? setOpen(true) : setConnecting(true));
 
   return (

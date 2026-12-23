@@ -9,25 +9,24 @@
 // manufacturing earns IDEEZA nothing.
 //
 // The same figure reads the same on every page:
-//   • Total Revenue since launch is the Dashboard's Total Revenue.
-//   • Subscription + AI Credit + Marketplace fee is Users Cashflow's IDEEZA earning, and GMV its Users'
-//     sales; Freelance fee is Service Provider Analytics' IDEEZA fees.
+//   • Money is the books': this file says what the books record each day (bookedOn), and every revenue,
+//     cost, profit and cash figure, here and on the Dashboard and User Analytics, is added up from the
+//     Journal's postings (lib/admin/books.ts), as Profit & Loss and the Balance Sheet are.
+//   • GMV is User Analytics' Users' sales; Freelance fee is Service Provider Analytics' IDEEZA fees.
 //   • Active Subscribers are User Analytics' Tinkerer, Builder and Disruptor users; MRR is their plans'
 //     prices (Plan & pricing's), some paid by the year at its 20% off.
-//   • Cashflow is the Dashboard's Money in and Money out, and the cash in the bank follows them.
 //   • Withdrawal Fees are what payout providers charge IDEEZA for the creators' withdrawals: Get paid
 //     tells a creator the fee is $0.00, so IDEEZA pays it.
-//   • Payroll expenses are Payroll's payslips (lib/admin/payroll.ts): a month's salaries spread over its
-//     days here, and paid on its last day in the books.
-// Parts add up: Total Revenue is its five sources, Total Expense its nine costs, Net Income the one less
-// the other, and the payouts asked for are the cancelled, the ones on their way and the sent.
+//   • Payroll expenses are Payroll's payslips (lib/admin/payroll.ts), booked on the month's last day, or on
+//     the day the admin generated them.
+// Parts add up: the payouts asked for are the cancelled, the ones on their way and the sent.
 //
 // Relative imports only (node:test loads this).
 
 import { addDays, dateOf, type DayKey, type DayRange } from "../blog/date-range";
 import { priceOf, type PlanTier } from "../create/plans";
 import { IDEEZA_FEE_BPS } from "../market/fee";
-import { monthKeyOf, monthTotalsOf, payrollDayOf } from "./payroll";
+import { BASE_WORLD, monthKeyOf, monthTotalsOf, type World } from "./payroll";
 import {
   bucketsOf,
   comparableOf,
@@ -36,17 +35,15 @@ import {
   LAUNCH,
   moneyWords,
   pointsOf,
-  slicesOf,
-  sumOf,
   trendValue,
   unit,
   type Bucket,
   type Period,
   type Preset,
-  type Slice,
   type Span,
 } from "./dashboard-data";
 import { sumsIn, YEARLY_SHARE, type IncomeSource } from "./income";
+import { salesDollarsIn } from "./market-ledger";
 import { planCountsOn } from "./users-data";
 
 // ── Select Time ──────────────────────────────────────────────────────────────
@@ -128,23 +125,13 @@ export const INCOME_OF: Record<Source, IncomeSource> = {
   "Freelance fee": "providers",
 };
 
-/** What IDEEZA earned in a range, by source, in dollars to the cent (Income Sources' rows added up); the
- *  total is their sum. */
+/** What the sources brought in over a range, in dollars to the cent (Income Sources' rows added up), before
+ *  any refund the admin made; the total is their sum. The books record it day by day. */
 export function revenueOf(r: DayRange, today: DayKey): { total: number; parts: Record<Source, number> } {
   const cents = SOURCES.map((s) => sumsIn(INCOME_OF[s], r, today).earning);
   const parts = Object.fromEntries(SOURCES.map((s, i) => [s, cents[i] / 100])) as Record<Source, number>;
   return { total: cents.reduce((a, c) => a + c, 0) / 100, parts };
 }
-
-/** What users paid IDEEZA in a range (Users Cashflow's IDEEZA earning): plans, credits, premium parts
- *  and the marketplace fee. */
-export function ideezaEarningOf(r: DayRange, today: DayKey): number {
-  const { parts } = revenueOf(r, today);
-  return Math.round((parts.Subscription + parts["AI Credit"] + parts["Premium parts"] + parts["Marketplace fee"]) * 100) / 100;
-}
-
-/** Everything IDEEZA has earned since launch (the Dashboard's Total Revenue). */
-export const revenueSinceLaunchOf = (today: DayKey) => revenueOf({ from: LAUNCH, to: today }, today).total;
 
 // ── Costs ────────────────────────────────────────────────────────────────────
 
@@ -162,7 +149,6 @@ export const EXPENSES = [
   ["AI services", 0.46],
 ] as const;
 export type ExpenseName = (typeof EXPENSES)[number][0] | "Withdrawal fees";
-const AI_SERVICES = EXPENSES.length - 1;
 
 /** Of every dollar IDEEZA earns on an average day, what it spends on the costs above. */
 const SPEND = 0.4;
@@ -174,16 +160,18 @@ function revenueTrendDay(d: DayKey, today: DayKey): number {
     subscriptionDay(d, today) +
     trendValue("creditSales", d, today) +
     trendValue("partSales", d, today) +
-    trendValue("userSales", d, today) * FEE_SHARE +
+    trendValue("marketTarget", d, today) * FEE_SHARE +
     (trendValue("freelanceEarning", d, today) * 10) / 100
   );
 }
 
-/** Each cost's day, in EXPENSES' order: its share of the day's spending, moving a little month to month. */
-function expenseDays(d: DayKey, today: DayKey): number[] {
+/** The costs billed to IDEEZA (all but payroll), each a share of the day's spending, moving a little month
+ *  to month. */
+const BILLED = EXPENSES.map(([name, w], i) => ({ name, w, i })).slice(1);
+function billedDays(d: DayKey, today: DayKey): number[] {
   const spend = SPEND * revenueTrendDay(d, today);
   const month = d.slice(0, 7);
-  return EXPENSES.map(([, w], i) => (i === 0 ? (spend > 0 ? payrollDayOf(d) : 0) : spend * w * (0.92 + 0.16 * unit(`expense:${i}:${month}`))));
+  return BILLED.map(({ w, i }) => spend * w * (0.92 + 0.16 * unit(`expense:${i}:${month}`)));
 }
 
 export type Payouts = { requested: number; cancelled: number; inProgress: number; complete: number; fees: number };
@@ -195,7 +183,8 @@ const SENT_AFTER = PAYOUT_SENT_AFTER;
 /** A day's withdrawals: the ones asked for that day, a few cancelled, the last three days' still on their
  *  way, the rest sent; and what the payout providers charged for the sent ones ($6 to $12 each). */
 function payoutDay(d: DayKey, today: DayKey): Payouts {
-  if (!inside(d, today)) return { requested: 0, cancelled: 0, inProgress: 0, complete: 0, fees: 0 };
+  // Nobody had a sale's money to take out in the first two days.
+  if (!inside(d, today) || d < addDays(LAUNCH, 2)) return { requested: 0, cancelled: 0, inProgress: 0, complete: 0, fees: 0 };
   const requested = Math.round(dayValue("payoutRequests", d, today));
   const cancelled = Math.round(requested * (0.05 + 0.08 * unit(`payout-cancel:${d}`)));
   const inProgress = d > addDays(today, -SENT_AFTER) ? requested - cancelled : 0;
@@ -221,44 +210,25 @@ export function payoutsOf(r: DayRange, today: DayKey): Payouts {
   return { ...out, fees: Math.round(out.fees) };
 }
 
-/** What IDEEZA spent in a range, by cost, each a whole dollar; the total is their sum. */
-export function expensesOf(r: DayRange, today: DayKey): { total: number; parts: [ExpenseName, number][] } {
-  const days = EXPENSES.map(() => 0);
+/** What a range's days cost, by billed cost, each a whole dollar: what the suppliers' and the AI model
+ *  providers' bills for those days come to. */
+function billedOf(r: DayRange, today: DayKey): [Exclude<ExpenseName, "Withdrawal fees">, number][] {
+  const days = BILLED.map(() => 0);
   sumDays(r, today, (d) => {
-    expenseDays(d, today).forEach((v, i) => (days[i] += v));
+    billedDays(d, today).forEach((v, i) => (days[i] += v));
     return 0;
   });
-  const parts: [ExpenseName, number][] = [
-    ...EXPENSES.map(([name], i) => [name, Math.round(days[i])] as [ExpenseName, number]),
-    ["Withdrawal fees", payoutsOf(r, today).fees],
-  ];
-  return { total: parts.reduce((a, [, v]) => a + v, 0), parts };
+  return BILLED.map(({ name }, i) => [name, Math.round(days[i])]);
 }
+const aiBillOf = (r: DayRange, today: DayKey) => billedOf(r, today).find(([n]) => n === "AI services")?.[1] ?? 0;
 
 // ── The other figures ────────────────────────────────────────────────────────
 
 /** Cash in the bank when IDEEZA opened. */
 export const OPENING_CASH = 250_000;
-
-let bookedCash: { today: DayKey; through: Map<DayKey, number> } | null = null;
-
-/** Cash in the bank at the end of a day: what it opened with, plus what the books took in, less what they
- *  paid out, since launch (the books' own entries, so it matches the Balance Sheet's Cash in Bank before
- *  any hand-made entry). The Dashboard's money in and out is all the money moving through IDEEZA, users'
- *  payments included, not IDEEZA's own cash. */
-export function cashOn(day: DayKey, today: DayKey): number {
-  if (bookedCash?.today !== today) {
-    const through = new Map<DayKey, number>();
-    let cents = 0;
-    for (let d = LAUNCH; d <= today; d = addDays(d, 1)) {
-      for (const e of bookedOn(d, today)) for (const l of e.lines) if (l.account === CASH) cents += l.debit - l.credit;
-      through.set(d, cents);
-    }
-    bookedCash = { today, through };
-  }
-  const end = day > today ? today : day;
-  return OPENING_CASH + (end < LAUNCH ? 0 : (bookedCash.through.get(end) ?? 0)) / 100;
-}
+/** The office equipment IDEEZA opened with, in dollars, and the months it is used up over. */
+export const EQUIPMENT = 21_000;
+const EQUIPMENT_MONTHS = 36;
 
 /** A month's churn, in percent: the paid subscribers who cancel in a month, out of all of them. */
 const churnOfMonth = (month: string) => 2.1 + 1.3 * unit(`churn:${month}`);
@@ -282,60 +252,37 @@ export function failedChargesOf(r: DayRange, today: DayKey): number {
 
 // ── The cards ────────────────────────────────────────────────────────────────
 
-export type FinanceFigures = {
-  revenue: number;
-  expense: number;
-  netIncome: number;
-  /** Cash in the bank on the range's last day so far. */
-  cash: number;
+/** The figures that aren't money in the books: plans, users' sales, charges and payouts. */
+export type PlatformFigures = {
   mrr: number;
   /** Percent, one place. */
   churn: number;
   subscribers: number;
   gmv: number;
-  /** Percent, whole. */
-  grossMargin: number;
   failedCharges: number;
-  netMargin: number;
-  withdrawalFees: number;
   payouts: Payouts;
 };
 
-const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
-
-/** Every card's figure for a range. */
-export function financeOf(r: DayRange, today: DayKey): FinanceFigures {
+export function platformOf(r: DayRange, today: DayKey): PlatformFigures {
   const end = r.to < today ? r.to : today;
-  const revenue = revenueOf(r, today).total;
-  const expenses = expensesOf(r, today);
-  const payouts = payoutsOf(r, today);
-  const cost = (name: ExpenseName) => expenses.parts.find(([n]) => n === name)?.[1] ?? 0;
-  const netIncome = revenue - expenses.total;
   return {
-    revenue,
-    expense: expenses.total,
-    netIncome,
-    cash: cashOn(end, today),
     mrr: Math.round(mrrOn(end, today)),
     churn: churnRateOf(r, today),
     subscribers: subscribersOn(end, today),
-    gmv: sumOf("userSales", r, today),
-    grossMargin: pct(revenue - cost("AI services") - cost("Withdrawal fees"), revenue),
+    gmv: Math.round(salesDollarsIn(r, today)),
     failedCharges: failedChargesOf(r, today),
-    netMargin: pct(netIncome, revenue),
-    withdrawalFees: payouts.fees,
-    payouts,
+    payouts: payoutsOf(r, today),
   };
 }
 
-/** The period's figures and, when there is anything before it to compare with, the same span's before
- *  it; the days each card's figure is "on" (its last day so far) and the words for what it is against. */
-export function financeCardsOf(p: Period, today: DayKey) {
+/** A period and, when there is anything before it to compare with, the same span's before it: `of` worked
+ *  out on each; the days a figure "on a day" is on, and the words for what it is against. */
+export function cardsOf<T>(p: Period, today: DayKey, of: (r: DayRange) => T) {
   const { now, before, against } = comparedOf(p, today);
   const comparable = comparableOf(p, today);
   return {
-    now: financeOf(now, today),
-    before: comparable ? financeOf(before, today) : null,
+    now: of(now),
+    before: comparable ? of(before) : null,
     /** The days `now` and `before` cover (Withdraw Request's moves are counted on them). */
     range: now,
     beforeRange: comparable ? before : null,
@@ -344,6 +291,7 @@ export function financeCardsOf(p: Period, today: DayKey) {
     beforeAt: before.to,
   };
 }
+export const platformCardsOf = (p: Period, today: DayKey) => cardsOf(p, today, (r) => platformOf(r, today));
 
 /** A whole number's change in percent, 0 when there was nothing before. */
 export const changePct = (now: number, was: number) => (was > 0 ? Math.round(((now - was) / was) * 100) : 0);
@@ -362,35 +310,6 @@ export function mrrLineOf(p: Period, today: DayKey): Line {
     axis: bucketsOf(p, today),
     values: points.map((b) => (b.range.from > today ? null : Math.round(mrrOn(b.range.to, today)))),
   };
-}
-
-/** One source's revenue as an average day, each day or week, ending at today: a week cut by today
- *  reads as a whole one instead of dropping. */
-export function sourceLineOf(source: Source, p: Period, today: DayKey): Line {
-  const points = pointsOf(p, today);
-  return {
-    points,
-    axis: bucketsOf(p, today),
-    values: points.map((b) => {
-      if (b.range.from > today) return null;
-      const to = b.range.to < today ? b.range.to : today;
-      const days = Math.round((dateOf(to).getTime() - dateOf(b.range.from).getTime()) / 86400000) + 1;
-      return Math.round(revenueOf({ from: b.range.from, to }, today).parts[source] / days);
-    }),
-  };
-}
-
-/** Revenue, expense and net profit per bucket. */
-export function profitBarsOf(p: Period, today: DayKey) {
-  const buckets = bucketsOf(p, today);
-  const revenue = buckets.map((b) => revenueOf(b.range, today).total);
-  const expense = buckets.map((b) => expensesOf(b.range, today).total);
-  return { buckets, revenue, expense, profit: revenue.map((v, i) => v - expense[i]) };
-}
-
-/** Expense Breakdown: the period's costs, a share each, the largest first. */
-export function expenseSlicesOf(p: Period, today: DayKey): Slice[] {
-  return slicesOf(expensesOf(comparedOf(p, today).now, today).parts).sort((a, b) => b.value - a.value);
 }
 
 // ── The books' own entries ───────────────────────────────────────────────────
@@ -412,6 +331,8 @@ export const CASH = "Cash in Bank";
 export const BUYERS = "Subscribers and buyers";
 /** Who the books pay salaries to. */
 export const PAYROLL_PAYEE = "IDEEZA staff";
+/** What IDEEZA owes on payslips generated and not paid yet. */
+export const SALARIES_PAYABLE = "Salaries payable";
 const cents = (dollars: number) => Math.round(dollars * 100);
 
 const DAY_SHORT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
@@ -424,7 +345,7 @@ const isMonthEnd = (k: DayKey) => addDays(k, 1).slice(0, 7) !== k.slice(0, 7);
 type Lines = [account: string, description: string, dollars: number][];
 
 /** Money in from someone: the lines credited, and the cash they bring debited on top. */
-function moneyIn(type: JournalType, name: string, lines: Lines, cashWords: string): BookedEntry {
+export function moneyIn(type: JournalType, name: string, lines: Lines, cashWords: string): BookedEntry {
   const credited = lines.filter(([, , dollars]) => dollars > 0).map(([account, description, dollars]) => ({ account, description, counterparty: name, debit: 0, credit: cents(dollars) }));
   return { type, name, lines: [{ account: CASH, description: cashWords, counterparty: "", debit: credited.reduce((a, l) => a + l.credit, 0), credit: 0 }, ...credited] };
 }
@@ -435,11 +356,54 @@ function moneyOut(type: JournalType, name: string, lines: Lines, cashWords: stri
   return { type, name, lines: [...debited, { account: CASH, description: cashWords, counterparty: "", debit: 0, credit: debited.reduce((a, l) => a + l.debit, 0) }] };
 }
 
+/** Payroll's payslips for a month, paid gross on its last day: the net to the staff, the income tax and
+ *  provident fund taken off it to the tax office and the PF trust. */
+export const payrollEntryOf = (d: DayKey, t: { count: number; gross: number; net: number }): BookedEntry =>
+  moneyOut(
+    "Expense",
+    PAYROLL_PAYEE,
+    [["Payroll expenses", `Salaries, ${MONTH_LONG.format(dateOf(d))}: ${t.count} payslips, ${moneyWords(t.net / 100)} net`, t.gross / 100]],
+    "Paid by bank transfer",
+  );
+
+/** A payroll the admin generated: its cost on the day it was generated, owed to the staff until each payslip
+ *  is paid (Payroll's payments clear it). */
+export function payrollDueOf(d: DayKey, t: { count: number; gross: number; net: number }): BookedEntry {
+  const words = `Salaries, ${MONTH_LONG.format(dateOf(d))}: ${t.count} payslips, ${moneyWords(t.net / 100)} net`;
+  return {
+    type: "Journal",
+    name: PAYROLL_PAYEE,
+    lines: [
+      { account: "Payroll expenses", description: words, counterparty: PAYROLL_PAYEE, debit: t.gross, credit: 0 },
+      { account: SALARIES_PAYABLE, description: "Owed until each payslip is paid", counterparty: PAYROLL_PAYEE, debit: 0, credit: t.gross },
+    ],
+  };
+}
+
+/** A month of the equipment's life, on the month's last day (null once it is all used up). */
+function depreciationOf(d: DayKey): BookedEntry | null {
+  const months = (Number(d.slice(0, 4)) - Number(LAUNCH.slice(0, 4))) * 12 + Number(d.slice(5, 7)) - Number(LAUNCH.slice(5, 7)) + 1;
+  if (months < 1 || months > EQUIPMENT_MONTHS) return null;
+  const month = Math.round((EQUIPMENT * 100) / EQUIPMENT_MONTHS);
+  const amount = months < EQUIPMENT_MONTHS ? month : EQUIPMENT * 100 - month * (EQUIPMENT_MONTHS - 1);
+  const words = `Office equipment, ${MONTH_LONG.format(dateOf(d))}`;
+  return {
+    type: "Journal",
+    name: "",
+    lines: [
+      { account: "Depreciation", description: words, counterparty: "", debit: amount, credit: 0 },
+      { account: "Accumulated Depreciation on PPE", description: words, counterparty: "", debit: 0, credit: amount },
+    ],
+  };
+}
+
 /** A day's entries in the order they were booked: the day's plan and credit payments, the fees kept
  *  from sales and hires, the payout providers' fees on the withdrawals sent that day; on a Monday the
  *  AI model providers' bill for the last week; on the 1st the suppliers' bill for last month's running
- *  costs; on a month's last day its payroll. */
-export function bookedOn(d: DayKey, today: DayKey): BookedEntry[] {
+ *  costs; on a month's last day its payroll and the equipment's depreciation. (What investors and token
+ *  buyers paid that day comes from their own pages: lib/admin/funding.ts.) `w` is Payroll's world with the
+ *  admin's changes (left out: the samples). */
+export function bookedOn(d: DayKey, today: DayKey, w: World = BASE_WORLD): BookedEntry[] {
   if (!inside(d, today)) return [];
   const day: DayRange = { from: d, to: d };
   const rev = revenueOf(day, today).parts;
@@ -458,7 +422,7 @@ export function bookedOn(d: DayKey, today: DayKey): BookedEntry[] {
       "Receive",
       "Sellers and clients",
       [
-        ["Marketplace fee revenue", `2.5% of ${moneyWords(sumOf("userSales", day, today))} sold`, rev["Marketplace fee"]],
+        ["Marketplace fee revenue", `2.5% of ${moneyWords(salesDollarsIn(day, today))} sold`, rev["Marketplace fee"]],
         ["Freelance fee revenue", `10% on ${moneyWords(rev["Freelance fee"] * 10)} of freelance work`, rev["Freelance fee"]],
       ],
       "Fees kept from escrow",
@@ -469,39 +433,22 @@ export function bookedOn(d: DayKey, today: DayKey): BookedEntry[] {
     out.push(moneyOut("Expense", "Payout providers", [["Withdrawal fees", `Fees on ${sent.complete} withdrawals sent`, sent.fees]], "Paid to the payout providers"));
   if (dateOf(d).getDay() === 1) {
     const week: DayRange = { from: addDays(d, -7), to: addDays(d, -1) };
-    const ai = expensesOf(week, today).parts[AI_SERVICES][1];
+    const ai = aiBillOf(week, today);
     if (ai > 0) out.push(moneyOut("Bill", "AI model providers", [["AI services", `AI for builds, ${short(week.from)} – ${short(week.to)}`, ai]], "Paid by bank transfer"));
   }
   if (d === monthStartOf(d) && d > LAUNCH) {
     const lastMonth: DayRange = { from: monthStartOf(addDays(d, -1)), to: addDays(d, -1) };
-    const parts = expensesOf(lastMonth, today).parts;
-    const running = ([1, 2, 3, 4, 5, 6] as const).map((i) => [parts[i][0], `${parts[i][0]}, ${MONTH_LONG.format(dateOf(lastMonth.from))}`, parts[i][1]] as [string, string, number]);
+    const running = billedOf(lastMonth, today)
+      .filter(([name]) => name !== "AI services")
+      .map(([name, dollars]) => [name, `${name}, ${MONTH_LONG.format(dateOf(lastMonth.from))}`, dollars] as [string, string, number]);
     out.push(moneyOut("Bill", "Suppliers", running, "Paid by bank transfer"));
   }
   if (isMonthEnd(d)) {
-    // Payroll's payslips for the month, paid gross: the net to the staff, the income tax and provident
-    // fund taken off it to the tax office and the PF trust.
-    const t = monthTotalsOf(monthKeyOf(d));
-    out.push(
-      moneyOut(
-        "Expense",
-        PAYROLL_PAYEE,
-        [["Payroll expenses", `Salaries, ${MONTH_LONG.format(dateOf(d))}: ${t.count} payslips, ${moneyWords(t.net / 100)} net`, t.gross / 100]],
-        "Paid by bank transfer",
-      ),
-    );
+    out.push(payrollEntryOf(d, monthTotalsOf(monthKeyOf(d), w)));
+    const used = depreciationOf(d);
+    if (used) out.push(used);
   }
   return out;
-}
-
-/** How many entries of each type a day books, without working out their amounts (the numbering counts
- *  them for a whole year). */
-export function bookedCountOn(d: DayKey, today: DayKey): Record<JournalType, number> {
-  if (!inside(d, today)) return { Journal: 0, Receive: 0, Expense: 0, Bill: 0 };
-  const sent = payoutDay(addDays(d, -SENT_AFTER), today).complete > 0 ? 1 : 0;
-  const monday = dateOf(d).getDay() === 1 && expensesOf({ from: addDays(d, -7), to: addDays(d, -1) }, today).parts[AI_SERVICES][1] > 0 ? 1 : 0;
-  const first = d === monthStartOf(d) && d > LAUNCH ? 1 : 0;
-  return { Journal: 0, Receive: 2, Expense: sent + (isMonthEnd(d) ? 1 : 0), Bill: monday + first };
 }
 
 /** An entry's debits and credits, in cents: a posted one's always agree. */

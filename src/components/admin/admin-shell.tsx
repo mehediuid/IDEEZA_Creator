@@ -7,6 +7,7 @@
 // design in our style"). Lives in its own route group, src/app/(admin), never inside the Creator panel's.
 
 import * as React from "react";
+import { DenseTables } from "@/components/freelance/kit";
 import { AdminSidebar } from "./admin-sidebar";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -20,7 +21,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </a>
       <AdminSidebar />
       <main id="admin-main" tabIndex={-1} className="ds-scroll relative min-h-0 min-w-0 flex-1 overflow-y-auto outline-none">
-        {children}
+        <DenseTables.Provider value>{children}</DenseTables.Provider>
       </main>
     </div>
   );

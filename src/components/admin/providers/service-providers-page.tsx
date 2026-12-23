@@ -16,6 +16,8 @@
 // with them. Prototype only: lib/admin/service-providers.ts.
 
 import * as React from "react";
+import { peopleBy } from "@/lib/admin/dashboard-data";
+import { sampleWords } from "@/lib/admin/words";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MoreVerticalIcon, PlusSignIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
@@ -82,7 +84,7 @@ const COLUMNS: readonly Column<ServiceProvider>[] = [
   { key: "completed", label: "Complete orders", numeric: true, cell: (p) => (hasWorked(p) ? p.completed.toLocaleString("en-US") : DASH) },
   { key: "earned", label: "Total earning", numeric: true, cell: (p) => (hasWorked(p) ? <span className="whitespace-nowrap">{moneyWords(p.earned)}</span> : DASH) },
   { key: "rating", label: "Rating", cell: (p) => <RatingCell p={p} /> },
-  { key: "joined", label: "Joining date", cell: (p) => (p.joined ? <span className="whitespace-nowrap">{dayWords(p.joined)}</span> : DASH) },
+  { key: "joined", label: "Joining date", cell: (p) => (p.joined && !p.applied ? <span className="whitespace-nowrap">{dayWords(p.joined)}</span> : DASH) },
   { key: "status", label: "Status", cell: (p) => <StatusCell p={p} /> },
 ];
 
@@ -154,8 +156,8 @@ function useProviderInAddress() {
 type Confirmed = "suspend" | "reopen" | "reject" | "cancelInvite";
 type Dialog = { kind: "invite" } | { kind: "close" | Confirmed; id: string };
 
-const titleOf = (onInvite?: () => void) => (
-  <PageHeader title={SERVICE_PROVIDERS_TITLE} meta={<Badge tone="neutral">Sample service providers</Badge>} actions={onInvite ? <InviteButton onClick={onInvite} /> : undefined} />
+const titleOf = (onInvite?: () => void, words = "Sample service providers") => (
+  <PageHeader title={SERVICE_PROVIDERS_TITLE} meta={<Badge tone="neutral">{words}</Badge>} actions={onInvite ? <InviteButton onClick={onInvite} /> : undefined} />
 );
 
 function Providers() {
@@ -171,6 +173,8 @@ function Providers() {
   const { page, setPage, pageCount, pageRows } = usePaged(shown, `${filters.q}|${filters.status}|${filters.rating}|${filters.type}`);
 
   if (!today || !store) return <Loading />;
+  // Those who joined, not the applications and invitations, of everyone who works here.
+  const sample = sampleWords(rows.filter((p) => p.status !== "pending").length, "service providers", peopleBy("freelancer", today, today) + peopleBy("manufacturer", today, today));
 
   const openInvite = () => setDialog({ kind: "invite" });
   const target = dialog && dialog.kind !== "invite" ? providerOf(rows, dialog.id) : null;
@@ -262,7 +266,7 @@ function Providers() {
         </>
       ) : (
         <>
-          {titleOf(openInvite)}
+          {titleOf(openInvite, sample)}
           <div className="flex flex-col gap-8">
             <Toolbar filters={filters} onFilters={setFilters} />
             {shown.length > 0 ? (

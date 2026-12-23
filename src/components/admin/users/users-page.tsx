@@ -13,34 +13,40 @@
 import * as React from "react";
 import NextLink from "next/link";
 import { AvatarLabelGroup, Badge, Page, Skeleton, linkVariants } from "@/components/ideeza";
-import { bucketsOf, comparedOf, countWords, moneyWords, rangeOf, valuesOf, type Period } from "@/lib/admin/dashboard-data";
-import { ideezaEarningOf } from "@/lib/admin/finance-data";
+import { bucketsOf, comparedOf, countWords, moneyWords, rangeOf, type Period } from "@/lib/admin/dashboard-data";
+import { ideezaEarningIn } from "@/lib/admin/books";
+import { salesDollarsIn } from "@/lib/admin/market-ledger";
 import { storiesPublishedIn } from "@/lib/admin/success-stories";
 import {
   demographyOf,
   orderOverview,
   subscriptionOverview,
-  topActiveUsers,
   userOverview,
   userTotalsOf,
-  type ActiveUser,
 } from "@/lib/admin/users-data";
+import { blogPostsOf } from "@/lib/admin/blog";
+import { topActiveUsers, type ActiveUser } from "@/lib/admin/user-management";
 import type { DayKey } from "@/lib/blog/date-range";
 import { cn } from "@/lib/utils";
 import { BarChart, Legend, SERIES, type ChartSeries } from "../dashboard/charts";
 import { DemographyCard } from "../dashboard/demography";
-import { CARD, comparedWords, DashboardHeader, Head, PAIR, PartsCard, SINCE_LAUNCH, SINCE_LAUNCH_MONTH, sum, Totals, TRIO } from "../dashboard/parts";
+import { CARD, comparisonOf, DashboardHeader, Head, PAIR, PartsCard, SINCE_LAUNCH, SINCE_LAUNCH_MONTH, Totals, TRIO } from "../dashboard/parts";
 import { periodSearch, usePeriodInAddress, useToday } from "../dashboard/period";
 import { adminHref } from "../nav";
+import { useProjectRows } from "../stories/story-parts";
 import { useStories } from "../stories/use-stories";
+import { useBlogCountSources } from "../blog/use-blog-count";
+import { useBooks, type Books } from "../finance/journal/use-journal";
+import { useAdminUsers } from "./use-admin-users";
 
 export function UsersPage() {
   const today = useToday();
   const [period, setPeriod] = usePeriodInAddress();
+  const books = useBooks();
   return (
     <Page>
       <DashboardHeader title="User Analytics" period={period} onPeriod={setPeriod} today={today} />
-      {today ? <Cards today={today} period={period} /> : <Loading />}
+      {today && books ? <Cards today={today} period={period} books={books} /> : <Loading />}
     </Page>
   );
 }
@@ -62,12 +68,16 @@ function Loading() {
 /** A link to a Users page that keeps the period you picked. */
 const usersHref = (page: string, period: Period) => `${adminHref(page ? `users/${page}` : "users")}${periodSearch(period)}`;
 
-function Cards({ today, period }: { today: DayKey; period: Period }) {
+function Cards({ today, period, books }: { today: DayKey; period: Period; books: Books }) {
   const t = React.useMemo(() => userTotalsOf(today), [today]);
   // Success stories: the stories on Success Story › Manage Stories published in the period.
   const { store: stories } = useStories();
+  const projects = useProjectRows();
   const range = React.useMemo(() => rangeOf(period, today), [period, today]);
-  const published = React.useMemo(() => (stories ? storiesPublishedIn(range.from, range.to, stories) : null), [stories, range]);
+  // Blog posts: the live blogs on the Blog page.
+  const blogs = useBlogCountSources();
+  const posts = React.useMemo(() => (blogs ? blogPostsOf(today, {}, blogs) : null), [blogs, today]);
+  const published = React.useMemo(() => (stories ? storiesPublishedIn(range.from, range.to, stories, projects) : null), [stories, projects, range]);
   return (
     <div className="flex flex-col gap-[var(--layout-gutter)]">
       <Totals
@@ -77,7 +87,7 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
           { label: "On the waitlist", value: countWords(t.waitlist), note: "Now" },
           { label: "Success stories", value: published === null ? "–" : countWords(published), note: "Published in the period" },
           { label: "Reports", value: countWords(t.reports), note: SINCE_LAUNCH },
-          { label: "Blog posts", value: countWords(t.blogPosts), note: SINCE_LAUNCH },
+          { label: "Blog posts", value: posts === null ? "–" : countWords(posts), note: SINCE_LAUNCH },
         ]}
       />
       <div className={TRIO}>
@@ -86,7 +96,7 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
         <SubscriptionCard today={today} />
       </div>
       <div className={PAIR}>
-        <CashflowCard today={today} period={period} />
+        <CashflowCard today={today} period={period} books={books} />
         <UsersDemography today={today} />
       </div>
       <TopUsersCard today={today} period={period} />
@@ -100,14 +110,15 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
 function UserOverviewCard({ today, period }: { today: DayKey; period: Period }) {
   const id = React.useId();
   const card = React.useMemo(() => userOverview(period, today), [period, today]);
-  const { against } = React.useMemo(() => comparedOf(period, today), [period, today]);
+  const c = React.useMemo(() => comparisonOf(period, today), [period, today]);
   return (
     <PartsCard
       id={id}
       title="User Overview"
       card={card}
-      against={against}
-      note={`Active: new and recurring users. ${comparedWords(against)}.`}
+      against={c.against}
+      hideChange={c.hideChange}
+      note={`Active: new and recurring users. ${c.words}.`}
       unit="users"
     />
   );
@@ -117,14 +128,15 @@ function UserOverviewCard({ today, period }: { today: DayKey; period: Period }) 
 function OrderOverviewCard({ today, period }: { today: DayKey; period: Period }) {
   const id = React.useId();
   const card = React.useMemo(() => orderOverview(period, today), [period, today]);
-  const { against } = React.useMemo(() => comparedOf(period, today), [period, today]);
+  const c = React.useMemo(() => comparisonOf(period, today), [period, today]);
   return (
     <PartsCard
       id={id}
       title="Order Overview"
       card={card}
-      against={against}
-      note={`Orders placed. ${comparedWords(against)}.`}
+      against={c.against}
+      hideChange={c.hideChange}
+      note={`Orders placed. ${c.words}.`}
       unit="orders"
       head={
         <NextLink href={usersHref("orders", period)} className={linkVariants({ size: "sm" })}>
@@ -145,24 +157,29 @@ function SubscriptionCard({ today }: { today: DayKey }) {
 // ── Money and places ─────────────────────────────────────────────────────────
 
 /** Users' sales on the marketplace beside what users paid IDEEZA (D5), per day, week or month. */
-function CashflowCard({ today, period }: { today: DayKey; period: Period }) {
+function CashflowCard({ today, period, books }: { today: DayKey; period: Period; books: Books }) {
   const id = React.useId();
   const buckets = React.useMemo(() => bucketsOf(period, today), [period, today]);
-  // IDEEZA earning is Finance Analytics' Subscription + AI Credit + Marketplace fee for the same days.
+  // IDEEZA earning is Finance Analytics' Subscription + AI Credit + Premium parts + Marketplace fee for the same days.
   const series: ChartSeries[] = React.useMemo(
     () => [
-      { label: "Users' sales", color: SERIES[0], values: valuesOf("userSales", buckets, today) },
-      { label: "IDEEZA earning", color: SERIES[1], values: buckets.map((b) => ideezaEarningOf(b.range, today)) },
+      { label: "Users' sales", color: SERIES[0], values: buckets.map((b) => salesDollarsIn(b.range, today)) },
+      { label: "IDEEZA earning", color: SERIES[1], values: buckets.map((b) => ideezaEarningIn(books, b.range)) },
     ],
-    [buckets, today],
+    [buckets, today, books],
   );
+  // The whole period's own figures, not its rounded bars added up.
+  const totals = React.useMemo(() => {
+    const { now } = comparedOf(period, today);
+    return [salesDollarsIn(now, today), ideezaEarningIn(books, now)];
+  }, [period, today, books]);
   return (
     <section aria-labelledby={id} className={CARD}>
       <Head id={id} title="Users Cashflow" />
       <div className="flex flex-col gap-3">
-        <Legend items={series.map((s) => ({ label: s.label, color: s.color, value: moneyWords(sum(s.values)) }))} />
+        <Legend items={series.map((s, i) => ({ label: s.label, color: s.color, value: moneyWords(totals[i]) }))} />
         <p className="m-0 text-sm leading-sm text-text-tertiary">
-          Users&apos; sales: what users sold on the marketplace. IDEEZA earning: what users paid IDEEZA for plans, credits and the 2.5% marketplace fee.
+          Users&apos; sales: what users sold on the marketplace. IDEEZA earning: what users paid IDEEZA for plans, credits, premium parts and the 2.5% marketplace fee.
         </p>
       </div>
       <BarChart label="Users Cashflow" buckets={buckets} series={series} money />
@@ -182,7 +199,9 @@ function UsersDemography({ today }: { today: DayKey }) {
  *  640 px card; under it each person is two lines. */
 function TopUsersCard({ today, period }: { today: DayKey; period: Period }) {
   const id = React.useId();
-  const rows = React.useMemo(() => topActiveUsers(period, today), [period, today]);
+  const { store } = useAdminUsers();
+  const blogs = useBlogCountSources();
+  const rows = React.useMemo(() => (store && blogs ? topActiveUsers(period, today, store, blogs) : []), [period, today, store, blogs]);
   return (
     // The card is its own size container: the table shows from a 640 px card.
     <section aria-labelledby={id} className={cn(CARD, "[container-type:inline-size]")}>

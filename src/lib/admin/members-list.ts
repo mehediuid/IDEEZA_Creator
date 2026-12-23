@@ -22,7 +22,6 @@ import { componentCents, splitOf, type Component, type SalaryGroup } from "./pay
 import { CRAFT_WORD, type Craft, type RoleType, type StaffMember } from "./staff";
 import {
   ADDITIONAL_PERMISSIONS,
-  ADMIN_PERMISSIONS,
   LIST_STATUS_WORD,
   approvedWords,
   nameOf,
@@ -228,9 +227,10 @@ export function isLastApproval(v: Pick<CandidateView, "approved" | "total" | "pa
 
 // ── Permissions ──────────────────────────────────────────────────────────────
 
-/** The groups a role can tick beyond its defaults (an Admin: every group; an Employee: none). */
-export function permissionGroupsOf(role: RoleType): readonly PermissionGroup[] {
-  if (role === "admin") return ADMIN_PERMISSIONS;
+/** The groups a role can tick beyond its defaults (an Admin: every group, `admin`, made from the side menu;
+ *  an Employee: none). */
+export function permissionGroupsOf(role: RoleType, admin: readonly PermissionGroup[]): readonly PermissionGroup[] {
+  if (role === "admin") return admin;
   if (role === "super-technician" || role === "technician") return ADDITIONAL_PERMISSIONS[role];
   return [];
 }
@@ -258,8 +258,8 @@ export function toggledItem(picked: readonly string[], group: string, item: Perm
 export const toggledKey = (picked: readonly string[], key: string) => (picked.includes(key) ? picked.filter((k) => k !== key) : [...picked, key]);
 
 /** Only the keys a role can hold (a role changed on Basic Info drops the others). */
-export function keptPermissions(picked: readonly string[], role: RoleType): string[] {
-  const allowed = new Set(permissionGroupsOf(role).flatMap((g) => g.items.flatMap((i) => keysOfItem(g.label, i))));
+export function keptPermissions(picked: readonly string[], role: RoleType, admin: readonly PermissionGroup[]): string[] {
+  const allowed = new Set(permissionGroupsOf(role, admin).flatMap((g) => g.items.flatMap((i) => keysOfItem(g.label, i))));
   return picked.filter((k) => allowed.has(k));
 }
 

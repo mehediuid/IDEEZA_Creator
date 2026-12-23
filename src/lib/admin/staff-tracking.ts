@@ -86,7 +86,19 @@ export type TrackingStore = {
   members: Record<string, Dated<MemberSettings>[]>;
   /** Screenshots the admin deleted: "<member>:<day>:<slot minute>". */
   deletedShots: string[];
+  /** The days someone was deactivated on Members, put on the record when it is read; never kept in it. */
+  pauses?: Readonly<Record<string, readonly Pause[]>>;
 };
+
+/** Days someone's time isn't tracked because they were deactivated (`to` null: still). */
+export type Pause = { from: DayKey; to: DayKey | null };
+export const withPauses = (s: TrackingStore, pauses: Readonly<Record<string, readonly Pause[]>>): TrackingStore => (Object.keys(pauses).length ? { ...s, pauses } : s);
+export function keptTrackingOf(s: TrackingStore): TrackingStore {
+  const out = { ...s };
+  delete out.pauses;
+  return out;
+}
+const pausedOn = (s: TrackingStore, id: string, day: DayKey) => (s.pauses?.[id] ?? []).some((p) => p.from <= day && (!p.to || day <= p.to));
 
 export const TRACKING_KEY = "ideeza:admin:members:tracking";
 export const EMPTY_TRACKING: TrackingStore = { v: 1, org: [], members: {}, deletedShots: [] };
@@ -164,5 +176,8 @@ export const shotKey = (id: string, day: DayKey, slotFrom: number) => `${id}:${d
 export const withoutShot = (s: TrackingStore, key: string): TrackingStore => (s.deletedShots.includes(key) ? s : { ...s, deletedShots: [...s.deletedShots, key] });
 export const withShot = (s: TrackingStore, key: string): TrackingStore => ({ ...s, deletedShots: s.deletedShots.filter((k) => k !== key) });
 
-/** Is the tracker recording someone on a day (their own switch). */
-export const isTrackedOn = (s: TrackingStore, id: string, day: DayKey) => memberSettingsOn(s, id, day).tracking;
+/** Is the tracker recording someone on a day: their own switch is on and they weren't deactivated. */
+export const isTrackedOn = (s: TrackingStore, id: string, day: DayKey) => memberSettingsOn(s, id, day).tracking && !pausedOn(s, id, day);
+/** Has someone any day the tracker didn't record (their switch off, or deactivated)? */
+export const hasUntrackedDays = (s: TrackingStore, id: string) => (s.members[id] ?? []).some((d) => !d.value.tracking) || !!s.pauses?.[id]?.length;
+export const anyUntrackedDays = (s: TrackingStore) => Object.keys({ ...s.members, ...s.pauses }).some((id) => hasUntrackedDays(s, id));

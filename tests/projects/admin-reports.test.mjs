@@ -12,7 +12,7 @@ const P = await import("../../.tmp-test/lib/people/reports.js");
 const RISK = await import("../../.tmp-test/lib/messages/risk.js");
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
 
-const TODAY = "2026-12-17";
+const TODAY = "2026-12-23";
 const rowsOf = (store = R.EMPTY_REPORTS, today = TODAY) => R.reportsOf(store, today);
 const byId = (rows, id) => rows.find((c) => c.id === id);
 const one = (rows, pred) => {
@@ -20,11 +20,11 @@ const one = (rows, pred) => {
   assert.ok(c, "a sample like that exists");
   return c;
 };
-const NOW = Date.UTC(2026, 11, 17, 10);
+const NOW = Date.parse("2026-12-24T09:00:00Z");
 
 test("REP-1 the samples are the creator side's own things, reported by people on User Management", () => {
   const rows = rowsOf();
-  assert.equal(rows.length, 24);
+  assert.equal(rows.length, 25);
   assert.equal(new Set(rows.map((c) => c.id)).size, rows.length, "one row each");
   for (const s of R.SOURCES) assert.ok(rows.some((c) => c.source === s), `a reported ${s}`);
   for (const s of R.STATUSES) assert.ok(rows.some((c) => c.status === s), `a ${s} sample`);

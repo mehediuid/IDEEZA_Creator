@@ -1,19 +1,21 @@
 // Members Manage: the work IDEEZA's staff track their time on — each team's projects, and the tasks in them
 // (Figma Super Admin V2 › Members Manage › Projects, Tasks; a member's Time Sheet and Task List).
 //
-// Prototype only. Every team works through its projects one after another from the day its first member
-// joined. Each person works through their own tasks one after another: a task takes a number of hours of
+// Prototype only. Every team works through its projects one after another from the day it was made. Each person works through their own tasks one after another: a task takes a number of hours of
 // tracked time (half a day to a week's worth), and the next starts the moment it's done — so a day can hold
 // the end of one task and the start of the next, and a task's Time Worked is exactly the tracked time spent
-// on it (work-day.ts gives the days). A task belongs to the team project that was running when it started.
-// Each person also has their next task waiting (To Do). A task finished today is In Review; before that,
+// on it (work-day.ts gives the days). A task belongs to the project the team they were in then was running.
+// Each person also has their next task waiting (To Do), made when the one before it was started. The people are
+// Payroll's, with the admin's hires, removals and changes when their world is given; ids come from the team and
+// the person, so none of those renumbers anyone else's work. A task finished today is In Review; before that,
 // Completed. Some tasks also list the team's manager as an assignee (they review it), with no time of their
 // own on it. Relative imports only (node:test loads this).
 
 import { addDays, dateOf, type DayKey } from "../blog/date-range";
-import { LAUNCH, unit } from "./dashboard-data";
-import { monthKeyOf, monthStartOf, shiftMonthKey, type MonthKey } from "./payroll";
-import { staffOn, workAreaOf, type SampleTeam, type StaffMember } from "./staff";
+import { unit } from "./dashboard-data";
+import { BASE_WORLD, monthKeyOf, monthStartOf, shiftMonthKey, type MonthKey, type World } from "./payroll";
+import type { WorkStore } from "./staff-edits";
+import { staffOn, workAreaOf, type SampleTeam, type StaffMember, type StaffWorld } from "./staff";
 import { WORKED_MINUTES, dayPlanOf, workDayOf, workKindOf, type WorkDay } from "./work-day";
 
 // ── Words ────────────────────────────────────────────────────────────────────
@@ -103,22 +105,15 @@ export type StaffProject = {
   attachments: number;
 };
 
-/** A team's first day: its first member's. */
-function teamStartOf(team: SampleTeam, members: StaffMember[]): DayKey {
-  const joined = members.filter((m) => m.team === team.id).map((m) => m.joined);
-  const first = joined.length ? joined.reduce((a, b) => (a < b ? a : b)) : LAUNCH;
-  return first < LAUNCH ? LAUNCH : first;
-}
-
 const describe = (name: string, category: string) =>
   `${name}: ${category === "PCB" || category === "Code" || category === "3D Module" ? "work on creators' builds and IDEEZA's own library" : "the team's work for this stretch"}, in tasks the team tracks its time on.`;
 
 /** A team's projects from its first day to a month past today: each 4 to 9 weeks, a few days apart. */
-function teamProjectsOf(team: SampleTeam, members: StaffMember[], today: DayKey): StaffProject[] {
+function teamProjectsOf(team: SampleTeam, staff: StaffWorld, today: DayKey): StaffProject[] {
   const kind = team.craft ?? workKindOf({ crafts: [], department: team.department });
   const kit = kitOf(kind);
   const out: StaffProject[] = [];
-  let start = teamStartOf(team, members);
+  let start = team.createdOn;
   const horizon = addDays(today, 40);
   for (let i = 0; start <= horizon; i += 1) {
     const word = `${team.id}:${i}`;
@@ -126,6 +121,8 @@ function teamProjectsOf(team: SampleTeam, members: StaffMember[], today: DayKey)
     const due = addDays(start, length);
     const name = kit.projects[(i + Math.floor(unit(`proj-name:${team.id}`) * kit.projects.length)) % kit.projects.length];
     const category = pick(kit.categories, `proj-cat:${word}`);
+    const planned = addDays(start, -3 - Math.floor(unit(`proj-made:${word}`) * 7));
+    const createdOn = planned < team.createdOn ? team.createdOn : planned;
     out.push({
       id: "",
       name,
@@ -135,8 +132,8 @@ function teamProjectsOf(team: SampleTeam, members: StaffMember[], today: DayKey)
       start,
       due,
       finished: null,
-      createdOn: addDays(start, -3 - Math.floor(unit(`proj-made:${word}`) * 7)),
-      createdBy: team.manager,
+      createdOn,
+      createdBy: staff.managerOn(team.id, createdOn),
       priority: (["low", "medium", "high"] as Priority[])[Math.min(2, Math.floor(unit(`proj-pri:${word}`) * 3))],
       attachments: Math.floor(unit(`proj-files:${word}`) * 4),
     });
@@ -176,13 +173,13 @@ export type DayBlock = { task: string; from: number; to: number; minutes: number
  *  they joined. */
 type Track = { days: DayKey[]; starts: number[]; total: number };
 
-function trackOf(m: StaffMember, until: DayKey): Track {
+function trackOf(m: StaffMember, until: DayKey, w: World): Track {
   const days: DayKey[] = [];
   const starts: number[] = [];
   let total = 0;
   const end = m.left && m.left < until ? m.left : until;
   for (let d = m.joined; d <= end; d = addDays(d, 1)) {
-    const plan = dayPlanOf(m.id, d);
+    const plan = dayPlanOf(m.id, d, w);
     if (!plan || plan.kind === "leave") continue;
     days.push(d);
     starts.push(total);
@@ -218,6 +215,9 @@ function workdaysAfter(day: DayKey, n: number): DayKey {
 
 export type WorkBook = {
   today: DayKey;
+  /** Payroll's world the people come from. */
+  world: World;
+  staff: StaffWorld;
   teams: SampleTeam[];
   members: StaffMember[];
   projects: StaffProject[];
@@ -230,23 +230,22 @@ export type WorkBook = {
   trackOf: Map<string, Track>;
 };
 
-function buildBook(today: DayKey): WorkBook {
-  const staff = staffOn(today);
+function buildBook(today: DayKey, w: World): WorkBook {
+  const staff = staffOn(today, w);
   const members = staff.members;
   const teams = staff.teams;
-  const teamProjects = new Map(teams.map((t) => [t.id, teamProjectsOf(t, members, today)]));
+  const teamProjects = new Map(teams.map((t) => [t.id, teamProjectsOf(t, staff, today)]));
   const projectOn = (team: string, day: DayKey) => {
     const list = teamProjects.get(team) ?? [];
     return list.find((p) => p.start <= day && day <= addDays(p.due, 7)) ?? list.filter((p) => p.start <= day).pop() ?? list[0];
   };
-  const managerOf = new Map(teams.map((t) => [t.id, t.manager]));
 
   const drafts: StaffTask[] = [];
   const tracks = new Map<string, Track>();
   const chains = new Map<string, StaffTask[]>();
   for (const m of members) {
-    if (!m.team) continue;
-    const t = trackOf(m, today);
+    if (!m.team || m.joined > today) continue;
+    const t = trackOf(m, today, w);
     tracks.set(m.id, t);
     const kind = workKindOf(m);
     const kit = kitOf(kind);
@@ -254,6 +253,7 @@ function buildBook(today: DayKey): WorkBook {
     // Tasks until the one that runs past today's last minute, then the next one waiting.
     const stillHere = !m.left || m.left >= today;
     let pos = 0;
+    let before = m.joined;
     for (let k = 0; ; k += 1) {
       const word = `${m.id}:${k}`;
       // Most tasks take half a day to four days, in quarter hours; one in twenty is a big one of a week or more
@@ -269,26 +269,29 @@ function buildBook(today: DayKey): WorkBook {
       if (!stillHere && pos + effort > t.total) effort = t.total - pos;
       const done = pos + effort <= t.total;
       const day = waiting ? addDays(today, 1) : (startDay as DayKey);
-      const project = projectOn(m.team, day);
+      // The team they were in when it started (their team now for the one waiting).
+      const team = (waiting ? null : staff.teamOn(m.id, day)) ?? m.team;
+      const project = projectOn(team, day);
       if (!project) break;
       const endDay = done ? dayAt(t, pos + effort - 1) : null;
       const plannedDays = Math.max(1, Math.ceil((effort / WORKED_MINUTES.full) * (0.85 + 0.7 * unit(`slack:${word}`))));
-      const manager = managerOf.get(m.team) ?? m.id;
+      // Made when the task before it was started; the first on their first day.
+      const createdOn = before;
+      // Before their team had someone to run it, they made their own.
+      const lead = staff.managerOn(team, createdOn);
+      const manager = (staff.byId.get(lead)?.joined ?? "9999") <= createdOn ? lead : m.id;
       const reviewed = manager !== m.id && unit(`review:${word}`) < 0.22;
       chain.push({
-        id: "",
+        id: `IDZSP-${Number(m.id.slice(4))}${String(k + 1).padStart(3, "0")}`,
         name: pick(kit.tasks, `task-name:${word}`),
         category: pick(kit.taskCategory, `task-cat:${word}`),
         description: "",
         project: `${project.team}#${project.start}`,
-        team: m.team,
+        team,
         owner: m.id,
         assignees: reviewed ? [m.id, manager] : [m.id],
         priority: unit(`task-pri:${word}`) < 0.3 ? "high" : unit(`task-pri:${word}`) < 0.75 ? "medium" : "low",
-        createdOn: (() => {
-          const made = waiting ? addDays(today, -1 - Math.floor(unit(`made:${word}`) * 4)) : addDays(day, -Math.floor(unit(`made:${word}`) * 5));
-          return made < m.joined ? m.joined : made;
-        })(),
+        createdOn,
         createdBy: manager,
         started: waiting ? null : day,
         finished: endDay,
@@ -298,20 +301,20 @@ function buildBook(today: DayKey): WorkBook {
         attachments: unit(`task-files:${word}`) < 0.3 ? 1 + Math.floor(unit(`task-files-n:${word}`) * 3) : 0,
       });
       if (waiting) break;
+      before = day;
       pos += effort;
     }
     chains.set(m.id, chain);
     drafts.push(...chain);
   }
 
-  // Number projects and tasks in the order they were made.
+  // A project's number is its team's place and its own place in the team's run.
+  teams.forEach((t, n) => (teamProjects.get(t.id) ?? []).forEach((p, i) => (p.id = `PRJ-${String(n + 1).padStart(2, "0")}${String(i + 1).padStart(2, "0")}`)));
   const projects = [...teamProjects.values()].flat().sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : a.team < b.team ? -1 : 1));
-  projects.forEach((p, i) => (p.id = `PRJ-${String(i + 1).padStart(4, "0")}`));
   const projectKey = new Map(projects.map((p) => [`${p.team}#${p.start}`, p.id]));
   drafts.sort((a, b) => (a.createdOn < b.createdOn ? -1 : a.createdOn > b.createdOn ? 1 : a.owner < b.owner ? -1 : a.owner > b.owner ? 1 : a.from - b.from));
   const projectById = new Map(projects.map((p) => [p.id, p]));
-  drafts.forEach((t, i) => {
-    t.id = `IDZSP-${i + 1}`;
+  drafts.forEach((t) => {
     t.project = projectKey.get(t.project) ?? t.project;
     t.description = `${t.name} for ${projectById.get(t.project)?.name ?? "the project"}.`;
   });
@@ -330,14 +333,16 @@ function buildBook(today: DayKey): WorkBook {
     if (!nextStarted || !list.length) continue;
     if (list.every((t) => t.finished)) p.finished = list.map((t) => t.finished as DayKey).reduce((a, b) => (a > b ? a : b));
   }
-  return { today, teams, members, projects, tasks: drafts, byId, projectById, tasksOfProject, chainOf: chains, trackOf: tracks };
+  return { today, world: w, staff, teams, members, projects, tasks: drafts, byId, projectById, tasksOfProject, chainOf: chains, trackOf: tracks };
 }
 
-let book: WorkBook | null = null;
-/** Everyone's projects and tasks as of today (made once per day: a few thousand tasks). */
-export function workBookOf(today: DayKey): WorkBook {
-  if (book && book.today === today) return book;
-  book = buildBook(today);
+const books = new WeakMap<World, WorkBook>();
+/** Everyone's projects and tasks as of today (made once per day and world: a few thousand tasks). */
+export function workBookOf(today: DayKey, w: World = BASE_WORLD): WorkBook {
+  const hit = books.get(w);
+  if (hit && hit.today === today) return hit;
+  const book = buildBook(today, w);
+  books.set(w, book);
   return book;
 }
 
@@ -425,7 +430,7 @@ export function workLogOf(b: WorkBook, t: StaffTask, upTo: DayKey = b.today, now
   const out: { day: DayKey; minutes: number; from: number; to: number }[] = [];
   const end = t.finished && t.finished < upTo ? t.finished : upTo;
   for (let d = t.started; d <= end; d = addDays(d, 1)) {
-    const w = workDayOf(t.owner, d);
+    const w = workDayOf(t.owner, d, b.world);
     if (!w) continue;
     const cut = d === b.today && now !== undefined ? now : Infinity;
     const blocks = timeSheetOf(b, w)
@@ -488,13 +493,77 @@ export function notesOf(b: WorkBook, t: StaffTask, now?: number): TaskNote[] {
 
 // ── Months, for the Analytics page ───────────────────────────────────────────
 
+/** A task as Tasks shows it: a sample with the admin's changes on it, or one made there. */
+export type LiveTask = {
+  id: string;
+  name: string;
+  assignees: string[];
+  /** Whose work it counts as: its owner, or the first person the admin assigned it to. */
+  owner: string | null;
+  status: TaskStatus;
+  createdOn: DayKey;
+  due: DayKey | null;
+  /** The status the admin gave it and the day it counts from (null: it follows the work). */
+  set: { status: TaskStatus; from: DayKey } | null;
+  sample: StaffTask | null;
+};
+
+const liveTasks = new WeakMap<WorkBook, { edits: WorkStore["tasks"] | null; list: LiveTask[] }>();
+/** Every task with the admin's changes (Tasks' record): the Dashboard, Analytics and the profiles count
+ *  these, so they agree with Tasks. */
+export function tasksIn(b: WorkBook, work: WorkStore | null = null): LiveTask[] {
+  const record = work?.tasks ?? null;
+  const hit = liveTasks.get(b);
+  if (hit && hit.edits === record) return hit.list;
+  const list: LiveTask[] = b.tasks.map((t) => {
+    const e = record?.edits[t.id];
+    return {
+      id: t.id,
+      name: e?.name ?? t.name,
+      assignees: e?.assignees ?? t.assignees,
+      owner: e?.assignees ? (e.assignees[0] ?? null) : t.owner,
+      status: e?.status ?? taskStatusOf(t, b.today),
+      createdOn: t.createdOn,
+      due: e?.due !== undefined ? e.due : t.due,
+      set: e?.status ? { status: e.status, from: e.statusOn ?? b.today } : null,
+      sample: t,
+    };
+  });
+  for (const t of record?.added ?? [])
+    list.push({
+      id: t.id,
+      name: t.name,
+      assignees: t.assignees,
+      owner: t.assignees[0] ?? null,
+      status: t.status,
+      createdOn: t.createdOn,
+      due: t.due,
+      set: { status: t.status, from: t.statusOn ?? t.createdOn },
+      sample: null,
+    });
+  liveTasks.set(b, { edits: record, list });
+  return list;
+}
+
+/** Where a task stood at the end of a day, and the day it was done. A sample finished today is still In
+ *  Review (as on Tasks): it is done from tomorrow; one the admin marked Completed is done that day. */
+function stoodOn(t: LiveTask, day: DayKey, today: DayKey): { status: TaskStatus; doneOn: DayKey | null } {
+  if (t.set && t.set.from <= day) return { status: t.set.status, doneOn: t.set.status === "done" ? t.set.from : null };
+  const s = t.sample;
+  if (!s) return { status: "todo", doneOn: null };
+  if (s.finished && s.finished <= day) return s.finished < today ? { status: "done", doneOn: s.finished } : { status: "review", doneOn: null };
+  return { status: s.started && s.started <= day ? "progress" : "todo", doneOn: null };
+}
+
 /** Tasks made and finished between two days. */
-export function taskCountsOf(b: WorkBook, from: DayKey, to: DayKey): { created: number; completed: number } {
+export function taskCountsOf(b: WorkBook, from: DayKey, to: DayKey, work: WorkStore | null = null): { created: number; completed: number } {
+  const end = to < b.today ? to : b.today;
   let created = 0;
   let completed = 0;
-  for (const t of b.tasks) {
-    if (t.createdOn >= from && t.createdOn <= to) created += 1;
-    if (t.finished && t.finished >= from && t.finished <= to && t.finished < b.today) completed += 1;
+  for (const t of tasksIn(b, work)) {
+    if (t.createdOn >= from && t.createdOn <= end) created += 1;
+    const { doneOn } = stoodOn(t, end, b.today);
+    if (doneOn && doneOn >= from) completed += 1;
   }
   return { created, completed };
 }
@@ -504,22 +573,21 @@ export { monthKeyOf, monthStartOf, workAreaOf };
 
 // ── The Dashboard's task cards ───────────────────────────────────────────────
 
-/** Tasks by where they stood at the end of a span (today at the latest): finished in it, in progress (on
- *  time or past their due date) and waiting to start — Technician Activity counts the technicians' tasks,
+/** Tasks by where they stood at the end of a span (today at the latest): finished in it, in progress or in
+ *  review, past their due date, and waiting to start — Technician Activity counts the technicians' tasks,
  *  Task Completion Rate everyone's. */
-export function taskStatesOf(b: WorkBook, from: DayKey, to: DayKey, technicians: boolean): { done: number; progress: number; overdue: number; waiting: number } {
+export function taskStatesOf(b: WorkBook, from: DayKey, to: DayKey, technicians: boolean, work: WorkStore | null = null): { done: number; progress: number; overdue: number; waiting: number } {
   const end = to < b.today ? to : b.today;
   const tech = technicians ? new Set(b.members.filter((m) => m.roleType === "technician" || m.roleType === "super-technician").map((m) => m.id)) : null;
   const out = { done: 0, progress: 0, overdue: 0, waiting: 0 };
-  for (const t of b.tasks) {
-    if (tech && !tech.has(t.owner)) continue;
+  for (const t of tasksIn(b, work)) {
+    if (tech && !(t.owner && tech.has(t.owner))) continue;
     if (t.createdOn > end) continue;
-    if (t.finished && t.finished <= end) {
-      if (t.finished >= from) out.done += 1;
-      continue;
-    }
-    if (!t.started || t.started > end) out.waiting += 1;
-    else if (t.due < end) out.overdue += 1;
+    const { status, doneOn } = stoodOn(t, end, b.today);
+    if (status === "done") {
+      if (doneOn && doneOn >= from) out.done += 1;
+    } else if (status === "todo") out.waiting += 1;
+    else if (status === "progress" && t.due && t.due < end) out.overdue += 1;
     else out.progress += 1;
   }
   return out;

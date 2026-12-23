@@ -21,16 +21,18 @@
 //   that wait for you), or IDEEZA's books.
 //
 // Prototype only: the hand-made entries are kept in this browser under ideeza:admin:journal, with a few
-// samples until the admin changes something. They show in the Journal and in Finance Analytics' Recent
-// Journal Entry; the Analytics figures come from the sample books alone.
+// samples until the admin changes something. Every money figure on Finance Analytics, the Dashboard and
+// User Analytics is added up from these entries (lib/admin/books.ts), so posting one moves them all.
 //
 // Relative imports only (node:test loads this).
 
 import { addDays, dateOf, dayKey, isDayKey, type DayKey, type DayRange } from "../blog/date-range";
 import { LAUNCH } from "./dashboard-data";
-import { CASH, PAYROLL_PAYEE, bookedOn, entryTotalOf, type JournalLine, type JournalType } from "./finance-data";
+import { CASH, PAYROLL_PAYEE, SALARIES_PAYABLE, bookedOn, entryTotalOf, payrollDueOf, type BookedEntry, type JournalLine, type JournalType } from "./finance-data";
+import { fundingOf, type Funding } from "./funding";
 import { ACCOUNTS_PAYABLE, ACCOUNTS_RECEIVABLE, CASHBACK_ACCOUNT, VAT_ACCOUNT } from "./accounts";
 import { dollarsOf } from "./payers";
+import type { World } from "./payroll";
 
 export type { JournalLine, JournalType };
 export { CASH, entryTotalOf };
@@ -488,14 +490,14 @@ export type Entry = {
 const yearOf = (k: DayKey) => k.slice(0, 4);
 const numberWords = (type: JournalType, year: string, n: number) => `${PREFIX[type]}-${year}-${String(n).padStart(4, "0")}`;
 
-let booked: { today: DayKey; days: { day: DayKey; entries: ReturnType<typeof bookedOn> }[] } | null = null;
+let booked: { today: DayKey; w: World | undefined; days: { day: DayKey; entries: ReturnType<typeof bookedOn> }[] } | null = null;
 
-/** The books' entries from launch to today (worked out once a day). */
-function bookedSince(today: DayKey) {
-  if (booked?.today === today) return booked.days;
+/** The books' entries from launch to today (worked out once a day, and again when Payroll changes). */
+function bookedSince(today: DayKey, w?: World) {
+  if (booked?.today === today && booked.w === w) return booked.days;
   const days: { day: DayKey; entries: ReturnType<typeof bookedOn> }[] = [];
-  for (let d = LAUNCH; d <= today; d = addDays(d, 1)) days.push({ day: d, entries: bookedOn(d, today) });
-  booked = { today, days };
+  for (let d = LAUNCH; d <= today; d = addDays(d, 1)) days.push({ day: d, entries: bookedOn(d, today, w) });
+  booked = { today, w, days };
   return days;
 }
 
@@ -503,11 +505,17 @@ const postedDayOf = (s: StoredEntry) => (s.postedAt ? dayKey(s.postedAt) : null)
 /** A hand-made entry's own number, typed in its form. */
 const typedNumberOf = (s: StoredEntry) => (s.form?.kind === "journal" && s.form.number.trim() ? s.form.number.trim().toUpperCase() : null);
 
+/** A month's payroll the admin generated: the day, what its payslips come to, and the entries its payments
+ *  posted (payroll-actions.ts generatedMonthsOf). */
+export type GeneratedMonth = { day: DayKey; count: number; gross: number; net: number; payments: ReadonlySet<string> };
+
 /** Every entry, newest first: the books' and the hand-made ones, numbered in one sequence per type and
  *  year (the books' in booking order, the hand-made ones in the order they were posted). A month whose
- *  payroll the admin generated in Payroll (`generated`) is paid payslip by payslip there, so the books'
- *  own month-end salaries for it are left out. */
-export function journalOf(store: JournalStore, today: DayKey, generated?: ReadonlySet<string>): Entry[] {
+ *  payroll the admin generated in Payroll (`generated`) is booked once, on that day, as salaries payable,
+ *  and each payslip paid there clears its part, so the books' own month-end salaries for it are left out;
+ *  the others are those of `w`, Payroll's people as the admin has them (left out: the samples). `funding`
+ *  is what investors and token buyers paid (left out: the samples'). */
+export function journalOf(store: JournalStore, today: DayKey, generated?: ReadonlyMap<string, GeneratedMonth>, w?: World, funding: Funding = fundingOf(today)): Entry[] {
   // The hand-made entries posted without a typed number, per type and year, in posting order.
   const queue = new Map<string, StoredEntry[]>();
   for (const s of store.entries) {
@@ -535,14 +543,20 @@ export function journalOf(store: JournalStore, today: DayKey, generated?: Readon
     });
   };
 
-  for (const { day, entries } of bookedSince(today)) {
-    entries.forEach((b, i) => {
-      if (generated?.has(day.slice(0, 7)) && b.name === PAYROLL_PAYEE) return;
+  const dueOn = new Map<DayKey, [string, BookedEntry][]>();
+  const payments = new Set<string>();
+  generated?.forEach((g, m) => {
+    g.payments.forEach((id) => payments.add(id));
+    if (g.gross > 0) dueOn.set(g.day, [...(dueOn.get(g.day) ?? []), [`b-${g.day}-payroll-${m}`, payrollDueOf(`${m}-01`, g)]]);
+  });
+
+  for (const { day, entries } of bookedSince(today, w)) {
+    const book = (b: BookedEntry, id: string) => {
       const k = `${b.type}|${yearOf(day)}`;
       const g = (booksCount.get(k) ?? 0) + 1;
       booksCount.set(k, g);
       out.push({
-        id: `b-${day}-${i}`,
+        id,
         type: b.type,
         day,
         number: numberWords(b.type, yearOf(day), g + (handNumbered.get(k) ?? 0)),
@@ -563,13 +577,20 @@ export function journalOf(store: JournalStore, today: DayKey, generated?: Readon
         reverses: null,
         form: null,
       });
+    };
+    entries.forEach((b, i) => {
+      if (!(generated?.has(day.slice(0, 7)) && b.name === PAYROLL_PAYEE)) book(b, `b-${day}-${i}`);
     });
+    funding.get(day)?.forEach((b, i) => book(b, `b-${day}-funding-${i}`));
+    dueOn.get(day)?.forEach(([id, b]) => book(b, id));
     giveHandNumbers(day);
   }
 
   const handEntries: Entry[] = store.entries.map((s) => {
     const made = s.reversal ? { name: s.reversal.name, lines: s.reversal.lines } : s.form ? linesOfForm(s.form) : { name: "", lines: [] };
     const day = s.reversal ? s.reversal.day : s.form?.date || dayKey(s.savedAt);
+    // A payslip's payment clears what its payroll booked as owed (one kept from before said the cost again).
+    if (payments.has(s.id)) made.lines = made.lines.map((l) => (l.account === "Payroll expenses" ? { ...l, account: SALARIES_PAYABLE } : l));
     return {
       id: s.id,
       type: s.type,
@@ -941,15 +962,18 @@ export function reversalProblemOf(day: DayKey | "", reason: ReversalReason | nul
 
 const at = (day: DayKey, h: number, m: number) => dateOf(day).getTime() + (h * 60 + m) * 60_000;
 
-/** The samples until the admin changes something (relative to today): a posted month-end journal entry,
- *  an internet bill posted twice and the second reversed, an Admin's entry waiting for approval, and an
- *  Admin's draft. */
+/** The samples until the admin changes something (relative to today): an internet bill posted twice and the
+ *  second reversed, an Admin's entry waiting for approval, and an Admin's draft (the last two in the month
+ *  that is open, so they can still be posted). */
 export function sampleEntries(today: DayKey): StoredEntry[] {
   const lastMonthEnd = lockDayOf(today);
   const billDay = addDays(today, -15);
   const reverseDay = addDays(today, -14);
-  const pendingDay = addDays(today, -1);
-  const draftDay = addDays(today, -2);
+  const open = addDays(lastMonthEnd, 1);
+  const pendingDay = addDays(today, -1) < open ? open : addDays(today, -1);
+  const draftDay = addDays(today, -2) < open ? open : addDays(today, -2);
+  /** The hour an Admin wrote theirs: just after midnight when that is today, so it isn't later than now. */
+  const hour = (day: DayKey, h: number) => (day === today ? 0 : h);
   const month = dateOf(lastMonthEnd).toLocaleDateString("en-US", { month: "long" });
   const internet: ExpenseForm = {
     kind: "expense",
@@ -966,27 +990,6 @@ export function sampleEntries(today: DayKey): StoredEntry[] {
   const base = { submittedAt: null, rejected: null, reversal: null } as const;
   const twice: StoredEntry = { ...base, id: "s-internet-2", type: "Expense", state: "posted", maker: "super-admin", createdAt: at(billDay, 10, 7), savedAt: at(billDay, 10, 7), postedAt: at(billDay, 10, 7), form: internet };
   return [
-    {
-      ...base,
-      id: "s-depreciation",
-      type: "Journal",
-      state: "posted",
-      maker: "super-admin",
-      createdAt: at(lastMonthEnd, 17, 10),
-      savedAt: at(lastMonthEnd, 17, 10),
-      postedAt: at(lastMonthEnd, 17, 10),
-      form: {
-        kind: "journal",
-        date: lastMonthEnd,
-        number: "",
-        lines: [
-          { account: "Depreciation", debit: "350.00", credit: "", description: `Office equipment, ${month}`, counterparty: null },
-          { account: "Accumulated Depreciation on PPE", debit: "", credit: "350.00", description: `Office equipment, ${month}`, counterparty: null },
-        ],
-        memo: `A month of the office equipment's three-year life (${month}).`,
-        files: [],
-      },
-    },
     { ...base, id: "s-internet-1", type: "Expense", state: "posted", maker: "super-admin", createdAt: at(billDay, 10, 5), savedAt: at(billDay, 10, 5), postedAt: at(billDay, 10, 5), form: internet },
     twice,
     {
@@ -1014,9 +1017,9 @@ export function sampleEntries(today: DayKey): StoredEntry[] {
       type: "Journal",
       state: "pending",
       maker: "admin",
-      createdAt: at(pendingDay, 15, 2),
-      savedAt: at(pendingDay, 15, 20),
-      submittedAt: at(pendingDay, 15, 20),
+      createdAt: at(pendingDay, hour(pendingDay, 15), 2),
+      savedAt: at(pendingDay, hour(pendingDay, 15), 20),
+      submittedAt: at(pendingDay, hour(pendingDay, 15), 20),
       postedAt: null,
       form: {
         kind: "journal",
@@ -1036,8 +1039,8 @@ export function sampleEntries(today: DayKey): StoredEntry[] {
       type: "Journal",
       state: "draft",
       maker: "admin",
-      createdAt: at(draftDay, 11, 25),
-      savedAt: at(draftDay, 11, 40),
+      createdAt: at(draftDay, hour(draftDay, 11), 25),
+      savedAt: at(draftDay, hour(draftDay, 11), 40),
       postedAt: null,
       form: {
         kind: "journal",
@@ -1160,5 +1163,6 @@ export function journalStoreOf(raw: unknown, today: DayKey): JournalStore {
       reversal,
     });
   }
-  return { v: 1, entries };
+  // The first samples said a month of depreciation by hand; the books record it every month now.
+  return { v: 1, entries: entries.filter((e) => e.id !== "s-depreciation" && e.reversal?.of !== "s-depreciation") };
 }

@@ -21,7 +21,7 @@
 import { dayKey, type DayKey } from "../blog/date-range";
 import type { Network } from "../brief/types";
 import { demoHex } from "../wallet/demo-wallet";
-import { idzContractOf, IDZ_TOKEN } from "../wallet/idz";
+import { ledgerOf } from "./market-ledger";
 import { EMPTY_PROJECTS, projectsOf } from "./projects";
 
 export const NETWORKS_KEY = "ideeza:admin:networks";
@@ -62,7 +62,12 @@ export type ChainNetwork = {
   /** The creator side's own network when it is one of the two it mints on. */
   creatorNetwork: Network | null;
   sample: boolean;
+  /** When the admin had it Inactive: [from, until], the last one open (null) while it is. */
+  offs?: OffTime[];
 };
+/** A time something was held: from, and until when (null = still). */
+export type OffTime = [number, number | null];
+export const inOffTime = (offs: readonly OffTime[] | undefined, at: number) => !!offs?.some(([from, to]) => at >= from && (to === null || at < to));
 
 const tokensFor = (net: string, list: readonly [string, string][]): Erc20[] =>
   list.map(([name, symbol]) => ({ id: `${net}:${symbol}`, name, symbol, address: addressOf(`${net}:erc20:${symbol}`) }));
@@ -178,11 +183,15 @@ export const SAMPLE_NETWORKS: readonly ChainNetwork[] = [
 
 /** IDEEZA's own token on a network (the details page's "IDEEZA Token" table and its popup). */
 export type IdeezaToken = { id: string; name: string; symbol: string; description: string; contract: string; link: string };
-export const IDZ_DESCRIPTION =
-  "IDZ is IDEEZA's own token. Creators buy AI credits and plans with it, stake it, and earn it from referrals; IDEEZA pays creators in it when they withdraw.";
-export function ideezaTokensOf(n: ChainNetwork): IdeezaToken[] {
-  const contract = n.creatorNetwork ? idzContractOf(n.creatorNetwork) : addressOf(`${n.id}:idz`);
-  return [{ id: `${n.id}:idz`, name: IDZ_TOKEN.name, symbol: IDZ_TOKEN.symbol, description: IDZ_DESCRIPTION, contract, link: `${n.explorer.url.replace(/\/+$/, "")}/token/${contract}` }];
+/** IDEEZA's coins on a network: the $IDZ Token page's own rows there (tokens.ts coinsOf), none where it has no
+ *  coin. */
+export function ideezaTokensOf(
+  n: ChainNetwork,
+  coins: readonly { id: string; name: string; symbol: string; description: string; networkId: string; contract: string }[],
+): IdeezaToken[] {
+  return coins
+    .filter((c) => c.networkId === n.id)
+    .map((c) => ({ id: c.id, name: c.name, symbol: c.symbol, description: c.description, contract: c.contract, link: `${n.explorer.url.replace(/\/+$/, "")}/token/${c.contract}` }));
 }
 
 export type NetworksStore = { v: 1; saved: Record<string, ChainNetwork>; deleted: string[] };
@@ -218,7 +227,21 @@ export const withoutNetwork = (s: NetworksStore, id: string): NetworksStore => {
   delete saved[id];
   return { ...s, saved, deleted: SAMPLE_NETWORKS.some((n) => n.id === id) ? [...s.deleted, id] : s.deleted };
 };
-export const withNetworkStatus = (s: NetworksStore, n: ChainNetwork, status: NetworkStatus) => withNetwork(s, { ...n, status });
+/** Make a network Active or Inactive from `now` on. */
+export function withNetworkStatus(s: NetworksStore, n: ChainNetwork, status: NetworkStatus, now: number = Date.now()): NetworksStore {
+  if (status === n.status) return withNetwork(s, n);
+  const past = (n.offs ?? []).map(([from, to]): OffTime => [from, to ?? now]);
+  return withNetwork(s, { ...n, status, offs: status === "inactive" ? [...past, [now, null]] : past });
+}
+/** The one reason anything that acts on a network is held: it is Inactive (or gone); null when it can act. */
+export function networkHoldOf(rows: readonly ChainNetwork[], id: string): string | null {
+  const n = networkById(rows, id);
+  if (!n) return "Its blockchain isn't on Blockchain Network any more.";
+  return n.status === "active" ? null : `${n.name} is inactive on Blockchain Network.`;
+}
+/** Each network's held times, for what runs on it (an ICO campaign stops selling while its network is off). */
+export const offTimesOf = (rows: readonly ChainNetwork[]): Record<string, OffTime[]> =>
+  Object.fromEntries(rows.filter((n) => n.offs?.length).map((n) => [n.id, n.offs as OffTime[]]));
 
 // ── The network form (Create / Edit) ─────────────────────────────────────────
 
@@ -337,6 +360,7 @@ export function networkOfDraft(d: NetworkDraft, prev: ChainNetwork | null, now: 
     createdAt: prev?.createdAt ?? now,
     creatorNetwork: prev?.creatorNetwork ?? null,
     sample: prev?.sample ?? false,
+    ...(prev?.offs ? { offs: prev.offs } : {}),
   };
 }
 
@@ -517,14 +541,43 @@ export const withoutCollection = (s: CollectionsStore, id: string): CollectionsS
   return { ...s, saved, deleted: SAMPLE_COLLECTIONS.some((c) => c.id === id) ? [...s.deleted, id] : s.deleted };
 };
 
-/** How many of the creators' minted projects a collection holds (Users › Projects & Products'
- *  Collection), by the collection's name. */
+/** The id of the collection a sample project prints (its first name; a rename keeps the id). */
+export const collectionIdOfName = (name: string) => SAMPLE_COLLECTIONS.find((c) => c.name === name)?.id ?? null;
+/** The network a sample project prints, by its first name. */
+const networkIdOfName = (name: string) => SAMPLE_NETWORKS.find((n) => n.name === name)?.id ?? null;
+
+/** A project's collection and network as they are called now. */
+export function chainNamesOf(
+  chain: { collection: string; network: string },
+  collections: readonly AdminCollection[] | null,
+  networks: readonly ChainNetwork[] | null,
+): { collection: string; network: string } {
+  const c = collectionIdOfName(chain.collection);
+  const n = networkIdOfName(chain.network);
+  return {
+    collection: (c && collections && collectionById(collections, c)?.name) || chain.collection,
+    network: (n && networks && networkById(networks, n)?.name) || chain.network,
+  };
+}
+
+/** How many of the creators' minted projects a collection holds, by the collection's id: Users › Projects &
+ *  Products', and the other creators' projects on the Marketplace. */
 const PROJECT_COUNTS = new Map<string, Map<string, number>>();
 export function projectCountsOf(today: DayKey): Map<string, number> {
   const hit = PROJECT_COUNTS.get(today);
   if (hit) return hit;
   const counts = new Map<string, number>();
-  for (const p of projectsOf(EMPTY_PROJECTS, today)) if (p.chain) counts.set(p.chain.collection, (counts.get(p.chain.collection) ?? 0) + 1);
+  const add = (id: string | null) => {
+    if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+  };
+  for (const p of projectsOf(EMPTY_PROJECTS, today)) if (p.chain) add(collectionIdOfName(p.chain.collection));
+  const seen = new Set<string>();
+  for (const l of ledgerOf(today).listings) {
+    const k = `${l.collectionId}|${l.id.split(":")[0]}`;
+    if (l.real || !(l.minted || l.sold > 0) || seen.has(k)) continue;
+    seen.add(k);
+    add(l.collectionId);
+  }
   if (PROJECT_COUNTS.size > 5) PROJECT_COUNTS.clear();
   PROJECT_COUNTS.set(today, counts);
   return counts;

@@ -177,9 +177,9 @@ export function useStatementDownload(today: DayKey | null) {
 // ── The table's frame ────────────────────────────────────────────────────────
 
 /** The first column stays put while the rest scroll sideways; narrower on a phone. */
-export const STICKY = "sticky left-0 min-w-[160px] max-w-[200px] text-left md:min-w-[240px] md:max-w-[360px]";
-export const HEAD = "whitespace-nowrap px-6 py-4 text-sm font-semibold leading-sm text-text-secondary";
-export const CELL = "whitespace-nowrap px-6 py-4 text-right tabular-nums";
+export const STICKY = "sticky left-0 min-w-[112px] max-w-[120px] text-left max-md:break-words md:min-w-[240px] md:max-w-[360px]";
+export const HEAD = "whitespace-nowrap px-3 py-4 md:px-6 text-sm font-semibold leading-sm text-text-secondary";
+export const CELL = "whitespace-nowrap px-3 py-4 md:px-6 text-right tabular-nums";
 /** The hairline before a column (the Figma's dividers between columns). */
 export const SPLIT = "border-0 border-l border-solid border-border-subtle";
 

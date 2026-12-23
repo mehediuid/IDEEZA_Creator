@@ -93,7 +93,7 @@ function Loading() {
     <>
       <h1 className="sr-only">{TITLE}</h1>
       <div className="flex gap-8">
-        <Skeleton className="hidden h-[320px] w-[232px] shrink-0 rounded-xl md:block" />
+        <Skeleton className="hidden h-[320px] w-[232px] shrink-0 rounded-xl xl:block" />
         <div className="min-w-0 flex-1">
           <ListSkeleton />
         </div>
@@ -405,23 +405,23 @@ function Mailroom({ box }: { box: Mailbox }) {
   return (
     <>
       <h1 className="sr-only">{TITLE}</h1>
-      <div className="flex flex-col gap-8 md:flex-row">
+      <div className="flex flex-col gap-8 xl:flex-row">
         <nav
           aria-label="Mail folders"
-          className="flex shrink-0 gap-4 md:w-[232px] md:flex-col md:self-stretch md:rounded-xl md:border md:border-solid md:border-border md:p-8"
+          className="flex shrink-0 gap-4 max-md:flex-col xl:w-[232px] xl:flex-col xl:self-stretch xl:rounded-xl xl:border xl:border-solid xl:border-border xl:p-8"
         >
           <Button
             type="button"
             hierarchy="primary"
             size="md"
             iconLeading={<Icon icon={PencilEdit02Icon} size={16} />}
-            className={cn("shrink-0 md:w-full", TAP)}
+            className={cn("shrink-0 xl:w-full", TAP)}
             onClick={startCompose}
           >
             Compose
           </Button>
-          <Divider className="hidden md:block" />
-          <ul className="relative m-0 flex min-w-0 list-none gap-1 overflow-x-auto p-0 md:flex-col md:gap-4 md:overflow-visible">
+          <Divider className="hidden xl:block" />
+          <ul className="relative m-0 flex min-w-0 list-none flex-wrap gap-1 p-0 max-md:grid max-md:grid-cols-3 xl:flex-col xl:flex-nowrap xl:gap-4">
             {FOLDERS.map((f) => {
               const on = f === folder;
               const count = f === "inbox" && !mailId ? inboxCount : 0;

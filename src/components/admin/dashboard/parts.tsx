@@ -11,7 +11,7 @@ import { ArrowDownRight01Icon, ArrowUpRight01Icon } from "@hugeicons/core-free-i
 import { Icon } from "@/components/dashboard/icon";
 import { Badge, PageHeader, Skeleton } from "@/components/ideeza";
 import { StatCards } from "@/components/freelance/kit";
-import { countWords, moneyWords, type PartsFigures, type Period } from "@/lib/admin/dashboard-data";
+import { comparableOf, comparedOf, countWords, moneyWords, type PartsFigures, type Period } from "@/lib/admin/dashboard-data";
 import type { DayKey } from "@/lib/blog/date-range";
 import { cn } from "@/lib/utils";
 import { ShareBar } from "./charts";
@@ -138,7 +138,7 @@ export function Totals({ label, items }: { label: string; items: Total[] }) {
             i.change === undefined ? (
               i.value
             ) : (
-              <span className="inline-flex flex-wrap items-baseline gap-x-4">
+              <span className="inline-flex flex-wrap items-baseline justify-end gap-x-4 [@container(min-width:560px)]:justify-start">
                 {i.value}
                 <Change value={i.change} against={i.against ?? "a month ago"} goodWhenDown={i.goodWhenDown} points={i.points} />
               </span>
@@ -190,6 +190,12 @@ export function Figure({
 
 /** "Compared with the same days last month": a card's caption for its change. */
 export const comparedWords = (against: string) => `Compared with ${against}`;
+/** What a card compares its period with: the words under its figure, or no change at all when the days
+ *  before the period all come before launch (Finance Analytics does the same). */
+export const comparisonOf = (period: Period, today: DayKey): { against?: string; words: string; hideChange: boolean } => {
+  const { against } = comparedOf(period, today);
+  return comparableOf(period, today) ? { against, words: comparedWords(against), hideChange: false } : { words: SINCE_LAUNCH, hideChange: true };
+};
 
 /** A whole and its parts: the figure, then one bar split into the parts with a row for each. `head`
  *  holds what sits at the card head's right (a link to the page that goes deeper). */

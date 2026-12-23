@@ -49,10 +49,11 @@ test("TOK-2 the Add New IDEEZA Coin form checks every field, and one symbol a ne
   assert.ok(T.coinProblemsOf({ ...d, symbol: "IDZT", networkId: "sepolia" }, coins, nets).networkId);
 });
 
-test("TOK-3 the ICO sells what the Dashboard says was bought, and deposits what it says was deployed", () => {
+test("TOK-3 Token Deployed and Total Purchase are the ICO campaigns' deposits and sales added up", () => {
   const cards = D.tokenCardsOf(ALL, { ico: I.EMPTY_ICO, sales: [], airdrops: [], now: NOW, today: TODAY });
-  assert.equal(cards.deployed, DD.sumOf("idzDeployed", ALL, TODAY));
-  assert.ok(Math.abs(cards.purchased - DD.sumOf("idzPurchased", ALL, TODAY)) < 50);
+  const figures = I.icoCampaignsOf(I.EMPTY_ICO).map((c) => I.figuresOf(c, I.EMPTY_ICO, NOW));
+  assert.equal(cards.deployed, figures.reduce((n, f) => n + f.deposited, 0));
+  assert.equal(cards.purchased, figures.reduce((n, f) => n + f.sold, 0));
   // Every campaign sold within its max, never more than was deposited.
   for (const c of I.icoCampaignsOf(I.EMPTY_ICO)) {
     const f = I.figuresOf(c, I.EMPTY_ICO, NOW);
@@ -187,7 +188,7 @@ test("TOK-12 the Token Dashboard: fund raising, staking and events come from the
   const f = D.fundRaisingOf(ALL, { ico: I.EMPTY_ICO, sales: S.salesOf(S.EMPTY_SALES, TODAY), now: NOW, today: TODAY });
   assert.ok(f.ico > 0 && f.ieo > 0 && f.privateSale > 0);
   const buckets = DD.bucketsOf({ span: "year" }, TODAY);
-  const st = D.stakingByBucketOf(buckets, NOW, TODAY);
+  const st = D.stakingByBucketOf(buckets, NOW);
   assert.equal(st.people.length, buckets.length);
   const ev = D.tokenEventsOf({ ico: I.EMPTY_ICO, vestings: V.vestingsOf(V.EMPTY_VESTING, TODAY), networkName: (x) => x, now: NOW });
   assert.ok(D.eventsInOf(ev, "month", TODAY).some((e) => e.title === "Sale For Promotion ends"));

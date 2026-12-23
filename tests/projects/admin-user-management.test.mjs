@@ -10,7 +10,7 @@ const M = await import("../../.tmp-test/lib/admin/user-management.js");
 const U = await import("../../.tmp-test/lib/admin/users-data.js");
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
 
-const TODAY = "2026-12-13";
+const TODAY = "2026-12-23";
 const rowsOf = (store = M.EMPTY_STORE, today = TODAY) => M.usersOf(store, today);
 const byId = (rows, id) => rows.find((u) => u.id === id);
 
@@ -41,7 +41,7 @@ test("UM-1 the people hold together and agree with User Analytics", () => {
   assert.deepEqual(invited.map((u) => u.invite.expired).sort(), [false, true]);
   const removed = rows.filter((u) => u.status === "removed");
   assert.equal(removed.length, 1);
-  assert.equal(removed[0].removal.purgeOn, "2027-01-06", "30 days after it was removed");
+  assert.equal(removed[0].removal.purgeOn, "2027-01-15", "30 days after it was removed");
   // The same every visit.
   assert.deepEqual(rowsOf(), rows);
 });
@@ -68,14 +68,14 @@ test("UM-2 what the admin does to a row: deactivate, reactivate, remove for 30 d
   store = { ...store, changes: { c1: gone } };
   const removed = byId(rowsOf(store), "c1");
   assert.equal(removed.status, "removed");
-  assert.equal(removed.removal.purgeOn, "2027-01-12");
-  assert.equal(M.statusNoteOf(removed), "Deleted for good on 12 Jan 2027");
+  assert.equal(removed.removal.purgeOn, "2027-01-22");
+  assert.equal(M.statusNoteOf(removed), "Deleted for good on 22 Jan 2027");
   assert.deepEqual(M.actionsOf(removed), ["details", "restore"]);
   // Restored, it comes back as it was before.
   assert.deepEqual(M.changeFor(removed, "restore"), { status: "inactive" });
   // Past its 30 days it is deleted for good.
-  assert.equal(byId(rowsOf(store, "2027-01-11"), "c1")?.status, "removed");
-  assert.equal(byId(rowsOf(store, "2027-01-12"), "c1"), undefined);
+  assert.equal(byId(rowsOf(store, "2027-01-21"), "c1")?.status, "removed");
+  assert.equal(byId(rowsOf(store, "2027-01-22"), "c1"), undefined);
 
   // An invitation nobody took up can be cancelled; then it is gone.
   const rafi = byId(rows, "i01");
@@ -93,10 +93,10 @@ test("UM-3 Invite user's checks, and the invitation as a row", () => {
   assert.match(M.inviteErrors({ ...M.EMPTY_INVITE, email: "mitu@" }, rows, TODAY).email, /whole email/);
   assert.match(M.inviteErrors({ ...M.EMPTY_INVITE, email: "Naim.Rahman@example.com" }, rows, TODAY).email, /already has an account/);
   assert.match(M.inviteErrors({ ...M.EMPTY_INVITE, email: "rafi.chowdhury@example.com" }, rows, TODAY).email, /already has an invitation/);
-  const ok = { name: "Mitu Das", email: "Mitu.Das@example.com", plan: "Builder", planEnds: "2027-03-15", inviteEnds: "2026-12-20" };
+  const ok = { name: "Mitu Das", email: "Mitu.Das@example.com", plan: "Builder", planEnds: "2027-03-15", inviteEnds: "2026-12-30" };
   assert.deepEqual(M.inviteErrors(ok, rows, TODAY), {});
   assert.match(M.inviteErrors({ ...ok, inviteEnds: TODAY }, rows, TODAY).inviteEnds, /after today/);
-  assert.match(M.inviteErrors({ ...ok, planEnds: "2026-12-18" }, rows, TODAY).planEnds, /before the invitation/);
+  assert.match(M.inviteErrors({ ...ok, planEnds: "2026-12-28" }, rows, TODAY).planEnds, /before the invitation/);
   // The Free plan has no end: a day typed before switching to Free is ignored.
   assert.deepEqual(M.inviteErrors({ ...ok, plan: "Free", planEnds: "2026-01-01" }, rows, TODAY), {});
   const invite = M.inviteOf(ok, "inv_1", TODAY);
@@ -107,7 +107,7 @@ test("UM-3 Invite user's checks, and the invitation as a row", () => {
   assert.equal(mitu.status, "invited");
   assert.equal(mitu.type, "Invited");
   assert.equal(mitu.joined, null);
-  assert.equal(M.statusNoteOf(mitu), "Ends 20 Dec 2026");
+  assert.equal(M.statusNoteOf(mitu), "Ends 30 Dec 2026");
 });
 
 test("UM-4 search by name or email and the three filters", () => {

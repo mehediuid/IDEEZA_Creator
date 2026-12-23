@@ -57,7 +57,7 @@ export function useStaffActions(today: DayKey | null, { onDeleted }: { onDeleted
     if (!ask || !today) return;
     const m = ask.member;
     let ok = false;
-    if (ask.kind === "activate") ok = changeMembers((s) => withActivated(s, m.id), `${m.name} is Active again.`);
+    if (ask.kind === "activate") ok = changeMembers((s) => withActivated(s, m.id, today), `${m.name} is Active again.`);
     else if (ask.kind === "deactivate") ok = changeMembers((s) => withDeactivated(s, m.id, today), `${m.name} is In Active from today.`);
     else {
       // They leave IDEEZA today: off the Members list, and Payroll pays them up to today.

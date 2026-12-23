@@ -9,20 +9,21 @@
 //
 // The rules (decisions where the Figma draws nothing):
 // - Every month that has ended was paid by the books on its last day, from Cash in Bank, on the
-//   salaries as they stood then. Those payslips can't be changed or deleted: the money has gone.
-// - The month we're in waits for Generate. Its payslips follow each person's salary until paid. Paying
-//   one posts an Expense in the Journal (Payroll expenses, from the bank account picked), and it is
-//   then fixed. Only an unpaid payslip can be edited or deleted.
+//   salaries as they stood then: the changes, hires and removals made before it counted. Those payslips
+//   can't be changed or deleted: the money has gone.
+// - The month we're in waits for Generate, which books what its payslips cost, owed to the staff
+//   (Salaries payable). They follow each person's salary until paid. Paying one posts an Expense in the
+//   Journal (it clears its part of what is owed, from the bank account picked), and it is then fixed. Only an unpaid payslip can be edited or deleted.
 // - A change on Incr & Promotion, an Edit Salary Details or a group's edit takes effect from the first
 //   month not yet paid, never on a paid one.
 //
 // Pure. Relative imports only (node:test loads this).
 
-import { addDays, isDayKey, type DayKey } from "../blog/date-range";
-import { CASH, PAYROLL_PAYEE } from "./finance-data";
-import { savedEntry, type ExpenseForm, type StoredEntry } from "./journal";
+import { addDays, dayKey, isDayKey, type DayKey } from "../blog/date-range";
+import { panelDayWords } from "./words";
+import { CASH, PAYROLL_PAYEE, SALARIES_PAYABLE } from "./finance-data";
+import { closedWords, savedEntry, type ExpenseForm, type GeneratedMonth, type StoredEntry } from "./journal";
 import {
-  BASE_WORLD,
   CHANGE_TYPES,
   CHANGE_WORD,
   EMPLOYEES,
@@ -47,8 +48,10 @@ import {
   type Change,
   type ChangeType,
   type Component,
+  type DayMove,
   type Employee,
   type MonthKey,
+  type PersonFacts,
   type Role,
   type SalaryEdit,
   type SalaryGroup,
@@ -80,7 +83,22 @@ export type PayrollStore = {
    *  removed left IDEEZA. */
   staff: Employee[];
   left: Record<string, DayKey>;
+  /** Members Manage's edits and Leave Request's decisions, put on the record when it is read (withPeople);
+   *  never kept in it. */
+  people?: PeopleOverlay;
 };
+
+export type PeopleOverlay = {
+  edits: Readonly<Record<string, { name?: string; email?: string; crafts?: readonly string[] }>>;
+  leave: ReadonlyMap<string, ReadonlyMap<DayKey, DayMove>>;
+};
+/** The record with Members Manage's edits and leave decisions on it, and without them (what is kept). */
+export const withPeople = (s: PayrollStore, people: PeopleOverlay): PayrollStore => ({ ...s, people });
+export function keptOf(s: PayrollStore): PayrollStore {
+  const out = { ...s };
+  delete out.people;
+  return out;
+}
 
 export const EMPTY_PAYROLL: PayrollStore = {
   v: 1,
@@ -168,9 +186,26 @@ export function worldOf(s: PayrollStore): World {
   const deleted = new Set(s.changes.deleted);
   const changes = [...SAMPLE_CHANGES, ...s.changes.added].filter((c) => !deleted.has(c.id)).map((c) => s.changes.edits[c.id] ?? c);
   const goneGroups = new Set(s.groups.deleted);
-  const groups = [...GROUPS, ...s.groups.added].filter((g) => !goneGroups.has(g.id)).map((g) => s.groups.edits[g.id] ?? g);
-  const employees = [...EMPLOYEES, ...s.staff].map((e) => (s.left[e.id] && (!e.left || s.left[e.id] < e.left) ? { ...e, left: s.left[e.id] } : e));
-  const w: World = { employees, changes, salaries: s.salaries, groups, roles: [...ROLES, ...s.roles] };
+  const allGroups = [...GROUPS, ...s.groups.added].map((g) => s.groups.edits[g.id] ?? g);
+  const edits = s.people?.edits ?? {};
+  const people = new Map<string, PersonFacts>();
+  const employees = [...EMPLOYEES, ...s.staff].map((e) => {
+    const edit = edits[e.id];
+    if (edit) people.set(e.id, { name: edit.name, email: edit.email, crafts: edit.crafts, was: e.name });
+    const left = s.left[e.id] && (!e.left || s.left[e.id] < e.left) ? s.left[e.id] : e.left;
+    const name = edit?.name?.trim() || e.name;
+    return left === e.left && name === e.name ? e : { ...e, name, left };
+  });
+  const w: World = {
+    employees,
+    changes,
+    salaries: s.salaries,
+    groups: allGroups.filter((g) => !goneGroups.has(g.id)),
+    goneGroups: allGroups.filter((g) => goneGroups.has(g.id)),
+    roles: [...ROLES, ...s.roles],
+    people,
+    leave: s.people?.leave,
+  };
   worlds.set(s, w);
   return w;
 }
@@ -195,12 +230,12 @@ export type ShownSlip = Slip & {
 export const isGenerated = (s: PayrollStore, m: MonthKey, today: DayKey) => !!s.months[m] || isPaidMonth(m, today);
 
 /** A month's payslips, or null when it hasn't been generated yet. A month that ended before the admin
- *  generated it was paid by the books on the salaries as they stood (the samples). */
+ *  generated it was paid by the books on the salaries as they stood on its last day. */
 export function monthSlipsOf(s: PayrollStore, m: MonthKey, today: DayKey): ShownSlip[] | null {
   const r = s.months[m];
   if (!r) {
     if (!isPaidMonth(m, today)) return null;
-    return slipsOf(m, BASE_WORLD).map((x) => ({ ...x, status: "paid", paidOn: monthEndOf(m), account: CASH, byBooks: true, entry: null, edited: false }));
+    return slipsOf(m, worldOf(s)).map((x) => ({ ...x, status: "paid", paidOn: monthEndOf(m), account: CASH, byBooks: true, entry: null, edited: false }));
   }
   const w = worldOf(s);
   const gone = new Set(r.deleted);
@@ -218,13 +253,33 @@ export function monthSlipsOf(s: PayrollStore, m: MonthKey, today: DayKey): Shown
   return out;
 }
 
+const generatedOf = new WeakMap<PayrollStore, ReadonlyMap<MonthKey, GeneratedMonth>>();
 /** The months the books leave to the admin: a payroll the admin generated replaces the books' own month-end
- *  payment (the Journal drops that entry). */
-export const generatedMonthsOf = (s: PayrollStore): ReadonlySet<MonthKey> => new Set(Object.keys(s.months));
+ *  payment. The Journal books what its payslips come to, once, on the day it was generated (in the month),
+ *  and the payments clear it. */
+export function generatedMonthsOf(s: PayrollStore): ReadonlyMap<MonthKey, GeneratedMonth> {
+  const hit = generatedOf.get(s);
+  if (hit) return hit;
+  const out = new Map<MonthKey, GeneratedMonth>();
+  for (const [m, r] of Object.entries(s.months)) {
+    const slips = monthSlipsOf(s, m, monthEndOf(m)) ?? [];
+    const at = dayKey(r.at);
+    const day = at < monthStartOf(m) ? monthStartOf(m) : at > monthEndOf(m) ? monthEndOf(m) : at;
+    out.set(m, {
+      day,
+      count: slips.length,
+      gross: slips.reduce((a, x) => a + x.gross, 0),
+      net: slips.reduce((a, x) => a + x.net, 0),
+      payments: new Set(Object.values(r.paid).map((p) => p.entry)),
+    });
+  }
+  generatedOf.set(s, out);
+  return out;
+}
 
 /** Why a month can't be generated, or null when it can: a month with payslips already, or one to come. */
 export function generateBlockOf(s: PayrollStore, m: MonthKey, today: DayKey): string | null {
-  if (isPaidMonth(m, today) && !s.months[m]) return `${monthWords(m)} was paid on ${dayWords(monthEndOf(m))}.`;
+  if (isPaidMonth(m, today) && !s.months[m]) return `${monthWords(m)} was paid on ${panelDayWords(monthEndOf(m))}.`;
   if (s.months[m]) return `${monthWords(m)}'s payroll is already generated.`;
   if (m > monthKeyOf(today)) return `${monthWords(m)} hasn't started yet.`;
   return null;
@@ -243,8 +298,8 @@ export const withGenerated = (s: PayrollStore, m: MonthKey, at: number): Payroll
 
 /** Why a payslip can't be edited or deleted, or null. */
 export function slipLockOf(x: ShownSlip): string | null {
-  if (x.byBooks) return `Paid on ${dayWords(x.paidOn as DayKey)} by the books. A paid payslip stays as it was paid.`;
-  if (x.status === "paid") return `Paid on ${dayWords(x.paidOn as DayKey)}. A paid payslip stays as it was paid.`;
+  if (x.byBooks) return `Paid on ${panelDayWords(x.paidOn as DayKey)} by the books. A paid payslip stays as it was paid.`;
+  if (x.status === "paid") return `Paid on ${panelDayWords(x.paidOn as DayKey)}. A paid payslip stays as it was paid.`;
   return null;
 }
 
@@ -279,7 +334,7 @@ export function payEntryOf(x: Slip, on: DayKey, account: string, at: number): St
     tax: "none",
     lines: [
       {
-        category: "Payroll expenses",
+        category: SALARIES_PAYABLE,
         description: `Salary, ${monthWords(x.month)}: ${x.name}, ${money(x.net)} net`,
         amount: (x.gross / 100).toFixed(2),
       },
@@ -297,6 +352,11 @@ export function payProblemOf(on: DayKey | "", account: string | null, m: MonthKe
   if (!on) p.date = "Pick the day it was paid.";
   else if (on < monthStartOf(m)) p.date = `Pick a day in ${monthWords(m)} or after it.`;
   else if (on > today) p.date = "Pick today or a day before it.";
+  // The payment is a Journal entry, so its day can't be in a closed month.
+  else {
+    const closed = closedWords(on, today);
+    if (closed) p.date = closed;
+  }
   if (!account) p.account = "Pick the bank account it was paid from.";
   return p.date || p.account ? p : null;
 }
@@ -384,7 +444,7 @@ export function changeProblemsOf(s: PayrollStore, f: ChangeForm, today: DayKey, 
   const p: ChangeProblems = {};
   const e = f.employee ? employeeIn(worldOf(s), f.employee) : null;
   if (!e) p.employee = "Pick the person.";
-  else if (e.left && e.left < today) p.employee = `${e.name} left IDEEZA on ${dayWords(e.left)}.`;
+  else if (e.left && e.left < today) p.employee = `${e.name} left IDEEZA on ${panelDayWords(e.left)}.`;
   if (!f.date) p.date = "Pick the day it takes effect.";
   else if (e) {
     const open = firstOpenMonthOf(s, e.id, today);
@@ -473,7 +533,8 @@ export type EmployeeRow = {
   bonus: number;
   basic: number;
   net: number;
-  status: "active" | "inactive";
+  /** Working here, left IDEEZA, or hired and not joined yet. */
+  status: "active" | "inactive" | "joining";
 };
 
 /** Everyone, with what they're paid now (the month we're in; someone who left, their last month). */
@@ -496,7 +557,7 @@ export function employeeRowsOf(s: PayrollStore, today: DayKey): EmployeeRow[] {
       bonus: pay.bonus,
       basic: split.basic,
       net: split.net,
-      status: e.left && e.left < today ? "inactive" : "active",
+      status: e.left && e.left < today ? "inactive" : e.joined > today ? "joining" : "active",
     };
   });
 }
@@ -563,7 +624,10 @@ export const rowOfComponent = (c: Component): ComponentRow => ({
   amount: c.value === "percent" ? String(c.amount / 100) : amountText(c.amount),
 });
 
-export function withGroup(s: PayrollStore, g: SalaryGroup): PayrollStore {
+/** Save a group. `from`: an edit pays from this month on; the months paid before it keep what they had. */
+export function withGroup(s: PayrollStore, group: SalaryGroup, from?: MonthKey): PayrollStore {
+  const was = [...GROUPS, ...s.groups.added].map((x) => s.groups.edits[x.id] ?? x).find((x) => x.id === group.id);
+  const g: SalaryGroup = was && from ? { ...group, from, before: was.from === from ? was.before : was } : group;
   if (GROUPS.some((x) => x.id === g.id)) return { ...s, groups: { ...s.groups, edits: { ...s.groups.edits, [g.id]: g } } };
   const has = s.groups.added.some((x) => x.id === g.id);
   return { ...s, groups: { ...s.groups, added: has ? s.groups.added.map((x) => (x.id === g.id ? g : x)) : [...s.groups.added, { ...g, added: true }] } };
@@ -600,12 +664,8 @@ export function withDesignation(s: PayrollStore, name: string, like: Role | null
 
 // ── Words and files ──────────────────────────────────────────────────────────
 
-const DAY = new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 /** "24-Apr-2024", the Figma's form for a day in a list. */
-export const dayWords = (d: DayKey) =>
-  DAY.format(new Date(`${d}T00:00:00`))
-    .replace(/ /g, "-")
-    .replace("Sept", "Sep");
+export { panelDayWords as dayWords };
 export { money as centsWords };
 export const CHANGE_TITLE = (t: ChangeType) => CHANGE_WORD[t];
 
@@ -648,7 +708,7 @@ export function payslipPdfOf(x: ShownSlip): Uint8Array {
     { cells: ["Deductions", ""], bold: true },
     ...x.deductions.map((l) => ({ cells: [`  ${l.name}`, `-${money(l.cents)}`] })),
     { cells: ["Net Salary", money(x.net)], bold: true },
-    { cells: ["Status", x.status === "paid" ? `Paid on ${dayWords(x.paidOn as DayKey)} from ${x.account}` : "Generated, not paid yet"] },
+    { cells: ["Status", x.status === "paid" ? `Paid on ${panelDayWords(x.paidOn as DayKey)} from ${x.account}` : "Generated, not paid yet"] },
   ];
   return pdfOf(
     [

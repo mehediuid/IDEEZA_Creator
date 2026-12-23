@@ -2,27 +2,29 @@
 // Members Manage › Leave 1542:573471).
 //
 // Prototype only. The requests are the leave on Finance › Payroll's payslips: every run of paid leave
-// (sick or casual), every unpaid day and every half day work-day.ts places in a month is one request, made
+// (sick or casual), every unpaid day and every half day of a month is one request, made
 // a little before (sick leave on the morning itself). Those are Approved, so the payslip and the request
 // agree. Requests for days still to come are Pending until a decision. A few more were turned down: those
 // days were worked (they're not on the payslip). Two steps decide a request: the person's team manager (a
-// Super Technician, or the department head), then the Super Admin here.
+// Super Technician, or the department head), then the Super Admin here. The Super Admin's decision changes the
+// days it covers from the day it is made (leaveMovesOf): the calendar, the tracked time and the payslip read
+// them. A sample request keeps its number whoever is hired or removed.
 // The year's allowance: 14 days of sick leave, 10 of casual leave and 12 half days (counted as half days,
 // not days); unpaid leave has none.
 // Relative imports only (node:test loads this).
 
-import { addDays, type DayKey } from "../blog/date-range";
+import { addDays, dayKey, type DayKey } from "../blog/date-range";
 import { unit } from "./dashboard-data";
-import { isWorkday, monthKeyOf, shiftMonthKey } from "./payroll";
-import { ROLE_TYPE_WORD, staffOn, type RoleType, type StaffMember } from "./staff";
-import { LEAVE_KIND_WORD, monthPlanOf, type LeaveKind } from "./work-day";
+import { BASE_WORLD, PAID_LEAVE_A_YEAR, employeeIn, employeeOf, isWorkday, monthDaysOf, monthKeyOf, shiftMonthKey, type DayMove, type DayWord, type Employee, type World } from "./payroll";
+import { ROLE_TYPE_WORD, staffOn, type RoleType, type StaffWorld } from "./staff";
+import { LEAVE_KIND_WORD, type LeaveKind } from "./work-day";
 
 export type LeaveStatus = "pending" | "approved" | "rejected";
 export const LEAVE_STATUSES: readonly LeaveStatus[] = ["pending", "approved", "rejected"];
 export const LEAVE_STATUS_WORD: Record<LeaveStatus, string> = { pending: "Pending", approved: "Approved", rejected: "Rejected" };
 
 /** Days a year for each kind (null: no allowance). */
-export const ALLOWANCE: Record<LeaveKind, number | null> = { sick: 14, casual: 10, half: 12, unpaid: null };
+export const ALLOWANCE: Record<LeaveKind, number | null> = { ...PAID_LEAVE_A_YEAR, half: 12, unpaid: null };
 
 export type LeaveRequest = {
   id: string;
@@ -75,13 +77,26 @@ function workdayBefore(day: DayKey, n: number): DayKey {
   return d;
 }
 
-function requestOf(m: StaffMember, kind: LeaveKind, days: DayKey[], today: DayKey, managerOf: (m: StaffMember) => string | null, extra = false): Omit<LeaveRequest, "id"> {
+/** A request before it has a number, and the day it would have been asked for if they had been here then
+ *  (the order the numbers are given in). */
+type Asked = Omit<LeaveRequest, "id"> & { order: DayKey };
+
+/** Who decides first: the lead of the team they were in when they asked (nobody over a lead themselves). */
+function managerFor(staff: StaffWorld, member: string, day: DayKey): string | null {
+  const team = staff.teamOn(member, day);
+  const manager = team ? staff.managerOn(team, day) : null;
+  return manager && manager !== member ? manager : null;
+}
+
+function requestOf(e: Employee, kind: LeaveKind, days: DayKey[], today: DayKey, staff: StaffWorld, extra = false): Asked {
   const from = days[0];
   const to = days[days.length - 1];
-  const word = `${m.id}:${from}:${kind}`;
+  const word = `${e.id}:${from}:${kind}`;
   const ahead = kind === "sick" ? 0 : kind === "half" ? 1 + Math.floor(unit(`ahead:${word}`) * 3) : kind === "casual" ? 3 + Math.floor(unit(`ahead:${word}`) * 12) : 2 + Math.floor(unit(`ahead:${word}`) * 6);
-  const requestedOn = ahead === 0 ? from : workdayBefore(from, ahead);
-  const manager = managerOf(m);
+  const order = ahead === 0 ? from : workdayBefore(from, ahead);
+  // Nobody asks before they have joined.
+  const requestedOn = order < e.joined ? e.joined : order;
+  const manager = managerFor(staff, e.id, requestedOn);
   let status: LeaveStatus;
   let managerStatus: LeaveStatus;
   if (extra) {
@@ -95,58 +110,93 @@ function requestOf(m: StaffMember, kind: LeaveKind, days: DayKey[], today: DayKe
     managerStatus = "approved";
   }
   return {
-    member: m.id,
+    member: e.id,
     kind,
     from,
     to,
     days: kind === "half" ? 0.5 : days.length,
     requestedOn,
+    order,
     reason: pick(REASONS[kind], `reason:${word}`),
     attachments: kind === "sick" ? (unit(`files:${word}`) < 0.7 ? 1 + Math.floor(unit(`files-n:${word}`) * 3) : 0) : unit(`files:${word}`) < 0.15 ? 1 : 0,
-    manager: manager === m.id ? null : manager,
-    managerStatus: manager === m.id ? "approved" : managerStatus,
+    manager,
+    managerStatus: manager === null ? "approved" : managerStatus,
     status,
   };
 }
 
-let cache: { today: DayKey; list: LeaveRequest[] } | null = null;
-
-/** Every leave request from launch to next month's, newest first. */
-export function leaveRequestsOf(today: DayKey): LeaveRequest[] {
-  if (cache && cache.today === today) return cache.list;
-  const staff = staffOn(today);
-  const managers = new Map(staff.teams.map((t) => [t.id, t.manager]));
-  const managerOf = (m: StaffMember) => (m.team ? (managers.get(m.team) ?? null) : null);
+/** One person's requests from the day they joined to next month's: those already made. */
+function askedBy(e: Employee, today: DayKey, staff: StaffWorld): Asked[] {
+  const out: Asked[] = [];
   const last = shiftMonthKey(monthKeyOf(today), 1);
-  const out: Omit<LeaveRequest, "id">[] = [];
-  for (const m of staff.members) {
-    for (let mk = monthKeyOf(m.joined); mk <= last; mk = shiftMonthKey(mk, 1)) {
-      if (m.left && mk > monthKeyOf(m.left)) break;
-      const plan = monthPlanOf(m.id, mk);
-      const runs: { kind: LeaveKind; days: DayKey[] }[] = [];
-      const worked: DayKey[] = [];
-      for (const [day, p] of plan) {
-        if (p.kind === "half") runs.push({ kind: "half", days: [day] });
-        else if (p.kind === "leave") {
-          const prev = runs[runs.length - 1];
-          if (p.leave !== "unpaid" && prev && prev.kind === p.leave) prev.days.push(day);
-          else runs.push({ kind: p.leave, days: [day] });
-        } else worked.push(day);
+  for (let mk = monthKeyOf(e.joined); mk <= last; mk = shiftMonthKey(mk, 1)) {
+    if (e.left && mk > monthKeyOf(e.left)) break;
+    const runs: { kind: LeaveKind; days: DayKey[] }[] = [];
+    const worked: DayKey[] = [];
+    for (const [day, word] of [...monthDaysOf(e, mk)].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+      if (word === "full" || word === "late") worked.push(day);
+      else {
+        const prev = runs[runs.length - 1];
+        if ((word === "sick" || word === "casual") && prev && prev.kind === word) prev.days.push(day);
+        else runs.push({ kind: word, days: [day] });
       }
-      for (const r of runs) out.push(requestOf(m, r.kind, r.days, today, managerOf));
-      // Now and then a request that was turned down: that day was worked.
-      if (worked.length && unit(`turned-down:${m.id}:${mk}`) < 0.06) {
-        const day = worked[Math.floor(unit(`turned-down-day:${m.id}:${mk}`) * worked.length)];
-        if (day <= addDays(today, 30)) out.push(requestOf(m, unit(`turned-down-kind:${m.id}:${mk}`) < 0.5 ? "casual" : "half", [day], today, managerOf, true));
-      }
+    }
+    for (const x of runs) out.push(requestOf(e, x.kind, x.days, today, staff));
+    // Now and then a request that was turned down: that day was worked.
+    if (worked.length && unit(`turned-down:${e.id}:${mk}`) < 0.06) {
+      const day = worked[Math.floor(unit(`turned-down-day:${e.id}:${mk}`) * worked.length)];
+      if (day <= addDays(today, 30)) out.push(requestOf(e, unit(`turned-down-kind:${e.id}:${mk}`) < 0.5 ? "casual" : "half", [day], today, staff, true));
     }
   }
   // A request is there once it was made: nobody has asked yet for sick leave still to come.
-  const made = out.filter((r) => r.requestedOn <= today);
-  made.sort((a, b) => (a.requestedOn < b.requestedOn ? -1 : a.requestedOn > b.requestedOn ? 1 : a.from < b.from ? -1 : a.member < b.member ? -1 : 1));
-  const list = made.map((r, i) => ({ ...r, id: `LV-${String(i + 1).padStart(5, "0")}` })).reverse();
-  cache = { today, list };
+  return out.filter((r) => r.requestedOn <= today).sort((a, b) => (a.order < b.order ? -1 : a.order > b.order ? 1 : a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
+}
+
+function numbered(asked: Asked, id: string): LeaveRequest {
+  const r: LeaveRequest & { order?: DayKey } = { ...asked, id };
+  delete r.order;
+  return r;
+}
+const newestFirst = (list: LeaveRequest[]) => list.sort((a, b) => (a.requestedOn > b.requestedOn ? -1 : a.requestedOn < b.requestedOn ? 1 : a.id > b.id ? -1 : 1));
+
+const cache = new WeakMap<World, { today: DayKey; list: LeaveRequest[] }>();
+
+/** Every leave request from launch to next month's, newest first: the samples', less what someone removed
+ *  here won't take any more, and those of the people hired here. */
+export function leaveRequestsOf(today: DayKey, w: World = BASE_WORLD): LeaveRequest[] {
+  const hit = cache.get(w);
+  if (hit && hit.today === today) return hit.list;
+  const staff = staffOn(today, w);
+  let list: LeaveRequest[];
+  if (w === BASE_WORLD) {
+    const made = w.employees.flatMap((e) => askedBy(e, today, staff));
+    made.sort((a, b) => (a.order < b.order ? -1 : a.order > b.order ? 1 : a.from < b.from ? -1 : a.from > b.from ? 1 : a.member < b.member ? -1 : a.member > b.member ? 1 : 0));
+    list = made.map((r, i) => numbered(r, `LV-${String(i + 1).padStart(5, "0")}`));
+  } else {
+    list = [];
+    for (const r of leaveRequestsOf(today)) {
+      const left = employeeIn(w, r.member)?.left;
+      if (left && (r.from > left || r.requestedOn > left)) continue;
+      const manager = managerFor(staff, r.member, r.requestedOn);
+      const cut = left && r.to > left ? { to: left, days: workdaysOf(r.from, left).length } : {};
+      list.push({ ...r, ...cut, manager, managerStatus: manager === null ? "approved" : r.managerStatus });
+    }
+    for (const e of w.employees) {
+      if (employeeOf(e.id)) continue;
+      askedBy({ ...e, left: null }, today, staff).forEach((r, i) => {
+        if (!e.left || (r.from <= e.left && r.requestedOn <= e.left)) list.push(numbered(r, `LV-${e.id.slice(4)}${String(i + 1).padStart(2, "0")}`));
+      });
+    }
+  }
+  newestFirst(list);
+  cache.set(w, { today, list });
   return list;
+}
+
+function workdaysOf(from: DayKey, to: DayKey): DayKey[] {
+  const out: DayKey[] = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) if (isWorkday(d)) out.push(d);
+  return out;
 }
 
 /** Days of one kind someone had taken in a year before a request (approved requests that started earlier),
@@ -197,11 +247,38 @@ export const statusIn = (s: LeaveStore, r: LeaveRequest): LeaveStatus => s.decis
 export const decided = (s: LeaveStore, id: string, status: LeaveStatus, at: number): LeaveStore => ({ ...s, decisions: { ...s.decisions, [id]: { status, at } } });
 export const withoutRequest = (s: LeaveStore, id: string): LeaveStore => ({ ...s, deleted: s.deleted.includes(id) ? s.deleted : [...s.deleted, id] });
 
+/** The days the Super Admin's decisions changed, by person: leave turned down is worked, a request approved
+ *  after all is leave, each from the day it was decided (a day already gone stays as it was). `w` is
+ *  Payroll's world without these. */
+export function leaveMovesOf(s: LeaveStore, today: DayKey, w: World = BASE_WORLD): Map<string, Map<DayKey, DayMove>> {
+  const out = new Map<string, Map<DayKey, DayMove>>();
+  if (Object.keys(s.decisions).length === 0) return out;
+  for (const r of leaveRequestsOf(today, w)) {
+    const d = s.decisions[r.id];
+    if (!d || d.status === r.status || d.status === "pending") continue;
+    // Leave not decided yet is already kept free for them: approving it changes nothing.
+    if (d.status === "approved" && r.status !== "rejected") continue;
+    const e = employeeIn(w, r.member);
+    if (!e) continue;
+    const decidedOn = dayKey(d.at);
+    for (const day of workdaysOf(r.from > decidedOn ? r.from : decidedOn, r.to)) {
+      const was = monthDaysOf({ ...e, left: null }, monthKeyOf(day)).get(day);
+      if (!was) continue;
+      const now: DayWord = d.status === "approved" ? r.kind : "full";
+      const mine = out.get(r.member) ?? new Map<DayKey, DayMove>();
+      mine.set(day, { was, now });
+      out.set(r.member, mine);
+    }
+  }
+  return out;
+}
+
 /** Why an action can't be taken on a request now (null when it can). */
 export function decisionHoldOf(s: LeaveStore, r: LeaveRequest, action: "approve" | "reject", today: DayKey): string | null {
   const status = statusIn(s, r);
   if (action === "approve" && status === "approved") return "This request is approved already.";
   if (action === "reject" && status === "rejected") return "This request is rejected already.";
   if (action === "reject" && status === "approved" && r.to < today) return "These days have passed: the leave was taken.";
+  if (action === "approve" && r.to < today) return "These days have passed: they were worked.";
   return null;
 }

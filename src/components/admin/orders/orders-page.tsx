@@ -14,6 +14,8 @@
 // marks them. Prototype only: lib/admin/orders.ts.
 
 import * as React from "react";
+import { orderStatesOf } from "@/lib/admin/dashboard-data";
+import { sampleWords } from "@/lib/admin/words";
 import { useRouter } from "next/navigation";
 import { DeliveryBox01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
@@ -62,12 +64,12 @@ export function OrdersPage() {
 // ── The table ────────────────────────────────────────────────────────────────
 
 function UserCell({ o }: { o: AdminOrder }) {
-  return <AvatarLabelGroup initials={o.user.initials} color={o.user.color} name={o.user.name} supporting={o.user.email} className="max-w-[240px]" />;
+  return <AvatarLabelGroup initials={o.user.initials} color={o.user.color} name={o.user.name} supporting={o.user.email} className="max-w-[240px] [@container(min-width:720px)_and_(max-width:1119.98px)]:max-w-[176px]" />;
 }
 
 function OrderCell({ o }: { o: AdminOrder }) {
   return (
-    <span className="flex min-w-0 max-w-[240px] items-center gap-5">
+    <span className="flex min-w-0 max-w-[240px] items-center gap-5 [@container(min-width:720px)_and_(max-width:1119.98px)]:max-w-[144px]">
       <PartThumb src={o.product.image} size={40} />
       <span className="flex min-w-0 flex-col gap-1">
         <span className="truncate text-md font-medium leading-md text-text-primary">{o.product.name}</span>
@@ -84,7 +86,7 @@ function ProviderCell({ o }: { o: AdminOrder }) {
       color={mfrFillOf(o.provider.tone)}
       name={o.provider.name}
       supporting="Sample manufacturer"
-      className="max-w-[240px]"
+      className="max-w-[240px] [@container(min-width:720px)_and_(max-width:1119.98px)]:max-w-[176px]"
     />
   );
 }
@@ -100,7 +102,8 @@ const COLUMNS: readonly Column<AdminOrder>[] = [
 
 // ── The page ─────────────────────────────────────────────────────────────────
 
-const HEADER = <PageHeader title="Orders" meta={<Badge tone="neutral">Sample orders</Badge>} />;
+/** The badge says how many of the platform's orders the samples are. */
+const headerOf = (words = "Sample orders") => <PageHeader title="Orders" meta={<Badge tone="neutral">{words}</Badge>} />;
 
 function Orders() {
   const today = useToday();
@@ -121,11 +124,12 @@ function Orders() {
   });
 
   if (!today || !store || !cases) return <Loading />;
+  const sample = sampleWords(rows.length, "orders", orderStatesOf(today).total);
 
   if (rows.length === 0) {
     return (
       <>
-        {HEADER}
+        {headerOf(sample)}
         <div className="flex justify-center py-32">
           <StateCard
             tone="empty"
@@ -140,7 +144,7 @@ function Orders() {
 
   return (
     <>
-      {HEADER}
+      {headerOf(sample)}
       <div className="flex flex-col gap-8">
         <Toolbar filters={filters} onFilters={setFilters} />
         {shown.length > 0 ? (
@@ -201,7 +205,7 @@ function Toolbar({ filters, onFilters }: { filters: OrderFilters; onFilters: (f:
         aria-label="Search by user, product, manufacturer or order number"
         containerClassName="min-w-0 w-full [@container(min-width:560px)]:w-[320px]"
       />
-      <div className="grid w-full grid-cols-1 gap-4 [@container(min-width:560px)]:grid-cols-3 [@container(min-width:1080px)]:flex [@container(min-width:1080px)]:w-auto">
+      <div className="grid w-full grid-cols-2 gap-4 [&>*:nth-child(3)]:col-span-2 [@container(min-width:560px)]:grid-cols-3 [@container(min-width:560px)]:[&>*:nth-child(3)]:col-span-1 [@container(min-width:1080px)]:flex [@container(min-width:1080px)]:w-auto">
         <SelectMenu<OrderType | "all"> value={filters.type} onChange={(v) => set("type", v)} options={TYPE_FILTER} placeholder="Type" ariaLabel="Type" className="[@container(min-width:1080px)]:w-[152px]" />
         <SelectMenu<OrderSort> value={filters.sort} onChange={(v) => set("sort", v)} options={SORT_FILTER} placeholder="Budget" ariaLabel="Sort by budget" className="[@container(min-width:1080px)]:w-[208px]" />
         <SelectMenu<OrderStatus | "all"> value={filters.status} onChange={(v) => set("status", v)} options={STATUS_FILTER} placeholder="Status" ariaLabel="Status" className="[@container(min-width:1080px)]:w-[168px]" />
@@ -215,7 +219,7 @@ function Toolbar({ filters, onFilters }: { filters: OrderFilters; onFilters: (f:
 function Loading() {
   return (
     <>
-      {HEADER}
+      {headerOf()}
       <div aria-busy="true" aria-label="Loading orders" className="flex flex-col gap-8">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <Skeleton className="h-[40px] w-full max-w-[320px] rounded-lg" />

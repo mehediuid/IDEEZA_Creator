@@ -3,7 +3,7 @@
 // Prototype only, worked out the Dashboard's way (lib/admin/dashboard-data.ts): from the calendar day,
 // never at random, so the page reads the same on every visit and agrees with the Dashboard. Total users
 // is the Dashboard's "Total user"; User Overview splits the same people its User card does; Order
-// Overview's Active and Finished are Service Provider Dynamics' Active + Pending and Complete; Reports
+// Overview counts the orders Service Provider Dynamics does, each where it stands today; Reports
 // are the ones Report Activities counts.
 //
 // Fixed from the Figma (plan https://claude.ai/artifact/NxyiZJcoXoMRKN6VARo86P, owner 2026-12-13 "all
@@ -13,12 +13,13 @@
 // Relative imports only (node:test loads this).
 
 import { addDays, type DayKey, type DayRange } from "../blog/date-range";
-import { CREATORS } from "../feed";
 import {
+  apportion,
   changeOf,
   comparedOf,
   joinedBy,
   LAUNCH,
+  orderStatesIn,
   peopleGroupsOf,
   slicesOf,
   sumOf,
@@ -28,6 +29,9 @@ import {
   type Slice,
 } from "./dashboard-data";
 
+/** Splitting a whole into whole parts (dashboard-data.ts), for the pages and libs that read it from here. */
+export { apportion };
+
 const ALL = (today: DayKey): DayRange => ({ from: LAUNCH, to: today });
 
 // ── The totals ───────────────────────────────────────────────────────────────
@@ -35,7 +39,8 @@ const ALL = (today: DayKey): DayRange => ({ from: LAUNCH, to: today });
 /** Everyone with an account today, and a month ago. */
 export const totalUsersOf = (today: DayKey) => joinedBy("newUsers", today, today, USERS_AT_LAUNCH);
 
-/** The five totals: users (against a month ago), the waitlist today, and what users made since launch. */
+/** The five totals: users (against a month ago), the waitlist today, and the reports since launch (blog
+ *  posts are counted on the Blog page's own list: blog.ts blogPostsOf). */
 export function userTotalsOf(today: DayKey) {
   const users = totalUsersOf(today);
   const monthAgo = joinedBy("newUsers", addDays(today, -30), today, USERS_AT_LAUNCH);
@@ -46,7 +51,6 @@ export function userTotalsOf(today: DayKey) {
     users: { value: users, change: changeOf(users, monthAgo) },
     waitlist: recent + Math.round(older * 0.06),
     reports: sumOf("reports", ALL(today), today),
-    blogPosts: sumOf("blogPosts", ALL(today), today),
   };
 }
 
@@ -70,18 +74,18 @@ export function userOverview(p: Period, today: DayKey): Overview & { total: numb
   };
 }
 
-/** Order Overview (D4): the orders users placed in the period with a manufacturer or a freelancer.
- *  Active holds the ones still waiting (the Dashboard's Active + Pending); Finished are complete;
- *  Rejected were declined or cancelled. */
+/** Order Overview (D4): the orders users placed in the period with a manufacturer or a freelancer, each
+ *  where it stands today (orderStatesIn, as the Dashboard's tiles and Service Provider Analytics have
+ *  them). Active holds the ones still waiting, pending and in progress; Finished are complete; Rejected
+ *  were declined or cancelled. */
 export function orderOverview(p: Period, today: DayKey): Overview {
   const { now, before } = comparedOf(p, today);
-  const parts = (r: DayRange): [string, number][] => [
-    ["Active", sumOf("ordersActive", r, today) + sumOf("ordersPending", r, today)],
-    ["Finished", sumOf("ordersComplete", r, today)],
-    ["Rejected", sumOf("ordersRejected", r, today)],
-  ];
-  const total = (r: DayRange) => parts(r).reduce((a, [, v]) => a + v, 0);
-  return { value: total(now), change: changeOf(total(now), total(before)), slices: slicesOf(parts(now)) };
+  const o = orderStatesIn(now, today);
+  return {
+    value: o.total,
+    change: changeOf(o.total, orderStatesIn(before, today).total),
+    slices: slicesOf([["Active", o.pending + o.inProgress], ["Finished", o.complete], ["Rejected", o.rejected]]),
+  };
 }
 
 /** IDEEZA's plans, in the order Plan & pricing lists them (D3: the Figma's Explorer · Creator ·
@@ -175,71 +179,22 @@ export function byCountryOf(total: number, weights: readonly (readonly [code: st
   return { total, countries, top: withShares([...five.map((c) => [c.name, c.value] as [string, number]), ["Other countries", rest]]) };
 }
 
-// ── Top Active User (D9) ─────────────────────────────────────────────────────
+// ── The sample creators ──────────────────────────────────────────────────────
 
 /** The sample people (the creators the Feed shows), with the headline from their profile and their plan.
- *  User Management lists them too, so the two pages agree. */
-export const PEOPLE: { id: string; headline: string; plan: PlanName; pace: number; writes: number }[] = [
-  { id: "c1", headline: "Hardware engineer", plan: "Builder", pace: 1.1, writes: 0.5 },
-  { id: "c2", headline: "Firmware developer", plan: "Disruptor", pace: 1.2, writes: 0.3 },
-  { id: "c3", headline: "Industrial designer", plan: "Free", pace: 0.6, writes: 0.7 },
-  { id: "c4", headline: "Robotics maker", plan: "Builder", pace: 0.9, writes: 0.4 },
-  { id: "c5", headline: "Electronics student", plan: "Free", pace: 0.5, writes: 0.2 },
-  { id: "c6", headline: "Product designer", plan: "Tinkerer", pace: 0.8, writes: 0.9 },
-  { id: "c7", headline: "Embedded engineer", plan: "Free", pace: 0.7, writes: 0.1 },
-  { id: "c8", headline: "IoT maker", plan: "Builder", pace: 1, writes: 0.6 },
+ *  User Management lists them (and Top Active User ranks its accounts: topActiveUsers there). */
+export const PEOPLE: { id: string; headline: string; plan: PlanName }[] = [
+  { id: "c1", headline: "Hardware engineer", plan: "Builder" },
+  { id: "c2", headline: "Firmware developer", plan: "Disruptor" },
+  { id: "c3", headline: "Industrial designer", plan: "Tinkerer" },
+  { id: "c4", headline: "Robotics maker", plan: "Builder" },
+  { id: "c5", headline: "Electronics student", plan: "Tinkerer" },
+  { id: "c6", headline: "Product designer", plan: "Tinkerer" },
+  { id: "c7", headline: "Embedded engineer", plan: "Tinkerer" },
+  { id: "c8", headline: "IoT maker", plan: "Builder" },
 ];
 
-export type ActiveUser = {
-  id: string;
-  name: string;
-  initials: string;
-  color: string;
-  headline: string;
-  plan: PlanName;
-  products: number;
-  blogPosts: number;
-};
-
-/** The five who made the most in the period's days so far: products created first, then blog posts. */
-export function topActiveUsers(p: Period, today: DayKey, count = 5): ActiveUser[] {
-  const { now } = comparedOf(p, today);
-  const days = Math.round((Date.parse(now.to) - Date.parse(now.from)) / 86400000) + 1;
-  return PEOPLE.map((person) => {
-    const c = CREATORS.find((x) => x.id === person.id);
-    const word = `${person.id}:${now.from}:${now.to}`;
-    return {
-      id: person.id,
-      name: c?.name ?? person.id,
-      initials: c?.initials ?? "",
-      color: c?.color ?? "",
-      headline: person.headline,
-      plan: person.plan,
-      products: Math.round(person.pace * (days / 7) * (0.6 + 0.8 * unit(`${word}:p`))),
-      blogPosts: Math.round(person.writes * (days / 14) * (0.5 + unit(`${word}:b`))),
-    };
-  })
-    .sort((a, b) => b.products - a.products || b.blogPosts - a.blogPosts || a.name.localeCompare(b.name))
-    .slice(0, count);
-}
-
 // ── Helpers ──────────────────────────────────────────────────────────────────
-
-/** Split a whole number by weights into whole numbers that add up to it (largest remainder). */
-export function apportion(total: number, weights: number[]): number[] {
-  const sum = weights.reduce((a, b) => a + b, 0);
-  if (sum <= 0 || total <= 0) return weights.map(() => 0);
-  const exact = weights.map((w) => (w / sum) * total);
-  const out = exact.map(Math.floor);
-  let left = total - out.reduce((a, b) => a + b, 0);
-  const order = exact.map((v, i) => [v - Math.floor(v), i] as const).sort((a, b) => b[0] - a[0]);
-  for (const [, i] of order) {
-    if (left <= 0) break;
-    out[i] += 1;
-    left -= 1;
-  }
-  return out;
-}
 
 /** Named whole numbers as slices, their shares adding up to 100. */
 const withShares = (parts: [string, number][]): Slice[] => slicesOf(parts);

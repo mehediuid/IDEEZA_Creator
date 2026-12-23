@@ -10,7 +10,7 @@
 //   Marketplace, each short with its copy);
 // - "ERC-20 Tokens" (the row menu's "ERC Tokens" lands here): Name · Symbol · Address (the Figma's
 //   "Chain Name" column holds the tokens' names);
-// - "IDEEZA Token": Name · Symbol · Description (cut; whole in the popup) · Contract Address · External
+// - "IDEEZA Token" ($IDZ Token's coins on this network, or a line where it has none): Name · Symbol · Description (cut; whole in the popup) · Contract Address · External
 //   Link (text to copy, never a link: the testnet demo rule) · ⋮ View Details → "IDEEZA Token Details",
 //   the description as read-only words (the Figma drew it in a text box).
 // Not found = a DS StateCard with the way back to the list.
@@ -24,6 +24,8 @@ import { DataTable, Facts, Panel, type Column } from "@/components/freelance/kit
 import { PostToastProvider } from "@/components/innovations/toast";
 import { Breadcrumb } from "@/components/projects/details/breadcrumb";
 import { createdWords, ideezaTokensOf, nftPriceWords, type ChainNetwork, type Erc20, type IdeezaToken } from "@/lib/admin/chains";
+import { coinsOf } from "@/lib/admin/tokens";
+import { useCoins } from "../tokens/use-token-stores";
 import { CopyAddress, CopyText, ERC_SECTION, NETWORKS_HREF, NetworkStatusBadge, RowMenu, TAP } from "./chain-parts";
 import { useNetworkActions } from "./network-actions";
 
@@ -42,6 +44,7 @@ export function NetworkPage({ networkId }: { networkId: string }) {
 
 function NetworkView({ networkId }: { networkId: string }) {
   const { rows, openEdit, dialogs } = useNetworkActions();
+  const coins = useCoins().store;
   const [token, setToken] = React.useState<IdeezaToken | null>(null);
   const n = rows?.find((x) => x.id === networkId) ?? null;
 
@@ -55,7 +58,7 @@ function NetworkView({ networkId }: { networkId: string }) {
     h?.focus({ preventScroll: true });
   }, [found]);
 
-  if (!rows) return <Loading />;
+  if (!rows || !coins) return <Loading />;
   if (!n) {
     return (
       <>
@@ -77,6 +80,7 @@ function NetworkView({ networkId }: { networkId: string }) {
     );
   }
 
+  const idz = ideezaTokensOf(n, coinsOf(coins));
   return (
     <>
       <PageHeader
@@ -120,13 +124,19 @@ function NetworkView({ networkId }: { networkId: string }) {
           <h2 id="ideeza-token-title" className={H2}>
             IDEEZA Token
           </h2>
-          <DataTable<IdeezaToken>
-            caption={`IDEEZA Token on ${n.name}`}
-            columns={tokenColumns(n)}
-            rows={ideezaTokensOf(n)}
-            rowKey={(t) => t.id}
-            menuOf={(t) => <RowMenu label={`Actions for ${t.name}`} items={[{ id: "details", label: "View Details", onSelect: () => setToken(t) }]} />}
-          />
+          {idz.length ? (
+            <DataTable<IdeezaToken>
+              caption={`IDEEZA Token on ${n.name}`}
+              columns={tokenColumns(n)}
+              rows={idz}
+              rowKey={(t) => t.id}
+              menuOf={(t) => <RowMenu label={`Actions for ${t.name}`} items={[{ id: "details", label: "View Details", onSelect: () => setToken(t) }]} />}
+            />
+          ) : (
+            <p className="m-0 rounded-xl border border-solid border-border-subtle px-8 py-10 text-md leading-md text-text-secondary">
+              No IDEEZA token on this network yet. Add one on $IDZ Token.
+            </p>
+          )}
         </section>
       </div>
 

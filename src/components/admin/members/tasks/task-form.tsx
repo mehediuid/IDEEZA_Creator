@@ -212,11 +212,12 @@ export function TaskFormDrawer({
           description: d.description.trim(),
           project: d.project,
           priority: d.priority,
-          status: d.status,
+          // Left alone, the status keeps following the work.
+          ...(d.status !== start.status ? { status: d.status } : {}),
           due: d.due,
           assignees: d.assignees,
           attachments: d.attachments,
-        })
+        }, view.today)
       : withTask(s, taskOfDraft(d, nextId(s, "IDZSP"), view.today));
     if (!onSave(next, d.name.trim(), !editing)) setFailed(true);
   };

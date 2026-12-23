@@ -10,18 +10,22 @@
 //   a parent (Finance, Income Sources, Payroll, Tokens, Member Manage) ticks its pages.
 // Each tick is a button with role="checkbox" holding the DS Checkbox (the label is the button's name).
 // Departures, as decisions: the defaults stay locked in Customize (they are always on; the Figma drew them
-// as editable there); "Additional permission" (it read "Addition permission"); Admin's groups follow the
-// side menu as it is today (Blockchain Network, Tasks and Leave Request are in it; Messages kept).
+// as editable there); "Additional permission" (it read "Addition permission"); Admin's groups are
+// made from the side menu (nav.ts), so a page added there can be ticked here.
 
 import * as React from "react";
 import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Button, Checkbox } from "@/components/ideeza";
-import { DEFAULT_PERMISSIONS, permissionKey, type PermissionGroup } from "@/lib/admin/staff-members";
+import { DEFAULT_PERMISSIONS, adminPermissionsOf, permissionKey, type PermissionGroup } from "@/lib/admin/staff-members";
 import { itemState, keysOfItem, permissionGroupsOf, toggledItem, toggledKey } from "@/lib/admin/members-list";
 import type { RoleType } from "@/lib/admin/staff";
 import { cn } from "@/lib/utils";
+import { ADMIN_NAV } from "../../nav";
 import { TAP } from "./list-parts";
+
+/** An Admin's groups: the side menu's. */
+export const ADMIN_GROUPS = adminPermissionsOf(ADMIN_NAV.flat());
 
 const H3 = "m-0 text-lg font-semibold leading-lg text-text-primary";
 const GROUP = "m-0 text-md font-medium leading-md text-text-secondary";
@@ -98,7 +102,7 @@ export function PermissionsPanel({
   if (!role) return <p className="m-0 text-md leading-md text-text-secondary">Choose a role type on Basic Info first: the permissions follow it.</p>;
 
   if (role === "admin") {
-    const groups = permissionGroupsOf("admin");
+    const groups = permissionGroupsOf("admin", ADMIN_GROUPS);
     const shownOpen = open ?? groups[0]?.label ?? null;
     const set = new Set(picked);
     return (
@@ -143,7 +147,7 @@ export function PermissionsPanel({
   }
 
   const defaults = DEFAULT_PERMISSIONS[role];
-  const groups = permissionGroupsOf(role);
+  const groups = permissionGroupsOf(role, ADMIN_GROUPS);
   const canCustomize = groups.length > 0;
   return (
     <div className="flex flex-col gap-8">

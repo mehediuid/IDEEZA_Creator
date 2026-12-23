@@ -9,30 +9,17 @@
 // there (plan https://claude.ai/artifact/NxyiZJcoXoMRKN6VARo86P, 2026-12-13): one period for the page in
 // the header, here with the Figma's own Select Time list; the pie is a bar in parts with a row each; the
 // axis is linear; every change is against the same span before the period, and its ink says whether
-// the move is good (a cost going down is). Prototype only: sample figures (lib/admin/finance-data.ts),
-// said once by the header's badge.
+// the move is good (a cost going down is). Money is added up from the books (lib/admin/books.ts), as
+// Profit & Loss and the Balance Sheet are. Prototype only: sample figures, said once by the header's badge.
 
 import * as React from "react";
 import NextLink from "next/link";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
 import { Button, Menu, Page, Skeleton, linkVariants } from "@/components/ideeza";
-import { comparedOf, countWords, moneyWords, slicesOf, type Period } from "@/lib/admin/dashboard-data";
-import {
-  changePct,
-  changePoints,
-  expenseSlicesOf,
-  financeCardsOf,
-  FINANCE_PERIODS,
-  FINANCE_RANGE_LABEL,
-  mrrLineOf,
-  profitBarsOf,
-  revenueOf,
-  SOURCES,
-  sourceLineOf,
-  type FinanceFigures,
-  type Source,
-} from "@/lib/admin/finance-data";
+import { expenseSlicesOf, financeCardsOf, profitBarsOf, sourceLineOf, sourceShareOf, type FinanceFigures } from "@/lib/admin/books";
+import { countWords, moneyWords, type Period } from "@/lib/admin/dashboard-data";
+import { changePct, changePoints, FINANCE_PERIODS, FINANCE_RANGE_LABEL, mrrLineOf, SOURCES, type Source } from "@/lib/admin/finance-data";
 import { dayWords } from "@/lib/admin/user-management";
 import type { DayKey } from "@/lib/blog/date-range";
 import { payoutsWithMoves } from "@/lib/admin/withdrawals";
@@ -44,7 +31,7 @@ import { usePeriodInAddress, useToday, ViewMenu } from "../dashboard/period";
 import { adminHref } from "../nav";
 import { JournalTable } from "./journal-table";
 import { journalHref, newEntryHref } from "./journal/journal-page";
-import { useJournal, useWithdrawals } from "./journal/use-journal";
+import { useBooks, useJournal, useWithdrawals, type Books } from "./journal/use-journal";
 import { recentPostedOf } from "@/lib/admin/journal";
 
 export const FINANCE_TITLE = "Finance Analytics";
@@ -55,6 +42,7 @@ const TWO_ONE = "grid grid-cols-1 gap-[var(--layout-gutter)] [@container(min-wid
 export function FinanceAnalyticsPage() {
   const today = useToday();
   const [period, setPeriod] = usePeriodInAddress();
+  const books = useBooks();
   return (
     <Page>
       <DashboardHeader
@@ -66,17 +54,17 @@ export function FinanceAnalyticsPage() {
         periods={FINANCE_PERIODS}
         rangeLabel={FINANCE_RANGE_LABEL}
       />
-      {today ? <Cards today={today} period={period} /> : <Loading />}
+      {today && books ? <Cards books={books} today={today} period={period} /> : <Loading />}
     </Page>
   );
 }
 
 /** The Figma's Quick Start: the three things an admin starts from here, each on the Finance page it
- *  belongs to (those pages come next). */
+ *  belongs to. */
 export const QUICK_START = [
-  { id: "journal", label: "Add new journal", href: newEntryHref("journal"), built: true },
-  { id: "account", label: "Add new account", href: adminHref("finance/chart-of-accounts?add=1"), built: true },
-  { id: "payroll", label: "Generate payroll", href: adminHref("finance/payroll?generate=1"), built: false },
+  { id: "journal", label: "Add new journal", href: newEntryHref("journal") },
+  { id: "account", label: "Add new account", href: adminHref("finance/chart-of-accounts?add=1") },
+  { id: "payroll", label: "Generate payroll", href: adminHref("finance/payroll?generate=1") },
 ] as const;
 
 function QuickStart() {
@@ -84,7 +72,7 @@ function QuickStart() {
     <Menu
       label="Quick Start"
       align="end"
-      items={QUICK_START.map((q) => ({ id: q.id, label: q.label, hint: q.built ? undefined : "Comes next", href: q.href }))}
+      items={QUICK_START.map((q) => ({ id: q.id, label: q.label, href: q.href }))}
       trigger={(props, { open }) => (
         <Button
           {...props}
@@ -200,8 +188,8 @@ function TotalsRows({ now, before, words }: { now: FinanceFigures; before: Finan
   );
 }
 
-function Cards({ today, period }: { today: DayKey; period: Period }) {
-  const cards = React.useMemo(() => financeCardsOf(period, today), [period, today]);
+function Cards({ books, today, period }: { books: Books; today: DayKey; period: Period }) {
+  const cards = React.useMemo(() => financeCardsOf(books, period), [books, period]);
   const words = wordsOf(cards, today);
   // The payouts with Withdraw Request's moves on them (a request the admin sent or cancelled there).
   const { store: moves } = useWithdrawals();
@@ -213,13 +201,13 @@ function Cards({ today, period }: { today: DayKey; period: Period }) {
       <TotalsRows now={now} before={before} words={words} />
       <div className={PAIR}>
         <MrrCard today={today} period={period} />
-        <SourcesCard today={today} period={period} />
+        <SourcesCard books={books} period={period} />
       </div>
       <div className={TWO_ONE}>
-        <CashflowCard today={today} period={period} />
-        <ExpenseCard cards={cards} words={words} today={today} period={period} />
+        <CashflowCard books={books} period={period} />
+        <ExpenseCard cards={cards} words={words} books={books} period={period} />
       </div>
-      <ProfitCard cards={cards} words={words} today={today} period={period} />
+      <ProfitCard cards={cards} words={words} books={books} period={period} />
       <JournalCard />
     </div>
   );
@@ -245,14 +233,11 @@ function MrrCard({ today, period }: { today: DayKey; period: Period }) {
 const SOURCE_OPTIONS = SOURCES.map((s) => ({ id: s, label: s }));
 
 /** One source's revenue each day or week: the source picked on the card, its period total over it. */
-function SourcesCard({ today, period }: { today: DayKey; period: Period }) {
+function SourcesCard({ books, period }: { books: Books; period: Period }) {
   const id = React.useId();
   const [source, setSource] = React.useState<Source>("Subscription");
-  const line = React.useMemo(() => sourceLineOf(source, period, today), [source, period, today]);
-  const share = React.useMemo(() => {
-    const all = revenueOf(comparedOf(period, today).now, today);
-    return { value: all.parts[source], pct: slicesOf(SOURCES.map((s) => [s, all.parts[s]])).find((x) => x.label === source)?.share ?? 0 };
-  }, [source, period, today]);
+  const line = React.useMemo(() => sourceLineOf(books, source, period), [books, source, period]);
+  const share = React.useMemo(() => sourceShareOf(books, source, period), [books, source, period]);
   return (
     <section aria-labelledby={id} className={CARD}>
       <Head id={id} title="Revenue by Source" wrap>
@@ -264,11 +249,11 @@ function SourcesCard({ today, period }: { today: DayKey; period: Period }) {
   );
 }
 
-/** The period's nine costs, a row each with its share and a bar against the largest (the Figma's pie;
- *  nine parts are more than one split bar can tell apart). */
-function ExpenseCard({ cards, words, today, period }: { cards: ReturnType<typeof financeCardsOf>; words: Words; today: DayKey; period: Period }) {
+/** The period's costs in the books, a row each with its share and a bar against the largest (the Figma's
+ *  pie; they are more than one split bar can tell apart). */
+function ExpenseCard({ cards, words, books, period }: { cards: ReturnType<typeof financeCardsOf>; words: Words; books: Books; period: Period }) {
   const id = React.useId();
-  const rows = React.useMemo(() => expenseSlicesOf(period, today), [period, today]);
+  const rows = React.useMemo(() => expenseSlicesOf(books, period), [books, period]);
   return (
     <section aria-labelledby={id} className={CARD}>
       <Head id={id} title="Expense Breakdown" />
@@ -285,9 +270,9 @@ function ExpenseCard({ cards, words, today, period }: { cards: ReturnType<typeof
 }
 
 /** Revenue, expense and net profit side by side in each bucket; net profit is the figure. */
-function ProfitCard({ cards, words, today, period }: { cards: ReturnType<typeof financeCardsOf>; words: Words; today: DayKey; period: Period }) {
+function ProfitCard({ cards, words, books, period }: { cards: ReturnType<typeof financeCardsOf>; words: Words; books: Books; period: Period }) {
   const id = React.useId();
-  const bars = React.useMemo(() => profitBarsOf(period, today), [period, today]);
+  const bars = React.useMemo(() => profitBarsOf(books, period), [books, period]);
   const series: ChartSeries[] = [
     { label: "Revenue", color: SERIES[0], values: bars.revenue },
     { label: "Expense", color: SERIES[1], values: bars.expense },

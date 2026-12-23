@@ -12,6 +12,8 @@
 // (Lift restriction on a restricted one). Prototype only: lib/admin/projects.ts.
 
 import * as React from "react";
+import { projectsCreatedOf } from "@/lib/admin/dashboard-data";
+import { sampleWords } from "@/lib/admin/words";
 import { useRouter } from "next/navigation";
 import { Folder01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
@@ -71,7 +73,7 @@ export function ProjectsPage() {
 
 function ProjectCell({ p }: { p: AdminProject }) {
   return (
-    <span className="flex w-[216px] items-center gap-5">
+    <span className="flex w-[216px] items-center gap-5 [@container(min-width:720px)_and_(max-width:1119.98px)]:w-[160px]">
       <PartThumb src={p.image} size={40} />
       <span className="flex min-w-0 items-center">
         {/* Two lines before it cuts: a project's name is how the admin finds it. */}
@@ -89,7 +91,7 @@ function ProjectCell({ p }: { p: AdminProject }) {
 /** The name, as the Figma's column (their picture is on the project's page); the demo account says so. */
 function CreatorCell({ p }: { p: AdminProject }) {
   return (
-    <span className="flex min-w-0 max-w-[160px] flex-col gap-1">
+    <span className="flex min-w-0 max-w-[160px] flex-col gap-1 [@container(min-width:720px)_and_(max-width:1119.98px)]:max-w-[112px]">
       <span className="truncate">{p.creator.name}</span>
       {p.creator.note && <span className="truncate text-sm leading-sm text-text-secondary">{p.creator.note}</span>}
     </span>
@@ -98,7 +100,7 @@ function CreatorCell({ p }: { p: AdminProject }) {
 
 /** Eight columns, as the Figma: a little less room either side of each, so they fit beside the sidebar
  *  on a 1387 px screen. */
-const CELL = "px-6";
+const CELL = "px-4 [@container(min-width:1120px)]:px-6";
 
 const COLUMNS: readonly Column<AdminProject>[] = [
   { key: "project", label: "Project name", className: CELL, cell: (p) => <ProjectCell p={p} /> },
@@ -113,7 +115,8 @@ const COLUMNS: readonly Column<AdminProject>[] = [
 
 // ── The page ─────────────────────────────────────────────────────────────────
 
-const HEADER = <PageHeader title={PROJECTS_TITLE} meta={<Badge tone="neutral">Sample projects</Badge>} />;
+/** The badge says how many of the platform's projects the samples are. */
+const headerOf = (words = "Sample projects") => <PageHeader title={PROJECTS_TITLE} meta={<Badge tone="neutral">{words}</Badge>} />;
 
 function Projects() {
   const today = useToday();
@@ -130,11 +133,12 @@ function Projects() {
   const { act, dialogs } = useRestrictActions({ today, setRestriction, restore, keep, onDetails: (id) => router.push(projectHref(id)) });
 
   if (!today || !store) return <Loading />;
+  const sample = sampleWords(rows.length, "projects", projectsCreatedOf(today));
 
   if (rows.length === 0) {
     return (
       <>
-        {HEADER}
+        {headerOf(sample)}
         <div className="flex justify-center py-32">
           <StateCard
             tone="empty"
@@ -149,7 +153,7 @@ function Projects() {
 
   return (
     <>
-      {HEADER}
+      {headerOf(sample)}
       <div className="flex flex-col gap-8">
         <Toolbar filters={filters} onFilters={setFilters} />
         {shown.length > 0 ? (
@@ -211,7 +215,7 @@ function Toolbar({ filters, onFilters }: { filters: ProjectFilters; onFilters: (
         aria-label="Search by project, product or creator"
         containerClassName="min-w-0 w-full [@container(min-width:560px)]:w-[320px]"
       />
-      <div className="grid w-full grid-cols-1 gap-4 [@container(min-width:560px)]:grid-cols-3 [@container(min-width:1080px)]:flex [@container(min-width:1080px)]:w-auto">
+      <div className="grid w-full grid-cols-2 gap-4 [&>*:nth-child(3)]:col-span-2 [@container(min-width:560px)]:grid-cols-3 [@container(min-width:560px)]:[&>*:nth-child(3)]:col-span-1 [@container(min-width:1080px)]:flex [@container(min-width:1080px)]:w-auto">
         <SelectMenu<ProjectType | "all"> value={filters.type} onChange={(v) => set("type", v)} options={TYPE_FILTER} placeholder="Project type" ariaLabel="Project type" className="[@container(min-width:1080px)]:w-[160px]" />
         <SelectMenu<string> value={filters.activity} onChange={(v) => set("activity", v)} options={ACTIVITY_FILTER} placeholder="Activity" ariaLabel="Activity" className="[@container(min-width:1080px)]:w-[208px]" />
         <DateRangeFilter value={filters.range} onChange={(r) => set("range", r)} className="w-full [@container(min-width:1080px)]:w-auto" />
@@ -225,7 +229,7 @@ function Toolbar({ filters, onFilters }: { filters: ProjectFilters; onFilters: (
 function Loading() {
   return (
     <>
-      {HEADER}
+      {headerOf()}
       <div aria-busy="true" aria-label="Loading projects" className="flex flex-col gap-8">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <Skeleton className="h-[40px] w-full max-w-[320px] rounded-lg" />

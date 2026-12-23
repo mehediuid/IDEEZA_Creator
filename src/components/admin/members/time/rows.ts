@@ -37,9 +37,9 @@ export function timeRowsOf(staff: StaffWorld, r: DayRange, today: DayKey, now: n
     if (!isWorkday(d)) continue;
     for (const m of staff.members) {
       if (!worksOnDay(m, d)) continue;
-      const w = trackedDayOf(m.id, d, today, now, tracking);
+      const w = trackedDayOf(m.id, d, today, now, tracking, staff.world);
       if (!w || w.worked <= 0) continue;
-      const full = d === today ? workDayOf(m.id, d) : null;
+      const full = d === today ? workDayOf(m.id, d, staff.world) : null;
       out.push({
         key: `${m.id}:${d}`,
         id: m.id,

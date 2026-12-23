@@ -121,7 +121,7 @@ function ActivityView({ memberId }: { memberId: string }) {
   const [tab, setTab] = useTab();
   const [day, setDay] = useDayInAddress(data.today);
   const { work, taskName } = useTaskEdits();
-  const book = React.useMemo(() => (data.today ? workBookOf(data.today) : null), [data.today]);
+  const book = React.useMemo(() => (data.today && data.staff ? workBookOf(data.today, data.staff.world) : null), [data.today, data.staff]);
   const m = data.ready ? data.memberOf(memberId) : null;
   const [priority, setPriority] = React.useState<Priority | null>(null);
   const [sort, setSort] = React.useState<Sort>("new");
@@ -149,9 +149,9 @@ function ActivityView({ memberId }: { memberId: string }) {
       </>
     );
 
-  const d = trackedDayOf(data.tracking, m.id, shown, today, data.nowMin);
+  const d = trackedDayOf(data.tracking, m.id, shown, today, data.nowMin, data.staff?.world);
   const still = !!d && shown === today && data.isWorkingNow(m.id);
-  const why = d ? null : noWorkWordsOf(data.tracking, m, shown, today, dayWords);
+  const why = d ? null : noWorkWordsOf(data.tracking, m, shown, today, dayWords, data.staff?.world);
   const working = data.isWorkingNow(m.id);
   const stepper = (arrows = true) => <DayStepper day={shown} onDay={setDay} min={m.joined} max={last} label="Day" arrows={arrows} />;
 
@@ -163,7 +163,7 @@ function ActivityView({ memberId }: { memberId: string }) {
     const added = (work?.tasks.added ?? []).filter((t) => t.assignees.includes(m.id));
     let rows: TaskRowData[];
     if (tab === "tasks") {
-      const full = workDayOf(m.id, shown);
+      const full = workDayOf(m.id, shown, data.staff?.world);
       const ids = full ? [...new Set(timeSheetOf(book, full).map((b) => b.task))].map((id) => book.byId.get(id)).filter((t): t is StaffTask => !!t) : [];
       rows = rowsOf(
         work,

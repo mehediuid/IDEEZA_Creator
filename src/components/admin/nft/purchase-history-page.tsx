@@ -62,6 +62,7 @@ import type { NftKind } from "@/lib/admin/projects";
 import { useNow } from "../chain/use-chain-stores";
 import { Totals, type Total } from "../dashboard/parts";
 import { useToday } from "../dashboard/period";
+import { useAdminProjects } from "../projects/use-admin-projects";
 import { ExportMenu, saveFile } from "../finance/income/income-parts";
 import { LINK_INK, NftFacts, NoMatch, PersonLink, RowMenu, Rows, TAP, useParamInAddress, usePagedBy } from "./nft-parts";
 
@@ -92,7 +93,7 @@ function FeeCell({ s }: { s: NftSale }) {
   );
 }
 
-const CELL = "px-6";
+const CELL = "px-4 [@container(min-width:1120px)]:px-6";
 
 const COLUMNS: readonly Column<NftSale>[] = [
   { key: "id", label: "NFT ID", className: CELL, cell: (s) => <span className="whitespace-nowrap font-medium tabular-nums text-text-brand">{nftIdWords(s.listing.nftId)}</span> },
@@ -122,7 +123,8 @@ function PurchaseHistory() {
   const details = useParamInAddress("sale");
   const [filters, setFilters] = React.useState<SaleFilters>(NO_SALE_FILTERS);
 
-  const market = React.useMemo(() => (today && now ? marketOf(today, now) : null), [today, now]);
+  const { store } = useAdminProjects();
+  const market = React.useMemo(() => (today && now && store ? marketOf(today, now, store) : null), [today, now, store]);
   const listed = React.useMemo(() => (market ? filterSales(market.sales, filters) : []), [market, filters]);
   const cards = React.useMemo(() => (market ? saleCardsOf(market.sales, market.listings, filters.range) : null), [market, filters.range]);
   const resetKey = `${filters.q}|${filters.kind}|${filters.type}|${filters.range?.from ?? ""}|${filters.range?.to ?? ""}`;
@@ -300,11 +302,12 @@ function DownloadOne({ onDownload }: { onDownload: () => void }) {
  *  where they lead somewhere; IDEEZA Fee the amount and its badge. */
 function SaleDetails({ s, onClose, onDownload }: { s: NftSale; onClose: () => void; onDownload: () => void }) {
   const l = s.listing;
+  const href = listingHrefOf(l);
   const rows: [React.ReactNode, React.ReactNode][] = saleFactsOf(s).map((f) => {
-    if (f.label === "Title")
+    if (f.label === "Title" && href)
       return [
         f.label,
-        <Link key="t" href={listingHrefOf(l)} className={LINK_INK}>
+        <Link key="t" href={href} className={LINK_INK}>
           {f.value}
         </Link>,
       ];

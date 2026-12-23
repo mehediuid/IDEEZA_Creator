@@ -123,7 +123,7 @@ export default function SignInPage() {
     ? {
         tone: "error",
         title: "Account Suspended",
-        body: "Your account has been suspended due to a violation of our platform policies. Check your email or contact support@ideeza.io",
+        body: "Your account has been suspended due to a violation of our platform policies. Check your email or contact support@ideeza.com",
       }
     : !online
       ? { tone: "attention", title: "You’re offline", body: "Your details are kept. Log in when you’re back online." }

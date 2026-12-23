@@ -44,7 +44,6 @@ import {
   duplicateFormOf,
   filterEntries,
   GROUPED_WORD,
-  journalOf,
   menuOf,
   numbersInUseOf,
   postHeldOf,
@@ -163,7 +162,7 @@ type FormOpen = { kind: FormKind; initial: EntryForm | null; editing: StoredEntr
 
 function Journal() {
   const today = useToday();
-  const { store, entries, saveAll, remove, restore } = useJournal();
+  const { store, entries, entriesIn, saveAll, remove, restore } = useJournal();
   const { chart } = useAccounts();
   const toast = usePostToast();
   const entryParam = useParamInAddress("entry");
@@ -199,7 +198,7 @@ function Journal() {
   const askingEntry = asking ? (byId.get(asking.id) ?? null) : null;
 
   /** The number an entry has once the record is `next` (a posted entry is numbered then). */
-  const numberIn = (next: JournalStore, id: string) => journalOf(next, today).find((e) => e.id === id)?.number ?? null;
+  const numberIn = (next: JournalStore, id: string) => entriesIn(next).find((e) => e.id === id)?.number ?? null;
   /** Change the record, then say it with Undo (the record as it was). */
   const change = (list: readonly StoredEntry[], words: (next: JournalStore) => string) => {
     const before = store;

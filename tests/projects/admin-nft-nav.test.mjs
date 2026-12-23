@@ -45,12 +45,12 @@ test("NAV-2 Report a problem names every page", () => {
 test("NAV-3 the pages agree with each other and with Users › Projects & Products", () => {
   const today = "2026-12-20";
   const now = new Date(`${today}T10:00:00`).getTime();
-  // Every listing is one of Users › Projects' Marketplace rows, sold as many as that row says.
+  // Every Marketplace row of Users › Projects is a listing (the others are the other creators').
   const { listings, sales } = M.marketOf(today, now);
   const offers = R.projectsOf(R.EMPTY_PROJECTS, today)
     .filter((p) => p.status !== "removed")
     .flatMap((p) => p.offers);
-  assert.equal(listings.length, offers.length);
+  assert.equal(listings.filter((l) => l.linked).length, offers.length);
   assert.equal(sales.length, listings.reduce((a, l) => a + l.sold, 0));
   // Every collection mints on a network the Blockchain Network page has; every campaign sells a Presell
   // collection on its own network, one NFT for each of its Utility Projects.
@@ -66,7 +66,7 @@ test("NAV-3 the pages agree with each other and with Users › Projects & Produc
     assert.equal(k.nftCount, S.nftCountOf(k.collectionId, utility), k.name);
     assert.equal(C.networkById(nets, k.networkId)?.status, "active", k.name);
   }
-  // The samples' collection names are the ones Users › Projects' minted projects carry.
+  // Minted projects are counted under a collection the Collections page has.
   const counts = C.projectCountsOf(today);
-  for (const name of counts.keys()) assert.ok(cols.some((c) => c.name === name), name);
+  for (const id of counts.keys()) assert.ok(cols.some((c) => c.id === id), id);
 });

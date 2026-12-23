@@ -36,8 +36,10 @@ test("the collapsed sidebar is read before the first paint, not in an effect", (
   // The choice lives in its own file, shared by the Creator panel's sidebar and the Super Admin panel's.
   const sidebar = read("components/dashboard/sidebar-collapsed.ts");
   assert.match(sidebar, /useSyncExternalStore\(subscribeCollapsed, readCollapsed, serverCollapsed\)/);
-  for (const user of ["components/dashboard/sidebar.tsx", "components/admin/admin-sidebar.tsx"]) {
-    assert.match(read(user), /useSidebarCollapsed\(\)/, user);
+  // The Super Admin's reads the same choice from 1280 px and starts folded on a tablet.
+  assert.match(sidebar, /export function useAdaptiveSidebar[\s\S]*useSidebarCollapsed\(\)/);
+  for (const [user, hook] of [["components/dashboard/sidebar.tsx", "useSidebarCollapsed()"], ["components/admin/admin-sidebar.tsx", "useAdaptiveSidebar()"]]) {
+    assert.ok(read(user).includes(hook), user);
     assert.match(read(user), /data-collapsed=\{collapsed\}/, `${user}: held at the rail's width until it draws`);
   }
   assert.doesNotMatch(sidebar, /getItem\(SIDEBAR_COLLAPSED_KEY\)|getItem\(COLLAPSED_KEY\)/, "the attribute is the client's one reading");

@@ -41,6 +41,7 @@ import {
 } from "@/components/ideeza";
 import { DataTable, Pager, type Column } from "@/components/freelance/kit";
 import { PostToastProvider, usePostToast } from "@/components/innovations/toast";
+import type { World } from "@/lib/admin/payroll";
 import { dayWords } from "@/lib/admin/payroll-actions";
 import { DEPARTMENT_GROUPS, ROLE_TYPES, ROLE_TYPE_WORD, worksOnDay, type RoleType, type StaffMember } from "@/lib/admin/staff";
 import {
@@ -66,8 +67,9 @@ import {
   type MemberRow,
   type RowAction,
 } from "@/lib/admin/members-list";
+import { isTrackedOn } from "@/lib/admin/staff-tracking";
 import { isWorkingAt, nowMinutes, workDayOf } from "@/lib/admin/work-day";
-import { staffStatusOf, useCandidates, useMembersStore, useNow, usePayroll, useStaff, useToday } from "../use-members";
+import { staffStatusOf, useCandidates, useMembersStore, useNow, usePayroll, useStaff, useToday, useTrackingStore } from "../use-members";
 import { MemberDialog, type MemberDialogTarget } from "./member-dialog";
 import { HELD, MemberAvatar, MemberStatusBadge, TAP, profileHref, trackingHref, verificationHref } from "./list-parts";
 
@@ -89,6 +91,7 @@ export function MembersPage() {
 
 export type MemberData = {
   rows: MemberRow[];
+  world: World;
   staffById: Map<string, StaffMember>;
   candidateById: Map<string, Candidate>;
 };
@@ -109,6 +112,7 @@ export function useMemberRows(): MemberData | null {
     const newRows = candidates.list.map((c) => candidateRowOf(c, candidates.viewOf(c)));
     return {
       rows: sortRows([...staffRows, ...newRows]),
+      world: staff.world,
       staffById: staff.byId,
       candidateById: new Map(candidates.list.map((c) => [c.id, c])),
     };
@@ -202,6 +206,7 @@ function MembersList() {
   const now = useNow();
   const members = useMembersStore();
   const payroll = usePayroll();
+  const tracking = useTrackingStore().store;
   const toast = usePostToast();
   const data = useMemberRows();
   const [filters, setFilters] = React.useState<ListFilters>(NO_LIST_FILTERS);
@@ -220,7 +225,8 @@ function MembersList() {
     if (r.kind !== "staff") return null;
     if (!worksOnDay({ joined: r.joined, left: null }, today)) return null;
     if (r.status !== "active") return false;
-    const d = workDayOf(r.id, today);
+    if (tracking && !isTrackedOn(tracking, r.id, today)) return false;
+    const d = workDayOf(r.id, today, data.world);
     return !!d && isWorkingAt(d, minute);
   };
   const byId = (id: string) => rows.find((r) => r.id === id) ?? null;
@@ -329,7 +335,7 @@ function MembersList() {
           confirmLabel="Activate"
           tone="primary"
           onCancel={() => setConfirm(null)}
-          onConfirm={() => change((s) => withActivated(s, target.id), `${target.name} is active again.`)}
+          onConfirm={() => change((s) => withActivated(s, target.id, today), `${target.name} is active again.`)}
         >
           {`They get their access back, with every permission and setting they had${target.deactivatedOn ? `. Deactivated on ${dayWords(target.deactivatedOn)}.` : "."}`}
         </ConfirmDialog>
@@ -359,7 +365,7 @@ function MembersList() {
         </ConfirmDialog>
       )}
       {dialog && (
-        <MemberDialog target={dialog} today={today} now={now} rows={rows} onClose={() => setDialog(null)} onDone={() => setFilters(NO_LIST_FILTERS)} />
+        <MemberDialog target={dialog} today={today} rows={rows} onClose={() => setDialog(null)} onDone={() => setFilters(NO_LIST_FILTERS)} />
       )}
     </>
   );
@@ -398,7 +404,7 @@ function Toolbar({ filters, onFilters }: { filters: ListFilters; onFilters: (f: 
         aria-label="Search by name or e-mail"
         containerClassName="min-w-0 w-full [@container(min-width:560px)]:w-[320px]"
       />
-      <div className="grid w-full grid-cols-1 gap-4 [@container(min-width:560px)]:grid-cols-3 [@container(min-width:1080px)]:flex [@container(min-width:1080px)]:w-auto">
+      <div className="grid w-full grid-cols-2 gap-4 [&>*:nth-child(3)]:col-span-2 [@container(min-width:560px)]:grid-cols-3 [@container(min-width:560px)]:[&>*:nth-child(3)]:col-span-1 [@container(min-width:1080px)]:flex [@container(min-width:1080px)]:w-auto">
         <SelectMenu
           value={filters.role ?? ALL}
           onChange={(v) => set("role", v === ALL ? null : (v as RoleType))}

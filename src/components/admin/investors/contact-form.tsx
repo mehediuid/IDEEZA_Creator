@@ -37,6 +37,7 @@ import {
   firstProblem,
   hasErrors,
   holderFigures,
+  type InvestorBook,
   nextHolderForm,
   ownershipWords,
   priceWords,
@@ -70,6 +71,7 @@ export function ContactFormDrawer({
   submitWords,
   initial,
   today,
+  draftBook,
   others,
   onSave,
   onClose,
@@ -78,6 +80,8 @@ export function ContactFormDrawer({
   submitWords: string;
   initial: ContactForm;
   today: DayKey;
+  /** Every share issued once the form as typed is saved, for each holder's ownership. */
+  draftBook: (form: ContactForm) => InvestorBook;
   /** Every other contact's email, so one isn't given twice. */
   others: readonly { email: string; name: string }[];
   /** False when the browser refused the write: the drawer stays open and says so. */
@@ -91,6 +95,7 @@ export function ContactFormDrawer({
   const [fileRefused, setFileRefused] = React.useState<string | null>(null);
   const id = React.useId();
   const errors: ContactErrors = contactErrors(form, today, others);
+  const book = draftBook(form);
   const ok = !hasErrors(errors);
   const show = (key: string, err: string | undefined) => (tried || touched[key] ? err : undefined);
   const touch = (key: string) => setTouched((t) => ({ ...t, [key]: true }));
@@ -231,6 +236,7 @@ export function ContactFormDrawer({
                 n={i + 1}
                 h={h}
                 today={today}
+                book={book}
                 errors={errors.holders?.[i] ?? {}}
                 show={(k, err) => show(`h${i}.${k}`, err)}
                 touch={(k) => touch(`h${i}.${k}`)}
@@ -314,6 +320,7 @@ function HolderFields({
   n,
   h,
   today,
+  book,
   errors,
   show,
   touch,
@@ -324,13 +331,14 @@ function HolderFields({
   n: number;
   h: HolderForm;
   today: DayKey;
+  book: InvestorBook;
   errors: Partial<Record<keyof HolderForm, string>>;
   show: (k: keyof HolderForm, err: string | undefined) => string | undefined;
   touch: (k: keyof HolderForm) => void;
   onChange: (patch: Partial<HolderForm>) => void;
   onRemove?: () => void;
 }) {
-  const figures = holderFigures(h, today);
+  const figures = holderFigures(h, today, book);
   const round = h.round ? roundOf(h.round) : null;
   const text = (k: "name" | "address" | "idNumber" | "amount" | "on", label: string, props: React.ComponentProps<typeof TextInput>) => {
     const err = show(k, errors[k]);

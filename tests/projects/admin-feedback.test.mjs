@@ -18,8 +18,8 @@ const rows = (store = F.EMPTY_FEEDBACK, sent = null) => F.feedbackOf(store, sent
 test("FB-1 the samples are reports from our people, with the report's own fields", () => {
   const all = rows();
   assert.equal(all.length, 28);
-  const users = new Map(U.usersOf(U.EMPTY_STORE, "2026-12-13").map((u) => [u.id, u]));
-  const providers = new Map(S.providersOf(S.EMPTY_PROVIDERS, "2026-12-13").map((p) => [p.id, p]));
+  const users = new Map(U.usersOf(U.EMPTY_STORE, "2026-12-23").map((u) => [u.id, u]));
+  const providers = new Map(S.providersOf(S.EMPTY_PROVIDERS, "2026-12-23").map((p) => [p.id, p]));
   for (const f of all) {
     assert.ok(f.sender, f.id);
     if (f.userType === "user") assert.equal(users.get(f.sender.userId)?.name, f.sender.name, `${f.id}: on User Management`);
@@ -29,7 +29,7 @@ test("FB-1 the samples are reports from our people, with the report's own fields
     assert.ok(f.images.length <= PR.IMAGES_MAX);
     assert.equal(new Set(f.images).size, f.images.length, "no picture twice");
     assert.match(f.ref, /^R-[0-9A-F]{6}$/);
-    assert.ok(f.at < Date.UTC(2026, 11, 14) && f.at > Date.UTC(2025, 0, 1), "after launch, before the sample day");
+    assert.ok(f.at < Date.UTC(2026, 11, 23) && f.at > Date.UTC(2025, 0, 1), "after launch, before the sample day");
   }
   for (const s of F.STATUSES) assert.ok(all.some((f) => f.status === s), `a ${s} sample`);
   for (const k of F.CATEGORIES) assert.ok(all.some((f) => f.kind === k), `a ${k} sample`);
@@ -42,7 +42,7 @@ test("FB-1 the samples are reports from our people, with the report's own fields
 });
 
 test("FB-2 a report sent from this browser shows with what was kept; an old copy says it wasn't", () => {
-  const at = Date.UTC(2026, 11, 20, 10);
+  const at = Date.UTC(2026, 11, 23, 10);
   const sent = [
     { ref: "R-ABC123", kind: "slow", title: "The 3D view is slow", at, impact: "blocked", details: "The 3D view is slow. It stutters.", page: "Product page · Lamp", by: { name: "Maya Karim", email: "maya@demo.test" }, images: ["data:image/jpeg;base64,AAAA"] },
     { ref: "R-OLD001", kind: "idea", title: "An idea", at: at - 86_400_000 },
@@ -94,7 +94,7 @@ test("FB-5 the search and the five filters", () => {
   assert.ok(by({ q: "precisioncircuit" }).length === 1, "by the sender");
   assert.ok(by({ q: all[3].ref.toLowerCase() }).some((f) => f.id === all[3].id), "by the reference");
   assert.ok(by({ q: "GaN charger" }).length >= 1, "by the page or title");
-  const r = by({ range: { from: "2026-12-10", to: "2026-12-13" } });
+  const r = by({ range: { from: "2026-12-19", to: "2026-12-22" } });
   assert.ok(r.length > 0 && r.length < all.length);
   assert.equal(by({ q: "zebra" }).length, 0);
   assert.ok(F.isFiltered({ ...F.NO_FEEDBACK_FILTERS, q: " x" }) && !F.isFiltered(F.NO_FEEDBACK_FILTERS));

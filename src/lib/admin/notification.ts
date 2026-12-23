@@ -178,7 +178,7 @@ const SAMPLES: readonly Sample[] = [
     time: [10, 0],
     audience: "user",
     type: "system",
-    subject: "Send to Manufacture is open",
+    subject: "Send your project to manufacturers",
     description:
       "Send a project to manufacturers from its ⋯ menu: fill in the PCB or 3D details, ask for quotes, compare them and pay at checkout. IDEEZA holds your payment until you confirm the delivery.",
     from: "Support Lead",
@@ -224,9 +224,9 @@ const SAMPLES: readonly Sample[] = [
     audience: "user",
     type: "marketing",
     subject: "Stake your IDZ",
-    description: "Lock IDZ in a staking contract and earn a reward when the lock-up ends. Turn on Renewal to start again by itself.",
+    description: "Lock IDZ in a staking contract and earn a reward when the lock-up ends. Stake from Earn › Stake on the IDEEZA app.",
     from: "Finance Manager",
-    href: "/balance",
+    href: "/m/earn/stake",
   },
   {
     id: "NTF-1010",

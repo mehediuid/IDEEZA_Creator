@@ -57,7 +57,7 @@ export function WaysIn({ onProvider, onEmail }: { onProvider: (p: Provider) => v
       <p className={cn(T.meta, "text-center text-text-tertiary")}>
         By continuing, you agree to the IDEEZA{" "}
         <button type="button" className="text-text-brand outline-none hover:underline focus-visible:underline" onClick={() => setTerms(true)}>
-          Terms of Service
+          Terms &amp; Conditions
         </button>{" "}
         and Privacy Policy.
       </p>

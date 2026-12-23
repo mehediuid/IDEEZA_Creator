@@ -9,13 +9,16 @@
 //  - Simple: released on its Release Date, claimable at once until its End Date.
 // A part never released by its End Date has Expired (it can be deleted). The samples: IDEEZA's nine heads
 // and three legal advisors (Finance › Payroll), and four outside advisors, each in five (team) or four
-// (advisors) equal parts every six months from July 2025.
+// (advisors) equal parts every six months from July 2025, or from the first such day after someone who
+// joined later has started. An amount is a person's own and never changes as others join or leave. Names,
+// roles and who works here are the payroll's as it stands (Members Manage and Payroll's changes too); the
+// parts due after someone's last day are not released.
 //
 // Relative imports only (node:test loads this).
 
 import { addDays, type DayKey } from "../blog/date-range";
 import { mix, personOf } from "./income";
-import { EMPLOYEES, payOf, BASE_WORLD, monthKeyOf } from "./payroll";
+import { BASE_WORLD, employeeIn, EMPLOYEES, monthKeyOf, payOf, type Employee, type World } from "./payroll";
 import { addressOf, allocationOf, DAY_MS, momentOn, txOf } from "./tokens";
 
 export const TEAM_ALLOCATION = allocationOf("team");
@@ -49,10 +52,11 @@ const ADVISORS: readonly { person: number; role: string }[] = [
   { person: 83_004, role: "Advisor · Growth" },
 ];
 
+const staffMember = (e: Employee, today: DayKey, w: World): Member => ({ id: e.id, name: e.name, role: payOf(e, monthKeyOf(e.left && e.left < today ? e.left : today), w).role, kind: "team" });
+
 /** Everyone the Team User Name list holds: who works at IDEEZA today, then the outside advisors. */
-export function membersOf(today: DayKey): Member[] {
-  const m = monthKeyOf(today);
-  const staff = EMPLOYEES.filter((e) => e.joined <= today && (!e.left || e.left >= today)).map((e) => ({ id: e.id, name: e.name, role: payOf(e, m, BASE_WORLD).role, kind: "team" as const }));
+export function membersOf(today: DayKey, w: World = BASE_WORLD): Member[] {
+  const staff = w.employees.filter((e) => e.joined <= today && (!e.left || e.left >= today)).map((e) => staffMember(e, today, w));
   const advisors = ADVISORS.map((a) => ({ id: `adv-${a.person}`, name: personOf(a.person).name, role: a.role, kind: "advisor" as const }));
   return [...staff, ...advisors].sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -61,19 +65,24 @@ const isHead = (role: string) => role.startsWith("Head of") || ["Operations Mana
 
 // ── The samples ────────────────────────────────────────────────────────────────
 
+const VESTED_ON: DayKey = "2025-06-20";
 const FIRST_RELEASE: DayKey = "2025-07-01";
 const blockAt = (i: number) => addDays(FIRST_RELEASE, Math.round(i * 182.5));
 
-function sampleVesting(member: Member, parts: number, total: number, kind: BlockKind, today: DayKey, seed: number): Vesting {
+function sampleVesting(member: Member, joined: DayKey | null, parts: number, total: number, kind: BlockKind, today: DayKey, seed: number): Vesting {
+  // Someone who joined later is vested ten days in, and gets their first part on the next release day.
+  const on = joined && addDays(joined, 10) > VESTED_ON ? addDays(joined, 10) : VESTED_ON;
+  let from = 0;
+  while (blockAt(from) < addDays(on, 7)) from++;
   const now = momentOn(today, 23, 59);
   const each = Math.floor(total / parts);
   const blocks: VestBlock[] = Array.from({ length: parts }, (_, i) => {
-    const release = blockAt(i);
+    const release = blockAt(from + i);
     const releaseAt = momentOn(release, 10);
     const cliffAt = kind === "linear" ? momentOn(addDays(release, 30), 10) : null;
     const endAt = momentOn(addDays(release, kind === "linear" ? 180 : 120), 23, 59);
-    // A part is released on its day, except that two people each have one left unreleased (one past its
-    // end: Expired; one waiting: "Release Tokens").
+    // A part is released on its day, except that a few people have one left unreleased (some past its end:
+    // Expired; some waiting: "Release Tokens").
     const skipped = (seed % 5 === 1 && i === 1) || (seed % 5 === 3 && i === 2);
     const releasedAt = !skipped && releaseAt <= now ? releaseAt + Math.floor(mix(seed, i, 1) * 3 * 3_600_000) : null;
     const claimAt = releasedAt !== null ? (cliffAt ?? releasedAt) + Math.floor((3 + mix(seed, i, 2) * 40) * DAY_MS) : null;
@@ -89,19 +98,30 @@ function sampleVesting(member: Member, parts: number, total: number, kind: Block
       tx: releasedAt !== null ? txOf(`vest:${member.id}:${i}`) : null,
     };
   });
-  return { id: `vest-${member.id}`, member, networkId: "base-sepolia", wallet: addressOf(`member:${member.id}`), blocks, createdAt: momentOn("2025-06-20", 11), sample: true };
+  return { id: `vest-${member.id}`, member, networkId: "base-sepolia", wallet: addressOf(`member:${member.id}`), blocks, createdAt: momentOn(on, 11), sample: true };
 }
 
 /** The samples: heads (and the legal advisors on the payroll) in five linear parts, outside advisors in four
- *  simple parts. */
-export function sampleVestingsOf(today: DayKey): Vesting[] {
-  const members = membersOf(today);
-  const team = members.filter((m) => m.kind === "team" && (isHead(m.role) || m.role === "Legal Advisor"));
-  const advisors = members.filter((m) => m.kind === "advisor");
-  return [
-    ...team.map((m, i) => sampleVesting(m, 5, (isHead(m.role) ? 3_000_000 : 800_000) + Math.round(mix(i, 3) * 10) * 100_000, "linear", today, i)),
-    ...advisors.map((m, i) => sampleVesting(m, 4, 600_000 + Math.round(mix(i, 4) * 8) * 100_000, "simple", today, i + 20)),
-  ];
+ *  simple parts. Who and how much come from what they were hired as, so neither changes later. */
+export function sampleVestingsOf(today: DayKey, w: World = BASE_WORLD): Vesting[] {
+  const now = momentOn(today, 23, 59);
+  const team = EMPLOYEES.filter((e) => isHead(e.startRole) || e.startRole === "Legal Advisor").map((e) => {
+    const seed = Number(e.id.replace(/\D/g, ""));
+    const total = (isHead(e.startRole) ? 3_000_000 : 800_000) + Math.round(mix(seed, 3) * 10) * 100_000;
+    return sampleVesting(staffMember(employeeIn(w, e.id) ?? e, today, w), e.joined, 5, total, "linear", today, seed);
+  });
+  const advisors = ADVISORS.map((a) =>
+    sampleVesting({ id: `adv-${a.person}`, name: personOf(a.person).name, role: a.role, kind: "advisor" }, null, 4, 600_000 + Math.round(mix(a.person, 4) * 8) * 100_000, "simple", today, a.person),
+  );
+  return [...team, ...advisors].filter((v) => v.createdAt <= now).sort((a, b) => a.member.name.localeCompare(b.member.name));
+}
+
+/** A vesting as the payroll has the person now: their name and role, and no part due after their last day. */
+function asEmployed(v: Vesting, today: DayKey, w: World): Vesting {
+  const e = v.member.kind === "team" ? employeeIn(w, v.member.id) : null;
+  if (!e) return v;
+  const end = e.left ? momentOn(e.left, 23, 59) : Infinity;
+  return { ...v, member: staffMember(e, today, w), blocks: v.blocks.filter((b) => b.releasedAt !== null && b.releasedAt <= end ? true : b.releaseAt <= end) };
 }
 
 // ── The admin's record ─────────────────────────────────────────────────────────
@@ -139,12 +159,12 @@ export function vestingStoreOf(raw: unknown): VestingStore {
 }
 
 /** Every vesting, newest first. */
-export function vestingsOf(s: VestingStore, today: DayKey): Vesting[] {
+export function vestingsOf(s: VestingStore, today: DayKey, w: World = BASE_WORLD): Vesting[] {
   const gone = new Set(s.deleted);
-  const samples = sampleVestingsOf(today);
+  const samples = sampleVestingsOf(today, w);
   const rows = samples.filter((v) => !gone.has(v.id)).map((v) => s.saved[v.id] ?? v);
   const added = Object.values(s.saved).filter((v) => !samples.some((x) => x.id === v.id) && !gone.has(v.id));
-  return [...rows, ...added].sort((a, b) => b.createdAt - a.createdAt || a.member.name.localeCompare(b.member.name));
+  return [...rows, ...added].map((v) => asEmployed(v, today, w)).sort((a, b) => b.createdAt - a.createdAt || a.member.name.localeCompare(b.member.name));
 }
 export const withVesting = (s: VestingStore, v: Vesting): VestingStore => ({ ...s, saved: { ...s.saved, [v.id]: v } });
 

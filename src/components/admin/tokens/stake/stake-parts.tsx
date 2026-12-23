@@ -26,6 +26,7 @@ import {
   contractDeleteHoldOf,
   contractFiguresOf,
   statusOfContract,
+  withOwnStatus,
   type AdminStakeContract,
   type StakeStore,
 } from "@/lib/admin/stake-admin";
@@ -189,17 +190,12 @@ export function useContractMoves(now: number | null, onDeleted?: () => void) {
       undo = () => restore(before);
     } else if (c.creator) {
       const before = shared;
-      ok = writeStakeAdmin(withContractStatus(shared, c.id, AFTER[m]));
+      ok = writeStakeAdmin(withContractStatus(shared, c.id, AFTER[m], Date.now()));
       undo = () => writeStakeAdmin(before);
     } else {
       const before: StakeStore = store;
       const to = AFTER[m];
-      ok = update((s) => {
-        const status = { ...s.status };
-        if (to === "active") delete status[c.id];
-        else status[c.id] = to;
-        return { ...s, status };
-      });
+      ok = update((s) => withOwnStatus(s, c.id, to, Date.now()));
       undo = () => restore(before);
     }
     close();

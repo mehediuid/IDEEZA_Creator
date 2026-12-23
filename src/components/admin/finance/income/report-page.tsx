@@ -10,8 +10,8 @@
 // - Totals: Total Earning, then one card a source in Income Sources' order (Subscription Sales,
 //   Premium Part Sales, Service Provider Fees, AI Credit Sales, Marketplace Fees), so the total is its
 //   cards added up (the Figma's four cards didn't add up, and left out AI credits and the marketplace).
-//   Each is the books' figure (lib/admin/income.ts sumsIn: Finance › Analytics' revenue reads the same
-//   sums) with its change against the same span before, as Finance Analytics says it.
+//   Each is what the source earned less what was refunded here in those days (income-actions.ts earningIn:
+//   Finance › Analytics' revenue from it) with its change against the same span before, as Finance Analytics says it.
 // - Earnings over time: one line a source over the period's days or weeks (as Finance Analytics' lines:
 //   a week's point is its average day, so a week cut by today doesn't drop), the total and its change
 //   over it, a legend with each source's total, the bubble reading every source at the point. It folds
@@ -42,16 +42,18 @@ import {
   type Period,
 } from "@/lib/admin/dashboard-data";
 import { changePct, FINANCE_PERIODS, FINANCE_RANGE_LABEL } from "@/lib/admin/finance-data";
-import { EARNING_WORD, INCOME_SOURCES, SOURCE_WORD, TX_STATUS_WORD, personOf, rowById, sumsIn, type IncomeSource, type TxStatus } from "@/lib/admin/income";
+import { EARNING_WORD, INCOME_SOURCES, SOURCE_WORD, TX_STATUS_WORD, personOf, type IncomeSource, type TxStatus } from "@/lib/admin/income";
 import {
   ACTIVITY_WORD,
   NO_TX_FILTERS,
   centsWords,
   countWords,
   dateWords,
+  earningIn,
   exportFileOf,
   exportNameOf,
   filterTx,
+  refundedIn,
   timeWords,
   type ExportKind,
   type IncomeStore,
@@ -59,7 +61,7 @@ import {
   type TxFilters,
   periodLineOf,
 } from "@/lib/admin/income-actions";
-import { dateOf, dayKey, type DayKey, type DayRange } from "@/lib/blog/date-range";
+import { dateOf, type DayKey, type DayRange } from "@/lib/blog/date-range";
 import { cn } from "@/lib/utils";
 import { ChartTip, Legend, SERIES } from "../../dashboard/charts";
 import { CARD, comparedWords, Figure, Head, SINCE_LAUNCH, Totals, type Total } from "../../dashboard/parts";
@@ -130,7 +132,7 @@ function Report() {
       />
       <div className="flex flex-col gap-[var(--layout-gutter)]">
         <EarningCards today={today} period={period} store={store} />
-        <EarningChart today={today} period={period} />
+        <EarningChart today={today} period={period} store={store} />
         <Transactions today={today} period={period} range={range} store={store} />
       </div>
     </>
@@ -146,33 +148,20 @@ function periodWords(period: Period, range: DayRange, today: DayKey) {
 // ── The totals ───────────────────────────────────────────────────────────────
 
 type Sums = Record<IncomeSource, number>;
-const sumsOf = (r: DayRange, today: DayKey): Sums => Object.fromEntries(INCOME_SOURCES.map((s) => [s, sumsIn(s, r, today).earning])) as Sums;
+const sumsOf = (r: DayRange, today: DayKey, store: IncomeStore | null): Sums => Object.fromEntries(INCOME_SOURCES.map((s) => [s, earningIn(s, r, today, store)])) as Sums;
 const totalOf = (s: Sums) => INCOME_SOURCES.reduce((a, k) => a + s[k], 0);
 
 /** What a period earned, source by source, and the same span before it when there is one. */
-export function reportFiguresOf(period: Period, today: DayKey) {
+export function reportFiguresOf(period: Period, today: DayKey, store: IncomeStore | null) {
   const { now, before, against } = comparedOf(period, today);
-  const nowSums = sumsOf(now, today);
-  const beforeSums = comparableOf(period, today) ? sumsOf(before, today) : null;
+  const nowSums = sumsOf(now, today, store);
+  const beforeSums = comparableOf(period, today) ? sumsOf(before, today, store) : null;
   return { now: nowSums, before: beforeSums, total: totalOf(nowSums), totalBefore: beforeSums ? totalOf(beforeSums) : null, against, range: now };
 }
 
-/** What an admin refunded on Income Sources in the days shown, by source (a Journal Expense each). */
-function refundedHereOf(store: IncomeStore | null, range: DayRange, today: DayKey): Partial<Record<IncomeSource, number>> {
-  const out: Partial<Record<IncomeSource, number>> = {};
-  if (!store) return out;
-  for (const [id, r] of Object.entries(store.refunds)) {
-    const day = dayKey(r.at);
-    if (day < range.from || day > range.to) continue;
-    const x = rowById(id, today);
-    if (x) out[x.source] = (out[x.source] ?? 0) + x.amount;
-  }
-  return out;
-}
-
 function EarningCards({ today, period, store }: { today: DayKey; period: Period; store: IncomeStore | null }) {
-  const f = React.useMemo(() => reportFiguresOf(period, today), [period, today]);
-  const refunded = React.useMemo(() => refundedHereOf(store, f.range, today), [store, f.range, today]);
+  const f = React.useMemo(() => reportFiguresOf(period, today, store), [period, today, store]);
+  const refunded = React.useMemo(() => Object.fromEntries(INCOME_SOURCES.map((s) => [s, refundedIn(s, f.range, today, store)])) as Sums, [store, f.range, today]);
   const flow = f.before ? comparedWords(f.against) : f.range.from <= LAUNCH ? SINCE_LAUNCH : "Nothing earlier to compare with";
   const card = (label: string, now: number, was: number | null, gave?: number): Total => ({
     label,
@@ -201,25 +190,25 @@ function EarningCards({ today, period, store }: { today: DayKey; period: Period;
 const daysBetween = (a: DayKey, b: DayKey) => Math.round((dateOf(b).getTime() - dateOf(a).getTime()) / 86400000);
 
 /** One line a source, in dollars: each day's earning, or a week's average day; null after today. */
-export function earningLinesOf(period: Period, today: DayKey) {
+export function earningLinesOf(period: Period, today: DayKey, store: IncomeStore | null) {
   const points = pointsOf(period, today);
   const series = INCOME_SOURCES.map((s) => ({
     source: s,
     values: points.map((b) => {
       if (b.range.from > today) return null;
       const to = b.range.to < today ? b.range.to : today;
-      return Math.round(sumsIn(s, { from: b.range.from, to }, today).earning / (daysBetween(b.range.from, to) + 1)) / 100;
+      return Math.round(earningIn(s, { from: b.range.from, to }, today, store) / (daysBetween(b.range.from, to) + 1)) / 100;
     }),
   }));
   return { points, axis: bucketsOf(period, today), series, weekly: points.length > 0 && points[0].range.from !== points[0].range.to };
 }
 
-function EarningChart({ today, period }: { today: DayKey; period: Period }) {
+function EarningChart({ today, period, store }: { today: DayKey; period: Period; store: IncomeStore | null }) {
   const id = React.useId();
   const bodyId = React.useId();
   const [open, setOpen] = React.useState(true);
-  const f = React.useMemo(() => reportFiguresOf(period, today), [period, today]);
-  const lines = React.useMemo(() => earningLinesOf(period, today), [period, today]);
+  const f = React.useMemo(() => reportFiguresOf(period, today, store), [period, today, store]);
+  const lines = React.useMemo(() => earningLinesOf(period, today, store), [period, today, store]);
   const flow = f.before ? comparedWords(f.against) : f.range.from <= LAUNCH ? SINCE_LAUNCH : "Nothing earlier to compare with";
   return (
     <section aria-labelledby={id} className={cn(CARD, !open && "gap-0")}>

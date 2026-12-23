@@ -5,7 +5,7 @@
 // its files and the day. The admin sends new documents from the page: name, email, type, owner, files.
 //
 // Prototype only: the sends are samples made of the creator side's own sample people — the ten
-// freelancers (their own emails) and the eight manufacturers (their contact's email). Each got IDEEZA's
+// freelancers (their own emails), the eight manufacturers (their contact's email) and four former ones. Each got IDEEZA's
 // agreement pack when they joined, everyone got the November terms update on one day, and some got
 // more (a factory audit, tax forms, a shipping guide). A sample file has a name and a size but nothing
 // in it, so it can't be opened. What the admin sends is kept in this browser (ideeza:admin:documents)
@@ -28,7 +28,11 @@ import { addDays, dateOf, dayKey, type DayKey, type DayRange } from "../blog/dat
 import { FREELANCERS } from "../freelance/people";
 import { MANUFACTURERS } from "../manufacturing/manufacturers";
 import { unit } from "./dashboard-data";
-import { emailOf } from "./user-management";
+import { FORMER_WORKERS, joinedOnOf, recordStartOf } from "./provider-work";
+import { SAMPLE_ANCHOR } from "./sample-day";
+import { emailOf } from "./words";
+
+export { joinedOnOf };
 
 export { momentWords } from "./reports";
 
@@ -119,10 +123,12 @@ export function storeOf<K extends string = ProviderKind>(raw: unknown, kinds: re
 
 export type SampleProvider = { id: string; name: string; email: string; kind: ProviderKind; initials: string; color: string };
 
-/** The creator side's sample freelancers and manufacturers, as the send dialog knows them. */
+/** The creator side's sample freelancers and manufacturers, as the send dialog knows them, and the four
+ *  former ones on Service Providers (they got their papers while they worked here). */
 export const SAMPLE_PROVIDERS: readonly SampleProvider[] = [
   ...FREELANCERS.map((f) => ({ id: f.id, name: f.name, email: f.email, kind: "freelancer" as const, initials: f.initials, color: f.tone })),
   ...MANUFACTURERS.map((m) => ({ id: m.id, name: m.name, email: emailOf(m.contact), kind: "manufacturer" as const, initials: m.initials, color: m.tone })),
+  ...FORMER_WORKERS.map((x) => ({ id: x.id, name: x.name, email: emailOf(x.contact ?? x.name), kind: x.kind, initials: initialsOf(x.name), color: x.tone })),
 ];
 
 /** The sample provider with this email, if one has it. */
@@ -133,13 +139,8 @@ export const providerByEmail = (email: string): SampleProvider | null => {
 
 // ── The sample sends ─────────────────────────────────────────────────────────
 
-/** The day a sample provider joined IDEEZA, in its first months: the day of their agreement pack here,
- *  of their first verified capability and of the Joining date on Service Providers. */
-export const joinedOnOf = (id: string): DayKey => addDays(LAUNCH, 3 + Math.floor(unit(`${id}:joined`) * 200));
-
 /** The day the samples count back from (the panel's other samples use it too). */
-const ANCHOR: DayKey = "2026-12-13";
-const LAUNCH: DayKey = "2025-01-01";
+const ANCHOR = SAMPLE_ANCHOR;
 /** Everyone got the updated terms on one day. */
 const TERMS_DAY: DayKey = "2026-11-20";
 
@@ -228,8 +229,9 @@ function sampleSends(): DocumentSend[] {
         sample: true,
       });
     };
-    // Joined in IDEEZA's first months: the agreement pack.
-    const joined = joinedOnOf(p.id);
+    // The agreement pack when they joined (those who were here before launch: in its first days).
+    const joined = recordStartOf(p.id);
+    const last = FORMER_WORKERS.find((x) => x.id === p.id)?.until ?? ANCHOR;
     send(ONBOARDING[p.kind], joined, "onboarding");
     send(TERMS[p.kind], TERMS_DAY, "terms", true);
     // One more before the terms update for some, one after it for some.
@@ -240,7 +242,7 @@ function sampleSends(): DocumentSend[] {
       send(pack, addDays(from, Math.floor(unit(`${p.id}:${seed}:day`) * (daysBetween(from, to) + 1))), seed);
     };
     more(EXTRAS[p.kind], 0.65, addDays(joined, 14), addDays(TERMS_DAY, -1), "extra");
-    more(LATE[p.kind], 0.5, addDays(TERMS_DAY, 1), ANCHOR, "late");
+    more(LATE[p.kind], 0.5, addDays(TERMS_DAY, 1), last, "late");
   }
   out.sort((a, b) => a.at - b.at);
   return out.map((s, i) => ({ ...s, id: `doc-${1001 + i}` }));

@@ -4,7 +4,8 @@
 // - NftMintMark: the Figma's mark after a listing's title — Minted (green tick), Lazy Minted (yellow clock),
 //   Not Minted (red ✕) — its words in the DS Tooltip on hover (the blog list's hover tip) and for a screen
 //   reader (Users › Projects' MintMark, in this page's words).
-// - ListingStatusBadge / statusInk: Active (green), Transferred (red), Sold Out (yellow), as the Figma.
+// - ListingStatusBadge / statusInk: Active (green), Transferred (red), Sold Out (yellow), as the Figma; and
+//   Restricted and Removed in Users › Projects & Products' own tones.
 // - PersonLink: a creator's name opening their row in User Management, plain words when they aren't there.
 // - RowMenu: Income Sources' ⋮ trigger with the DS Menu (above the row's stretched link).
 // - NftFacts: the Figma's "Label : Value" card — the freelance kit's Facts rows in a bordered box.
@@ -51,9 +52,9 @@ export function NftMintMark({ mint }: { mint: MintMark }) {
 
 // ── Status ───────────────────────────────────────────────────────────────────
 
-const STATUS_TONE: Record<ListingStatus, BadgeTone> = { active: "success", transferred: "error", "sold-out": "warning" };
+const STATUS_TONE: Record<ListingStatus, BadgeTone> = { active: "success", transferred: "error", "sold-out": "warning", restricted: "error", removed: "neutral" };
 /** The status as words in its tone (the details' Status row: coloured words, no badge). */
-export const STATUS_INK: Record<ListingStatus, string> = { active: "text-text-success", transferred: "text-text-error", "sold-out": "text-text-warning" };
+export const STATUS_INK: Record<ListingStatus, string> = { active: "text-text-success", transferred: "text-text-error", "sold-out": "text-text-warning", restricted: "text-text-error", removed: "text-text-secondary" };
 
 export function ListingStatusBadge({ status }: { status: ListingStatus }) {
   return <Badge tone={STATUS_TONE[status]}>{LISTING_STATUS_WORD[status]}</Badge>;

@@ -63,8 +63,8 @@ import {
 } from "@/lib/blog/date-range";
 import { dayWords } from "@/lib/admin/payroll-actions";
 import { ROLE_TYPE_WORD, workAreaOf, type RoleType } from "@/lib/admin/staff";
-import { LIST_STATUS_WORD, craftsOfDepartments, nameOf, type Candidate, type CandidateView, type ListStatus, type PaidType } from "@/lib/admin/staff-members";
-import { EMPTY_TRACKING, memberSettingsOn, type TrackingStore } from "@/lib/admin/staff-tracking";
+import { LIST_STATUS_WORD, craftsOfDepartments, nameOf, type Candidate, type CandidateView, type ListStatus, type PaidType, type PayoutMethod } from "@/lib/admin/staff-members";
+import { EMPTY_TRACKING, isTrackedOn, type TrackingStore } from "@/lib/admin/staff-tracking";
 import { clockOf, hoursOf, isWorkingAt, nowMinutes, workDayOf, workKindOf, type AppUse, type SiteUse, type WorkDay } from "@/lib/admin/work-day";
 import { ACTIVITY_LEGEND, activityToneOf, type ActivityTone } from "@/lib/admin/member-activity";
 import { cn } from "@/lib/utils";
@@ -120,6 +120,8 @@ export type MemberView = {
   view: CandidateView | null;
   /** A staff member who became Active here: the new member's id (their papers). */
   hiredFrom: string | null;
+  /** How they are paid (what they chose while onboarding; the staff's, Direct Bank). */
+  payout: PayoutMethod;
   /** What they mostly work on (their screens and apps). */
   workKind: string;
 };
@@ -161,6 +163,7 @@ export function useMemberData() {
           candidate: null,
           view: null,
           hiredFrom,
+          payout: edit?.payout ?? "bank",
           workKind: workKindOf({ crafts, department: m.department }),
         };
       }
@@ -184,6 +187,7 @@ export function useMemberData() {
         candidate: c,
         view,
         hiredFrom: null,
+        payout: c.payout.method,
         workKind: workKindOf({ crafts: craftsOfDepartments(c.departments), department: c.departments[0] ?? "" }),
       };
     },
@@ -194,11 +198,11 @@ export function useMemberData() {
   const isWorkingNow = React.useCallback(
     (id: string) => {
       if (!today || now === null) return false;
-      if (!memberSettingsOn(tracking, id, today).tracking) return false;
-      const w = workDayOf(id, today);
+      if (!isTrackedOn(tracking, id, today)) return false;
+      const w = workDayOf(id, today, staff?.world);
       return !!w && isWorkingAt(w, nowMin);
     },
-    [today, now, nowMin, tracking],
+    [today, now, nowMin, tracking, staff],
   );
 
   return { ready, today, now, nowMin, staff, candidates, members, tracking, trackingApi, memberOf, isWorkingNow };

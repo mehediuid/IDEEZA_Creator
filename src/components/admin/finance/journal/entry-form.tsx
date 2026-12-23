@@ -80,7 +80,7 @@ const TABLE_MIN = 720;
 /** The header fields: four to a row from a 720 px dialog. */
 const ROW = "grid grid-cols-1 items-start gap-8 [@container(min-width:720px)]:grid-cols-4";
 /** A footer button: full width when the footer stacks under a 720 px dialog. */
-const FOOT_BUTTON = cn(TAP, HELD, "w-full [@container(min-width:720px)]:w-auto");
+const FOOT_BUTTON = cn(TAP, HELD, "w-full px-4 [@container(min-width:720px)]:w-auto [@container(min-width:720px)]:px-8");
 
 const TITLE: Record<FormKind, [string, string]> = {
   journal: ["Add New Journal Entry", "Edit Journal Entry"],
@@ -294,8 +294,9 @@ export function EntryFormDialog({
                   </Button>
                 )}
               </div>
-              {/* Stacked under a 720 px dialog with Post on top (the order reversed); a row on the right from it. */}
-              <div className="flex flex-col-reverse gap-4 [@container(min-width:720px)]:flex-row [@container(min-width:720px)]:flex-wrap [@container(min-width:720px)]:justify-end">
+              {/* Two a row under a 720 px dialog with Post across the last one, so the foot leaves the form its room;
+                  a row on the right from it. */}
+              <div className="grid grid-cols-2 gap-4 [&>*:last-child]:col-span-2 [@container(min-width:720px)]:flex [@container(min-width:720px)]:flex-wrap [@container(min-width:720px)]:justify-end">
                 <Button type="button" hierarchy="secondary" size="md" className={FOOT_BUTTON} onClick={requestClose}>
                   Cancel
                 </Button>

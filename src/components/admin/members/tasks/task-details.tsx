@@ -135,7 +135,7 @@ export function TaskDetailsDrawer({ api, task, now, onClose, covered }: { api: A
   };
   const setStatus = (s: TaskStatus) => {
     if (s === task.status) return;
-    change((x) => withTaskEdit(x, task.id, { status: s }), `${task.id} is ${TASK_STATUS_WORD[s]}.`);
+    change((x) => withTaskEdit(x, task.id, { status: s }, view.today), `${task.id} is ${TASK_STATUS_WORD[s]}.`);
   };
   const post = (words: string, replyTo: string | null) => {
     const w = words.trim();
@@ -345,7 +345,7 @@ function trackingOf(view: WorkView, t: TaskView, now: number) {
   const log = workLogOf(view.book, t.sample);
   for (let i = log.length - 1; i >= 0; i--) {
     const day = log[i].day;
-    const wd = workDayOf(t.sample.owner, day);
+    const wd = workDayOf(t.sample.owner, day, view.book.world);
     if (!wd || !wd.worked) continue;
     const upTo = day === view.today ? nowMin : 24 * 60;
     const blocks = timeSheetOf(view.book, wd).filter((x) => x.task === t.id && x.from < upTo);

@@ -26,6 +26,8 @@ import { cn } from "@/lib/utils";
 import { membersOf, vestingFiguresOf, vestingsOf, withVesting, type Vesting, type VestingFigures } from "@/lib/admin/team-vesting";
 import { countWords, dayWords, fieldsOf, idzWords } from "@/lib/admin/tokens";
 import { useNetworks } from "../../chain/use-chain-stores";
+import { worldOf } from "@/lib/admin/payroll-actions";
+import { usePayroll } from "../../finance/journal/use-journal";
 import { useTreasury } from "../stake/use-treasury";
 import { useMinute, useVesting } from "../use-token-stores";
 import { TAP, VESTINGS_PER_PAGE, usePagedBy, useTeamDialog } from "./team-parts";
@@ -84,14 +86,15 @@ function Vestings() {
   const toast = usePostToast();
   const now = useMinute();
   const { store, update, restore } = useVesting();
+  const payroll = usePayroll().store;
   const nets = useNetworks().rows;
   const treasury = useTreasury(now);
   const dialog = useTeamDialog();
   const [q, setQ] = React.useState("");
 
   const today = now !== null ? fieldsOf(now).day : null;
-  const members = React.useMemo(() => (today ? membersOf(today) : []), [today]);
-  const vestings = React.useMemo(() => (store && today ? vestingsOf(store, today) : null), [store, today]);
+  const members = React.useMemo(() => (today && payroll ? membersOf(today, worldOf(payroll)) : []), [today, payroll]);
+  const vestings = React.useMemo(() => (store && today && payroll ? vestingsOf(store, today, worldOf(payroll)) : null), [store, today, payroll]);
   const rows: Row[] | null = React.useMemo(
     () =>
       vestings && nets && now !== null
