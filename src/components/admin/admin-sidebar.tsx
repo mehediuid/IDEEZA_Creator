@@ -34,6 +34,9 @@ import {
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 import { IdeezaLogo } from "@/components/brand/ideeza-logo";
+import { FloatingPanel } from "@/components/dashboard/sidebar-account";
+import { BellButton, BellCount, bellLabelOf } from "@/components/notifications/notice-bell";
+import { NoticePanelBody, onPanelKeyDown, type PanelPlace } from "@/components/notifications/notice-panel";
 import { useDialogFocus } from "@/components/create/use-dialog-focus";
 import { Icon, type IconValue } from "@/components/dashboard/icon";
 import { useAdaptiveSidebar } from "@/components/dashboard/sidebar-collapsed";
@@ -44,6 +47,7 @@ import { demoAddress, makerId, shortAddress } from "@/lib/wallet/demo-wallet";
 import { useDemoWallet } from "@/lib/wallet/use-demo-wallet";
 import { cn } from "@/lib/utils";
 import { useAdminAccount } from "./account/use-admin-account";
+import { markBellRead, useBell, type BellFeed } from "./use-bell";
 import { ADMIN_HELP, ADMIN_NAV, ADMIN_PROFILE, ADMIN_SETTINGS, ADMIN_NAV_LABELS, adminHref, filterAdminNav, type AdminNavItem } from "./nav";
 import { useInboxUnread } from "./email/use-unread";
 
@@ -52,16 +56,29 @@ const SEARCH_ID = "admin-menu-search";
 const isOn = (pathname: string, slug: string) =>
   slug ? pathname === adminHref(slug) || pathname.startsWith(`${adminHref(slug)}/`) : pathname === adminHref("");
 
+/** The bell's news for this admin (use-bell.ts). The sidebar's Notification row is another thing: the page
+ *  where notifications are written and sent to IDEEZA's people. */
+type Bell = BellFeed & { hydrated: boolean };
+const NO_NEWS: Bell = { hydrated: false, list: [], groups: [], unread: 0, unreadList: [], isRead: () => true, projectName: () => null };
+const BELL_PLACE: PanelPlace = {
+  settingsHref: adminHref(ADMIN_SETTINGS.slug),
+  allHref: null,
+  empty: "No notifications yet. Reports, disputes, withdraw requests and whatever else waits for you show up here.",
+  markRead: markBellRead,
+};
+
 export function AdminSidebar() {
   const { collapsed, toggle: toggleCollapsed, narrow } = useAdaptiveSidebar();
   // The page the drawer was opened on: a drawer is for getting somewhere, so arriving closes it.
   const pathname = usePathname();
   const [openOn, setOpenOn] = React.useState<string | null>(null);
   const drawerOpen = openOn === pathname;
+  const news = useBell();
+  const bell: Bell = news ? { ...news, hydrated: true } : NO_NEWS;
 
   return (
     <>
-      <MobileBar onOpenMenu={() => setOpenOn(pathname)} />
+      <MobileBar bell={bell} onOpenMenu={() => setOpenOn(pathname)} />
       <aside
         aria-label="Admin navigation"
         data-admin-sidebar=""
@@ -72,14 +89,14 @@ export function AdminSidebar() {
           collapsed ? "w-[var(--layout-sidebar-collapsed)]" : "w-[var(--layout-sidebar)]",
         )}
       >
-        <SidebarBody collapsed={collapsed} onToggle={toggleCollapsed} />
+        <SidebarBody bell={bell} collapsed={collapsed} onToggle={toggleCollapsed} />
       </aside>
       {drawerOpen && <SidebarDrawer onClose={() => setOpenOn(null)} />}
     </>
   );
 }
 
-function SidebarBody({ collapsed, onToggle, onClose }: { collapsed: boolean; onToggle: () => void; onClose?: () => void }) {
+function SidebarBody({ collapsed, bell, onToggle, onClose }: { collapsed: boolean; /** Left out in the drawer: it is in the phone's bar. */ bell?: Bell; onToggle: () => void; onClose?: () => void }) {
   const [query, setQuery] = React.useState("");
   const searching = !!query.trim();
   const sections = ADMIN_NAV.map((s, i) => ({ items: filterAdminNav(s, query), label: ADMIN_NAV_LABELS[i] })).filter((s) => s.items.length);
@@ -141,13 +158,13 @@ function SidebarBody({ collapsed, onToggle, onClose }: { collapsed: boolean; onT
         )}
       </nav>
 
-      <Footer collapsed={collapsed} inDrawer={!!onClose} />
+      <Footer collapsed={collapsed} bell={bell} />
     </>
   );
 }
 
 /** The phone's own bar, as the Creator panel's: the menu, the logo, and the bell, 48 px tall. */
-function MobileBar({ onOpenMenu }: { onOpenMenu: () => void }) {
+function MobileBar({ bell, onOpenMenu }: { bell: Bell; onOpenMenu: () => void }) {
   return (
     <div className="flex h-[48px] shrink-0 items-center gap-4 border-b border-border bg-bg-page px-6 md:hidden">
       <button type="button" onClick={onOpenMenu} aria-label="Open the menu" aria-haspopup="dialog" className={PHONE_BUTTON}>
@@ -160,9 +177,7 @@ function MobileBar({ onOpenMenu }: { onOpenMenu: () => void }) {
       >
         <IdeezaLogo height={24} decorative className="shrink-0" />
       </Link>
-      <Link href={adminHref("notification")} aria-label="Notifications" title="Notifications" className={PHONE_BUTTON}>
-        <Icon icon={Notification03Icon} />
-      </Link>
+      <BellButton look="phone" feed={bell} place={BELL_PLACE} />
     </div>
   );
 }
@@ -419,18 +434,14 @@ const PHONE_BUTTON =
 
 /** The account, the wallet, help and the bell, as the Creator panel's footer row; on the rail they
  *  stack, the account last. In the drawer the bell is left out: it is in the phone's bar. */
-function Footer({ collapsed, inDrawer }: { collapsed: boolean; inDrawer: boolean }) {
+function Footer({ collapsed, bell: feed }: { collapsed: boolean; bell?: Bell }) {
   const wallet = <WalletButton />;
   const help = (
     <Link href={adminHref(ADMIN_HELP.slug)} aria-label="Help" title="Help" className={FOOTER_BUTTON}>
       <Icon icon={HelpCircleIcon} />
     </Link>
   );
-  const bell = inDrawer ? null : (
-    <Link href={adminHref("notification")} aria-label="Notifications" title="Notifications" className={FOOTER_BUTTON}>
-      <Icon icon={Notification03Icon} />
-    </Link>
-  );
+  const bell = feed ? <FooterBell feed={feed} collapsed={collapsed} /> : null;
   return (
     <div className="shrink-0 border-t border-border p-6">
       {collapsed ? (
@@ -442,7 +453,7 @@ function Footer({ collapsed, inDrawer }: { collapsed: boolean; inDrawer: boolean
         </div>
       ) : (
         // 8 px apart, not the Creator panel's 10: with help beside the wallet and the bell, "Super Admin" fits whole.
-        <div className="flex items-center gap-4">
+        <div data-footer="" className="flex items-center gap-4">
           <AccountMenu collapsed={false} />
           {wallet}
           {help}
@@ -450,6 +461,67 @@ function Footer({ collapsed, inDrawer }: { collapsed: boolean; inDrawer: boolean
         </div>
       )}
     </div>
+  );
+}
+
+/** The bell and its panel, as the Creator panel's: over the footer, beside the rail when it is folded. */
+function FooterBell({ feed, collapsed }: { feed: Bell; collapsed: boolean }) {
+  const [open, setOpen] = React.useState<"first" | "panel" | null>(null);
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const frameRef = React.useRef<HTMLElement | null>(null);
+  const id = React.useId();
+  React.useLayoutEffect(() => {
+    frameRef.current = buttonRef.current?.closest<HTMLElement>(collapsed ? "aside" : "[data-footer]") ?? null;
+  });
+  React.useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Element;
+      if (!buttonRef.current?.contains(t) && !panelRef.current?.contains(t) && !t.closest?.('[role="menu"]')) setOpen(null);
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    return () => document.removeEventListener("pointerdown", onDown, true);
+  }, [open]);
+  const close = () => {
+    buttonRef.current?.focus({ preventScroll: true });
+    setOpen(null);
+  };
+  const label = feed.hydrated ? bellLabelOf(feed) : "Notifications";
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        // A keyboard press has no pointer detail: it opens on the first notice, a pointer on the panel.
+        onClick={(e) => (open ? close() : setOpen(e.detail === 0 ? "first" : "panel"))}
+        aria-haspopup="dialog"
+        aria-expanded={!!open}
+        aria-controls={open ? id : undefined}
+        aria-label={label}
+        title={label}
+        className={cn(FOOTER_BUTTON, open && "bg-bg-subtle text-text-primary")}
+      >
+        <Icon icon={Notification03Icon} />
+        <BellCount count={feed.unread} className="-right-3 -top-3" />
+      </button>
+      {open && (
+        <FloatingPanel
+          id={id}
+          role="dialog"
+          aria-label="Notifications"
+          anchorRef={buttonRef}
+          frameRef={frameRef}
+          side={collapsed ? "right" : "top"}
+          tone="surface"
+          panelRef={panelRef}
+          initialFocus={open}
+          onKeyDown={(e) => onPanelKeyDown(e, panelRef.current, close)}
+        >
+          <NoticePanelBody feed={feed} variant="rail" place={BELL_PLACE} onPick={() => setOpen(null)} />
+        </FloatingPanel>
+      )}
+    </>
   );
 }
 
