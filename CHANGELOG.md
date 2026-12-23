@@ -6,6 +6,17 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-138](#cl-138-super-admin-your-own-profile-and-settings) | Super Admin: your own profile and settings | 23 Dec 2026 | Not created yet | Not started |
+| [CL-137](#cl-137-super-admin--notification-email-career-avatars-success-story-faq-legal-blog-feedback-tutorial-and-authority-content) | Super Admin › Notification, Email, Career, Avatars, Success Story, FAQ, Legal, Blog, Feedback, Tutorial and Authority Content | 23 Dec 2026 | Not created yet | Not started |
+| [CL-136](#cl-136-super-admin--members-manage-the-ideeza-team-their-work-time-and-leave) | Super Admin › Members Manage: the IDEEZA team, their work, time and leave | 23 Dec 2026 | Not created yet | Not started |
+| [CL-135](#cl-135-super-admin--tokens-idz-ico-private-sale-airdrop-referrals-stake-and-vesting) | Super Admin › Tokens: $IDZ, ICO, private sale, airdrop, referrals, stake and vesting | 23 Dec 2026 | Not created yet | Not started |
+| [CL-134](#cl-134-super-admin--nft-marketplace-blockchain-network-and-products) | Super Admin › NFT Marketplace, Blockchain Network and Products | 23 Dec 2026 | Not created yet | Not started |
+| [CL-133](#cl-133-super-admin--finance-income-sources-payroll-and-withdraw-requests) | Super Admin › Finance: income sources, payroll and withdraw requests | 23 Dec 2026 | Not created yet | Not started |
+| [CL-132](#cl-132-super-admin--finance-analytics-the-journal-and-the-books) | Super Admin › Finance: analytics, the journal and the books | 23 Dec 2026 | Not created yet | Not started |
+| [CL-131](#cl-131-super-admin--investor-analytics-contacts-documents-and-news) | Super Admin › Investor: analytics, contacts, documents and news | 23 Dec 2026 | Not created yet | Not started |
+| [CL-130](#cl-130-super-admin--service-provider-analytics-providers-documents-capabilities-and-disputes) | Super Admin › Service Provider: analytics, providers, documents, capabilities and disputes | 23 Dec 2026 | Not created yet | Not started |
+| [CL-129](#cl-129-super-admin--users-analytics-people-orders-projects-plans-ai-credits-and-reports) | Super Admin › Users: analytics, people, orders, projects, plans, AI credits and reports | 23 Dec 2026 | Not created yet | Not started |
+| [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard) | Super Admin panel: the side menu and the Dashboard | 23 Dec 2026 | Not created yet | Not started |
 | [CL-127](#cl-127-two-small-fixes-found-while-testing-the-creator-journey-giving-a-project-and-the-videos-dialog) | Two small fixes found while testing the Creator journey: giving a project, and the Videos dialog | 16 Dec 2026 | Not created yet | Not started |
 | [CL-126](#cl-126-share-a-draft-the-mint-is-titled-for-sharing-and-it-needs-room-in-the-plan) | Share a Draft: the mint is titled for sharing, and it needs room in the plan | 15 Dec 2026 · updated 16 Dec | Not created yet | Not started |
 | [CL-125](#cl-125-creator-journey-five-stages-that-lead-a-free-creator-to-1000-ai-credits) | Creator journey: five stages that lead a Free creator to 1,000 AI credits | 15 Dec 2026 · updated 16 Dec | Not created yet | Not started |
@@ -140,7 +151,8 @@ Up and Sign In** (everything before the Creator Panel) and
 [PR-9008](https://ideeza.atlassian.net/browse/PR-9008) **Creator Panel**
 (everything after signing in). The mobile app has its own epic,
 [PR-9785](https://ideeza.atlassian.net/browse/PR-9785) **Mobile App**: its
-stories cover the mobile app only, never the website. A new entry gets its Story once its release is
+stories cover the mobile app only, never the website. The Super Admin
+panel (CL-128 to CL-138) has no epic yet. A new entry gets its Story once its release is
 approved.
 
 Some changes exist only because the prototype keeps everything in the browser
@@ -157,6 +169,471 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-138 Super Admin: your own profile and settings
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the account menu at the foot of the side menu › **View Profile** (`/admin/profile`) and **Settings** (`/admin/settings`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+**Profile**
+
+- [ ] Photo, name and designation with **Edit Profile**, then About Me, Contact, and Recent Activity: what this person lately did in the panel.
+
+**Settings**
+
+- [ ] Sign-in and security: change e-mail, change password, two-step sign-in with an authenticator app.
+- [ ] Devices signed in, each with sign out.
+- [ ] Which notices come in the panel and which by e-mail.
+- [ ] Theme.
+
+### Design
+
+- The Profile departs from the Figma (2250:66227), which drew a freelancer's portfolio; skills, specialties, cover picture and social links are left out. The Figma has no Settings frame.
+
+**Prototype only (nothing to build):** there is no Super Admin sign-in yet, so the notice choices, two-step sign-in and devices are kept but change nothing.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The Super Admin's profile: photo, name and designation, About Me, Contact and Recent Activity](docs/changelog/2026-12-23-admin-profile-after.png)
+
+---
+
+## CL-137 Super Admin › Notification, Email, Career, Avatars, Success Story, FAQ, Legal, Blog, Feedback, Tutorial and Authority Content
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu, the rows from **Notification** to **Authority Content** (`/admin/notification`, `/admin/email`, …). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+- [ ] **Notification**: subject, who gets it, type, description. One sent to User or All reaches creators' bell as "From IDEEZA · System".
+- [ ] **Email**: the support mailbox with Compose, Inbox, Sent, Draft, Template, Groups and Trash. Sent also lists documents and invitations sent from other pages.
+- [ ] **Career**: job posts with type, work model, skill level, salary, deadline. Add, edit, deactivate, delete.
+- [ ] **Avatars**: ready-made profile pictures by user type and category, each shown or hidden.
+- [ ] **Success Story**: write, preview, publish, pause and delete stories. One is the featured story.
+- [ ] **FAQ**: categories of questions; add, edit and delete both. Creators' Help shows exactly these, in this order.
+- [ ] **Legal**: agreements, published or not, each with its versions (points with a heading and description, or a PDF). One without a version can't be published.
+- [ ] **Blog**: every blog sent to IDEEZA. Approve, or reject with reasons the writer reads. Feature one, post it to Medium (only when the writer allowed reuse), delete, or write the team's own.
+- [ ] **Feedback**: what people sent with Report a problem, with category, priority, page and images. Status: Pending, In progress, Complete, Ignored.
+- [ ] **Tutorial**: the tutorials creators read, on the website and in the phone app. Add, edit, delete, and feature one; a change shows for creators.
+- [ ] **Authority Content**: questions with a category and description, Published or Draft. Viewing one opens its category as numbered points, with Download PDF.
+
+### Design
+
+- Figma: Super Admin V2, sections 565:74166, 1050:139801, 2054:72355, 601:191644, 566:181051, 17488:223561, 715:10457, 7921:13729, 1819:13411, 2438:51563 and 2482:64091. Writing uses the creator blog's editor.
+
+**Prototype only (nothing to build):** no e-mail leaves the browser, and what creators see of a change shows only in the same browser. Avatars, Success Story and Authority Content don't show on the creator side yet.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Blog: search, the four filters, Create a New Blog and the table of blogs with their status](docs/changelog/2026-12-23-admin-blog-after.png)
+
+![FAQ: Add New FAQ and the category cards, each with its first question](docs/changelog/2026-12-23-admin-faq-after.png)
+
+---
+
+## CL-136 Super Admin › Members Manage: the IDEEZA team, their work, time and leave
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Members Manage** (`/admin/members…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+The people are the same as on Finance › Payroll: a member hired here joins Payroll, and hours and approved leave are what the payslip counts.
+
+### What to build
+
+- [ ] **Analytics**: one period. Total hours, tasks created and completed, total employees; top members by time and by activity; the activity report.
+- [ ] **Members**: search, Role type, Department, Status. **Add New Member** takes their details, salary and permissions. ⋮: view, edit, deactivate or activate, settings, delete.
+- [ ] **Review Verification**: a new member's papers one by one (offer letter, KYC, NDA, trial agreement, ID, utility bill, photo, payment). Approve, or reject with a reason. The last approval makes them Active.
+- [ ] **A member's pages**: profile, a month calendar of tracked time, and a day's Screen Tracker, Time Sheet, App & URL, Task List and Activity. Active, neutral and idle time add up to the total.
+- [ ] **Teams, Tasks, Projects**: create, edit and open each. Tasks have a project, assignees, priority, status, due date and comments. Projects have a progress report and their tasks, and can be archived.
+- [ ] **Live Activity**: who is working now, on what, and the last screenshot.
+- [ ] **Time & Activity** and **Apps & URL**: a table per day, and one person's day.
+- [ ] **Leave Request**: filters Leave type, Status, Role type. A manager approves first, then the Super Admin. Reject asks why.
+- [ ] **Agreement Management**: the papers a new member signs or uploads, by country and employee type. A published change is a new version; people stay on the version they signed. The most specific rule applies to each person. A paper someone has signed can't be deleted. Members can be exported.
+- [ ] **Settings**: what is tracked for everyone, and for one member. A change counts from the day it is made.
+
+### Design
+
+- Figma: Super Admin V2, sections 1763:71347, 15554:127610, 1512:51179, 12988:41604, 1570:32671, 11611:5515, 11611:19731, 11611:34000, 1542:573471, 1595:74375 and 16743:28407. Screenshots are shown blurred.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Members: search, filters, Add New Member and the table of the team](docs/changelog/2026-12-23-admin-members-after.png)
+
+![Live Activity: who is working now, their task, active and idle time, and last screenshot](docs/changelog/2026-12-23-admin-live-activity-after.png)
+
+---
+
+## CL-135 Super Admin › Tokens: $IDZ, ICO, private sale, airdrop, referrals, stake and vesting
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Tokens** (`/admin/tokens…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+Anything that acts on the chain (mint, deposit, withdraw, deploy, release) asks for a connected wallet first.
+
+### What to build
+
+- [ ] **Analytics**: one period. Token Deployed, Total Purchase, Total Investor, Airdrop Points; Total Allocation, Fund Raising, Staking, Airdrop, Team and Advisors, Events.
+- [ ] **$IDZ Token**: the coins with their network, one of them the default. Add New, **Mint Token**, delete, make default. A coin's page has its facts and minting history.
+- [ ] **ICO**: campaigns with tokens sold, deposited and raised. Create and edit; pause, resume or close the contract (closing can't be undone). A campaign's page has Phase, Purchase History, Referral History and Whitelist, with **Deposit Tokens** and Withdraw Deposited Tokens. A page of its own withdraws a phase's payments.
+- [ ] **Private Sale**: tokens sold to one person at an agreed price. **Approve** releases them all at once or in parts; a sale stays Pending while any remain.
+- [ ] **Airdrop**: points per person (1 point = 1 $IDZ). Approve requests, or **Send New Airdrop** to people on IDEEZA or outside it.
+- [ ] **ICO Refer**: who brought buyers, their points and tier (Silver 1–5 friends, Gold 6–10, Platinum 11 or more). Approve or reject once the campaign's lock-up has ended.
+- [ ] **Stake**: contracts and their configs. Deposit rewards, pause, block. Creators see a paused or blocked contract as such on their Stake page.
+- [ ] **Team & Advisors**: vestings released on their dates. **Add Vesting**, edit, release what is due, and set a new date for a release that is late.
+
+### Design
+
+- Figma: Super Admin V2, the nine Tokens sections (182:88152, 11322:12401, 102:20815, 186:34709, 207:35653, 2417:35484, 12969:98184, 12858:34660). Token amounts are counts with $IDZ, money in dollars.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Token Analytics: the four totals, Total Allocation and Fund Raising Overview](docs/changelog/2026-12-23-admin-tokens-after.png)
+
+![ICO Deploy: campaigns with tokens sold, deposited and raised](docs/changelog/2026-12-23-admin-ico-after.png)
+
+---
+
+## CL-134 Super Admin › NFT Marketplace, Blockchain Network and Products
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **NFT Marketplace** (`/admin/nft-marketplace/…`), **Blockchain Network** (`/admin/blockchain-network/…`) and **Products** (`/admin/products/…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+**Marketplace · Purchase History**
+
+- [ ] Every Main, Physical and Virtual NFT on sale, a row per kind and use, with price, copies sold, IDEEZA's 2.5% fee, mint state and status (Active, Transferred, Sold Out). A row opens the NFT's details.
+- [ ] Every sale, with buyer, seller, price and transaction. Download the list as PDF, CSV or XLSX, or one sale as a PDF.
+
+**Blockchain Network**
+
+- [ ] Networks with chain ID, currency, explorer and status. Create, edit, make active or inactive, and manage ERC-20 tokens. A network a collection uses can't be deleted.
+
+**Collections**
+
+- [ ] Collections with pictures, network and type. A collection that holds anything can't be deleted, and its network and type are locked.
+
+**Campaign**
+
+- [ ] A presell drop of a collection: one NFT per Utility Project. Statuses: Scheduled, Ongoing, Expired, Completed, Canceled.
+- [ ] **Reveal** asks first, then shows buyers which NFT they got. **Cancel** asks first. Details list each purchase by token.
+
+**Utility Project**
+
+- [ ] IDEEZA's own projects for the drops, as cards with their pictures: create, edit, share, delete. One in a campaign's collection can't be deleted. **Add App** is greyed: it comes with the app builder.
+
+### Design
+
+- Figma: Super Admin V2, sections 12511:1821, 12511:29520, 2373:17826, 2362:11528, 12873:224691 and 13402:114495. Addresses are shown short with a copy button.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![NFT Marketplace: the totals, filters and the table of NFTs on sale](docs/changelog/2026-12-23-admin-nft-marketplace-after.png)
+
+---
+
+## CL-133 Super Admin › Finance: income sources, payroll and withdraw requests
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Finance** › **Income Sources**, **Payroll** and **Withdraw Request**. The books behind them are [CL-132](#cl-132-super-admin--finance-analytics-the-journal-and-the-books); shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+**Income Sources**
+
+- [ ] **Report**: the total and its five sources, their earnings over time, and every payment.
+- [ ] **Subscriptions, Premium Parts, Service Providers, AI Credits**: a page each with its payments, filters, details, an invoice PDF, and PDF, CSV or XLSX downloads. A premium parts buyer and a freelancer each have a history page.
+- [ ] Subscriptions and premium parts can be refunded, whole amount only. The refund also posts an entry in the Journal.
+- [ ] These payments add up to the same revenue as Finance Analytics and Profit & Loss.
+
+**Payroll**
+
+- [ ] **Payroll**: a month's payslips. **Generate** makes the month's payslips; each is then paid with a date and an account, which posts an entry in the Journal. A paid payslip can't be changed. Each has a one-page PDF.
+- [ ] A payslip counts the days worked, leave, half days and late days, the salary group's parts, tax and provident fund.
+- [ ] **Incr & Promotion**: increment, promotion, demotion and the other changes, with the date each starts. An increment can't lower pay and a decrement can't raise it. A month already paid can't be changed.
+- [ ] **Employee Salaries**: a person's yearly pay and salary group, from the first unpaid month. **Salary Groups Settings**: groups, their members and components. A group with members can't be deleted.
+
+**Withdraw Request**
+
+- [ ] Totals for Requested, In Progress and Complete. Columns: User, Transaction ID, Method, Amount, Date & Time, Status. Search, Status, period and downloads.
+- [ ] ⋮: Payment Details, Mark as In Progress, Mark as Complete (asks first), Cancel withdrawal (asks why; the money goes back to the creator's balance).
+- [ ] Payment Details hides most of the wallet address until Show is pressed.
+
+### Design
+
+- Figma: Super Admin V2, sections 7540:130579, 6083:129740 and 15521:114282. Withdrawals have crypto wallets only, as the Creator panel's Get paid has.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Payroll: a month's payslips with Generate and Download](docs/changelog/2026-12-23-admin-payroll-after.png)
+
+![Withdraw Request: Requested, In Progress and Complete totals over the table of requests](docs/changelog/2026-12-23-admin-withdraw-after.png)
+
+---
+
+## CL-132 Super Admin › Finance: analytics, the journal and the books
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Finance** (`/admin/finance…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+Every page here reads one set of books. An entry posted in the Journal changes the statements.
+
+### What to build
+
+**Analytics**
+
+- [ ] One period with a longer list: all dates, today, this or last week, month, quarter or year, the last 3 or 5 years, or a custom range.
+- [ ] 16 totals. A change is green when it is good for IDEEZA, so a cost going down is green. Then MRR Growth Trend, Revenue by Source, Cashflow, Expense Breakdown, Revenue vs Expense vs Net Profit, and Recent Journal Entry.
+- [ ] IDEEZA's income is subscriptions, AI credits, premium parts, the 2.5% marketplace fee and the 10% freelance fee.
+
+**Journal**
+
+- [ ] **New Entry**: Journal, Receive or Expense. Debits and credits must match before it can be posted.
+- [ ] Entries are numbered in one unbroken order per type and year (JRN, RCV, EXP, BILL). A draft gets its number when it is posted.
+- [ ] A Journal entry of $1,000 or more needs approval from someone other than its writer.
+- [ ] A posted entry is never edited or deleted: it is reversed by a new entry with the sides swapped, dated in an open month. Closed months can't be posted to.
+- [ ] Filters: search, period, type, status. **Display** turns the list into a table per type, by payer, employee or date. Download as PDF, CSV or XLSX.
+
+**Chart of Accounts · Payers & Payees**
+
+- [ ] Accounts with type, code and balance; create, edit, disable, and open an account's ledger. An account the books use can't be disabled.
+- [ ] Payers and payees with their role, status, balance and transactions.
+
+**Profit & Loss · Balance Sheet · Trial Balance**
+
+- [ ] For any period, in columns by month, quarter, week or year. An amount on the Balance Sheet opens the entries behind it. The Balance Sheet always balances, and Trial Balance debits equal credits.
+
+### Design
+
+- Figma: Super Admin V2, sections 16420:24636, 15980:183630, 16007:257406 to 257409, 16071:22252, 16149:437185, 11517:671664, 11432:30605 and 16219:38249. Money in US form ($1,234.00), negatives in brackets on statements.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Finance Analytics: the period control, Quick Start and the finance totals](docs/changelog/2026-12-23-admin-finance-after.png)
+
+![Journal: New Entry, the filters, and entries with their debit and credit lines](docs/changelog/2026-12-23-admin-journal-after.png)
+
+---
+
+## CL-131 Super Admin › Investor: analytics, contacts, documents and news
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Investor** (`/admin/investor…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+**Analytics**
+
+- [ ] One period, and **Quick Start** (Add New Investor, Send documents, Add News & updates), each opening its form.
+- [ ] Total Raised, Average Investment, Total, Active and Inactive investors; Referral Stats; Investment Breakdown by investor type; Top Investment Round; Shares valuation; Investor Demography; Recent Join Investor.
+
+**Contact**
+
+- [ ] Search by investor; filters Investment round, Type of share. Columns: Investor name, No. of shares, Type of share, Amount, Ownership, Investment round, Status (Active, Closed).
+- [ ] **Add investor** and Edit: general facts; one investment card per holder with Add another; an optional crypto token investment; documents. Shares and ownership are worked out from the amount and the round's price, not typed. A round that hasn't opened can't be picked.
+- [ ] Details: ownership, invested, shares, every holder, contact facts and documents.
+
+**Documents**
+
+- [ ] The same page as Service Provider › Documents, for investors.
+
+**News & Update**
+
+- [ ] Posts with Title, Creator, Category, Status and Date. Add and Edit use the blog's writing box, with Preview, then Publish (thumbnail and up to 5 topics).
+- [ ] An Admin's post waits for the Super Admin: Approve, or Reject with a reason. A Super Admin's post goes out at once.
+
+### Design
+
+- Figma: Super Admin V2, sections 2634:60715, 14618:48630, 2188:74209 and 2213:45417.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Investor Analytics: the totals, referral stats and investment breakdown for one period](docs/changelog/2026-12-23-admin-investor-analytics-after.png)
+
+---
+
+## CL-130 Super Admin › Service Provider: analytics, providers, documents, capabilities and disputes
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Service Provider** (`/admin/service-provider…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+**Analytics**
+
+- [ ] One period. Total Orders is the sum of Pending, In Progress, Complete and Rejected. Cashflow shows what providers earned beside IDEEZA's fees. Manufacturers and freelancers each get a demography map and a top list.
+
+**Service Providers**
+
+- [ ] Search by name or email; filters Status, Rating, User type. Columns: Name, E-mail, User type, Complete orders, Total earning, Rating, Joining date, Status (Active, Pending, Reopened, Suspended, Closed).
+- [ ] **Invite provider**. An application can be approved or rejected. An active account can be suspended or closed (two steps, held 30 days); a suspended one can be reopened.
+
+**Documents**
+
+- [ ] What IDEEZA sent to whom, and how many files. **Send New Documents**: name, e-mail, type, owner, and up to 10 files (pdf, docx, xlsx, jpg, png; 25 MB each). A known e-mail fills in the name and type.
+
+**Capabilities**
+
+- [ ] One row per thing a manufacturer says it can do (PCB Manufacturing, PCB Assembly, 3D Printing, CNC Machining) with key specs and a status: Pending, Verified or Rejected.
+- [ ] The details list every parameter and document, with Verify, Reject or Remove verification.
+
+**Dispute List**
+
+- [ ] Search by dispute, contract or name; filters Date range, User type, Status, Reason type. Columns: Dispute ID, Contract ID, Opened by, Reason type, Attachment, Date & time, Status.
+- [ ] New, Got reply and Pending follow the conversation. In progress, Resolved and Open again are set by the team.
+- [ ] A case has its own page: the claim and files, the conversation, a message box both sides read, and the facts of the contract.
+- [ ] **Resolved** asks where the money goes: refund in full, pay in full, or split with an amount.
+- [ ] An order with an open case reads Disputed on Users › Orders until the case is resolved.
+
+### Design
+
+- Figma: Super Admin V2, sections 396:69746, 1068:53344, 2065:73222, 15188:25571 and 1821:488438.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Dispute List: search, filters and the table of cases with their status](docs/changelog/2026-12-23-admin-disputes-after.png)
+
+---
+
+## CL-129 Super Admin › Users: analytics, people, orders, projects, plans, AI credits and reports
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Users** (`/admin/users…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+**User Analytics** (`/admin/users`)
+
+- [ ] One period. Totals: total users, on the waitlist, success stories, reports, blog posts.
+- [ ] User Overview (New, Recurring, Inactive), Order Overview (Active, Finished, Rejected), Subscription Overview (Free, Tinkerer, Builder, Disruptor), each a split bar whose parts add up.
+- [ ] Users Cashflow (users' sales beside what IDEEZA earned), User Demography (dot map, top five countries and "Other countries"), Top Active User.
+
+**User Management** (`/admin/users/management`)
+
+- [ ] Search by name or email; filters Plan, Status, User type. Columns: Name, Designation, User type, Package plan, Created products, Created projects, Joining date, Status.
+- [ ] **Invite user**: Name, Email, Pricing plan, Plan expiry date (none on Free), Invitation expiry date. An email already in the list is refused.
+- [ ] ⋮: View details, Deactivate or Reactivate, Remove account. Removing takes two steps: pick one or more reasons, then confirm. The account is held 30 days and can be restored until then.
+
+**Orders** (`/admin/users/orders`)
+
+- [ ] Search, Type (PCB, Code, 3D), Budget (sort), Status. Columns: User, Order, Service provider, Budget, Quantity, Status.
+- [ ] **Flag or report order** (only while it is being made): reasons, then a confirmation. The order goes On hold and closes for good after 30 days unless resumed. Resuming moves the arrival date by the days it was held.
+- [ ] Order details: who ordered, the manufacturer, budget, quantity, dates, and the product's parts.
+
+**Projects & Products** (`/admin/users/projects`)
+
+- [ ] Search, Project type (Public, Private, Contributed), Activity, Date range. Columns: Project name with its mint mark, Created by, Project type, Activity, Products, Marketplace, Created on, Status.
+- [ ] **Restrict**: reasons, then a confirmation. The project is locked and removed for good after 7 days unless the restriction is lifted.
+- [ ] Project and product details: overview, products, customers, contributors, media, ownership, marketplace prices and NFT activity.
+
+**Plan & Pricing** (`/admin/users/plans`)
+
+- [ ] The four plans in the order creators see them; drag a row, or use ↑ and ↓ on its handle, to reorder. One plan is the popular one; moving the star asks first.
+- [ ] **Edit pricing**: name, tagline, monthly and yearly price, free trial. A year must cost less than 12 months. Free stays $0.
+- [ ] **Feature management**: each plan's limits (AI credits, AI queue, published projects, contributors, exports, AI video), beside a preview of the plan's card. Leaving unsaved changes asks first.
+
+**AI Credits** (`/admin/users/credits`)
+
+- [ ] **Base settings**: price per credit, custom amounts on or off, the least and most a person can buy.
+- [ ] **AI services**: credits per piece at Low, Medium and High, and what a whole product costs at each.
+- [ ] **Credit packs**: price, credits, bonus, visibility, the popular star, discounts per plan, and Add new pack.
+- [ ] People must always have one way to buy credits: custom amounts and packs can't both be off.
+
+**Reports** (`/admin/users/reports`)
+
+- [ ] One row per reported thing (product, project, blog, comment, message, profile) with every report on it. Filters: Source, Status, Date range. Statuses: New, Removed, Warned, Appealed, Solved, Denied.
+- [ ] Actions: Issue warning, Deny report, Remove from Newsfeed (not for a message or a profile). A new report after a decision makes it New again.
+- [ ] An appeal shows the reason and files. Approve undoes the removal or warning; Reject keeps it.
+
+### Design
+
+- Figma: Super Admin V2, sections 1156:8017, 1003:17582, 1248:21445, 5152:947826, 13544:46037, 13869:99102 and 2531:61454. Plans, prices and report reasons follow the Creator panel where the Figma differs.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![User Management: search, the Plan, Status and User type filters, Invite user, and the table of users](docs/changelog/2026-12-23-admin-user-management-after.png)
+
+![AI Credits: the Base settings, AI services and Credit packs tabs](docs/changelog/2026-12-23-admin-ai-credits-after.png)
+
+---
+
+## CL-128 Super Admin panel: the side menu and the Dashboard
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/admin`. The Super Admin panel is a new area for the IDEEZA team, beside the Creator panel. This entry holds what every page shares; [CL-129](#cl-129-super-admin--users-analytics-people-orders-projects-plans-ai-credits-and-reports) to [CL-138](#cl-138-super-admin-your-own-profile-and-settings) are its pages.
+
+### What to build
+
+**The side menu**
+
+- [ ] Laid out as the Creator panel's: full height, IDEEZA logo and a collapse button at the top, search, then the rows. A group opens its rows with a chevron. Below 768 px it becomes a top bar with a drawer.
+- [ ] Groups: Dashboard; Users; Service Provider; Investor; Finance; NFT Marketplace; Blockchain Network; Products; Tokens · Members Manage · Messages, Notification, Email, Career, Avatars, Success Story, FAQ, Legal, Blog, Feedback · "For you": Tutorial, Authority Content.
+- [ ] Email shows how many mails its Inbox holds. Live Activity (Members Manage) has a red dot.
+- [ ] The foot holds the account menu (View Profile, Settings, Dark Mode, Open the Creator panel), help, the bell and Connect Wallet.
+- [ ] Not designed yet, and showing only "comes next": Waitlist, Telegram Bot, Messages and Help.
+
+**What every page shares**
+
+- [ ] One main (brand-filled) button at most, on the right.
+- [ ] Lists: search on the left, filters and the main button on the right, one table with a ⋮ menu per row, pages under it. A row opens its details. Where the table doesn't fit, each row becomes a card.
+- [ ] Details, filters, tabs and periods are kept in the address, so Back and reload keep them.
+- [ ] A change is said in a toast with **Undo**. Deleting, blocking or moving money asks first. An action that can't be used now is greyed and says why.
+- [ ] Loading shows skeleton rows. A search with no match says so with **Clear filters**. An empty page says what will be there.
+- [ ] One number is the same on every page that shows it.
+
+**Dashboard**
+
+- [ ] One period for the whole page, in the header: Weekly, Monthly, Yearly (to begin with) or Date Range. Each change compares with the same days of the period before.
+- [ ] Totals, then a card each for User, Freelancer, Manufacturer, Web and Mobile Application Activity, NFT Product Sales, Service Provider Dynamics, Total Fraud Cases, the technicians' and employees' activity, Task Completion Rate, Report Activities, Total Projects Created, Total Employees, Cashflow and $IDZ Token Dynamics.
+- [ ] A whole made of parts is one split bar with a row per part, never a pie. Charts start at zero, with a tooltip on hover and focus.
+
+### Design
+
+- The Creator panel's shell, page width and header; DS colours, type and spacing only. Page title 24/600, card title 18/600, table head 12/600, cells 14/400.
+- Works in light and dark, and from 375 px up.
+
+**Prototype only (nothing to build):** every person, order and figure in the panel is sample data (the badge beside a title says so), and changes are kept in the browser. The prototype has no sign-in for the Super Admin: anyone with the address can open it. The real panel must be behind the team's own sign-in and roles.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The Super Admin Dashboard: the side menu on the left, the page title with one period control, and the totals and charts under it](docs/changelog/2026-12-23-admin-dashboard-after.png)
 
 ---
 
