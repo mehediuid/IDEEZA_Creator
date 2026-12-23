@@ -6,6 +6,7 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-141](#cl-141-super-admin-the-bell-shows-what-reached-you) | Super Admin: the bell shows what reached you | 23 Dec 2026 | Not created yet | Not started |
 | [CL-140](#cl-140-super-admin-one-fact-has-one-number-on-every-page) | Super Admin: one fact has one number on every page | 23 Dec 2026 | Not created yet | Not started |
 | [CL-139](#cl-139-super-admin-every-page-at-every-width-phone-to-desktop) | Super Admin: every page at every width, phone to desktop | 23 Dec 2026 | Not created yet | Not started |
 | [CL-138](#cl-138-super-admin-your-own-profile-and-settings) | Super Admin: your own profile and settings | 23 Dec 2026 | Not created yet | Not started |
@@ -154,7 +155,7 @@ Up and Sign In** (everything before the Creator Panel) and
 (everything after signing in). The mobile app has its own epic,
 [PR-9785](https://ideeza.atlassian.net/browse/PR-9785) **Mobile App**: its
 stories cover the mobile app only, never the website. The Super Admin
-panel (CL-128 to CL-140) has no epic yet. A new entry gets its Story once its release is
+panel (CL-128 to CL-141) has no epic yet. A new entry gets its Story once its release is
 approved.
 
 Some changes exist only because the prototype keeps everything in the browser
@@ -171,6 +172,52 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-141 Super Admin: the bell shows what reached you
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the bell beside the account at the foot of the Super Admin's side menu, and in the top bar on a phone. It is not the side menu's **Notification** page ([CL-137](#cl-137-super-admin--notification-email-career-avatars-success-story-faq-legal-blog-feedback-tutorial-and-authority-content)): that page writes notifications and sends them, the bell shows the ones the admin gets.
+
+### What to build
+
+- [ ] Pressing the bell opens a list over the page. It does not open the Notification page.
+- [ ] The list holds these, newest first, grouped by day:
+
+| Notice | When | Opens |
+|---|---|---|
+| New report | something is reported | that report |
+| Report appeal | the owner appeals a decision | that report |
+| New dispute | a dispute is opened | that dispute |
+| Capability to verify | a manufacturer sends one | that capability |
+| Withdraw request | creators ask to withdraw; one notice a day with how many and the total | Withdraw Request |
+| Journal entry to approve | an Admin sends an entry for approval | that entry |
+| Leave request | the manager has approved it and it waits for the Super Admin | that request |
+| Blog to review | a creator sends a blog, or sends it again | that blog |
+| New feedback | feedback arrives | that feedback |
+
+- [ ] The red number is how many are unread. With none, there is no number.
+- [ ] A notice is read once it is opened, once **Mark all as read** is pressed, or once it is dealt with on its own page.
+- [ ] Every unread notice is listed. Read ones fill the list up to 50.
+- [ ] A kind switched off in Settings › Notifications is not listed and not counted.
+- [ ] The ⋯ menu has **Mark all as read** and **Notification settings** (opens Settings).
+- [ ] Escape or a click outside closes the list.
+
+**Prototype only (nothing to build):** the notices come from the sample records, and what is read is kept in this browser.
+
+### Design
+
+- The Creator panel's bell and list, unchanged. It opens over the foot of the side menu, beside the menu when it is folded, and under the top bar on a phone.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+| Desktop | Phone |
+|---|---|
+| ![The bell's list open over the side menu: a withdraw request, two leave requests and a report, with 44 unread on the bell](docs/changelog/2026-12-23-admin-bell-after.png) | ![The same list under the phone's top bar](docs/changelog/2026-12-23-admin-bell-phone-after.png) |
 
 ---
 
@@ -213,7 +260,7 @@ docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 - [ ] An ICO contract's deposits stop at its Max token sale.
 - [ ] A network can't be deleted while a coin, ICO campaign, stake contract or collection is on it.
 - [ ] A leave request whose days have passed can't be approved.
-- [ ] The bell and Messages show no number until there is something real to count.
+- [ ] Messages shows no number until there is something real to count. The bell counts what is unread ([CL-141](#cl-141-super-admin-the-bell-shows-what-reached-you)).
 
 **Prototype only (nothing to build):** Users, Orders, Projects, Reports, Service Providers and Investors list a sample of the platform, and the badge gives both counts ("40 sample orders of 119,219").
 
@@ -689,7 +736,7 @@ A new feature, so there is no before.
 
 **In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
-**Changed by:** [CL-139](#cl-139-super-admin-every-page-at-every-width-phone-to-desktop) (every width) and [CL-140](#cl-140-super-admin-one-fact-has-one-number-on-every-page) (one number per fact, on all pages from CL-128 to CL-138)
+**Changed by:** [CL-139](#cl-139-super-admin-every-page-at-every-width-phone-to-desktop) (every width) and [CL-140](#cl-140-super-admin-one-fact-has-one-number-on-every-page) (one number per fact, on all pages from CL-128 to CL-138), and [CL-141](#cl-141-super-admin-the-bell-shows-what-reached-you) (what the bell opens)
 
 **Screen:** `/admin`. The Super Admin panel is a new area for the IDEEZA team, beside the Creator panel. This entry holds what every page shares; [CL-129](#cl-129-super-admin--users-analytics-people-orders-projects-plans-ai-credits-and-reports) to [CL-138](#cl-138-super-admin-your-own-profile-and-settings) are its pages.
 
