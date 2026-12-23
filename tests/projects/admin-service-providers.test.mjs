@@ -9,19 +9,20 @@ import { existsSync, readFileSync } from "node:fs";
 const S = await import("../../.tmp-test/lib/admin/service-providers.js");
 const D = await import("../../.tmp-test/lib/admin/documents.js");
 const C = await import("../../.tmp-test/lib/admin/capabilities.js");
-const A = await import("../../.tmp-test/lib/admin/providers-data.js");
+const W = await import("../../.tmp-test/lib/admin/provider-work.js");
 const F = await import("../../.tmp-test/lib/freelance/people.js");
 const PR = await import("../../.tmp-test/lib/freelance/profile-data.js");
 const M = await import("../../.tmp-test/lib/manufacturing/manufacturers.js");
 const P = await import("../../.tmp-test/lib/support/page-context.js");
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
 
-const TODAY = "2026-12-17";
+const TODAY = "2026-12-23";
 const rowsOf = (store = S.EMPTY_PROVIDERS, today = TODAY) => S.providersOf(store, today);
 const byId = (rows, id) => rows.find((p) => p.id === id);
 
 test("SPL-1 the creator side's freelancers and manufacturers, as they are there, and the people creators can't find", () => {
-  const rows = rowsOf();
+  // The creator side's figures are the ones on the sample day; the work goes on after it.
+  const rows = S.providersOf(S.EMPTY_PROVIDERS, S.PROVIDERS_SAMPLE_DAY);
   assert.equal(new Set(rows.map((p) => p.id)).size, rows.length, "one row each");
   assert.equal(new Set(rows.map((p) => p.email)).size, rows.length, "one e-mail each");
   for (const f of F.FREELANCERS) {
@@ -38,7 +39,7 @@ test("SPL-1 the creator side's freelancers and manufacturers, as they are there,
     const p = byId(rows, m.id);
     assert.ok(p.listed && p.kind === "manufacturer" && p.verified);
     assert.equal(p.completed, m.ordersDone);
-    assert.equal(p.earned, A.lifetimeEarnedOf("manufacturer", m.id), "Service Provider Analytics' pace");
+    assert.equal(p.earned, W.lifetimeEarnedOf(m.id), "what its orders since launch add up to");
     assert.ok(p.earned > 0);
     assert.equal(p.onTimePct, m.onTimePct);
     assert.equal(p.location, M.placeOf(m));
@@ -89,11 +90,11 @@ test("SPL-2 approve, reject, suspend, reopen, close and cancel an invitation", (
   assert.equal(byId(after, app.id).status, "active");
   assert.equal(byId(after, app.id).applied, null);
   assert.equal(byId(after, "kael").status, "suspended");
-  assert.equal(S.statusNoteOf(byId(after, "kael")), "Since 17 Dec 2026");
+  assert.equal(S.statusNoteOf(byId(after, "kael")), "Since 23 Dec 2026");
   assert.equal(byId(after, suspended.id).status, "reopened");
   const nick = byId(after, "nick");
   assert.equal(nick.status, "closed");
-  assert.equal(nick.closure.purgeOn, "2027-01-16", "held one month");
+  assert.equal(nick.closure.purgeOn, "2027-01-22", "held one month");
   assert.equal(nick.closure.other, "Asked to leave");
   assert.equal(byId(after, invite.id), undefined, "a cancelled invitation leaves the list");
   // A rejected application can only be read or messaged.

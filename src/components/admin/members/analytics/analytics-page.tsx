@@ -108,7 +108,7 @@ function Loading() {
 function Cards({ today, now, period, staff }: { today: DayKey; now: number; period: Period; staff: StaffWorld }) {
   const tracking = useTrackingStore().store;
   const work = useWorkStore().store;
-  const book = React.useMemo(() => workBookOf(today), [today]);
+  const book = React.useMemo(() => workBookOf(today, staff.world), [today, staff]);
   const range = React.useMemo(() => comparedOf(period, today).now, [period, today]);
   const people = React.useMemo(() => peopleTotalsOf(staff, range, today, now, tracking), [staff, range, today, now, tracking]);
   const head = React.useMemo(() => headFiguresOf(staff, book, work, period, today, now, tracking, people), [staff, book, work, period, today, now, tracking, people]);
@@ -175,6 +175,7 @@ const NOTHING = "text-md leading-md text-text-secondary m-0";
 // ── Top 5 ────────────────────────────────────────────────────────────────────
 
 function TopTimeCard({ staff, people, today, now }: { staff: StaffWorld; people: ReturnType<typeof peopleTotalsOf>; today: DayKey; now: number }) {
+  const tracking = useTrackingStore().store;
   const id = React.useId();
   const rows = React.useMemo(() => topByTimeOf(staff, people), [staff, people]);
   return (
@@ -184,7 +185,7 @@ function TopTimeCard({ staff, people, today, now }: { staff: StaffWorld; people:
         <ol aria-labelledby={id} className="m-0 flex list-none flex-col p-0">
           {rows.map((p) => (
             <li key={p.m.id} className="flex items-center justify-between gap-6 border-0 border-t border-solid border-border-subtle py-5 first:border-t-0 first:pt-0">
-              <PersonLink id={p.m.id} name={p.m.name} line={roleWordOf(p.m)} working={workingNow(p.m.id, today, now)} />
+              <PersonLink id={p.m.id} name={p.m.name} line={roleWordOf(p.m)} working={workingNow(p.m.id, today, now, staff, tracking)} />
               <span className="inline-flex shrink-0 items-center gap-3 text-md leading-md tabular-nums text-text-primary">
                 <Icon icon={Clock01Icon} size={20} className="text-[color:var(--color-icon-secondary)]" aria-hidden />
                 {longHoursOf(p.t.worked)}
@@ -212,6 +213,7 @@ function TopActivityCard({
   today: DayKey;
   now: number;
 }) {
+  const tracking = useTrackingStore().store;
   const id = React.useId();
   const rows: PersonFigure[] = React.useMemo(() => topByActivityOf(staff, people, range, today), [staff, people, range, today]);
   return (
@@ -224,7 +226,7 @@ function TopActivityCard({
         <ol aria-labelledby={id} className="m-0 flex list-none flex-col p-0">
           {rows.map((p) => (
             <li key={p.m.id} className="flex items-center justify-between gap-6 border-0 border-t border-solid border-border-subtle py-5 first:border-t-0 first:pt-0">
-              <PersonLink id={p.m.id} name={p.m.name} line={roleWordOf(p.m)} working={workingNow(p.m.id, today, now)} />
+              <PersonLink id={p.m.id} name={p.m.name} line={roleWordOf(p.m)} working={workingNow(p.m.id, today, now, staff, tracking)} />
               <ActivityBar value={p.activity} className="w-[132px] shrink-0 md:w-[180px]" />
             </li>
           ))}
@@ -281,7 +283,7 @@ function TopTasksCard({ staff, period, today, now }: { staff: StaffWorld; period
   const id = React.useId();
   const tracking = useTrackingStore().store;
   const work = useWorkStore().store;
-  const book = React.useMemo(() => workBookOf(today), [today]);
+  const book = React.useMemo(() => workBookOf(today, staff.world), [today, staff]);
   const rows = React.useMemo(() => topTasksOf(book, work, period, today, now, tracking), [book, work, period, today, now, tracking]);
   const total = rows.reduce((a, r) => a + r.minutes, 0);
   const shares = React.useMemo(() => sharesOf(rows.map((r) => r.minutes)), [rows]);
@@ -327,8 +329,8 @@ function AvatarStack({ ids, staff }: { ids: string[]; staff: StaffWorld }) {
 function OngoingCard({ staff, today }: { staff: StaffWorld; today: DayKey }) {
   const id = React.useId();
   const work = useWorkStore().store;
-  const book = React.useMemo(() => workBookOf(today), [today]);
-  const rows: OngoingTask[] = React.useMemo(() => ongoingTasksOf(book, work, today), [book, work, today]);
+  const book = React.useMemo(() => workBookOf(today, staff.world), [today, staff]);
+  const rows: OngoingTask[] = React.useMemo(() => ongoingTasksOf(book, work), [book, work]);
   return (
     <section aria-labelledby={id} className={CARD}>
       <div className="flex flex-col gap-1">
@@ -384,6 +386,7 @@ function UnderperformingCard({
   today: DayKey;
   now: number;
 }) {
+  const tracking = useTrackingStore().store;
   const id = React.useId();
   const members = useMembersStore().store;
   const all: Underperformer[] = React.useMemo(() => underperformersOf(staff, people, range, today), [staff, people, range, today]);
@@ -406,7 +409,7 @@ function UnderperformingCard({
           rows={rows}
           rowKey={(r) => r.m.id}
           columns={[
-            { key: "name", label: "Name", cell: (r) => <PersonLink id={r.m.id} name={r.m.name} line={roleWordOf(r.m)} working={workingNow(r.m.id, today, now)} /> },
+            { key: "name", label: "Name", cell: (r) => <PersonLink id={r.m.id} name={r.m.name} line={roleWordOf(r.m)} working={workingNow(r.m.id, today, now, staff, tracking)} /> },
             { key: "department", label: "Department", cell: (r) => areaOf(r.m) },
             { key: "daily", label: "Avg. Daily Hr. Working", cell: (r) => hoursOf(Math.round(r.daily)) },
             { key: "monthly", label: "Avg. Monthly Hr. Working", cell: (r) => hoursOf(Math.round(r.monthly)) },
@@ -424,6 +427,7 @@ function UnderperformingCard({
 }
 
 function UpcomingCard({ today, staff, now }: { today: DayKey; staff: StaffWorld; now: number }) {
+  const tracking = useTrackingStore().store;
   const id = React.useId();
   const payroll = usePayroll().store;
   const rows = React.useMemo(() => upcomingIncrementsOf(worldOf(payroll ?? EMPTY_PAYROLL), today), [payroll, today]);
@@ -440,7 +444,7 @@ function UpcomingCard({ today, staff, now }: { today: DayKey; staff: StaffWorld;
           rows={rows}
           rowKey={(r) => `${r.id}:${r.date}`}
           columns={[
-            { key: "name", label: "Name", cell: (r) => <PersonLink id={r.id} name={r.name} line={staff.byId.get(r.id) ? roleWordOf(staff.byId.get(r.id)!) : undefined} working={workingNow(r.id, today, now)} /> },
+            { key: "name", label: "Name", cell: (r) => <PersonLink id={r.id} name={r.name} line={staff.byId.get(r.id) ? roleWordOf(staff.byId.get(r.id)!) : undefined} working={workingNow(r.id, today, now, staff, tracking)} /> },
             { key: "joined", label: "Join Date", cell: (r) => <span className="whitespace-nowrap tabular-nums">{dayWords(r.joined)}</span> },
             { key: "date", label: "Upcoming Increment", cell: (r) => <span className="whitespace-nowrap tabular-nums">{dayWords(r.date)}</span> },
           ]}
@@ -453,6 +457,7 @@ function UpcomingCard({ today, staff, now }: { today: DayKey; staff: StaffWorld;
 }
 
 function RecentCard({ today, staff, now }: { today: DayKey; staff: StaffWorld; now: number }) {
+  const tracking = useTrackingStore().store;
   const id = React.useId();
   const payroll = usePayroll().store;
   const rows = React.useMemo(() => recentJoinersOf(worldOf(payroll ?? EMPTY_PAYROLL), today), [payroll, today]);
@@ -468,7 +473,7 @@ function RecentCard({ today, staff, now }: { today: DayKey; staff: StaffWorld; n
         rows={rows}
         rowKey={(r) => r.id}
         columns={[
-          { key: "name", label: "Name", cell: (r) => <PersonLink id={r.id} name={r.name} line={staff.byId.get(r.id) ? roleWordOf(staff.byId.get(r.id)!) : undefined} working={workingNow(r.id, today, now)} /> },
+          { key: "name", label: "Name", cell: (r) => <PersonLink id={r.id} name={r.name} line={staff.byId.get(r.id) ? roleWordOf(staff.byId.get(r.id)!) : undefined} working={workingNow(r.id, today, now, staff, tracking)} /> },
           { key: "joined", label: "Join Date", cell: (r) => <span className="whitespace-nowrap tabular-nums">{dayWords(r.joined)}</span> },
         ]}
       />

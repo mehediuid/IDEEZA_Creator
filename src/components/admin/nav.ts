@@ -84,8 +84,6 @@ export type AdminNavItem = {
   /** The page's address under /admin ("" is the Dashboard). */
   slug: string;
   icon: IconValue;
-  /** A sample count beside the row, as the Figma draws Messages and Email. */
-  count?: number;
   /** A group the Figma draws with a chevron. */
   group?: boolean;
   children?: AdminNavItem[];
@@ -264,7 +262,7 @@ export const ADMIN_NAV: AdminNavItem[][] = [
     },
   ],
   [
-    { label: "Messages", slug: "messages", icon: Message01Icon, count: 15 },
+    { label: "Messages", slug: "messages", icon: Message01Icon },
     { label: "Notification", slug: "notification", icon: Notification01Icon, built: true },
     { label: "Email", slug: "email", icon: Mail01Icon, built: true },
     { label: "Career", slug: "career", icon: ShoppingBag02Icon, built: true },

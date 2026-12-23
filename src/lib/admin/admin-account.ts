@@ -205,7 +205,7 @@ type SendRow = { id: string; name: string; owner: string; files: readonly unknow
 
 /** What the Super Admin made in this panel, newest first, from the pages' own records. */
 export function activityOf(
-  src: { journal: readonly JournalRow[]; blogs: readonly BlogRow[]; news: readonly NewsRow[]; sends: readonly SendRow[] },
+  src: { journal: readonly JournalRow[]; blogs: readonly BlogRow[]; news: readonly NewsRow[]; sends: readonly SendRow[]; investorSends?: readonly SendRow[] },
   now: number,
 ): AdminAct[] {
   const out: AdminAct[] = [];
@@ -236,14 +236,18 @@ export function activityOf(
         section: "Investor › News & Update",
         href: `/admin/investor/news/${encodeURIComponent(n.id)}`,
       });
-  for (const s of src.sends)
-    if (s.owner === "super")
-      out.push({
-        id: `d-${s.id}`,
-        at: s.at,
-        words: `Sent ${s.files.length === 1 ? "a document" : `${s.files.length} documents`} to ${s.name}`,
-        section: "Service Provider › Documents",
-        href: `/admin/service-provider/documents?document=${encodeURIComponent(s.id)}`,
-      });
+  const sent = (rows: readonly SendRow[], key: string, section: string, page: string) => {
+    for (const s of rows)
+      if (s.owner === "super")
+        out.push({
+          id: `${key}-${s.id}`,
+          at: s.at,
+          words: `Sent ${s.files.length === 1 ? "a document" : `${s.files.length} documents`} to ${s.name}`,
+          section,
+          href: `${page}?document=${encodeURIComponent(s.id)}`,
+        });
+  };
+  sent(src.sends, "d", "Service Provider › Documents", "/admin/service-provider/documents");
+  sent(src.investorSends ?? [], "i", "Investor › Documents", "/admin/investor/documents");
   return out.filter((a) => a.at <= now).sort((a, b) => b.at - a.at || (a.id < b.id ? -1 : 1));
 }

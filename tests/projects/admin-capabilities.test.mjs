@@ -13,7 +13,7 @@ const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf
 
 const rowsOf = (store = C.EMPTY_CAPABILITIES) => C.capabilitiesOf(store);
 const find = (rows, id, kind) => rows.find((c) => c.manufacturerId === id && c.kind === kind);
-const TODAY = "2026-12-17";
+const TODAY = "2026-12-23";
 
 test("CAP-1 verified capabilities are what each sample manufacturer offers creators", () => {
   const rows = rowsOf();

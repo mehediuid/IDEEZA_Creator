@@ -11,7 +11,7 @@ const M = await import("../../.tmp-test/lib/manufacturing/manufacturers.js");
 const U = await import("../../.tmp-test/lib/admin/user-management.js");
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
 
-const TODAY = "2026-12-13";
+const TODAY = "2026-12-23";
 const rowsOf = (store = O.EMPTY_ORDERS, today = TODAY) => O.ordersOf(store, today);
 const byId = (rows, id) => rows.find((o) => o.id === id);
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
@@ -61,7 +61,7 @@ test("ORD-2 the status follows the day it arrives", () => {
   }
   // Later, an order being made today has arrived.
   const going = rowsOf().find((o) => o.status === "in_progress");
-  assert.equal(byId(rowsOf(O.EMPTY_ORDERS, "2027-02-01"), going.id).status, "completed");
+  assert.equal(byId(rowsOf(O.EMPTY_ORDERS, "2027-02-11"), going.id).status, "completed");
 });
 
 test("ORD-3 flag an order being made: on hold, closed for good 30 days later unless resumed", () => {
@@ -77,23 +77,23 @@ test("ORD-3 flag an order being made: on hold, closed for good 30 days later unl
   const store = { v: 1, changes: { [o.id]: flag } };
   const held = byId(rowsOf(store), o.id);
   assert.equal(held.status, "held");
-  assert.equal(held.hold.closesOn, "2027-01-12");
-  assert.equal(O.statusNoteOf(held), "Closes on 12 Jan 2027");
+  assert.equal(held.hold.closesOn, "2027-01-22");
+  assert.equal(O.statusNoteOf(held), "Closes on 22 Jan 2027");
   assert.deepEqual(O.actionsOf(held), ["details", "resume"]);
   // While it is held, it arrives later by every day so far.
-  assert.equal(days(o.dueOn, byId(rowsOf(store, "2026-12-20"), o.id).dueOn), 7);
+  assert.equal(days(o.dueOn, byId(rowsOf(store, "2026-12-30"), o.id).dueOn), 7);
   // Resumed a week later: it goes on, 7 days later than it was due.
-  const later = byId(rowsOf(store, "2026-12-20"), o.id);
-  const resume = O.resumeFor(later, "2026-12-20");
+  const later = byId(rowsOf(store, "2026-12-30"), o.id);
+  const resume = O.resumeFor(later, "2026-12-30");
   assert.deepEqual(resume, { status: "active", pausedDays: 7 });
-  const back = byId(rowsOf({ v: 1, changes: { [o.id]: resume } }, "2026-12-20"), o.id);
+  const back = byId(rowsOf({ v: 1, changes: { [o.id]: resume } }, "2026-12-30"), o.id);
   assert.equal(back.status, "in_progress");
   assert.equal(days(o.dueOn, back.dueOn), 7);
   // Left 30 days, it is closed for good and only read.
-  const closed = byId(rowsOf(store, "2027-01-12"), o.id);
+  const closed = byId(rowsOf(store, "2027-01-22"), o.id);
   assert.equal(closed.status, "closed");
   assert.deepEqual(O.actionsOf(closed), ["details"]);
-  assert.equal(O.resumeFor(closed, "2027-01-12"), null);
+  assert.equal(O.resumeFor(closed, "2027-01-22"), null);
   // A completed order has nothing left to hold.
   const done = rows.find((x) => x.status === "completed");
   assert.deepEqual(O.actionsOf(done), ["details"]);

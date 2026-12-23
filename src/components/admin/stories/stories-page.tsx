@@ -24,7 +24,7 @@ import { DataTable, Pager, type Column } from "@/components/freelance/kit";
 import { PostToastProvider } from "@/components/innovations/toast";
 import { CATEGORY_WORD, STATUS_WORD, STORIES_PAGE, dayWords, searchStories, storiesOf, type Story } from "@/lib/admin/success-stories";
 import { cn } from "@/lib/utils";
-import { NEW_STORY_HREF, STORIES_TITLE, StoryMenu, StoryStatusBadge, TAP, editStoryHref, storyHref, useStoryActions } from "./story-parts";
+import { NEW_STORY_HREF, STORIES_TITLE, StoryMenu, StoryStatusBadge, TAP, editStoryHref, storyHref, useProjectRows, useStoryActions } from "./story-parts";
 import { useStories } from "./use-stories";
 
 export function StoriesPage() {
@@ -62,13 +62,14 @@ function Stories() {
   const [q, setQ] = React.useState("");
   const [page, setPage] = React.useState(1);
 
-  const stories = React.useMemo(() => (store ? storiesOf(store) : []), [store]);
+  const projects = useProjectRows();
+  const stories = React.useMemo(() => (store ? storiesOf(store, projects) : []), [store, projects]);
   const shown = React.useMemo(() => searchStories(stories, q), [stories, q]);
   const pageCount = Math.max(1, Math.ceil(shown.length / STORIES_PAGE));
   const p = Math.min(page, pageCount);
   const rows = shown.slice((p - 1) * STORIES_PAGE, p * STORIES_PAGE);
 
-  if (!store) return <Loading />;
+  if (!store || !projects) return <Loading />;
 
   return (
     <>

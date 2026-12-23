@@ -43,7 +43,8 @@ test("LEGAL-2 versions: one form, never repeated, newest first, the latest in fo
   );
   assert.equal(L.latestOf(terms).createdOn, "2026-10-01", "the phone's Terms sheet says Updated Oct 1, 2026");
   const sheet = src("components/mobile/account/terms-sheet.tsx");
-  for (const p of L.latestOf(terms).points.slice(0, 4)) assert.ok(sheet.includes(p.heading), `${p.heading} is on the phone's sheet`);
+  assert.match(sheet, /inForceOf\(legalStoreOf\(.*\), "terms"\)/, "the phone's sheet draws the version in force");
+  assert.deepEqual(L.inForceOf(L.EMPTY_LEGAL, "terms").version, L.latestOf(terms));
   assert.equal(L.versionName("V 1. 4. 0"), "v1.4.0", "the Figma's form reads as ours");
   assert.equal(L.versionName("1.5"), null);
   assert.equal(L.nextVersionName(terms), "v1.5.0");

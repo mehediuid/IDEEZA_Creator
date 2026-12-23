@@ -26,7 +26,7 @@ import { DataTable, Pager, StatCards, usePaged, type Column } from "@/components
 import { FilterMenu } from "@/components/manufacturing/choose/filters";
 import { useHoverTip } from "@/components/blog/list/hover-tip";
 import { PostToastProvider, usePostToast } from "@/components/innovations/toast";
-import { rangeOf, type Period } from "@/lib/admin/dashboard-data";
+import { comparedOf, rangeOf, type Period } from "@/lib/admin/dashboard-data";
 import { FINANCE_PERIODS, FINANCE_RANGE_LABEL } from "@/lib/admin/finance-data";
 import { ELEMENT_TYPES, TX_STATUS_WORD, personOf, type ElementType, type IncomeSource, type TxStatus } from "@/lib/admin/income";
 import {
@@ -42,6 +42,7 @@ import {
   type ShownTx,
   type TxAction,
   periodLineOf,
+  earningIn,
 } from "@/lib/admin/income-actions";
 import type { DayKey, DayRange } from "@/lib/blog/date-range";
 import { PeriodPill, usePeriodInAddress, useToday } from "../../dashboard/period";
@@ -111,7 +112,7 @@ export function NoteCell({ note }: { note: string | null }) {
   );
 }
 
-const ProjectText = ({ x }: { x: PartRow }) => <span className="block max-w-[200px] truncate">{x.project}</span>;
+const ProjectText = ({ x }: { x: PartRow }) => <span className="block max-w-[200px] truncate [@container(min-width:720px)_and_(max-width:1119.98px)]:max-w-[128px]">{x.project}</span>;
 
 /** The columns both Premium Parts tables share (the buyer's history leaves User Name out). */
 export const PART_COLUMNS: readonly Column<PartRow>[] = [
@@ -162,11 +163,13 @@ function PremiumParts() {
   const { act, dialogs } = useTxActions({ rows, today, onDetails: (x) => tx.open(x.id) });
 
   const totals = React.useMemo(() => {
-    if (!rows) return null;
+    if (!rows || !today) return null;
     const t = totalsOf(rows);
     const items = rows.reduce((a, x) => a + (x.shown === "success" ? x.items.length : 0), 0);
-    return { ...t, items };
-  }, [rows]);
+    // Refunds made in these days are taken off, as the Report and Finance Analytics take them.
+    const { now } = comparedOf(period, today);
+    return { ...t, kept: earningIn("parts", now, today, store), items };
+  }, [rows, period, today, store]);
 
   const when = today && range ? rangeWordsOf(period, range, today) : null;
 

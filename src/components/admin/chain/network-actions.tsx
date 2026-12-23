@@ -3,7 +3,7 @@
 // What the admin does to a network, one way for the list and the details page:
 // - the row's ⋮ (Figma 2324:461005): View Details · Inactive chain (Active chain on an inactive one) ·
 //   Edit blockchain network · ERC Tokens (the details page's ERC-20 Tokens) · Delete (danger; greyed with
-//   why while a collection or a campaign mints on it);
+//   why while a collection, a campaign, a coin, an ICO campaign or a stake contract is on it);
 // - Create / Edit in the drawer (network-form.tsx); Inactive / Active at once; Delete after the Figma's
 //   confirm (2373:66564, naming the network). Each change is said in a toast with Undo (the record put
 //   back as it was).
@@ -27,6 +27,10 @@ import {
 import { ERC_SECTION, networkHeldWords, nowMs, networkHref, networkUsersOf } from "./chain-parts";
 import { NetworkFormDrawer } from "./network-form";
 import { useCampaigns, useCollections, useNetworks } from "./use-chain-stores";
+import { icoCampaignsOf } from "@/lib/admin/ico";
+import { stakeContractsOf } from "@/lib/admin/stake-admin";
+import { coinsOf } from "@/lib/admin/tokens";
+import { useCoins, useIco, useStake } from "../tokens/use-token-stores";
 
 type Open = { kind: "create" } | { kind: "edit"; id: string } | { kind: "delete"; id: string } | null;
 
@@ -38,16 +42,23 @@ export function useNetworkActions() {
   const networks = useNetworks();
   const collections = useCollections();
   const campaigns = useCampaigns();
+  const coins = useCoins().store;
+  const ico = useIco().store;
+  const stake = useStake().store;
   const [open, setOpen] = React.useState<Open>(null);
 
   const rows = networks.rows;
   const byId = React.useCallback((id: string) => rows?.find((n) => n.id === id) ?? null, [rows]);
 
-  /** Why it can't be deleted now, or null; also null until the collections and campaigns are read. */
+  /** Why it can't be deleted now, or null; said while they are still being read. */
   const heldOf = React.useCallback(
     (n: ChainNetwork): string | null =>
-      collections.rows && campaigns.rows ? networkHeldWords(networkUsersOf(n, { collections: collections.rows, campaigns: campaigns.rows })) : "Checking what mints on it…",
-    [collections.rows, campaigns.rows],
+      collections.rows && campaigns.rows && coins && ico && stake
+        ? networkHeldWords(
+            networkUsersOf(n, { collections: collections.rows, campaigns: campaigns.rows, coins: coinsOf(coins), sales: icoCampaignsOf(ico), stakes: stakeContractsOf(stake) }),
+          )
+        : "Checking what is on it…",
+    [collections.rows, campaigns.rows, coins, ico, stake],
   );
 
   const change = React.useCallback(
@@ -69,7 +80,7 @@ export function useNetworkActions() {
   const toggle = React.useCallback(
     (n: ChainNetwork) => {
       const to = n.status === "active" ? "inactive" : "active";
-      change((s) => withNetworkStatus(s, n, to), to === "inactive" ? `${n.name} is Inactive now.` : `${n.name} is Active again.`);
+      change((s) => withNetworkStatus(s, n, to, nowMs()), to === "inactive" ? `${n.name} is Inactive now.` : `${n.name} is Active again.`);
     },
     [change],
   );

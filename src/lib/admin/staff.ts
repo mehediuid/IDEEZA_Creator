@@ -11,22 +11,30 @@
 //  - a work e-mail, an office and a team.
 // Teams: each Super Technician leads a team of Technicians who do the same work, and each department's head
 // leads the department's other staff (Technical Support's head leads the Super Technicians' teams, so has
-// none of their own). Relative imports only (node:test loads this).
+// none of their own). Teams grow with the staff, day by day, and nobody moves without a reason: a new
+// Technician joins the smallest team of their craft; someone promoted to Super Technician takes a team that
+// has lost its lead, or starts a new one; a team whose lead leaves or steps down stays, run by the
+// department's head until the next Super Technician takes it. So one hire, promotion or removal changes only
+// the teams it touches, and a day's teams never change afterwards.
+// Relative imports only (node:test loads this).
 
-import { type DayKey } from "../blog/date-range";
-import { unit } from "./dashboard-data";
+import { addDays, type DayKey } from "../blog/date-range";
+import { LAUNCH, unit } from "./dashboard-data";
 import {
   ADMIN,
   BASE_WORLD,
+  changesOfEmployee,
+  employeeOf,
   FREELANCE,
+  MOVES_DESIGNATION,
   SUPER_ADMIN,
   SUPER_TECHNICIAN,
   SUPER_TECHNICIAN_ROLE,
   TECHNICIAN,
   monthKeyOf,
+  monthStartOf,
   payOf,
   roleIn,
-  type Employee,
   type World,
 } from "./payroll";
 
@@ -85,7 +93,10 @@ export type SampleTeam = {
   /** A craft team's work, or a department team's department. */
   craft: Craft | null;
   department: string;
+  /** Who leads it, or the head who runs it until someone does. */
   manager: string;
+  /** The day it was made (never before launch). */
+  createdOn: DayKey;
 };
 
 /** A department's team name. */
@@ -144,76 +155,211 @@ function craftsOf(id: string, roleType: RoleType): Craft[] {
 }
 
 /** Everyone as Members Manage shows them on a day: their designation that month, and their team. */
-export type StaffWorld = { members: StaffMember[]; teams: SampleTeam[]; byId: Map<string, StaffMember> };
+export type StaffWorld = {
+  members: StaffMember[];
+  teams: SampleTeam[];
+  byId: Map<string, StaffMember>;
+  /** Payroll's world these people come from (their working days are read from it). */
+  world: World;
+  /** The team someone was in on a day, and who led a team on a day. */
+  teamOn: (id: string, day: DayKey) => string | null;
+  managerOn: (team: string, day: DayKey) => string;
+};
+
+/** Someone's place from a day on: their role type and department. */
+type Place = { from: DayKey; roleType: RoleType; department: string };
+type Dated<T> = { from: DayKey; value: T };
+type TeamLife = { team: Omit<SampleTeam, "manager">; order: number; managers: Dated<string>[] };
+type Teams = { lives: TeamLife[]; teamOf: Map<string, Dated<string | null>[]>; craftsOf: Map<string, Dated<Craft[]>[]> };
+
+const at = <T>(list: readonly Dated<T>[] | undefined, day: DayKey): T | undefined => {
+  let out: T | undefined;
+  for (const x of list ?? []) {
+    if (x.from > day) break;
+    out = x.value;
+  }
+  return out;
+};
+
+const editedCraftsOf = (w: World, id: string): Craft[] => (w.people?.get(id)?.crafts ?? []).filter((c): c is Craft => (CRAFTS as readonly string[]).includes(c));
+
+const teamsCache = new WeakMap<World, Teams>();
+/** Every team from its first day, worked out by going through the staff's joinings, moves and leavings in
+ *  the order they happened. */
+function teamsOf(w: World): Teams {
+  const hit = teamsCache.get(w);
+  if (hit) return hit;
+  const placeOf = (designation: string): Omit<Place, "from"> => {
+    const role = roleIn(w, designation);
+    return { roleType: roleTypeOfGroup(role?.group ?? ADMIN), department: role?.department ?? "" };
+  };
+  type Event = { day: DayKey; id: string; place: Place | null };
+  const events: Event[] = [];
+  for (const e of w.employees) {
+    const places: Place[] = [{ from: e.joined, ...placeOf(e.startRole) }];
+    for (const c of changesOfEmployee(w, e.id)) {
+      if (!c.applyDesignation || !c.to || !MOVES_DESIGNATION.has(c.type)) continue;
+      // A designation counts from the start of its month, as on the payslip.
+      const from = monthStartOf(monthKeyOf(c.date));
+      const day = from > e.joined ? from : e.joined;
+      if (e.left && day > e.left) break;
+      const next = { from: day, ...placeOf(c.to) };
+      const last = places[places.length - 1];
+      if (last.from === day) places[places.length - 1] = next;
+      else if (last.roleType !== next.roleType || last.department !== next.department) places.push(next);
+    }
+    for (const place of places) events.push({ day: place.from, id: e.id, place });
+    if (e.left) events.push({ day: addDays(e.left, 1), id: e.id, place: null });
+  }
+  // On one day: leavings first, then heads, Super Technicians, and everyone else, in the order they were hired.
+  const rank = (x: Event) => (!x.place ? 0 : x.place.roleType === "admin" ? 1 : x.place.roleType === "super-technician" ? 2 : 3);
+  events.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : rank(a) - rank(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+
+  const now = new Map<string, Place>();
+  const joined = new Map(w.employees.map((e) => [e.id, e.joined]));
+  const teamOf = new Map<string, Dated<string | null>[]>();
+  const crafts = new Map<string, Dated<Craft[]>[]>();
+  const setCrafts = (id: string, day: DayKey, value: Craft[]) => crafts.set(id, [...(crafts.get(id) ?? []).filter((x) => x.from < day), { from: day, value }]);
+  const lives: TeamLife[] = [];
+  const lead = new Map<string, string>();
+  const size = new Map<string, number>();
+  const perCraft: Record<Craft, number> = { pcb: 0, code: 0, "3d": 0 };
+  let made = 0;
+
+  const move = (id: string, team: string | null, day: DayKey) => {
+    const list = teamOf.get(id) ?? [];
+    const was = at(list, day) ?? null;
+    if (was === team && list.length) return;
+    if (was) size.set(was, (size.get(was) ?? 1) - 1);
+    if (team) size.set(team, (size.get(team) ?? 0) + 1);
+    if (list.length && list[list.length - 1].from === day) list[list.length - 1] = { from: day, value: team };
+    else list.push({ from: day, value: team });
+    teamOf.set(id, list);
+  };
+  const start = (team: Omit<SampleTeam, "manager" | "createdOn">, day: DayKey) => {
+    lives.push({ team: { ...team, createdOn: day < LAUNCH ? LAUNCH : day }, order: lives.length, managers: [] });
+    return team.id;
+  };
+  const teamId = (department: string) => `team-${department.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+  /** The work picked for someone when they were hired on Members (an edit of a sample's work later on is
+   *  shown, but doesn't move them to another team). */
+  const chosenFor = (id: string): Craft[] => (employeeOf(id) ? [] : editedCraftsOf(w, id));
+  const craftsFor = (id: string, roleType: RoleType): Craft[] => (chosenFor(id).length ? chosenFor(id) : craftsOf(id, roleType));
+  const longest = (ids: string[]) => ids.sort((a, b) => ((joined.get(a) ?? "") < (joined.get(b) ?? "") ? -1 : (joined.get(a) ?? "") > (joined.get(b) ?? "") ? 1 : a < b ? -1 : 1))[0];
+  const headOf = (department: string) => longest([...now].filter(([, p]) => p.roleType === "admin" && p.department === department).map(([id]) => id));
+
+  for (let i = 0; i < events.length; ) {
+    const day = events[i].day;
+    for (; i < events.length && events[i].day === day; i += 1) {
+      const { id, place } = events[i];
+      for (const [team, who] of lead) if (who === id && place?.roleType !== "super-technician" && team.match(/^team-(pcb|code|3d)-\d+$/)) lead.delete(team);
+      if (!place) {
+        now.delete(id);
+        move(id, null, day);
+        continue;
+      }
+      now.set(id, place);
+      if (place.roleType === "super-technician") {
+        const own = craftsFor(id, place.roleType);
+        const open = lives.filter((x) => x.team.kind === "craft" && !lead.has(x.team.id));
+        const free = open.find((x) => x.team.craft === own[0]) ?? (chosenFor(id).length ? undefined : (open.find((x) => own.includes(x.team.craft as Craft)) ?? open[0]));
+        let team = free?.team.id;
+        let craft = free?.team.craft as Craft | undefined;
+        if (!team || !craft) {
+          // Teams go round the three crafts, so each has its share of them.
+          craft = chosenFor(id).length ? own[0] : CRAFTS[made % CRAFTS.length];
+          if (!chosenFor(id).length) made += 1;
+          perCraft[craft] += 1;
+          team = start({ id: `team-${craft}-${perCraft[craft]}`, name: `${CRAFT_WORD[craft]} Team ${perCraft[craft]}`, kind: "craft", craft, department: "Technical Support" }, day);
+        }
+        lead.set(team, id);
+        // The lead's own crafts start with their team's.
+        setCrafts(id, day, [craft, ...own.filter((c) => c !== craft)].slice(0, Math.max(1, own.length)));
+        move(id, team, day);
+      } else if (place.roleType === "technician") {
+        const own = craftsFor(id, place.roleType);
+        setCrafts(id, day, own);
+        const mine = lives.filter((x) => x.team.craft === own[0]);
+        const least = mine.reduce<TeamLife | null>((a, x) => (!a || (size.get(x.team.id) ?? 0) < (size.get(a.team.id) ?? 0) ? x : a), null);
+        move(id, least?.team.id ?? null, day);
+      } else {
+        const name = DEPARTMENT_TEAM[place.department];
+        if (name && !lives.some((x) => x.team.id === teamId(place.department))) start({ id: teamId(place.department), name, kind: "department", craft: null, department: place.department }, day);
+        move(id, name ? teamId(place.department) : null, day);
+      }
+    }
+    // A technician hired before their craft had a team joins its first one.
+    for (const [id, p] of now)
+      if (p.roleType === "technician" && !at(teamOf.get(id), day)) {
+        const first = lives.find((x) => x.team.craft === at(crafts.get(id), day)?.[0]);
+        if (first) move(id, first.team.id, day);
+      }
+    // Who runs each team from this day: its lead, or the head over it until it has one.
+    const support = headOf("Technical Support");
+    const anyHead = headOf("Administration") ?? longest([...now].filter(([, p]) => p.roleType === "admin").map(([id]) => id));
+    for (const x of lives) {
+      const own = x.team.kind === "craft" ? (lead.get(x.team.id) ?? support) : headOf(x.team.department);
+      const was = x.managers[x.managers.length - 1]?.value;
+      const who = own ?? anyHead ?? longest([...now.keys()]) ?? was ?? "";
+      if (who !== was) x.managers.push({ from: day, value: who });
+    }
+  }
+  const out = { lives, teamOf, craftsOf: crafts };
+  teamsCache.set(w, out);
+  return out;
+}
 
 function buildStaff(day: DayKey, w: World): StaffWorld {
   const m = monthKeyOf(day);
-  const people = w.employees.map((e: Employee) => {
+  const t = teamsOf(w);
+  const people: StaffMember[] = w.employees.map((e) => {
     const pay = payOf(e, m, w);
     const role = roleIn(w, pay.role);
     const roleType = roleTypeOfGroup(role?.group ?? pay.group);
+    const facts = w.people?.get(e.id);
+    const edited = editedCraftsOf(w, e.id);
+    const technical = roleType === "technician" || roleType === "super-technician";
+    // Someone who left keeps the team they were in; someone still to join, the one they will start in.
+    const last = e.left && e.left < day ? e.left : day < e.joined ? e.joined : day;
     return {
       id: e.id,
       name: e.name,
-      email: emailOf(e.name),
+      email: facts?.email?.trim() || emailOf(facts?.was ?? e.name),
       roleType,
       designation: pay.role,
       department: role?.department ?? "",
-      crafts: craftsOf(e.id, roleType),
+      crafts: !technical ? [] : edited.length ? edited : (at(t.craftsOf.get(e.id), last) ?? craftsOf(e.id, roleType)),
       office: officeOf(e.id),
       joined: e.joined,
       left: e.left,
-      team: null as string | null,
+      team: at(t.teamOf.get(e.id), last) ?? null,
     };
   });
-
-  // Teams: a team per Super Technician (their first craft), and one per department with a head.
-  const teams: SampleTeam[] = [];
-  const supers = people.filter((p) => p.roleType === "super-technician" && (!p.left || p.left >= day)).sort((a, b) => (a.joined < b.joined ? -1 : 1));
-  const perCraft: Record<Craft, number> = { pcb: 0, code: 0, "3d": 0 };
-  supers.forEach((s, i) => {
-    // Teams go round the three crafts, so each has its share of teams; the lead's own crafts start with it.
-    const craft = CRAFTS[i % CRAFTS.length];
-    s.crafts = [craft, ...s.crafts.filter((c) => c !== craft)].slice(0, Math.max(1, s.crafts.length));
-    perCraft[craft] += 1;
-    teams.push({ id: `team-${craft}-${perCraft[craft]}`, name: `${CRAFT_WORD[craft]} Team ${perCraft[craft]}`, kind: "craft", craft, department: "Technical Support", manager: s.id });
-    s.team = teams[teams.length - 1].id;
-  });
-  const heads = people.filter((p) => p.roleType === "admin");
-  for (const [department, name] of Object.entries(DEPARTMENT_TEAM)) {
-    const head = heads.find((h) => h.department === department && (!h.left || h.left >= day));
-    if (!head) continue;
-    const id = `team-${department.toLowerCase().replace(/[^a-z]+/g, "-")}`;
-    teams.push({ id, name, kind: "department", craft: null, department, manager: head.id });
-    head.team = id;
-  }
-
-  // Technicians join a team of their first craft, spread evenly in the order they joined; everyone else
-  // joins their department's team.
-  const craftTeams = (c: Craft) => teams.filter((t) => t.craft === c);
-  const nextAt: Record<Craft, number> = { pcb: 0, code: 0, "3d": 0 };
-  for (const p of [...people].sort((a, b) => (a.joined < b.joined ? -1 : a.joined > b.joined ? 1 : a.id < b.id ? -1 : 1))) {
-    if (p.team) continue;
-    if (p.roleType === "technician" || p.roleType === "super-technician") {
-      const list = craftTeams(p.crafts[0]);
-      if (!list.length) continue;
-      p.team = list[nextAt[p.crafts[0]] % list.length].id;
-      nextAt[p.crafts[0]] += 1;
-    } else {
-      p.team = teams.find((t) => t.kind === "department" && t.department === p.department)?.id ?? null;
-    }
-  }
-  return { members: people, teams, byId: new Map(people.map((p) => [p.id, p])) };
+  const teams: SampleTeam[] = t.lives.filter((x) => x.team.createdOn <= day).map((x) => ({ ...x.team, manager: at(x.managers, day) ?? x.managers[0].value }));
+  const lifeOf = new Map(t.lives.map((x) => [x.team.id, x]));
+  return {
+    members: people,
+    teams,
+    byId: new Map(people.map((p) => [p.id, p])),
+    world: w,
+    teamOn: (id, d) => at(t.teamOf.get(id), d) ?? null,
+    managerOn: (team, d) => {
+      const list = lifeOf.get(team)?.managers;
+      return at(list, d) ?? list?.[0].value ?? "";
+    },
+  };
 }
 
-const staffCache = new Map<string, StaffWorld>();
-/** The staff as the samples have them on a day (Payroll's salaries as they stood). */
+const staffCache = new WeakMap<World, Map<DayKey, StaffWorld>>();
+/** The staff on a day (Payroll's designations as they stood that month): the samples', or with the admin's
+ *  hires, removals, changes and edits when their world is given. */
 export function staffOn(day: DayKey, w: World = BASE_WORLD): StaffWorld {
-  if (w !== BASE_WORLD) return buildStaff(day, w);
-  const hit = staffCache.get(day);
+  let mine = staffCache.get(w);
+  if (!mine) staffCache.set(w, (mine = new Map()));
+  const hit = mine.get(day);
   if (hit) return hit;
   const out = buildStaff(day, w);
-  staffCache.set(day, out);
+  mine.set(day, out);
   return out;
 }
 

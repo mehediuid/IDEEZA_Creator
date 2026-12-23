@@ -127,7 +127,7 @@ test("CHART-5 the page, its dialogs and its ledger are the panel's parts in the 
   for (const w of ["Create New Account", "Account Name *", "Account Type *", "Detail Type *", "Description Detail *", "Opening Balance", "Opening Date", "Is Enabled", "Add New Account Type", "Edit Account Type", "Account Type Name *", "Add Now", "Edit Account", "Description Detail (Optional)", "Update", "Enter the description details here", "Select Account Type", "Enter Balance"])
     assert.ok(dialogs.includes(w), `dialogs: ${w}`);
   for (const part of ["ModalFrame", "PickField", "SelectMenu", "Toggle", "TextInput", "Textarea", "LockedField", "accountErrorsOf", "typeErrorsOf", "suggestedCodeOf", "aria-disabled", "sheet"]) assert.ok(dialogs.includes(part), `dialogs use ${part}`);
-  for (const w of ["Chart of Accounts › ", " › Ledger Summary", "Transaction Date", "Transaction ID", "Transaction Type", "Payer Name", "Total Amount", "journalHref", "DateRangeFilter", "ledgerOf", "Pager", "relative overflow-x-auto", "sticky left-0"])
+  for (const w of ["Chart of Accounts › ", " › Ledger Summary", "Transaction Date", "Transaction ID", "Transaction Type", "Payer Name", "Total Amount", "journalHref", "DateRangeFilter", "ledgerOf", "Pager", "overflow-x-auto", "LedgerCard", "sticky left-0"])
     assert.ok(ledger.includes(w), `ledger: ${w}`);
   assert.ok(view.includes('"Split"'), "Split names a line shared by several accounts");
   assert.ok(exp.includes('"Opening balance"') && exp.includes('"Total Amount"'));
@@ -140,5 +140,5 @@ test("CHART-5 the page, its dialogs and its ledger are the panel's parts in the 
   // One brand fill on the page: Create New.
   assert.equal((page.match(/hierarchy="primary"/g) ?? []).length, 1);
   // Finance Analytics' Quick Start opens Create New Account here.
-  assert.match(src("components/admin/finance/analytics-page.tsx"), /id: "account", label: "Add new account", href: adminHref\("finance\/chart-of-accounts\?add=1"\), built: true/);
+  assert.match(src("components/admin/finance/analytics-page.tsx"), /id: "account", label: "Add new account", href: adminHref\("finance\/chart-of-accounts\?add=1"\) /);
 });

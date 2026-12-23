@@ -23,16 +23,12 @@ import { Icon } from "@/components/dashboard/icon";
 import { Banner, Button, ModalFrame, TextInput, linkVariants } from "@/components/ideeza";
 import { Field } from "@/components/projects/details/contributors/parts";
 import { usePostToast } from "@/components/innovations/toast";
-import { salesOf } from "@/lib/admin/private-sale";
-import { vestingsOf } from "@/lib/admin/team-vesting";
-import { treasuryOf } from "@/lib/admin/token-dashboard";
 import { COIN_IMAGE, IDZ_PRICE, IDZ_SUPPLY, countWords, mintRoomOf, idzWords, mintFailureOf, mintOf, mintProblemOf, networkOfCoin, tokensOfText, usdWords, withMint, type IdzCoin } from "@/lib/admin/tokens";
 import { cn } from "@/lib/utils";
 import { CopyAddress } from "../../chain/chain-parts";
 import { useNetworks } from "../../chain/use-chain-stores";
-import { useToday } from "../../dashboard/period";
 import { ConnectWalletDialog, WalletLine } from "../connect-wallet";
-import { useAirdrop, useCoins, useIco, useMinute, useSales, useStake, useTokenWallet, useVesting } from "../use-token-stores";
+import { useCoins, useMinute, useTokenWallet, useTreasury } from "../use-token-stores";
 import { HELD, TAP } from "./coin-parts";
 
 const LABEL = "m-0 text-md font-medium leading-md text-text-secondary";
@@ -45,14 +41,9 @@ type Result = { kind: "done"; amount: number } | { kind: "failed"; why: string }
 export function MintDialog({ coin, onClose }: { coin: IdzCoin; onClose: () => void }) {
   const id = React.useId();
   const toast = usePostToast();
-  const today = useToday();
   const now = useMinute();
   const coins = useCoins();
-  const ico = useIco().store;
-  const stake = useStake().store;
-  const airdrop = useAirdrop().store;
-  const sales = useSales().store;
-  const vesting = useVesting().store;
+  const treasury = useTreasury(now);
   const { rows: networks } = useNetworks();
   const wallet = useTokenWallet();
 
@@ -64,10 +55,7 @@ export function MintDialog({ coin, onClose }: { coin: IdzCoin; onClose: () => vo
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   const network = networks ? networkOfCoin(coin, networks) : null;
-  const balance = React.useMemo(() => {
-    if (!coins.store || !ico || !stake || !airdrop || !sales || !vesting || !today || now === null) return null;
-    return treasuryOf(coin.networkId, { coins: coins.store, ico, stake, airdrop, sales: salesOf(sales, today), vestings: vestingsOf(vesting, today), now });
-  }, [coin.networkId, coins.store, ico, stake, airdrop, sales, vesting, today, now]);
+  const balance = treasury ? treasury(coin.networkId) : null;
 
   const problem = coins.store ? mintProblemOf(text, coin, coins.store) : null;
   // How much more can be minted: IDZ stops at the supply (every coin of it counts), another coin doesn't.

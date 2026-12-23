@@ -16,6 +16,7 @@
 // - useDisputeActions: change status and send a message, each said in the toast with Undo.
 
 import * as React from "react";
+import { useToday } from "../dashboard/period";
 import Link from "next/link";
 import { File02Icon, MoreVerticalIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
@@ -72,7 +73,8 @@ export function StatusBadge({ status }: { status: DisputeStatus }) {
 
 /** The status and, under it, the line that matters now. */
 export function StatusCell({ c }: { c: AdminDispute }) {
-  const note = statusNoteOf(c);
+  const today = useToday();
+  const note = today && statusNoteOf(c, today);
   return (
     <span className="inline-flex flex-col items-end gap-2 [@container(min-width:720px)]:items-start">
       <StatusBadge status={c.status} />

@@ -64,7 +64,7 @@ export function useProjectRows(): AdminProject[] | null {
 // ── The row menu ─────────────────────────────────────────────────────────────
 
 export function StoryMenu({ story, onAction }: { story: Story; onAction: (a: StoryAction) => void }) {
-  const items: MenuItem[] = storyActionsOf(story.status).map(({ action, held }) => ({
+  const items: MenuItem[] = storyActionsOf(story.status, story.closed).map(({ action, held }) => ({
     id: action,
     label: ACTION_WORD[action],
     danger: action === "delete",

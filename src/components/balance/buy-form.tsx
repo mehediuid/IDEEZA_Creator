@@ -26,6 +26,7 @@ import {
   presalePriceOf,
   type PayCoin,
 } from "@/lib/wallet/presale";
+import { usePresaleAdmin } from "@/lib/wallet/use-earn-stores";
 import { networkLabelOf } from "@/lib/wallet/request-view";
 import type { Amount, DemoWallet, IdentityId } from "@/lib/wallet/types";
 import { cn } from "@/lib/utils";
@@ -73,7 +74,7 @@ export function BuyForm({
   const ctx = { wallet, market, now };
   const reserve = gasReserveOf(PRESALE.network);
   const have = { coin: availableOf(id, coin, PRESALE.network, ctx), gas: availableOf(id, reserve.coin, PRESALE.network, ctx) };
-  const check = buyCheckOf({ driver, text, coin }, { price, have, now });
+  const check = buyCheckOf({ driver, text, coin }, { price, have, now, admin: usePresaleAdmin() });
   const getValue = driver === "get" ? text : (check.idz ?? "");
   const payValue = driver === "pay" ? text : (check.pay ?? "");
   const shown = touched || check.error?.field === "form" ? check.error : null;

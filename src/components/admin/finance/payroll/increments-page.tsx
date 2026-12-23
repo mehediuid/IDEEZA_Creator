@@ -33,7 +33,7 @@ import { DataTable, Pager, usePaged, type Column } from "@/components/freelance/
 import { Badge, Button, ConfirmDialog, Page, PageHeader, SearchInput, Skeleton, StateCard } from "@/components/ideeza";
 import { PostToastProvider } from "@/components/innovations/toast";
 import { FilterMenu } from "@/components/manufacturing/choose/filters";
-import { CHANGE_TYPES, CHANGE_WORD, employeeOf, monthKeyOf, monthWords, worksIn, type Change, type ChangeType } from "@/lib/admin/payroll";
+import { CHANGE_TYPES, CHANGE_WORD, employeeIn, monthKeyOf, monthWords, worksIn, type Change, type ChangeType } from "@/lib/admin/payroll";
 import {
   changeLockOf,
   changesShownOf,
@@ -49,6 +49,7 @@ import {
   withChangeDeleted,
   type ExportKind,
   type PayrollStore,
+  worldOf,
 } from "@/lib/admin/payroll-actions";
 import type { DayKey } from "@/lib/blog/date-range";
 import { ExportMenu, saveFile } from "../income/income-parts";
@@ -76,15 +77,15 @@ export function IncrementsPage() {
 type Row = { c: Change; name: string; now: string };
 type Action = "view" | "edit" | "slip" | "delete";
 
-const nameOf = (id: string) => employeeOf(id)?.name ?? id;
+const nameOf = (s: PayrollStore, id: string) => employeeIn(worldOf(s), id)?.name ?? id;
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
 /** Why Payroll Slip waits, or null: the change's month has no payslip for them yet. */
 export function slipHeldOf(store: PayrollStore, c: Change, today: DayKey): string | null {
   const m = monthKeyOf(c.date);
-  const e = employeeOf(c.employee);
+  const e = employeeIn(worldOf(store), c.employee);
   if (!isGenerated(store, m, today)) return `The ${monthWords(m)} payslip isn't generated yet.`;
-  if (!e || !worksIn(e, m) || store.months[m]?.deleted.includes(c.employee)) return `${nameOf(c.employee)} has no ${monthWords(m)} payslip.`;
+  if (!e || !worksIn(e, m) || store.months[m]?.deleted.includes(c.employee)) return `${nameOf(store, c.employee)} has no ${monthWords(m)} payslip.`;
   return null;
 }
 
@@ -135,7 +136,7 @@ function Increments() {
     [store, today],
   );
   const rows = React.useMemo<Row[] | null>(
-    () => (store && designationOf ? changesShownOf(store).map((c) => ({ c, name: nameOf(c.employee), now: designationOf.get(c.employee) ?? c.from })) : null),
+    () => (store && designationOf ? changesShownOf(store).map((c) => ({ c, name: nameOf(store, c.employee), now: designationOf.get(c.employee) ?? c.from })) : null),
     [store, designationOf],
   );
   const shown = React.useMemo(
@@ -178,7 +179,7 @@ function Increments() {
   };
 
   const save = (c: Change, isNew: boolean) => {
-    const name = nameOf(c.employee);
+    const name = nameOf(store, c.employee);
     const ok = change((s) => withChange(s, c), `${CHANGE_WORD[c.type]} ${isNew ? "added" : "updated"} for ${name}. ${effectWordsOf(c)}`);
     if (ok) setForm(null);
     return ok;
@@ -298,14 +299,14 @@ function Increments() {
         onConfirm={() => {
           if (!deleting) return;
           const c = deleting;
-          const ok = change((s) => withChangeDeleted(s, c.id), `${CHANGE_WORD[c.type]} deleted: ${nameOf(c.employee)}, ${dayWords(c.date)}.`);
+          const ok = change((s) => withChangeDeleted(s, c.id), `${CHANGE_WORD[c.type]} deleted: ${nameOf(store, c.employee)}, ${dayWords(c.date)}.`);
           if (ok && details.id === c.id) details.close();
           setDeleting(null);
         }}
         onCancel={() => setDeleting(null)}
       >
         {deleting
-          ? `Are you sure you want to delete ${nameOf(deleting.employee)}'s ${CHANGE_WORD[deleting.type].toLowerCase()} on ${dayWords(deleting.date)}? ${
+          ? `Are you sure you want to delete ${nameOf(store, deleting.employee)}'s ${CHANGE_WORD[deleting.type].toLowerCase()} on ${dayWords(deleting.date)}? ${
               deleting.applyCtc || deleting.applyDesignation
                 ? `Their payslips from ${monthWords(monthKeyOf(deleting.date))} go back to what they had before.`
                 : ""

@@ -9,9 +9,9 @@
 // Prototype only. The rows are made of:
 // - the creator side's ten sample freelancers (Browse Freelancers) and eight sample manufacturers
 //   (Send to Manufacture), Active — two of them Reopened — with their own e-mail, rating, finished
-//   orders, earnings (Service Provider Analytics' figures), location, About and top services; the
-//   day each joined is the day of their agreement pack on Documents and their first verified
-//   capability (documents.ts joinedOnOf);
+//   orders, earnings, location, About and top services; the day each joined is a freelancer's "Member
+//   since", and their work is the work Service Provider Analytics and Income Sources count
+//   (provider-work.ts);
 // - ten more people creators can't find: four applications waiting (no orders yet, identity not
 //   checked), two invitations (one ran out), two suspended accounts and two closed in their month.
 // What the admin does is kept in this browser (ideeza:admin:providers); it doesn't change what
@@ -41,9 +41,11 @@ import { PROFILES } from "../freelance/profile-data";
 import { serviceOf } from "../manufacturing/catalog";
 import { MANUFACTURERS, placeOf } from "../manufacturing/manufacturers";
 import { unit } from "./dashboard-data";
-import { joinedOnOf, KIND_WORD, KINDS, type ProviderKind } from "./documents";
-import { lifetimeEarnedOf } from "./providers-data";
-import { REMOVE_HOLD_DAYS, REMOVE_REASONS, USER_TYPES, dayWords, emailOf, initialsOf, plural, reasonsWords, type RemoveReason, type UserType } from "./user-management";
+import { KIND_WORD, KINDS, type ProviderKind } from "./documents";
+import { FORMER_WORKERS, joinedOnOf, lifetimeEarnedOf, lifetimeOf } from "./provider-work";
+import { SAMPLE_ANCHOR } from "./sample-day";
+import { REMOVE_HOLD_DAYS, REMOVE_REASONS, USER_TYPES, reasonsWords, type RemoveReason, type UserType } from "./user-management";
+import { dayWords, emailOf, initialsOf, plural } from "./words";
 
 export { KIND_WORD, KINDS, REMOVE_HOLD_DAYS, REMOVE_REASONS, USER_TYPES, dayWords, plural, reasonsWords, type ProviderKind, type RemoveReason, type UserType };
 
@@ -105,9 +107,6 @@ export type ServiceProvider = {
 
 // ── The samples ──────────────────────────────────────────────────────────────
 
-/** The panel's sample day: the samples' dates count back from it. */
-const ANCHOR: DayKey = "2026-12-13";
-
 /** A manufacturer's size from the work it does. */
 const employeesOf = (ordersDone: number) => (ordersDone < 500 ? "10–50" : ordersDone < 1500 ? "50–200" : "200–500");
 /** Some of the first providers came in on IDEEZA's invitation. */
@@ -133,7 +132,7 @@ const LISTED: readonly Seed[] = [
       type: invitedOf(f.id),
       verified: true,
       completed: p?.jobsCompleted ?? f.reviews,
-      earned: lifetimeEarnedOf("freelancer", f.id),
+      earned: lifetimeEarnedOf(f.id),
       rating: f.rating,
       reviews: f.reviews,
       joined: joinedOnOf(f.id),
@@ -159,7 +158,7 @@ const LISTED: readonly Seed[] = [
     type: invitedOf(m.id),
     verified: true,
     completed: m.ordersDone,
-    earned: lifetimeEarnedOf("manufacturer", m.id),
+    earned: lifetimeEarnedOf(m.id),
     rating: m.rating,
     reviews: m.reviews,
     joined: joinedOnOf(m.id),
@@ -185,8 +184,6 @@ type Extra = {
   about: string;
   services: readonly string[];
   type: UserType;
-  completed?: number;
-  earned?: number;
   rating?: number;
   reviews?: number;
   hours?: number;
@@ -196,10 +193,12 @@ type Extra = {
   invite?: { sentOn: DayKey; ends: DayKey | null };
   since?: DayKey;
   closure?: { on: DayKey; reasons: RemoveReason[]; other?: string };
-  joined?: DayKey;
 };
 
 const COLORS = ["var(--color-blue-600)", "var(--color-teal-600)", "var(--color-orange-600)", "var(--color-violet-500)", "var(--color-gray-600)"];
+
+/** The day one of them stopped working here (their work, provider-work.ts, ends that day). */
+const untilOf = (id: string): DayKey => FORMER_WORKERS.find((x) => x.id === id)!.until;
 
 /** People creators can't find: applications, invitations, suspended and closed accounts. */
 const EXTRAS: readonly Extra[] = [
@@ -213,7 +212,7 @@ const EXTRAS: readonly Extra[] = [
     services: ["PCB Fabrication", "PCB Assembly (PCBA)", "Stencil"],
     type: "General",
     status: "pending",
-    applied: "2026-12-10",
+    applied: "2026-12-20",
   },
   {
     id: "sp-krakow-assembly",
@@ -225,7 +224,7 @@ const EXTRAS: readonly Extra[] = [
     services: ["PCB Assembly (PCBA)", "Testing", "Parts Sourcing"],
     type: "General",
     status: "pending",
-    applied: "2026-12-06",
+    applied: "2026-12-16",
   },
   {
     id: "sp-amara-okafor",
@@ -236,7 +235,7 @@ const EXTRAS: readonly Extra[] = [
     services: ["Embedded C", "nRF52", "Low-power firmware"],
     type: "General",
     status: "pending",
-    applied: "2026-12-11",
+    applied: "2026-12-21",
   },
   {
     id: "sp-diego-ramirez",
@@ -247,7 +246,7 @@ const EXTRAS: readonly Extra[] = [
     services: ["Enclosure Design", "Fusion 360", "DFM for injection moulding"],
     type: "General",
     status: "pending",
-    applied: "2026-12-08",
+    applied: "2026-12-18",
   },
   {
     id: "sp-hana-sato",
@@ -258,7 +257,7 @@ const EXTRAS: readonly Extra[] = [
     services: [],
     type: "Invited",
     status: "pending",
-    invite: { sentOn: "2026-12-05", ends: "2026-12-31" },
+    invite: { sentOn: "2026-12-15", ends: "2027-01-10" },
   },
   {
     id: "sp-baltic-boards",
@@ -280,14 +279,11 @@ const EXTRAS: readonly Extra[] = [
     about: "Embedded developer for Linux boards and Yocto builds.",
     services: ["Embedded Linux", "Yocto", "Device drivers"],
     type: "General",
-    completed: 19,
-    earned: 14_300,
     rating: 3.4,
     reviews: 14,
     hours: 520,
     status: "suspended",
-    since: "2026-11-28",
-    joined: "2025-04-17",
+    since: untilOf("sp-victor-hale"),
   },
   {
     id: "sp-nordic-proto",
@@ -298,14 +294,11 @@ const EXTRAS: readonly Extra[] = [
     about: "Prototype boards and printed enclosures for Nordic hardware start-ups.",
     services: ["PCB Fabrication", "3D Printing / Enclosure"],
     type: "Invited",
-    completed: 210,
-    earned: 612_400,
     rating: 3.9,
     reviews: 48,
     onTimePct: 81,
     status: "suspended",
-    since: "2026-12-02",
-    joined: "2025-03-09",
+    since: untilOf("sp-nordic-proto"),
   },
   {
     id: "sp-leah-brooks",
@@ -315,14 +308,11 @@ const EXTRAS: readonly Extra[] = [
     about: "Schematic reviews and component selection for consumer gadgets.",
     services: ["Schematic Review", "Component Selection"],
     type: "General",
-    completed: 6,
-    earned: 8_950,
     rating: 2.8,
     reviews: 5,
     hours: 140,
     status: "closed",
-    closure: { on: "2026-11-30", reasons: ["inactivity"] },
-    joined: "2025-06-02",
+    closure: { on: untilOf("sp-leah-brooks"), reasons: ["inactivity"] },
   },
   {
     id: "sp-gulf-circuits",
@@ -333,18 +323,16 @@ const EXTRAS: readonly Extra[] = [
     about: "Board fabrication and assembly for the Gulf region.",
     services: ["PCB Fabrication", "PCB Assembly (PCBA)"],
     type: "General",
-    completed: 130,
-    earned: 338_200,
     rating: 4.1,
     reviews: 37,
     onTimePct: 88,
     status: "closed",
-    closure: { on: "2026-12-04", reasons: ["contract"] },
-    joined: "2025-05-21",
+    closure: { on: untilOf("sp-gulf-circuits"), reasons: ["contract"] },
   },
 ];
 
 const extraOf = (x: Extra, i: number): Seed => ({
+  ...lifetimeOf(x.id),
   id: x.id,
   kind: x.kind,
   name: x.name,
@@ -354,17 +342,15 @@ const extraOf = (x: Extra, i: number): Seed => ({
   type: x.type,
   // An application or invitation hasn't had its identity checked yet.
   verified: x.status !== "pending",
-  completed: x.completed ?? 0,
-  earned: x.earned ?? 0,
   rating: x.rating ?? null,
   reviews: x.reviews ?? 0,
-  joined: x.invite ? null : (x.joined ?? x.applied ?? null),
+  joined: x.invite ? null : (x.applied ?? joinedOnOf(x.id)),
   location: x.location,
   about: x.about,
   services: x.services,
   hours: x.kind === "freelancer" && !x.invite ? (x.hours ?? 0) : null,
   onTimePct: x.onTimePct ?? null,
-  employees: x.kind === "manufacturer" && !x.invite ? employeesOf(x.completed ?? 0) : null,
+  employees: x.kind === "manufacturer" && !x.invite ? employeesOf(lifetimeOf(x.id).completed) : null,
   status: x.status,
   applied: x.applied ?? null,
   invite: x.invite ? { ...x.invite, expired: false } : null,
@@ -480,7 +466,8 @@ export function providersOf(store: AdminProvidersStore, today: DayKey): ServiceP
     if (!next) continue;
     if (next.status === "closed" && next.closure && next.closure.purgeOn <= today) continue;
     const invite = next.invite ? { ...next.invite, expired: !!next.invite.ends && next.invite.ends < today } : null;
-    rows.push({ ...next, invite, invitedHere: here });
+    // Those working here go on finishing work after the sample day.
+    rows.push({ ...next, ...(p.listed ? lifetimeOf(p.id, today) : null), invite, invitedHere: here });
   }
   return rows.sort((a, b) => (ORDER.get(a.status) ?? 0) - (ORDER.get(b.status) ?? 0) || dayOf(b).localeCompare(dayOf(a)) || a.name.localeCompare(b.name));
 }
@@ -611,4 +598,4 @@ export function inviteOf(f: ProviderInviteForm, id: string, today: DayKey): Prov
   return { id, name: f.name.trim().slice(0, NAME_MAX), email: f.email.trim().toLowerCase().slice(0, EMAIL_MAX), kind: f.kind, ends: f.ends || null, sentOn: today };
 }
 
-export { ANCHOR as PROVIDERS_SAMPLE_DAY };
+export { SAMPLE_ANCHOR as PROVIDERS_SAMPLE_DAY };

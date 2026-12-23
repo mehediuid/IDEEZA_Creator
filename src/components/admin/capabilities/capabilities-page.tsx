@@ -14,6 +14,7 @@
 // toast with Undo. Prototype only: lib/admin/capabilities.ts.
 
 import * as React from "react";
+import { useAdminProviders } from "../providers/use-admin-providers";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MoreVerticalIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
@@ -154,11 +155,12 @@ function Capabilities() {
   const toast = usePostToast();
   const [filters, setFilters] = React.useState<CapabilityFilters>(NO_CAPABILITY_FILTERS);
 
-  const rows = React.useMemo(() => (store ? capabilitiesOf(store) : []), [store]);
+  const providers = useAdminProviders().store;
+  const rows = React.useMemo(() => (store && providers && today ? capabilitiesOf(store, providers, today) : []), [store, providers, today]);
   const shown = React.useMemo(() => filterCapabilities(rows, filters), [rows, filters]);
   const { page, setPage, pageCount, pageRows } = usePaged(shown, `${filters.q}|${filters.kind}|${filters.status}|${filters.range ? rangeLabel(filters.range) : ""}`);
 
-  if (!today || !store) return <Loading />;
+  if (!today || !store || !providers) return <Loading />;
 
   const details = address.id ? capabilityOf(rows, address.id) : null;
 

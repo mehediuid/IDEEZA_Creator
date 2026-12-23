@@ -347,7 +347,7 @@ const SAMPLE_JOBS: readonly SampleJob[] = [
   { id: "JOB-1016", title: "Head of Design", department: "UX Design", jobType: "full-time", workModel: "on-site", location: "Dhaka Office", ago: 90, open: 45 },
 ];
 
-const roleOf = (title: string) => ROLES.find((r) => r.name === title) ?? null;
+const roleOf = (title: string, roles: readonly Role[] = ROLES) => roles.find((r) => r.name === title) ?? null;
 
 function sampleJobOf(s: SampleJob, today: DayKey): Job {
   const role = roleOf(s.title) as Role;
@@ -639,9 +639,9 @@ function jobOfForm(f: JobForm, original: Job | null, today: DayKey, id: string):
 }
 
 /** A Payroll designation's band for a typed title, to help fill Compensation Range ("Product Designer" →
- *  "$7,200-$9,840 a year on Payroll"). */
-export function payrollBandOf(title: string): string | null {
-  const role = roleOf(title.trim());
+ *  "$7,200-$9,840 a year on Payroll"). `roles`: Payroll's designations with the ones added there. */
+export function payrollBandOf(title: string, roles: readonly Role[] = ROLES): string | null {
+  const role = roleOf(title.trim(), roles);
   return role ? `${yearBandWords(role.band)} a year on Payroll` : null;
 }
 export const DESIGNATIONS: readonly string[] = ROLES.map((r) => r.name);

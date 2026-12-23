@@ -85,7 +85,7 @@ export function liveRowOf(
   work: WorkStore | null,
   working: boolean,
 ): LiveRow | null {
-  const d = trackedDayOf(tracking, m.id, day, today, nowMin);
+  const d = trackedDayOf(tracking, m.id, day, today, nowMin, book.world);
   if (!d) return null;
   const blocks = timeSheetOf(book, d);
   const at = day === today ? Math.min(nowMin, d.clockOut) - 1 : d.clockOut - 1;
@@ -113,7 +113,7 @@ export function liveRowOf(
 export function useLiveRows(day: DayKey | null) {
   const data = useMemberData();
   const work = useWorkStore();
-  const book = React.useMemo(() => (data.today ? workBookOf(data.today) : null), [data.today]);
+  const book = React.useMemo(() => (data.today && data.staff ? workBookOf(data.today, data.staff.world) : null), [data.today, data.staff]);
   const minute = day && day === data.today ? data.nowMin : 0;
   const rows = React.useMemo(() => {
     if (!data.ready || !data.today || !day || !book || !data.staff) return null;

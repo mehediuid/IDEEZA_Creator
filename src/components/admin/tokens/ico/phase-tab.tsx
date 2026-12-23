@@ -29,6 +29,7 @@ import {
   phaseOfDraft,
   phaseProblemsOf,
   withIco,
+  withPhase,
   withPhaseActive,
   type IcoCampaign,
   type IcoPhase,
@@ -37,6 +38,7 @@ import {
 import { fieldsOf } from "@/lib/admin/tokens";
 import { cn } from "@/lib/utils";
 import { CopyAddress, RowMenu, usePagedBy } from "../../chain/chain-parts";
+import { networkHoldOf } from "@/lib/admin/chains";
 import { useNetworks } from "../../chain/use-chain-stores";
 import { HELD, HeldButton, PHASES_PER_PAGE, TAP, stampNow, type TabProps } from "./ico-parts";
 
@@ -52,6 +54,7 @@ export function PhaseTab({ c, now, change }: TabProps) {
   const [status, setStatus] = React.useState<string | null>(null);
   const [form, setForm] = React.useState<{ editing: IcoPhase | null } | null>(null);
   const ended = icoStatusOf(c, now) === "expired";
+  const held = ended ? ENDED : networks ? networkHoldOf(networks, c.networkId) : null;
   const network = networks?.find((n) => n.id === c.networkId) ?? null;
   const tokens = network?.tokens ?? [];
 
@@ -83,7 +86,7 @@ export function PhaseTab({ c, now, change }: TabProps) {
 
   const toggle = (p: IcoPhase) => {
     const was = c.phases.find((x) => x.active && x.id !== p.id) ?? null;
-    const next = withPhaseActive(c, p.id, !p.active, fieldsOf(now).day);
+    const next = withPhaseActive(c, p.id, !p.active, fieldsOf(now).day, stampNow());
     const words = p.active
       ? `${p.name} is Inactive: nothing sells in ${c.name} until a phase is Active.`
       : `${p.name} is Active${was ? `; ${was.name} is Inactive now` : ""}.`;
@@ -91,13 +94,13 @@ export function PhaseTab({ c, now, change }: TabProps) {
   };
   const menuOf = (p: IcoPhase) => {
     const items: MenuItem[] = [
-      { id: "edit", label: "Edit", disabled: ended, hint: ended ? ENDED : undefined, onSelect: () => setForm({ editing: p }) },
-      { id: "toggle", label: p.active ? "Inactive" : "Active", disabled: ended, hint: ended ? ENDED : undefined, onSelect: () => toggle(p) },
+      { id: "edit", label: "Edit", disabled: !!held, hint: held ?? undefined, onSelect: () => setForm({ editing: p }) },
+      { id: "toggle", label: p.active ? "Inactive" : "Active", disabled: !!held, hint: held ?? undefined, onSelect: () => toggle(p) },
     ];
     return <RowMenu label={`Actions for ${p.name}`} items={items} />;
   };
 
-  const addHeld = ended ? "The sale has ended, so it takes no new phase." : null;
+  const addHeld = ended ? "The sale has ended, so it takes no new phase." : held;
   const add = (
     <HeldButton held={addHeld} hierarchy="secondary" size="md" iconLeading={<Icon icon={Add01Icon} size={16} />} onClick={() => setForm({ editing: null })}>
       Add New Phase
@@ -161,9 +164,8 @@ export function PhaseTab({ c, now, change }: TabProps) {
           tokens={tokens.map((t) => ({ value: t.symbol, label: t.symbol, sub: t.name }))}
           onClose={() => setForm(null)}
           onSave={(p) => {
-            const phases = form.editing ? c.phases.map((x) => (x.id === p.id ? p : x)) : [...c.phases, p];
             const ok = change(
-              (s) => withIco(s, { ...c, phases }),
+              (s) => withIco(s, withPhase(c, p, stampNow())),
               form.editing ? `Changes to ${p.name} are saved.` : `${p.name} is added to ${c.name}. Make it Active to sell in it.`,
             );
             if (ok) setForm(null);

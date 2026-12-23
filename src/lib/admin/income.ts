@@ -16,10 +16,13 @@
 //   • Premium Parts: premium parts and Agile Modules bought for a project's board. IDEEZA sells them, so
 //     the whole price is IDEEZA's (the Figma shows no maker, fee or payout).
 //   • Service Providers: IDEEZA's 10% on freelance work, one row a payment released from escrow, the
-//     work adding up to Service Provider Analytics' freelancer earnings. Send to Manufacture takes no
+//     work adding up to Service Provider Analytics' freelancer earnings. The sample freelancers' jobs
+//     (provider-work.ts) are among them, so a history here and their details count the same work. Send to Manufacture takes no
 //     fee, so manufacturers earn IDEEZA nothing and have no rows.
-//   • Marketplace: the 2.5% fee on every sale, the sales adding up to User Analytics' Users' sales. The
-//     Figma has no page for it; the Report lists it so its total is everything IDEEZA earned.
+//   • Marketplace: the 2.5% fee on every sale, one row a sale of the marketplace's ledger
+//     (market-ledger.ts), so NFT Marketplace › Purchase History, User Analytics' Users' sales and the
+//     Dashboard's NFTs sold are these same sales. The Figma has no page for it; the Report lists it so
+//     its total is everything IDEEZA earned.
 // A failed payment brings nothing; a refunded one brings nothing either (the money went back).
 //
 // Relative imports only (node:test loads this).
@@ -29,10 +32,12 @@ import { COUPONS, couponSaving, type PaidTier } from "../create/coupons";
 import { CREDIT_PACKS, CUSTOM_RATE, VALIDITY_MONTHS, discountFor, type BillingCycle } from "../create/credit-pricing";
 import { priceOf } from "../create/plans";
 import { PROJECTS } from "../feed";
-import { FREELANCERS } from "../freelance/people";
 import { MODULE_CATALOG, PART_CATALOG } from "../pcb/part-catalog";
 import { dayValue, LAUNCH } from "./dashboard-data";
+import { ledgerOf, namedPersonOf } from "./market-ledger";
+import { freelanceJobsOn, SAMPLE_FREELANCERS } from "./provider-work";
 import { COUNTRIES, planCountsOn } from "./users-data";
+import { emailOf } from "./words";
 
 // ── Words ────────────────────────────────────────────────────────────────────
 
@@ -271,7 +276,8 @@ export type Person = {
 };
 
 const PEOPLE = new Map<number, Person>();
-/** A sample person from their number: the same number, the same person, everywhere. */
+/** A sample person from their number: the same number, the same person, everywhere. Below zero is someone the
+ *  marketplace's samples name (a creator or demo buyer of Users › Projects & Products). */
 export function personOf(id: number): Person {
   const hit = PEOPLE.get(id);
   if (hit) return hit;
@@ -290,6 +296,8 @@ export function personOf(id: number): Person {
     address: `${10 + Math.floor(mix(id, 5) * 190)} ${pick(STREETS, mix(id, 6))}`,
     postalCode: String(10000 + Math.floor(mix(id, 7) * 89999)),
   };
+  const known = namedPersonOf(id);
+  if (known) Object.assign(p, { name: known.name, initials: known.initials, email: known.email ?? `${known.name.toLowerCase().replace(/[^a-z]+/g, ".")}@example.com` });
   if (PEOPLE.size > 20000) PEOPLE.clear();
   PEOPLE.set(id, p);
   return p;
@@ -719,14 +727,15 @@ export const FREELANCE_FEE_PCT = 10;
 export type Provider = { id: string; name: string; initials: string; email: string; role: string; sample: boolean };
 
 const PROVIDERS = new Map<number, Provider>();
-/** Freelancer n: 0–9 are the Creator panel's sample freelancers, the rest sample people. */
+/** Freelancer n: the first are the sample freelancers (provider-work.ts: the Creator panel's ten and two
+ *  former ones), the rest sample people. */
 export function providerOf(n: number): Provider {
   const hit = PROVIDERS.get(n);
   if (hit) return hit;
-  const f = n < FREELANCERS.length ? FREELANCERS[n] : null;
+  const f = SAMPLE_FREELANCERS[n] ?? null;
   const p = f ? null : personOf(5_000_000 + n);
   const out: Provider = f
-    ? { id: f.id, name: f.name, initials: f.initials, email: f.email ?? `${f.id}@example.com`, role: f.role, sample: true }
+    ? { id: f.id, name: f.name, initials: f.initials, email: f.email ?? emailOf(f.name), role: f.role, sample: true }
     : { id: `fl${n}`, name: p!.name, initials: p!.initials, email: p!.email, role: pick(ROLES, mix(n, 51)), sample: false };
   PROVIDERS.set(n, out);
   return out;
@@ -755,11 +764,9 @@ export type ProviderTx = {
 function providersOn(d: DayKey, today: DayKey): ProviderTx[] {
   const t = dayNoOf(d);
   const total = Math.round(dayValue("freelanceEarning", d, today));
-  return splitDollars(total, 150, 2250, t, 52).map((dollars, j) => {
-    const sample = mix(t, j, 53) < 0.35;
-    const provider = sample ? Math.floor(mix(t, j, 54) * FREELANCERS.length) : FREELANCERS.length + Math.floor(mix(t, j, 54) * 600);
+  const rowOf = (dollars: number, j: number, sample: number | null, status: TxStatus): ProviderTx => {
+    const provider = sample ?? SAMPLE_FREELANCERS.length + Math.floor(mix(t, j, 54) * 600);
     const person = Math.floor(mix(t, j, 55) * usersOn(d, today));
-    const status = statusOf(mix(t, j, 56), 0, 0.03);
     const fee = dollars * FREELANCE_FEE_PCT;
     return {
       source: "providers",
@@ -776,7 +783,22 @@ function providersOn(d: DayKey, today: DayKey): ProviderTx[] {
       provider,
       orderId: `FL-${d.slice(2, 4)}${d.slice(5, 7)}${d.slice(8, 10)}${String(j).padStart(2, "0")}`,
     };
-  });
+  };
+  const paid = splitDollars(total, 150, 2250, t, 52).map((dollars, j) => ({ dollars, status: statusOf(mix(t, j, 56), 0, 0.03) }));
+  // The sample freelancers' jobs that day come out of the largest payments, so the day's work and IDEEZA's
+  // fee on it stay what they are; only who did it changes.
+  const jobs = freelanceJobsOn(d);
+  for (const job of jobs) {
+    let left = job.dollars;
+    while (left > 0) {
+      const big = paid.filter((p) => p.status === "success").sort((a, b) => b.dollars - a.dollars)[0];
+      if (!big || big.dollars <= 1) break;
+      const take = Math.min(left, big.dollars - 1);
+      big.dollars -= take;
+      left -= take;
+    }
+  }
+  return [...paid.map((p, j) => rowOf(p.dollars, j, null, p.status)), ...jobs.map((x, k) => rowOf(x.dollars, paid.length + k, x.n, "success"))];
 }
 
 // ── Marketplace ──────────────────────────────────────────────────────────────
@@ -804,30 +826,26 @@ export type MarketTx = {
   nft: NftKind;
 };
 
+const NFT_WORD: Record<"main" | "physical" | "virtual", NftKind> = { main: "Main NFT", physical: "Physical NFT", virtual: "Virtual NFT" };
+
 function marketOn(d: DayKey, today: DayKey): MarketTx[] {
-  const t = dayNoOf(d);
-  const total = Math.round(dayValue("userSales", d, today));
-  const users = usersOn(d, today);
-  return splitDollars(total, 15, 785, t, 61).map((dollars, j) => {
-    const person = Math.floor(mix(t, j, 62) * users);
-    const seller = Math.floor(mix(t, j, 63) * users);
-    const fee = Math.round((dollars * 100 * MARKET_FEE_BPS) / 10000);
-    const u = mix(t, j, 64);
+  return (ledgerOf(today).salesOn.get(d) ?? []).map((s, j) => {
+    const fee = Math.round((s.listing.cents * MARKET_FEE_BPS) / 10000);
     return {
       source: "marketplace",
       id: idOf(d, "M", j),
       day: d,
-      at: atOf(d, mix(t, j, 65)),
+      at: s.at,
       status: "success",
       failReason: null,
-      person,
-      method: methodOf(person),
-      amount: dollars * 100,
+      person: s.buyer,
+      method: methodOf(s.buyer),
+      amount: s.listing.cents,
       fee,
       earning: fee,
-      seller,
-      project: pick(PROJECT_TITLES, mix(seller, 66)),
-      nft: u < 0.1 ? "Main NFT" : u < 0.6 ? "Physical NFT" : "Virtual NFT",
+      seller: s.listing.creator,
+      project: s.listing.projectTitle,
+      nft: NFT_WORD[s.listing.kind],
     };
   });
 }

@@ -41,6 +41,8 @@ export type TaskRecord = {
   attachments: Attachment[];
   createdOn: DayKey;
   createdAt: number;
+  /** The day the admin last changed its status here (from then on it counts as that status). */
+  statusOn?: DayKey;
 };
 
 export type Comment = { id: string; task: string; by: string; words: string; at: number; replyTo: string | null; likes: number };
@@ -110,7 +112,10 @@ export const withArchived = (s: WorkStore, id: string, on: boolean): WorkStore =
 });
 
 export const withTask = (s: WorkStore, t: TaskRecord): WorkStore => bump({ ...s, tasks: { ...s.tasks, added: [...s.tasks.added, t] } });
-export function withTaskEdit(s: WorkStore, id: string, patch: Partial<TaskRecord>): WorkStore {
+/** Change a task. `today` dates a new status: the figures of the days before it keep the one it had. */
+export function withTaskEdit(s: WorkStore, id: string, change: Partial<TaskRecord>, today?: DayKey): WorkStore {
+  const had = s.tasks.added.find((t) => t.id === id) ?? s.tasks.edits[id];
+  const patch = today && change.status !== undefined && change.status !== had?.status ? { ...change, statusOn: today } : change;
   const added = s.tasks.added.find((t) => t.id === id);
   if (added) return { ...s, tasks: { ...s.tasks, added: s.tasks.added.map((t) => (t.id === id ? { ...t, ...patch } : t)) } };
   return { ...s, tasks: { ...s.tasks, edits: { ...s.tasks.edits, [id]: { ...s.tasks.edits[id], ...patch } } } };

@@ -45,7 +45,7 @@ import {
 import { NoMatch, Rows, TAP, useParamInAddress } from "../nft/nft-parts";
 import { AUTHORITY_TITLE, ContentMenu, StatusBadge, contentHref } from "./authority-parts";
 import { ContentDialog } from "./content-dialog";
-import { useAuthority } from "./use-authority";
+import { useAuthority, useLiveTexts } from "./use-authority";
 
 const META = <Badge tone="neutral">Sample content</Badge>;
 const FULL = "This browser's storage is full, so that wasn't saved.";
@@ -94,15 +94,16 @@ function Authority() {
   const toast = usePostToast();
   const router = useRouter();
   const { store, update, restore } = useAuthority();
+  const live = useLiveTexts();
   const dialog = useParamInAddress("content");
   const [filters, setFilters] = React.useState<AuthorityFilters>(NO_AUTHORITY_FILTERS);
   const [deleting, setDeleting] = React.useState<Content | null>(null);
   const [published, setPublished] = React.useState<string | null>(null);
-  const rows = React.useMemo(() => (store ? contentsOf(store) : null), [store]);
+  const rows = React.useMemo(() => (store && live ? contentsOf(store, live) : null), [store, live]);
   const shown = React.useMemo(() => (rows ? filterContents(rows, filters) : []), [rows, filters]);
   const { page, setPage, pageCount, pageRows } = usePaged(shown, `${filters.q}|${filters.category}`);
 
-  if (!store || !rows) return <Loading />;
+  if (!store || !live || !rows) return <Loading />;
 
   const adding = dialog.id === "new";
   const editing = dialog.id && !adding ? contentOf(rows, dialog.id) : null;
@@ -198,10 +199,10 @@ function Authority() {
           onClose={dialog.close}
           onSubmit={(form) => {
             if (editing) {
-              const next = withEditedContent(store, editing.id, form, Date.now());
+              const next = withEditedContent(store, editing.id, form, Date.now(), live);
               if (!next || !change(() => next, `“${form.question.trim()}” updated.`)) return false;
             } else {
-              const made = withNewContent(store, form, Date.now());
+              const made = withNewContent(store, form, Date.now(), live);
               if (!made || !update(() => made.store)) return false;
               setPublished(made.content.question);
             }

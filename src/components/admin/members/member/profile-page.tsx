@@ -31,11 +31,11 @@ import { Breadcrumb } from "@/components/projects/details/breadcrumb";
 import { useHoverTip } from "@/components/blog/list/hover-tip";
 import { type DayKey } from "@/lib/blog/date-range";
 import { centsWords } from "@/lib/admin/journal";
-import { changesOfEmployee, monthKeyOf, shiftMonthKey } from "@/lib/admin/payroll";
+import { changesOfEmployee, monthKeyOf, shiftMonthKey, type World } from "@/lib/admin/payroll";
 import { EMPTY_PAYROLL, isGenerated, monthSlipsOf, worldOf } from "@/lib/admin/payroll-actions";
 import { PAYOUT_WORD, approvedWords, type ListStatus } from "@/lib/admin/staff-members";
 import { memberSettingsOn, type TrackingStore } from "@/lib/admin/staff-tracking";
-import { memberTasksOf, workBookOf } from "@/lib/admin/staff-work";
+import { tasksIn, workBookOf } from "@/lib/admin/staff-work";
 import { appsOf, screenOf, sitesOf, type WorkDay } from "@/lib/admin/work-day";
 import { lastTrackedDaysOf, nextAnniversaryOf, shotSlotsOf, shotsWords, trackedBetween, weekStatsOf } from "@/lib/admin/member-activity";
 import { cn } from "@/lib/utils";
@@ -104,7 +104,7 @@ function Profile({ memberId }: { memberId: string }) {
         {m.kind === "new" ? (
           <NoActivityYet m={m} />
         ) : (
-          <Activity m={m} today={data.today} nowMin={data.nowMin} tracking={data.tracking} working={data.isWorkingNow(m.id)} />
+          <Activity m={m} world={data.staff!.world} today={data.today} nowMin={data.nowMin} tracking={data.tracking} working={data.isWorkingNow(m.id)} />
         )}
       </div>
     </>
@@ -170,7 +170,7 @@ function TopCard({ m, today, working }: { m: MemberView; today: DayKey; working:
           {PAYOUT_WORD[m.candidate.payout.method]}
         </Link>
       ) : (
-        "Direct Bank"
+        PAYOUT_WORD[m.payout]
       ),
     ],
   ];
@@ -251,17 +251,13 @@ function Documents({ href, name }: { href: string | null; name: string }) {
 
 // ── Activity ─────────────────────────────────────────────────────────────────
 
-function Activity({ m, today, nowMin, tracking, working }: { m: MemberView; today: DayKey; nowMin: number; tracking: TrackingStore; working: boolean }) {
+function Activity({ m, world, today, nowMin, tracking, working }: { m: MemberView; world: World; today: DayKey; nowMin: number; tracking: TrackingStore; working: boolean }) {
   const work = useWorkStore();
   const end = m.left && m.left < today ? m.left : today;
-  const total = React.useMemo(() => trackedBetween(tracking, m.id, m.joined, end, today, nowMin), [tracking, m.id, m.joined, end, today, nowMin]);
-  const weeks = React.useMemo(() => weekStatsOf(tracking, m.id, m.joined, today, nowMin), [tracking, m.id, m.joined, today, nowMin]);
-  const days = React.useMemo(() => lastTrackedDaysOf(tracking, m.id, m.joined, end, nowMin, 5), [tracking, m.id, m.joined, end, nowMin]);
-  const tasks = React.useMemo(() => {
-    const b = workBookOf(today);
-    const added = (work.store?.tasks.added ?? []).filter((t) => t.assignees.includes(m.id)).length;
-    return memberTasksOf(b, m.id).length + added;
-  }, [today, m.id, work.store]);
+  const total = React.useMemo(() => trackedBetween(tracking, m.id, m.joined, end, today, nowMin, world), [tracking, m.id, m.joined, end, today, nowMin, world]);
+  const weeks = React.useMemo(() => weekStatsOf(tracking, m.id, m.joined, today, nowMin, world), [tracking, m.id, m.joined, today, nowMin, world]);
+  const days = React.useMemo(() => lastTrackedDaysOf(tracking, m.id, m.joined, end, nowMin, 5, world), [tracking, m.id, m.joined, end, nowMin, world]);
+  const tasks = React.useMemo(() => tasksIn(workBookOf(today, world), work.store).filter((t) => t.assignees.includes(m.id)).length, [today, m.id, work.store, world]);
   const latest = days[0] ?? null;
   return (
     <>

@@ -52,14 +52,14 @@ export function StatCards({ items }: { items: readonly StatCardItem[] }) {
           key={it.label}
           className={cn(
             "flex min-w-0 items-center justify-between gap-6 border-solid border-border px-8 py-6",
-            "[@container(min-width:560px)]:flex-col-reverse [@container(min-width:560px)]:items-start [@container(min-width:560px)]:justify-start [@container(min-width:560px)]:gap-2 [@container(min-width:560px)]:rounded-xl [@container(min-width:560px)]:border [@container(min-width:560px)]:bg-bg-surface [@container(min-width:560px)]:py-8",
+            "[@container(min-width:560px)]:flex-col-reverse [@container(min-width:560px)]:items-start [@container(min-width:560px)]:justify-end [@container(min-width:560px)]:gap-2 [@container(min-width:560px)]:rounded-xl [@container(min-width:560px)]:border [@container(min-width:560px)]:bg-bg-surface [@container(min-width:560px)]:py-8",
           )}
         >
           <dt className="flex flex-col gap-1 text-md leading-md text-text-secondary">
             {it.label}
             {it.note && <span className="text-sm leading-sm text-text-tertiary">{it.note}</span>}
           </dt>
-          <dd className="m-0 text-lg font-semibold leading-lg tabular-nums text-text-primary [@container(min-width:560px)]:text-2xl [@container(min-width:560px)]:leading-2xl">{it.value}</dd>
+          <dd className="m-0 text-right text-lg font-semibold leading-lg tabular-nums text-text-primary [@container(min-width:560px)]:text-left [@container(min-width:560px)]:text-2xl [@container(min-width:560px)]:leading-2xl">{it.value}</dd>
         </div>
       ))}
     </dl>
@@ -413,6 +413,25 @@ export type Column<R> = {
   className?: string;
 };
 
+/** The Super Admin's lists carry more columns than the creator's (admin-shell.tsx turns this on): under a
+ *  1120 px container their cells sit closer, and a table still wider than its box keeps its ⋮ in view. */
+export const DenseTables = React.createContext(false);
+
+/** Whether a scroll box's content is wider than the box. */
+function useOverflowsX(on: boolean) {
+  const ref = React.useRef<HTMLDivElement | null>(null);
+  const [over, setOver] = React.useState(false);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!on || !el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setOver(el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1));
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => ro.disconnect();
+  }, [on]);
+  return [ref, on && over] as const;
+}
+
 /**
  * A list table. From a 720 px container it is a table whose rows open `hrefOf(row)` (the first
  * cell holds the link, stretched over the row; a trailing › marks it); below, each row stacks as a
@@ -443,28 +462,33 @@ export function DataTable<R>({
 }) {
   const [first, ...rest] = columns;
   const chevron = hrefOf && !menuOf;
+  const dense = React.useContext(DenseTables);
+  const [boxRef, over] = useOverflowsX(dense);
+  const cellX = dense ? "px-4 [@container(min-width:1120px)]:px-8" : "px-8";
+  // Opaque, so the columns pass under it; the hairline says there is more to scroll to.
+  const pinned = over && menuOf ? "sticky right-0 z-sticky border-0 border-l border-solid border-border-subtle" : "";
   return (
     <div className="[container-type:inline-size]">
       {/* relative: the head's screen-reader words (sr-only, absolute) stay inside this scroll box when the
           table is wider than it, so the page never scrolls sideways. */}
-      <div className="relative hidden overflow-x-auto rounded-xl border border-solid border-border [@container(min-width:720px)]:block">
+      <div ref={boxRef} className={cn("relative hidden overflow-x-auto rounded-xl border border-solid border-border [@container(min-width:720px)]:block", dense && "ds-scroll")}>
         <table className="w-full border-collapse text-left text-md leading-md">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-bg-subtle">
             <tr>
               {columns.map((c) => (
-                <th key={c.key} scope="col" className={cn("px-8 py-6 text-sm font-semibold leading-sm text-text-secondary", c.numeric && "text-right", c.className)}>
+                <th key={c.key} scope="col" className={cn(cellX, "py-6 text-sm font-semibold leading-sm text-text-secondary", c.numeric && "text-right", c.className)}>
                   {c.label}
                 </th>
               ))}
               {chevron && <th scope="col" className="w-[40px]"><span className="sr-only">Open</span></th>}
-              {menuOf && <th scope="col" className="w-[48px] px-4"><span className="sr-only">Actions</span></th>}
+              {menuOf && <th scope="col" className={cn("w-[48px] px-4", pinned, pinned && "bg-bg-subtle")}><span className="sr-only">Actions</span></th>}
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={rowKey(r)} className={cn("relative border-t border-solid border-border-subtle align-middle", hrefOf && "transition-colors duration-fast hover:bg-bg-subtle")}>
-                <th scope="row" className={cn("px-8 py-6 font-regular", first.className)}>
+              <tr key={rowKey(r)} className={cn("relative border-t border-solid border-border-subtle align-middle", hrefOf && "transition-colors duration-fast hover:bg-bg-subtle", over && "group/row bg-bg-page")}>
+                <th scope="row" className={cn(cellX, "py-6 font-regular", first.className)}>
                   {hrefOf ? (
                     <Link
                       href={hrefOf(r)}
@@ -479,7 +503,7 @@ export function DataTable<R>({
                   )}
                 </th>
                 {rest.map((c) => (
-                  <td key={c.key} className={cn("px-8 py-6 text-text-primary", c.numeric && "text-right tabular-nums", c.className)}>
+                  <td key={c.key} className={cn(cellX, "py-6 text-text-primary", c.numeric && "text-right tabular-nums", c.className)}>
                     {c.cell(r)}
                   </td>
                 ))}
@@ -489,7 +513,7 @@ export function DataTable<R>({
                   </td>
                 )}
                 {menuOf && (
-                  <td className="px-4 py-6 text-right">
+                  <td className={cn("px-4 py-6 text-right", pinned, pinned && "bg-bg-page", pinned && hrefOf && "transition-colors duration-fast group-hover/row:bg-bg-subtle")}>
                     <span className="relative inline-flex">{menuOf(r)}</span>
                   </td>
                 )}
@@ -498,28 +522,28 @@ export function DataTable<R>({
           </tbody>
         </table>
       </div>
-      <ul role="list" aria-label={caption} className="m-0 flex flex-col gap-6 p-0 [@container(min-width:720px)]:hidden">
+      <ul role="list" aria-label={caption} className={cn("m-0 flex flex-col gap-6 p-0 [@container(min-width:720px)]:hidden", dense && "[@container(min-width:600px)]:grid [@container(min-width:600px)]:grid-cols-2")}>
         {rows.map((r) => (
           <li key={rowKey(r)} className="relative flex flex-col gap-4 rounded-xl border border-solid border-border bg-bg-surface px-8 py-6">
-            <div className="flex min-w-0 items-start justify-between gap-4">
+            <div className={cn("flex min-w-0 justify-between gap-4", dense ? "items-center" : "items-start")}>
               <div className="min-w-0 flex-1 text-md font-medium leading-md text-text-primary">
                 {hrefOf ? (
-                  <Link href={hrefOf(r)} scroll={linkScroll} aria-label={rowLabel?.(r)} className="rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-border-focus">
+                  <Link href={hrefOf(r)} scroll={linkScroll} aria-label={rowLabel?.(r)} className={cn("rounded-sm outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-border-focus", dense && "block min-w-0 [&>*]:max-w-full")}>
                     {first.cell(r)}
                   </Link>
                 ) : (
                   first.cell(r)
                 )}
               </div>
-              {menuOf && <span className="relative inline-flex shrink-0">{menuOf(r)}</span>}
+              {menuOf && <span className={cn("relative inline-flex shrink-0", dense && "-my-4 -mr-4")}>{menuOf(r)}</span>}
             </div>
             <dl className="m-0 flex flex-col gap-3">
               {rest
                 .filter((c) => !c.hideStacked)
                 .map((c) => (
                   <div key={c.key} className="flex items-center justify-between gap-6">
-                    <dt className="text-sm leading-sm text-text-secondary">{c.label}</dt>
-                    <dd className="m-0 text-right text-md leading-md text-text-primary">{c.cell(r)}</dd>
+                    <dt className={cn("text-sm leading-sm text-text-secondary", dense && "shrink-0")}>{c.label}</dt>
+                    <dd className={cn("m-0 text-right text-md leading-md text-text-primary", dense && "min-w-0 [overflow-wrap:anywhere] [&>*]:max-w-full")}>{c.cell(r)}</dd>
                   </div>
                 ))}
             </dl>

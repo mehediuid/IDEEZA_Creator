@@ -10,12 +10,15 @@
 //   capability sent for review on Capabilities, a contract);
 // - staff: Finance › Payroll's people (their @ideeza.com emails; a group of the PCB Technicians);
 // - investors: Investor › Contact.
-// Every sample mail is about something that really happens on the platform and is dated back from today
-// at a working hour, from a hash, so it reads the same on every visit.
+// Every sample mail is about something that really happens on the platform. A mail that names a withdrawal, a
+// payslip, a report, a leave request, a payment or a dispute reads it from that page's own samples (the
+// person, the number, the day), and all of them are dated back from the panel's sample day (sample-day.ts), at
+// a working hour from a hash: a mail's day never moves, and it is listed once its moment has come.
 //
 // Sent also lists what the panel already sent by e-mail, read from those pages' own records (never copied):
 // Service Provider › Documents and Investor › Documents sends (their files attached), and User Management's
-// invitations ("You're invited to IDEEZA", written from the Invitation template).
+// and Service Providers' invitations ("You're invited to IDEEZA"). A mail once sent doesn't change: an
+// invitation keeps the Invitation template's words of its day, and stays in Sent when it is cancelled.
 //
 // What the admin does is kept in this browser (ideeza:admin:email, Prototype only: nothing leaves it): a mail,
 // template or group the admin changed is stored whole under its id (null: deleted forever), new ones too. The
@@ -27,29 +30,32 @@
 // - Sending lands in Sent at once; closing the composer with anything in it keeps a Draft.
 // - Send needs someone to send to (an address or a group) and a subject or a message; addresses are checked;
 //   a template's {Variable} left in the words holds it ("Replace {Amount} first.").
-// - Groups: a sample group is made from the records (every PCB Technician on Payroll today, every active
-//   manufacturer …), so "Total members" is that list's real count; once the admin edits it, it keeps the
+// - Groups: a sample group is made from the records as they stand, the admin's changes included (every PCB
+//   Technician on Payroll today, every active manufacturer …), so "Total members" is that list's real count; once the admin edits it, it keeps the
 //   members they set. A member is added by typing an address and pressing Enter; a wrong one says so.
 // - Templates: IDEEZA's own (Invitation, KYC reminder, Payout sent, Document request, Investor update), each
 //   with the {Variables} it needs; the composer's template menu lists the Template folder (one list).
 //
 // Relative imports only (node:test loads this).
 
-import { addDays, dateOf, dayKey, type DayKey } from "../blog/date-range";
-import { unit } from "./dashboard-data";
+import { addDays, dayKey, type DayKey } from "../blog/date-range";
 import { atOn, sampleFileOf, sendsOf as providerSendsOf, plural, sizeWords, type AdminDocumentsStore, type DocFile, type DocumentSend } from "./documents";
 import { investorSendsOf, type InvestorDocsStore, type InvestorSend } from "./investor-documents";
 import { usersOf, type AdminUsersStore } from "./user-management";
-import { providersOf, EMPTY_PROVIDERS } from "./service-providers";
+import { providersOf, EMPTY_PROVIDERS, type AdminProvidersStore } from "./service-providers";
 import { contactsOf, EMPTY_CONTACTS, type InvestorContactsStore } from "./investor-contacts";
 import { staffOn } from "./staff";
+import { BASE_WORLD, monthDrawOf, monthKeyOf, monthWords, shiftMonthKey, worksOn, type World } from "./payroll";
+import { leaveDatesWords, leaveRequestsOf } from "./staff-leave";
+import { EMPTY_REPORTS, reportsOf } from "./reports";
+import { SAMPLE_ANCHOR } from "./sample-day";
 import { disputesOf, EMPTY_DISPUTES } from "./disputes";
 import { capabilitiesOf, EMPTY_CAPABILITIES, KIND_WORD as CAPABILITY_WORD } from "./capabilities";
 import { withdrawalsOn, usdWords } from "./withdrawals";
-import { personOf } from "./income";
+import { personOf, rowsOn } from "./income";
 import { FREELANCERS } from "../freelance/people";
 import { SAMPLE_PROVIDERS } from "./documents";
-import { dayWords as panelDayWords } from "./payroll-actions";
+import { panelDayWords } from "./words";
 import { clockOf } from "./work-day";
 
 export { plural, sizeWords };
@@ -204,8 +210,8 @@ export const TEMPLATE_NAME_MAX = 60;
 export const SUBJECT_MAX = 200;
 
 /** IDEEZA's own templates (the Figma's "Investor" cards and Template 01–03 are these). */
-function sampleTemplates(today: DayKey): Template[] {
-  const at = (days: number, seed: string) => atOn(addDays(today, -days), seed);
+function sampleTemplates(): Template[] {
+  const at = (days: number, seed: string) => atOn(addDays(SAMPLE_ANCHOR, -days), seed);
   return [
     {
       id: "tpl-invitation",
@@ -310,15 +316,18 @@ export type Group = {
 
 export const GROUP_NAME_MAX = 60;
 
+/** The records the groups and the addresses are made from: the samples, unless the page hands its own. */
+export type PeopleSources = { providers?: AdminProvidersStore; investors?: InvestorContactsStore; payroll?: World };
+
 /** The sample groups, made from the records on `today`. */
-function sampleGroups(today: DayKey): Group[] {
-  const staff = staffOn(today).members.filter((m) => m.joined <= today && (!m.left || m.left >= today));
+function sampleGroups(today: DayKey, src: PeopleSources = {}): Group[] {
+  const staff = staffOn(today, src.payroll ?? BASE_WORLD).members.filter((m) => m.joined <= today && (!m.left || m.left >= today));
   const techs = (craft: "pcb" | "3d") =>
     staff.filter((m) => (m.roleType === "technician" || m.roleType === "super-technician") && m.crafts.includes(craft)).map((m) => m.email);
   const heads = staff.filter((m) => m.roleType === "admin").map((m) => m.email);
-  const providers = providersOf(EMPTY_PROVIDERS, today).filter((p) => p.status === "active" || p.status === "reopened");
-  const investors = contactsOf(EMPTY_CONTACTS, today).filter((c) => !c.closedOn);
-  const at = atOn(addDays(today, -45), "groups");
+  const providers = providersOf(src.providers ?? EMPTY_PROVIDERS, today).filter((p) => p.status === "active" || p.status === "reopened");
+  const investors = contactsOf(src.investors ?? EMPTY_CONTACTS, today).filter((c) => !c.closedOn);
+  const at = atOn(addDays(SAMPLE_ANCHOR, -45), "groups");
   const g = (id: string, name: string, members: string[], source: string): Group => ({
     id,
     name,
@@ -356,14 +365,6 @@ export const groupRefOf = (g: Pick<Group, "id" | "name" | "members">): GroupRef 
 
 // ── The sample mail ──────────────────────────────────────────────────────────
 
-/** A received mail's moment: `daysAgo` back at a working hour, never after `now`. */
-function receivedAt(today: DayKey, now: number, daysAgo: number, seed: string): number {
-  const at = atOn(addDays(today, -daysAgo), seed);
-  if (at <= now) return at;
-  // A mail of today before the working hour it would have had: earlier this morning.
-  return Math.max(dateOf(today).getTime() + 7 * 3_600_000, now - Math.round((10 + unit(seed) * 80) * 60_000));
-}
-
 const file = (name: string, seed: string) => sampleFileOf(name, seed);
 const party = (name: string, email: string): Party => ({ name, email: email.toLowerCase() });
 
@@ -371,10 +372,13 @@ type Seed = Omit<Mail, "cc" | "bcc" | "trashedAt" | "template" | "via" | "sample
   Partial<Pick<Mail, "cc" | "bcc" | "trashedAt" | "template" | "via" | "group" | "read">>;
 const mail = (s: Seed): Mail => ({ cc: [], bcc: [], trashedAt: null, template: null, via: null, group: null, read: true, ...s, sample: true });
 
-/** Every sample of Inbox, Draft, Trash and the admin's own sent replies, against `today`. */
-function sampleMail(today: DayKey, now: number): Mail[] {
+let MAIL_CACHE: Mail[] | null = null;
+/** Every sample of Inbox, Draft, Trash and the admin's own sent replies, against the sample day. */
+function sampleMail(): Mail[] {
+  if (MAIL_CACHE) return MAIL_CACHE;
+  const today = SAMPLE_ANCHOR;
   const out: Mail[] = [];
-  const at = (days: number, seed: string) => receivedAt(today, now, days, seed);
+  const at = (days: number, seed: string) => atOn(addDays(today, -days), seed);
   const users = usersOf({ v: 1, changes: {}, invites: [] }, today).filter((u) => u.status === "active" || u.status === "inactive");
   const user = (i: number) => users[i % users.length];
   const providers = providersOf(EMPTY_PROVIDERS, today);
@@ -385,9 +389,8 @@ function sampleMail(today: DayKey, now: number): Mail[] {
   const heldOnQ3 = investors.filter((c) => c.holders.some((h) => h.on < "2026-10-20"));
   const staff = staffOn(today).members.filter((m) => m.joined <= today && (!m.left || m.left >= today));
   const pcbGroup = sampleGroups(today).find((g) => g.id === "grp-pcb")!;
+  const staffById = new Map(staff.map((m) => [m.id, m] as const));
   const pcbTech = staff.find((m) => m.roleType === "technician" && m.crafts[0] === "pcb") ?? staff[0];
-  const employee = staff.find((m) => m.roleType === "employee") ?? staff[1];
-  const technician = staff.find((m) => m.roleType === "technician" && m.crafts[0] === "3d") ?? staff[2];
   const me = SUPPORT;
 
   // 1. A creator asks about a withdrawal being sent (Finance › Withdraw Request's own request).
@@ -431,32 +434,37 @@ function sampleMail(today: DayKey, now: number): Mail[] {
         kyc.name,
       ),
       files: [file("Passport.jpg", `kyc:${kyc.id}`), file("Proof of address.pdf", `kyc:${kyc.id}`)],
-      at: at(0, "in-kyc"),
+      at: at(3, "in-kyc"),
       read: false,
     }),
   );
 
   // 3. A creator writes about the dispute on their order (Service Provider › Dispute List).
-  const dispute = disputesOf(EMPTY_DISPUTES, today).find((c) => c.kind === "manufacturing" && c.contract.orderId && !c.resolution);
+  // One the creator opened that IDEEZA hasn't answered yet (New), the newest opened by then.
+  const disputeAt = at(1, "in-dispute");
+  const dispute = disputesOf(EMPTY_DISPUTES, today)
+    .filter((c) => c.status === "new" && c.messages[0]?.from === "user" && c.messages[0].at < disputeAt)
+    .sort((a, b) => b.messages[0].at - a.messages[0].at)[0];
   if (dispute) {
     const claim = dispute.messages[0];
+    const on = dispute.contract.orderId ? `order ${dispute.contract.orderId}` : `contract ${dispute.contract.id}`;
     out.push(
       mail({
         id: "in-dispute",
         box: "inbox",
         from: party(dispute.user.name, dispute.user.email),
         to: [me],
-        subject: `Dispute ${dispute.id} on order ${dispute.contract.orderId}`,
+        subject: `Dispute ${dispute.id} on ${on}`,
         body: paras(
           "Hello,",
-          `I opened dispute ${dispute.id} on order ${dispute.contract.orderId} (${dispute.contract.title}) with ${dispute.provider.name}. The reason: ${dispute.reason}.`,
+          `I opened dispute ${dispute.id} on ${on} (${dispute.contract.title}) with ${dispute.provider.name}. The reason: ${dispute.reason}.`,
           claim.files.length
-            ? "The photos I added to the case are attached here too. Could someone from IDEEZA look at it soon? My customers are waiting."
-            : "Could someone from IDEEZA look at it soon? My customers are waiting.",
+            ? "The files I added to the case are attached here too. Could someone from IDEEZA look at it soon?"
+            : "Could someone from IDEEZA look at it soon?",
           `Thank you, ${dispute.user.first}`,
         ),
         files: claim.files.map((f) => ({ name: f.name, size: f.size, type: f.type })),
-        at: at(1, "in-dispute"),
+        at: disputeAt,
       }),
     );
   }
@@ -561,7 +569,7 @@ function sampleMail(today: DayKey, now: number): Mail[] {
       subject: "Application: Electrical Engineer",
       body: paras(
         "Hello,",
-        "I'd like to apply for the Electrical Engineer post on your Career page. I have built five products on IDEEZA myself, and my CV and portfolio are attached.",
+        `I'd like to apply for the Electrical Engineer post on your Career page. I have built ${plural(applicant.products, "product")} on IDEEZA myself, and my CV and portfolio are attached.`,
         `Regards, ${applicant.name}`,
       ),
       files: [file("CV.pdf", `cv:${applicant.id}`), file("Portfolio.pdf", `cv:${applicant.id}`)],
@@ -590,19 +598,23 @@ function sampleMail(today: DayKey, now: number): Mail[] {
     );
   }
 
-  // 9. Staff: a payslip question (Finance › Payroll).
-  if (employee) {
+  // 9. Staff: a payslip question (Finance › Payroll: someone whose last payslip has one day of unpaid leave).
+  const slipMonth = shiftMonthKey(monthKeyOf(today), -1);
+  const cutFor = BASE_WORLD.employees.find((e) => worksOn(e, today) && staffById.has(e.id) && monthDrawOf(e, slipMonth)?.unpaidLeave === 1);
+  if (cutFor) {
+    const m = staffById.get(cutFor.id)!;
+    const month = monthWords(slipMonth).split(" ")[0];
     out.push(
       mail({
         id: "in-payslip",
         box: "inbox",
-        from: party(employee.name, employee.email),
+        from: party(m.name, m.email),
         to: [me],
-        subject: "My November payslip",
+        subject: `My ${month} payslip`,
         body: paras(
           "Hi,",
-          "My November payslip shows a cut for one day of unpaid leave, but I took that day as casual leave. Could you check it?",
-          employee.name,
+          `My ${month} payslip shows a cut for one day of unpaid leave, but I meant to take that day as casual leave. Could you check it?`,
+          m.name,
         ),
         files: [],
         at: at(5, "in-payslip"),
@@ -610,24 +622,26 @@ function sampleMail(today: DayKey, now: number): Mail[] {
     );
   }
 
-  // 10. A creator on Free asks about publishing a fourth project.
-  const free = users.find((u) => u.plan === "Free" && u.id !== kyc.id) ?? user(1);
-  out.push(
-    mail({
-      id: "in-plan",
-      box: "inbox",
-      from: party(free.name, free.email),
-      to: [me],
-      subject: "Can't publish my fourth project",
-      body: paras(
-        "Hello,",
-        "I have three projects published and the fourth one says I need room in my plan. If I keep one of the three private, does that free a place?",
-        free.name,
-      ),
-      files: [],
-      at: at(5, "in-plan"),
-    }),
-  );
+  // 10. A creator on Free asks about publishing a fourth project (three is what Free publishes).
+  const free = users.find((u) => u.plan === "Free" && u.status === "active" && u.id !== kyc.id && u.projects === 3);
+  if (free) {
+    out.push(
+      mail({
+        id: "in-plan",
+        box: "inbox",
+        from: party(free.name, free.email),
+        to: [me],
+        subject: "Can't publish my fourth project",
+        body: paras(
+          "Hello,",
+          "I have three projects published and the fourth one says I need room in my plan. If I keep one of the three private, does that free a place?",
+          free.name,
+        ),
+        files: [],
+        at: at(5, "in-plan"),
+      }),
+    );
+  }
 
   // 11. A freelancer about a milestone payment.
   const fl2 = freelancers[1];
@@ -690,55 +704,69 @@ function sampleMail(today: DayKey, now: number): Mail[] {
     );
   }
 
-  // 14. A creator asks about a report on their project (Users › Reports).
-  const reported = user(3);
-  out.push(
-    mail({
-      id: "in-report",
-      box: "inbox",
-      from: party(reported.name, reported.email),
-      to: [me],
-      subject: "My project was reported by mistake",
-      body: paras(
-        "Hi,",
-        "Someone reported my project as a copy. Every file is my own work and my build log shows when each part was made. How can I appeal?",
-        reported.name,
-      ),
-      files: [file("Build log.pdf", `report:${reported.id}`)],
-      at: at(9, "in-report"),
-    }),
+  // 14. A creator whose project Users › Reports took off the Newsfeed asks how to appeal, the day after.
+  const taken = reportsOf(EMPTY_REPORTS, today).find(
+    (c) => (c.source === "project" || c.source === "product") && c.state.removed && !c.state.appeal && dayKey(c.state.removed.at) < today,
   );
-
-  // 15. Staff: a leave request.
-  if (technician) {
+  if (taken) {
     out.push(
       mail({
-        id: "in-leave",
+        id: "in-report",
         box: "inbox",
-        from: party(technician.name, technician.email),
+        from: party(taken.owner.name, taken.owner.email ?? ""),
         to: [me],
-        subject: "Leave on 24 to 26 December",
-        body: paras("Hello,", "I'd like to take 24 to 26 December as annual leave. My boards in the queue are done or handed over.", technician.name),
-        files: [],
-        at: at(10, "in-leave"),
+        subject: `${taken.target.name} was reported by mistake`,
+        body: paras(
+          "Hi,",
+          `My ${taken.source} ${taken.target.name} was reported and taken off the Newsfeed (${taken.id}). Every file is my own work and my build log shows when each part was made. How can I appeal?`,
+          taken.owner.name,
+        ),
+        files: [file("Build log.pdf", `report:${taken.id}`)],
+        at: atOn(addDays(dayKey(taken.state.removed!.at), 1), "in-report"),
       }),
     );
   }
 
-  // 16. A creator asks for a refund of a credit pack.
-  const refund = user(4);
-  out.push(
-    mail({
-      id: "in-refund",
-      box: "inbox",
-      from: party(refund.name, refund.email),
-      to: [me],
-      subject: "Refund for a credit pack",
-      body: paras("Hello,", "I bought the same credit pack twice by mistake this morning. Could you refund one of them? The receipt is attached.", refund.name),
-      files: [file("Receipt.pdf", `refund:${refund.id}`)],
-      at: at(12, "in-refund"),
-    }),
-  );
+  // 15. Staff: a leave request still waiting on Members Manage › Leave Request, written the day it was made.
+  const leave = leaveRequestsOf(today).find((r) => r.status === "pending" && r.from > today && r.kind !== "sick" && staffById.has(r.member));
+  if (leave) {
+    const m = staffById.get(leave.member)!;
+    const dates = leaveDatesWords(leave, panelDayWords).replace(" To ", " to ");
+    out.push(
+      mail({
+        id: "in-leave",
+        box: "inbox",
+        from: party(m.name, m.email),
+        to: [me],
+        subject: `My leave request for ${dates}`,
+        body: paras("Hello,", `I've asked for ${leave.kind === "half" ? "a half day" : `${leave.kind} leave`} on ${dates}. ${leave.reason}`, "Could you look at it when you have a moment?", m.name),
+        files: [],
+        at: atOn(leave.requestedOn, "in-leave"),
+      }),
+    );
+  }
+
+  // 16. A creator asks for a refund of a credit pack (a payment on Finance › Income Sources › AI Credits).
+  const bought = rowsOn("credits", addDays(today, -12), today).find((r) => r.status === "success" && r.pack === "Power");
+  const refund = bought ? personOf(bought.person) : null;
+  if (bought && refund) {
+    out.push(
+      mail({
+        id: "in-refund",
+        box: "inbox",
+        from: party(refund.name, refund.email),
+        to: [me],
+        subject: "Refund for a credit pack",
+        body: paras(
+          "Hello,",
+          `I bought the ${bought.pack} credit pack yesterday (${bought.id}), but I meant to buy the Pro one. Could you refund it? The receipt is attached.`,
+          refund.name,
+        ),
+        files: [file("Receipt.pdf", `refund:${bought.id}`)],
+        at: at(11, "in-refund"),
+      }),
+    );
+  }
 
   // 17. A manufacturer sends a quote question.
   const mf2 = manufacturers[1];
@@ -783,23 +811,25 @@ function sampleMail(today: DayKey, now: number): Mail[] {
   }
 
   // The admin's replies (Sent).
-  out.push(
-    mail({
-      id: "out-refund",
-      box: "sent",
-      from: me,
-      to: [party(refund.name, refund.email)],
-      subject: "Re: Refund for a credit pack",
-      body: paras(
-        `Hello ${firstOf(refund.name)},`,
-        "We refunded the second credit pack. It shows on your card within five working days.",
-        "Best regards,",
-        "IDEEZA Support",
-      ),
-      files: [],
-      at: atOn(addDays(today, -11), "out-refund"),
-    }),
-  );
+  if (bought && refund) {
+    out.push(
+      mail({
+        id: "out-refund",
+        box: "sent",
+        from: me,
+        to: [party(refund.name, refund.email)],
+        subject: "Re: Refund for a credit pack",
+        body: paras(
+          `Hello ${firstOf(refund.name)},`,
+          `Thanks for writing. Our payments team is looking at ${bought.id} and will answer you within five working days. Please don't spend the pack's credits until then.`,
+          "Best regards,",
+          "IDEEZA Support",
+        ),
+        files: [],
+        at: at(10, "out-refund"),
+      }),
+    );
+  }
   if (inv2) {
     out.push(
       mail({
@@ -865,7 +895,7 @@ function sampleMail(today: DayKey, now: number): Mail[] {
       from: me,
       to: [party(kyc.name, kyc.email)],
       subject: "Verify your identity to get paid",
-      body: fillVariable(sampleTemplates(today)[1].body, "Name", firstOf(kyc.name)),
+      body: fillVariable(sampleTemplates()[1].body, "Name", firstOf(kyc.name)),
       files: [],
       template: "tpl-kyc",
       at: atOn(addDays(today, -6), "draft-kyc"),
@@ -878,7 +908,7 @@ function sampleMail(today: DayKey, now: number): Mail[] {
       from: me,
       to: [],
       subject: "",
-      body: paras("Reminder: the office is closed on 25 December."),
+      body: paras("Reminder: the offices are closed on 24 December."),
       files: [],
       at: atOn(addDays(today, -9), "draft-empty"),
     }),
@@ -894,8 +924,8 @@ function sampleMail(today: DayKey, now: number): Mail[] {
       subject: "My identity documents for Get paid",
       body: paras("Hi,", "Sending my documents again in case the first mail didn't reach you.", kyc.name),
       files: [file("Passport.jpg", `kyc:${kyc.id}`)],
-      at: at(0, "trash-kyc-twice"),
-      trashedAt: at(0, "trash-kyc-twice:t"),
+      at: at(2, "trash-kyc-twice"),
+      trashedAt: at(1, "trash-kyc-twice:t"),
     }),
   );
   out.push(
@@ -908,7 +938,7 @@ function sampleMail(today: DayKey, now: number): Mail[] {
       body: paras("Test"),
       files: [],
       at: atOn(addDays(today, -12), "trash-draft"),
-      trashedAt: atOn(addDays(today, -12), "trash-draft:t"),
+      trashedAt: atOn(addDays(today, -11), "trash-draft:t"),
     }),
   );
   if (fl3) {
@@ -922,10 +952,11 @@ function sampleMail(today: DayKey, now: number): Mail[] {
         body: paras(`Hi ${firstOf(fl3.name)},`, "Thanks, noted."),
         files: [],
         at: atOn(addDays(today, -15), "trash-sent"),
-        trashedAt: atOn(addDays(today, -15), "trash-sent:t"),
+        trashedAt: atOn(addDays(today, -14), "trash-sent:t"),
       }),
     );
   }
+  MAIL_CACHE = out;
   return out;
 }
 
@@ -963,36 +994,64 @@ function fromDocuments<K extends string>(s: DocumentSend<K>, page: string, idPre
   };
 }
 
-/** User Management's invitations as the "You're invited to IDEEZA" mails they were. */
-function invitationMails(users: AdminUsersStore, today: DayKey, templates: readonly Template[]): Mail[] {
-  const tpl = templates.find((t) => t.id === "tpl-invitation");
-  return usersOf(users, today)
-    .filter((u) => u.invite)
-    .map((u) => {
-      const sentOn = u.invite!.sentOn;
-      let body = tpl?.body ?? paras("Hello {Name},", "You're invited to IDEEZA.");
-      body = fillVariable(body, "Name", firstOf(u.name));
-      body = fillVariable(body, "Plan", u.plan);
-      body = fillVariable(body, "Expiry date", u.invite!.ends ? panelDayWords(u.invite!.ends) : "it doesn't run out");
-      return {
-        id: `invite-${u.id}`,
-        box: "sent" as const,
-        from: SUPPORT,
-        to: [party(u.name, u.email)],
-        cc: [],
-        bcc: [],
-        group: null,
-        subject: "You're invited to IDEEZA",
-        body,
-        files: [],
-        at: atOn(sentOn, `invite:${u.id}`),
-        read: true,
-        trashedAt: null,
-        template: "tpl-invitation",
-        via: "Users › User Management",
-        sample: true,
-      };
-    });
+type Invitation = { id: string; name: string; email: string; plan: string; sentOn: DayKey; ends: DayKey | null; via: string };
+
+/** Every invitation sent, a cancelled one too: User Management's and Service Providers'. */
+function invitationsOf(users: AdminUsersStore, providers: AdminProvidersStore, today: DayKey): Invitation[] {
+  const sentUsers = { ...users, changes: Object.fromEntries(Object.entries(users.changes).filter(([, c]) => c.status !== "cancelled")) };
+  const sentProviders = { ...providers, changes: Object.fromEntries(Object.entries(providers.changes).filter(([, c]) => c.status !== "gone")) };
+  return [
+    ...usersOf(sentUsers, today)
+      .filter((u) => u.invite)
+      .map((u) => ({ id: u.id, name: u.name, email: u.email, plan: u.plan, sentOn: u.invite!.sentOn, ends: u.invite!.ends, via: "Users › User Management" })),
+    ...providersOf(sentProviders, today)
+      .filter((p) => p.invite)
+      .map((p) => ({
+        id: `sp-${p.id}`,
+        name: p.name,
+        email: p.email,
+        plan: p.kind === "manufacturer" ? "Manufacturer account" : "Freelancer account",
+        sentOn: p.invite!.sentOn,
+        ends: p.invite!.ends,
+        via: "Service Provider › Service Providers",
+      })),
+  ];
+}
+
+const INVITATION_TEMPLATE = "tpl-invitation";
+/** The Invitation template's words at a moment: its own, or the last edit made before it. */
+function invitationWordsAt(store: EmailStore, at: number): InvitationWords {
+  const own = sampleTemplates().find((t) => t.id === INVITATION_TEMPLATE)!;
+  let words: InvitationWords = { at: own.updatedAt, subject: own.subject, body: own.body };
+  for (const w of store.invitation ?? []) if (w.at <= at) words = w;
+  return words;
+}
+
+function invitationMails(store: EmailStore, users: AdminUsersStore, providers: AdminProvidersStore, today: DayKey): Mail[] {
+  return invitationsOf(users, providers, today).map((u) => {
+    const at = atOn(u.sentOn, `invite:${u.id}`);
+    const words = invitationWordsAt(store, at);
+    const fill = (text: string) =>
+      fillVariable(fillVariable(fillVariable(text, "Name", firstOf(u.name)), "Plan", u.plan), "Expiry date", u.ends ? panelDayWords(u.ends) : "it doesn't run out");
+    return {
+      id: `invite-${u.id}`,
+      box: "sent" as const,
+      from: SUPPORT,
+      to: [party(u.name, u.email)],
+      cc: [],
+      bcc: [],
+      group: null,
+      subject: fill(words.subject),
+      body: fill(words.body),
+      files: [],
+      at,
+      read: true,
+      trashedAt: null,
+      template: INVITATION_TEMPLATE,
+      via: u.via,
+      sample: true,
+    };
+  });
 }
 
 // ── The store ────────────────────────────────────────────────────────────────
@@ -1004,7 +1063,10 @@ export type EmailStore = {
   mails: Record<string, Mail | null>;
   templates: Record<string, Template | null>;
   groups: Record<string, Group | null>;
+  /** Each edit of the Invitation template, oldest first: an invitation keeps the words of its day. */
+  invitation?: InvitationWords[];
 };
+export type InvitationWords = { at: number; subject: string; body: string };
 export const EMPTY_EMAIL: EmailStore = { v: 1, mails: {}, templates: {}, groups: {} };
 
 const isParty = (p: unknown): p is Party => !!p && typeof (p as Party).name === "string" && typeof (p as Party).email === "string";
@@ -1064,7 +1126,16 @@ function recordOf<T>(raw: unknown, ok: (v: unknown) => v is T): Record<string, T
 export function emailStoreOf(raw: unknown): EmailStore {
   if (!raw || typeof raw !== "object" || (raw as { v?: unknown }).v !== 1) return EMPTY_EMAIL;
   const r = raw as Record<string, unknown>;
-  return { v: 1, mails: recordOf(r.mails, isMail), templates: recordOf(r.templates, isTemplate), groups: recordOf(r.groups, isGroup) };
+  const words = Array.isArray(r.invitation)
+    ? r.invitation.filter((w): w is InvitationWords => !!w && typeof w.at === "number" && typeof w.subject === "string" && typeof w.body === "string").map((w) => ({ at: w.at, subject: w.subject, body: w.body }))
+    : [];
+  return {
+    v: 1,
+    mails: recordOf(r.mails, isMail),
+    templates: recordOf(r.templates, isTemplate),
+    groups: recordOf(r.groups, isGroup),
+    ...(words.length ? { invitation: words } : null),
+  };
 }
 
 /** The other pages' records the mailbox reads. */
@@ -1072,7 +1143,7 @@ export type Sources = {
   documents: AdminDocumentsStore;
   investorDocuments: InvestorDocsStore;
   users: AdminUsersStore;
-  investors?: InvestorContactsStore;
+  providers?: AdminProvidersStore;
 };
 
 function merge<T extends { id: string }>(base: readonly T[], stored: Record<string, T | null>): T[] {
@@ -1088,11 +1159,11 @@ function merge<T extends { id: string }>(base: readonly T[], stored: Record<stri
   return out;
 }
 
-export function templatesOf(store: EmailStore, today: DayKey): Template[] {
-  return merge(sampleTemplates(today), store.templates).sort((a, b) => (a.sample === b.sample ? 0 : a.sample ? -1 : 1));
+export function templatesOf(store: EmailStore): Template[] {
+  return merge(sampleTemplates(), store.templates).sort((a, b) => (a.sample === b.sample ? 0 : a.sample ? -1 : 1));
 }
-export function groupsOf(store: EmailStore, today: DayKey): Group[] {
-  return merge(sampleGroups(today), store.groups);
+export function groupsOf(store: EmailStore, today: DayKey, src: PeopleSources = {}): Group[] {
+  return merge(sampleGroups(today, src), store.groups);
 }
 
 /** Every mail, newest first: the samples, what the other pages sent, and what the admin did here. */
@@ -1101,10 +1172,10 @@ export function mailsOf(store: EmailStore, src: Sources, today: DayKey, now: num
   const providerSends = providerSendsOf(src.documents).filter((s) => s.day <= today && s.at <= now);
   const investorSends: InvestorSend[] = investorSendsOf(src.investorDocuments, today).filter((s) => s.at <= now);
   const base = [
-    ...sampleMail(today, now),
+    ...sampleMail().filter((m) => m.at <= now),
     ...providerSends.map((s) => fromDocuments(s, "Service Provider › Documents", "sp-")),
     ...investorSends.map((s) => fromDocuments(s, "Investor › Documents", "inv-")),
-    ...invitationMails(src.users, today, templatesOf(store, today)),
+    ...invitationMails(store, src.users, src.providers ?? EMPTY_PROVIDERS, today),
   ];
   return merge(base, store.mails).sort((a, b) => b.at - a.at || a.id.localeCompare(b.id));
 }
@@ -1176,7 +1247,11 @@ export const withDeletedForever = (s: EmailStore, ids: readonly string[]): Email
 });
 export const withMail = put;
 
-export const withTemplate = (s: EmailStore, t: Template): EmailStore => ({ ...s, templates: { ...s.templates, [t.id]: t } });
+export const withTemplate = (s: EmailStore, t: Template): EmailStore => ({
+  ...s,
+  templates: { ...s.templates, [t.id]: t },
+  ...(t.id === INVITATION_TEMPLATE ? { invitation: [...(s.invitation ?? []), { at: t.updatedAt, subject: t.subject, body: t.body }] } : null),
+});
 export const withoutTemplate = (s: EmailStore, id: string): EmailStore => ({ ...s, templates: { ...s.templates, [id]: null } });
 export const withGroup = (s: EmailStore, g: Group): EmailStore => ({ ...s, groups: { ...s.groups, [g.id]: g } });
 export const withoutGroup = (s: EmailStore, id: string): EmailStore => ({ ...s, groups: { ...s.groups, [id]: null } });
@@ -1378,12 +1453,12 @@ export const filterGroups = (list: readonly Group[], q: string) => {
 export const membersWords = (n: number) => `Total members: ${n.toLocaleString("en-US")}`;
 
 /** Everyone the panel knows by address. */
-export function directoryOf(today: DayKey, users: AdminUsersStore, investors: InvestorContactsStore = EMPTY_CONTACTS): Map<string, string> {
+export function directoryOf(today: DayKey, users: AdminUsersStore, src: PeopleSources = {}): Map<string, string> {
   const dir = new Map<string, string>();
   for (const u of usersOf(users, today)) dir.set(u.email.toLowerCase(), u.name);
-  for (const p of providersOf(EMPTY_PROVIDERS, today)) dir.set(p.email.toLowerCase(), p.name);
-  for (const c of contactsOf(investors, today)) dir.set(c.email.toLowerCase(), c.name);
-  for (const m of staffOn(today).members) dir.set(m.email.toLowerCase(), m.name);
+  for (const p of providersOf(src.providers ?? EMPTY_PROVIDERS, today)) dir.set(p.email.toLowerCase(), p.name);
+  for (const c of contactsOf(src.investors ?? EMPTY_CONTACTS, today)) dir.set(c.email.toLowerCase(), c.name);
+  for (const m of staffOn(today, src.payroll ?? BASE_WORLD).members) dir.set(m.email.toLowerCase(), m.name);
   for (const f of FREELANCERS) dir.set(f.email.toLowerCase(), f.name);
   return dir;
 }

@@ -59,7 +59,7 @@ function Details({ memberId }: { memberId: string }) {
   const [day, setDay] = useDayInAddress(today);
   const { data, rows } = useLiveRows(day);
   const { taskName } = useTaskEdits();
-  const book = React.useMemo(() => (data.today ? workBookOf(data.today) : null), [data.today]);
+  const book = React.useMemo(() => (data.today && data.staff ? workBookOf(data.today, data.staff.world) : null), [data.today, data.staff]);
   if (!data.ready || !data.today || !day || !book || !rows) return <Loading />;
   const m = data.memberOf(memberId);
   if (!m || m.kind === "new")
@@ -82,10 +82,10 @@ function Details({ memberId }: { memberId: string }) {
       </>
     );
   const isToday = day === data.today;
-  const d = trackedDayOf(data.tracking, m.id, day, data.today, data.nowMin);
+  const d = trackedDayOf(data.tracking, m.id, day, data.today, data.nowMin, data.staff?.world);
   const working = data.isWorkingNow(m.id);
   const still = !!d && isToday && working;
-  const why = d ? null : noWorkWordsOf(data.tracking, m, day, data.today, dayWords);
+  const why = d ? null : noWorkWordsOf(data.tracking, m, day, data.today, dayWords, data.staff?.world);
   const last = m.left && m.left < data.today ? m.left : data.today;
   return (
     <>

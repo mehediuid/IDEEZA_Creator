@@ -41,6 +41,7 @@ import { CRAFT_WORD, ROLE_TYPES, ROLE_TYPE_WORD, type Craft, type RoleType, type
 import {
   DEFAULT_GROUP,
   DEPARTMENTS_BY_ROLE,
+  SAMPLE_CANDIDATE_COUNT,
   EMAIL_RE,
   EMPLOYEE_TYPES,
   MANY_DEPARTMENTS,
@@ -50,7 +51,6 @@ import {
   craftsOfDepartments,
   nameOf,
   nextCandidateId,
-  sampleCandidatesOf,
   withCandidate,
   withCandidateEdit,
   withMemberEdit,
@@ -67,10 +67,10 @@ import {
 } from "@/lib/admin/staff-members";
 import { STAFF_EMPLOYEE_TYPE, STAFF_PAID_TYPE, keptPermissions, payrollBonusOf, type MemberRow } from "@/lib/admin/members-list";
 import { cn } from "@/lib/utils";
-import { startOfToday, useMembersStore, usePayroll } from "../use-members";
+import { useMembersStore, usePayroll } from "../use-members";
 import { HELD, TAP } from "./list-parts";
 import { MultiPick } from "./multi-pick";
-import { PermissionsPanel } from "./permissions-panel";
+import { ADMIN_GROUPS, PermissionsPanel } from "./permissions-panel";
 import { EMPTY_SALARY, SalaryFields, readSalary, salaryTextsOf, type SalaryTexts } from "./salary-card";
 
 export type MemberDialogTarget = { kind: "add" } | { kind: "edit-staff"; member: StaffMember } | { kind: "edit-new"; candidate: Candidate };
@@ -170,14 +170,12 @@ const stamp = () => Date.now();
 export function MemberDialog({
   target,
   today,
-  now,
   rows,
   onClose,
   onDone,
 }: {
   target: MemberDialogTarget;
   today: DayKey;
-  now: number;
   rows: readonly MemberRow[];
   onClose: () => void;
   /** After an invitation: the list shows everyone again, so the new row is in sight. */
@@ -268,8 +266,8 @@ export function MemberDialog({
   const setPapers = (p: Partial<Papers>) => setForm((f) => ({ ...f, papers: { ...f.papers, ...p } }));
   const onRole = (r: RoleType) => {
     setForm((f) => ({ ...f, roleType: r, departments: [] }));
-    setPicked((p) => keptPermissions(p, r));
-    setDraft((p) => keptPermissions(p, r));
+    setPicked((p) => keptPermissions(p, r, ADMIN_GROUPS));
+    setDraft((p) => keptPermissions(p, r, ADMIN_GROUPS));
     if (!salaryTexts.group) setSalary((s) => ({ ...s, group: DEFAULT_GROUP[r] }));
   };
 
@@ -309,8 +307,7 @@ export function MemberDialog({
   const invite = () => {
     const before = members.store;
     if (!before) return;
-    const samples = sampleCandidatesOf(today, startOfToday(now)).length;
-    const id = nextCandidateId(before, samples);
+    const id = nextCandidateId(before, SAMPLE_CANDIDATE_COUNT);
     const c = candidateOfForm(null, id);
     if (!members.update((s) => withCandidate(s, c))) return setFailed(true);
     onClose();

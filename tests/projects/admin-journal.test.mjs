@@ -55,12 +55,13 @@ test("JRN-1 one gapless number sequence per type and year, and every posted entr
   );
 });
 
-test("JRN-2 the samples: a depreciation entry, a reversed pair, an Admin's entry waiting, a draft", () => {
+test("JRN-2 the samples: a reversed pair, an Admin's entry waiting, a draft", () => {
   const by = new Map(all.map((e) => [e.id, e]));
-  const dep = by.get("s-depreciation");
-  assert.equal(dep.status, "posted");
-  assert.equal(dep.number, "JRN-2026-0001", "the first hand-written journal entry of the year");
-  assert.equal(dep.day, "2026-11-30", "on the last day of the closed month");
+  // The books record the equipment's depreciation themselves, on every month's last day.
+  const dep = all.filter((e) => e.type === "Journal" && e.source === "automatic" && e.day >= "2026-01-01");
+  assert.equal(dep.length, 11);
+  assert.equal(dep.at(-1).number, "JRN-2026-0001", "the first journal entry of the year");
+  assert.equal(dep[0].day, "2026-11-30", "on the last day of the closed month");
 
   const twice = by.get("s-internet-2");
   const reversal = by.get("s-internet-reversal");

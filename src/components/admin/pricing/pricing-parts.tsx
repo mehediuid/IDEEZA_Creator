@@ -143,8 +143,8 @@ export function InlineValue({
   };
 
   return (
-    <span className="inline-flex flex-col gap-2">
-      <span className="inline-flex items-center gap-3">
+    <span className="inline-flex max-w-full flex-col gap-2">
+      <span className="inline-flex max-w-full items-center gap-3">
         <TextInput
           ref={ref}
           id={id}
@@ -158,7 +158,7 @@ export function InlineValue({
           aria-invalid={!!problem || undefined}
           aria-describedby={problem ? `${id}-err` : undefined}
           suffix={unit}
-          containerClassName={cn(width, !editing && "[&_input]:cursor-default")}
+          containerClassName={cn("min-w-0", width, !editing && "[&_input]:cursor-default")}
           onKeyDown={(e) => {
             if (!editing) return;
             if (e.key === "Enter") {

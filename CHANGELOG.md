@@ -6,6 +6,21 @@ to build and how to check it is done, and links to its Jira ticket.
 
 | CL | Change | In the prototype | Jira | Production |
 | --- | --- | --- | --- | --- |
+| [CL-138](#cl-138-super-admin-your-own-profile-and-settings) | Super Admin: your own profile and settings | 23 Dec 2026 | Not created yet | Not started |
+| [CL-137](#cl-137-super-admin--notification-email-career-avatars-success-story-faq-legal-blog-feedback-tutorial-and-authority-content) | Super Admin › Notification, Email, Career, Avatars, Success Story, FAQ, Legal, Blog, Feedback, Tutorial and Authority Content | 23 Dec 2026 | Not created yet | Not started |
+| [CL-136](#cl-136-super-admin--members-manage-the-ideeza-team-their-work-time-and-leave) | Super Admin › Members Manage: the IDEEZA team, their work, time and leave | 23 Dec 2026 | Not created yet | Not started |
+| [CL-135](#cl-135-super-admin--tokens-idz-ico-private-sale-airdrop-referrals-stake-and-vesting) | Super Admin › Tokens: $IDZ, ICO, private sale, airdrop, referrals, stake and vesting | 23 Dec 2026 | Not created yet | Not started |
+| [CL-134](#cl-134-super-admin--nft-marketplace-blockchain-network-and-products) | Super Admin › NFT Marketplace, Blockchain Network and Products | 23 Dec 2026 | Not created yet | Not started |
+| [CL-133](#cl-133-super-admin--finance-income-sources-payroll-and-withdraw-requests) | Super Admin › Finance: income sources, payroll and withdraw requests | 23 Dec 2026 | Not created yet | Not started |
+| [CL-132](#cl-132-super-admin--finance-analytics-the-journal-and-the-books) | Super Admin › Finance: analytics, the journal and the books | 23 Dec 2026 | Not created yet | Not started |
+| [CL-131](#cl-131-super-admin--investor-analytics-contacts-documents-and-news) | Super Admin › Investor: analytics, contacts, documents and news | 23 Dec 2026 | Not created yet | Not started |
+| [CL-130](#cl-130-super-admin--service-provider-analytics-providers-documents-capabilities-and-disputes) | Super Admin › Service Provider: analytics, providers, documents, capabilities and disputes | 23 Dec 2026 | Not created yet | Not started |
+| [CL-129](#cl-129-super-admin--users-analytics-people-orders-projects-plans-ai-credits-and-reports) | Super Admin › Users: analytics, people, orders, projects, plans, AI credits and reports | 23 Dec 2026 | Not created yet | Not started |
+| [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard) | Super Admin panel: the side menu and the Dashboard | 23 Dec 2026 | Not created yet | Not started |
+| [CL-127](#cl-127-two-small-fixes-found-while-testing-the-creator-journey-giving-a-project-and-the-videos-dialog) | Two small fixes found while testing the Creator journey: giving a project, and the Videos dialog | 16 Dec 2026 | Not created yet | Not started |
+| [CL-126](#cl-126-share-a-draft-the-mint-is-titled-for-sharing-and-it-needs-room-in-the-plan) | Share a Draft: the mint is titled for sharing, and it needs room in the plan | 15 Dec 2026 · updated 16 Dec | Not created yet | Not started |
+| [CL-125](#cl-125-creator-journey-five-stages-that-lead-a-free-creator-to-1000-ai-credits) | Creator journey: five stages that lead a Free creator to 1,000 AI credits | 15 Dec 2026 · updated 16 Dec | Not created yet | Not started |
+| [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow) | AI credits: a product costs 100 at Medium, and plans and packs follow | 15 Dec 2026 · updated 16 Dec | Not created yet | Not started |
 | [CL-123](#cl-123-contributors-vest-an-owners-share-in-parts-over-time) | Contributors: vest an Owner's share in parts over time | 13 Dec 2026 | Not created yet | Not started |
 | [CL-122](#cl-122-small-fix-a-page-no-longer-scrolls-the-whole-window) | Small fix: a page no longer scrolls the whole window | 13 Dec 2026 | Not created yet | Not started |
 | [CL-121](#cl-121-the-creators-wallet-in-nft-details-and-changing-the-wallet-before-the-mint) | The creator's wallet in NFT details, and changing the wallet before the mint | 13 Dec 2026 | Not created yet | Not started |
@@ -136,7 +151,8 @@ Up and Sign In** (everything before the Creator Panel) and
 [PR-9008](https://ideeza.atlassian.net/browse/PR-9008) **Creator Panel**
 (everything after signing in). The mobile app has its own epic,
 [PR-9785](https://ideeza.atlassian.net/browse/PR-9785) **Mobile App**: its
-stories cover the mobile app only, never the website. A new entry gets its Story once its release is
+stories cover the mobile app only, never the website. The Super Admin
+panel (CL-128 to CL-138) has no epic yet. A new entry gets its Story once its release is
 approved.
 
 Some changes exist only because the prototype keeps everything in the browser
@@ -153,6 +169,686 @@ state, mobile); Design (DS components and tokens); Before → After screenshots.
 No code: no file names, functions or commit hashes. Screenshots go in
 docs/changelog/ as <date>-<short-name>-before.png / -after.png.
 -->
+
+---
+
+## CL-138 Super Admin: your own profile and settings
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the account menu at the foot of the side menu › **View Profile** (`/admin/profile`) and **Settings** (`/admin/settings`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+**Profile**
+
+- [ ] Photo, name and designation with **Edit Profile**, then About Me, Contact, and Recent Activity: what this person lately did in the panel.
+
+**Settings**
+
+- [ ] Sign-in and security: change e-mail, change password, two-step sign-in with an authenticator app.
+- [ ] Devices signed in, each with sign out.
+- [ ] Which notices come in the panel and which by e-mail.
+- [ ] Theme.
+
+### Design
+
+- The Profile departs from the Figma (2250:66227), which drew a freelancer's portfolio; skills, specialties, cover picture and social links are left out. The Figma has no Settings frame.
+
+**Prototype only (nothing to build):** there is no Super Admin sign-in yet, so the notice choices, two-step sign-in and devices are kept but change nothing.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The Super Admin's profile: photo, name and designation, About Me, Contact and Recent Activity](docs/changelog/2026-12-23-admin-profile-after.png)
+
+---
+
+## CL-137 Super Admin › Notification, Email, Career, Avatars, Success Story, FAQ, Legal, Blog, Feedback, Tutorial and Authority Content
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu, the rows from **Notification** to **Authority Content** (`/admin/notification`, `/admin/email`, …). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+- [ ] **Notification**: subject, who gets it, type, description. One sent to User or All reaches creators' bell as "From IDEEZA · System".
+- [ ] **Email**: the support mailbox with Compose, Inbox, Sent, Draft, Template, Groups and Trash. Sent also lists documents and invitations sent from other pages.
+- [ ] **Career**: job posts with type, work model, skill level, salary, deadline. Add, edit, deactivate, delete.
+- [ ] **Avatars**: ready-made profile pictures by user type and category, each shown or hidden.
+- [ ] **Success Story**: write, preview, publish, pause and delete stories. One is the featured story.
+- [ ] **FAQ**: categories of questions; add, edit and delete both. Creators' Help shows exactly these, in this order.
+- [ ] **Legal**: agreements, published or not, each with its versions (points with a heading and description, or a PDF). One without a version can't be published.
+- [ ] **Blog**: every blog sent to IDEEZA. Approve, or reject with reasons the writer reads. Feature one, post it to Medium (only when the writer allowed reuse), delete, or write the team's own.
+- [ ] **Feedback**: what people sent with Report a problem, with category, priority, page and images. Status: Pending, In progress, Complete, Ignored.
+- [ ] **Tutorial**: the tutorials creators read, on the website and in the phone app. Add, edit, delete, and feature one; a change shows for creators.
+- [ ] **Authority Content**: questions with a category and description, Published or Draft. Viewing one opens its category as numbered points, with Download PDF.
+
+### Design
+
+- Figma: Super Admin V2, sections 565:74166, 1050:139801, 2054:72355, 601:191644, 566:181051, 17488:223561, 715:10457, 7921:13729, 1819:13411, 2438:51563 and 2482:64091. Writing uses the creator blog's editor.
+
+**Prototype only (nothing to build):** no e-mail leaves the browser, and what creators see of a change shows only in the same browser. Avatars, Success Story and Authority Content don't show on the creator side yet.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Blog: search, the four filters, Create a New Blog and the table of blogs with their status](docs/changelog/2026-12-23-admin-blog-after.png)
+
+![FAQ: Add New FAQ and the category cards, each with its first question](docs/changelog/2026-12-23-admin-faq-after.png)
+
+---
+
+## CL-136 Super Admin › Members Manage: the IDEEZA team, their work, time and leave
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Members Manage** (`/admin/members…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+The people are the same as on Finance › Payroll: a member hired here joins Payroll, and hours and approved leave are what the payslip counts.
+
+### What to build
+
+- [ ] **Analytics**: one period. Total hours, tasks created and completed, total employees; top members by time and by activity; the activity report.
+- [ ] **Members**: search, Role type, Department, Status. **Add New Member** takes their details, salary and permissions. ⋮: view, edit, deactivate or activate, settings, delete.
+- [ ] **Review Verification**: a new member's papers one by one (offer letter, KYC, NDA, trial agreement, ID, utility bill, photo, payment). Approve, or reject with a reason. The last approval makes them Active.
+- [ ] **A member's pages**: profile, a month calendar of tracked time, and a day's Screen Tracker, Time Sheet, App & URL, Task List and Activity. Active, neutral and idle time add up to the total.
+- [ ] **Teams, Tasks, Projects**: create, edit and open each. Tasks have a project, assignees, priority, status, due date and comments. Projects have a progress report and their tasks, and can be archived.
+- [ ] **Live Activity**: who is working now, on what, and the last screenshot.
+- [ ] **Time & Activity** and **Apps & URL**: a table per day, and one person's day.
+- [ ] **Leave Request**: filters Leave type, Status, Role type. A manager approves first, then the Super Admin. Reject asks why.
+- [ ] **Agreement Management**: the papers a new member signs or uploads, by country and employee type. A published change is a new version; people stay on the version they signed. The most specific rule applies to each person. A paper someone has signed can't be deleted. Members can be exported.
+- [ ] **Settings**: what is tracked for everyone, and for one member. A change counts from the day it is made.
+
+### Design
+
+- Figma: Super Admin V2, sections 1763:71347, 15554:127610, 1512:51179, 12988:41604, 1570:32671, 11611:5515, 11611:19731, 11611:34000, 1542:573471, 1595:74375 and 16743:28407. Screenshots are shown blurred.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Members: search, filters, Add New Member and the table of the team](docs/changelog/2026-12-23-admin-members-after.png)
+
+![Live Activity: who is working now, their task, active and idle time, and last screenshot](docs/changelog/2026-12-23-admin-live-activity-after.png)
+
+---
+
+## CL-135 Super Admin › Tokens: $IDZ, ICO, private sale, airdrop, referrals, stake and vesting
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Tokens** (`/admin/tokens…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+Anything that acts on the chain (mint, deposit, withdraw, deploy, release) asks for a connected wallet first.
+
+### What to build
+
+- [ ] **Analytics**: one period. Token Deployed, Total Purchase, Total Investor, Airdrop Points; Total Allocation, Fund Raising, Staking, Airdrop, Team and Advisors, Events.
+- [ ] **$IDZ Token**: the coins with their network, one of them the default. Add New, **Mint Token**, delete, make default. A coin's page has its facts and minting history.
+- [ ] **ICO**: campaigns with tokens sold, deposited and raised. Create and edit; pause, resume or close the contract (closing can't be undone). A campaign's page has Phase, Purchase History, Referral History and Whitelist, with **Deposit Tokens** and Withdraw Deposited Tokens. A page of its own withdraws a phase's payments.
+- [ ] **Private Sale**: tokens sold to one person at an agreed price. **Approve** releases them all at once or in parts; a sale stays Pending while any remain.
+- [ ] **Airdrop**: points per person (1 point = 1 $IDZ). Approve requests, or **Send New Airdrop** to people on IDEEZA or outside it.
+- [ ] **ICO Refer**: who brought buyers, their points and tier (Silver 1–5 friends, Gold 6–10, Platinum 11 or more). Approve or reject once the campaign's lock-up has ended.
+- [ ] **Stake**: contracts and their configs. Deposit rewards, pause, block. Creators see a paused or blocked contract as such on their Stake page.
+- [ ] **Team & Advisors**: vestings released on their dates. **Add Vesting**, edit, release what is due, and set a new date for a release that is late.
+
+### Design
+
+- Figma: Super Admin V2, the nine Tokens sections (182:88152, 11322:12401, 102:20815, 186:34709, 207:35653, 2417:35484, 12969:98184, 12858:34660). Token amounts are counts with $IDZ, money in dollars.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Token Analytics: the four totals, Total Allocation and Fund Raising Overview](docs/changelog/2026-12-23-admin-tokens-after.png)
+
+![ICO Deploy: campaigns with tokens sold, deposited and raised](docs/changelog/2026-12-23-admin-ico-after.png)
+
+---
+
+## CL-134 Super Admin › NFT Marketplace, Blockchain Network and Products
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **NFT Marketplace** (`/admin/nft-marketplace/…`), **Blockchain Network** (`/admin/blockchain-network/…`) and **Products** (`/admin/products/…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+**Marketplace · Purchase History**
+
+- [ ] Every Main, Physical and Virtual NFT on sale, a row per kind and use, with price, copies sold, IDEEZA's 2.5% fee, mint state and status (Active, Transferred, Sold Out). A row opens the NFT's details.
+- [ ] Every sale, with buyer, seller, price and transaction. Download the list as PDF, CSV or XLSX, or one sale as a PDF.
+
+**Blockchain Network**
+
+- [ ] Networks with chain ID, currency, explorer and status. Create, edit, make active or inactive, and manage ERC-20 tokens. A network a collection uses can't be deleted.
+
+**Collections**
+
+- [ ] Collections with pictures, network and type. A collection that holds anything can't be deleted, and its network and type are locked.
+
+**Campaign**
+
+- [ ] A presell drop of a collection: one NFT per Utility Project. Statuses: Scheduled, Ongoing, Expired, Completed, Canceled.
+- [ ] **Reveal** asks first, then shows buyers which NFT they got. **Cancel** asks first. Details list each purchase by token.
+
+**Utility Project**
+
+- [ ] IDEEZA's own projects for the drops, as cards with their pictures: create, edit, share, delete. One in a campaign's collection can't be deleted. **Add App** is greyed: it comes with the app builder.
+
+### Design
+
+- Figma: Super Admin V2, sections 12511:1821, 12511:29520, 2373:17826, 2362:11528, 12873:224691 and 13402:114495. Addresses are shown short with a copy button.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![NFT Marketplace: the totals, filters and the table of NFTs on sale](docs/changelog/2026-12-23-admin-nft-marketplace-after.png)
+
+---
+
+## CL-133 Super Admin › Finance: income sources, payroll and withdraw requests
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Finance** › **Income Sources**, **Payroll** and **Withdraw Request**. The books behind them are [CL-132](#cl-132-super-admin--finance-analytics-the-journal-and-the-books); shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+**Income Sources**
+
+- [ ] **Report**: the total and its five sources, their earnings over time, and every payment.
+- [ ] **Subscriptions, Premium Parts, Service Providers, AI Credits**: a page each with its payments, filters, details, an invoice PDF, and PDF, CSV or XLSX downloads. A premium parts buyer and a freelancer each have a history page.
+- [ ] Subscriptions and premium parts can be refunded, whole amount only. The refund also posts an entry in the Journal.
+- [ ] These payments add up to the same revenue as Finance Analytics and Profit & Loss.
+
+**Payroll**
+
+- [ ] **Payroll**: a month's payslips. **Generate** makes the month's payslips; each is then paid with a date and an account, which posts an entry in the Journal. A paid payslip can't be changed. Each has a one-page PDF.
+- [ ] A payslip counts the days worked, leave, half days and late days, the salary group's parts, tax and provident fund.
+- [ ] **Incr & Promotion**: increment, promotion, demotion and the other changes, with the date each starts. An increment can't lower pay and a decrement can't raise it. A month already paid can't be changed.
+- [ ] **Employee Salaries**: a person's yearly pay and salary group, from the first unpaid month. **Salary Groups Settings**: groups, their members and components. A group with members can't be deleted.
+
+**Withdraw Request**
+
+- [ ] Totals for Requested, In Progress and Complete. Columns: User, Transaction ID, Method, Amount, Date & Time, Status. Search, Status, period and downloads.
+- [ ] ⋮: Payment Details, Mark as In Progress, Mark as Complete (asks first), Cancel withdrawal (asks why; the money goes back to the creator's balance).
+- [ ] Payment Details hides most of the wallet address until Show is pressed.
+
+### Design
+
+- Figma: Super Admin V2, sections 7540:130579, 6083:129740 and 15521:114282. Withdrawals have crypto wallets only, as the Creator panel's Get paid has.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Payroll: a month's payslips with Generate and Download](docs/changelog/2026-12-23-admin-payroll-after.png)
+
+![Withdraw Request: Requested, In Progress and Complete totals over the table of requests](docs/changelog/2026-12-23-admin-withdraw-after.png)
+
+---
+
+## CL-132 Super Admin › Finance: analytics, the journal and the books
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Finance** (`/admin/finance…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+Every page here reads one set of books. An entry posted in the Journal changes the statements.
+
+### What to build
+
+**Analytics**
+
+- [ ] One period with a longer list: all dates, today, this or last week, month, quarter or year, the last 3 or 5 years, or a custom range.
+- [ ] 16 totals. A change is green when it is good for IDEEZA, so a cost going down is green. Then MRR Growth Trend, Revenue by Source, Cashflow, Expense Breakdown, Revenue vs Expense vs Net Profit, and Recent Journal Entry.
+- [ ] IDEEZA's income is subscriptions, AI credits, premium parts, the 2.5% marketplace fee and the 10% freelance fee.
+
+**Journal**
+
+- [ ] **New Entry**: Journal, Receive or Expense. Debits and credits must match before it can be posted.
+- [ ] Entries are numbered in one unbroken order per type and year (JRN, RCV, EXP, BILL). A draft gets its number when it is posted.
+- [ ] A Journal entry of $1,000 or more needs approval from someone other than its writer.
+- [ ] A posted entry is never edited or deleted: it is reversed by a new entry with the sides swapped, dated in an open month. Closed months can't be posted to.
+- [ ] Filters: search, period, type, status. **Display** turns the list into a table per type, by payer, employee or date. Download as PDF, CSV or XLSX.
+
+**Chart of Accounts · Payers & Payees**
+
+- [ ] Accounts with type, code and balance; create, edit, disable, and open an account's ledger. An account the books use can't be disabled.
+- [ ] Payers and payees with their role, status, balance and transactions.
+
+**Profit & Loss · Balance Sheet · Trial Balance**
+
+- [ ] For any period, in columns by month, quarter, week or year. An amount on the Balance Sheet opens the entries behind it. The Balance Sheet always balances, and Trial Balance debits equal credits.
+
+### Design
+
+- Figma: Super Admin V2, sections 16420:24636, 15980:183630, 16007:257406 to 257409, 16071:22252, 16149:437185, 11517:671664, 11432:30605 and 16219:38249. Money in US form ($1,234.00), negatives in brackets on statements.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Finance Analytics: the period control, Quick Start and the finance totals](docs/changelog/2026-12-23-admin-finance-after.png)
+
+![Journal: New Entry, the filters, and entries with their debit and credit lines](docs/changelog/2026-12-23-admin-journal-after.png)
+
+---
+
+## CL-131 Super Admin › Investor: analytics, contacts, documents and news
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Investor** (`/admin/investor…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+**Analytics**
+
+- [ ] One period, and **Quick Start** (Add New Investor, Send documents, Add News & updates), each opening its form.
+- [ ] Total Raised, Average Investment, Total, Active and Inactive investors; Referral Stats; Investment Breakdown by investor type; Top Investment Round; Shares valuation; Investor Demography; Recent Join Investor.
+
+**Contact**
+
+- [ ] Search by investor; filters Investment round, Type of share. Columns: Investor name, No. of shares, Type of share, Amount, Ownership, Investment round, Status (Active, Closed).
+- [ ] **Add investor** and Edit: general facts; one investment card per holder with Add another; an optional crypto token investment; documents. Shares and ownership are worked out from the amount and the round's price, not typed. A round that hasn't opened can't be picked.
+- [ ] Details: ownership, invested, shares, every holder, contact facts and documents.
+
+**Documents**
+
+- [ ] The same page as Service Provider › Documents, for investors.
+
+**News & Update**
+
+- [ ] Posts with Title, Creator, Category, Status and Date. Add and Edit use the blog's writing box, with Preview, then Publish (thumbnail and up to 5 topics).
+- [ ] An Admin's post waits for the Super Admin: Approve, or Reject with a reason. A Super Admin's post goes out at once.
+
+### Design
+
+- Figma: Super Admin V2, sections 2634:60715, 14618:48630, 2188:74209 and 2213:45417.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Investor Analytics: the totals, referral stats and investment breakdown for one period](docs/changelog/2026-12-23-admin-investor-analytics-after.png)
+
+---
+
+## CL-130 Super Admin › Service Provider: analytics, providers, documents, capabilities and disputes
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Service Provider** (`/admin/service-provider…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+**Analytics**
+
+- [ ] One period. Total Orders is the sum of Pending, In Progress, Complete and Rejected. Cashflow shows what providers earned beside IDEEZA's fees. Manufacturers and freelancers each get a demography map and a top list.
+
+**Service Providers**
+
+- [ ] Search by name or email; filters Status, Rating, User type. Columns: Name, E-mail, User type, Complete orders, Total earning, Rating, Joining date, Status (Active, Pending, Reopened, Suspended, Closed).
+- [ ] **Invite provider**. An application can be approved or rejected. An active account can be suspended or closed (two steps, held 30 days); a suspended one can be reopened.
+
+**Documents**
+
+- [ ] What IDEEZA sent to whom, and how many files. **Send New Documents**: name, e-mail, type, owner, and up to 10 files (pdf, docx, xlsx, jpg, png; 25 MB each). A known e-mail fills in the name and type.
+
+**Capabilities**
+
+- [ ] One row per thing a manufacturer says it can do (PCB Manufacturing, PCB Assembly, 3D Printing, CNC Machining) with key specs and a status: Pending, Verified or Rejected.
+- [ ] The details list every parameter and document, with Verify, Reject or Remove verification.
+
+**Dispute List**
+
+- [ ] Search by dispute, contract or name; filters Date range, User type, Status, Reason type. Columns: Dispute ID, Contract ID, Opened by, Reason type, Attachment, Date & time, Status.
+- [ ] New, Got reply and Pending follow the conversation. In progress, Resolved and Open again are set by the team.
+- [ ] A case has its own page: the claim and files, the conversation, a message box both sides read, and the facts of the contract.
+- [ ] **Resolved** asks where the money goes: refund in full, pay in full, or split with an amount.
+- [ ] An order with an open case reads Disputed on Users › Orders until the case is resolved.
+
+### Design
+
+- Figma: Super Admin V2, sections 396:69746, 1068:53344, 2065:73222, 15188:25571 and 1821:488438.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![Dispute List: search, filters and the table of cases with their status](docs/changelog/2026-12-23-admin-disputes-after.png)
+
+---
+
+## CL-129 Super Admin › Users: analytics, people, orders, projects, plans, AI credits and reports
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** side menu › **Users** (`/admin/users…`). Shared rules are in [CL-128](#cl-128-super-admin-panel-the-side-menu-and-the-dashboard).
+
+### What to build
+
+**User Analytics** (`/admin/users`)
+
+- [ ] One period. Totals: total users, on the waitlist, success stories, reports, blog posts.
+- [ ] User Overview (New, Recurring, Inactive), Order Overview (Active, Finished, Rejected), Subscription Overview (Free, Tinkerer, Builder, Disruptor), each a split bar whose parts add up.
+- [ ] Users Cashflow (users' sales beside what IDEEZA earned), User Demography (dot map, top five countries and "Other countries"), Top Active User.
+
+**User Management** (`/admin/users/management`)
+
+- [ ] Search by name or email; filters Plan, Status, User type. Columns: Name, Designation, User type, Package plan, Created products, Created projects, Joining date, Status.
+- [ ] **Invite user**: Name, Email, Pricing plan, Plan expiry date (none on Free), Invitation expiry date. An email already in the list is refused.
+- [ ] ⋮: View details, Deactivate or Reactivate, Remove account. Removing takes two steps: pick one or more reasons, then confirm. The account is held 30 days and can be restored until then.
+
+**Orders** (`/admin/users/orders`)
+
+- [ ] Search, Type (PCB, Code, 3D), Budget (sort), Status. Columns: User, Order, Service provider, Budget, Quantity, Status.
+- [ ] **Flag or report order** (only while it is being made): reasons, then a confirmation. The order goes On hold and closes for good after 30 days unless resumed. Resuming moves the arrival date by the days it was held.
+- [ ] Order details: who ordered, the manufacturer, budget, quantity, dates, and the product's parts.
+
+**Projects & Products** (`/admin/users/projects`)
+
+- [ ] Search, Project type (Public, Private, Contributed), Activity, Date range. Columns: Project name with its mint mark, Created by, Project type, Activity, Products, Marketplace, Created on, Status.
+- [ ] **Restrict**: reasons, then a confirmation. The project is locked and removed for good after 7 days unless the restriction is lifted.
+- [ ] Project and product details: overview, products, customers, contributors, media, ownership, marketplace prices and NFT activity.
+
+**Plan & Pricing** (`/admin/users/plans`)
+
+- [ ] The four plans in the order creators see them; drag a row, or use ↑ and ↓ on its handle, to reorder. One plan is the popular one; moving the star asks first.
+- [ ] **Edit pricing**: name, tagline, monthly and yearly price, free trial. A year must cost less than 12 months. Free stays $0.
+- [ ] **Feature management**: each plan's limits (AI credits, AI queue, published projects, contributors, exports, AI video), beside a preview of the plan's card. Leaving unsaved changes asks first.
+
+**AI Credits** (`/admin/users/credits`)
+
+- [ ] **Base settings**: price per credit, custom amounts on or off, the least and most a person can buy.
+- [ ] **AI services**: credits per piece at Low, Medium and High, and what a whole product costs at each.
+- [ ] **Credit packs**: price, credits, bonus, visibility, the popular star, discounts per plan, and Add new pack.
+- [ ] People must always have one way to buy credits: custom amounts and packs can't both be off.
+
+**Reports** (`/admin/users/reports`)
+
+- [ ] One row per reported thing (product, project, blog, comment, message, profile) with every report on it. Filters: Source, Status, Date range. Statuses: New, Removed, Warned, Appealed, Solved, Denied.
+- [ ] Actions: Issue warning, Deny report, Remove from Newsfeed (not for a message or a profile). A new report after a decision makes it New again.
+- [ ] An appeal shows the reason and files. Approve undoes the removal or warning; Reject keeps it.
+
+### Design
+
+- Figma: Super Admin V2, sections 1156:8017, 1003:17582, 1248:21445, 5152:947826, 13544:46037, 13869:99102 and 2531:61454. Plans, prices and report reasons follow the Creator panel where the Figma differs.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![User Management: search, the Plan, Status and User type filters, Invite user, and the table of users](docs/changelog/2026-12-23-admin-user-management-after.png)
+
+![AI Credits: the Base settings, AI services and Credit packs tabs](docs/changelog/2026-12-23-admin-ai-credits-after.png)
+
+---
+
+## CL-128 Super Admin panel: the side menu and the Dashboard
+
+**In the prototype:** 23 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** `/admin`. The Super Admin panel is a new area for the IDEEZA team, beside the Creator panel. This entry holds what every page shares; [CL-129](#cl-129-super-admin--users-analytics-people-orders-projects-plans-ai-credits-and-reports) to [CL-138](#cl-138-super-admin-your-own-profile-and-settings) are its pages.
+
+### What to build
+
+**The side menu**
+
+- [ ] Laid out as the Creator panel's: full height, IDEEZA logo and a collapse button at the top, search, then the rows. A group opens its rows with a chevron. Below 768 px it becomes a top bar with a drawer.
+- [ ] Groups: Dashboard; Users; Service Provider; Investor; Finance; NFT Marketplace; Blockchain Network; Products; Tokens · Members Manage · Messages, Notification, Email, Career, Avatars, Success Story, FAQ, Legal, Blog, Feedback · "For you": Tutorial, Authority Content.
+- [ ] Email shows how many mails its Inbox holds. Live Activity (Members Manage) has a red dot.
+- [ ] The foot holds the account menu (View Profile, Settings, Dark Mode, Open the Creator panel), help, the bell and Connect Wallet.
+- [ ] Not designed yet, and showing only "comes next": Waitlist, Telegram Bot, Messages and Help.
+
+**What every page shares**
+
+- [ ] One main (brand-filled) button at most, on the right.
+- [ ] Lists: search on the left, filters and the main button on the right, one table with a ⋮ menu per row, pages under it. A row opens its details. Where the table doesn't fit, each row becomes a card.
+- [ ] Details, filters, tabs and periods are kept in the address, so Back and reload keep them.
+- [ ] A change is said in a toast with **Undo**. Deleting, blocking or moving money asks first. An action that can't be used now is greyed and says why.
+- [ ] Loading shows skeleton rows. A search with no match says so with **Clear filters**. An empty page says what will be there.
+- [ ] One number is the same on every page that shows it.
+
+**Dashboard**
+
+- [ ] One period for the whole page, in the header: Weekly, Monthly, Yearly (to begin with) or Date Range. Each change compares with the same days of the period before.
+- [ ] Totals, then a card each for User, Freelancer, Manufacturer, Web and Mobile Application Activity, NFT Product Sales, Service Provider Dynamics, Total Fraud Cases, the technicians' and employees' activity, Task Completion Rate, Report Activities, Total Projects Created, Total Employees, Cashflow and $IDZ Token Dynamics.
+- [ ] A whole made of parts is one split bar with a row per part, never a pie. Charts start at zero, with a tooltip on hover and focus.
+
+### Design
+
+- The Creator panel's shell, page width and header; DS colours, type and spacing only. Page title 24/600, card title 18/600, table head 12/600, cells 14/400.
+- Works in light and dark, and from 375 px up.
+
+**Prototype only (nothing to build):** every person, order and figure in the panel is sample data (the badge beside a title says so), and changes are kept in the browser. The prototype has no sign-in for the Super Admin: anyone with the address can open it. The real panel must be behind the team's own sign-in and roles.
+
+### Screenshots
+
+A new feature, so there is no before.
+
+![The Super Admin Dashboard: the side menu on the left, the page title with one period control, and the totals and charts under it](docs/changelog/2026-12-23-admin-dashboard-after.png)
+
+---
+
+## CL-127 Two small fixes found while testing the Creator journey: giving a project, and the Videos dialog
+
+**In the prototype:** 16 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** the mint's done page after **Give** (`/projects/{id}/earn/mint?intent=give`, web), and the **Videos** dialog when a step opens it with **Make videos** (for example the mint's Review).
+
+Both were found while walking the whole Creator journey on 15 December 2026. Neither is part of the journey itself.
+
+### What to build
+
+**A given project's done page**
+
+- [ ] A project is given the moment it is signed, even while its videos still render. The done page then reads "Given to the community" with "It's free to use and build on. Its videos keep rendering — you can leave this page." Before, it read "Mint complete" and "Stored in your library. …", though the project was already given.
+- [ ] Its token line reads "Reserved — it exists on chain the first time someone takes it." A listing keeps "Reserved — it exists on chain after its first sale."
+
+**The Videos dialog opened from a step**
+
+- [ ] Its **Continue** opens once every video has started: rendering is enough, the same rule as the step behind it (see [CL-030](#cl-030-ai-videos-start-them-one-after-another-and-sell-while-they-render)). Before, Continue held "Waiting for 1 video to finish" while the step behind it could already be signed.
+- [ ] When the last video starts, it announces "Every video has started. They keep rendering." ("Every video is ready." only when every video is ready.)
+
+### Design
+
+- No new parts: the mint's done page and the Videos dialog as they are.
+
+### Screenshots
+
+Two lines of text and when one button opens, so there are no screenshots.
+
+---
+
+## CL-126 Share a Draft: the mint is titled for sharing, and it needs room in the plan
+
+**In the prototype:** 15 December 2026, updated 16 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** a Draft project's ⋯ › **Share to Innovations** (web) and ⋯ › **Share to Feed** (phone app), which open the mint at `/projects/{id}/earn/mint?intent=save&share=1` (phone `/m/projects/{id}/earn/mint?intent=save&share=1`). This changes [CL-082](#cl-082-drafts-you-pick-the-project-when-you-save-and-it-counts-toward-your-plan-only-once-its-published) (where the plan's projects are checked).
+
+A project can only be shared once it is minted. The mint makes it Private, and a Private project takes one of the plan's published projects, so a share needs room in the plan. A plain Draft is never shared. Before, Share to Innovations on a Draft landed on the plain mint page titled "Keep it private · Only you can see this", where the user still had to tick Share to Innovations. If no video was started, the mint went through without the post, and on the phone this path minted past the plan's limit.
+
+### What to build
+
+- [ ] On a Draft, ⋯ › Share to Innovations reads "Minted first, then shared" under its name and opens the mint made for sharing. On the phone, ⋯ › Share to Feed · Mint it first › **Go to mint** opens the same.
+- [ ] **Details:** title "Share to Innovations" and the line "It goes on Innovations once you sign. A draft is minted first, so your name stays on it; it isn't for sale until you sell it." Then chain, collection, "I confirm I am the rightful owner of this idea" and the story box, already open. There is no Share to Innovations box to tick: the share is already chosen.
+- [ ] **Phone Details:** title "Share to Feed" and the line "A draft is minted first, so your name stays on it. Nothing of it is for sale, so the post shows on your Timeline; it joins the Feed once it's for sale." There is no Share toggle.
+- [ ] Details also says when the post goes up, the same rule Review shows: "It goes on Innovations once every product has a video. Start them before you sign; the post waits until they're ready." (phone: "It's shared once every product has a video. Start them before you sign; the post waits until they're ready.")
+- [ ] **Review:** "Check what goes on Innovations, then sign once in your wallet — it's free." (phone: "Check what you're sharing, …"). Shared as reads "On Innovations, not for sale". The button reads **Sign and share**.
+- [ ] Every video must be started before it can be signed, the same rule as the share dialog: "Start every video first: {names} haven't started yet." with **Make videos**. A video still rendering doesn't stop the signature; the post waits for it.
+- [ ] **Done:** "Shared on Innovations" with "Anyone can see it on Innovations. It isn't for sale until you sell it." If a video is still being made, it reads "Minted · your post waits for videos" with "It goes on Innovations by itself when every video is ready — we'll tell you." The phone reads "Shared to your Timeline", or "Minted · your post waits for videos".
+- [ ] **No room in the plan:** with every one of the plan's projects in use, the mint shows the project limit card in place of the form, on the web (heading "Share {project} on Innovations") and on the phone's Mint screen. The phone's mint screen now checks the plan for any Draft, whichever way it was opened.
+- [ ] The plain Keep private mint with Share to Innovations ticked changes too. Review's Shared as reads "On Innovations, not for sale" (it said "Kept private"). The videos line reads "The mint doesn't wait for videos. Your post goes on Innovations once every product has one." (it said "Videos are optional when you keep it private.")
+
+### Design
+
+- No new parts: the mint flow's own card, the DS Checkbox for the ownership confirm, and the story panel. The project limit card is the existing one.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![The mint opened from Share to Innovations on a Draft, before: title "Keep it private", "Only you can see this. Minting keeps your name on it — you can share or sell it later.", and the boxes "I confirm I am the rightful owner of this idea" and "Share to Innovations" to tick above the story box](docs/changelog/2026-12-15-share-mint-before.png) | ![The same mint after: title "Share to Innovations", "It goes on Innovations once you sign. A draft is minted first, so your name stays on it; it isn't for sale until you sell it.", only the ownership confirm, and the story box already open](docs/changelog/2026-12-15-share-mint-after.png) |
+
+---
+
+## CL-125 Creator journey: five stages that lead a Free creator to 1,000 AI credits
+
+**In the prototype:** 15 December 2026, updated 16 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Home (`/`), a small card in the hero's top-right corner that opens a panel; the phone app's AI tab (`/m/ai`), a pill in the top bar that opens the same panel in a bottom sheet. Also: the checkout (`?coupon=`), the project limit card (web Publish dialog and mint page, phone Publish sheet), the own profile (web and phone) and the Creator block of the user's own listings.
+
+A push from IDEEZA's side for Free users: five stages of three steps that lead a creator towards public work (Innovations shares, marketplace listings). Stages 1, 3 and 5 pay a prize. Sign-up's 150 credits plus the prizes 150, 200 and 500 make the 1,000 the card promises. Every feature of the app stays open to everyone; only the journey's own stages open in order. The steps never mention plans or upgrading: where a step meets Free's own limits, the app's limit card speaks.
+
+### What to build
+
+**Who sees it**
+
+- [ ] Only an account that started on Free. After a move to a paid plan it stays until every stage is settled, so a prize can still be claimed; then it goes away.
+- [ ] **Hide for 7 days** in the panel. Hidden, the card goes quiet (its ring only) and opening it offers **Show it again**.
+
+**The stages**
+
+| Stage | Name | Steps | Prize |
+| --- | --- | --- | --- |
+| 1 | First product | Build your first product · Share a project on Innovations · List a project, or give it to the community | 150 credits |
+| 2 | Ready to sell | Add a photo and a few lines about you · Write a business plan for a project · Comment on another creator's project | None: "No prize here. It opens Stage 3: 200 credits." |
+| 3 | Grow | Add a second product to a project · Share 2 projects on Innovations · List or give 2 projects | 200 credits, and no IDEEZA fee on your first sale |
+| 4 | Go further | Connect a project's products in a network · Ask a manufacturer for a quote · Add pictures of your own to a project's Media | None: "No prize here. It opens Stage 5: 500 credits." |
+| 5 | Creator | Add a third product to a project · Share 3 projects on Innovations · List or give 4 projects | 500 credits, and a Founding creator badge on your profile; a coupon the moment it opens |
+
+- [ ] No step names a project: any of the user's own projects counts. "A second/third product to a project" counts the project with the most finished products; a product counts once every piece of its build is ready.
+- [ ] "List or give" counts a project that is listed, paused, sold or given, or has a copy on sale. Keep private never counts. Free publishes 3 projects, so Stage 5's fourth listing meets Free's own limit card.
+- [ ] A project that has been reported (a report on the project or on one of its products) counts for neither sharing nor listing. Until there is moderation, a report is enough. While it keeps a step from being done, the stage says "{project} was reported, so it doesn't count here."
+- [ ] "Add a photo and a few lines about you" is done with a profile photo and either a Headline or About text. "Write a business plan for a project" is done once at least one section of a plan is written; a run where every section failed doesn't count.
+- [ ] Steps complete from what the user really does, never from a tick, and count in any order inside an open stage. The demo's planted projects, shares and bought projects never count.
+- [ ] A stage opens when every stage before it has its three steps done (not when a prize is claimed). A locked stage still shows its steps, greyed with a lock, and "Opens when Stage {n−1} is done." Work done earlier counts the moment its stage opens.
+- [ ] A stage that was already done when the journey first counted the account shows as "Done earlier", with no prize.
+- [ ] Stage 1's list starts with "Join IDEEZA", ticked and struck through. It is not one of the three steps the stage counts.
+
+**The card (web Home)**
+
+- [ ] In the hero's top-right corner from 1280 px; narrower, it takes its own line over the heading. A small dark card: a progress ring with a coins icon, "Earn 1,000 AI credits" and "Next: {the next step in a few words}" (e.g. "Next: List or give a project"), and a ›.
+- [ ] Before any prize is claimed it leads with all 1,000; after a claim it says what is left: "Earn 700 more AI credits".
+- [ ] When a prize waits: a gift icon, "150 AI credits are yours", "Stage 1 is done" and a white **Claim** in place of the ›.
+- [ ] Its border has one light running round it (a brighter ring and two lights while a prize waits). With reduced motion it stays still.
+
+**The panel**
+
+- [ ] Head: "Creator journey · Stage {n} of 5" and "1,000 AI credits · 150 already yours from sign-up". Then the path: the five stages as tabs on one line, evenly spaced (← → Home End move between them). Prize stages show their credits and number; Stages 2 and 4 a small mark and their number. The stage in view is spelled "Stage {n}" inside the only box on the path; hovering another stage lights its mark and number, never a second box. Done stages show a tick, locked stages a lock.
+- [ ] It opens on the stage the user is on. Body: "Stage {n} · {name}", what it gives, and on the right "Almost there: 1 step left", "{n} steps left", "Ready to claim", "Claimed", "Done earlier" or "Locked". Then the three steps (ticked and struck through when done; the next one with a gift icon, bold) and one button to the next step, or **Claim {n} credits**.
+- [ ] Under what a prize stage gives: "Credits last 12 months after you claim them." until it is claimed, then "Your {n} credits last until {date}." (e.g. "Your 150 credits last until 16 Dec 2027.").
+- [ ] A step about a project (add a product, share, list or give, business plan, quote, network, pictures) has the button **Choose a project**: it opens My projects, where the user picks any project, and never jumps into one project for them. One line under the button says what to do there: "Open a project, then Add a product.", "Open a project, then ⋯ › Share to Innovations.", "Open a project, then Publish, or Earn › Sell.", "Open a project, then Earn › Business plan.", "Open a project, then ⋯ › Send to manufacturing.", "Open a project, then its Network tab.", "Open a project, then its Media tab." With no project left that could move the step, the button is **Start a new idea** (it puts the cursor in Home's idea box).
+- [ ] The other buttons: Complete your profile opens Edit profile, a comment opens Innovations, Write your idea puts the cursor in Home's idea box.
+- [ ] **Claim** adds the credits at once and the head turns into "Stage {n} done · +{n} AI credits added" while the next stage opens below. Each prize is added once and lasts 12 months from the claim; prize credits are spent before Free's own, the soonest to run out first. Credit history names it "Creator journey · Stage {n}". Prizes claimed before this rule keep no end date.
+- [ ] The last claim (Stage 5) keeps the card and the panel on screen until its celebration is closed; meanwhile the card reads "All 5 stages done" and "The creator journey is complete". Then the journey goes away.
+- [ ] Foot: "Each stage opens the next. Every feature stays open." and **Hide for 7 days**. When the panel opens, the keyboard focus goes into it; Escape or a click outside closes it and puts the focus back on the card.
+
+**Phone app**
+
+- [ ] A smaller pill in the AI tab's top bar beside ⋯: the ring and "Earn 1,000" ("Claim 150" while a prize waits; hidden, the ring alone). It opens the same panel in a bottom sheet titled "Creator journey".
+- [ ] Steps whose screens are only on the website (business plan, quote, pictures) say so in place of a button: "… on the IDEEZA website, on a computer."
+- [ ] The share steps say "to your Feed": "Share a project to your Feed", "Share 2 projects to your Feed", "Share 3 projects to your Feed".
+- [ ] **Choose a project** opens the phone's My projects; its lines say "Open a project, then ⋯ › Share to Feed.", "Open a project, then Earn › Sell.", "Open a project, then Network."
+
+**Rewards besides credits**
+
+- [ ] **Stage 3, no IDEEZA fee on the first sale:** after the Stage 3 claim, the first sale of the user's own project keeps the whole price (the 2.5% IDEEZA fee is 0 for that one sale). After the claim Stage 3 says "Your next sale keeps the whole price: IDEEZA takes no fee from it.", and once used "Your first sale kept the whole price: no IDEEZA fee."
+- [ ] While it waits, every place that shows what a sale of the user's own project pays shows the next sale at 0%. The Each sale boxes read "IDEEZA fee (0%)" with the line "Your next sale keeps the whole price, a Creator journey prize. Sales after it pay 2.5%."; Sell copies' line under the price reads e.g. "You get all 0.05 ETH on your next sale, a Creator journey prize. After it, 0.04875 ETH per copy after the 2.5% IDEEZA fee."; an auction reads "You receive the whole winning bid". Web: the listing dialog, the mint's Review, the copies list and its edit, Sell copies, the project rail's live listing card. Phone: the listing form, the mint, a copy's edit, Sell copies, the Main NFT card.
+- [ ] A Buy now of the user's own listing takes it, as an auction close does.
+- [ ] **Stage 5, a coupon the moment it opens:** JOURNEY50, 50% off the first month of Tinkerer, billed monthly only, for 30 days from the day Stage 5 opened, once per account, one discount per order like every plan coupon. Before Stage 5 opens its panel says "When it opens, a coupon: 50% off your first month of Tinkerer."; once open, a coupon box with **Use it**, which opens the checkout with the code typed in. Once a Tinkerer plan has started, the box goes away (the coupon is for a first month).
+- [ ] When the welcome offer takes off as much as the coupon or more, the checkout keeps the welcome offer and says "Your welcome offer already saves as much ($x). One discount per order, so this coupon isn't added." ("more" when it saves more).
+- [ ] Stage 5 says "Needs room for 4 published projects. Free has 3." while the user's plan publishes fewer than 4. The plan's name and number follow the plan. It is a fact about the step: no button, no plan pitch.
+- [ ] While the coupon works, the project limit card names it: "+2 with Tinkerer", "Tinkerer gives you 5. Your coupon JOURNEY50 takes 50% off your first month of Tinkerer, until {date}." and the button **Update plan · 5 projects · first month 50% off** (to the checkout with the code).
+- [ ] **Stage 5 claimed, the badge:** "Founding creator" (a brand badge with an award icon) beside the name on the user's own profile (web and phone) and in the Creator block of their own listings.
+
+**Prototype only (nothing to build):** in the prototype a sale of your own project happens in your own browser only when you close an auction or buy your listing from another account here, so those are where the fee-free sale is taken. In the prototype a report is read from every account in the browser.
+
+### Design
+
+- Card and panel head on the app's gift surface (the welcome offer's violet stage); words in white at the DS opacities; prizes in the display font, extra bold. The running light on the card's border is the one approved glow in the app.
+- Panel: DS elevation, radius 2xl; the path's picked box is a glass box (white at the pressed opacity with the glass border); steps md (14 px); status and lines sm (12 px); the step button = DS Button primary, full width; Hide for 7 days = DS Link.
+- Phone: the panel inside the kit's bottom sheet.
+- Badge: DS Badge, tone brand, sm.
+
+### Screenshots — a new feature, so there is no before
+
+![Home with the Creator journey card in the top-right corner: coins ring, "Earn 1,000 AI credits", "Next: List or give a project" and ›, beside the heading "What will you build today?"](docs/changelog/2026-12-15-journey-card-after.png)
+
+![The panel open on Stage 1: head "Creator journey · Stage 1 of 5", "1,000 AI credits · 150 already yours from sign-up", the path 150 (Stage 1 in the box), 2, 200, 4, 500; body "Stage 1 · First product", "Almost there: 1 step left", "150 credits", "Credits last 12 months after you claim them.", Join IDEEZA, Build your first product and Share a project on Innovations ticked, "List a project, or give it to the community" next, button Choose a project with "Open a project, then Publish, or Earn › Sell." under it, Hide for 7 days](docs/changelog/2026-12-15-journey-stage1-after.png)
+
+![Stage 1 done: the card reads "150 AI credits are yours · Stage 1 is done" with a white Claim; the panel says Ready to claim, all four lines ticked, button Claim 150 credits](docs/changelog/2026-12-15-journey-claim-after.png)
+
+![After Claim: head "Stage 1 done · +150 AI credits added", Stage 1 ticked on the path and Stage 2 in the box; "Stage 2 · Ready to sell", "3 steps left", "No prize here. It opens Stage 3: 200 credits.", steps Add a photo and a few lines about you, Write a business plan for a project, Comment on another creator's project, button Complete your profile; the card now reads "Earn 700 more AI credits · Next: Complete your profile"](docs/changelog/2026-12-15-journey-claimed-after.png)
+
+![Stage 3 picked while locked: "Stage 3 · Grow", Locked, "200 credits, and no IDEEZA fee on your first sale", "Credits last 12 months after you claim them.", three greyed steps (Add a second product to a project, Share 2 projects on Innovations, List or give 2 projects) and "Opens when Stage 2 is done."](docs/changelog/2026-12-15-journey-stage3-after.png)
+
+![Stage 5 picked while locked: "Stage 5 · Creator", Locked, "500 credits, and a Founding creator badge on your profile", "Credits last 12 months after you claim them.", "When it opens, a coupon: 50% off your first month of Tinkerer.", steps Add a third product to a project, Share 3 projects on Innovations, List or give 4 projects, "Needs room for 4 published projects. Free has 3." and "Opens when Stage 4 is done."](docs/changelog/2026-12-15-journey-stage5-after.png)
+
+![Phone: the AI tab's pill "Earn 1,000" opened as a bottom sheet "Creator journey" with the same head and path; Stage 1's steps say "Share a project to your Feed"; button Choose a project with "Open a project, then Earn › Sell." under it, and Hide for 7 days](docs/changelog/2026-12-15-journey-phone-after.png)
+
+![A reported project: Stage 1 shows "2 steps left", Share a project on Innovations as the next step again and "Sleep Ring was reported, so it doesn't count here.", with the button Start a new idea](docs/changelog/2026-12-16-journey-reported-after.png)
+
+![Stage 3's fee-free sale waiting, in Sell physical copies of the whole project: Price 0.05 ETH with "You get all 0.05 ETH on your next sale, a Creator journey prize. After it, 0.04875 ETH per copy after the 2.5% IDEEZA fee." under it](docs/changelog/2026-12-16-journey-fee-free-line-after.png)
+
+---
+
+## CL-124 AI credits: a product costs 100 at Medium, and plans and packs follow
+
+**In the prototype:** 15 December 2026, updated 16 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Screen:** Every place that names AI credits: Settings › **Plan & pricing** (`/settings/plan`: plan cards, **Compare plans**, the FAQ; `?tab=credits`: the packs, **Custom amount**, **Credit alerts and limits**), the **Buy credits** dialog, the checkout, the AI workspace (`/ai/<id>`: the Start card, priced changes, Steps and costs), Home's and the phone AI tab's prices, the sidebar's Upgrade card, the website's **Pricing** page and the landing's **Start Free** section, Help (FAQ) and Tutorials. Web and phone.
+
+One credit is worth less than before, so a build costs a bigger number and every plan and pack gives a bigger number. Nobody's credits lose value: a balance saved before is read once at the new scale.
+
+### What to build
+
+**What AI work costs**
+
+- [ ] A whole product: **70**, **100** or **130** credits at Low, Medium or High quality. The pieces: 3D Module, PCB and Firmware 15, 25 or 35 each by quality; Schematic 15 and Assembly 10 at any quality; the BOM free; Optimize 15. Picking fewer pieces costs less, as before.
+- [ ] The first concept picture comes with the product's price. Every other picture (a refine, a regenerate) costs 15.
+- [ ] Every place that names a picture's price says 15: a suggested companion product ("Suggested · 15 credits each"), Refine and Regenerate, a concept change ("Each change costs 15 credits."), the FAQ ("A concept render (a first draft, a refine or a regenerate) uses 15 credits, …"), Tutorials, and the phone's concept screens.
+- [ ] With some credits left but fewer than a build needs, the line by the prompt reads "This needs 100 credits. You have 50." "You're out of credits." is said only at 0.
+- [ ] A change in the AI workspace is priced by the pieces it redoes, at the quality picked: a new look is 50 at Medium (the picture 15, the 3D Module 25, Assembly 10), a power change 50 (PCB 25, Schematic 15, Assembly 10, the BOM free).
+- [ ] Every sentence that names a build's price says "70, 100 or 130 credits per product, by its Quality". The phone AI tab: "100 credits a product at Medium quality. Nothing is charged until you press Start."
+- [ ] Free and unchanged: Try again on anything that didn't come out, publishing, listing, giving, videos, the passport and 3D printing.
+
+**What plans give**
+
+- [ ] **Free 150 AI credits, once** (still once in an account's life, never expiring). Tinkerer **500** a month, Builder **700** a month, Disruptor **1,500** a month. Plan prices, projects, exports and contributors stay as they are.
+- [ ] The plan cards ("AI credits: 150 once", "AI credits: 700 / month"), Compare plans' **AI credits** row, the FAQ answers, the website's Pricing page and the landing's Start Free cards ("150 AI credits to start, once. Paid plans add AI credits every month.") all read these numbers.
+- [ ] A new account starts with Free's 150 and nothing else (there is no separate starting balance any more).
+
+**What packs give**
+
+- [ ] Starter $5: **300** credits. Pro $10 (Most popular): **600 + 60** bonus = **660**. Power $20: **1,200 + 200** bonus = **1,400**. The Builder and Disruptor discounts on packs stay 15% and 25% (35% yearly).
+- [ ] Custom amount: **$0.03** a credit, from **100** credits up to 1,000,000.
+- [ ] A plan gives more for the same money than a pack (Tinkerer 500 for $8, Builder 700 for $10, Disruptor 1,500 for $20), and a custom amount costs the most.
+
+**Settings and alerts**
+
+- [ ] **Running low at** starts at **100** (one Medium product). The monthly limit and the Running low number go up to 1,250,000.
+- [ ] A balance, its history lines and the alert settings saved before this change are read once at ×12.5 (8 credits then = 100 now) and kept from then on. Amounts in dollars never change.
+- [ ] Redeem codes keep the credits they name (IDEEZA100 gives 100, now one Medium product).
+
+### Design
+
+- No new parts: the same credit chips, cards and lines with the new numbers.
+
+### Screenshots
+
+| Before | After |
+| --- | --- |
+| ![Before: Plan & pricing, Compare plans, AI credits row 10, 50, 300, 1,200; AI credits given Once, Monthly, Monthly, Monthly](docs/changelog/2026-12-15-credit-prices-plans-before.png) | ![After: the same table, AI credits row 150, 500, 700, 1,500; AI credits given Once, Monthly, Monthly, Monthly; published projects 3, 5, 20, 50 unchanged](docs/changelog/2026-12-15-credit-prices-plans-after.png) |
+| ![Before: Plan & pricing › Credits, Purchase AI credits, Starter $5 with 100 credits, Pro $10 with 180 + 20, Power $20 with 400 + 50](docs/changelog/2026-12-15-credit-prices-packs-before.png) | ![After: Purchase AI credits with Current balance 150 credits; Starter $5 Base credits 300, Total credit 300; Pro $10 Base 600, Bonus +60, Total 660; Power $20 Base 1,200, Bonus +200, Total 1,400](docs/changelog/2026-12-15-credit-prices-packs-after.png) |
+| ![Before, phone AI tab: "8 credits a product at Medium quality. Nothing is charged until you press Start."](docs/changelog/2026-12-15-credit-prices-phone-before.png) | ![After, phone AI tab: "100 credits a product at Medium quality. Nothing is charged until you press Start.", with the Earn 1,000 pill of CL-125 in the top bar](docs/changelog/2026-12-15-credit-prices-phone-after.png) |
 
 ---
 
@@ -989,6 +1685,8 @@ After:
 
 **In the prototype:** 10 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the AI tab's line is "100 credits a product at Medium quality." and the short-of-credits lines name the new prices. Build that from CL-124.
+
 **Screen:** the mobile app's AI tab (`/m/ai`) and every new idea's screen (`/m/ai/chat/<id>`); the full-screen piece viewer; the bar above the tabs, the AI tab's icon and the bell. Mobile app only. **Changes [CL-008](#cl-008-mobile-app-create-flow-the-image-first-the-3d-as-the-result)** (never built: build this one). Chats made before this keep their old screen.
 
 You type an idea; IDEEZA AI asks what it needs one question at a time, shows the plan, and after Start you can put the phone away. One screen reads as the conversation, top to bottom in time, and the results show as pictures of each piece. It is the same run as the website's AI workspace (CL-081 to CL-096): a run started on the phone opens on the web and the other way round. Nothing is edited by hand on the phone: "Edit on a computer" gives the run's web address.
@@ -1416,6 +2114,8 @@ Changes [CL-003](#cl-003-landing-page-the-way-into-ideeza)'s "Below 1280 px the 
 
 **In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): Start Free reads the new plan credits: "150 AI credits to start, once.", Tinkerer 500, Builder 700, Disruptor 1,500 a month. Build that from CL-124.
+
 **Screen:** the landing page (`/landing`, and `/` for anyone signed out): the hero, What You Can Do, Ownership & Monetization, Manufacturing Network, and two new sections, Start Free and Questions.
 
 Changes [CL-003](#cl-003-landing-page-the-way-into-ideeza)'s "**What You Can Do:** AI Design Generation · Engineer Mode · Digital Ownership; a slider with a pager on narrow screens", "**Ownership & Monetization:** Secure Digital Ownership · Sell on the Marketplace · Recurring Royalties" and "**Manufacturing Network:** four step tabs (Your Design · Prototype · Review & Approve · Production)", and adds to its hero (build this one where they differ). Before, the page described IDEEZA but showed little of it: an empty window under the hero and cards drawn as mock-ups. Now the page shows the real product, and one product, **Desk Companion Robot**, goes through every screen: its idea, its schematic, its board, its code, its 3D Module, its listing, its NFTs and its manufacturing.
@@ -1542,6 +2242,8 @@ Tablet and phone layouts of these sections: [CL-099](#cl-099-website-tablet-and-
 ## CL-097 Website: share previews, robots and sitemap, a public Pricing page, a not-found page
 
 **In the prototype:** 9 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the Pricing page reads the new plan credits: Free 150 once, Tinkerer 500, Builder 700, Disruptor 1,500 a month. Build that from CL-124.
 
 **Screen:** the share preview of every page; `/pricing`; any address that is no page of IDEEZA (for example `/landing-x`); `/robots.txt` and `/sitemap.xml`; Sign up and Sign in (where they take you back to).
 
@@ -2288,6 +2990,8 @@ The new Banner and Text Area in the AI workspace: the question card (info) and t
 
 **In the prototype:** 6 December 2026 · **Jira:** Not created yet · **Production:** Not started
 
+**Changed by [CL-126](#cl-126-share-a-draft-the-mint-is-titled-for-sharing-and-it-needs-room-in-the-plan)** (15 December 2026): sharing a Draft mints it, so it meets the same project limit card. The phone's mint screen now checks the plan for a Draft too, whichever way it was opened. Build that from CL-126.
+
 **Screen:** Home (**Generate with AI**, **Build manually**), the AI workspace's **Save** ([CL-081](#cl-081-ai-workspace-one-page-from-your-idea-to-a-built-product)), a project's **Publish** dialog and its mint page, **My projects**, **Settings › Plan & pricing**. This changes [CL-034](#cl-034-projects-per-plan-a-new-project-waits-until-theres-room) (where the plan's projects are checked) and [CL-043](#cl-043-the-project-question-after-an-ai-idea-several-products-start-a-new-project) (the project question moves from after the idea to Save). Neither was built: build this one.
 
 Every project starts as a draft. An idea is drawn and built straight away, the project is chosen when it is saved, and a project counts toward the plan only once it is published. Drafts have their own, larger room.
@@ -2359,6 +3063,8 @@ A new feature, so there is no before.
 ## CL-081 AI workspace: one page from your idea to a built product
 
 **In the prototype:** 6 December 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): a whole product costs 70, 100 or 130 credits by quality, the first picture included; a change is priced by the pieces it redoes (a new look 50 at Medium). Build that from CL-124.
 
 **Changed by [CL-084](#cl-084-ai-workspace-the-piece-tabs-in-the-top-bar-and-the-piece-filling-the-canvas) to [CL-091](#cl-091-ai-workspace-pieces-take-shape-on-the-canvas-one-frame-per-picture-a-thin-progress-line)** (9 December 2026): the pieces are tabs in the top bar (Schematic · PCB · 3D Module · Concept · BOM · Firmware), the right rail moves into one drawer, each piece has its own canvas (Edit manually, real drawings, the design check, views and materials, the firmware project), IDEEZA AI asks what the idea needs before it draws, a part picked in a view goes to the chat only with Add to chat, and Try again carries no "Free" tag. It was never built: where they differ, build those.
 
@@ -4984,6 +5690,8 @@ A fix to pages that were never built, so there is no before.
 
 **In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
 
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): Running low starts at 100 credits. Build that from CL-124.
+
 **Screen:** Settings (`/settings`). Web.
 
 Settings opens on whose settings these are, with the search right there, and then four short cards that say where the maker stands, each with the one thing to do there.
@@ -5094,6 +5802,8 @@ A new feature, so there is no before.
 ## CL-045 Small web fixes found while matching the phone
 
 **In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the build price words now say 70, 100 or 130 credits per product, by its Quality. Build that from CL-124.
 
 **Screen:** the AI chat's concept canvas (its **Network** section); Settings › **Get paid** (`/settings/get-paid`), its **Withdraw** dialog and the statement download; the words about build prices in Help (FAQ), Tutorials, **Buy credits** and the Plan & pricing FAQ; the **Tour Guide**. Web.
 
@@ -5227,6 +5937,8 @@ A change to a question that was never built (CL-034 has no ticket yet: build thi
 ## CL-042 The Free plan's AI credits come once
 
 **In the prototype:** 24 November 2026 · **Jira:** not created yet · **Production:** Not started
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): Free's once-only AI credits are now 150, and a new account has no other starting balance. Build that from CL-124.
 
 **Screen:** Settings › **Plan & pricing** (`/settings/plan`: the plan cards, **Compare plans**, the FAQ), the sidebar's **Upgrade** card, the *You're out of credits* line (Home and the concept chat), the bell's notices, Help and Tutorials. In the mobile app: Profile › Plan & pricing row, **Current credit** (`/m/plans/credits`), **Compare plans**, Plans and Billing. This changes [CL-032](#cl-032-upgrade-nudges-the-next-plan-shown-where-a-maker-runs-short).
 
@@ -5784,6 +6496,10 @@ A new feature, so there is no before.
 
 **In the prototype:** 18 November 2026 · **Jira:** Not created yet · **Production:** Not started
 
+**Changed by [CL-125](#cl-125-creator-journey-five-stages-that-lead-a-free-creator-to-1000-ai-credits)** (15 December 2026): while a Free user's journey coupon JOURNEY50 works, the limit card offers Tinkerer with it: "+2 with Tinkerer", the coupon line and **Update plan · 5 projects · first month 50% off**. Build that from CL-125.
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the lines name the new credits: Builder 700 AI credits a month, Disruptor 1,500. Build that from CL-124.
+
 **Changed by [CL-082](#cl-082-drafts-you-pick-the-project-when-you-save-and-it-counts-toward-your-plan-only-once-its-published)** (6 December 2026): a project counts toward the plan only once it is published; the build and Save never check it, and the plan card shows in the Publish dialog and on the mint page instead. Drafts have their own room (twice the projects). It was never built: build CL-082.
 
 **Changed by [CL-043](#cl-043-the-project-question-after-an-ai-idea-several-products-start-a-new-project)** (24 November 2026): several products always start a new project (the question asks only its name, and the build gate offers no *Use a project I have* for them); one product picks between two radio cards, **New project** and **A project I have**. Build the project question from CL-043; the plan's card stays as here.
@@ -5882,6 +6598,8 @@ Every plan comes with a number of projects: Free 3, Tinkerer 5, Builder 20, Disr
 
 **In the prototype:** 18 November 2026 · **Jira:** Not created yet · **Production:** Not started
 
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the packs are now Starter 300, Pro 600 + 60 bonus = 660 and Power 1,200 + 200 bonus = 1,400; a custom amount is $0.03 a credit, from 100. Build that from CL-124.
+
 **Screen:** Settings › Plan & pricing › **Credits** (`/settings/plan?tab=credits`), the **Buy credits** dialog, the pack checkout (`/settings/plan/checkout?pack=pro`), and every other place that lists the packs (web; the phone app reads the same list).
 
 The packs gave more credits for the money than the plans did: Pro was 550 credits for $10, while the $10 Builder plan gives 300 a month, so "get a plan for more credits" wasn't true. The owner decided (upgrade plan, 8 November 2026) that Builder and Disruptor are always the better buy per credit. The pack prices stay the same; Pro and Power now give fewer credits.
@@ -5937,6 +6655,8 @@ The packs gave more credits for the money than the plans did: Pro was 550 credit
 ## CL-032 Upgrade nudges: the next plan, shown where a maker runs short
 
 **In the prototype:** 18 November 2026 · **Jira:** Not created yet · **Production:** Not started
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the numbers follow the new credit prices: Builder 700 AI credits a month, Disruptor 1,500, Running low at 100 by default, one concept picture 15. Build that from CL-124.
 
 **Changed by [CL-059](#cl-059-project-contributors-who-has-access-with-which-role-and-modules)** (29 November 2026): the project's **Team** tab is the **Contributors** tab (`?tab=team` still opens it), and the plan's contributors note sits under its table. It was never built: build CL-059.
 
@@ -7556,6 +8276,8 @@ cards (18542:22943).
 
 **In the prototype:** 5 November 2026 · **Jira:** [PR-9062](https://ideeza.atlassian.net/browse/PR-9062) · **Production:** Ready for development
 
+**Changed by [CL-125](#cl-125-creator-journey-five-stages-that-lead-a-free-creator-to-1000-ai-credits)** (15 December 2026): a coupon can be limited to monthly billing (JOURNEY50 is), and the checkout opens with a code typed in from `?coupon=`. Build that from CL-125.
+
 **Screen:** Settings › Plan & pricing › Checkout (`/settings/plan/checkout?plan=…&cycle=…`),
 the invoice and Billing history. From the User Panel V2 Figma, ✅ Pricing ›
 Upgrade Package flow: *Have a Coupon?*, *Coupon active*, *Coupon Invalid*, *Coupon Applied*.
@@ -7640,6 +8362,8 @@ Upgrade Package flow: *Have a Coupon?*, *Coupon active*, *Coupon Invalid*, *Coup
 ## CL-004 Welcome offer: 50% off the first payment, for 12 hours
 
 **In the prototype:** 4 November 2026 · **Jira:** [PR-9013](https://ideeza.atlassian.net/browse/PR-9013) · **Production:** Ready for development
+
+**Changed by [CL-124](#cl-124-ai-credits-a-product-costs-100-at-medium-and-plans-and-packs-follow)** (15 December 2026): the plans' AI credits a month are now Tinkerer 500, Builder 700 and Disruptor 1,500. Build that from CL-124.
 
 **Screen:** Home (a pop-up after the Welcome), the sidebar's Upgrade card,
 Settings › Plan & pricing (`/settings/plan`), Checkout and the invoice.

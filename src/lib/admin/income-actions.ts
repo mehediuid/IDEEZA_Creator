@@ -15,7 +15,7 @@
 //
 // Relative imports only (node:test loads this).
 
-import type { DayKey, DayRange } from "../blog/date-range";
+import { dayKey, type DayKey, type DayRange } from "../blog/date-range";
 import { CASHBACK_ACCOUNT } from "./accounts";
 import { CASH } from "./finance-data";
 import {
@@ -27,6 +27,8 @@ import {
   TX_STATUS_WORD,
   personOf,
   providerOf,
+  rowById,
+  sumsIn,
   type IncomeSource,
   type IncomeTx,
   type PayKind,
@@ -306,6 +308,21 @@ export function filterTx(rows: readonly ShownTx[], f: TxFilters): ShownTx[] {
 }
 
 // ── Totals a page shows ──────────────────────────────────────────────────────
+
+/** What an admin refunded on Income Sources on the days of a range, in cents: the Journal records a refund on
+ *  the day it is made, so that is the day a source earned less. */
+export function refundedIn(source: IncomeSource, r: DayRange, today: DayKey, s: IncomeStore | null): number {
+  let cents = 0;
+  for (const [id, x] of Object.entries(s?.refunds ?? {})) {
+    const day = dayKey(x.at);
+    if (day < r.from || day > r.to) continue;
+    const row = rowById(id, today);
+    if (row?.source === source) cents += row.amount;
+  }
+  return cents;
+}
+/** What a source earned over a range less those refunds, in cents: Finance Analytics' revenue from it. */
+export const earningIn = (source: IncomeSource, r: DayRange, today: DayKey, s: IncomeStore | null) => sumsIn(source, r, today).earning - refundedIn(source, r, today, s);
 
 /** What the shown rows add up to: kept, given back, failed, how many of each. */
 export function totalsOf(rows: readonly ShownTx[]) {

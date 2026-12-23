@@ -27,15 +27,18 @@ import {
 } from "@/lib/admin/admin-account";
 import { postsOf } from "@/lib/admin/investor-news";
 import { sendsOf } from "@/lib/admin/documents";
+import { INVESTOR_DOCS_KEY, investorDocsStoreOf, investorSendsOf, type InvestorType } from "@/lib/admin/investor-documents";
 import { dayWords, momentWords } from "@/lib/admin/journal";
 import { resizePhoto } from "@/lib/people/photo-store";
 import { useAdminBlog } from "../blog/use-admin-blog";
-import { useAdminDocuments } from "../documents/use-admin-documents";
+import { documentsStore, useAdminDocuments } from "../documents/use-admin-documents";
 import { useJournal } from "../finance/journal/use-journal";
-import { useNow } from "../members/use-members";
+import { useNow, useToday } from "../members/use-members";
 import { useAdminNews } from "../news/use-admin-news";
 import { AccountField, DialogFoot, STORAGE_FULL, TAP } from "./account-parts";
 import { useAdminAccount } from "./use-admin-account";
+
+const useInvestorDocuments = documentsStore<InvestorType>(INVESTOR_DOCS_KEY, investorDocsStoreOf);
 
 export function AdminProfilePage() {
   return (
@@ -52,11 +55,13 @@ function useActivity(): AdminAct[] | null {
   const blog = useAdminBlog();
   const news = useAdminNews();
   const documents = useAdminDocuments();
+  const investorDocuments = useInvestorDocuments();
+  const today = useToday();
   const now = useNow();
   return React.useMemo(() => {
-    if (!journal.entries || !blog.rows || !news.store || !documents.store || now === null) return null;
-    return activityOf({ journal: journal.entries, blogs: blog.rows, news: postsOf(news.store), sends: sendsOf(documents.store) }, now);
-  }, [journal.entries, blog.rows, news.store, documents.store, now]);
+    if (!journal.entries || !blog.rows || !news.store || !documents.store || !investorDocuments.store || !today || now === null) return null;
+    return activityOf({ journal: journal.entries, blogs: blog.rows, news: postsOf(news.store), sends: sendsOf(documents.store), investorSends: investorSendsOf(investorDocuments.store, today) }, now);
+  }, [journal.entries, blog.rows, news.store, documents.store, investorDocuments.store, today, now]);
 }
 
 const COLUMNS: readonly Column<AdminAct>[] = [

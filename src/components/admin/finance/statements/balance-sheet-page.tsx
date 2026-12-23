@@ -283,7 +283,7 @@ function Section({
             const total = l.kind === "total";
             return (
               <tr key={`t-${k}-${l.label}`} className={cn("border-0 border-t border-solid border-border-strong", total && "bg-bg-subtle")}>
-                <th scope="row" className={cn(STICKY, "whitespace-normal px-6 py-4 font-semibold text-text-primary", total ? "bg-bg-subtle" : "bg-bg-page")}>
+                <th scope="row" className={cn(STICKY, "whitespace-normal px-3 py-4 md:px-6 font-semibold text-text-primary", total ? "bg-bg-subtle" : "bg-bg-page")}>
                   {l.label}
                 </th>
                 {cellsOf(l, { bold: true })}
@@ -292,7 +292,7 @@ function Section({
           })}
           {lines.length === 0 && (
             <tr>
-              <td colSpan={span + 1} className="px-6 py-4 text-text-tertiary">
+              <td colSpan={span + 1} className="px-3 py-4 md:px-6 text-text-tertiary">
                 Nothing here for these dates.
               </td>
             </tr>

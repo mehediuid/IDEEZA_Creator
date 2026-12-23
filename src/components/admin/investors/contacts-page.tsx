@@ -13,6 +13,8 @@
 // lib/admin/investor-contacts.ts.
 
 import * as React from "react";
+import { investorTotalsOf } from "@/lib/admin/investors-data";
+import { sampleWords } from "@/lib/admin/words";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MoreVerticalIcon, PlusSignIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/dashboard/icon";
@@ -41,6 +43,9 @@ import {
   roundName,
   roundsOpenedBy,
   roundsWords,
+  draftBookOf,
+  investorBookOf,
+  EMPTY_CONTACTS,
   sampleRecordsOf,
   shareTypesWords,
   withDeleted,
@@ -191,7 +196,7 @@ function AddButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-const META = <Badge tone="neutral">Sample investors</Badge>;
+const metaOf = (words = "Sample investors") => <Badge tone="neutral">{words}</Badge>;
 
 /** The drawer open: a new investor, or a change to one. */
 type Editing = { id: string | null; form: ContactForm };
@@ -215,8 +220,9 @@ function Contacts() {
   const shown = React.useMemo(() => filterContacts(rows, filters), [rows, filters]);
   const { page, setPage, pageCount, pageRows } = usePaged(shown, `${filters.q}|${filters.round}|${filters.share}`);
 
-  const header = <PageHeader title={CONTACT_TITLE} meta={META} actions={<AddButton onClick={() => setEditing({ id: null, form: EMPTY_CONTACT_FORM })} />} />;
   if (!store || !today) return <Loading />;
+  const sample = sampleWords(rows.length, "investors", investorTotalsOf(today, investorBookOf(store, today)).total);
+  const header = <PageHeader title={CONTACT_TITLE} meta={metaOf(sample)} actions={<AddButton onClick={() => setEditing({ id: null, form: EMPTY_CONTACT_FORM })} />} />;
 
   const details = address.id ? contactById(rows, address.id) : null;
   const othersThan = (id: string | null) => rows.filter((c) => c.id !== id).map((c) => ({ email: c.email, name: c.name }));
@@ -312,6 +318,7 @@ function Contacts() {
           submitWords={editing.id ? "Save changes" : "Add investor"}
           initial={editing.form}
           today={today}
+          draftBook={(form) => draftBookOf(store ?? EMPTY_CONTACTS, editing.id, form, today)}
           others={othersThan(editing.id)}
           onSave={onSave}
           onClose={() => setEditing(null)}
@@ -378,7 +385,7 @@ function Toolbar({ filters, onFilters, today }: { filters: ContactFilters; onFil
 function Loading() {
   return (
     <>
-      <PageHeader title={CONTACT_TITLE} meta={META} />
+      <PageHeader title={CONTACT_TITLE} meta={metaOf()} />
       <div aria-busy="true" aria-label="Loading investors" className="flex flex-col gap-8">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <Skeleton className="h-[40px] w-full max-w-[320px] rounded-lg" />

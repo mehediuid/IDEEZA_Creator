@@ -11,14 +11,19 @@
 //    dot while one is rejected and waiting to be sent again. With every paper approved they're Active: a
 //    monthly-paid member joins Payroll from their joining day. A joining day that passes before that
 //    happens leaves the invitation Expired (Edit sets a new day).
-//  - Sample new members move by themselves in this browser: someone invited here opens the invitation a
+//  - The samples were invited in the two weeks before SAMPLE_ANCHOR and keep their joining days: as the days
+//    pass, the ones never approved read Expired.
+//  - Someone who becomes Active keeps what they gave while onboarding (hiredFactsOf): their e-mail, crafts,
+//    country, employee type, permissions, payout method and the papers they ticked.
+//  - New members move by themselves in this browser: someone invited here opens the invitation a
 //    minute later, has sent everything three minutes after the invitation, and sends a rejected paper again
 //    two minutes after the rejection.
 // Relative imports only (node:test loads this).
 
-import { addDays, isDayKey, type DayKey } from "../blog/date-range";
+import { addDays, dateOf, dayKey, isDayKey, type DayKey } from "../blog/date-range";
 import { unit } from "./dashboard-data";
 import { ADMIN, EMPLOYEES, SUPER_ADMIN, SUPER_TECHNICIAN, TECHNICIAN, monthKeyOf, type Employee, type Role, type SalaryEdit } from "./payroll";
+import { SAMPLE_ANCHOR } from "./sample-day";
 import { isRoleType, type Craft, type RoleType } from "./staff";
 
 // ── Papers ───────────────────────────────────────────────────────────────────
@@ -181,7 +186,7 @@ const PAYOUT_SAMPLE = (holder: string, i: number): Payout => ({
 
 /** New members on their way in (people who don't work here yet: not on Payroll). */
 const SAMPLE_PEOPLE: readonly [string, string, RoleType, string, string[], number, number | null, number | null, boolean][] = [
-  // first, last, role type, designation, departments, joining in (days from today), opened after, sent after (minutes; null: not yet), trial
+  // first, last, role type, designation, departments, joining in (days from SAMPLE_ANCHOR), opened after, sent after (minutes; null: not yet), trial
   ["Tanzila", "Haque", "technician", "Technician", ["PCB"], 12, null, null, false],
   ["Rakibul", "Hasan", "technician", "Technician", ["Code", "3D Module"], 19, null, null, true],
   ["Mehjabin", "Chowdhury", "employee", "Frontend Developer", ["Frontend Development"], 26, 10, null, false],
@@ -194,14 +199,17 @@ const SAMPLE_PEOPLE: readonly [string, string, RoleType, string, string[], numbe
   ["Rezaul", "Islam", "technician", "Technician", ["PCB"], -6, null, null, false],
 ];
 
-/** The samples as of a day: invited over the last two weeks, joining in the coming weeks (one already
- *  passed). Ids NEW-0001 on. */
-export function sampleCandidatesOf(today: DayKey, todayStart: number): Candidate[] {
-  return SAMPLE_PEOPLE.map(([firstName, lastName, roleType, designation, departments, joinIn, opened, sent, trial], i) => {
+export const SAMPLE_CANDIDATE_COUNT = SAMPLE_PEOPLE.length;
+
+/** The samples invited by a day: over the two weeks before SAMPLE_ANCHOR, joining in the weeks after it (one
+ *  already passed). Ids NEW-0001 on. */
+export function sampleCandidatesOf(today: DayKey): Candidate[] {
+  const anchorStart = dateOf(SAMPLE_ANCHOR).getTime();
+  const all = SAMPLE_PEOPLE.map(([firstName, lastName, roleType, designation, departments, joinIn, opened, sent, trial], i): Candidate => {
     const id = `NEW-${String(i + 1).padStart(4, "0")}`;
     const daysAgo = 3 + Math.floor(unit(`invited:${id}`) * 12);
-    const invitedAt = todayStart - daysAgo * 86_400_000 + (9 * 60 + Math.floor(unit(`invited-at:${id}`) * 300)) * MINUTE;
-    const joining = addDays(today, joinIn);
+    const invitedAt = anchorStart - daysAgo * 86_400_000 + (9 * 60 + Math.floor(unit(`invited-at:${id}`) * 300)) * MINUTE;
+    const joining = addDays(SAMPLE_ANCHOR, joinIn);
     const name = `${firstName} ${lastName}`;
     return {
       id,
@@ -234,6 +242,7 @@ export function sampleCandidatesOf(today: DayKey, todayStart: number): Candidate
       payout: PAYOUT_SAMPLE(name, i),
     };
   });
+  return all.filter((c) => dayKey(c.invitedAt) <= today);
 }
 
 /** Sample decisions already made on the samples (some papers approved, one rejected). */
@@ -259,7 +268,18 @@ export function sampleDecisionsOf(candidates: Candidate[]): Record<string, Decis
 
 // ── The record (this browser) ────────────────────────────────────────────────
 
-export type MemberEdit = { name?: string; email?: string; employeeType?: EmployeeType; paidType?: PaidType; country?: string; crafts?: Craft[] };
+/** What someone hired here signed while onboarding: the papers ticked for them, and the days. */
+export type HiredPapers = { trial: boolean; ip: boolean; dpa: boolean; sla: boolean; invitedOn: DayKey; sentOn: DayKey };
+export type MemberEdit = {
+  name?: string;
+  email?: string;
+  employeeType?: EmployeeType;
+  paidType?: PaidType;
+  country?: string;
+  crafts?: Craft[];
+  payout?: PayoutMethod;
+  papers?: HiredPapers;
+};
 
 export type MembersStore = {
   v: 1;
@@ -269,6 +289,8 @@ export type MembersStore = {
   decisions: Record<string, Decision>;
   /** Staff the admin deactivated (from a day), took off the list, edited, and gave their own permissions. */
   deactivated: Record<string, DayKey>;
+  /** The days someone was deactivated before being activated again. */
+  paused: Record<string, { from: DayKey; to: DayKey }[]>;
   deleted: Record<string, DayKey>;
   edits: Record<string, MemberEdit>;
   permissions: Record<string, string[]>;
@@ -285,6 +307,7 @@ export const EMPTY_MEMBERS: MembersStore = {
   candidateDeleted: [],
   decisions: {},
   deactivated: {},
+  paused: {},
   deleted: {},
   edits: {},
   permissions: {},
@@ -324,9 +347,10 @@ export function membersStoreOf(raw: unknown): MembersStore {
     candidateDeleted: strList(raw.candidateDeleted),
     decisions: recordOf(raw.decisions, isDecision),
     deactivated: recordOf(raw.deactivated, isDayKey),
+    paused: recordOf(raw.paused, (x): x is { from: DayKey; to: DayKey }[] => Array.isArray(x) && x.every((p) => isObj(p) && isDayKey(p.from) && isDayKey(p.to))),
     deleted: recordOf(raw.deleted, isDayKey),
     edits: recordOf(raw.edits, isEdit),
-    permissions: recordOf(raw.permissions, (x): x is string[] => Array.isArray(x) && x.every(isStr)),
+    permissions: Object.fromEntries(Object.entries(recordOf(raw.permissions, (x): x is string[] => Array.isArray(x) && x.every(isStr))).map(([id, list]) => [id, keysNow(list)])),
     hired: recordOf(raw.hired, isStr),
     seq: isNum(raw.seq) ? raw.seq : 0,
   };
@@ -347,14 +371,46 @@ export const withCandidateEdit = (s: MembersStore, c: Candidate): MembersStore =
 export const withoutCandidate = (s: MembersStore, id: string): MembersStore => ({ ...s, candidateDeleted: [...s.candidateDeleted, id] });
 export const withDecision = (s: MembersStore, key: string, d: Decision): MembersStore => ({ ...s, decisions: { ...s.decisions, [key]: d } });
 export const withDeactivated = (s: MembersStore, id: string, day: DayKey): MembersStore => ({ ...s, deactivated: { ...s.deactivated, [id]: day } });
-export function withActivated(s: MembersStore, id: string): MembersStore {
+/** Active again from today: the days they were deactivated stay untracked. */
+export function withActivated(s: MembersStore, id: string, today: DayKey): MembersStore {
   const rest = { ...s.deactivated };
+  const from = rest[id];
   delete rest[id];
-  return { ...s, deactivated: rest };
+  const paused = from && from < today ? { ...s.paused, [id]: [...(s.paused[id] ?? []), { from, to: addDays(today, -1) }] } : s.paused;
+  return { ...s, deactivated: rest, paused };
+}
+/** The days each person was, or is, deactivated. */
+export function pausesOf(s: MembersStore): Record<string, { from: DayKey; to: DayKey | null }[]> {
+  const out: Record<string, { from: DayKey; to: DayKey | null }[]> = { ...s.paused };
+  for (const [id, from] of Object.entries(s.deactivated)) out[id] = [...(out[id] ?? []), { from, to: null }];
+  return out;
 }
 export const withDeleted = (s: MembersStore, id: string, day: DayKey): MembersStore => ({ ...s, deleted: { ...s.deleted, [id]: day } });
 export const withMemberEdit = (s: MembersStore, id: string, e: MemberEdit): MembersStore => ({ ...s, edits: { ...s.edits, [id]: { ...s.edits[id], ...e } } });
 export const withPermissions = (s: MembersStore, id: string, list: string[]): MembersStore => ({ ...s, permissions: { ...s.permissions, [id]: list } });
+/** What a new member's record carries over to their staff record when they're hired. */
+export function hiredFactsOf(c: Candidate): MemberEdit {
+  const crafts = craftsOfDepartments(c.departments);
+  return {
+    email: c.email,
+    employeeType: c.employeeType,
+    paidType: c.paidType,
+    country: c.country,
+    ...(crafts.length ? { crafts } : {}),
+    payout: c.payout.method,
+    papers: {
+      trial: !!c.papers.trial,
+      ip: c.papers.ip,
+      dpa: c.papers.dataProcessing,
+      sla: c.papers.serviceLevel,
+      invitedOn: dayKey(c.invitedAt),
+      sentOn: dayKey(c.invitedAt + (c.sentAfter ?? 3) * MINUTE),
+    },
+  };
+}
+/** They're on Payroll now, as `employee`, with what they gave while onboarding. */
+export const withHiredFacts = (s: MembersStore, c: Candidate, employee: string): MembersStore =>
+  withPermissions(withMemberEdit(withHired(s, c.id, employee), employee, hiredFactsOf(c)), employee, [...c.permissions]);
 export const withHired = (s: MembersStore, candidate: string, employee: string): MembersStore => ({ ...s, hired: { ...s.hired, [candidate]: employee } });
 
 // ── The list ─────────────────────────────────────────────────────────────────
@@ -460,23 +516,26 @@ export const ADDITIONAL_PERMISSIONS: Record<"super-technician" | "technician", r
   ],
 };
 
-/** An Admin's permissions: one group per side-menu group, each page (and a parent with its pages). */
-export const ADMIN_PERMISSIONS: readonly PermissionGroup[] = [
-  { label: "Users Permission", items: [{ name: "Analytics" }, { name: "User Management" }] },
-  {
-    label: "Finance Permission",
-    items: [
-      { name: "Finance", children: ["Journal", "Profit & Loss", "Balance Sheet", "Trial Balance", "Chart of Accounts", "Payers & Payees"] },
-      { name: "Income Sources", children: ["Report", "Subscriptions", "Premium Parts", "Service Providers", "AI Credits"] },
-      { name: "Payroll", children: ["Payroll", "Incr & Promotion", "Employee Salaries"] },
-    ],
-  },
-  { label: "NFT Marketplace Permission", items: [{ name: "Marketplace" }, { name: "Purchase History" }] },
-  { label: "Blockchain Network Permission", items: [{ name: "Blockchain Network" }, { name: "Collections" }] },
-  { label: "Tokens Permission", items: [{ name: "Tokens", children: ["Analytics", "$IDZ Token", "ICO", "Private Sale", "Airdrop", "ICO Refer", "Stake", "Team & Advisors"] }] },
-  { label: "Members Manage Permission", items: [{ name: "Member Manage", children: ["Analytics", "Members", "Teams", "Tasks", "Projects", "Live Activity", "Time & Activity", "Apps & URL", "Leave Request", "Settings"] }] },
-  { label: "Messages Permission", items: [{ name: "Messages" }] },
-];
+/** A row of the side menu, as components/admin/nav.ts has it. */
+export type NavRow = { label: string; children?: readonly NavRow[] };
+/** The groups the Figma draws as one parent over their pages, by the parent's name. */
+const PARENT_OF: Record<string, string> = { Finance: "Finance", Tokens: "Tokens", "Members Manage": "Member Manage" };
+/** An Admin's permissions, made from the side menu so the two never differ: one group per menu group, each
+ *  page (and a parent with its pages), and one per page that stands alone. */
+export function adminPermissionsOf(nav: readonly NavRow[]): PermissionGroup[] {
+  return nav.map((row) => {
+    const label = `${row.label} Permission`;
+    if (!row.children) return { label, items: [{ name: row.label }] };
+    const pages = row.children.filter((c) => !c.children).map((c) => c.label);
+    const parents = row.children.flatMap((c) => (c.children ? [{ name: c.label, children: c.children.map((x) => x.label) }] : []));
+    const parent = PARENT_OF[row.label];
+    return { label, items: [...(parent ? [{ name: parent, children: pages }] : pages.map((name) => ({ name }))), ...parents] };
+  });
+}
+
+/** Keys kept before the list followed the menu's words. */
+const RENAMED: Record<string, string> = { "Users Permission › Analytics": "Users Permission › User Analytics" };
+const keysNow = (list: string[]) => list.map((k) => RENAMED[k] ?? k);
 
 /** A permission's key in a list ("Finance › Journal"): the same page name can sit in several groups. */
 export const permissionKey = (group: string, name: string, parent?: string) => [group, parent, name].filter(Boolean).join(" › ");

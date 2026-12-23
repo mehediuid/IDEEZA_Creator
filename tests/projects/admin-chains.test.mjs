@@ -96,10 +96,14 @@ test("CHAIN-3 networks: create, edit, Inactive, delete and Undo are round trips 
   assert.deepEqual(C.networksStoreOf("nonsense"), C.EMPTY_NETWORKS);
 });
 
-test("CHAIN-4 the IDEEZA token on a network: IDZ, the creator side's contract on its own two networks", () => {
+test("CHAIN-4 the IDEEZA token on a network: $IDZ Token's coin there, none where it has no coin", async () => {
+  const T = await import("../../.tmp-test/lib/admin/tokens.js");
+  const coins = T.coinsOf(T.EMPTY_COINS);
   const rows = C.networksOf(C.EMPTY_NETWORKS);
   for (const n of rows) {
-    const [t] = C.ideezaTokensOf(n);
+    const [t] = C.ideezaTokensOf(n, coins);
+    assert.equal(t?.contract, coins.find((c) => c.networkId === n.id)?.contract, n.name);
+    if (!t) continue;
     assert.equal(t.symbol, "IDZ");
     assert.match(t.contract, C.ADDRESS_RE);
     assert.ok(t.link.startsWith(n.explorer.url) && t.link.endsWith(t.contract));
@@ -120,7 +124,7 @@ test("CHAIN-5 the sample collections: on known networks, Presell ones hold the U
     assert.deepEqual(C.collectionProblemsOf(C.draftOfCollection(c), cols, c.id), {}, c.name);
   }
   const counts = C.projectCountsOf(TODAY);
-  assert.ok((counts.get("IDEEZA Creators") ?? 0) > 0, "every Innovations sample mints into IDEEZA Creators");
+  assert.ok((counts.get("ideeza-creators") ?? 0) > 0, "every Innovations sample mints into IDEEZA Creators");
   const utility = P.utilityOf(P.utilityStoreOf(null));
   for (const u of utility) assert.equal(C.collectionById(cols, u.collectionId)?.type, "presell", u.name);
 });

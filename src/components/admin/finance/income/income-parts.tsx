@@ -109,7 +109,7 @@ export const personCellOf = (id: number) => <PersonCell person={personOf(id)} />
 /** "VISA •••• 4567" · "PayPal ma***@example.com" · "USDT 0x3f2a…9b1c". */
 export function MethodText({ m }: { m: PayMethod }) {
   return (
-    <span className="inline-flex min-w-0 items-center gap-3 whitespace-nowrap">
+    <span className="inline-flex min-w-0 max-w-full items-center gap-3 whitespace-nowrap">
       <span className="rounded-sm border border-border px-2 text-xs font-semibold leading-xs text-text-secondary">{PAY_KIND_WORD[m.kind]}</span>
       <span className="truncate tabular-nums text-text-primary">{m.words}</span>
     </span>

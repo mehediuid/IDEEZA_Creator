@@ -6,8 +6,11 @@
 // cancel an invitation nobody has taken up.
 //
 // Prototype only: the people are samples (the eight creators the Feed and User Analytics show, then
-// more), and what the admin does here is kept in this browser (ideeza:admin:users). Counts are worked
-// out from the day someone joined, never at random, so the page reads the same on every visit.
+// more), and what the admin does here is kept in this browser (ideeza:admin:users). What someone made
+// has a day: the eight creators' projects and products are the ones Projects & Products lists for them,
+// everyone else's a few of their own (drafts the sample projects there don't include), and blog posts
+// are the ones on the Blog page. A count here is what was made by today, and User Analytics' Top Active
+// User counts the same things over its period, so the pages agree on every visit.
 //
 // Fixed from the Figma (owner 2026-12-13 "eta user management"; the decisions are in HANDOFF):
 // - The plans are IDEEZA's own (Free · Tinkerer · Builder · Disruptor), as on User Analytics.
@@ -23,10 +26,14 @@ import { addDays, type DayKey } from "../blog/date-range";
 import { CREATORS } from "../feed";
 import { SAMPLE_PROFILES } from "../people/sample-profiles";
 import { YEARS_WORDS, type Years } from "../people/fields";
-import { unit } from "./dashboard-data";
+import { blogPostsOf, type BlogCountSources } from "./blog";
+import { comparedOf, unit, type Period } from "./dashboard-data";
+import { EMPTY_PROJECTS, projectsOf } from "./projects";
+import { SAMPLE_ANCHOR } from "./sample-day";
 import { COUNTRIES, PEOPLE, PLANS, type PlanName } from "./users-data";
+import { dayWords, emailOf, initialsOf, plural } from "./words";
 
-export { PLANS, type PlanName };
+export { PLANS, dayWords, emailOf, initialsOf, plural, type PlanName };
 
 /** How long a removed account is held before it is deleted for good (the same 30 days an account its
  *  owner deletes is held). */
@@ -79,9 +86,6 @@ type Seed = {
   city: string;
   verified: boolean;
   status: "active" | "inactive";
-  /** Products a week, blog posts a fortnight. */
-  pace: number;
-  writes: number;
   bio?: string;
   specialities?: Speciality[];
   initials?: string;
@@ -98,8 +102,6 @@ const TONES = [
   "var(--color-blue-700)",
   "var(--color-green-700)",
 ];
-
-const PLAN_PACE: Record<PlanName, number> = { Free: 0.25, Tinkerer: 0.5, Builder: 0.8, Disruptor: 1.1 };
 
 // The eight creators: their names and pictures from the Feed, their designation and plan as User
 // Analytics' Top Active User shows them, their About and place from their profiles.
@@ -131,8 +133,6 @@ const CREATOR_SEEDS: Seed[] = (
     city: profile?.location.split(",")[0] ?? "",
     verified,
     status: "active" as const,
-    pace: p.pace,
-    writes: p.writes,
     bio: profile?.bio,
     specialities: specs.map(([skill, years]) => ({ skill, years })),
   };
@@ -149,47 +149,46 @@ type Row = [
   city: string,
   verified: boolean,
   status: "active" | "inactive",
-  writes: number,
   bio?: string,
   specialities?: [string, Years][],
 ];
 
 const OTHER_ROWS: Row[] = [
-  ["u01", "Farhana Akter", "Mechanical engineer", "Tinkerer", "Invited", "2025-03-14", "BD", "Chattogram", true, "active", 0.2, undefined, [["CAD", "3-5"], ["Sheet metal", "1-2"]]],
-  ["u02", "Ethan Brooks", "Software engineer", "Free", "General", "2025-02-02", "US", "Austin", true, "active", 0.1],
-  ["u03", "Amara Okafor", "Electrical engineer", "Builder", "General", "2025-04-21", "NG", "Lagos", true, "active", 0.4, "I build solar kits and battery packs for small shops and clinics. Most of my boards are made to be repaired with parts you can buy at a local market.", [["Battery systems", "3-5"], ["Solar", "3-5"], ["PCB design", "1-2"]]],
-  ["u04", "Lucas Moreau", "Industrial designer", "Free", "Invited", "2025-05-09", "FR", "Lyon", false, "inactive", 0.1],
-  ["u05", "Hannah Weber", "Firmware engineer", "Builder", "General", "2025-01-18", "DE", "Munich", true, "active", 0.5, "Firmware for motor drivers and small sensors. I write tests before I write drivers, and I share both.", [["Embedded C", "5+"], ["Motor control", "3-5"]]],
-  ["u06", "Rahul Mehta", "Embedded engineer", "Tinkerer", "General", "2025-06-30", "IN", "Pune", true, "active", 0.3, undefined, [["ESP32", "3-5"], ["Bluetooth LE", "1-2"]]],
-  ["u07", "Chloe Martin", "Product designer", "Free", "General", "2025-07-12", "CA", "Toronto", false, "active", 0.6],
-  ["u08", "Yusuf Kaya", "Mechanical engineer", "Free", "Invited", "2025-08-03", "TR", "Istanbul", false, "inactive", 0],
-  ["u09", "Grace Wanjiru", "Electronics student", "Free", "General", "2025-09-15", "KE", "Nairobi", false, "active", 0.3],
-  ["u10", "Oliver Hughes", "Hardware engineer", "Disruptor", "Invited", "2025-02-24", "GB", "Bristol", true, "active", 0.4, "Twenty years of consumer hardware, now mostly small runs of lab tools. I care about boards that pass certification the first time.", [["Hardware design", "5+"], ["Compliance testing", "5+"], ["Manufacturing", "3-5"]]],
-  ["u11", "Sofia Rossi", "PCB designer", "Builder", "General", "2025-10-05", "IT", "Milan", true, "active", 0.5, "Four-layer boards, clean ground planes and tidy silkscreen. I review other makers' layouts for free on Fridays.", [["PCB layout", "5+"], ["Signal integrity", "3-5"]]],
-  ["u12", "Daniel Kim", "Robotics engineer", "Tinkerer", "General", "2025-11-11", "KR", "Busan", true, "active", 0.2, undefined, [["ROS", "3-5"], ["Robotics", "3-5"]]],
-  ["u13", "Isabela Costa", "IoT developer", "Free", "General", "2025-12-01", "BR", "São Paulo", false, "active", 0.2],
-  ["u14", "Ahmed Hassan", "Electrical engineer", "Free", "Invited", "2026-01-08", "EG", "Cairo", false, "inactive", 0],
-  ["u15", "Nadia Putri", "Software engineer", "Tinkerer", "General", "2026-01-26", "ID", "Jakarta", true, "active", 0.3, undefined, [["Web development", "3-5"], ["UI design", "1-2"]]],
-  ["u16", "Jack Wilson", "Maker and teacher", "Free", "General", "2026-02-14", "AU", "Melbourne", false, "active", 0.5],
-  ["u17", "Emily Clarke", "Industrial designer", "Builder", "Invited", "2026-03-03", "AU", "Sydney", true, "active", 0.6, "Enclosures that feel good in the hand. I design for injection moulding from the first sketch.", [["Industrial design", "5+"], ["Injection moulding", "3-5"]]],
-  ["u18", "Bilal Qureshi", "Embedded engineer", "Free", "General", "2026-03-22", "PK", "Lahore", true, "active", 0.2, undefined, [["STM32", "1-2"]]],
-  ["u19", "Lena Jansen", "Hardware engineer", "Tinkerer", "General", "2026-04-10", "NL", "Eindhoven", true, "active", 0.3, "Medical-grade sensor boards by day, bike lights by night.", [["Analog front ends", "3-5"], ["Sensors", "3-5"]]],
-  ["u20", "Carlos Mendoza", "Mechanical engineer", "Free", "General", "2026-05-05", "MX", "Monterrey", false, "inactive", 0],
-  ["u21", "Fatima Al-Sayed", "Product designer", "Builder", "Invited", "2026-05-27", "AE", "Dubai", true, "active", 0.5, "I take products from a sketch to a first batch, and I like the hard parts in between.", [["Product design", "5+"], ["UI design", "3-5"], ["Web development", "1-2"]]],
-  ["u22", "Kenji Watanabe", "Firmware engineer", "Free", "General", "2026-06-18", "JP", "Tokyo", false, "active", 0.1],
-  ["u23", "Abebe Tesfaye", "Electronics student", "Free", "General", "2026-07-07", "ET", "Addis Ababa", false, "active", 0.3],
-  ["u24", "Sarah Lim", "Software engineer", "Tinkerer", "General", "2026-07-29", "SG", "Singapore", true, "active", 0.2, undefined, [["App development", "3-5"]]],
-  ["u25", "Mohammed Al-Harbi", "Electrical engineer", "Free", "Invited", "2026-08-16", "SA", "Riyadh", false, "active", 0.1],
-  ["u26", "Thabo Nkosi", "IoT developer", "Free", "General", "2026-09-02", "ZA", "Cape Town", false, "active", 0.2],
-  ["u27", "Maria Santos", "Hardware engineer", "Builder", "General", "2026-09-24", "PH", "Manila", true, "active", 0.4, "Water-quality monitors for fish farms. Rugged boxes, long batteries, plain dashboards.", [["Sensors", "3-5"], ["LoRa", "1-2"]]],
-  ["u28", "Nguyen Van An", "Robotics engineer", "Free", "General", "2026-10-13", "VN", "Hanoi", false, "inactive", 0],
-  ["u29", "Javier Ruiz", "Mechanical engineer", "Tinkerer", "General", "2026-10-30", "ES", "Madrid", true, "active", 0.2, undefined, [["CAD", "5+"]]],
-  ["u30", "Ayesha Siddiqui", "Software engineer", "Free", "Invited", "2026-11-12", "BD", "Dhaka", false, "active", 0.1],
-  ["u31", "Noah Andersson", "Product designer", "Free", "General", "2026-11-24", "SE", "Stockholm", false, "active", 0.2],
-  ["u32", "Zara Ahmed", "Electronics student", "Free", "General", "2026-12-02", "GB", "London", false, "active", 0.1],
+  ["u01", "Farhana Akter", "Mechanical engineer", "Tinkerer", "Invited", "2025-03-14", "BD", "Chattogram", true, "active", undefined, [["CAD", "3-5"], ["Sheet metal", "1-2"]]],
+  ["u02", "Ethan Brooks", "Software engineer", "Free", "General", "2025-02-02", "US", "Austin", true, "active"],
+  ["u03", "Amara Okafor", "Electrical engineer", "Builder", "General", "2025-04-21", "NG", "Lagos", true, "active", "I build solar kits and battery packs for small shops and clinics. Most of my boards are made to be repaired with parts you can buy at a local market.", [["Battery systems", "3-5"], ["Solar", "3-5"], ["PCB design", "1-2"]]],
+  ["u04", "Lucas Moreau", "Industrial designer", "Free", "Invited", "2025-05-09", "FR", "Lyon", false, "inactive"],
+  ["u05", "Hannah Weber", "Firmware engineer", "Builder", "General", "2025-01-18", "DE", "Munich", true, "active", "Firmware for motor drivers and small sensors. I write tests before I write drivers, and I share both.", [["Embedded C", "5+"], ["Motor control", "3-5"]]],
+  ["u06", "Rahul Mehta", "Embedded engineer", "Tinkerer", "General", "2025-06-30", "IN", "Pune", true, "active", undefined, [["ESP32", "3-5"], ["Bluetooth LE", "1-2"]]],
+  ["u07", "Chloe Martin", "Product designer", "Free", "General", "2025-07-12", "CA", "Toronto", false, "active"],
+  ["u08", "Yusuf Kaya", "Mechanical engineer", "Free", "Invited", "2025-08-03", "TR", "Istanbul", false, "inactive"],
+  ["u09", "Grace Wanjiru", "Electronics student", "Free", "General", "2025-09-15", "KE", "Nairobi", false, "active"],
+  ["u10", "Oliver Hughes", "Hardware engineer", "Disruptor", "Invited", "2025-02-24", "GB", "Bristol", true, "active", "Twenty years of consumer hardware, now mostly small runs of lab tools. I care about boards that pass certification the first time.", [["Hardware design", "5+"], ["Compliance testing", "5+"], ["Manufacturing", "3-5"]]],
+  ["u11", "Sofia Rossi", "PCB designer", "Builder", "General", "2025-10-05", "IT", "Milan", true, "active", "Four-layer boards, clean ground planes and tidy silkscreen. I review other makers' layouts for free on Fridays.", [["PCB layout", "5+"], ["Signal integrity", "3-5"]]],
+  ["u12", "Daniel Kim", "Robotics engineer", "Tinkerer", "General", "2025-11-11", "KR", "Busan", true, "active", undefined, [["ROS", "3-5"], ["Robotics", "3-5"]]],
+  ["u13", "Isabela Costa", "IoT developer", "Free", "General", "2025-12-01", "BR", "São Paulo", false, "active"],
+  ["u14", "Ahmed Hassan", "Electrical engineer", "Free", "Invited", "2026-01-08", "EG", "Cairo", false, "inactive"],
+  ["u15", "Nadia Putri", "Software engineer", "Tinkerer", "General", "2026-01-26", "ID", "Jakarta", true, "active", undefined, [["Web development", "3-5"], ["UI design", "1-2"]]],
+  ["u16", "Jack Wilson", "Maker and teacher", "Free", "General", "2026-02-14", "AU", "Melbourne", false, "active"],
+  ["u17", "Emily Clarke", "Industrial designer", "Builder", "Invited", "2026-03-03", "AU", "Sydney", true, "active", "Enclosures that feel good in the hand. I design for injection moulding from the first sketch.", [["Industrial design", "5+"], ["Injection moulding", "3-5"]]],
+  ["u18", "Bilal Qureshi", "Embedded engineer", "Free", "General", "2026-03-22", "PK", "Lahore", true, "active", undefined, [["STM32", "1-2"]]],
+  ["u19", "Lena Jansen", "Hardware engineer", "Tinkerer", "General", "2026-04-10", "NL", "Eindhoven", true, "active", "Medical-grade sensor boards by day, bike lights by night.", [["Analog front ends", "3-5"], ["Sensors", "3-5"]]],
+  ["u20", "Carlos Mendoza", "Mechanical engineer", "Free", "General", "2026-05-05", "MX", "Monterrey", false, "inactive"],
+  ["u21", "Fatima Al-Sayed", "Product designer", "Builder", "Invited", "2026-05-27", "AE", "Dubai", true, "active", "I take products from a sketch to a first batch, and I like the hard parts in between.", [["Product design", "5+"], ["UI design", "3-5"], ["Web development", "1-2"]]],
+  ["u22", "Kenji Watanabe", "Firmware engineer", "Free", "General", "2026-06-18", "JP", "Tokyo", false, "active"],
+  ["u23", "Abebe Tesfaye", "Electronics student", "Free", "General", "2026-07-07", "ET", "Addis Ababa", false, "active"],
+  ["u24", "Sarah Lim", "Software engineer", "Tinkerer", "General", "2026-07-29", "SG", "Singapore", true, "active", undefined, [["App development", "3-5"]]],
+  ["u25", "Mohammed Al-Harbi", "Electrical engineer", "Free", "Invited", "2026-08-16", "SA", "Riyadh", false, "active"],
+  ["u26", "Thabo Nkosi", "IoT developer", "Free", "General", "2026-09-02", "ZA", "Cape Town", false, "active"],
+  ["u27", "Maria Santos", "Hardware engineer", "Builder", "General", "2026-09-24", "PH", "Manila", true, "active", "Water-quality monitors for fish farms. Rugged boxes, long batteries, plain dashboards.", [["Sensors", "3-5"], ["LoRa", "1-2"]]],
+  ["u28", "Nguyen Van An", "Robotics engineer", "Free", "General", "2026-10-13", "VN", "Hanoi", false, "inactive"],
+  ["u29", "Javier Ruiz", "Mechanical engineer", "Tinkerer", "General", "2026-10-30", "ES", "Madrid", true, "active", undefined, [["CAD", "5+"]]],
+  ["u30", "Ayesha Siddiqui", "Software engineer", "Free", "Invited", "2026-11-12", "BD", "Dhaka", false, "active"],
+  ["u31", "Noah Andersson", "Product designer", "Free", "General", "2026-11-24", "SE", "Stockholm", false, "active"],
+  ["u32", "Zara Ahmed", "Electronics student", "Free", "General", "2026-12-02", "GB", "London", false, "active"],
 ];
 
-const OTHER_SEEDS: Seed[] = OTHER_ROWS.map(([id, name, designation, plan, type, joined, country, city, verified, status, writes, bio, specs], i) => ({
+const OTHER_SEEDS: Seed[] = OTHER_ROWS.map(([id, name, designation, plan, type, joined, country, city, verified, status, bio, specs], i) => ({
   id,
   name,
   designation,
@@ -200,8 +199,6 @@ const OTHER_SEEDS: Seed[] = OTHER_ROWS.map(([id, name, designation, plan, type, 
   city,
   verified,
   status,
-  pace: PLAN_PACE[plan] * (0.6 + 0.8 * unit(`${id}:pace`)),
-  writes,
   bio,
   specialities: specs?.map(([skill, years]) => ({ skill, years })),
   color: TONES[i % TONES.length],
@@ -209,8 +206,8 @@ const OTHER_SEEDS: Seed[] = OTHER_ROWS.map(([id, name, designation, plan, type, 
 
 const SEEDS: Seed[] = [...CREATOR_SEEDS, ...OTHER_SEEDS];
 
-/** A sample account the admin removed six days ago, still in its 30 days. */
-const REMOVED_SEED: Seed & { removedDaysAgo: number; reasons: RemoveReason[] } = {
+/** A sample account the admin removed six days before the sample day, held its 30 days, then gone. */
+const REMOVED_SEED: Seed & { removedOn: DayKey; reasons: RemoveReason[] } = {
   id: "u33",
   name: "Ali Raza",
   designation: "Electronics student",
@@ -221,17 +218,15 @@ const REMOVED_SEED: Seed & { removedDaysAgo: number; reasons: RemoveReason[] } =
   city: "Karachi",
   verified: false,
   status: "active",
-  pace: 0.1,
-  writes: 0,
   color: TONES[3],
-  removedDaysAgo: 6,
+  removedOn: addDays(SAMPLE_ANCHOR, -6),
   reasons: ["duplicate"],
 };
 
-/** Two invitations sent from here: one waiting, one that ran out. */
-const INVITE_SEEDS: { id: string; name: string; plan: PlanName; sentDaysAgo: number; endsInDays: number | null }[] = [
-  { id: "i01", name: "Rafi Chowdhury", plan: "Builder", sentDaysAgo: 2, endsInDays: 5 },
-  { id: "i02", name: "Laura Becker", plan: "Tinkerer", sentDaysAgo: 20, endsInDays: -6 },
+/** Two invitations sent from here: on the sample day one waits, one has run out. */
+const INVITE_SEEDS: { id: string; name: string; plan: PlanName; sentOn: DayKey; ends: DayKey }[] = [
+  { id: "i01", name: "Rafi Chowdhury", plan: "Builder", sentOn: addDays(SAMPLE_ANCHOR, -2), ends: addDays(SAMPLE_ANCHOR, 28) },
+  { id: "i02", name: "Laura Becker", plan: "Tinkerer", sentOn: addDays(SAMPLE_ANCHOR, -20), ends: addDays(SAMPLE_ANCHOR, -6) },
 ];
 
 // ── What the admin did (kept in this browser) ────────────────────────────────
@@ -308,30 +303,83 @@ export type AdminUser = {
 };
 
 const countryName = (code: string) => COUNTRIES.find(([c]) => c === code)?.[1] ?? "";
-export const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]!.toUpperCase())
-    .join("");
-export const emailOf = (name: string) => `${name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z\s-]/g, "").trim().replace(/[\s-]+/g, ".")}@example.com`;
+
+// ── What someone made ────────────────────────────────────────────────────────
+
+/** A day someone made something: how many projects were started and products made on it. */
+type Made = { day: DayKey; projects: number; products: number };
+
+/** How far apart (days) an account that isn't one of the eight creators makes products, by its plan, and
+ *  the projects and products it stops at (a plan's published projects, lib/create/plans.ts; a product more
+ *  goes into a project it has). */
+const MAKES: Record<PlanName, { apart: number; projects: number; products: number }> = {
+  Free: { apart: 150, projects: 3, products: 4 },
+  Tinkerer: { apart: 75, projects: 5, products: 12 },
+  Builder: { apart: 45, projects: 20, products: 40 },
+  Disruptor: { apart: 30, projects: 50, products: 80 },
+};
+/** How far on their work is laid out. */
+const MADE_UNTIL: DayKey = addDays(SAMPLE_ANCHOR, 731);
+
+/** Everyone else's own: the first in their first weeks, the next ones as they go (a deactivated account
+ *  stopped a while ago, a removed one the day it was removed). */
+function ownMadeOf(s: Seed & { removedOn?: DayKey }): Made[] {
+  const { apart, projects, products } = MAKES[s.plan];
+  const last = s.removedOn ?? (s.status === "inactive" ? addDays(SAMPLE_ANCHOR, -60) : MADE_UNTIL);
+  const out: Made[] = [];
+  let started = 0;
+  let day = addDays(s.joined, 1 + Math.floor(unit(`${s.id}:first`) * 14));
+  for (let i = 0; i < products && day <= last; i++) {
+    const anew = i === 0 || (started < projects && unit(`${s.id}:new:${i}`) < 0.6);
+    if (anew) started += 1;
+    out.push({ day, products: 1, projects: anew ? 1 : 0 });
+    day = addDays(day, Math.round(apart * (0.5 + unit(`${s.id}:gap:${i}`))));
+  }
+  return out;
+}
+
+let madeBy: Map<string, Made[]> | null = null;
+/** Everything the sample accounts made, by who: the creators' from Projects & Products' own list (a
+ *  restriction doesn't unmake one, so the admin's record doesn't matter here). */
+function madeMap(): Map<string, Made[]> {
+  if (madeBy) return madeBy;
+  madeBy = new Map([...OTHER_SEEDS, REMOVED_SEED].map((s) => [s.id, ownMadeOf(s)]));
+  for (const p of projectsOf(EMPTY_PROJECTS, "9999-12-31")) {
+    if (!p.creator.userId) continue;
+    const list = madeBy.get(p.creator.userId) ?? [];
+    list.push({ day: p.createdOn, projects: 1, products: p.products.length });
+    madeBy.set(p.creator.userId, list);
+  }
+  return madeBy;
+}
+
+/** The projects and products someone made in a range (all of them up to its last day without `from`). */
+export function madeOf(userId: string, r: { from?: DayKey; to: DayKey }): { projects: number; products: number } {
+  const out = { projects: 0, products: 0 };
+  for (const m of madeMap().get(userId) ?? []) {
+    if (m.day > r.to || (r.from && m.day < r.from)) continue;
+    out.projects += m.projects;
+    out.products += m.products;
+  }
+  return out;
+}
 
 const weeksBetween = (from: DayKey, to: DayKey) => Math.max(0, (Date.parse(to) - Date.parse(from)) / (7 * 86400000));
 
-function counts(s: Seed, today: DayKey) {
+function counts(s: Seed, today: DayKey, blogs?: BlogCountSources) {
   const weeks = weeksBetween(s.joined, today);
-  const products = Math.round(s.pace * weeks * (0.85 + 0.3 * unit(`${s.id}:made`)));
-  // A project holds its products, so there are never more projects than products.
-  const projects = products === 0 ? 0 : Math.max(1, Math.round(products * (0.45 + 0.25 * unit(`${s.id}:proj`))));
-  const blogPosts = Math.round((s.writes * weeks) / 2);
   const reach = { Free: 0.4, Tinkerer: 0.8, Builder: 1.4, Disruptor: 2 }[s.plan];
   const followers = Math.round(12 + unit(`${s.id}:fans`) ** 2 * 9000 * reach * Math.min(1, weeks / 60));
   const following = Math.round(8 + unit(`${s.id}:follows`) * 640);
-  return { products, projects, blogPosts, followers, following };
+  return { ...madeOf(s.id, { to: today }), blogPosts: blogPostsOf(today, { userId: s.id }, blogs), followers, following };
 }
 
-function userOf(s: Seed, today: DayKey): AdminUser {
+/** Everyone with a sample account by a day, without what they made: who the other samples (Reports) are
+ *  written about. */
+export const samplePeopleOf = (today: DayKey) =>
+  SEEDS.filter((s) => s.joined <= today).map((s) => ({ id: s.id, name: s.name, initials: s.initials ?? initialsOf(s.name), color: s.color ?? TONES[0], email: emailOf(s.name) }));
+
+function userOf(s: Seed, today: DayKey, blogs?: BlogCountSources): AdminUser {
   return {
     id: s.id,
     name: s.name,
@@ -346,7 +394,7 @@ function userOf(s: Seed, today: DayKey): AdminUser {
     location: s.city ? `${s.city}, ${countryName(s.country)}` : countryName(s.country),
     verified: s.verified,
     status: s.status,
-    ...counts(s, today),
+    ...counts(s, today, blogs),
     bio: s.bio ?? "",
     specialities: (s.specialities ?? []).map((x) => ({ skill: x.skill, years: YEARS_WORDS[x.years] })),
     since: s.joined,
@@ -381,25 +429,28 @@ function inviteRow(i: Invite, today: DayKey): AdminUser {
 }
 
 /** Everyone, newest first, with what the admin did applied. A removed account past its 30 days and a
- *  cancelled invitation are gone; someone who joins after `today` isn't here yet. */
-export function usersOf(store: AdminUsersStore, today: DayKey): AdminUser[] {
-  const seeded: AdminUser[] = SEEDS.filter((s) => s.joined <= today).map((s) => userOf(s, today));
-  const removed = userOf(REMOVED_SEED, today);
-  const removedOn = addDays(today, -REMOVED_SEED.removedDaysAgo);
-  seeded.push({
-    ...removed,
-    status: "removed",
-    removal: { on: removedOn, purgeOn: addDays(removedOn, REMOVE_HOLD_DAYS), reasons: REMOVED_SEED.reasons, other: "", before: "active" },
-  });
+ *  cancelled invitation are gone; someone who joins after `today` isn't here yet. `blogs`: the Blog
+ *  page's records in this browser (the samples without them). */
+export function usersOf(store: AdminUsersStore, today: DayKey, blogs?: BlogCountSources): AdminUser[] {
+  const seeded: AdminUser[] = SEEDS.filter((s) => s.joined <= today).map((s) => userOf(s, today, blogs));
+  if (REMOVED_SEED.joined <= today) {
+    const { removedOn, reasons } = REMOVED_SEED;
+    const row = userOf(REMOVED_SEED, today, blogs);
+    seeded.push(
+      removedOn <= today
+        ? { ...row, status: "removed", removal: { on: removedOn, purgeOn: addDays(removedOn, REMOVE_HOLD_DAYS), reasons, other: "", before: "active" } }
+        : row,
+    );
+  }
   const invites: Invite[] = [
-    ...INVITE_SEEDS.map((s) => ({
+    ...INVITE_SEEDS.filter((s) => s.sentOn <= today).map((s) => ({
       id: s.id,
       name: s.name,
       email: emailOf(s.name),
       plan: s.plan,
       planEnds: null,
-      inviteEnds: s.endsInDays === null ? null : addDays(today, s.endsInDays),
-      sentOn: addDays(today, -s.sentDaysAgo),
+      inviteEnds: s.ends,
+      sentOn: s.sentOn,
     })),
     ...store.invites,
   ];
@@ -425,6 +476,25 @@ export function usersOf(store: AdminUsersStore, today: DayKey): AdminUser[] {
     out.push(row);
   }
   return out.sort((a, b) => (a.since === b.since ? a.name.localeCompare(b.name) : a.since < b.since ? 1 : -1));
+}
+
+// ── Top Active User (User Analytics) ─────────────────────────────────────────
+
+export type ActiveUser = Pick<AdminUser, "id" | "name" | "initials" | "color" | "plan"> & { headline: string; products: number; blogPosts: number };
+
+/** The five who made the most in the period's days so far, of everyone with an account now (a removed one
+ *  and an invitation aren't): products made first, then blog posts; between equals, who made more so far.
+ *  Someone who made nothing isn't listed, unless nobody made anything. */
+export function topActiveUsers(p: Period, today: DayKey, store: AdminUsersStore = EMPTY_STORE, blogs?: BlogCountSources, count = 5): ActiveUser[] {
+  const { now } = comparedOf(p, today);
+  const rows = usersOf(store, today, blogs)
+    .filter((u) => u.status === "active" || u.status === "inactive")
+    .map((u) => ({ u, products: madeOf(u.id, now).products, blogPosts: blogPostsOf(today, { userId: u.id, range: now }, blogs) }))
+    .sort((a, b) => b.products - a.products || b.blogPosts - a.blogPosts || b.u.products - a.u.products || a.u.name.localeCompare(b.u.name));
+  const made = rows.filter((x) => x.products + x.blogPosts > 0);
+  return (made.length ? made : rows)
+    .slice(0, count)
+    .map(({ u, products, blogPosts }) => ({ id: u.id, name: u.name, initials: u.initials, color: u.color, plan: u.plan, headline: u.designation, products, blogPosts }));
 }
 
 // ── Finding people ───────────────────────────────────────────────────────────
@@ -529,12 +599,6 @@ export function inviteOf(f: InviteForm, id: string, today: DayKey): Invite | nul
 
 // ── Words ────────────────────────────────────────────────────────────────────
 
-/** "13 Dec 2026" from a day. */
-export function dayWords(k: DayKey): string {
-  const [y, m, d] = k.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
-
 /** The quiet line under a row's status. */
 export function statusNoteOf(u: AdminUser): string | null {
   if (u.status === "removed" && u.removal) return `Deleted for good on ${dayWords(u.removal.purgeOn)}`;
@@ -545,4 +609,3 @@ export function statusNoteOf(u: AdminUser): string | null {
   return null;
 }
 
-export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;

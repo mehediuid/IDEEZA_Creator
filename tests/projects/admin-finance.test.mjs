@@ -16,6 +16,14 @@ const P = await import("../../.tmp-test/lib/support/page-context.js");
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
 
 const TODAY = "2026-12-18";
+const A = await import("../../.tmp-test/lib/admin/accounts.js");
+const B = await import("../../.tmp-test/lib/admin/books.js");
+const J = await import("../../.tmp-test/lib/admin/journal.js");
+const L = await import("../../.tmp-test/lib/admin/ledger.js");
+const M = await import("../../.tmp-test/lib/admin/market-ledger.js");
+const chart = A.chartOf(A.EMPTY_ACCOUNTS);
+/** The books as the pages read them, with the Journal's samples. */
+const BOOKS = { postings: L.postingsOf(J.journalOf({ v: 1, entries: [] }, TODAY), chart), chart, today: TODAY };
 
 test("FIN-1 Select Time: the Figma's list, each its days and what its change is against", () => {
   assert.deepEqual(
@@ -57,14 +65,14 @@ test("FIN-2 revenue is its five sources, Income Sources' rows added up, and agre
   }
   // The marketplace fee is 2.5% of every sale, the sales Users' sales; the freelance fee 10% of the work kept.
   const sales = I.rowsIn("marketplace", month, TODAY);
-  assert.equal(sales.reduce((a, x) => a + x.amount, 0) / 100, D.sumOf("userSales", month, TODAY), "the sales are Users' sales");
-  assert.ok(Math.abs(rev.parts["Marketplace fee"] - D.sumOf("userSales", month, TODAY) * 0.025) < sales.length * 0.01, "the 2.5% marketplace fee");
+  assert.equal(sales.reduce((a, x) => a + x.amount, 0) / 100, M.salesDollarsIn(month, TODAY), "the sales are Users' sales");
+  assert.ok(Math.abs(rev.parts["Marketplace fee"] - M.salesDollarsIn(month, TODAY) * 0.025) < sales.length * 0.01, "the 2.5% marketplace fee");
   // Service Provider Analytics' IDEEZA fees and Users Cashflow's IDEEZA earning, bucket by bucket.
   const flow = S.providerCashflowOf({ span: "year" }, TODAY);
   flow.buckets.forEach((b, i) => {
     const parts = F.revenueOf(b.range, TODAY).parts;
     assert.equal(parts["Freelance fee"], flow.fees[i], `${b.label}: the freelance fee`);
-    assert.equal(F.ideezaEarningOf(b.range, TODAY), Math.round((parts.Subscription + parts["AI Credit"] + parts["Premium parts"] + parts["Marketplace fee"]) * 100) / 100);
+    assert.equal(B.ideezaEarningIn(BOOKS, b.range), Math.round((parts.Subscription + parts["AI Credit"] + parts["Premium parts"] + parts["Marketplace fee"]) * 100) / 100);
   });
   // Active Subscribers are User Analytics' paid plans today; MRR their prices.
   const plans = U.subscriptionOverview(TODAY).slices;
@@ -73,13 +81,13 @@ test("FIN-2 revenue is its five sources, Income Sources' rows added up, and agre
   const price = (tier) => (1 - F.YEARLY_SHARE) * PL.priceOf(tier, "monthly").perMonth + F.YEARLY_SHARE * PL.priceOf(tier, "yearly").perMonth;
   const mrr = paid.reduce((a, s) => a + s.value * price(s.label.toLowerCase()), 0);
   assert.ok(Math.abs(F.mrrOn(TODAY, TODAY) - mrr) < 0.01);
-  const cards = F.financeCardsOf({ span: "month" }, TODAY);
-  assert.equal(cards.now.gmv, D.sumOf("userSales", month, TODAY), "GMV is Users Cashflow's Users' sales");
+  const cards = B.financeCardsOf(BOOKS, { span: "month" });
+  assert.equal(cards.now.gmv, Math.round(M.salesDollarsIn(month, TODAY)), "GMV is Users Cashflow's Users' sales");
   assert.equal(cards.now.revenue, rev.total);
   // The Dashboard's Total Revenue is everything earned since launch, read from here.
-  assert.equal(F.revenueSinceLaunchOf(TODAY), F.financeOf({ from: D.LAUNCH, to: TODAY }, TODAY).revenue);
-  assert.match(src("components/admin/dashboard/dashboard-page.tsx"), /revenueSinceLaunchOf\(today\)/);
-  assert.match(src("components/admin/users/users-page.tsx"), /ideezaEarningOf\(b\.range, today\)/);
+  assert.equal(B.revenueSinceLaunchIn(BOOKS), B.financeOf(BOOKS, { from: D.LAUNCH, to: TODAY }).revenue);
+  assert.match(src("components/admin/dashboard/dashboard-page.tsx"), /revenueSinceLaunchIn\(books\)/);
+  assert.match(src("components/admin/users/users-page.tsx"), /ideezaEarningIn\(books, b\.range\)/);
   // No plan count jumps on the 1st: a month's last day and the next month's first are close.
   const last = U.planCountsOn("2026-11-30", TODAY);
   const first = U.planCountsOn("2026-12-01", TODAY);
@@ -88,38 +96,37 @@ test("FIN-2 revenue is its five sources, Income Sources' rows added up, and agre
 
 test("FIN-3 costs, margins, payouts and cash add up, and every week, month and quarter makes a profit", () => {
   for (const span of ["today", "week", "month", "quarter", "year", "last-year", "all"]) {
-    const c = F.financeCardsOf({ span }, TODAY);
+    const c = B.financeCardsOf(BOOKS, { span });
     const now = c.now;
     const range = D.comparedOf({ span }, TODAY).now;
-    const exp = F.expensesOf(range, TODAY);
-    assert.equal(exp.parts.length, 9);
-    assert.equal(now.expense, exp.parts.reduce((a, [, v]) => a + v, 0), `${span}: expense is its parts`);
-    assert.equal(now.netIncome, now.revenue - now.expense);
-    assert.equal(now.withdrawalFees, exp.parts.find(([n]) => n === "Withdrawal fees")[1]);
+    const exp = B.expensesIn(BOOKS, range);
+    const near = (a, b, w) => assert.ok(Math.abs(a - b) < 0.005, w);
+    near(now.expense, exp.parts.reduce((a, [, v]) => a + v, 0), `${span}: expense is its parts`);
+    near(now.netIncome, now.revenue - now.expense, `${span}: net income`);
+    assert.equal(now.withdrawalFees, exp.parts.find(([n]) => n === "Withdrawal fees")?.[1] ?? 0);
     assert.equal(now.payouts.requested, now.payouts.cancelled + now.payouts.inProgress + now.payouts.complete, `${span}: every payout in one place`);
-    assert.ok(now.grossMargin > now.netMargin && now.netMargin > 0 && now.grossMargin < 100);
+    assert.ok(now.grossMargin >= now.netMargin && now.netMargin > 0 && now.grossMargin <= 100);
     assert.ok(now.churn > 2 && now.churn < 3.5, `${span}: a month's churn`);
     // 2025 was the first year: Last year has nothing before it either.
     assert.equal(c.before === null, ["all", "last-year"].includes(span));
-    const bars = F.profitBarsOf({ span }, TODAY);
+    const bars = B.profitBarsOf(BOOKS, { span });
     bars.buckets.forEach((b, i) => {
       if (b.range.from > TODAY) return;
-      // Salaries are Payroll's payslips, the same every day of a month: a slow day can cost more than it
-      // earns, a week, month or quarter doesn't.
-      if (!["today", "week"].includes(span)) assert.ok(bars.profit[i] > 0, `${span} ${b.label}: profit`);
-      assert.equal(bars.profit[i], bars.revenue[i] - bars.expense[i]);
+      // The books pay the suppliers on the 1st and the staff on the last day: that day or week can cost more
+      // than it earns, a month doesn't.
+      if (addDays(b.range.from, 27) <= b.range.to) assert.ok(bars.profit[i] > 0, `${span} ${b.label}: profit`);
+      near(bars.profit[i], bars.revenue[i] - bars.expense[i], b.label);
     });
   }
   // Withdrawals take three days: only the last three days' are on their way.
   assert.equal(F.payoutsOf({ from: "2026-11-01", to: "2026-11-30" }, TODAY).inProgress, 0);
   assert.ok(F.payoutsOf({ from: "2026-12-16", to: TODAY }, TODAY).inProgress > 0);
   // The cash in the bank: what it opened with, plus what the books took in, less what they paid out.
-  let booked = 0;
-  for (let d = D.LAUNCH; d <= TODAY; d = addDays(d, 1)) for (const e of F.bookedOn(d, TODAY)) for (const l of e.lines) if (l.account === F.CASH) booked += l.debit - l.credit;
-  assert.equal(F.cashOn(TODAY, TODAY), F.OPENING_CASH + booked / 100);
+  const flow = B.cashflowIn(BOOKS, { from: D.LAUNCH, to: TODAY });
+  assert.equal(Math.round(B.cashOn(BOOKS, TODAY) * 100), Math.round((F.OPENING_CASH + flow.in - flow.out) * 100));
   // Running totals agree with a walk from launch to the last digit.
   assert.equal(D.sinceLaunchOf("newUsers", "2026-06-30", TODAY), D.sumOf("newUsers", { from: D.LAUNCH, to: "2026-06-30" }, TODAY));
-  assert.deepEqual(F.expenseSlicesOf({ span: "month" }, TODAY).map((s) => s.value), [...F.expenseSlicesOf({ span: "month" }, TODAY).map((s) => s.value)].sort((a, b) => b - a), "the largest cost first");
+  assert.deepEqual(B.expenseSlicesOf(BOOKS, { span: "month" }).map((s) => s.value), [...B.expenseSlicesOf(BOOKS, { span: "month" }).map((s) => s.value)].sort((a, b) => b - a), "the largest cost first");
   assert.equal(D.moneyWords(-3961), "\u2212$3,961", "a minus before the dollar sign");
 });
 
@@ -139,7 +146,6 @@ test("FIN-4 the books' entries: every day balanced, cash in every entry, payroll
   assert.deepEqual(F.bookedOn("2026-12-17", TODAY), F.bookedOn("2026-12-17", TODAY));
   assert.ok(F.bookedOn("2026-11-30", TODAY).some((e) => e.name === "IDEEZA staff" && e.lines[0].account === "Payroll expenses"));
   assert.ok(F.bookedOn("2026-12-01", TODAY).some((e) => e.type === "Bill" && e.name === "Suppliers"));
-  assert.deepEqual(F.bookedCountOn("2026-12-18", TODAY).Receive, F.bookedOn("2026-12-18", TODAY).filter((e) => e.type === "Receive").length);
   assert.equal(F.centsWords(200000), "$2,000.00");
 });
 

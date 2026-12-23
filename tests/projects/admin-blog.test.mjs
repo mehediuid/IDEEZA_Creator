@@ -14,7 +14,7 @@ const A = await import("../../.tmp-test/lib/blog/article.js");
 const S = await import("../../.tmp-test/lib/blog/status.js");
 const src = (p) => readFileSync(new URL(`../../src/${p}`, import.meta.url), "utf8");
 
-const TODAY = "2026-12-20";
+const TODAY = "2026-12-23";
 const rowsOf = (store = B.EMPTY_BLOG_ADMIN, creator = null, reports = R.EMPTY_REPORTS) => B.blogsOf({ store, creator, reports, today: TODAY });
 const doc = (text) => ({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
 const META = { title: "My first build log", categoryId: "story", topics: ["Robotics"], projectId: null, cover: null };

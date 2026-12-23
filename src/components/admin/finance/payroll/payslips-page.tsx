@@ -125,7 +125,7 @@ function useAddress(months: readonly MonthKey[], current: MonthKey | null) {
   if (!slip && !seenWithout) setSeenWithout(true);
   const openedHere = !!slip && seenWithout;
   const hrefWith = React.useCallback(
-    (patch: { month?: MonthKey | null; slip?: string | null }) => {
+    (patch: { month?: MonthKey | null; slip?: string | null; generate?: null }) => {
       const sp = new URLSearchParams(search.toString());
       for (const [k, v] of Object.entries(patch)) {
         if (v === undefined) continue;
@@ -137,9 +137,12 @@ function useAddress(months: readonly MonthKey[], current: MonthKey | null) {
     },
     [pathname, search],
   );
+  const doneGenerate = React.useCallback(() => router.replace(hrefWith({ generate: null }), { scroll: false }), [router, hrefWith]);
   return {
     month,
     slip,
+    generate: search.get("generate") === "1",
+    doneGenerate,
     hrefWith,
     setMonth: (m: MonthKey) => router.replace(hrefWith({ month: m === current ? null : m, slip: null }), { scroll: false }),
     open: (employee: string) => router.push(hrefWith({ slip: employee }), { scroll: false }),
@@ -160,6 +163,12 @@ function Payslips() {
   const [q, setQ] = React.useState("");
   const [department, setDepartment] = React.useState<string | null>(null);
   const [layer, setLayer] = React.useState<Layer>(null);
+  // Finance Analytics' Quick Start › Generate payroll (?generate=1) opens the dialog when the month can be
+  // generated; closing it cleans the address, so a reload doesn't open it again.
+  const closeGenerate = () => {
+    setLayer(null);
+    if (address.generate) address.doneGenerate();
+  };
 
   // undefined while loading; null when the month hasn't been generated.
   const slips = React.useMemo(() => (store && today && month ? monthSlipsOf(store, month, today) : undefined), [store, today, month]);
@@ -199,7 +208,7 @@ function Payslips() {
   };
 
   const generate = () => {
-    setLayer(null);
+    closeGenerate();
     change((s) => withGenerated(s, month, Date.now()), `Generated the payroll for ${monthWords(month)}.`);
   };
 
@@ -274,7 +283,7 @@ function Payslips() {
 
       {open && <PayslipDetails key={open.id} x={open} onClose={address.close} covered={!!layer} />}
       {layer?.t === "edit" && <EditPayrollDialog key={layer.x.id} x={layer.x} onClose={() => setLayer(null)} />}
-      {layer?.t === "generate" && store && <GenerateDialog store={store} month={month} onGenerate={generate} onClose={() => setLayer(null)} />}
+      {(layer?.t === "generate" || address.generate) && store && !block && <GenerateDialog store={store} month={month} onGenerate={generate} onClose={closeGenerate} />}
       <ConfirmDialog
         open={layer?.t === "delete"}
         title="Delete payslip?"

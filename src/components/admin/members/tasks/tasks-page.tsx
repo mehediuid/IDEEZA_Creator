@@ -74,8 +74,8 @@ export function taskColumnsOf(view: WorkView, opts: { id?: boolean; created?: bo
   const cols: Column<TaskView>[] = [];
   if (opts.id !== false) cols.push({ key: "id", label: "Task ID", cell: (t) => <span className="whitespace-nowrap font-medium tabular-nums">{t.id}</span> });
   cols.push(
-    { key: "name", label: "Task Name", cell: (t) => <span className={cn(opts.id === false && "font-medium")}>{t.name}</span>, className: "min-w-[200px]" },
-    { key: "project", label: "Project", cell: (t) => (t.project ? (view.projectById.get(t.project)?.name ?? t.project) : "-"), className: "min-w-[160px]" },
+    { key: "name", label: "Task Name", cell: (t) => <span className={cn(opts.id === false && "font-medium")}>{t.name}</span>, className: "min-w-[160px]" },
+    { key: "project", label: "Project", cell: (t) => (t.project ? (view.projectById.get(t.project)?.name ?? t.project) : "-"), className: "min-w-[120px]" },
     { key: "worked", label: "Time Worked", cell: (t) => <span className="whitespace-nowrap tabular-nums">{workedWords(t.worked, !!t.started)}</span> },
     { key: "assignee", label: "Assignee", cell: (t) => <AvatarStack people={t.assignees.map(view.personOf)} /> },
     { key: "priority", label: "Priority", cell: (t) => <PriorityBadge p={t.priority} /> },

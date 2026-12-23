@@ -26,8 +26,8 @@ import { DataTable, Pager, usePaged, type Column } from "@/components/freelance/
 import { FilterMenu } from "@/components/manufacturing/choose/filters";
 import { PostToastProvider } from "@/components/innovations/toast";
 import { Breadcrumb } from "@/components/projects/details/breadcrumb";
-import { employeeOf, monthKeyOf, monthWords, type Employee, type SalaryGroup } from "@/lib/admin/payroll";
-import { membersOf, tableFileOf, withGroup, withGroupDeleted, worldOf, type ExportKind, type PayrollStore } from "@/lib/admin/payroll-actions";
+import { employeeIn, monthKeyOf, monthWords, type Employee, type SalaryGroup } from "@/lib/admin/payroll";
+import { membersOf, tableFileOf, withGroup, withGroupDeleted, worldOf, type ExportKind, type PayrollStore, firstOpenMonthOf } from "@/lib/admin/payroll-actions";
 import type { DayKey } from "@/lib/blog/date-range";
 import { ExportMenu, saveFile } from "../income/income-parts";
 import { AddGroupDialog, ComponentNames, DeleteGroupDialog, EditGroupDialog, TipIconButton, amountWords } from "./group-dialogs";
@@ -75,7 +75,7 @@ export function deleteHeldOf(s: PayrollStore, r: GroupRow, today: DayKey): strin
   if (r.members.length > 0) return "A group with members can't be deleted. Move its people to another group first.";
   const now = monthKeyOf(today);
   const later = s.salaries.find((x) => x.group === r.group.id && x.from > now);
-  if (later) return `${employeeOf(later.employee)?.name ?? "Someone"} moves to this group from ${monthWords(later.from)}. Move them to another group first.`;
+  if (later) return `${employeeIn(worldOf(s), later.employee)?.name ?? "Someone"} moves to this group from ${monthWords(later.from)}. Move them to another group first.`;
   const role = worldOf(s).roles.find((x) => x.group === r.group.id);
   if (role) return `New ${role.name} hires are paid on this group, so it stays.`;
   return null;
@@ -257,7 +257,7 @@ function Groups() {
           members={dialog.row.members.length}
           onClose={() => setDialog(null)}
           onUpdate={(g) => {
-            const ok = change((s) => withGroup(s, g), `The ${g.name} salary group is updated. Payslips not paid yet follow it.`);
+            const ok = change((s) => withGroup(s, g, firstOpenMonthOf(s, "", today)), `The ${g.name} salary group is updated. Payslips not paid yet follow it.`);
             if (ok) setDialog(null);
             return ok;
           }}

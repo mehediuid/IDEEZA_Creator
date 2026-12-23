@@ -24,7 +24,7 @@
 
 import { isDayKey, type DayKey } from "../blog/date-range";
 import { LAUNCH } from "./dashboard-data";
-import { CASH, EXPENSES, OPENING_CASH } from "./finance-data";
+import { CASH, EQUIPMENT, EXPENSES, OPENING_CASH, SALARIES_PAYABLE } from "./finance-data";
 
 /** What kind of account it is, as the Journal's Add new account (JE-11) names it: the side of the books. */
 export const ACCOUNT_KINDS = [
@@ -152,6 +152,9 @@ export const VAT_ACCOUNT = "VAT receivable";
 export const OWNERS_EQUITY = "Owner's equity";
 /** What an added account's opening balance is set against, so the books balance from its first day. */
 export const OPENING_EQUITY = "Opening Balance Equity";
+/** What investors paid in, and what $IDZ and campaign NFT buyers did: money raised, not earned. */
+export const SHARE_CAPITAL = "Share capital";
+export const TOKEN_PROCEEDS = "Token sale proceeds";
 export const RETAINED_EARNINGS = "Retained earnings";
 
 type Own = [name: string, code: string, type: string, detail: string, description: string, openingDollars?: number];
@@ -161,13 +164,16 @@ const OWN: readonly Own[] = [
   ["Allowance for Bad Debt", "1110", "current-assets", "Accounts Receivable (Main)", "What IDEEZA expects not to be paid."],
   ["Prepaid expenses", "1200", "current-assets", "Prepaid expenses", "Costs paid before the months they cover."],
   [VAT_ACCOUNT, "1210", "current-assets", "Tax receivable", "VAT paid on costs, claimed back."],
-  ["Office Equipment", "1500", "non-current-assets", "Property", "Computers and furniture.", 21_000],
+  ["Office Equipment", "1500", "non-current-assets", "Property", "Computers and furniture.", EQUIPMENT],
   ["Accumulated Depreciation on PPE", "1510", "non-current-assets", "Accumulated depreciation", "How much of the equipment's cost has been used up."],
   ["Accumulated Amortization", "1520", "non-current-assets", "Accumulated depreciation", "How much of software and licences has been used up."],
   [ACCOUNTS_PAYABLE, "2000", "current-liabilities", "Accounts payable", "Bills IDEEZA owes its suppliers."],
   ["Accrued Liabilities", "2100", "current-liabilities", "Accrued liabilities", "Costs owed that haven't been billed yet."],
+  [SALARIES_PAYABLE, "2110", "current-liabilities", "Accrued liabilities", "Payslips generated in Payroll and not paid yet."],
   ["Owner's loan", "2500", "non-current-liabilities", "Loans", "Money a founder put in or paid for IDEEZA."],
   [OWNERS_EQUITY, "3000", "equity", "Owner's equity", "What the founders put in: $250,000 in the bank and the office equipment."],
+  [SHARE_CAPITAL, "3010", "equity", "Owner's equity", "What investors paid for their shares (Investor \u203a Analytics' Total Raised)."],
+  [TOKEN_PROCEEDS, "3020", "equity", "Owner's equity", "What buyers paid for $IDZ and campaign NFTs (Tokens' Fund Raising). It isn't income."],
   [RETAINED_EARNINGS, "3050", "equity", "Retained earnings", "Profit kept from past years."],
   ["Accumulated Adjustments", "3100", "equity", "Retained earnings", "Corrections to past years' figures."],
   [OPENING_EQUITY, "3200", "equity", "Owner's equity", "What an added account's or a payer's opening balance is set against."],
@@ -209,12 +215,14 @@ export const OWN_NAMES: ReadonlySet<string> = new Set(OWN.map(([name]) => name))
  *  Balance Equity for one the admin added. */
 export const openingAgainstOf = (a: Pick<Account, "name">) => (OWN_NAMES.has(a.name) ? OWNERS_EQUITY : OPENING_EQUITY);
 
-const BOOKED_DAILY = ["Subscription revenue", "AI credit revenue", "Premium parts revenue", "Marketplace fee revenue", "Freelance fee revenue", "Withdrawal fees"];
-const BOOKED_MONTHLY = EXPENSES.map(([name]) => name);
+const BOOKED_DAILY = ["Subscription revenue", "AI credit revenue", "Premium parts revenue", "Marketplace fee revenue", "Freelance fee revenue", "Withdrawal fees", SHARE_CAPITAL];
+const BOOKED_MONTHLY = [...EXPENSES.map(([name]) => name as string), "Depreciation", "Accumulated Depreciation on PPE"];
 /** Accounts that can't be disabled, and why: the books record to them by themselves. */
 export const KEEP_ENABLED: Readonly<Record<string, string>> = {
   [CASH]: "Every payment in the books goes through it.",
   [OPENING_EQUITY]: "Opening balances are set against it.",
+  [SALARIES_PAYABLE]: "Payroll records generated payslips to it.",
+  [TOKEN_PROCEEDS]: "IDEEZA's books record token sales to it.",
   [OWNERS_EQUITY]: "The founders' opening balances are set against it.",
   ...Object.fromEntries(BOOKED_DAILY.map((n) => [n, "IDEEZA's books record to it every day."])),
   ...Object.fromEntries(BOOKED_MONTHLY.filter((n) => !BOOKED_DAILY.includes(n)).map((n) => [n, "IDEEZA's books record to it every month."])),

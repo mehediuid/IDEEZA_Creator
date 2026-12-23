@@ -27,6 +27,7 @@ import { Badge, Button, ConfirmDialog, Page, PageHeader, SearchInput, Skeleton, 
 import { DataTable, Pager, type Column } from "@/components/freelance/kit";
 import { PostToastProvider, usePostToast } from "@/components/innovations/toast";
 import {
+  RELEASE_NETWORK,
   SALE_STATUS_WORD,
   availableOf,
   releasedSale,
@@ -34,7 +35,6 @@ import {
   saleDeleteHoldOf,
   saleOfDraft,
   saleStatusOf,
-  salesOf,
   withSale,
   withoutSale,
   type PrivateSale,
@@ -44,7 +44,9 @@ import { countWords, fieldsOf, idzWords } from "@/lib/admin/tokens";
 import { EmailText } from "../../finance/income/income-parts";
 import { CopyText, DotsMenu, TAP, usePagedBy } from "../../presell/presell-parts";
 import { ConnectWalletDialog } from "../connect-wallet";
-import { useMinute, useSales, useTokenWallet } from "../use-token-stores";
+import { networkHoldOf } from "@/lib/admin/chains";
+import { useNetworks } from "../../chain/use-chain-stores";
+import { useMinute, useSaleRows, useSales, useTokenWallet } from "../use-token-stores";
 import { ApproveDialog, SaleDetailsDialog } from "./sale-dialogs";
 import { SaleFormDialog } from "./sale-form";
 import { InvestmentText, SaleStatusBadge, useParamInAddress } from "./sale-parts";
@@ -91,7 +93,10 @@ function Sales() {
   const [connect, setConnect] = React.useState<{ id: string; amount: number } | null>(null);
 
   const today = now ? fieldsOf(now).day : null;
-  const rows = React.useMemo(() => (store && today ? salesOf(store, today) : null), [store, today]);
+  const rows = useSaleRows(today);
+  const networks = useNetworks().rows;
+  // Releases go out on IDEEZA's network: none while it is Inactive.
+  const releaseHeld = networks ? networkHoldOf(networks, RELEASE_NETWORK) : "Reading Blockchain Network…";
   const listed = React.useMemo(() => {
     if (!rows) return [];
     const t = q.trim().toLowerCase();
@@ -149,8 +154,8 @@ function Sales() {
       {
         id: "approve",
         label: "Approve",
-        disabled: done,
-        hint: done ? "Every token is released to this wallet." : undefined,
+        disabled: done || !!releaseHeld,
+        hint: done ? "Every token is released to this wallet." : (releaseHeld ?? undefined),
         onSelect: () => setAsk({ kind: "approve", id: x.id }),
       },
       { id: "details", label: "View Details", onSelect: () => details.open(x.id) },

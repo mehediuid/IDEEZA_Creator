@@ -37,3 +37,21 @@ export function useSidebarCollapsed(): [boolean, () => void] {
 
   return [collapsed, toggle];
 }
+
+// Between 768 and 1280 px a 280 px sidebar leaves the Super Admin's tables too little room, so its sidebar
+// starts folded there; opening it is a choice for this visit only and never changes the one kept above.
+const NARROW = "(min-width: 768px) and (max-width: 1279.98px)";
+const subscribeNarrow = (onChange: () => void) => {
+  const mq = window.matchMedia(NARROW);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+};
+
+/** The kept choice from 1280 px; folded until opened on a narrower screen. */
+export function useAdaptiveSidebar(): { collapsed: boolean; toggle: () => void; narrow: boolean } {
+  const [kept, toggleKept] = useSidebarCollapsed();
+  const narrow = React.useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);
+  const [open, setOpen] = React.useState(false);
+  const toggleOpen = React.useCallback(() => setOpen((o) => !o), []);
+  return narrow ? { collapsed: !open, toggle: toggleOpen, narrow } : { collapsed: kept, toggle: toggleKept, narrow };
+}

@@ -38,8 +38,10 @@ import { sampleCommentsOf, SAMPLE_POSTS } from "../innovations/sample-posts";
 import { personOf } from "../innovations/people";
 import { REPORT_REASONS as PROFILE_REASONS } from "../people/reports";
 import { unit } from "./dashboard-data";
-import { ANCHOR as PROJECTS_ANCHOR, EMPTY_PROJECTS, projectsOf, type AdminProject } from "./projects";
-import { dayWords, EMPTY_STORE, usersOf, type AdminUser } from "./user-management";
+import { EMPTY_PROJECTS, projectsOf, type AdminProject } from "./projects";
+import { SAMPLE_ANCHOR, SAMPLE_RESTRICTED } from "./sample-day";
+import { samplePeopleOf } from "./user-management";
+import { dayWords } from "./words";
 
 export { dayWords };
 
@@ -219,18 +221,19 @@ export type AdminReport = {
 };
 
 /** The day the samples count back from (Projects & Products' and Orders' sample day). */
-export const ANCHOR: DayKey = PROJECTS_ANCHOR;
-const ANCHOR_MS = Date.UTC(2026, 11, 13, 9);
+export const ANCHOR: DayKey = SAMPLE_ANCHOR;
+const ANCHOR_MS = Date.parse(`${ANCHOR}T09:00:00Z`);
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 
 // The creator side's things the samples are made of, read once.
 let PROJECTS_CACHE: AdminProject[] | null = null;
 const sampleProjects = () => (PROJECTS_CACHE ??= projectsOf(EMPTY_PROJECTS, ANCHOR));
-let USERS_CACHE: AdminUser[] | null = null;
-const sampleUsers = () => (USERS_CACHE ??= usersOf(EMPTY_STORE, ANCHOR).filter((u) => u.status === "active" || u.status === "inactive"));
+type SampleUser = ReturnType<typeof samplePeopleOf>[number];
+let USERS_CACHE: SampleUser[] | null = null;
+const sampleUsers = () => (USERS_CACHE ??= samplePeopleOf(ANCHOR));
 
-const userPerson = (u: AdminUser): ReportPerson => ({ id: u.id, name: u.name, initials: u.initials, color: u.color, email: u.email, userId: u.id });
+const userPerson = (u: SampleUser): ReportPerson => ({ id: u.id, name: u.name, initials: u.initials, color: u.color, email: u.email, userId: u.id });
 
 function personById(id: string): ReportPerson {
   const u = sampleUsers().find((x) => x.id === id);
@@ -339,6 +342,8 @@ const SEEDS: Seed[] = [
   { ref: { source: "message", message: "rude" }, reports: [["harassment", 0]] },
   { ref: { source: "profile", user: "u16" }, reports: [["abuse", 3], ["abuse", 2]] },
   { ref: { source: "project", project: "p35" }, reports: [["misleading", 8], ["misleading", 7]], state: { kind: "denied", daysBack: 5 } },
+  // Projects & Products restricted it the same day (its reason: reported by other users).
+  { ref: { source: "project", project: SAMPLE_RESTRICTED.inItsWeek }, reports: [["misleading", 4], ["stolen", 4], ["misleading", 3]], state: { kind: "removed", daysBack: 2 } },
 ];
 
 function commentOf(projectId: string, which: number | "hidden") {
@@ -626,6 +631,17 @@ export function decideAppeal(c: AdminReport, kind: "approved" | "rejected", at: 
   const decided = { ...s, appeal: { ...s.appeal, decision: { kind, at, by } } };
   if (kind === "rejected") return decided;
   return s.appeal.against === "removed" ? { ...decided, removed: null } : { ...decided, warned: null };
+}
+
+/** The report that took a project or one of its products off the Newsfeed, while it is off it (a removed
+ *  project's products went with it): Projects & Products says so on its page. */
+export function takenDownBy(rows: readonly AdminReport[], projectId: string, productId: string | null): AdminReport | null {
+  const off = rows.filter((c) => c.state.removed && (c.source === "project" || c.source === "product"));
+  const isOn = (c: AdminReport, product: string | null) => {
+    const h = c.target.href;
+    return !!h && (product ? h.kind === "product" && h.projectId === projectId && h.productId === product : h.kind === "project" && h.projectId === projectId);
+  };
+  return (productId ? off.find((c) => isOn(c, productId)) : null) ?? off.find((c) => isOn(c, null)) ?? null;
 }
 
 /** The reasons given, each once, in words: what the appeal says it was reported for. */

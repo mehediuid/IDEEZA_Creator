@@ -40,6 +40,7 @@ import {
 } from "@/lib/admin/ico";
 import { coinsOf, countWords, idzWords, usdWords } from "@/lib/admin/tokens";
 import { RowMenu, usePagedBy } from "../../chain/chain-parts";
+import { networkHoldOf } from "@/lib/admin/chains";
 import { useNetworks } from "../../chain/use-chain-stores";
 import { useCoins, useMinute } from "../use-token-stores";
 import { CampaignFormDialog } from "./campaign-form";
@@ -117,12 +118,13 @@ function Deploy() {
   const menuOf = (r: Row) => {
     const ended = icoStatusOf(r.c, now) === "expired";
     const paused = isPaused(r.c, now);
+    const held = networkHoldOf(networks, r.c.networkId);
     const hold = icoDeleteHoldOf(r.f);
     const items: MenuItem[] = [
       { id: "edit", label: "Edit", disabled: ended, hint: ended ? ENDED : undefined, onSelect: () => setForm({ editing: r.c }) },
       { id: "details", label: "View Details", href: campaignHref(r.c.id) },
       paused
-        ? { id: "resume", label: "Resume", onSelect: () => setManage({ id: r.c.id, intent: "resume" }) }
+        ? { id: "resume", label: "Resume", disabled: !!held, hint: held ?? undefined, onSelect: () => setManage({ id: r.c.id, intent: "resume" }) }
         : {
             id: "pause",
             label: "Pause",
@@ -236,7 +238,7 @@ function Deploy() {
             const ok =
               manage.intent === "pause"
                 ? change((s) => withIco(s, pausedIco(c, stampNow())), `${c.name} is paused: nobody can buy until you resume it.`)
-                : change((s) => withIco(s, resumedIco(c)), `${c.name} is selling again.`);
+                : change((s) => withIco(s, resumedIco(c, stampNow())), `${c.name} is selling again.`);
             if (ok) setManage(null);
           }}
           onClose={() => {

@@ -197,7 +197,7 @@ const COLUMNS: readonly Column<Feedback>[] = [
   {
     key: "category",
     label: "Category",
-    cell: (f) => <span className="block [@container(min-width:720px)]:whitespace-nowrap">{CATEGORY_WORD[f.kind]}</span>,
+    cell: (f) => <span className="block [@container(min-width:1120px)]:whitespace-nowrap">{CATEGORY_WORD[f.kind]}</span>,
   },
   { key: "title", label: "Title", hideStacked: true, cell: (f) => <CutText text={f.title} className="max-w-[128px]" /> },
   {

@@ -89,7 +89,7 @@ function LeaveRequests() {
   const [filters, setFilters] = React.useState<LeaveFilters>(NO_LEAVE_FILTERS);
   const actions = useLeaveActions(today, { onDeleted: (id) => request.id === id && request.close() });
 
-  const all = React.useMemo(() => (today ? leaveRequestsOf(today) : null), [today]);
+  const all = React.useMemo(() => (today && staff ? leaveRequestsOf(today, staff.world) : null), [today, staff]);
   const rows = React.useMemo(() => (all && store && staff ? leaveRowsOf(all, store, staff.byId) : null), [all, store, staff]);
   const listed = React.useMemo(() => (rows ? filterLeave(rows, filters) : []), [rows, filters]);
   const counts = React.useMemo(() => (rows ? leaveCountsOf(rows) : null), [rows]);

@@ -3,9 +3,10 @@
 // and the View that shows a category's contents as numbered points.
 //
 // The samples are what IDEEZA already says, never invented words:
-// - the legal categories' contents are the points of each agreement's version in force on Super Admin › Legal
-//   (lib/admin/legal.ts SAMPLE_VERSIONS), created the day the version that brought the point in was;
-// - the FAQ's are Help's own questions and answers (lib/support/faq.ts FAQS);
+// - the legal categories' contents are the points of each agreement's version in force on Super Admin › Legal,
+//   as its record stands (a new or edited version's points are the contents here), created the day the
+//   version that brought the point in was; Drafts while Legal has the agreement unpublished;
+// - the FAQ's are Help's own questions and answers as Super Admin › FAQ left them (lib/support/faq.ts);
 // - the Security Questions say what sign-in really does (lib/account/auth.ts, lib/account/security.ts).
 // API License Agreement contents are Drafts: Legal has that agreement unpublished (no public API yet).
 //
@@ -25,11 +26,11 @@
 // Relative imports only (node:test loads this).
 
 import { dayKey, type DayKey } from "../blog/date-range";
-import { FAQS } from "../support/faq";
+import { NO_FAQ_RECORD, faqsWith, type FaqRecord } from "../support/faq";
 import { TWO_STEP_LOCK_MS, TWO_STEP_TRIES, BACKUP_COUNT } from "../account/security";
 import { PASSWORD_MIN } from "../account/auth";
 import { unit } from "./dashboard-data";
-import { SAMPLE_AGREEMENTS, SAMPLE_VERSIONS, compareVersions, dayWords, latestOf, versionsOf, type LegalStore, type Point, type Version } from "./legal";
+import { EMPTY_LEGAL, SAMPLE_AGREEMENTS, SAMPLE_VERSIONS, agreementOf, agreementsOf, dayWords, latestOf, versionsOf, type LegalStore, type Point, type Version } from "./legal";
 import { pdfOf } from "./table-export";
 
 export const AUTHORITY_KEY = "ideeza:admin:authority";
@@ -88,13 +89,22 @@ const sample = (id: string, category: CategoryId, question: string, description:
   return { id, question, category, description, status, createdAt, updatedAt: updatedOn === on ? createdAt : atOn(updatedOn, `${id}:updated`) };
 };
 
-/** An agreement's points in force, each created with the first version that had it. */
-function legalSamples(id: CategoryId, status: AuthorityStatus): Content[] {
-  const versions = SAMPLE_VERSIONS.filter((v) => v.agreementId === id).sort((a, b) => compareVersions(a.name, b.name));
+/** The pages the contents read: Legal's record and Super Admin › FAQ's (the samples when not given). */
+export type LiveTexts = { legal: LegalStore; faq: FaqRecord };
+export const SAMPLE_TEXTS: LiveTexts = { legal: EMPTY_LEGAL, faq: NO_FAQ_RECORD };
+
+/** An agreement's points in force, each created with the first version that had it. A version made here
+ *  gives its points ids of their own, so an edit of the last version's words stays with that version. */
+function legalContents(id: CategoryId, legalStore: LegalStore): Content[] {
+  const versions = versionsOf(legalStore, id).reverse();
   const inForce = versions[versions.length - 1];
-  return (inForce?.points ?? []).map((p, i) => {
+  if (!inForce) return [];
+  const status: AuthorityStatus = agreementOf(agreementsOf(legalStore), id)?.published ? "published" : "draft";
+  const key = SAMPLE_VERSIONS.some((v) => v.id === inForce.id) ? id : inForce.id;
+  return inForce.points.map((p, i) => {
     const first = versions.find((v) => v.points.some((x) => x.heading === p.heading)) ?? inForce;
-    return sample(`${id}-${i + 1}`, id, p.heading, p.description, first.createdOn, status);
+    const edited = inForce.updatedOn && inForce.updatedOn > first.createdOn ? inForce.updatedOn : first.createdOn;
+    return sample(`${key}-${i + 1}`, id, p.heading, p.description, first.createdOn, status, edited);
   });
 }
 
@@ -102,14 +112,15 @@ const API_INTRO = "The terms for using IDEEZA's API in your own software. IDEEZA
 
 const FAQ_DAYS: readonly [id: string, on: DayKey, updatedOn?: DayKey][] = [
   ["no-knowledge", "2025-01-06", "2026-12-07"],
-  ["credits", "2025-01-06", "2026-12-07"],
+  ["credits", "2025-01-06", "2026-12-15"],
   ["real-money", "2025-02-12"],
   ["where-kept", "2025-08-19", "2026-11-24"],
 ];
 
-function faqSamples(): Content[] {
+function faqContents(record: FaqRecord): Content[] {
+  const live = faqsWith(record);
   return FAQ_DAYS.flatMap(([id, on, updatedOn]) => {
-    const f = FAQS.find((x) => x.id === id);
+    const f = live.find((x) => x.id === id);
     return f ? [sample(`faq-${id}`, "faq", f.q, f.a, on, "published", updatedOn)] : [];
   });
 }
@@ -155,16 +166,17 @@ const SECURITY_SAMPLES: readonly Content[] = [
   ),
 ];
 
-export const SAMPLE_CONTENTS: readonly Content[] = [
-  ...legalSamples("privacy", "published"),
-  ...legalSamples("terms", "published"),
-  ...legalSamples("community", "published"),
-  ...legalSamples("dmca", "published"),
+const contentsFrom = (live: LiveTexts): Content[] => [
+  ...legalContents("privacy", live.legal),
+  ...legalContents("terms", live.legal),
+  ...legalContents("community", live.legal),
+  ...legalContents("dmca", live.legal),
   sample("api-using", "api", "Terms for using our API", API_INTRO, "2026-11-20", "draft"),
-  ...legalSamples("api", "draft"),
-  ...faqSamples(),
+  ...legalContents("api", live.legal),
+  ...faqContents(live.faq),
   ...SECURITY_SAMPLES,
 ];
+export const SAMPLE_CONTENTS: readonly Content[] = contentsFrom(SAMPLE_TEXTS);
 
 // ── The record ───────────────────────────────────────────────────────────────
 
@@ -212,10 +224,10 @@ export function authorityStoreOf(raw: unknown): AuthorityStore {
   return { v: 1, added, edits, deleted: Array.isArray(raw.deleted) ? raw.deleted.filter((x): x is string => typeof x === "string") : [], published };
 }
 
-/** Every content as it stands, in reading order: the samples, then those added here. */
-export function contentsOf(store: AuthorityStore): Content[] {
+/** Every content as it stands, in reading order: what Legal and FAQ say now, then those added here. */
+export function contentsOf(store: AuthorityStore, live: LiveTexts = SAMPLE_TEXTS): Content[] {
   const gone = new Set(store.deleted);
-  return [...SAMPLE_CONTENTS, ...store.added]
+  return [...(live === SAMPLE_TEXTS ? SAMPLE_CONTENTS : contentsFrom(live)), ...store.added]
     .filter((c) => !gone.has(c.id))
     .map((c) => {
       const e = store.edits[c.id];
@@ -288,8 +300,8 @@ export function heldReasonOf(f: ContentForm, rows: readonly Content[], editing: 
 const cleaned = (f: ContentForm) => ({ question: f.question.trim().replace(/\s+/g, " ").slice(0, QUESTION_MAX), category: f.category as CategoryId, description: f.description.trim().slice(0, DESCRIPTION_MAX) });
 
 /** Add New Authority Content › Publish: the record with the new content, or null while something is missing. */
-export function withNewContent(store: AuthorityStore, f: ContentForm, now: number): { store: AuthorityStore; content: Content } | null {
-  if (heldReasonOf(f, contentsOf(store), null)) return null;
+export function withNewContent(store: AuthorityStore, f: ContentForm, now: number, live: LiveTexts = SAMPLE_TEXTS): { store: AuthorityStore; content: Content } | null {
+  if (heldReasonOf(f, contentsOf(store, live), null)) return null;
   const taken = new Set(store.added.map((c) => c.id));
   let id = `content-${now}`;
   for (let n = 2; taken.has(id); n++) id = `content-${now}-${n}`;
@@ -298,8 +310,8 @@ export function withNewContent(store: AuthorityStore, f: ContentForm, now: numbe
 }
 
 /** Edit › Update: null while something is missing or nothing changed. */
-export function withEditedContent(store: AuthorityStore, id: string, f: ContentForm, now: number): AuthorityStore | null {
-  const rows = contentsOf(store);
+export function withEditedContent(store: AuthorityStore, id: string, f: ContentForm, now: number, live: LiveTexts = SAMPLE_TEXTS): AuthorityStore | null {
+  const rows = contentsOf(store, live);
   const c = contentOf(rows, id);
   if (!c || heldReasonOf(f, rows, c)) return null;
   return { ...store, edits: { ...store.edits, [id]: { ...cleaned(f), at: now } } };

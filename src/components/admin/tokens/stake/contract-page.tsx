@@ -51,7 +51,9 @@ import {
   STAKE_PHASE_WORD,
   aprWords,
   configDeleteHoldOf,
+  configOpenAt,
   configStakedOf,
+  withConfigActive,
   configsOf,
   contractFiguresOf,
   inCurrency,
@@ -278,7 +280,14 @@ function Info({
 
 // ── Config List ──────────────────────────────────────────────────────────────
 
-type ConfigRow = StakeConfig & { staked: number };
+/** The config itself, without what the row adds. */
+function configOf(row: ConfigRow): StakeConfig {
+  const x: StakeConfig & Partial<ConfigRow> = { ...row };
+  delete x.staked;
+  delete x.open;
+  return x;
+}
+type ConfigRow = StakeConfig & { staked: number; open: boolean };
 const DASH = <span className="text-text-tertiary">—</span>;
 
 const CONFIG_COLUMNS: readonly Column<ConfigRow>[] = [
@@ -289,7 +298,7 @@ const CONFIG_COLUMNS: readonly Column<ConfigRow>[] = [
   { key: "staked", label: "Stake Amount", cell: (x) => <span className="whitespace-nowrap tabular-nums">{idzWords(x.staked)}</span> },
   { key: "renewal", label: "Auto Renewal", cell: (x) => (x.autoRenewal ? "On" : "Off") },
   { key: "grace", label: "Grace Period", cell: (x) => (x.grace ? <span className="whitespace-nowrap">{spanWords(x.grace)}</span> : DASH) },
-  { key: "status", label: "Status", cell: (x) => <ConfigStatusBadge active={x.active} /> },
+  { key: "status", label: "Status", cell: (x) => <ConfigStatusBadge active={x.open} /> },
 ];
 
 function ConfigList({
@@ -309,7 +318,7 @@ function ConfigList({
   const { update, restore } = useStake();
   const [q, setQ] = React.useState("");
   const [deleting, setDeleting] = React.useState<ConfigRow | null>(null);
-  const rows: ConfigRow[] = React.useMemo(() => configsOf(store, c.id).map((x) => ({ ...x, staked: configStakedOf(x.id, c.id, now) })), [store, c.id, now]);
+  const rows: ConfigRow[] = React.useMemo(() => configsOf(store, c.id).map((x) => ({ ...x, staked: configStakedOf(x.id, c.id, now, store), open: configOpenAt(x, now) })), [store, c.id, now]);
   const listed = React.useMemo(() => {
     const t = q.trim().toLowerCase();
     return t ? rows.filter((x) => x.name.toLowerCase().includes(t)) : rows;
@@ -328,14 +337,15 @@ function ConfigList({
   };
   const flip = (x: ConfigRow) =>
     keep(
-      (s) => ({ ...s, configs: { ...s.configs, [x.id]: { ...x, active: !x.active } } }),
+      (s) => ({ ...s, configs: { ...s.configs, [x.id]: withConfigActive(configOf(x), !x.active, Date.now()) } }),
       `${x.name} is ${x.active ? "Inactive: it takes no new stakes" : "Active: it takes stakes again"}.${x.creator ? " Creators keep seeing it as before (Prototype only)." : ""}`,
     );
   const remove = () => {
     if (!deleting) return;
     const x = deleting;
     setDeleting(null);
-    keep((s) => ({ ...s, deletedConfigs: [...new Set([...s.deletedConfigs, x.id])] }), `${x.name} is deleted from ${c.name}.`);
+    // Nobody stakes in it from now on; what was staked before stays in the figures.
+    keep((s) => ({ ...s, configs: { ...s.configs, [x.id]: withConfigActive(configOf(x), false, Date.now()) }, deletedConfigs: [...new Set([...s.deletedConfigs, x.id])] }), `${x.name} is deleted from ${c.name}.`);
   };
 
   return (
@@ -369,15 +379,17 @@ function ConfigList({
             columns={CONFIG_COLUMNS}
             rows={pageRows}
             rowKey={(x) => x.id}
-            rowLabel={(x) => `${x.name}, ${aprWords(x.aprBps)}, ${x.active ? "Active" : "Inactive"}`}
+            rowLabel={(x) => `${x.name}, ${aprWords(x.aprBps)}, ${x.open ? "Active" : "Inactive"}`}
             menuOf={(x) => {
               const hold = configDeleteHoldOf(x.staked);
+              // Past its window it takes no stakes whatever the switch says.
+              const over = x.endsAt !== null && now >= x.endsAt ? `It stopped taking stakes on ${dateTimeWords(x.endsAt)}.` : null;
               const creatorHint = x.creator ? "Creators keep seeing it as before · Prototype only" : undefined;
               return (
                 <DotsMenu
                   label={`Actions for ${x.name}`}
                   items={[
-                    { id: "flip", label: x.active ? "Inactive" : "Active", hint: creatorHint, onSelect: () => flip(x) },
+                    { id: "flip", label: x.open ? "Inactive" : "Active", disabled: !!over, hint: over ?? creatorHint, onSelect: () => flip(x) },
                     { id: "edit", label: "Edit", hint: creatorHint, onSelect: () => onEdit(x) },
                     { id: "delete", label: "Delete", danger: !hold, disabled: !!hold, hint: hold ?? undefined, onSelect: () => setDeleting(x) },
                   ]}
@@ -447,13 +459,13 @@ function History({ c, store, now, add }: { c: AdminStakeContract; store: StakeSt
   const configs = React.useMemo(() => configsOf(store, c.id), [store, c.id]);
   const rows: StakeRow[] = React.useMemo(() => {
     const byId = new Map(configs.map((x) => [x.id, x] as const));
-    return stakesOfContract(c.id, now)
+    return stakesOfContract(c.id, now, store)
       .map((x, i) => {
         const cfg = byId.get(x.configId) ?? null;
         return { ...x, n: i + 1, config: cfg?.name ?? "Deleted config", phase: stakePhaseOf(x, cfg, now) };
       })
       .reverse();
-  }, [configs, c.id, now]);
+  }, [configs, c.id, now, store]);
   const listed = React.useMemo(() => {
     const t = q.trim().toLowerCase();
     return rows.filter((x) => (!config || x.config === config) && (!t || x.config.toLowerCase().includes(t) || stakerOf(x).name.toLowerCase().includes(t)));

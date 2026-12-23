@@ -173,7 +173,7 @@ const rank = (p: Priority) => PRIORITIES.indexOf(p);
 
 function buildView(b: WorkBook, base: Base, staff: StaffWorld, s: WorkStore): WorkView {
   const today = b.today;
-  const here = (m: StaffMember) => !m.left || m.left >= today;
+  const here = (m: StaffMember) => m.joined <= today && (!m.left || m.left >= today);
   const byId = new Map<string, StaffMember>([...b.members.map((m) => [m.id, m] as const), ...staff.members.map((m) => [m.id, m] as const)]);
   const personOf = (id: string): Person => {
     if (id === SUPER_ADMIN_ID) return SUPER_ADMIN;
@@ -254,13 +254,15 @@ function buildView(b: WorkBook, base: Base, staff: StaffWorld, s: WorkStore): Wo
   // Teams: who is in which, the samples' first, then each team made or edited here in turn.
   const deleted = new Set(s.teams.deleted);
   const teamOfPerson = new Map<string, string>();
+  // Someone removed since a team was edited is no longer in it.
+  const gone = (id: string | null) => !!id && !!byId.get(id)?.left && !here(byId.get(id)!);
   for (const m of staff.members) if (m.team && here(m)) teamOfPerson.set(m.id, m.team);
   // A team's record as it stands: an added team's latest edit, or a sample team's edit.
   const addedIds = new Set(s.teams.added.map((r) => r.id));
   const records: TeamRecord[] = [...Object.values(s.teams.edits).filter((r) => !addedIds.has(r.id)), ...s.teams.added.map((r) => s.teams.edits[r.id] ?? r)];
   for (const r of records) {
     for (const [p, t] of teamOfPerson) if (t === r.id) teamOfPerson.delete(p);
-    for (const p of [r.manager, ...r.members]) if (p) teamOfPerson.set(p, r.id);
+    for (const p of [r.manager, ...r.members]) if (p && !gone(p)) teamOfPerson.set(p, r.id);
   }
   for (const id of deleted) for (const [p, t] of teamOfPerson) if (t === id) teamOfPerson.delete(p);
 
@@ -269,27 +271,24 @@ function buildView(b: WorkBook, base: Base, staff: StaffWorld, s: WorkStore): Wo
     return assigned && projectById.has(assigned) && !own.includes(assigned) ? [assigned, ...own] : own;
   };
   const membersOf = (id: string, manager: string | null) => [...teamOfPerson].filter(([p, t]) => t === id && p !== manager).map(([p]) => p);
-  const firstDay = new Map<string, DayKey>();
-  for (const p of b.projects) {
-    const was = firstDay.get(p.team);
-    if (!was || p.createdOn < was) firstDay.set(p.team, p.createdOn);
-  }
   const teams: TeamView[] = [];
   for (const t of staff.teams) {
     if (deleted.has(t.id)) continue;
     const e = s.teams.edits[t.id];
-    const manager = e ? e.manager : t.manager;
-    teams.push({ id: t.id, name: e?.name ?? t.name, manager, members: membersOf(t.id, manager), projects: projectsOfTeam(t.id, e?.project ?? null), createdOn: firstDay.get(t.id) ?? today, sample: true });
+    const manager = e && !gone(e.manager) ? e.manager : t.manager;
+    teams.push({ id: t.id, name: e?.name ?? t.name, manager, members: membersOf(t.id, manager), projects: projectsOfTeam(t.id, e?.project ?? null), createdOn: t.createdOn, sample: true });
   }
   for (const a of s.teams.added) {
     const r = s.teams.edits[a.id] ?? a;
     if (deleted.has(r.id)) continue;
-    teams.push({ id: r.id, name: r.name, manager: r.manager, members: membersOf(r.id, r.manager), projects: projectsOfTeam(r.id, r.project), createdOn: r.createdOn, sample: false });
+    const manager = gone(r.manager) ? null : r.manager;
+    teams.push({ id: r.id, name: r.name, manager, members: membersOf(r.id, manager), projects: projectsOfTeam(r.id, r.project), createdOn: r.createdOn, sample: false });
   }
   teams.sort((x, y) => (x.createdOn < y.createdOn ? 1 : x.createdOn > y.createdOn ? -1 : x.name.localeCompare(y.name)));
 
   const people = staff.members
-    .filter(here)
+    // Someone who leaves today can't be given new work.
+    .filter((m) => here(m) && m.left !== today)
     .map((m) => personOf(m.id))
     .sort((x, y) => x.name.localeCompare(y.name));
 
@@ -347,7 +346,7 @@ export function useWork() {
   const today = useToday();
   const staff = useStaff(today);
   const work = useWorkStore();
-  const book = React.useMemo(() => (today ? workBookOf(today) : null), [today]);
+  const book = React.useMemo(() => (today && staff ? workBookOf(today, staff.world) : null), [today, staff]);
   const base = React.useMemo(() => (book ? baseOf(book) : null), [book]);
   const view = React.useMemo(() => (book && base && staff && work.store ? buildView(book, base, staff, work.store) : null), [book, base, staff, work.store]);
   return { today, view, store: work.store, update: work.update, restore: work.restore };

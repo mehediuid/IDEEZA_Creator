@@ -68,7 +68,7 @@ export function CreditsPage() {
 // ── The table ────────────────────────────────────────────────────────────────
 
 const COLUMNS: readonly Column<CreditRow>[] = [
-  { key: "user", label: "User Name", cell: (x) => <PersonCell person={personOf(x.person)} />, className: "min-w-[200px]" },
+  { key: "user", label: "User Name", cell: (x) => <PersonCell person={personOf(x.person)} />, className: "min-w-[200px] [@container(min-width:720px)_and_(max-width:1119.98px)]:min-w-[160px] [@container(min-width:720px)_and_(max-width:1119.98px)]:max-w-[176px]" },
   { key: "credits", label: "Credits", numeric: true, cell: (x) => <span className="tabular-nums">{countWords(x.credits)}</span> },
   { key: "pack", label: "Credit Plan", cell: (x) => x.pack },
   { key: "amount", label: "Amount", numeric: true, cell: (x) => <AmountText x={x} cents={x.amount} /> },

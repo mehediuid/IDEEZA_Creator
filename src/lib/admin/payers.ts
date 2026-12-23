@@ -24,8 +24,8 @@ import type { DayKey, DayRange } from "../blog/date-range";
 import { isDayKey } from "../blog/date-range";
 import { COUNTRY_CODES, countryNameOf } from "../account/countries";
 import { ACCOUNTS_RECEIVABLE } from "./accounts";
-import { EMPTY_STORE, usersOf } from "./user-management";
-import { EMPTY_PROVIDERS, providersOf } from "./service-providers";
+import { EMPTY_STORE, usersOf, type AdminUsersStore } from "./user-management";
+import { EMPTY_PROVIDERS, providersOf, type AdminProvidersStore } from "./service-providers";
 import { csvOf, pdfOf, xlsxOf, type Cell, type PdfColumn, type PdfRow } from "./table-export";
 import type { Posting } from "./ledger";
 import type { Entry, JournalType } from "./journal";
@@ -75,13 +75,18 @@ const BOOKS: readonly [string, PayerKind, string][] = [
   ["Accounting firm", "payee", "Year-end accounts and tax."],
   ["Law firm", "payee", "Contracts and trademarks."],
   ["Founder", "payee", "A founder who paid a cost for IDEEZA, booked as the owner's loan."],
+  ["Investors", "payer", "Everyone who paid for shares in IDEEZA."],
+  ["Token buyers", "payer", "Everyone who paid for $IDZ or a campaign's NFTs."],
 ];
 
-let cache: { today: DayKey; rows: Payer[] } | null = null;
+/** The accounts a payer can be, as User Management and Service Providers have them now (the samples
+ *  without them): a removed or closed one drops out, a deactivated or suspended one starts inactive. */
+export type PayerPeople = { users?: AdminUsersStore; providers?: AdminProvidersStore };
+let cache: { today: DayKey; users: AdminUsersStore; providers: AdminProvidersStore; rows: Payer[] } | null = null;
 
 /** The samples as they start: the books' names, the creators and the service providers (a name once). */
-function samplesOf(today: DayKey): Payer[] {
-  if (cache?.today === today) return cache.rows;
+function samplesOf(today: DayKey, { users: userStore = EMPTY_STORE, providers: providerStore = EMPTY_PROVIDERS }: PayerPeople = {}): Payer[] {
+  if (cache?.today === today && cache.users === userStore && cache.providers === providerStore) return cache.rows;
   const books: Payer[] = BOOKS.map(([name, kind, about], i) => ({
     id: `b${i}`,
     name,
@@ -94,7 +99,7 @@ function samplesOf(today: DayKey): Payer[] {
     phone: "",
     source: "books",
   }));
-  const users: Payer[] = usersOf(EMPTY_STORE, today)
+  const users: Payer[] = usersOf(userStore, today)
     .filter((u) => u.status !== "invited" && u.status !== "removed")
     .map((u) => ({
       id: `u-${u.id}`,
@@ -108,8 +113,8 @@ function samplesOf(today: DayKey): Payer[] {
       phone: "",
       source: "creator",
     }));
-  const providers: Payer[] = providersOf(EMPTY_PROVIDERS, today)
-    .filter((p) => p.joined && p.status !== "closed")
+  const providers: Payer[] = providersOf(providerStore, today)
+    .filter((p) => p.joined && !p.applied && p.status !== "closed")
     .map((p) => ({
       id: `p-${p.id}`,
       name: p.name,
@@ -129,7 +134,7 @@ function samplesOf(today: DayKey): Payer[] {
     seen.add(k);
     return true;
   });
-  cache = { today, rows };
+  cache = { today, users: userStore, providers: providerStore, rows };
   return rows;
 }
 
@@ -156,10 +161,10 @@ const isList = (s: PayersStore | readonly AddedPayer[]): s is readonly AddedPaye
 
 /** Every payer and payee, the added ones with them, A to Z, as the admin set them active or inactive.
  *  Takes the store, or (the first version, and the Journal's tests) just the added ones. */
-export function payersOf(store: PayersStore | readonly AddedPayer[], today: DayKey): Payer[] {
+export function payersOf(store: PayersStore | readonly AddedPayer[], today: DayKey, people: PayerPeople = {}): Payer[] {
   const added = isList(store) ? store : store.added;
   const status = isList(store) ? {} : store.status;
-  const rows = [...samplesOf(today), ...added.map(fromAdded)].map((p) => {
+  const rows = [...samplesOf(today, people), ...added.map(fromAdded)].map((p) => {
     const st = status[p.id];
     return st && st !== p.status ? { ...p, status: st } : p;
   });
@@ -170,8 +175,8 @@ export function payersOf(store: PayersStore | readonly AddedPayer[], today: DayK
 export const activePayersOf = (payers: readonly Payer[]) => payers.filter((p) => p.status === "active");
 
 /** The status a counterparty starts with, before the admin changes it. */
-export function defaultStatusOf(id: string, today: DayKey): PayerStatus {
-  return samplesOf(today).find((p) => p.id === id)?.status ?? "active";
+export function defaultStatusOf(id: string, today: DayKey, people: PayerPeople = {}): PayerStatus {
+  return samplesOf(today, people).find((p) => p.id === id)?.status ?? "active";
 }
 
 // ── The record ───────────────────────────────────────────────────────────────
@@ -228,9 +233,9 @@ export function withPayer(s: PayersStore, p: AddedPayer): PayersStore {
 }
 
 /** The record with one counterparty made active or inactive (one back at its start drops its mark). */
-export function withStatus(s: PayersStore, id: string, status: PayerStatus, today: DayKey): PayersStore {
+export function withStatus(s: PayersStore, id: string, status: PayerStatus, today: DayKey, people: PayerPeople = {}): PayersStore {
   const next = { ...s.status };
-  const start = s.added.some((a) => a.id === id) ? "active" : defaultStatusOf(id, today);
+  const start = s.added.some((a) => a.id === id) ? "active" : defaultStatusOf(id, today, people);
   if (status === start) delete next[id];
   else next[id] = status;
   return { ...s, status: next };

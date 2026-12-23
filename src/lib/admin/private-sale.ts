@@ -5,14 +5,16 @@
 // IDZ, what they paid in which coin, the signed agreement). Its tokens are released to the wallet by the
 // admin (Approve Token), all at once or in parts: Remaining is what is still to release, and the sale is
 // Approved once nothing remains. Every token comes from the Private Sale share of the supply.
-// The samples: the four investors on Investor › Contact who bought IDZ beside their shares (their own
-// numbers and discount), and eight sample buyers of larger amounts.
+// Every investor on Investor › Contact who bought IDZ beside their shares is here with their own numbers and
+// discount, as that page has them now (one edited, added or deleted there changes here; a sale whose tokens
+// went out stays, for at least what went out). The samples also have eight buyers of larger amounts.
+// A release goes out on IDEEZA's network of the day: Mumbai until 2 Jun 2025, Base Sepolia since.
 //
 // Relative imports only (node:test loads this).
 
 import { addDays, type DayKey } from "../blog/date-range";
 import { mix, personOf } from "./income";
-import { sampleRecordsOf } from "./investor-contacts";
+import { EMPTY_CONTACTS, sampleRecordsOf, type ContactRecord, type InvestorContactsStore } from "./investor-contacts";
 import { addressOf, allocationOf, IDZ_PRICE, momentOn, txOf, USD_RATES } from "./tokens";
 
 /** The coins a private sale is paid in (Value): Bitcoin, Ethereum, Tether and USD Coin. */
@@ -24,7 +26,9 @@ export const SALE_COINS: readonly { symbol: string; name: string }[] = [
 ];
 export const coinNameOf = (symbol: string) => SALE_COINS.find((c) => c.symbol === symbol)?.name ?? symbol;
 
-export type Release = { id: string; amount: number; tx: string; at: number };
+export type Release = { id: string; amount: number; tx: string; at: number; /** The network it was sent on. */ networkId?: string };
+/** The network IDEEZA sends IDZ on, on a day: Base Sepolia and its coin came on 2 Jun 2025. */
+export const sendNetworkOn = (day: DayKey) => (day < "2025-06-02" ? "mumbai" : "base-sepolia");
 export type SaleFile = { name: string; size: number; type: string; dataUrl: string | null };
 
 export type PrivateSale = {
@@ -45,38 +49,59 @@ export type PrivateSale = {
   investorId: string | null;
   createdAt: number;
   sample: boolean;
+  /** Edited on this page: its own numbers stand, whatever Investor › Contact says after. */
+  edited?: boolean;
 };
 
 export const PRIVATE_ALLOCATION = allocationOf("private");
 
 const sampleFile = (name: string, seed: string): SaleFile => ({ name, size: 180_000 + Math.floor(mix(seed.length, 3) * 240_000), type: "application/pdf", dataUrl: null });
 
-/** The four investors' IDZ, bought on the day their money came in, released a month later. */
-function investorSales(today: DayKey): PrivateSale[] {
-  return sampleRecordsOf(today)
-    .filter((r) => r.crypto)
-    .map((r) => {
-      const on = r.holders.reduce((d, h) => (h.on < d ? h.on : d), r.holders[0]?.on ?? today);
-      const tokens = r.crypto!.tokens;
-      const paid = Math.round(tokens * IDZ_PRICE * (1 - r.crypto!.discount / 100) * 100) / 100;
-      const releaseOn = addDays(on, 30);
-      const id = `ps-${r.id}`;
-      return {
-        id,
-        name: r.name,
-        email: r.email,
-        phone: r.phone,
-        wallet: addressOf(`investor:${r.id}`),
-        tokens,
-        coin: "USDT",
-        paid,
-        file: sampleFile("IDZ token purchase agreement.pdf", id),
-        releases: releaseOn <= today ? [{ id: `${id}-r1`, amount: tokens, tx: txOf(`${id}:r1`), at: momentOn(releaseOn, 11) }] : [],
-        investorId: r.id,
-        createdAt: momentOn(on, 15),
-        sample: true,
-      };
-    });
+/** What an investor's record on Investor › Contact says of their IDZ. */
+function factsOf(r: ContactRecord): Pick<PrivateSale, "name" | "email" | "phone" | "tokens" | "coin" | "paid"> {
+  const tokens = r.crypto?.tokens ?? 0;
+  return { name: r.name, email: r.email, phone: r.phone, tokens, coin: "USDT", paid: Math.round(tokens * IDZ_PRICE * (1 - (r.crypto?.discount ?? 0) / 100) * 100) / 100 };
+}
+
+function investorSale(r: ContactRecord, today: DayKey, sample: boolean): PrivateSale {
+  const on = r.holders.reduce((d, h) => (h.on < d ? h.on : d), r.holders[0]?.on ?? today);
+  const releaseOn = addDays(on, 30);
+  const id = `ps-${r.id}`;
+  return {
+    id,
+    ...factsOf(r),
+    wallet: addressOf(`investor:${r.id}`),
+    file: sampleFile("IDZ token purchase agreement.pdf", id),
+    // A sample's was released a month later; one added since waits for the admin.
+    releases:
+      sample && releaseOn <= today
+        ? [{ id: `${id}-r1`, amount: r.crypto!.tokens, tx: txOf(`${id}:r1`), at: momentOn(releaseOn, 11), networkId: sendNetworkOn(releaseOn) }]
+        : [],
+    investorId: r.id,
+    createdAt: momentOn(on, 15),
+    sample,
+  };
+}
+
+/** The investors' IDZ, bought on the day their money came in. */
+function investorSales(today: DayKey, contacts: InvestorContactsStore): PrivateSale[] {
+  const gone = new Set(contacts.deleted);
+  const out: PrivateSale[] = [];
+  const samples = sampleRecordsOf(today);
+  for (const r of samples) {
+    const now = gone.has(r.id) ? null : (contacts.edited[r.id] ?? r);
+    const x = r.crypto ? investorSale(r, today, true) : now?.crypto ? investorSale(now, today, false) : null;
+    if (!x) continue;
+    if (now?.crypto) out.push(withFacts(x, now));
+    else if (x.releases.length) out.push({ ...x, tokens: releasedOf(x) });
+  }
+  for (const r of contacts.added) if (r.crypto && !gone.has(r.id)) out.push(investorSale(r, today, false));
+  return out;
+}
+/** A sale with its investor's numbers, never fewer tokens than already went out. */
+function withFacts(x: PrivateSale, r: ContactRecord): PrivateSale {
+  const f = factsOf(r);
+  return { ...x, ...f, tokens: Math.max(f.tokens, releasedOf(x)) };
 }
 
 /** Eight larger private buyers (sample people), paid in different coins; some still being released. */
@@ -103,7 +128,7 @@ function buyerSales(today: DayKey): PrivateSale[] {
     for (let i = 0; i < b.releasedParts; i++) {
       const on = addDays(b.on, 30 + i * 90);
       if (on > today) break;
-      releases.push({ id: `${id}-r${i + 1}`, amount: i === b.parts - 1 ? b.tokens - part * i : part, tx: txOf(`${id}:r${i + 1}`), at: momentOn(on, 11) });
+      releases.push({ id: `${id}-r${i + 1}`, amount: i === b.parts - 1 ? b.tokens - part * i : part, tx: txOf(`${id}:r${i + 1}`), at: momentOn(on, 11), networkId: sendNetworkOn(on) });
     }
     return {
       id,
@@ -129,7 +154,7 @@ function phoneOfPerson(person: number, country: string): string {
   return `${CALLING[country] ?? "+1"} 555 ${String(1000 + Math.floor(mix(person, 41) * 8999))}`;
 }
 
-export const sampleSalesOf = (today: DayKey): PrivateSale[] => [...investorSales(today), ...buyerSales(today)];
+export const sampleSalesOf = (today: DayKey, contacts: InvestorContactsStore = EMPTY_CONTACTS): PrivateSale[] => [...investorSales(today, contacts), ...buyerSales(today)];
 
 // ── The admin's record ─────────────────────────────────────────────────────────
 
@@ -165,16 +190,25 @@ export function saleStoreOf(raw: unknown): SaleStore {
 }
 
 /** Every private sale, newest first. */
-export function salesOf(s: SaleStore, today: DayKey): PrivateSale[] {
+export function salesOf(s: SaleStore, today: DayKey, contacts: InvestorContactsStore = EMPTY_CONTACTS): PrivateSale[] {
   const gone = new Set(s.deleted);
-  const samples = sampleSalesOf(today);
-  const rows = samples.filter((x) => !gone.has(x.id)).map((x) => s.saved[x.id] ?? x);
-  const added = Object.values(s.saved).filter((x) => !samples.some((y) => y.id === x.id) && !gone.has(x.id));
+  const samples = sampleSalesOf(today, contacts);
+  const rows = samples
+    .filter((x) => !gone.has(x.id))
+    .map((x) => {
+      const kept = s.saved[x.id];
+      if (!kept) return x;
+      // Tokens approved here keep the investor's own numbers in step with Investor › Contact.
+      if (!x.investorId || kept.edited) return kept;
+      return { ...kept, name: x.name, email: x.email, phone: x.phone, coin: x.coin, paid: x.paid, tokens: Math.max(x.tokens, releasedOf(kept)) };
+    });
+  // One that left Investor › Contact stays only while tokens went out to it.
+  const added = Object.values(s.saved).filter((x) => !samples.some((y) => y.id === x.id) && !gone.has(x.id) && (!x.investorId || x.edited || releasedOf(x) > 0));
   return [...rows, ...added].sort((a, b) => b.createdAt - a.createdAt);
 }
 
 export const releasedOf = (x: PrivateSale) => x.releases.reduce((n, r) => n + r.amount, 0);
-export const remainingOf = (x: PrivateSale) => Math.max(0, x.tokens - releasedOf(x));
+export const remainingOf = (x: PrivateSale) => x.tokens - releasedOf(x);
 export type SaleStatus = "pending" | "approved";
 export const saleStatusOf = (x: PrivateSale): SaleStatus => (remainingOf(x) === 0 ? "approved" : "pending");
 export const SALE_STATUS_WORD: Record<SaleStatus, string> = { pending: "Pending", approved: "Approved" };
@@ -188,9 +222,11 @@ export function availableOf(rows: readonly PrivateSale[], editingId: string | nu
 
 export const withSale = (s: SaleStore, x: PrivateSale): SaleStore => ({ ...s, saved: { ...s.saved, [x.id]: x } });
 export const withoutSale = (s: SaleStore, id: string): SaleStore => ({ ...s, deleted: [...new Set([...s.deleted, id])] });
+/** Where Approve sends from now: the network IDEEZA's private sales release on. */
+export const RELEASE_NETWORK = "base-sepolia";
 export const releasedSale = (x: PrivateSale, amount: number, now: number): PrivateSale => ({
   ...x,
-  releases: [...x.releases, { id: `${x.id}-r${x.releases.length + 1}-${now}`, amount, tx: txOf(`${x.id}:release:${now}`), at: now }],
+  releases: [...x.releases, { id: `${x.id}-r${x.releases.length + 1}-${now}`, amount, tx: txOf(`${x.id}:release:${now}`), at: now, networkId: RELEASE_NETWORK }],
 });
 
 // ── The Input Private Sale form ─────────────────────────────────────────────────
@@ -246,6 +282,7 @@ export function saleOfDraft(d: SaleDraft, prev: PrivateSale | null, now: number)
     investorId: prev?.investorId ?? null,
     createdAt: prev?.createdAt ?? now,
     sample: prev?.sample ?? false,
+    ...(prev?.investorId ? { edited: true } : {}),
   };
 }
 

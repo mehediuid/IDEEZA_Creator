@@ -251,7 +251,7 @@ function trackedOf(view: WorkView, tasks: readonly TaskView[], from: DayKey, to:
     if (!s || !s.started) continue;
     const end = s.finished && s.finished < to ? s.finished : to;
     for (let d = s.started > from ? s.started : from; d <= end; d = addDays(d, 1)) {
-      const wd = workDayOf(s.owner, d);
+      const wd = workDayOf(s.owner, d, view.book.world);
       if (!wd || !wd.worked) continue;
       const min = timeSheetOf(view.book, wd)
         .filter((b) => b.task === t.id)

@@ -7,8 +7,8 @@ import { addDays, type DayKey, type DayRange } from "@/lib/blog/date-range";
 import { comparableOf, comparedOf, changeOf, sharesOf, type Bucket, type Period } from "@/lib/admin/dashboard-data";
 import { daysInMonth, isUp, isWorkday, monthKeyOf, monthStartOf, type World } from "@/lib/admin/payroll";
 import { ROLE_TYPE_WORD, workAreaOf, worksOnDay, type StaffMember, type StaffWorld } from "@/lib/admin/staff";
-import type { TrackingStore } from "@/lib/admin/staff-tracking";
-import { taskCountsOf, taskStatusOf, timeSheetOf, workedOf, type StaffTask, type TaskStatus, type WorkBook } from "@/lib/admin/staff-work";
+import { isTrackedOn, type TrackingStore } from "@/lib/admin/staff-tracking";
+import { taskCountsOf, tasksIn, timeSheetOf, workedOf, type WorkBook } from "@/lib/admin/staff-work";
 import type { WorkStore } from "@/lib/admin/staff-edits";
 import { isWorkingAt, workDayOf, type Totals } from "@/lib/admin/work-day";
 import { cutAt, pastDayTotalsOf, peopleTotalsOf, trackedDayOf, workdaysIn } from "../time/tracked";
@@ -42,9 +42,8 @@ export function headFiguresOf(
   const worked = sumTotals(people);
   const comparable = comparableOf(period, today) && !!cutAt(before, today);
   const was = comparable ? sumTotals(peopleTotalsOf(staff, before, today, now, tracking)) : 0;
-  const counts = taskCountsOf(book, r.from, r.to);
-  // Tasks the admin made here count from the day they were made.
-  const added = (work?.tasks.added ?? []).filter((t) => t.createdOn >= r.from && t.createdOn <= r.to);
+  // The tasks as Tasks shows them: the admin's changes and the ones made here included.
+  const counts = taskCountsOf(book, r.from, r.to, work);
   const end = r.to < today ? r.to : today;
   const here = staff.members.filter((m) => worksOnDay(m, end));
   return {
@@ -52,8 +51,8 @@ export function headFiguresOf(
     change: changeOf(worked, was),
     against,
     comparable: comparable && was > 0,
-    created: counts.created + added.length,
-    completed: counts.completed + added.filter((t) => t.status === "done").length,
+    created: counts.created,
+    completed: counts.completed,
     employees: here.length,
     newEmployees: here.filter((m) => m.joined >= r.from && m.joined <= end).length,
   };
@@ -151,7 +150,7 @@ export function topTasksOf(book: WorkBook, work: WorkStore | null, period: Perio
   const todayMinutes = new Map<string, number>();
   if (cut.to >= today)
     for (const m of book.members) {
-      const w = trackedDayOf(m.id, today, today, now, tracking);
+      const w = trackedDayOf(m.id, today, today, now, tracking, book.world);
       if (!w) continue;
       for (const x of timeSheetOf(book, w)) todayMinutes.set(x.task, (todayMinutes.get(x.task) ?? 0) + x.minutes);
     }
@@ -169,21 +168,16 @@ export type OngoingTask = { id: string; name: string; assignees: string[]; progr
 
 /** Tasks in progress now (the admin's changes on Tasks included), the soonest due first. Progress is the
  *  share of the task's hours already tracked (none for a task made here: nothing is tracked on it yet). */
-export function ongoingTasksOf(book: WorkBook, work: WorkStore | null, today: DayKey): OngoingTask[] {
-  const out: OngoingTask[] = [];
-  const statusOf = (t: StaffTask): TaskStatus => (work?.tasks.edits[t.id]?.status as TaskStatus | undefined) ?? taskStatusOf(t, today);
-  for (const t of book.tasks) {
-    if (statusOf(t) !== "progress") continue;
-    const e = work?.tasks.edits[t.id];
-    out.push({
+export function ongoingTasksOf(book: WorkBook, work: WorkStore | null): OngoingTask[] {
+  const out: OngoingTask[] = tasksIn(book, work)
+    .filter((t) => t.status === "progress")
+    .map((t) => ({
       id: t.id,
-      name: e?.name ?? t.name,
-      assignees: e?.assignees ?? t.assignees,
-      progress: Math.min(99, Math.round((workedOf(book, t) / t.effort) * 100)),
-      due: e?.due ?? t.due,
-    });
-  }
-  for (const t of work?.tasks.added ?? []) if (t.status === "progress") out.push({ id: t.id, name: t.name, assignees: t.assignees, progress: null, due: t.due });
+      name: t.name,
+      assignees: t.assignees,
+      progress: t.sample ? Math.min(99, Math.round((workedOf(book, t.sample) / t.sample.effort) * 100)) : null,
+      due: t.due,
+    }));
   return out.sort((a, b) => ((a.due ?? "9999") < (b.due ?? "9999") ? -1 : (a.due ?? "9999") > (b.due ?? "9999") ? 1 : a.id < b.id ? -1 : 1));
 }
 
@@ -219,8 +213,9 @@ export function recentJoinersOf(world: World, today: DayKey): { id: string; name
 export const roleWordOf = (m: StaffMember) => ROLE_TYPE_WORD[m.roleType];
 export const areaOf = (m: StaffMember) => workAreaOf(m);
 
-/** Is someone clocked in right now (not on a break)? The Figma's presence dot. */
-export function workingNow(id: string, today: DayKey, now: number): boolean {
-  const w = workDayOf(id, today);
+/** Is someone clocked in right now (tracked, and not on a break)? The Figma's presence dot. */
+export function workingNow(id: string, today: DayKey, now: number, staff: StaffWorld, tracking: TrackingStore | null): boolean {
+  if (tracking && !isTrackedOn(tracking, id, today)) return false;
+  const w = workDayOf(id, today, staff.world);
   return !!w && isWorkingAt(w, now);
 }

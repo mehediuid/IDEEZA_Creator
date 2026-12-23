@@ -4,7 +4,8 @@
 //
 // Prototype only. Everything here reads the days work-day.ts gives (in step with Finance › Payroll) and
 // the tracking settings the admin set (staff-tracking.ts):
-//  - a day the member's own Control Tracking was off is not tracked: nothing to show for it;
+//  - a day the member's own Control Tracking was off, or they were deactivated, is not tracked: nothing to
+//    show for it;
 //  - today is only what was tracked by now (soFarOf);
 //  - screenshots: Screenshot Tracking off on a day = none that day; otherwise each 30-minute slot holds
 //    the shots its frequency gives, spread evenly over the minutes tracked in it, minus a slot the admin
@@ -12,21 +13,21 @@
 // Relative imports only (node:test loads this).
 
 import { addDays, dateOf, weekStart, type DayKey } from "../blog/date-range";
-import { holidayOf } from "./payroll";
+import { BASE_WORLD, holidayOf, type World } from "./payroll";
 import { LEAVE_KIND_WORD, dayPlanOf, shotsIn, slotsOf, soFarOf, workDayOf, type Slot, type WorkDay } from "./work-day";
-import { memberSettingsOn, perTenOf, shotKey, type TrackingStore } from "./staff-tracking";
+import { isTrackedOn, memberSettingsOn, perTenOf, shotKey, type TrackingStore } from "./staff-tracking";
 import { type StaffTask } from "./staff-work";
 
 // ── A day as tracked ─────────────────────────────────────────────────────────
 
 /** Someone's day as the pages show it: null when it isn't tracked (not a working day for them, leave,
  *  tracking off, a day to come, today before they clocked in); today cut at `nowMin`. */
-export function trackedDayOf(s: TrackingStore, id: string, day: DayKey, today: DayKey, nowMin: number): WorkDay | null {
+export function trackedDayOf(s: TrackingStore, id: string, day: DayKey, today: DayKey, nowMin: number, w: World = BASE_WORLD): WorkDay | null {
   if (day > today) return null;
-  if (!memberSettingsOn(s, id, day).tracking) return null;
-  const w = workDayOf(id, day);
-  if (!w) return null;
-  return day === today ? soFarOf(w, nowMin) : w;
+  if (!isTrackedOn(s, id, day)) return null;
+  const d = workDayOf(id, day, w);
+  if (!d) return null;
+  return day === today ? soFarOf(d, nowMin) : d;
 }
 
 /** Why a day has nothing tracked, in words ("Weekend", "Sick Leave", "Victory Day"…). */
@@ -36,12 +37,13 @@ export function noWorkWordsOf(
   day: DayKey,
   today: DayKey,
   dayWords: (d: DayKey) => string,
+  world: World = BASE_WORLD,
 ): string {
   if (day > today) return "This day hasn't come yet.";
   if (day < m.joined) return `Not at IDEEZA yet: joined on ${dayWords(m.joined)}.`;
   if (m.left && day > m.left) return `Left IDEEZA on ${dayWords(m.left)}.`;
-  if (!memberSettingsOn(s, m.id, day).tracking) return "Tracking was off for this member on this day.";
-  const plan = dayPlanOf(m.id, day);
+  if (!isTrackedOn(s, m.id, day)) return "Tracking was off for this member on this day.";
+  const plan = dayPlanOf(m.id, day, world);
   if (plan?.kind === "leave") return `On ${LEAVE_KIND_WORD[plan.leave]}.`;
   if (!plan) {
     const holiday = holidayOf(day);
@@ -55,10 +57,10 @@ export function noWorkWordsOf(
 }
 
 /** The latest `n` days someone tracked time, newest first (today so far counts once they clocked in). */
-export function lastTrackedDaysOf(s: TrackingStore, id: string, joined: DayKey, today: DayKey, nowMin: number, n = 5): WorkDay[] {
+export function lastTrackedDaysOf(s: TrackingStore, id: string, joined: DayKey, today: DayKey, nowMin: number, n = 5, world: World = BASE_WORLD): WorkDay[] {
   const out: WorkDay[] = [];
   for (let d = today, i = 0; out.length < n && d >= joined && i < 120; d = addDays(d, -1), i += 1) {
-    const w = trackedDayOf(s, id, d, today, nowMin);
+    const w = trackedDayOf(s, id, d, today, nowMin, world);
     if (w) out.push(w);
   }
   return out;
@@ -68,10 +70,10 @@ export type Tracked = { worked: number; active: number; neutral: number; idle: n
 const NONE: Tracked = { worked: 0, active: 0, neutral: 0, idle: 0, days: 0 };
 
 /** Time tracked between two days (inclusive), today so far. */
-export function trackedBetween(s: TrackingStore, id: string, from: DayKey, to: DayKey, today: DayKey, nowMin: number): Tracked {
+export function trackedBetween(s: TrackingStore, id: string, from: DayKey, to: DayKey, today: DayKey, nowMin: number, world: World = BASE_WORLD): Tracked {
   let t = NONE;
   for (let d = from; d <= to; d = addDays(d, 1)) {
-    const w = trackedDayOf(s, id, d, today, nowMin);
+    const w = trackedDayOf(s, id, d, today, nowMin, world);
     if (w) t = { worked: t.worked + w.worked, active: t.active + w.active, neutral: t.neutral + w.neutral, idle: t.idle + w.idle, days: t.days + 1 };
   }
   return t;
@@ -83,12 +85,12 @@ export const changeOf = (now: number, before: number): number | null => (before 
 
 /** The profile's week cards: the week so far (Monday first) against last week up to the same weekday, and
  *  last week against the week before (whole weeks). Minutes. */
-export function weekStatsOf(s: TrackingStore, id: string, joined: DayKey, today: DayKey, nowMin: number) {
+export function weekStatsOf(s: TrackingStore, id: string, joined: DayKey, today: DayKey, nowMin: number, world: World = BASE_WORLD) {
   const thisStart = weekStart(today);
   const lastStart = addDays(thisStart, -7);
   const beforeStart = addDays(thisStart, -14);
   const from = (d: DayKey) => (d < joined ? joined : d);
-  const sum = (a: DayKey, b: DayKey) => (b < joined ? 0 : trackedBetween(s, id, from(a), b, today, nowMin).worked);
+  const sum = (a: DayKey, b: DayKey) => (b < joined ? 0 : trackedBetween(s, id, from(a), b, today, nowMin, world).worked);
   const sinceMonday = Math.round((dateOf(today).getTime() - dateOf(thisStart).getTime()) / 86_400_000);
   const thisWeek = sum(thisStart, today);
   const lastSoFar = sum(lastStart, addDays(lastStart, sinceMonday));
@@ -130,15 +132,16 @@ export function calendarDayOf(
   day: DayKey,
   today: DayKey,
   nowMin: number,
+  world: World = BASE_WORLD,
 ): { kind: CalendarKind; minutes: number } {
-  const w = day >= m.joined && (!m.left || day <= m.left) ? trackedDayOf(s, m.id, day, today, nowMin) : null;
+  const w = day >= m.joined && (!m.left || day <= m.left) ? trackedDayOf(s, m.id, day, today, nowMin, world) : null;
   if (w) {
     if (w.kind === "half") return { kind: "half", minutes: w.worked };
     const min = memberSettingsOn(s, m.id, day).dailyMin * 60;
     return { kind: w.worked >= min ? "met" : "under", minutes: w.worked };
   }
   if (day > today || day < m.joined || (m.left && day > m.left)) return { kind: "none", minutes: 0 };
-  const plan = dayPlanOf(m.id, day);
+  const plan = dayPlanOf(m.id, day, world);
   if (plan?.kind === "leave") return { kind: "leave", minutes: 0 };
   if (!plan) return { kind: "off", minutes: 0 };
   return { kind: "none", minutes: 0 };
